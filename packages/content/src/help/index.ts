@@ -201,8 +201,8 @@ const housingCounselor: HelpResource = {
 const iocdf: HelpResource = {
   id: "iocdf",
   name: "International OCD Foundation: hoarding",
-  what: "A directory of therapists, clinics and groups, and plain information about hoarding.",
-  note: "In the directory, enter where you live and choose Hoarding Disorder (HD).",
+  what: "A list of therapists, clinics and groups, and plain facts about hoarding.",
+  note: "When you search, enter where you live and choose Hoarding Disorder (HD).",
   actions: [
     web("Search for a therapist", "https://iocdf.org/find-help/"),
     web("Read about hoarding", "https://hoarding.iocdf.org/"),
@@ -297,7 +297,7 @@ const findAHelpline: HelpResource = {
 const animalHelp: HelpResource = {
   id: "aspca",
   name: "ASPCA: when there are too many animals",
-  what: "Written for someone worried about another person's animals: what to look for, and who to call.",
+  what: "For when you're worried about someone else's animals: what to look for, and who to call.",
   actions: [web("Read the guide", "https://www.aspca.org/helping-people-pets/animal-hoarding")],
   source: "https://www.aspca.org/helping-people-pets/animal-hoarding",
   checkedOn: CHECKED,

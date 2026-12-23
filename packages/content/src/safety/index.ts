@@ -118,7 +118,7 @@ const items: Record<SafetyItem, Item> = {
       "Let nothing wait on the stairs, even for a minute.",
       "Use a light you can switch on at the top and at the bottom.",
     ],
-    call: "Ask someone to fix a loose rail, a loose step or torn carpet, and to change a bulb you can't reach from the floor.",
+    call: "Ask someone to fix a loose rail, a loose step or torn carpet. Ask them to change any bulb you can't reach from the floor.",
     none: "I don't have stairs",
   },
   water: {
@@ -165,7 +165,7 @@ const items: Record<SafetyItem, Item> = {
       "Find the newest letter. Write its date on your calendar.",
       "If it's from a court, call the court clerk. Ask how long you have to answer, and if there is a court date.",
       "If it's from your landlord or the city, answer it, even with a short note that says you want to work this out.",
-      "Ask for more time. Put it in writing, so you have a record. If a health condition makes this hard, fair housing law in the US may give you the right to ask, even after an eviction has started.",
+      "Ask for more time. Put it in writing, so you have a record. In the US, fair housing law may give you the right to ask if a health condition makes this hard. That can be true even after an eviction has started.",
       "Start with what the letter names. Often it is the doors, the paths or the stove.",
     ],
     call: "Call a legal aid office as soon as you can. You may qualify for free help. A HUD housing counselor can help too, at 800-569-4287.",

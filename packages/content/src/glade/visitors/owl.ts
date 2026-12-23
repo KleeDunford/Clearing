@@ -5,7 +5,7 @@ export const owl: VisitorWords = {
   character: "Very wise. She'll tell you so herself.",
   title: "The book of everything",
   story: [
-    "Who is it? I'm allowed to ask, it's most of what I say. I'm writing down everything that happens in the wood, so that nothing is forgotten, and you're in it now, under 'Kind face, good water.'",
+    "Who is it? I'm allowed to ask, it's most of what I say. I'm writing down everything that happens in the wood, so that nothing is forgotten. You're in it now, under 'Kind face, good water.'",
     "I read back over last month. It says, 'Dark, quiet, mouse. Dark, quiet, mouse. Dark, windy, no mouse.' It's all true, but it drags.",
     "There was a shooting star last night. I'm told it was green, and went the whole way over. I was looking down at the time, writing 'Clear night.'",
     "I looked up the day the squirrels were married, and I'd put, 'Squirrels. Noise.' So I asked the old squirrel, and she told me all of it, with the voices. Hers had cake in it.",

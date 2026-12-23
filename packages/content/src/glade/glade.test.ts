@@ -104,7 +104,7 @@ test("the end of the look-back says what happened in a line", () => {
   const before = emptyData();
   const after = applyChanges(before, rewardReflection(before, "2027-01-05", now));
   expect(rewardLine(rewardSummary(before, after))).toBe(
-    "In the clearing, the spring is full, and the robin has come to drink. You have 3 more seeds.",
+    "In the clearing, the spring is full, and the robin has come to drink. You have 3 new seeds.",
   );
   expect(rewardLine(rewardSummary(after, after))).toBe("");
   expect(rewardLine(rewardSummary(before, applyChanges(before, rewardPractice(before, now))))).toBe(
@@ -120,14 +120,14 @@ test("the end of the look-back says what happened in a line", () => {
     }),
   ).toBe(
     "In the clearing, the spring is full, and the heron, the robin, and the fox have come to drink. " +
-      "There's a path to the pond now. You've looked back on 14 evenings. You have 4 more seeds.",
+      "There's a path to the pond now. You've looked back on 14 evenings. You have 4 new seeds.",
   );
   const nothing = { seeds: 0, springFilled: false, visitors: [], milestones: [], parts: [] };
   expect(rewardLine({ ...nothing, parts: ["orchard"] })).toBe(
     "In the clearing, there's a path to the orchard now.",
   );
   expect(rewardLine({ ...nothing, seeds: 2, milestones: [{ kind: "practice", at: 3 }] })).toBe(
-    "You've practiced 3 times. You have 2 more seeds for the clearing.",
+    "You've practiced 3 times. You have 2 new seeds for the clearing.",
   );
   const two = [3, 7].map((at) => ({ kind: "journal" as const, at }));
   expect(rewardLine({ ...nothing, milestones: [...two, { kind: "practice", at: 1 }] })).toBe(

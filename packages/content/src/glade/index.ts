@@ -125,7 +125,7 @@ export function rewardLine(summary: RewardSummary): string {
     second && `${sentence(second)}.`,
     ...highest(milestones).map((m) => reached(m.kind, m.at)),
     seeds &&
-      `You have ${count(seeds, "more seed", "more seeds")}${first ? "" : " for the clearing"}.`,
+      `You have ${count(seeds, "new seed", "new seeds")}${first ? "" : " for the clearing"}.`,
   ]
     .filter(Boolean)
     .join(" ");

@@ -150,7 +150,7 @@ export const me5: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "When you can't decide, put the thing in a real box, write a date on it, and set it somewhere out of the way. We call that a Maybe box.",
+          text: "When you can't decide, put the thing in a real box. Write a date on it, and set it somewhere out of the way. We call that a Maybe box.",
         },
         {
           type: "text",
