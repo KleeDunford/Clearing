@@ -219,8 +219,11 @@ test("their own words from other days come back, a different one each evening", 
       createdAt: new Date("2027-01-04T01:00:00").getTime(),
     } as Collections["ownWords"]),
   );
-  const nights = [DAY, "2027-01-06"].map((date) => pastThought(d, date)!);
-  expect(nights.map((n) => n.on).sort()).not.toContain(DAY);
+  const others = ["I can wait a day", "Enough is plenty"];
+  expect(others).toContain(pastThought(d, DAY)!.text);
+  // Written at 1 am, so it belongs to the evening before.
+  expect(["2027-01-02", "2027-01-03"]).toContain(pastThought(d, DAY)!.on);
+  const nights = ["2027-01-06", "2027-01-07"].map((date) => pastThought(d, date));
   expect(nights[0]).not.toEqual(nights[1]);
   expect(pastThought(data(wrote(DAY, "Tonight's own words")), DAY)).toBeNull();
 });

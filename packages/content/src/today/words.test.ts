@@ -42,7 +42,7 @@ function words(value: unknown): string[] {
 const { roadmap, ...onrampRest } = onramp;
 const { why, ...roadmapRest } = roadmap;
 const { action, suggestion, ...todayRest } = today;
-const { title, cameIn, wentOut, felt, day, ...reflectRest } = reflect;
+const { cameIn, wentOut, felt, day, ...reflectRest } = reflect;
 const whens = ["today", "yesterday"] as const;
 const { summary, ...historyRest } = history;
 const all = [
@@ -60,7 +60,6 @@ const all = [
   { ...wentOut, title: whens.map(wentOut.title) },
   { ...felt, title: whens.map(felt.title) },
   { ...day, title: whens.map(day.title) },
-  whens.map(title),
   actions.map((a) => action(a, "Your why")),
   (["wayNotClear", "cameIn", "noSpot", "hardToDecide"] as const).map((r) =>
     suggestion(r, "Practice letting go"),

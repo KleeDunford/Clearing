@@ -1,10 +1,4 @@
-import {
-  canReflectOn,
-  isQuiet,
-  reflectSteps,
-  saveReflection,
-  settingsOf,
-} from "@clearing/core";
+import { canReflectOn, isQuiet, reflectSteps, saveReflection, settingsOf } from "@clearing/core";
 import type { Data, DateKey, ReflectionDraft, ReflectStep } from "@clearing/core";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { commit, store, useData } from "@/data";

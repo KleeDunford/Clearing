@@ -1,6 +1,6 @@
 import { REFRAME_CARDS } from "@clearing/content/reframes";
 import { reflect } from "@clearing/content/reflect";
-import { formatDate, isQuiet, lineFor, pastThought, rankReframes } from "@clearing/core";
+import { isQuiet, lineFor, pastThought, rankReframes } from "@clearing/core";
 import type { Data, ReflectionDraft } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { Card, Field, More, T } from "@/components";
@@ -8,6 +8,7 @@ import { useData } from "@/data";
 import { font, space } from "@/theme";
 import { Quote } from "../quote";
 import type { LookBack } from "../use-look-back";
+import { dateName } from "../when";
 
 const words = reflect.thought;
 
@@ -31,7 +32,7 @@ export function ThoughtStep({ draft, edit }: LookBack) {
       {past && (
         <View style={styles.past}>
           <T as="small" tone="inkSoft">
-            {words.past(formatDate(past.on, { month: "long", day: "numeric" }))}
+            {words.past(dateName(past.on, draft.id))}
           </T>
           <Quote numberOfLines={6}>{past.text}</Quote>
         </View>

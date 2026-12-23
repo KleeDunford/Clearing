@@ -1,0 +1,95 @@
+import { journalDateFor, put } from "@clearing/core";
+import type { Collections } from "@clearing/core";
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import { store } from "@/data";
+import { now } from "@/services/clock";
+import { ReflectScreen } from "./index";
+
+const mockRouter = {
+  back: jest.fn(),
+  canGoBack: () => true,
+  dismissTo: jest.fn(),
+  push: jest.fn(),
+  replace: jest.fn(),
+};
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+jest.mock("expo-crypto", () => ({ randomUUID: () => "a-random-id" }));
+jest.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
+
+const today = journalDateFor(now());
+const saved = () => store.getData().reflections[today];
+const press = (label: string) => fireEvent.press(screen.getByLabelText(label));
+
+beforeEach(async () => {
+  await store.erase();
+  jest.clearAllMocks();
+});
+
+test("a quiet day is saved with one tap, and the spring fills", async () => {
+  await render(<ReflectScreen date="today" />);
+  await press("Nothing came in or went out");
+  expect(saved()).toMatchObject({ cameIn: [], wentOut: [], dayRating: null });
+
+  await press("Good");
+  expect(saved()!.dayRating).toBe(5);
+  await press("Continue");
+  expect(screen.getByText(/the spring is full, and the robin has come to drink/)).toBeTruthy();
+  await press("Listen to the robin");
+  expect(mockRouter.dismissTo).toHaveBeenCalledWith("/glade");
+});
+
+test("something that came in brings the same reward, and is saved as it was written", async () => {
+  await render(<ReflectScreen date="today" />);
+  await press("Free");
+  await fireEvent.changeText(screen.getByLabelText("What was it?"), " A lamp ");
+  await press("Save and stop here");
+  expect(saved()!.cameIn).toMatchObject([{ what: "A lamp", route: "free", pauseId: null }]);
+  expect(screen.getByText(/the spring is full, and the robin has come to drink/)).toBeTruthy();
+});
+
+test("closing part of the way asks first, and what was left half-written is there again", async () => {
+  const first = await render(<ReflectScreen date="today" />);
+  await press("Bought");
+  await fireEvent.changeText(screen.getByLabelText("What was it?"), "Yarn");
+  await press("Close");
+  expect(screen.getByText("Leave without saving?")).toBeTruthy();
+  expect(mockRouter.back).not.toHaveBeenCalled();
+  await first.unmount();
+  expect(saved()).toBeUndefined();
+
+  await render(<ReflectScreen date="today" />);
+  expect(screen.getByText("Yarn")).toBeTruthy();
+  await press("Close");
+  await press("Leave without saving");
+  expect(mockRouter.back).toHaveBeenCalled();
+  expect(store.getData().drafts).toEqual({});
+});
+
+test("a day that is written opens to read, and changing it says nothing about rewards", async () => {
+  const day = { id: today, cameIn: [], wentOut: [], pauseIds: [], sortIds: [], urgesRidden: 0 };
+  const words = { feelings: ["calm"], beliefs: [], reframe: "Slowly", learned: "", dayRating: 4 };
+  const stamps = { createdAt: 1, updatedAt: 1 };
+  const changes = [
+    put("reflections", { ...day, ...words, ...stamps } as Collections["reflections"]),
+    put("ledger", { id: `jg:${today}`, ...stamps } as Collections["ledger"]),
+  ];
+  await store.commit(changes);
+
+  await render(<ReflectScreen date={today} />);
+  expect(screen.getByText("Slowly")).toBeTruthy();
+  await press("Change this look-back");
+  await press("Something went out");
+  await press("Donated");
+  await press("Save and stop here");
+  expect(saved()!.wentOut).toHaveLength(1);
+  expect(screen.getByText("Your day is saved")).toBeTruthy();
+  expect(screen.queryByText(/spring/)).toBeNull();
+});
+
+test("a day that has closed says so, and offers today", async () => {
+  await render(<ReflectScreen date="2020-01-01" />);
+  await press("Look back on today");
+  expect(mockRouter.replace).toHaveBeenCalledWith("/reflect/today");
+});

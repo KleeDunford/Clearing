@@ -5,12 +5,12 @@ import type { Data, DateKey, ReflectionDraft, Visit } from "@clearing/core";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { Button, RowCard, T } from "@/components";
+import { Button, Icon, RowCard, T, Tap } from "@/components";
 import { Spot } from "@/components/art";
 import { Enter, Settle } from "@/components/motion";
 import { useData } from "@/data";
 import { isVisitor, VisitorPortrait } from "@/screens/glade/art/characters";
-import { space } from "@/theme";
+import { radius, space, useTheme } from "@/theme";
 import { Later } from "./later";
 import { Quote } from "./quote";
 import { Spring } from "./spring";
@@ -32,13 +32,23 @@ export function Ending({
   visit: Visit | null;
 }) {
   const router = useRouter();
+  const { color } = useTheme();
   const data = useData();
   const brought = before ? rewardLine(rewardSummary(before, data)) : "";
   const { kind, route } = followOn(draft);
-  const next = reflect.followOn[kind];
+  const { help, reframes } = reflect.followOn;
   return (
     <>
       <T as="heading">{lineFor(reflect.closing.lines[closingFor(draft)], draft.id)}</T>
+      {/* On a heavy evening this comes before anything else, and doesn't wait to be scrolled to. */}
+      {kind === "help" && (
+        <Tap onPress={() => router.push("/help")} style={styles.help}>
+          <Icon name="life-buoy" color={color.brand} />
+          <T as="button" tone="brand" style={styles.helpText}>
+            {help.title}
+          </T>
+        </Tap>
+      )}
       {brought ? (
         <View style={styles.clearing}>
           <Settle>
@@ -60,12 +70,12 @@ export function Ending({
           <Spot name="notebook" size={140} />
         </Settle>
       )}
-      {kind !== "glade" && (
+      {kind === "reframes" && (
         <Enter index={2}>
           <RowCard
-            title={next.title}
-            detail={next.detail}
-            icon={kind === "help" ? "life-buoy" : "message-circle"}
+            title={reframes.title}
+            detail={reframes.detail}
+            icon="message-circle"
             onPress={() => router.push(route as Href)}
           />
         </Enter>
@@ -74,13 +84,15 @@ export function Ending({
   );
 }
 
+/** Who came, and the first thing they say. The words go under the portrait when there's no room beside it. */
 function Guest({ visit }: { visit: Visit }) {
+  const { textScale } = useTheme();
   const id = visit.visitorId;
   if (!isVisitor(id)) return null;
   return (
     <View style={styles.guest}>
       <VisitorPortrait id={id} size={88} />
-      <View style={styles.speech}>
+      <View style={[styles.speech, { flexBasis: 190 * textScale }]}>
         <T as="label">{visitorWords(id).name}</T>
         <Quote>{`“${opening(visitText(visit))}”`}</Quote>
       </View>
@@ -109,7 +121,15 @@ export function Goodnight({ visit, onDone }: { visit: Visit | null; onDone: () =
 }
 
 const styles = StyleSheet.create({
+  help: { flexDirection: "row", alignItems: "center", gap: space.s, borderRadius: radius.field },
+  helpText: { flexShrink: 1 },
   clearing: { gap: space.l },
-  guest: { flexDirection: "row", alignItems: "center", gap: space.l },
-  speech: { flex: 1, gap: 2 },
+  guest: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    columnGap: space.l,
+    rowGap: space.m,
+  },
+  speech: { flexGrow: 1, flexShrink: 1, gap: 2 },
 });

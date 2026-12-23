@@ -55,7 +55,7 @@ export function DayPage({ date, onChange }: { date: DateKey; onChange?: () => vo
       </Part>
       {day.feelings.length > 0 && (
         <Part title={words.feelings}>
-          <T>{day.feelings.map((f) => reflect.felt.feelings[f]).join(", ")}</T>
+          <T>{sentenceOf(day.feelings.map((f) => reflect.felt.feelings[f]))}</T>
         </Part>
       )}
       {day.beliefs.length > 0 && (
@@ -103,6 +103,10 @@ export function DayPage({ date, onChange }: { date: DateKey; onChange?: () => vo
     </Screen>
   );
 }
+
+/** "Tired, proud". */
+const sentenceOf = ([first = "", ...rest]: string[]) =>
+  [first, ...rest.map((word) => word.toLowerCase())].join(", ");
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (

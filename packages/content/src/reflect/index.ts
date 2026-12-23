@@ -9,7 +9,6 @@ type Lines = [string, ...string[]];
 type When = "today" | "yesterday";
 
 export const reflect = {
-  title: (when: When) => (when === "today" ? "Look back on today" : "Look back on yesterday"),
   nav: {
     continue: "Continue",
     skip: "Skip this",
@@ -48,8 +47,8 @@ export const reflect = {
       label: "Did anything tempt you that you left behind?",
       said: (n: number) =>
         n === 0 ? "Not that I noticed" : n === 1 ? "Yes, once" : `Yes, ${n} times`,
-      more: "One more",
-      fewer: "One fewer",
+      more: "One more thing you left behind",
+      fewer: "One fewer thing you left behind",
     },
   },
 
@@ -188,22 +187,13 @@ export const reflect = {
   },
 
   followOn: {
-    help: {
-      title: "Would it help to talk to someone?",
-      detail: "Help has phone numbers and people who understand.",
-      button: "Open Help",
-    },
+    /** Said straight after the closing line, as a quiet link. */
+    help: { title: "Would it help to talk to someone?" },
     reframes: {
       title: "A thought for next time",
       detail: "Short thoughts for when something is hard to pass up or let go.",
-      button: "See a few",
     },
-    glade: {
-      title: "Your clearing",
-      detail: "There's fresh water in the spring. See who comes by.",
-      button: "Go to the clearing",
-    },
-  } satisfies Record<FollowOn["kind"], { title: string; detail: string; button: string }>,
+  } satisfies Partial<Record<FollowOn["kind"], { title: string; detail?: string }>>,
 
   /** Opening a day that is already saved, or one too old to write. */
   editing: "You've written about this day. You can change it until the end of the next day.",
