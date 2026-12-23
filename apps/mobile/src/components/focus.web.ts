@@ -62,7 +62,8 @@ export function focusOn(spot: Spot | null) {
       outlineOffset: "4px",
     });
     to.addEventListener("blur", () => (to.style.outline = "none"), { once: true });
-    readWith(to);
+    // Over a heading further down there is another part of the page, which they have read.
+    if (to.matches("[aria-level='1']")) readWith(to);
   }
   to.focus({ preventScroll: true });
   if (keys) bringIntoView(to);
@@ -85,11 +86,8 @@ const WITH_TITLE = "read-with-title";
  */
 function readWith(title: HTMLElement) {
   document.querySelector(`[aria-describedby=${WITH_TITLE}]`)?.removeAttribute("aria-describedby");
-  const over: string[] = [];
-  let e = title.previousElementSibling;
-  for (; e && !e.querySelector(CONTROLS); e = e.previousElementSibling)
-    over.unshift(linesOf(e as HTMLElement));
   const bar = title.closest(WHOLE)?.querySelector("[role=progressbar]");
+  const over = linesOver(title);
   const words = spoken(...over, bar?.getAttribute("aria-valuetext"));
   if (!words) return;
   const note = document.getElementById(WITH_TITLE) ?? document.createElement("div");
@@ -97,6 +95,18 @@ function readWith(title: HTMLElement) {
   document.body.append(note);
   title.setAttribute("aria-describedby", WITH_TITLE);
 }
+
+/** Everything above the title, up to the first thing that can be pressed. */
+function linesOver(title: HTMLElement) {
+  const over: string[] = [];
+  for (let at: Element | null = title; at && !at.matches(WHOLE); at = at.parentElement)
+    for (let e = at.previousElementSibling; e; e = e.previousElementSibling) {
+      if (e.matches(CONTROLS) || e.querySelector(CONTROLS)) return over;
+      if (!e.matches("[aria-hidden=true]")) over.unshift(linesOf(e as HTMLElement));
+    }
+  return over;
+}
+
 /** Each piece of text by itself: run together, "Kitchen" and "2 of 6" would be one word. */
 const linesOf = (e: HTMLElement) =>
   spoken(...(e.innerText ?? e.textContent ?? "").split(/\n+/).map((s) => s.trim()));
