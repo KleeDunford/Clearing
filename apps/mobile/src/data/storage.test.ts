@@ -53,15 +53,44 @@ test("a new device starts at today's version, and a newer version's mark is left
   expect(await kept(META)).toEqual({ schema: 2 });
 });
 
-test("an upgrade waits for what it couldn't read", async () => {
+test("one record that can't be read waits for a better step, and the others move on", async () => {
   await AsyncStorage.setItem(META, JSON.stringify({ schema: 1 }));
-  await keep("a", memory("a"));
-  await AsyncStorage.setItem(at("b"), "{");
-  expect((await loadAll(steps, 2)).data.memories["a"]).toMatchObject({
-    sentence: "Gran's kitchen",
+  await keep("a", older(memory("a")));
+  await keep("b", { ...older(memory("b")), words: ["Gran's", "kitchen"] });
+  await keep("c", older(memory("c", { photoId: 7 as never })));
+  expect((await loadAll(steps, 2)).data.memories).toEqual({ a: memory("a") });
+
+  // Two versions on. A step made for version 1 never sees what version 2 wrote.
+  await saveChanges([put("memories", memory("new")), put("memories", memory("c"))]);
+  const seen: string[] = [];
+  const better = {
+    1: (_: string, record: unknown) => {
+      const { words, ...rest } = record as { id: string; words?: string | string[] };
+      seen.push(rest.id);
+      return { ...rest, sentence: [words].flat().join(" ") };
+    },
+    2: (_: string, record: unknown) => record,
+  };
+  const { data } = await loadAll(better, 3);
+  expect(seen).toEqual(["b"]);
+  expect(data.memories).toEqual({
+    a: memory("a"),
+    b: memory("b"),
+    c: memory("c"),
+    new: memory("new"),
   });
-  expect(await kept(META)).toEqual({ schema: 1 });
-  expect(await kept(at("a"))).toEqual(memory("a"));
+  expect(await kept(META)).toEqual({ schema: 3 });
+});
+
+test("a step that couldn't be saved is taken again, whatever is saved in between", async () => {
+  await AsyncStorage.setItem(META, JSON.stringify({ schema: 1 }));
+  await keep("a", older(memory("a")));
+  await AsyncStorage.setItem(at("b"), "{");
+  jest.mocked(AsyncStorage).multiSet.mockRejectedValueOnce(new Error("no space left"));
+  expect((await loadAll(steps, 2)).data.memories).toEqual({ a: memory("a") });
+  // There is room again, and the broken one is replaced.
+  await saveChanges([put("memories", memory("b"))]);
+  expect((await loadAll(steps, 2)).data.memories).toEqual({ a: memory("a"), b: memory("b") });
 });
 
 test("a broken record is counted, kept, and put aside when another takes its place", async () => {

@@ -67,6 +67,10 @@ export const backup = {
     done: "Everything from the file is here.",
     /** Some records in the file could not be read (`dropped` in core/backup). */
     donePartly: "Part of the file couldn’t be read, so that part was left out. The rest is here.",
+    /** In their place while saving fails. `kitWords.notSaved` has the button that tries again. */
+    notSavedTitle: "Your backup isn’t saved here yet",
+    notSaved:
+      "You can see what’s in it, but this device hasn’t kept it. Make some space, then try saving again. Hold on to the file until then.",
     /** On a device that had nothing before. */
     settings:
       "Text size, colors and reminders don’t come with a backup. You can choose them again in Settings.",

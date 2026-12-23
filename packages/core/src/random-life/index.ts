@@ -101,10 +101,12 @@ import {
   deleteMemory,
   deleteOwnWords,
   listMemories,
+  markHelped,
   ownEvidence,
   ownReframes,
   ownRules,
   rankReframes,
+  reframesThatHelped,
 } from "../reframes";
 import {
   answerRoadmapSuggestion,
@@ -156,7 +158,7 @@ import {
 } from "../sort";
 import type { SortDraft, SortPile } from "../sort";
 import { addDays, DAY_MS, HOUR_MS, journalDateFor, MINUTE_MS } from "../time";
-import { answerLetGo, todayPlan } from "../today";
+import { answerLetGo, roomToAskAbout, todayPlan, undoLetGo, withAskedOn } from "../today";
 import type {
   Belief,
   Change,
@@ -267,6 +269,11 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     const before = data;
     data = applyChanges(data, freeze(changes));
     checkRewards(before, data);
+    // It says whether two records with one id are the same one: see `pick` in backup.
+    for (const { collection, id, value } of changes) {
+      const old = before[collection][id];
+      must(!old || !value || old.createdAt === value.createdAt, `${collection}/${id} is as old`);
+    }
     return changes;
   };
   /** Doing the same thing twice in a row is what a shaky hand does. It must pay once. */
@@ -465,7 +472,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     for (let i = 0; i < 20 && sortStep(d) !== "done"; i++) {
       now += upTo(30) * MINUTE_MS;
       const step = sortStep(d);
-      if (step === "guess") d = { ...d, predicted: rating() };
+      if (step === "guess") d = { ...d, predicted: chance(0.9) ? rating() : null };
       if (step === "after")
         d = {
           ...d,
@@ -491,7 +498,8 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     if (sortStep(d) !== "done") return;
     const count = practiceCount(data);
     twice(() => [...saveSort(data, d, now), ...dropDraft(data, "sort")]);
-    must(practiceCount(data) === count + (d.predicted === null ? 0 : 1), "one session, one record");
+    const began = d.predicted !== null || d.trail.includes("sorting");
+    must(practiceCount(data) === count + (began ? 1 : 0), "one session, one record");
     if (chance(0.1)) {
       // Back from the last screen, with another idea about the piles.
       const changed = { ...d, piles: some<SortPile>(["letGo", "maybe"]) };
@@ -502,7 +510,9 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     const planned = list(data, "sorts").filter((s) => s.letGoPlan && !s.letGoPlan.done);
     const session = one(planned);
     const said = one(["left", "tomorrow", "kept"] as const);
-    if (session) twice(() => answerLetGo(data, session.id, said, now));
+    if (!session) return;
+    twice(() => answerLetGo(data, session.id, said, now));
+    if (chance(0.3)) twice(() => undoLetGo(data, session.id, session.letGoPlan, now));
   };
 
   const maybe = () => {
@@ -588,6 +598,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
       return twice(() => addMemory(data, { ...input, id: memory.id }, now));
     if (luck < 0.5 && memory) return twice(() => deleteMemory(data, memory.id));
     if (luck < 0.55 && words) return twice(() => deleteOwnWords(data, words.id));
+    if (luck < 0.65) return twice(() => markHelped(data, one(CARDS).id, now));
     const own = { id: input.id, kind: one(["reframe", "rule"] as const), text: text() };
     twice(() => addOwnWords(data, { ...own, belief: one([...BELIEFS, null]) }, now));
   };
@@ -620,7 +631,12 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     const less = needItLess(data, today());
     if (less) return commit((chance(0.5) ? applyLess : declineLess)(data, less, now));
     const change = suggestRoadmapChange(data, today());
-    if (change) return commit(answerRoadmapSuggestion(data, change, chance(0.5), now));
+    if (change)
+      return commit(
+        withAskedOn(data, answerRoadmapSuggestion(data, change, chance(0.5), now), now),
+      );
+    const room = roomToAskAbout(data, today());
+    if (room) return twice(() => withAskedOn(data, rateRoom(data, room.id, 3, "", now), now));
     if (chance(0.3)) {
       const order = moveHabit(profileOf(data).roadmap, one(HABITS), one([-1, 1] as const));
       return twice(() => reorderRoadmap(data, order, now));
@@ -809,6 +825,7 @@ export function check(data: Data, now: Ms, joined = false) {
     whenItComesIn(data, today),
     whatPulls(data, today, 30),
     whatHelped(data),
+    reframesThatHelped(data),
     feelingsAround(data, today),
     guessVsReal(data),
     roomsOverTime(data),

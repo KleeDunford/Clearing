@@ -1,5 +1,6 @@
 import { backup, settings as words } from "@clearing/content/settings";
-import { patchMain, profileOf } from "@clearing/core";
+import { exportData, patchMain, profileOf } from "@clearing/core";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { store } from "@/data";
 import * as files from "@/services/backup-file";
@@ -64,6 +65,21 @@ it("saves a file, erases everything, and brings it all back", async () => {
   await press(backup.restore.confirmButton);
   expect(await screen.findByText(backup.restore.doneTitle)).toBeTruthy();
   expect(why()).toBe("I'd like to have my sister to stay");
+});
+
+it("doesn't say a backup is in while this device can't save it", async () => {
+  const file = JSON.stringify(exportData(store.getData(), 1000, "1.0.0"));
+  await act(() => store.erase());
+  jest.spyOn(files, "pickBackupFile").mockResolvedValue({ status: "picked", text: file });
+  jest.mocked(AsyncStorage).multiSet.mockRejectedValueOnce(new Error("no space left"));
+  await render(<BackupScreen />);
+  await press(backup.restore.button);
+  await press(backup.restore.confirmButton);
+  expect(await screen.findByText(backup.restore.notSavedTitle)).toBeTruthy();
+  expect(screen.queryByText(backup.restore.done)).toBeNull();
+
+  await act(() => store.retry());
+  expect(await screen.findByText(backup.restore.done)).toBeTruthy();
 });
 
 it("shows a supporter only what is for them", async () => {
