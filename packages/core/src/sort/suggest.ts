@@ -1,7 +1,10 @@
 /**
- * What to sort next: graded practice on the person's own numbers (F11, F14). It goes up one small
- * step after two sessions like it ended bearable, down one after a very hard one, and else stays.
- * It is an offer. They can pick anything, and the next offer follows from what they picked.
+ * How long the next sort could be: graded practice on the person's own numbers (F11, F14). It goes
+ * up one small step after two sessions like it ended bearable, down one after a very hard one, and
+ * else stays. It is an offer. They can pick anything, and the next offer follows from what they picked.
+ *
+ * The kind of things always starts at "a bit of everything": a guess at what is in a drawer the app
+ * has never seen is wrong more often than right. A harder kind is only ever an idea.
  *
  * Every number and the order of the ladder are guesses, not tested.
  */
@@ -9,18 +12,23 @@ import { list } from "../data";
 import { DAY_MS } from "../time";
 import type { Data, Ms, SortCategory, SortSession } from "../types";
 
-/** Easiest first: things with no story, then everyday things, then things with a person in them. */
+/**
+ * Easiest first, and what most homes have most of before the rest: things with no story, then
+ * everyday things, then things with a person in them. The app lists them in this order.
+ */
 export const SORT_LADDER: readonly SortCategory[] = [
   "rubbish",
-  "packaging",
   "junkMail",
+  "packaging",
   "expiredFood",
   "clothes",
   "kitchen",
+  "papers",
   "books",
   "electronics",
+  "tools",
   "craft",
-  "papers",
+  "furniture",
   "gifts",
   "keepsakes",
 ];
@@ -44,67 +52,61 @@ export type SuggestionReason =
   | "again"
   | "longer"
   | "harder"
+  /** They stopped in the middle, before the time, and said nothing about how it was. */
+  | "shorter"
   /** The last one was very hard. */
   | "gentler"
   /** It has been a while. */
   | "easeIn";
 
 export interface SortSuggestion {
-  category: SortCategory;
   minutes: number;
   reason: SuggestionReason;
+  /** For "harder": the next kind they could try. */
+  idea?: SortCategory;
 }
 
 export function suggestSession(data: Data, now: Ms): SortSuggestion {
   const sessions = list(data, "sorts").reverse();
   const last = sessions[0];
-  if (!last) return { category: "rubbish", minutes: FIRST_TRY_MINUTES, reason: "first" };
+  if (!last) return { minutes: FIRST_TRY_MINUTES, reason: "first" };
 
   const { category, plannedMinutes: minutes } = last;
-  const rung = SORT_LADDER.indexOf(category);
+  const unrated = last.end === null && last.peak === null;
   // With no rating for the end, the hardest moment is the best there is to go on.
   const landed = last.end ?? last.peak ?? 0;
-  if (landed >= VERY_HARD_END) return { ...stepDown(rung, minutes), reason: "gentler" };
+  if (landed >= VERY_HARD_END) return { minutes: shorterThan(minutes), reason: "gentler" };
   if (minutes < SORT_MINUTES[0]) {
-    if (landed > BEARABLE_END) return { category, minutes, reason: "again" };
-    // The try in the welcome is with any one thing. A first real session starts with the easiest kind.
-    const kind = SORT_LADDER[Math.max(rung, 0)] ?? category;
-    // Nothing was rated, which is also how "It's too much right now" can end, however long it
-    // took. Nobody is offered five times as much on that.
-    if (last.end === null && last.peak === null)
-      return { category: kind, minutes, reason: rung < 0 ? "first" : "again" };
-    return { category: kind, minutes: SORT_MINUTES[0], reason: "afterShort" };
+    // Nothing said is also how "It's too much right now" ends. Nobody is offered five times as much
+    // on that.
+    if (landed > BEARABLE_END || unrated)
+      return { minutes, reason: last.firstTry && unrated ? "first" : "again" };
+    return { minutes: SORT_MINUTES[0], reason: "afterShort" };
   }
   if (now - last.createdAt > EASE_IN_AFTER_DAYS * DAY_MS)
-    return { category, minutes: SORT_MINUTES[0], reason: "easeIn" };
+    return { minutes: SORT_MINUTES[0], reason: "easeIn" };
+  if (unrated && last.stoppedEarly && last.unfinished)
+    return { minutes: shorterThan(minutes), reason: "shorter" };
 
   const atThisStep = sessions
     .filter((s) => s.category === category && s.plannedMinutes === minutes)
     .slice(0, SESSIONS_TO_STEP_UP);
   const ready = atThisStep.length === SESSIONS_TO_STEP_UP && atThisStep.every(endedBearable);
-  if (!ready) return { category, minutes, reason: "again" };
+  if (!ready) return { minutes, reason: "again" };
 
   // One thing changes at a time: longer, or a harder kind, never both. Someone who finishes before
   // the time does not need more time. "Mixed" is not on the ladder, so it can only get longer.
+  const rung = SORT_LADDER.indexOf(category);
   const longer = SORT_MINUTES.find((m) => m > minutes);
   const usesTheTime = atThisStep.every((s) => !s.stoppedEarly);
   if (longer && usesTheTime && (rung < 0 || rung >= (LONGER_FROM[minutes] ?? 0)))
-    return { category, minutes: longer, reason: "longer" };
-  const harder = rung < 0 ? undefined : SORT_LADDER[rung + 1];
-  return harder
-    ? { category: harder, minutes, reason: "harder" }
-    : { category, minutes, reason: "again" };
+    return { minutes: longer, reason: "longer" };
+  const idea = rung < 0 ? undefined : SORT_LADDER[rung + 1];
+  return idea ? { minutes, reason: "harder", idea } : { minutes, reason: "again" };
 }
 
 const endedBearable = (s: SortSession) => s.end !== null && s.end <= BEARABLE_END;
 
-/** Shorter if it can be, otherwise an easier kind, otherwise the two-minute try. */
-function stepDown(rung: number, minutes: number): Omit<SortSuggestion, "reason"> {
-  const category = SORT_LADDER[rung] ?? "mixed";
-  const shorter = SORT_MINUTES.filter((m) => m < minutes).pop();
-  if (shorter) return { category, minutes: shorter };
-  const easier = SORT_LADDER[Math.max(rung, 1) - 1] ?? category;
-  return easier === category
-    ? { category, minutes: FIRST_TRY_MINUTES }
-    : { category: easier, minutes };
-}
+/** The next length down, and under the shortest the two-minute try. */
+const shorterThan = (minutes: number): number =>
+  SORT_MINUTES.filter((m) => m < minutes).pop() ?? FIRST_TRY_MINUTES;

@@ -56,6 +56,8 @@ export type SortCategory =
   | "books"
   | "craft"
   | "electronics"
+  | "tools"
+  | "furniture"
   | "gifts"
   | "keepsakes"
   | "mixed";
@@ -200,6 +202,8 @@ export interface SortSession extends Stamped {
   stoppedEarly: boolean;
   /** The one-item try in the onramp. */
   firstTry: boolean;
+  /** There is more to do in this spot, so it is offered again: see sort/places. */
+  unfinished?: boolean;
 }
 
 export interface MaybeBox extends Stamped {
@@ -397,7 +401,7 @@ export interface ThankYou extends Stamped {
 /* --------------------------------------------------------- the whole database */
 
 /** The flows that can be left half-way and picked up again. */
-export type DraftName = "pause" | "sort" | "checkIn" | "lookBack";
+export type DraftName = "pause" | "sort" | "checkIn" | "lookBack" | "maybe";
 
 /**
  * A flow left half-way; id is its DraftName. Stays on this device and never leaves it. `shape` is
