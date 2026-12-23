@@ -7,13 +7,14 @@ import { draw } from "../random";
 import { addDays, DAY_MS, HOUR_MS, journalDateFor } from "../time";
 import type { Change, Data, DateKey, Ms, PauseRecord, Reflection, SortSession } from "../types";
 import {
+  feedBirds,
   gladeView,
   markVisitSeen,
   openOffer,
   openPart,
   passOnThing,
   plantFlowers,
-  PARTS,
+  PRICES,
   rewardPractice,
   rewardReflection,
   seedChoices,
@@ -29,8 +30,8 @@ export interface Person {
   looksBack: (day: number) => boolean;
   /** Reads what the visitors say. */
   reads: boolean;
-  /** Spends seeds as soon as there is something to buy. */
-  spends: boolean;
+  /** Does something with their seeds: as soon as there are enough, about once a week, or never. */
+  spends: "always" | "weekly" | "never";
   /** Takes every thing offered, says no to all, or passes on all they can. */
   things: "takes" | "declines" | "passesOn";
   /** What they log. The rewards must not be able to tell. */
@@ -49,6 +50,10 @@ export interface Night {
   openSpots: number;
   balance: number;
   parts: number;
+  /** Patches of flowers, the small birds and a meal: what the seeds have become, tonight. */
+  lovely: number;
+  /** There were seeds for something, and something to do with them. */
+  could: boolean;
 }
 
 export const FIRST_EVENING: Ms = new Date(2027, 0, 5, 20, 0).getTime();
@@ -64,6 +69,7 @@ export function simulate(
   commit([patchMain(data, "profile", { why: "Room at the table" }, FIRST_EVENING - seed - 1)]);
   const slip = person.logs === "slips";
   const nights: Night[] = [];
+  let shopped = -7;
 
   for (let day = 0; day < days; day++) {
     if (!person.looksBack(day)) continue;
@@ -101,6 +107,8 @@ export function simulate(
     const teller = here.find((v) => v.line === undefined);
     const told = teller && teller.chapter < VISITORS[teller.visitorId as VisitorName].chapters;
     const offered = here.map((v) => openOffer(data, v)).find(Boolean);
+    const view = gladeView(data, date);
+    const choices = seedChoices(data, date);
     nights.push({
       day,
       date,
@@ -109,8 +117,13 @@ export function simulate(
       first: teller?.chapter === 0,
       offer: offered?.kind ?? null,
       openSpots,
-      balance: gladeView(data, date).seeds,
-      parts: gladeOf(data).areas.length - 1,
+      balance: view.seeds,
+      parts: view.parts.length,
+      lovely: view.flowers.length + (view.birds ? 1 : 0),
+      could:
+        (choices.birds && view.seeds >= PRICES.birds) ||
+        (choices.flowers.length > 0 && view.seeds >= PRICES.flowers) ||
+        (choices.guests.length > 0 && view.seeds >= PRICES.meal),
     });
 
     if (person.reads) {
@@ -135,15 +148,24 @@ export function simulate(
         for (const thing of gladeOf(data).spots)
           if (thing && here[0]) commit(passOnThing(data, thing, here[0].visitorId, later, ""));
     }
-    if (person.spends) {
-      const choices = seedChoices(data, date);
-      const part = PARTS.find((p) => choices.parts.includes(p));
+    if (person.spends === "always" || (person.spends === "weekly" && day - shopped >= 7)) {
+      shopped = day;
+      const part = seedChoices(data, date).parts[0];
       if (part) commit(openPart(data, part, at));
-      else {
-        if (choices.flowers[0]) commit(plantFlowers(data, choices.flowers[0], at));
-        const guest = choices.guests[day % Math.max(1, choices.guests.length)];
-        if (guest) commit(setOutMeal(data, guest, at));
-      }
+      // One thing after another, in a different order each time, while the seeds last.
+      const wishes = [
+        () => {
+          const [flower] = seedChoices(data, date).flowers;
+          return flower ? plantFlowers(data, flower, at) : [];
+        },
+        () => feedBirds(data, at),
+        () => {
+          const { guests } = seedChoices(data, date);
+          const guest = guests[day % Math.max(1, guests.length)];
+          return guest ? setOutMeal(data, guest, at) : [];
+        },
+      ];
+      wishes.forEach((_, i) => commit(wishes[(day + i) % wishes.length]!()));
     }
   }
   return { data, nights };

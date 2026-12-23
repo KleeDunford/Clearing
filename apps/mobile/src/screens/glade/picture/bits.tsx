@@ -27,6 +27,7 @@ import type { Mark, Point } from "../art/scene/brush";
 import { Painting } from "../art/scene/painting";
 import type { Box } from "../art/scene/painting";
 import { PALETTES } from "../art/scene/palette";
+import type { Tone } from "../art/scene/palette";
 
 /** Every drawing is made in this square, and stands on its floor at 110, as the things do. */
 const SHEET = { x: 0, y: 0, width: 120, height: 120 };
@@ -169,10 +170,44 @@ function path(): Mark[] {
   ];
 }
 
+/** One small bird, about 26 long, standing at x, y. `down` is how far it has bent to the seeds. */
+function smallBird(x: number, y: number, facing: 1 | -1, down: number, back: Tone): Mark[] {
+  const to = (points: Point[]): Point[] => points.map(([px, py]) => [x + px * facing, y + py]);
+  const head: Point = [8 + down * 3, -19 + down * 11];
+  const [hx, hy] = head;
+  return [
+    { d: closed(to(oval(0, 1, 13, 2.6, 8))), fill: "shadow", opacity: 0.35 },
+    ...[-2, 3].map((leg) => ({
+      d: line(to([[leg, -7], [leg + 1, 0]])), // prettier-ignore
+      edge: "ink" as const,
+      edgeWidth: 1,
+    })),
+    // The tail, then the body, then the head over it.
+    { d: polygon(to([[-7, -14 - down * 2], [-20, -15 - down * 6], [-19, -11 - down * 6], [-6, -9]])), fill: back, edge: "ink", edgeWidth: 0.8 }, // prettier-ignore
+    { d: closed(to([[-10, -13 - down], [-3, -19], [7, -17 + down * 3], [10, -10 + down], [4, -4], [-5, -5]])), fill: "stone", edge: "ink", edgeWidth: 1 }, // prettier-ignore
+    { d: closed(to([[hx - 6, hy - 1], [hx - 1, hy - 6.5], [hx + 5, hy - 2], [hx + 3, hy + 4], [hx - 4, hy + 4]])), fill: back, edge: "ink", edgeWidth: 1 }, // prettier-ignore
+    { d: closed(to([[-11, -13 - down * 2], [-3, -17], [4, -13], [-2, -8], [-12, -10 - down * 2]])), fill: back, edge: "ink", edgeWidth: 0.7 }, // prettier-ignore
+    { d: polygon(to([[hx + 4, hy - 2], [hx + 9, hy + 0.5 + down * 3], [hx + 4, hy + 2]])), fill: "primroseHeart", edge: "ink", edgeWidth: 0.6 }, // prettier-ignore
+    { d: to([[hx + 1.2, hy - 1.4]]).map(([ex, ey]) => dot(ex, ey, 1)).join(""), fill: "ink" }, // prettier-ignore
+  ];
+}
+
+/** Three of them on the grass, and the seeds they came for. */
+function birds(): Mark[] {
+  const r = seeded("small birds");
+  return [
+    { d: many(16, () => dot(between(r, 34, 92), between(r, 100, 113), between(r, 0.8, 1.3))), fill: "primroseHeart", edge: "ink", edgeWidth: 0.3 }, // prettier-ignore
+    ...smallBird(82, 93, -1, 0, "barkShade"),
+    ...smallBird(30, 103, 1, 1, "barkShade"),
+    ...smallBird(74, 112, 1, 0.75, "bluebellShade"),
+  ];
+}
+
 const DRAWINGS = {
   openSpot: openSpot(),
   openSpotOnPaper: onPaper(),
   meal: meal(),
+  birds: birds(),
   path: path(),
 };
 

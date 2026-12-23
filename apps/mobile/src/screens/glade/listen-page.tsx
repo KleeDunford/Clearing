@@ -9,7 +9,7 @@ import {
 import { kitWords } from "@clearing/content/kit";
 import { gladeOf, markVisitSeen, openOffer, respondToOffer, VISITORS } from "@clearing/core";
 import type { Data, OfferAnswer, OpenOffer, ThingId, Visit, VisitorId } from "@clearing/core";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Button, T } from "@/components";
 import { Settle, StepSwap } from "@/components/motion";
@@ -23,7 +23,7 @@ import { Prose } from "./parts/prose";
 import { TheThing } from "./parts/the-thing";
 import { ThingList } from "./parts/thing-list";
 import { useRoom } from "./parts/use-room";
-import { VisitorHead } from "./parts/visitor-head";
+import { VisitorHead, VisitorHero } from "./parts/visitor-head";
 
 type Step =
   | { at: "words"; page: number }
@@ -59,6 +59,11 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
     back: false,
   }));
   const visit = data.visits[place.visitId];
+  // Told is told, also when the page is closed halfway: the same first lines would be waiting
+  // tomorrow, and the day after. It can be opened again tonight, and later under the stories.
+  useEffect(() => {
+    if (open) void commit(markVisitSeen(store.getData(), [place.visitId], now()));
+  }, [open, place.visitId]);
   if (!visit || !isVisitor(visit.visitorId)) return null;
 
   const id = visit.visitorId;
@@ -75,12 +80,6 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
   const lastPage = step.at === "words" && step.page >= pages.length - 1;
 
   const go = (to: Step, back = false) => setPlace({ ...place, step: to, back });
-  /** The visit is read once its last page is left, whichever way they leave it. */
-  const heard = () => void commit(markVisitSeen(store.getData(), [visit.id], now()));
-  const close = () => {
-    if (lastPage) heard();
-    onClose();
-  };
   const answer = (given: OfferAnswer) => {
     if (!offer) return;
     const note = given === "passOn" ? thankYouNote(id, offer.thingId) : "";
@@ -103,16 +102,13 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
       <>
         <Button
           label={glade.visitors.listen(nextVisitor)}
-          onPress={() => {
-            if (lastPage) heard();
-            setPlace({ visitId: next, step: start(data, next), back: false });
-          }}
+          onPress={() => setPlace({ visitId: next, step: start(data, next), back: false })}
         />
         {/* Where there is no room for both, the X does this. */}
-        {!room.tight && <Button kind="quiet" label={glade.visitors.done} onPress={close} />}
+        {!room.tight && <Button kind="quiet" label={glade.visitors.done} onPress={onClose} />}
       </>
     ) : (
-      <Button label={glade.visitors.done} onPress={close} />
+      <Button label={glade.visitors.done} onPress={onClose} />
     );
 
   const footers: Record<Step["at"], ReactNode> = {
@@ -123,13 +119,7 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
           onPress={() => go({ at: "words", page: step.page + 1 })}
         />
       ) : offer ? (
-        <Button
-          label={glade.visitors.next}
-          onPress={() => {
-            heard();
-            go({ at: "offer" });
-          }}
-        />
+        <Button label={glade.visitors.next} onPress={() => go({ at: "offer" })} />
       ) : (
         leave
       ),
@@ -172,17 +162,20 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
   const story = visit.line === undefined && visit.chapter < VISITORS[id].chapters;
   const about =
     speaker === id && story
-      ? [words.title, glade.stories.part(visit.chapter + 1)]
+      ? [glade.stories.next(words.title, visit.chapter + 1)]
       : [visitorWords(speaker).character];
+  // Where something has to be picked, or the screen is small, the words get the picture's room.
+  const portrait = room.small || ["which", "who"].includes(step.at) || !!(asks && offer?.needsSpot);
   return (
-    <BookPage open={open} onClose={close} onBack={before[step.at]} footer={footers[step.at]}>
+    <BookPage
+      open={open}
+      onClose={onClose}
+      onBack={before[step.at]}
+      hero={!portrait && <VisitorHero id={speaker} height={room.hero} />}
+      footer={footers[step.at]}
+    >
       <StepSwap stepKey={visit.id}>
-        <VisitorHead
-          id={speaker}
-          lines={room.tight ? about.slice(1) : about}
-          portrait={room.portrait}
-          compact={room.small || ["which", "who"].includes(step.at) || (asks && offer?.needsSpot)}
-        />
+        <VisitorHead id={speaker} lines={about} portrait={portrait} />
         <StepSwap
           stepKey={step.at === "words" ? `words ${step.page}` : step.at}
           direction={place.back ? "back" : "forward"}

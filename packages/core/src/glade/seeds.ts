@@ -2,16 +2,10 @@
  * Seeds. Every grant has an id made from what earned it ("jg:2027-01-05"), so an edit, a retry or
  * a second device can't pay twice, and deleting a record never takes anything back (I2).
  */
-import { put } from "../data";
-import { journalDateFor } from "../time";
-import type { Change, Data, LedgerEntry, LedgerKind, Ms } from "../types";
-import { MILESTONES, SEEDS, STAMP_EVERY, type MilestoneStep } from "./tables";
-
-export type MilestoneKind = keyof typeof MILESTONES;
-const MILESTONE = {
-  journal: { prefix: "jm:", ledger: "journalMilestone" },
-  practice: { prefix: "pm:", ledger: "practiceMilestone" },
-} as const;
+import { list, put } from "../data";
+import { addDays, journalDateFor } from "../time";
+import type { Change, Data, DateKey, LedgerEntry, LedgerKind, Ms } from "../types";
+import { GIFTS, SEEDS, TIN } from "./tables";
 
 /** Seeds to spend. Never below zero, even if two devices spent the same seeds before a sync. */
 export function seedBalance(data: Data): number {
@@ -26,21 +20,7 @@ export function journalDays(data: Data): number {
   return Object.values(data.ledger).filter((e) => e.kind === "journal").length;
 }
 
-/** Finished practice: each saved Pause and each Sort session counts one, whatever the outcome. */
-export function practiceCount(data: Data): number {
-  return Object.keys(data.pauses).length + Object.keys(data.sorts).length;
-}
-
-export function stepAfter(kind: MilestoneKind, count: number): MilestoneStep {
-  const { steps, every } = MILESTONES[kind];
-  const next = steps.find((s) => s.at > count);
-  if (next) return next;
-  const last = steps[steps.length - 1]!;
-  const rounds = Math.floor((count - last.at) / every) + 1;
-  return { at: last.at + rounds * every, seeds: last.seeds };
-}
-
-export function entry(id: string, kind: LedgerKind, amount: number, now: Ms): Change {
+function entry(id: string, kind: LedgerKind, amount: number, now: Ms): Change {
   const value: LedgerEntry = {
     id,
     kind,
@@ -52,36 +32,60 @@ export function entry(id: string, kind: LedgerKind, amount: number, now: Ms): Ch
   return put("ledger", value);
 }
 
-/** Every milestone reached by `count` that has not been paid. */
-export function unpaidSteps(data: Data, kind: MilestoneKind, count: number): MilestoneStep[] {
-  const steps: MilestoneStep[] = [];
-  for (let s = stepAfter(kind, 0); s.at <= count; s = stepAfter(kind, s.at))
-    if (!data.ledger[MILESTONE[kind].prefix + s.at]) steps.push(s);
-  return steps;
+/** What was earned, and whether some of it had no room in the tin. */
+export interface Earned {
+  changes: Change[];
+  over: boolean;
+}
+type Grant = [id: string, kind: LedgerKind, seeds: number];
+
+/** Puts seeds in the tin, as many as fit. The rest are left for the ground (see `sow`). */
+function earn(data: Data, grants: Grant[], now: Ms): Earned {
+  let room = Math.max(0, TIN - seedBalance(data));
+  let over = false;
+  const changes = grants.map(([id, kind, seeds]) => {
+    const amount = Math.min(seeds, room);
+    room -= amount;
+    over ||= amount < seeds;
+    return entry(id, kind, amount, now);
+  });
+  return { changes, over };
 }
 
-export function payStep(kind: MilestoneKind, step: MilestoneStep, now: Ms): Change {
-  const { prefix, ledger } = MILESTONE[kind];
-  return entry(prefix + step.at, ledger, step.seeds, now);
+/** For one more journal day. The very first brings two extra: enough to do something with. */
+export function earnJournalDay(data: Data, date: DateKey, now: Ms): Earned {
+  const grants: Grant[] = [[`jg:${date}`, "journal", SEEDS.journalDay]];
+  if (!data.ledger.welcome) grants.push(["welcome", "welcome", SEEDS.welcome]);
+  return earn(data, grants, now);
 }
 
-/** Which milestone a ledger entry paid, or null. */
-export function milestoneOf(e: LedgerEntry): { kind: MilestoneKind; at: number } | null {
-  for (const kind of ["journal", "practice"] as const)
-    if (e.kind === MILESTONE[kind].ledger) return { kind, at: Number(e.id.slice(3)) };
-  return null;
+/** For today's and yesterday's practice. The first Pause or Sort of a day brings that day's seed. */
+export function earnPracticeDays(data: Data, now: Ms): Earned {
+  const today = journalDateFor(now);
+  const practiced = new Set(
+    [...list(data, "pauses"), ...list(data, "sorts")].map((p) => p.journalDate),
+  );
+  const grants = [addDays(today, -1), today]
+    .filter((date) => practiced.has(date) && !data.ledger[`pd:${date}`])
+    .map((date): Grant => [`pd:${date}`, "practice", SEEDS.practiceDay]);
+  return earn(data, grants, now);
 }
 
-/** The seeds for one more journal day, before milestones. */
-export function payJournalDay(data: Data, date: string, now: Ms): Change[] {
-  const changes = [entry(`jg:${date}`, "journal", SEEDS.journalDay, now)];
-  if (!data.ledger.welcome) changes.push(entry("welcome", "welcome", SEEDS.welcome, now));
-  // Every one not paid yet, because two devices joining up can jump past a fifth day.
-  const fives = Math.floor((journalDays(data) + 1) / STAMP_EVERY);
-  for (let n = 1; n <= fives; n++)
-    if (!data.ledger[`js:${n}`]) changes.push(entry(`js:${n}`, "stamp", SEEDS.stamp, now));
-  return changes;
+const isGiftDay = (n: number) => {
+  const last = GIFTS.at[GIFTS.at.length - 1]!;
+  return n > last ? (n - last) % GIFTS.every === 0 : (GIFTS.at as readonly number[]).includes(n);
+};
+/** The evenings, counted in all, that bring a gift, up to `count` and not given yet. */
+export function giftsDue(data: Data, count: number): number[] {
+  return Array.from({ length: count }, (_, i) => i + 1).filter(
+    (n) => isGiftDay(n) && !data.ledger[`jm:${n}`],
+  );
 }
+/** Remembers that it was given. The gift itself is in the glade. */
+export const giftGiven = (at: number, now: Ms) => entry(`jm:${at}`, "journalMilestone", 0, now);
+/** Which evening's gift a ledger entry is, or null. */
+export const giftOf = (e: LedgerEntry) =>
+  e.kind === "journalMilestone" ? Number(e.id.slice(3)) : null;
 
 /**
  * Takes seeds for something, or null when there are not enough. Numbered, so the same purchase made

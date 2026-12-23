@@ -31,7 +31,7 @@ export const fingerprint = (record: object | null) => hash(content(record));
 /** Lists where the order or the position is the meaning: one version is taken whole. */
 const WHOLE = new Set(["roadmap", "spots"]);
 /** Numbers and dates that only ever move forward. */
-const FURTHEST = new Set(["furthest", "urgesRidden", "springUntil"]);
+const FURTHEST = new Set(["furthest", "urgesRidden", "springUntil", "birdsUntil"]);
 /** Answers kept by question: joined, the newer answer first. */
 const BY_KEY = new Set(["answers", "fixedAt"]);
 /** Free text worth keeping both versions of. */

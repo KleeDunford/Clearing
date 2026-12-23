@@ -3,10 +3,10 @@ import {
   emptyData,
   exportData,
   gladeView,
+  findings,
   guessVsReal,
   journalDateFor,
   parseBackup,
-  whenItComesIn,
 } from "@clearing/core";
 import { exampleDays } from "./example-days";
 
@@ -26,9 +26,8 @@ it.each([new Date(2027, 0, 26, 9), new Date(2027, 2, 17, 23, 50), new Date(2027,
 
     expect(data.reflections[today]).toBeUndefined();
     expect(guessVsReal(data)).toMatchObject({ ready: true, harder: 1 });
-    const { weekday, dayPart } = whenItComesIn(data, today);
-    expect(weekday).toMatchObject({ ready: true, top: 6 });
-    expect(dayPart).toMatchObject({ ready: true, top: "morning" });
+    const found = findings(data, today).map((f) => f.code);
+    expect(found).toEqual(expect.arrayContaining(["easier", "roomBetter"]));
     const glade = gladeView(data, today);
     expect(glade.unseen.length).toBeGreaterThan(0);
     expect(glade.parts.length).toBeGreaterThan(1);

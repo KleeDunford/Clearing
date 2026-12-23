@@ -7,10 +7,10 @@ import { useData } from "@/data";
 import { space } from "@/theme";
 import { isThing, isVisitor, VisitorPortrait } from "./art/characters";
 import { BookPage } from "./parts/book-page";
-import { Aside, Prose, Rule } from "./parts/prose";
+import { Aside, Prose } from "./parts/prose";
 import { usePlates } from "./parts/plates";
 import { useRoom } from "./parts/use-room";
-import { VisitorHead } from "./parts/visitor-head";
+import { VisitorHead, VisitorHero } from "./parts/visitor-head";
 
 export type Story = ReturnType<typeof storiesSoFar>[number];
 
@@ -62,18 +62,20 @@ export function StoryPage({
   onClose: () => void;
 }) {
   const data = useData();
-  const { small } = useRoom();
+  const { small, hero } = useRoom();
   const words = visitorWords(visitorId);
   const notes = list(data, "thankYous").filter(
     (n) => n.visitorId === visitorId && isThing(n.thingId),
   );
   if (!isVisitor(visitorId)) return null;
   return (
-    <BookPage open={open} onClose={onClose}>
-      <VisitorHead id={visitorId} lines={[words.character]} portrait={168} compact={small} />
-      <T as="heading" center={!small}>
-        {words.title}
-      </T>
+    <BookPage
+      open={open}
+      onClose={onClose}
+      hero={!small && <VisitorHero id={visitorId} height={hero} talks={false} />}
+    >
+      <VisitorHead id={visitorId} lines={[words.character]} portrait={small} />
+      <T as="heading">{words.title}</T>
       {words.story.slice(0, heard).map((part, i) => (
         <View key={i} style={styles.part}>
           <Aside>{glade.stories.part(i + 1)}</Aside>
@@ -83,7 +85,6 @@ export function StoryPage({
       <T tone="inkSoft">{over ? glade.stories.over : glade.stories.going}</T>
       {notes.length > 0 && (
         <View style={styles.notes}>
-          <Rule />
           <T as="heading">{glade.thankYous.title}</T>
           {notes.map((n) => (
             <View key={n.id} style={styles.part}>

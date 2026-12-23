@@ -67,7 +67,10 @@ interface Tempted extends PausePrefill {
   then: Partial<PauseDraft> & Pick<PauseDraft, "outcome">;
 }
 
-/** Saturdays, and mornings, come up more than the rest: that is what Patterns should find. */
+/**
+ * Saturdays, and mornings, come up more than the rest. Three weeks are too few for Patterns to name
+ * them, which is as it would be for anybody.
+ */
 const TEMPTED: Tempted[] = [
   {
     on: [1, 0],

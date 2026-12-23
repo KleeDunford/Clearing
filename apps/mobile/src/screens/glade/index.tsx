@@ -6,22 +6,22 @@ import { useCallback, useRef, useState } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import type { ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, HelpCorner, T } from "@/components";
+import { Button, HelpCorner, LinkRow, Section, Sections, T } from "@/components";
 import { size, space, useTheme } from "@/theme";
+import { Packet } from "./art/packet";
 import { ListenPage } from "./listen-page";
 import { GladePicture } from "./picture/glade-picture";
 import { isDark, pictureSize } from "./picture/places";
 import { SeedsPage } from "./seeds-page";
 import { SpotRow } from "./spot-row";
 import { StoryPage, StoryShelf } from "./stories";
-import { OpenSpotSheet, ThingSheet } from "./thing-sheet";
+import { ThingSheet } from "./thing-sheet";
 import { useGlade } from "./use-glade";
 import { WhoIsHere } from "./who-is-here";
 
 type Over =
   | { kind: "visit"; id: string }
   | { kind: "thing"; id: ThingId }
-  | { kind: "spot" }
   | { kind: "seeds" }
   | { kind: "story"; id: VisitorName };
 
@@ -45,7 +45,6 @@ export function GladeScreen() {
   const close = useCallback(() => setOver((o) => o && { ...o, open: false }), []);
   const onVisit = useCallback((id: string) => show({ kind: "visit", id }), [show]);
   const onThing = useCallback((id: ThingId) => show({ kind: "thing", id }), [show]);
-  const onOpenSpot = useCallback(() => show({ kind: "spot" }), [show]);
 
   /** What was planted, set out or opened a moment ago, in place of the line about the spring. */
   const [news, setNews] = useState<string | null>(null);
@@ -67,7 +66,7 @@ export function GladeScreen() {
   const what = over?.what;
   const page = { open: !!over?.open, onClose: close };
   const story = what?.kind === "story" && stories.find((s) => s.visitorId === what.id);
-  const covered = page.open && what?.kind !== "thing" && what?.kind !== "spot";
+  const covered = page.open && what?.kind !== "thing";
 
   return (
     <View style={[styles.page, { backgroundColor: color.page }]}>
@@ -83,7 +82,6 @@ export function GladeScreen() {
           awake={focused}
           onVisit={onVisit}
           onThing={onThing}
-          onOpenSpot={onOpenSpot}
         />
         <View style={styles.words}>
           <View style={styles.top}>
@@ -100,27 +98,26 @@ export function GladeScreen() {
           )}
           {!first && <WhoIsHere here={view.here} waiting={waiting} onListen={onVisit} />}
           {!first && (
-            <>
-              <View style={styles.part}>
-                <T as="heading">{glade.spots.title}</T>
-                <T tone="inkSoft">{glade.spots.count(view.openSpots)}</T>
-                <SpotRow spots={view.spots} onThing={onThing} onOpenSpot={onOpenSpot} />
-              </View>
-              <View style={styles.part}>
-                <T as="heading">{glade.seeds.title}</T>
-                <T tone="inkSoft">{glade.seeds.have(view.seeds)}</T>
-                <Button
-                  kind="secondary"
-                  label={glade.seeds.open}
+            <Sections>
+              <Section title={glade.spots.title} note={glade.spots.count(view.openSpots)}>
+                <SpotRow spots={view.spots} onThing={onThing} />
+              </Section>
+              <Section title={glade.seeds.title}>
+                <LinkRow
+                  boxed
+                  art={<Packet size={56} />}
+                  title={glade.seeds.open}
+                  detail={glade.seeds.have(view.seeds)}
                   onPress={() => show({ kind: "seeds" })}
                 />
-              </View>
-              <View style={styles.part}>
-                <T as="heading">{glade.stories.title}</T>
-                <T tone="inkSoft">{stories.length ? glade.stories.line : glade.stories.empty}</T>
+              </Section>
+              <Section
+                title={glade.stories.title}
+                note={stories.length ? glade.stories.line : glade.stories.empty}
+              >
                 <StoryShelf stories={stories} onOpen={(id) => show({ kind: "story", id })} />
-              </View>
-            </>
+              </Section>
+            </Sections>
           )}
         </View>
       </ScrollView>
@@ -131,7 +128,6 @@ export function GladeScreen() {
       {what?.kind === "thing" && (
         <ThingSheet key={over!.n} {...page} thingId={what.id} view={view} />
       )}
-      {what?.kind === "spot" && <OpenSpotSheet key={over!.n} {...page} />}
       {what?.kind === "seeds" && <SeedsPage key={over!.n} {...page} view={view} onDone={done} />}
       {story && <StoryPage key={over!.n} {...page} story={story} />}
     </View>
@@ -152,5 +148,4 @@ const styles = StyleSheet.create({
   },
   top: { gap: space.xs, paddingTop: space.s },
   titleLine: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  part: { gap: space.m, paddingTop: space.m },
 });

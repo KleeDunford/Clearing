@@ -335,11 +335,19 @@ export interface CheckIn extends Stamped {
 /* -------------------------------------------------------- the glade (rewards) */
 
 export type LedgerKind =
-  "welcome" | "journal" | "stamp" | "journalMilestone" | "practiceMilestone" | "spend";
+  | "welcome"
+  | "journal"
+  | "practice"
+  | "journalMilestone"
+  | "spend"
+  /** Paid by earlier versions. */
+  | "stamp"
+  | "practiceMilestone";
 
 /**
  * Seeds. The balance is always the sum of the ledger. Ids are derived from what was earned
- * ("jg:2027-01-05"), so an edit, a retry or a second device can never pay twice (I2).
+ * ("jg:2027-01-05"), so an edit, a retry or a second device can never pay twice (I2). An amount of
+ * 0 is something that counted while the seed tin was full.
  */
 export interface LedgerEntry extends Stamped {
   kind: LedgerKind;
@@ -383,6 +391,8 @@ export interface Glade extends Stamped {
   flowers: { kind: string; plantedOn: DateKey; until: DateKey }[];
   /** A meal set out for one visitor, who will come next. */
   meal: { visitorId: VisitorId; setOn: DateKey } | null;
+  /** Seeds are scattered for the small birds, who come by through this journal date. */
+  birdsUntil?: DateKey | null;
   /** Makes the nightly draw differ between people and stay the same across retries. */
   salt: string;
 }

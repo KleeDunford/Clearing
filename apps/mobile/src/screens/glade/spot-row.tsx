@@ -1,4 +1,4 @@
-import { glade, thingWords } from "@clearing/content/glade";
+import { thingWords } from "@clearing/content/glade";
 import type { GladeView, ThingId } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { Tap } from "@/components";
@@ -7,36 +7,33 @@ import { isThing, Thing } from "./art/characters";
 import { capital } from "./parts/thing-list";
 import { Bit } from "./picture/bits";
 
-/** The five spots in a row, larger than they are in the picture and easier to touch. */
+/**
+ * The five spots in a row, larger than they are in the picture and easier to touch. An open one is
+ * a drawing: there is nothing to do with it, and the line above says how many there are.
+ */
 export function SpotRow({
   spots,
   onThing,
-  onOpenSpot,
 }: {
   spots: GladeView["spots"];
   onThing: (thingId: ThingId) => void;
-  onOpenSpot: () => void;
 }) {
   const { isDark } = useTheme();
   return (
     <View style={styles.row}>
       {spots.map((id, i) => {
-        const thing = id && isThing(id) ? id : null;
-        if (id && !thing) return null;
-        return (
+        if (!id)
+          return <Bit key={i} name="openSpotOnPaper" size={56} phase={isDark ? "night" : "day"} />;
+        return isThing(id) ? (
           <Tap
             key={i}
-            onPress={() => (thing ? onThing(thing) : onOpenSpot())}
-            accessibilityLabel={thing ? capital(thingWords(thing).the) : glade.spots.open}
+            onPress={() => onThing(id)}
+            accessibilityLabel={capital(thingWords(id).the)}
             style={styles.spot}
           >
-            {thing ? (
-              <Thing id={thing} size={56} onDark={isDark} lit={isDark} />
-            ) : (
-              <Bit name="openSpotOnPaper" size={56} phase={isDark ? "night" : "day"} />
-            )}
+            <Thing id={id} size={56} onDark={isDark} lit={isDark} />
           </Tap>
-        );
+        ) : null;
       })}
     </View>
   );
