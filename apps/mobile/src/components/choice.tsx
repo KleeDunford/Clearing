@@ -118,7 +118,7 @@ export function Chips<V extends string | number>({
             ]}
           >
             {on && <Icon name="check" size={18} color={color.onBrand} />}
-            <T as="label" tone={on ? "onBrand" : "ink"}>
+            <T as="label" tone={on ? "onBrand" : "ink"} style={styles.chipText}>
               {o.label}
             </T>
           </Tap>
@@ -155,9 +155,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
     minHeight: size.target,
+    maxWidth: "100%",
     borderRadius: radius.pill,
     borderWidth: 1.5,
     paddingHorizontal: space.l + 2,
     paddingVertical: space.s,
   },
+  chipText: { flexShrink: 1 },
 });

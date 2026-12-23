@@ -32,12 +32,20 @@ export function Button({
   testID,
 }: ButtonProps) {
   const { color } = useTheme();
+  const off = disabled && !busy;
   const look = {
     primary: { bg: color.brand, border: color.brand, tone: "onBrand" as const },
     secondary: { bg: color.card, border: color.lineStrong, tone: "ink" as const },
     quiet: { bg: "transparent", border: "transparent", tone: "brand" as const },
     danger: { bg: color.card, border: color.clay, tone: "clay" as const },
   }[kind];
+  // Turned off, it goes flat and grey but can still be read. Fading it would lose the words.
+  if (off)
+    Object.assign(look, {
+      bg: kind === "quiet" ? "transparent" : color.wash,
+      border: "transparent",
+      tone: "inkQuiet",
+    });
   return (
     <Tap
       onPress={onPress}
@@ -48,16 +56,16 @@ export function Button({
       testID={testID}
       style={[styles.button, { backgroundColor: look.bg, borderColor: look.border }, style]}
     >
-      {busy ? (
-        <ActivityIndicator color={color[look.tone]} />
-      ) : (
-        <View style={styles.row}>
-          {icon && <Icon name={icon} size={22} color={color[look.tone]} />}
-          <T as="button" tone={look.tone} center style={styles.label}>
-            {label}
-          </T>
-        </View>
-      )}
+      <View style={styles.row}>
+        {busy ? (
+          <ActivityIndicator color={color[look.tone]} />
+        ) : icon ? (
+          <Icon name={icon} size={22} color={color[look.tone]} />
+        ) : null}
+        <T as="button" tone={look.tone} center style={styles.label}>
+          {label}
+        </T>
+      </View>
     </Tap>
   );
 }
@@ -71,6 +79,7 @@ const styles = StyleSheet.create({
     paddingVertical: space.m,
     alignItems: "center",
     justifyContent: "center",
+    opacity: 1,
   },
   row: { flexDirection: "row", alignItems: "center", gap: space.s },
   label: { flexShrink: 1 },

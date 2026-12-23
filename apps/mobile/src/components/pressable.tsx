@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Platform, Pressable, StyleSheet } from "react-native";
-import type { PressableProps, StyleProp, ViewStyle } from "react-native";
+import type { FocusEvent, PressableProps, StyleProp, ViewStyle } from "react-native";
 import { tap } from "@/services/haptics";
 import { size, useTheme } from "@/theme";
 
@@ -9,6 +9,10 @@ export interface TapProps extends Omit<PressableProps, "style"> {
   /** Off for buttons that give their own feedback. */
   haptic?: boolean;
 }
+
+/** Browsers also focus a button that was clicked. The ring is for people using the keyboard. */
+const fromKeyboard = (e: FocusEvent) =>
+  Platform.OS === "web" && (e.target as unknown as Element).matches(":focus-visible");
 
 /** The base of everything tappable: 48 pt or more, a visible focus ring, a calm press. */
 export function Tap({ style, haptic = true, onPress, disabled, children, ...rest }: TapProps) {
@@ -26,16 +30,14 @@ export function Tap({ style, haptic = true, onPress, disabled, children, ...rest
           onPress(e);
         })
       }
-      onFocus={() => setFocused(true)}
+      onFocus={(e) => setFocused(fromKeyboard(e))}
       onBlur={() => setFocused(false)}
       style={({ pressed }) => [
         styles.base,
+        disabled && styles.disabled,
         style,
         pressed && styles.pressed,
-        disabled && styles.disabled,
-        focused &&
-          Platform.OS === "web" &&
-          ({ outline: `3px solid ${color.gold}`, outlineOffset: 2 } as object),
+        focused && ({ outline: `3px solid ${color.gold}`, outlineOffset: 2 } as object),
       ]}
     >
       {children}
