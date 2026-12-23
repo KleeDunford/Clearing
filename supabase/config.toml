@@ -1,0 +1,64 @@
+# For `supabase start`: a local copy of the whole backend, on Docker. A real project is set up in
+# its dashboard instead; docs/backend/README.md has the steps.
+# Every setting is explained at https://supabase.com/docs/guides/local-development/cli/config
+project_id = "clearing"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.seed]
+enabled = false
+
+# Local emails land here instead of being sent: http://127.0.0.1:54324
+[local_smtp]
+enabled = true
+port = 54324
+
+[studio]
+enabled = true
+port = 54323
+
+# Not used by Clearing. Photos never leave the phone, so there is nothing to store.
+[storage]
+enabled = false
+[realtime]
+enabled = false
+[analytics]
+enabled = false
+
+[auth]
+enabled = true
+# Codes, not links: nothing ever redirects here.
+site_url = "http://127.0.0.1:8081"
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_signup = true
+enable_anonymous_sign_ins = false
+
+[auth.email]
+enabled = true
+# The code already proves the address.
+enable_confirmations = true
+max_frequency = "60s"
+otp_length = 6
+otp_expiry = 3600
+
+# The first code a new person gets, and every one after that. Both must show {{ .Token }}.
+[auth.email.template.confirmation]
+subject = "Your Clearing code"
+content_path = "./supabase/templates/code.html"
+[auth.email.template.magic_link]
+subject = "Your Clearing code"
+content_path = "./supabase/templates/code.html"
+
+[functions.delete-account]
+verify_jwt = true

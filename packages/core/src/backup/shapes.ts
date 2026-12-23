@@ -1,0 +1,372 @@
+/**
+ * Checks that a record from outside (a backup file, another device) has the shape the app expects,
+ * so a damaged or hostile one is left out instead of crashing a screen later.
+ *
+ * The compiler keeps this in step with types/: a new required field or a new allowed word there is
+ * an error here until it is added. Fields these checks don't know are kept, not stripped, so an
+ * older app never throws away what a newer one wrote.
+ */
+import { isDateKey } from "../time";
+import type {
+  Belief,
+  CameIn,
+  CollectionName,
+  Collections,
+  Feeling,
+  Glade,
+  HabitKey,
+  Id,
+  LedgerKind,
+  PauseAnswer,
+  PauseQuestionId,
+  PauseRecord,
+  Place,
+  RoomKind,
+  RoomStep,
+  Route,
+  SafetyAnswer,
+  SafetyItem,
+  SortCategory,
+  SortSession,
+  Visit,
+  WayOut,
+  WentOut,
+} from "../types";
+
+type Check = (value: unknown) => boolean;
+type RequiredKey<T> = { [K in keyof T]-?: object extends Pick<T, K> ? never : K }[keyof T];
+/** A check for every required field of T; optional fields may be listed too. */
+type Fields<T> = Record<RequiredKey<T>, Check>;
+
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+const text: Check = (v) => typeof v === "string" && v.length <= 50_000;
+const flag: Check = (v) => typeof v === "boolean";
+const number: Check = (v) => typeof v === "number" && Number.isFinite(v);
+/** A moment JavaScript can turn into a date. */
+const time: Check = (v) => number(v) && (v as number) >= 0 && (v as number) <= 8.64e15;
+const day: Check = isDateKey;
+const between =
+  (low: number, high: number): Check =>
+  (v) =>
+    Number.isInteger(v) && (v as number) >= low && (v as number) <= high;
+const maybe =
+  (check: Check): Check =>
+  (v) =>
+    v === null || check(v);
+const list =
+  (check: Check): Check =>
+  (v) =>
+    Array.isArray(v) && v.every(check);
+const map =
+  (key: Check, value: Check): Check =>
+  (v) =>
+    isObject(v) && Object.entries(v).every(([k, x]) => key(k) && value(x));
+/** One of the words of a union type. Leaving one out, or adding a wrong one, doesn't compile. */
+function word<T extends string>(words: Record<T, true>): Check {
+  const known = new Set(Object.keys(words));
+  return (v) => typeof v === "string" && known.has(v);
+}
+function shape<T>(fields: Fields<T>): Check {
+  const checks = Object.entries<Check>(fields);
+  return (v) => isObject(v) && checks.every(([key, check]) => check(v[key]));
+}
+
+const belief = word<Belief>({
+  emotional: true,
+  memory: true,
+  control: true,
+  responsibility: true,
+});
+const route = word<Route>({ bought: true, free: true, gift: true, found: true });
+const place = word<Place>({
+  shop: true,
+  online: true,
+  thrift: true,
+  curbside: true,
+  freeTable: true,
+  person: true,
+  home: true,
+  other: true,
+});
+const feeling = word<Feeling>({
+  calm: true,
+  hopeful: true,
+  proud: true,
+  tired: true,
+  lonely: true,
+  anxious: true,
+  sad: true,
+  bored: true,
+  overwhelmed: true,
+  irritated: true,
+});
+const category = word<SortCategory>({
+  rubbish: true,
+  packaging: true,
+  junkMail: true,
+  expiredFood: true,
+  papers: true,
+  clothes: true,
+  kitchen: true,
+  books: true,
+  craft: true,
+  electronics: true,
+  gifts: true,
+  keepsakes: true,
+  mixed: true,
+});
+const way = word<WayOut>({
+  donate: true,
+  giveTo: true,
+  recycle: true,
+  bin: true,
+  sell: true,
+  return: true,
+});
+const habit = word<HabitKey>({ reflect: true, pause: true, sort: true, place: true, safe: true });
+const pauseQuestion = word<PauseQuestionId>({
+  alreadyHave: true,
+  useSoon: true,
+  whereLive: true,
+  getLater: true,
+  helpsGoal: true,
+});
+const pauseAnswer = word<PauseAnswer>({ yes: true, no: true, unsure: true });
+const roomKind = word<RoomKind>({
+  kitchen: true,
+  bedroom: true,
+  bathroom: true,
+  living: true,
+  hall: true,
+  dining: true,
+  office: true,
+  garage: true,
+  outside: true,
+  other: true,
+});
+const safetyItem = word<SafetyItem>({
+  exits: true,
+  paths: true,
+  stairs: true,
+  stove: true,
+  heaters: true,
+  alarms: true,
+  outlets: true,
+  bathroom: true,
+  bed: true,
+  water: true,
+  housing: true,
+});
+const safetyAnswer = word<SafetyAnswer>({ ok: true, problem: true, unsure: true, na: true });
+const ledgerKind = word<LedgerKind>({
+  welcome: true,
+  journal: true,
+  stamp: true,
+  journalMilestone: true,
+  practiceMilestone: true,
+  spend: true,
+});
+
+const rating = between(0, 10);
+const answers = map(text, (v) => text(v) || number(v) || list(text)(v));
+const stamped = { id: text, createdAt: time, updatedAt: time };
+
+type Synced = Exclude<CollectionName, "settings">;
+const SHAPES: { [C in Synced]: Check } = {
+  profile: shape<Collections["profile"]>({
+    ...stamped,
+    audience: word({ me: true, supporter: true }),
+    values: list(text),
+    why: text,
+    acquires: list(route),
+    answers,
+    roadmap: list(habit),
+    firstRoomId: maybe(text),
+    onrampDoneAt: maybe(time),
+    acknowledgedAt: maybe(time),
+  }),
+  course: shape<Collections["course"]>({
+    ...stamped,
+    cardIndex: between(0, 1000),
+    furthest: between(0, 1000),
+    answers,
+    completedAt: maybe(time),
+  }),
+  pauses: shape<PauseRecord>({
+    ...stamped,
+    journalDate: day,
+    item: text,
+    photoId: maybe(text),
+    place,
+    route,
+    price: maybe(number),
+    answers: map(pauseQuestion, pauseAnswer),
+    homeSpot: text,
+    verdict: maybe(word({ needed: true, notNeeded: true, between: true })),
+    verdictChanged: flag,
+    beliefs: list(belief),
+    feeling: maybe(feeling),
+    reframesSeen: list(text),
+    reframeHelped: maybe(text),
+    urgeBefore: maybe(rating),
+    urgeAfter: maybe(rating),
+    messageToSelf: text,
+    outcome: word({ left: true, waiting: true, took: true }),
+    waitUntil: maybe(day),
+    waitResult: maybe(word({ left: true, took: true })),
+    practiceTrip: flag,
+  }),
+  sorts: shape<SortSession>({
+    ...stamped,
+    journalDate: day,
+    area: text,
+    roomId: maybe(text),
+    category,
+    plannedMinutes: number,
+    actualSeconds: number,
+    predicted: rating,
+    peak: maybe(rating),
+    end: maybe(rating),
+    counts: maybe(
+      shape<NonNullable<SortSession["counts"]>>({ keep: number, letGo: number, maybe: number }),
+    ),
+    beliefs: list(belief),
+    hardest: text,
+    easier: text,
+    reframeHelped: maybe(text),
+    letGoPlan: maybe(shape<NonNullable<SortSession["letGoPlan"]>>({ way, when: day, done: flag })),
+    maybeBoxId: maybe(text),
+    stoppedEarly: flag,
+    firstTry: flag,
+  }),
+  maybeBoxes: shape<Collections["maybeBoxes"]>({
+    ...stamped,
+    journalDate: day,
+    label: text,
+    where: text,
+    revisitOn: day,
+    sortId: maybe(text),
+    neededAnything: maybe(flag),
+    outcome: maybe(word({ letGo: true, keptSome: true, waitMore: true })),
+    revisitedAt: maybe(time),
+    note: text,
+  }),
+  memories: shape<Collections["memories"]>({
+    ...stamped,
+    journalDate: day,
+    item: text,
+    sentence: text,
+    photoId: maybe(text),
+  }),
+  ownWords: shape<Collections["ownWords"]>({
+    ...stamped,
+    kind: word({ reframe: true, rule: true }),
+    text,
+    belief: maybe(belief),
+  }),
+  reflections: shape<Collections["reflections"]>({
+    ...stamped,
+    id: day,
+    cameIn: list(shape<CameIn>({ id: text, what: text, route, pauseId: maybe(text) })),
+    wentOut: list(shape<WentOut>({ id: text, what: text, way, sortId: maybe(text) })),
+    pauseIds: list(text),
+    sortIds: list(text),
+    urgesRidden: number,
+    feelings: list(feeling),
+    beliefs: list(belief),
+    reframe: text,
+    learned: text,
+    dayRating: maybe(between(1, 5)),
+  }),
+  rooms: shape<Collections["rooms"]>({
+    ...stamped,
+    name: text,
+    kind: roomKind,
+    purpose: text,
+    steps: list(shape<RoomStep>({ id: text, text, safety: flag, doneAt: maybe(time) })),
+    order: number,
+    archived: flag,
+  }),
+  roomRatings: shape<Collections["roomRatings"]>({
+    ...stamped,
+    roomId: text,
+    journalDate: day,
+    use: between(1, 5),
+    note: text,
+  }),
+  safety: shape<Collections["safety"]>({
+    ...stamped,
+    answers: map(safetyItem, safetyAnswer),
+    fixedAt: map(safetyItem, time),
+  }),
+  checkIns: shape<Collections["checkIns"]>({
+    ...stamped,
+    journalDate: day,
+    answers: shape<Collections["checkIns"]["answers"]>({
+      space: between(0, 4),
+      lettingGo: between(0, 4),
+      bringingIn: between(0, 4),
+      distress: between(0, 4),
+      life: between(0, 4),
+    }),
+    note: text,
+  }),
+  ledger: shape<Collections["ledger"]>({
+    ...stamped,
+    kind: ledgerKind,
+    amount: between(-1_000_000, 1_000_000),
+    journalDate: day,
+  }),
+  visits: shape<Visit>({
+    ...stamped,
+    journalDate: day,
+    visitorId: text,
+    chapter: number,
+    offer: maybe(
+      shape<NonNullable<Visit["offer"]>>({
+        kind: word({ gives: true, asks: true }),
+        thingId: text,
+      }),
+    ),
+    offerResult: maybe(word({ accepted: true, declined: true, passedOn: true })),
+    seenAt: maybe(time),
+  }),
+  glade: shape<Glade>({
+    ...stamped,
+    spots: list(maybe(text)),
+    springUntil: maybe(day),
+    areas: list(text),
+    flowers: list(shape<Glade["flowers"][number]>({ kind: text, plantedOn: day, until: day })),
+    meal: maybe(shape<NonNullable<Glade["meal"]>>({ visitorId: text, setOn: day })),
+    salt: text,
+  }),
+  thankYous: shape<Collections["thankYous"]>({
+    ...stamped,
+    journalDate: day,
+    visitorId: text,
+    thingId: text,
+    text,
+  }),
+};
+
+/** Records are looked up by id in plain objects, so "constructor" and friends can't be ids. */
+const isId = (id: unknown): id is Id =>
+  typeof id === "string" && id.length > 0 && id.length <= 200 && !(id in Object.prototype);
+
+/** Nothing in types/ is nested deeper than this. Stops a file built to exhaust the phone. */
+const MAX_DEPTH = 6;
+const shallow = (v: unknown, left = MAX_DEPTH): boolean =>
+  typeof v !== "object" ||
+  v === null ||
+  (left > 0 && Object.values(v).every((x) => shallow(x, left - 1)));
+
+/** True when `value` can safely be stored as a record of this collection. */
+export function isRecord<C extends CollectionName>(
+  collection: C,
+  value: unknown,
+): value is Collections[C] {
+  const check = SHAPES[collection as Synced] as Check | undefined;
+  return !!check && isObject(value) && isId(value.id) && shallow(value) && check(value);
+}

@@ -1,0 +1,203 @@
+import { applyChanges, emptyData, patchMain, put, SCHEMA_VERSION } from "../data";
+import type { Data, LedgerEntry, PauseRecord, Reflection } from "../types";
+import { exportData, importChanges, parseBackup, readRecord } from ".";
+import type { Migrations } from ".";
+
+const NOW = 1_800_000_000_000;
+const stamp = (id: string, at: number) => ({ id, createdAt: at, updatedAt: at });
+
+const reflection = (date: string, at: number, learned = ""): Reflection => ({
+  ...stamp(date, at),
+  cameIn: [{ id: "c1", what: "A lamp", route: "free", pauseId: null }],
+  wentOut: [],
+  pauseIds: [],
+  sortIds: [],
+  urgesRidden: 1,
+  feelings: ["tired"],
+  beliefs: [],
+  reframe: "",
+  learned,
+  dayRating: 3,
+});
+const seeds = (id: string, amount: number, at = 5): LedgerEntry => ({
+  ...stamp(id, at),
+  kind: "journal",
+  amount,
+  journalDate: "2027-01-05",
+});
+const pause = (id: string): PauseRecord => ({
+  ...stamp(id, 5),
+  journalDate: "2027-01-05",
+  item: "Lamp",
+  photoId: "photo-1",
+  place: "shop",
+  route: "bought",
+  price: 4.5,
+  answers: { alreadyHave: "yes" },
+  homeSpot: "",
+  verdict: null,
+  verdictChanged: false,
+  beliefs: ["memory"],
+  feeling: null,
+  reframesSeen: [],
+  reframeHelped: null,
+  urgeBefore: 7,
+  urgeAfter: null,
+  messageToSelf: "",
+  outcome: "left",
+  waitUntil: null,
+  waitResult: null,
+  practiceTrip: false,
+});
+
+const start = emptyData();
+const mine: Data = applyChanges(start, [
+  patchMain(start, "profile", { why: "Have my sister to stay" }, 10),
+  patchMain(start, "settings", { discreet: true }, 10),
+  patchMain(start, "glade", { areas: ["glade", "pond"], salt: "old" }, 10),
+  put("reflections", reflection("2027-01-05", 10, "It passed")),
+  put("ledger", seeds("jg:2027-01-05", 10)),
+  put("pauses", pause("p1")),
+]);
+const file = (data = mine) => JSON.stringify(exportData(data, NOW, "0.1.0"));
+const opened = (text: string) => {
+  const parsed = parseBackup(text);
+  if (!parsed.ok) throw new Error(parsed.problem);
+  return parsed;
+};
+
+test("a backup brings everything to an empty device, except settings", () => {
+  const { backup, dropped } = opened(file());
+  expect(dropped).toBe(0);
+  expect(backup).toMatchObject({ exportedAt: NOW, appVersion: "0.1.0", photosIncluded: false });
+  const there = applyChanges(emptyData(), importChanges(emptyData(), backup, NOW));
+  expect(there).toEqual({ ...mine, settings: {} });
+  expect(file()).not.toContain("discreet");
+});
+
+test("bringing in the same file again changes nothing", () => {
+  expect(importChanges(mine, opened(file()).backup, NOW)).toEqual([]);
+});
+
+test("the newer version of a record wins, and nothing is deleted", () => {
+  const here = applyChanges(mine, [
+    put("reflections", reflection("2027-01-05", 50, "Edited since")),
+    put("reflections", reflection("2027-01-06", 50)),
+  ]);
+  expect(importChanges(here, opened(file()).backup, NOW)).toEqual([]);
+  const older = applyChanges(emptyData(), [put("reflections", reflection("2027-01-05", 3))]);
+  const after = applyChanges(older, importChanges(older, opened(file()).backup, NOW));
+  expect(after.reflections["2027-01-05"]!.learned).toBe("It passed");
+});
+
+test("seeds are joined by id and never paid twice", () => {
+  const here = applyChanges(emptyData(), [
+    put("ledger", seeds("jg:2027-01-05", 10, 1)),
+    put("ledger", seeds("jg:2027-01-06", 10)),
+  ]);
+  const after = applyChanges(here, importChanges(here, opened(file()).backup, NOW));
+  expect(Object.keys(after.ledger).sort()).toEqual(["jg:2027-01-05", "jg:2027-01-06"]);
+  expect(after.ledger["jg:2027-01-05"]!.createdAt).toBe(1);
+});
+
+test("a fresh start on a new phone doesn't hide what was reached on the old one", () => {
+  const fresh = applyChanges(emptyData(), [
+    patchMain(emptyData(), "profile", { values: ["cook"], onrampDoneAt: 900 }, 900),
+    patchMain(emptyData(), "glade", { salt: "new" }, 900),
+  ]);
+  const after = applyChanges(fresh, importChanges(fresh, opened(file()).backup, NOW));
+  expect(after.glade.main).toMatchObject({ areas: ["glade", "pond"], salt: "old" });
+  expect(after.profile.main).toMatchObject({ why: "Have my sister to stay", values: ["cook"] });
+  expect(importChanges(after, opened(file()).backup, NOW)).toEqual([]);
+});
+
+test("a file from a clock in the future can't outrank what is written later", () => {
+  const { backup } = opened(
+    file(applyChanges(mine, [put("reflections", reflection("2027-01-05", NOW * 2, "Future"))])),
+  );
+  const [change] = importChanges(emptyData(), backup, NOW).filter(
+    (c) => c.collection === "reflections",
+  );
+  expect(change!.value!.updatedAt).toBe(NOW);
+});
+
+test("a wrong, newer or cut-off file is told apart", () => {
+  const problem = (text: string) => {
+    const parsed = parseBackup(text);
+    return parsed.ok ? "none" : parsed.problem;
+  };
+  for (const text of ["", "hello", "null", "[]", "7", '{"a":1}'])
+    expect(problem(text)).toBe("notClearing");
+  expect(problem(file().slice(0, -40))).toBe("damaged");
+  expect(problem(JSON.stringify({ ...JSON.parse(file()), records: null }))).toBe("damaged");
+  expect(problem(JSON.stringify({ ...JSON.parse(file()), records: { rooms: [1, 2] } }))).toBe(
+    "damaged",
+  );
+  expect(problem(JSON.stringify({ ...JSON.parse(file()), schema: SCHEMA_VERSION + 1 }))).toBe(
+    "newerVersion",
+  );
+});
+
+test("records that could crash the app are left out and counted; the rest come in", () => {
+  const good = pause("ok");
+  const deep = JSON.parse(`${"[".repeat(1000)}${"]".repeat(1000)}`);
+  const bad: unknown[] = [
+    null,
+    "text",
+    { ...good, id: "" },
+    { ...good, id: "__proto__" },
+    { ...good, id: "constructor" },
+    { ...good, item: undefined },
+    { ...good, item: { toString: 1 } },
+    { ...good, journalDate: "2027-02-31" },
+    { ...good, createdAt: 1e300 },
+    { ...good, place: "constructor" },
+    { ...good, beliefs: "memory" },
+    { ...good, answers: { alreadyHave: "perhaps" } },
+    { ...good, urgeBefore: 11 },
+    { ...good, extra: deep },
+  ];
+  const raw = JSON.stringify({
+    ...JSON.parse(file(emptyData())),
+    records: { pauses: [...bad, good], settings: [{ id: "main" }], nonsense: [{}], rooms: 4 },
+  });
+  const { backup, dropped } = opened(raw);
+  expect(backup.records.pauses).toEqual([good]);
+  expect(dropped).toBe(bad.length + 3);
+  expect(importChanges(emptyData(), backup, NOW)).toHaveLength(1);
+});
+
+test("a field a newer app added is kept, not stripped", () => {
+  const { backup } = opened(
+    JSON.stringify({
+      ...JSON.parse(file(emptyData())),
+      records: { pauses: [{ ...pause("p"), colour: "blue" }] },
+    }),
+  );
+  expect(backup.records.pauses![0]).toHaveProperty("colour", "blue");
+});
+
+test("how a migration works: one step per version, in order", () => {
+  // Suppose version 1 called a memory's sentence "words", and version 2 had no item.
+  const migrations: Migrations = {
+    1: (collection, record) => {
+      if (collection !== "memories") return record;
+      const { words, ...rest } = record as { words: string };
+      return { ...rest, sentence: words };
+    },
+    2: (collection, record) =>
+      collection === "memories" ? { ...(record as object), item: "" } : record,
+  };
+  const old = {
+    ...stamp("m", 1),
+    journalDate: "2027-01-05",
+    photoId: null,
+    words: "Gran's kitchen",
+  };
+  expect(readRecord("memories", old, 1, migrations, 3)).toMatchObject({
+    sentence: "Gran's kitchen",
+    item: "",
+  });
+  expect(readRecord("memories", old, 1)).toBeNull();
+  expect(readRecord("rooms", null, 1, { 1: () => JSON.parse("{") }, 2)).toBeNull();
+});
