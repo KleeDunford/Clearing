@@ -93,6 +93,18 @@ select test.refused($$update public.records set updated_at = 5$$, '42501', 'nobo
 select test.refused($$delete from public.records$$, '42501', 'nobody can delete from the table directly');
 select test.refused($$truncate public.records$$, '42501', 'nobody can empty the table');
 
+\echo 'A password somebody else set for her address'
+select set_config('request.jwt.claims', (:'ann'::jsonb || '{"amr":[{"method":"password","timestamp":1}]}')::text, false) \g /dev/null
+select test.ok((select count(*) from public.records) = 0, 'a sign-in with a password sees nothing in the table');
+select test.ok(jsonb_array_length(public.pull_records(0) -> 'rows') = 0, 'nor through pull_records');
+select test.refused($$select public.push_records(test.row('rooms', 'attic', 1))$$, 'CL002', 'and cannot write');
+select test.refused($$select public.delete_my_records()$$, '42501', 'or delete');
+select set_config('request.jwt.claims', (:'ann'::jsonb || '{"amr":["password"]}')::text, false) \g /dev/null
+select test.ok((select count(*) from public.records) = 0, 'also when the token lists it the short way');
+select set_config('request.jwt.claims', (:'ann'::jsonb || '{"amr":[{"method":"otp","timestamp":1}]}')::text, false) \g /dev/null
+select test.ok(test.text_of('reflections', '2027-01-05') = 'Ann wrote this', 'a sign-in with a code sees her records');
+select set_config('request.jwt.claims', :'ann', false) \g /dev/null
+
 \echo 'Newer wins'
 select test.ok(test.push(test.row('rooms', 'kitchen', 2000, null, 'first')) = 'saved', 'first write');
 select test.ok(test.push(test.row('rooms', 'kitchen', 1500, 2000, 'older')) = 'kept', 'an older write loses');

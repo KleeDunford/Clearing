@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.121.0";
-import { handle } from "./handler.ts";
+import { handle, usedPassword } from "./handler.ts";
 
 /** Supabase provides these to every function. Newer projects have a list of named secret keys. */
 function secretKey(): string {
@@ -18,7 +18,7 @@ Deno.serve((req) => {
       const { data, error } = await auth.getUser(token);
       // A refused token is an answer. Anything else is a problem worth reporting as one.
       if (error && !(error.status && error.status >= 400 && error.status < 500)) throw error;
-      return data.user?.id ?? null;
+      return data.user && !usedPassword(token) ? data.user.id : null;
     },
     async delete(userId) {
       const { error } = await auth.admin.deleteUser(userId);

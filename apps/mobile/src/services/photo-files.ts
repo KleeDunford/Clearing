@@ -7,7 +7,8 @@ import { Directory, File, Paths } from "expo-file-system";
 import type { ImageResult } from "expo-image-manipulator";
 
 const folder = () => new Directory(Paths.document, "photos");
-const fileOf = (id: Id) => new File(folder(), `${id}.jpg`);
+/** An id can come out of a backup file someone was sent, so one that looks like a path isn't one. */
+const fileOf = (id: Id) => new File(folder(), `${id.replace(/[^\w-]/g, "")}.jpg`);
 
 /** False when there was no room. */
 export async function keepPhoto(id: Id, image: ImageResult): Promise<boolean> {
@@ -16,6 +17,7 @@ export async function keepPhoto(id: Id, image: ImageResult): Promise<boolean> {
     await new File(image.uri).move(fileOf(id));
     return true;
   } catch {
+    dropPickedCopy(image.uri);
     return false;
   }
 }
@@ -50,5 +52,16 @@ export function dropPickedCopy(uri: string) {
     if (uri.startsWith(Paths.cache.uri)) new File(uri).delete();
   } catch {
     // The phone empties the cache by itself in time.
+  }
+}
+
+/** Where the camera, the pickers and expo-image-manipulator put their copies, by their own names. */
+const COPIES = ["ImagePicker", "ImageManipulator", "DocumentPicker"];
+
+/** Copies left behind when the phone closed the app half-way, with the camera open for instance. */
+export function clearPickedCopies() {
+  for (const name of COPIES) {
+    const copies = new Directory(Paths.cache, name);
+    if (copies.exists) copies.delete();
   }
 }

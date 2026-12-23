@@ -47,3 +47,35 @@ test("one that was cut off while saving reads as signed out, never as something 
   ).rejects.toThrow("killed");
   expect(await sessionStorage.getItem(SESSION_KEY)).toBeNull();
 });
+
+test("a browser with no room left keeps the renewed sign-in, not the one that stopped working", async () => {
+  const kept: Record<string, string> = {};
+  let full = false;
+  Object.assign(globalThis, {
+    localStorage: {
+      getItem: (key: string) => kept[key] ?? null,
+      setItem(key: string, value: string) {
+        if (full) throw new Error("QuotaExceededError");
+        kept[key] = value;
+      },
+      removeItem: (key: string) => void delete kept[key],
+    },
+  });
+  let browser!: typeof sessionStorage;
+  jest.isolateModules(() => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    require("react-native").Platform.OS = "web";
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    browser = require("./session-storage").sessionStorage;
+  });
+  await browser.setItem(SESSION_KEY, "first");
+  full = true;
+  await browser.setItem(SESSION_KEY, "renewed");
+  expect(await browser.getItem(SESSION_KEY)).toBe("renewed");
+  expect(kept).toEqual({}); // After a reload: signed out, and not signed in with something dead.
+  full = false;
+  await browser.setItem(SESSION_KEY, "again");
+  expect(await browser.getItem(SESSION_KEY)).toBe("again");
+  await browser.removeItem(SESSION_KEY);
+  expect(await browser.getItem(SESSION_KEY)).toBeNull();
+});

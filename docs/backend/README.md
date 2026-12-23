@@ -80,6 +80,7 @@ Two limits to know about: with your own sender, Supabase still sends at most 30 
 What is true, and what the app may say:
 
 - **Only the person's own sign-in can read their records.** The database enforces this for every request, and the tests prove it.
+- **A sign-in made with a password opens nothing.** Supabase's sign-up takes a password with anybody's address, and one user reports that it survives when the owner of the address confirms it later [8]. Nobody at Supabase has confirmed that, and it hasn't been tried here. The app has no passwords, so the database and the delete function turn such a sign-in away.
 - **The connection is encrypted, and so are the disks** the database is on [6].
 - **It is not end-to-end encrypted.** Whoever runs the Supabase project can read the records in its dashboard, and so could Supabase, or someone who got into either account. **Never say "only you can read it".**
 - Photos and device settings are never sent. The database refuses settings even if an app tried.
@@ -109,3 +110,4 @@ Read on 2026-12-23.
 5. https://supabase.com/docs/guides/auth/rate-limits
 6. https://supabase.com/security
 7. https://supabase.com/docs/guides/auth/sessions (a signed-out device's token works until it expires; how to check for that)
+8. https://github.com/orgs/supabase/discussions/29327 (a user's report, without an answer). How a token says which way someone signed in: https://supabase.com/docs/guides/auth/jwt-fields

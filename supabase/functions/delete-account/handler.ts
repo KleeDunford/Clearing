@@ -10,6 +10,18 @@ export interface Accounts {
   delete(userId: string): Promise<void>;
 }
 
+/**
+ * Clearing has no passwords, so one that works was set by somebody else: see records_owner() in
+ * the migration. Read it only from a token the auth server has accepted.
+ */
+export function usedPassword(token: string): boolean {
+  const part = token.split(".")[1] ?? "";
+  const { amr = [] } = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/"))) as {
+    amr?: (string | { method: string })[];
+  };
+  return amr.some((how) => (typeof how === "string" ? how : how.method) === "password");
+}
+
 const HEADERS = {
   // The web app may be served from any address; the token is what proves who is asking.
   "Access-Control-Allow-Origin": "*",

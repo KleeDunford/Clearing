@@ -45,7 +45,7 @@ export const privacy: {
       heading: "Where it is kept",
       body: [
         "On this device, in Clearing's own storage. In a browser, it's in that browser. It goes if you delete the browser's data, and some browsers do that themselves when you haven't opened a site for a week or so.",
-        "Clearing has no lock of its own. Anyone who can unlock this device and open the app can read what's in it.",
+        "Clearing has no lock of its own. Anyone who can unlock this device and open the app can read what's in it. The page you had open last can also show in a phone's list of open apps.",
       ],
     },
     {
@@ -54,6 +54,7 @@ export const privacy: {
       items: [
         "You share a message. The words in the box go to the person you pick, and nothing else does.",
         "You save a backup file. It goes where you put it.",
+        "You call, text or open a website from Help. That can show in your phone's own history.",
       ],
       accountItem: "You sign in to an account. Your entries are then copied online.",
       after: [

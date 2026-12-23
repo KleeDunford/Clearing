@@ -50,20 +50,23 @@ const phone = {
   },
 };
 
-/** A browser that blocks storage keeps the sign-in until the page closes. */
+/** A browser that blocks storage, or has no room left, keeps the sign-in until the page closes. */
 const memory = new Map<string, string>();
 const browser = {
   async getItem(key: string): Promise<string | null> {
     try {
-      return globalThis.localStorage.getItem(key);
+      return memory.get(key) ?? globalThis.localStorage.getItem(key);
     } catch {
-      return memory.get(key) ?? null;
+      return null;
     }
   },
   async setItem(key: string, value: string): Promise<void> {
+    memory.delete(key);
     try {
       globalThis.localStorage.setItem(key, value);
     } catch {
+      // What is stored is older, and stops working once it has been renewed.
+      await browser.removeItem(key);
       memory.set(key, value);
     }
   },

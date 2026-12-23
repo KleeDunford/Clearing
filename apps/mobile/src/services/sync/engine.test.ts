@@ -361,16 +361,51 @@ test("a sign-in ended from elsewhere asks for a new code", async () => {
   });
 });
 
+/** As services/erase.ts does it. */
+const erase = ({ store, sync }: App) => settle(Promise.all([sync.forget(), store.erase()]));
+
 test("erasing everything on the device ends the sign-in and leaves the online copy", async () => {
   const app = await openApp();
   await app.store.commit([put("ownWords", note("a"))]);
   await signIn(app);
-  await settle(app.store.erase());
-  await jest.advanceTimersByTimeAsync(1000);
-  expect(app.sync.getStatus().state).toBe("signedOut");
+  await erase(app);
+  expect(app.sync.getStatus()).toMatchObject({ state: "signedOut", email: null });
+  expect(calls).toContain("signOut here");
   expect(clearSession).toHaveBeenCalled();
   expect(await AsyncStorage.getAllKeys()).toEqual([]);
   expect(online()).toEqual(["a"]);
+});
+
+test("erasing also forgets a sign-in that never got to copying, and the address it was for", async () => {
+  const app = await openApp();
+  await app.store.commit([put("ownWords", note("a"))]);
+  await signIn(app);
+  await settle(app.sync.signOut());
+  accountId = "ben";
+  await signIn(app, "ben@example.com");
+  expect(app.sync.getStatus().problem).toBe("otherAccount");
+  clearSession.mockClear();
+  await erase(app);
+  expect(app.sync.getStatus()).toMatchObject({ state: "signedOut", problem: null, email: null });
+  expect(clearSession).toHaveBeenCalled();
+
+  await settle(app.sync.sendCode("cat@example.com"));
+  expect(app.sync.getStatus()).toMatchObject({ state: "codeSent", email: "cat@example.com" });
+  await erase(app);
+  expect(app.sync.getStatus()).toMatchObject({ state: "signedOut", email: null });
+});
+
+test("erasing says so when the sign-in may still be here, and doesn't wait long for the server", async () => {
+  const app = await openApp();
+  await signIn(app);
+  app.open.mockImplementationOnce(() => new Promise(() => {})); // Never answers.
+  clearSession.mockRejectedValueOnce(new Error("locked"));
+  const forgotten = app.sync.forget().then(
+    () => "gone",
+    () => "failed",
+  );
+  await jest.advanceTimersByTimeAsync(6000);
+  expect(await forgotten).toBe("failed");
 });
 
 test("a copy that arrives while everything is being erased is not written back", async () => {
@@ -387,7 +422,7 @@ test("a copy that arrives while everything is being erased is not written back",
     await new Promise((done) => setTimeout(done, 200)); // A slow phone.
   });
   void app.sync.syncNow();
-  await settle(app.store.erase());
+  await erase(app);
   expect(await AsyncStorage.getAllKeys()).toEqual([]);
   expect(app.store.getData().ownWords).toEqual({});
 });

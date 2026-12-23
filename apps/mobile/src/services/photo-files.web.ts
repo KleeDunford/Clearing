@@ -59,3 +59,6 @@ export function deleteAllPhotos() {
 export function dropPickedCopy(uri: string) {
   URL.revokeObjectURL(uri);
 }
+
+/** A browser leaves no copies behind. */
+export function clearPickedCopies() {}

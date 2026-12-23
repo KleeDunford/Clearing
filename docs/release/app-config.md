@@ -52,3 +52,17 @@ It also says that Clearing collects an email address and the person's own writin
 | `production`  | For the stores. The build number goes up by itself.                                                                                                       |
 
 Nothing in the file is secret. Signing keys are made and kept by EAS the first time you build.
+
+## If the web app is put online
+
+Set these headers at the web host. With the first, the browser blocks the page from fetching from, or posting to, any other site. Links the person presses still open. Checked on 2026-12-23 with an ordinary build in Chromium only: the main screens, adding a photo and saving a backup file all work under it.
+
+```
+Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+```
+
+- With the online copy on, add the Supabase project's address to `connect-src`, or signing in fails.
+- They don't fit the one-file preview, which has its scripts and fonts written into the page.
+- After a change to `app.json`, export with `--clear`. Otherwise the web build can still carry the old settings.

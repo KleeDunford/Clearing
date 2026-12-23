@@ -8,7 +8,7 @@ export const photoWords = {
   choose: "Choose one you have",
   remove: "Remove the photo",
   /** Always shown where a photo is added. */
-  note: "Photos stay on this device. They aren't in your backups, so they won't move to a new phone.",
+  note: "Clearing never sends your photos anywhere. A backup file leaves them out, so they won't move to a new phone.",
   label: (item: string) => (item ? `Your photo of ${item}` : "Your photo"),
   missing: "The photo isn't on this device.",
   denied:
