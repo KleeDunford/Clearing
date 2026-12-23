@@ -104,7 +104,14 @@ export interface Settings extends Stamped {
   nudge: { on: boolean; time: string; weekdays: number[] };
   /** Hide item names and notes on the Today screen, for shared homes. */
   discreet: boolean;
+  /** The evening look-back shows only what came in, what went out and how the day felt. */
+  shortLookBack?: boolean;
+  /** For each kind of "you may need less of this" offer: not before this date. See needless/. */
+  lessAskAgain?: Partial<Record<LessKind, DateKey>>;
 }
+
+/** What the app can offer to thin out once a habit has settled. */
+export type LessKind = "fewerReminders" | "shorterLookBack" | "nextHabit";
 
 /* ------------------------------------------------------------------- course */
 
@@ -130,6 +137,8 @@ export interface PauseRecord extends Stamped {
   photoId: Id | null;
   place: Place;
   route: Route;
+  /** They did not say where they were: `place` is then a default, and Patterns leaves it out. */
+  placeSkipped?: boolean;
   price: number | null;
   answers: Partial<Record<PauseQuestionId, PauseAnswer>>;
   /** The exact spot it would live in, if they could name one. */

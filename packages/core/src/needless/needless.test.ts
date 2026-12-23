@@ -1,0 +1,111 @@
+import { applyLess, declineLess, needItLess } from ".";
+import { answerSafety, SAFETY_ITEMS } from "../safety";
+import {
+  applyChanges,
+  DEFAULT_SETTINGS,
+  emptyData,
+  patchMain,
+  profileOf,
+  put,
+  settingsOf,
+} from "../data";
+import { addDays, journalDateFor, weekdayOf } from "../time";
+import type { Data, HabitKey, Reflection } from "../types";
+
+const TODAY = "2027-03-20";
+const NOW = new Date(`${TODAY}T20:00:00`).getTime();
+const laterNow = (date: string) => new Date(`${date}T20:00:00`).getTime();
+
+/** Someone with nightly reminders who looked back on `days` of the evenings up to today. */
+function person(roadmap: HabitKey[], days: number, skip: (date: string) => boolean = () => false) {
+  let d = emptyData();
+  d = applyChanges(d, [
+    patchMain(d, "profile", { roadmap }, 1),
+    patchMain(d, "settings", { reminder: { ...DEFAULT_SETTINGS.reminder, on: true } }, 1),
+  ]);
+  const dates = Array.from({ length: days }, (_, i) => addDays(TODAY, -i)).filter((x) => !skip(x));
+  return applyChanges(
+    d,
+    dates.map((id) => put("reflections", { id, createdAt: 1, updatedAt: 1 } as Reflection)),
+  );
+}
+const say = (d: Data, yes: boolean, now = NOW) => {
+  const offer = needItLess(d, journalDateFor(now))!;
+  return applyChanges(d, (yes ? applyLess : declineLess)(d, offer, now));
+};
+
+test("nothing is offered before four weeks of mostly looking back", () => {
+  expect(needItLess(emptyData(), TODAY)).toBeNull();
+  expect(needItLess(person(["reflect"], 19), TODAY)).toBeNull();
+});
+
+test("reminders thin out where the habit is strongest, and stay where it is weakest", () => {
+  // They tend to skip Mondays and Thursdays.
+  let d = person([], 28, (date) => [1, 4].includes(weekdayOf(date)));
+  expect(needItLess(d, TODAY)).toEqual({ kind: "fewerReminders", lookBacks: 20, keep: [0, 1, 4] });
+  d = say(d, true);
+  expect(settingsOf(d).reminder).toEqual({ on: true, time: "20:00", weekdays: [0, 1, 4] });
+  expect(needItLess(d, addDays(TODAY, 1))).toBeNull();
+});
+
+test("the last step turns the reminder off and remembers the evening", () => {
+  let d = person([], 28);
+  const reminder = { on: true, time: "19:00", weekdays: [3] };
+  d = applyChanges(d, [patchMain(d, "settings", { reminder }, 2)]);
+  expect(needItLess(d, TODAY)).toMatchObject({ kind: "fewerReminders", keep: [] });
+  expect(settingsOf(say(d, true)).reminder).toEqual({ ...reminder, on: false });
+});
+
+test("a no is remembered, and other offers wait their turn", () => {
+  const all = person(["reflect", "pause"], 150);
+  const d = say(all, false);
+  expect(settingsOf(d).reminder.weekdays).toHaveLength(7);
+  expect(needItLess(d, addDays(TODAY, 5))).toBeNull();
+  // Two weeks on (the evenings carry on in between), the next kind may be offered.
+  const twoWeeks = addDays(TODAY, 14);
+  const more = Array.from({ length: 100 }, (_, i) =>
+    put("reflections", { id: addDays(TODAY, i), createdAt: 1, updatedAt: 1 } as Reflection),
+  );
+  const later = applyChanges(d, more);
+  expect(needItLess(later, twoWeeks)).toEqual({
+    kind: "nextHabit",
+    settled: "reflect",
+    next: "pause",
+  });
+  const moved = say(later, true, laterNow(twoWeeks));
+  expect(profileOf(moved).roadmap).toEqual(["pause", "reflect"]);
+  expect(needItLess(moved, addDays(TODAY, 28))?.kind).toBe("shorterLookBack");
+  expect(needItLess(moved, addDays(TODAY, 84))?.kind).toBe("fewerReminders");
+});
+
+test("pausing settles on regular practice that has eased, whatever was decided", () => {
+  const start = person(["pause", "sort"], 0);
+  const paused = (urgeAfter: number, spread: number) =>
+    applyChanges(
+      start,
+      Array.from({ length: 8 }, (_, i) => ({
+        collection: "pauses" as const,
+        id: `p${i}`,
+        value: {
+          id: `p${i}`,
+          createdAt: i,
+          updatedAt: i,
+          journalDate: addDays(TODAY, -i * spread),
+          outcome: "took",
+          urgeAfter,
+        } as never,
+      })),
+    );
+  expect(needItLess(paused(3, 3), TODAY)).toMatchObject({ settled: "pause", next: "sort" });
+  expect(needItLess(paused(8, 3), TODAY)).toBeNull();
+  expect(needItLess(paused(3, 1), TODAY)).toBeNull();
+});
+
+test("when every habit has settled, the offer is to need Clearing less, and nothing moves", () => {
+  const d = SAFETY_ITEMS.reduce(
+    (d, item) => applyChanges(d, answerSafety(d, item, item === "stairs" ? "na" : "ok", NOW)),
+    person(["safe"], 0),
+  );
+  expect(needItLess(d, TODAY)).toEqual({ kind: "nextHabit", settled: "safe", next: null });
+  expect(profileOf(say(d, true)).roadmap).toEqual(["safe"]);
+});
