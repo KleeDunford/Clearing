@@ -2,7 +2,7 @@ import { about } from "@clearing/content/settings";
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { StyleSheet } from "react-native";
-import { Button, Screen, Section, Sections, T } from "@/components";
+import { Button, Heading, Screen, Section, Sections, T } from "@/components";
 import { Mark } from "@/components/art";
 import { space } from "@/theme";
 
@@ -12,7 +12,7 @@ export function AboutScreen() {
   return (
     <Screen back backTo="/settings">
       <Mark size={96} />
-      <T as="title">{about.title}</T>
+      <Heading title={about.title} />
       <Sections>
         {about.sections.map(({ heading, body }) => (
           <Section key={heading} title={heading}>

@@ -1,7 +1,7 @@
 import { checkInWords } from "@clearing/content/check-in";
 import { checkInsOf, checkInWorry } from "@clearing/core";
 import type { Data } from "@clearing/core";
-import { Button, T } from "@/components";
+import { Button, Sections, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Settle } from "@/components/motion";
 import { Changes } from "./changes";
@@ -24,7 +24,7 @@ export function WhatItSays({
   const { saved } = checkInWords;
   const all = checkInsOf(data).length;
   return (
-    <>
+    <Sections>
       <HelpOffer data={data} />
       {changed ? (
         <Changes {...changed} since={since} />
@@ -41,6 +41,6 @@ export function WhatItSays({
       {all > 1 ? (
         <Button kind="quiet" icon="calendar" label={saved.seeAll} onPress={onPast} />
       ) : null}
-    </>
+    </Sections>
   );
 }

@@ -2,6 +2,7 @@ import { StyleSheet, View } from "react-native";
 import { chosenLook, Icon, T, Tap, Tick } from "@/components";
 import { Spot } from "@/components/art";
 import type { SpotName } from "@/components/art";
+import { useCurrent } from "@/components/current";
 import { radius, space, useTheme, useWide } from "@/theme";
 
 /** A room to pick, or with `adds` the way to one that isn't here yet. */
@@ -20,8 +21,12 @@ export function RoomTile({
 }) {
   const { color } = useTheme();
   const { wide } = useWide();
+  // A sheet opens where the rooms are, also while none is picked.
+  const { ref, onLayout } = useCurrent(on || !!adds);
   return (
     <Tap
+      ref={ref}
+      onLayout={onLayout}
       onPress={onPress}
       accessibilityRole={adds ? "button" : "radio"}
       accessibilityState={adds ? undefined : { checked: on }}
