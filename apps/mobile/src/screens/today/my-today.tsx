@@ -16,6 +16,7 @@ import { MoreToDo } from "./more";
 import { NotDurable } from "./not-durable";
 import { Offer } from "./offer";
 import { RightNow } from "./right-now";
+import { Unreadable } from "./unreadable";
 import { Visitors } from "./visitors";
 import { wordsFor } from "./words";
 
@@ -41,6 +42,7 @@ export function MyToday() {
         )}
         <Greeting plan={plan} date={date} />
         <NotDurable />
+        <Unreadable />
         {letGo.said("main")}
         {!done && (
           <MainAction action={plan.primary} onOpen={open} onLetGo={letGo.answerIn("main")} />
@@ -54,7 +56,7 @@ export function MyToday() {
           onLetGo={letGo.answerIn("list")}
           said={letGo.said("list")}
         />
-        {settled && <Offer key={date} today={date} />}
+        {settled && <Offer key={date} today={date} dayDone={done} />}
         <Links />
       </View>
     </Screen>

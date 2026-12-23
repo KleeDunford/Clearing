@@ -5,6 +5,7 @@
  * Every minimum below is a guess at what is honest to draw (P11), not a statistic.
  */
 import { list } from "../data";
+import { helpedMarks } from "../reframes";
 import { activeRooms, ratingsOf } from "../rooms";
 import { addDays, dayPartFor, weekdayOf } from "../time";
 import type {
@@ -233,11 +234,7 @@ export interface HelpfulReframe {
 /** Reframes the person marked as having helped, most often first. One mark is already a fact. */
 export function whatHelped(data: Data): HelpfulReframe[] {
   const found = new Map<Id, HelpfulReframe>();
-  for (const { reframeHelped: id, journalDate } of [
-    ...list(data, "pauses"),
-    ...list(data, "sorts"),
-  ]) {
-    if (!id) continue;
+  for (const { id, journalDate } of helpedMarks(data)) {
     const before = found.get(id);
     found.set(id, {
       id,

@@ -32,7 +32,7 @@ Button: **Continue**
 
 *Idea · me-1-c3 · rests on F9, F10*
 
-Some days a thing will come home that you meant to leave behind. We call that a slip. This usually goes up and down, so expect a few.
+Some days a thing will come home that you meant to leave behind. We call that a slip. Slips are a normal part of this, so expect a few.
 
 A slip is information about your day. All it needs is writing down. You don't have to explain it, or make up for it tomorrow.
 
@@ -308,7 +308,7 @@ Button: **Continue**
 
 *Idea · me-3-c7 · rests on F1, F2, F9*
 
-Sometimes letting go is so hard that rooms can't be used and life gets smaller. Doctors call that hoarding disorder. People also use the word to be unkind. Here it's the name of a health condition, and not a verdict on anyone.
+Sometimes letting go is so hard that rooms can't be used and life gets smaller. Doctors may call that hoarding disorder. People also use the word to be unkind. Here it's the name of a health condition, and not a verdict on anyone.
 
 Plenty of people have it, and there is help. Clearing can't tell you whether you do. Help has places to read more, and people to ask.
 
@@ -436,7 +436,7 @@ Button: **Continue**
 
 *How to · me-4-c8 · rests on F10*
 
-On a day when you feel steady, go somewhere that tempts you. Look as long as you like. Come home with nothing. Feeling uncomfortable is part of the practice. Start a Pause and pick “Practice trip” to take along.
+On a day when you feel steady, go somewhere that tempts you a little. Look as long as you like. Come home with nothing. Feeling uncomfortable is part of the practice. Take Pause along, and pick “Practice trip”.
 
 > **Someone like Denise, 52**  
 > She tried it at the thrift store on her lunch break. The first time, she lasted four minutes and came out with a jug. She's going back on Thursday.
@@ -465,7 +465,7 @@ Sort one small area for a few minutes. About 7 minutes, 8 cards.
 
 You know the one. The photos, the letters, the things from someone you miss. It can wait. It may be waiting a good while, and that's all right.
 
-Letting go tends to get easier with practice, and practice works best when it starts small and easy. An expired coupon is a good place to begin.
+Letting go tends to get easier with practice. Start with something small and easy. An expired coupon is a good place to begin.
 
 Button: **Continue**
 
@@ -528,13 +528,15 @@ Button: **Continue**
 
 Stopping early counts the same. So does keeping every single thing. Clearing doesn't keep score of what goes.
 
+Leave needles, chemicals, guns and animal droppings alone. The sorting screen says what to do.
+
 Button: **Continue**
 
 ### 6. What to do with a maybe
 
-*How to · me-5-c6 · rests on F8, F11*
+*How to · me-5-c6 · rests on F8*
 
-When you can't decide, put the thing in a real box. Write a date on it, and set it somewhere out of the way. We call that a Maybe box.
+When you can't decide, put the thing in a real box. Write a date on it, and set it out of the way, clear of doors and heaters. We call that a Maybe box.
 
 When the date comes, Clearing asks whether you needed anything from it. You might have. Either way you'll know something you were guessing at before.
 
@@ -560,7 +562,7 @@ Button: **Continue**
 
 *Try it · me-5-c8 · rests on F8, F14*
 
-One small area, for ten minutes. Pick easy things: expired food, old packaging, mail you've already read.
+One small area, for ten minutes. Pick easy things: expired food, old packaging, junk mail.
 
 If you're not up to it, pick the area and leave it at that. You'll know where to start next time.
 
@@ -765,6 +767,8 @@ Button: **Continue**
 
 Pick one small group you use every day: keys and wallet, coffee things, medicines. Choose one spot and put them there tonight. If they've wandered by the weekend, try a different spot.
 
+If children live with you or visit, medicines need a spot they can't reach or see.
+
 If it's in a room you're working on, you can write it there as a step.
 
 Second button: **Open my rooms** (opens `/rooms`)
@@ -811,10 +815,11 @@ Button: **Continue**
 *How to · me-8-c3 · rests on F15*
 
 - The stove: nothing on it, and nothing that could burn within three feet, even when it's off.
-- Heaters: the same three feet, which is about one big step. Plug them straight into the wall.
+- Heaters: the same three feet, about one big step. Plug them straight into the wall.
+- Medical oxygen: five feet from any heat or flame. No smoking near it.
 - Cords and outlets: nothing piled on top.
 
-If the stove has turned into a shelf, start there, with the burners off and cool. A box will do for now. Clear it all before you cook.
+If the stove has turned into a shelf, start there, with the burners off and cool. A box will do.
 
 Button: **Continue**
 
@@ -968,11 +973,13 @@ Button: **Continue**
 
 ### 7. If you're low as well
 
-*Idea · me-9-c7 · rests on F6*
+*Idea · me-9-c7 · rests on F6, F24*
 
-Many people who struggle with their things are also living with low mood or worry. You don't have to fix the house before you ask for help with that. A doctor is a good place to start.
+Many people who struggle with their things also have low mood or worry. You don't have to fix the house first. A doctor is a good place to start.
 
-If you're thinking about ending your life or hurting yourself, please talk to someone now. In the US, you can call or text 988 at any hour. Help has other numbers.
+If you're thinking about ending your life or hurting yourself, please talk to someone now. The same goes if you're letting things go because you don't plan to live.
+
+In the US, call or text 988 any time. Help has other numbers.
 
 Second button: **Open Help** (opens `/help`)
 
@@ -1065,7 +1072,7 @@ Button: **Continue**
 - [ ] I feel low, or I stop sleeping
 - [ ] Something else
 
-After answering: When you notice it, that's a good day for one small thing. You don't have to wait until it's bad.
+After answering: When you notice it, that's a good day for one small thing. You don't have to wait until it's bad. If it's your mood or your sleep, tell your doctor too.
 
 Second button: **Open Help** (opens `/help`)
 

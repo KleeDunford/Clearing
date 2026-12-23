@@ -45,7 +45,7 @@ The words are in `packages/content/src/help`. This page is made from them by `pn
       - **988:**
         - **name:** 988 Lifeline
         - **what:** Someone to talk to about suicide, or any time it all feels like too much.
-        - **note:** You don't have to be sure it's serious enough. The 988 Lifeline is free and private, day and night, in English and Spanish.
+        - **note:** You don't have to be sure it's serious enough, and you can call about someone else. The 988 Lifeline is free and private, day and night, in English and Spanish.
         - **actions:**
           - **1:**
             - **label:** Call 988
@@ -92,6 +92,15 @@ The words are in `packages/content/src/help`. This page is made from them by `pn
             - **label:** Ask for a Red Cross visit
             - **href:** https://www.redcross.org/sound-the-alarm.html
         - **source:** https://redcross.org/soundthealarm
+      - **poison-help:**
+        - **name:** Poison Help
+        - **what:** For when someone swallows, breathes in or touches something that could hurt them.
+        - **note:** Free and private, day and night. If they collapse, have a seizure, have trouble breathing or won't wake up, call 911.
+        - **actions:**
+          - **1:**
+            - **label:** Call 1-800-222-1222
+            - **spoken:** Call 1, 8 0 0, 2 2 2, 1 2 2 2
+        - **source:** https://www.poison.org/contact-us
       - **211:**
         - **what:** Finds help near you with housing, heat, power, food and more.
         - **note:** Private, day and night. You don't have to give your name.
@@ -139,7 +148,7 @@ The words are in `packages/content/src/help`. This page is made from them by `pn
       - **iocdf:**
         - **name:** International OCD Foundation: hoarding
         - **what:** A list of therapists, clinics and groups, and plain facts about hoarding.
-        - **note:** When you search, enter where you live and choose Hoarding Disorder (HD).
+        - **note:** Enter where you live, then look for someone who treats hoarding.
         - **actions:**
           - **1:**
             - **label:** Search for a therapist
@@ -168,7 +177,7 @@ The words are in `packages/content/src/help`. This page is made from them by `pn
       - **eldercare:**
         - **name:** Eldercare Locator
         - **what:** Finds services near you for older adults and the people who help them.
-        - **note:** Monday to Friday, 8 am to 9 pm Eastern time. Help in many languages.
+        - **note:** Monday to Friday, 8 am to 9 pm Eastern time. Help in many languages. They can help you find who to call if an older adult isn't safe or cared for.
         - **actions:**
           - **1:**
             - **label:** Call 1-800-677-1116
@@ -205,6 +214,7 @@ The words are in `packages/content/src/help`. This page is made from them by `pn
     - **title:** For family and friends
     - **intro:** Living close to this is hard, and you may be worn out. There's help for you too.
     - **tips:**
+      - If they talk about not wanting to live, or suddenly give away what they love most, call or text 988 with them.
       - Start with what's dangerous: a blocked door, a covered heater, a fall. The rest can wait.
       - Ask before you touch anything. Clearing things out behind someone's back hurts, and the things often come back.
       - Say what you're afraid of, not what's wrong with them.
@@ -230,6 +240,18 @@ The words are in `packages/content/src/help`. This page is made from them by `pn
             - **label:** Text FAMILY to 62640
             - **spoken:** Text the word family to 6 2 6 4 0
         - **source:** https://www.nami.org/nami-helpline/family-caregiver-helpline
+      - **childhelp:**
+        - **name:** Childhelp National Child Abuse Hotline
+        - **what:** For when you're worried that a child isn't safe or cared for.
+        - **note:** Private, day and night, in many languages. They don't ask for your name.
+        - **actions:**
+          - **1:**
+            - **label:** Call 1-800-422-4453
+            - **spoken:** Call 1, 8 0 0, 4 2 2, 4 4 5 3
+          - **2:**
+            - **label:** Chat online
+            - **href:** https://www.childhelphotline.org/
+        - **source:** https://www.childhelphotline.org/
 - **outside uS:**
   - **title:** Outside the United States
   - **intro:** The numbers in Help work in the US. If you're in danger somewhere else, call your local emergency number.
@@ -265,7 +287,7 @@ The words are in `packages/content/src/help`. This page is made from them by `pn
 - **also there:** Also there, day and night
 - **us only:** US numbers. Not in the US?
 - **rows:**
-  - **home:** Fire, falls and smoke alarms
+  - **home:** Fire, falls, smoke alarms and poison
   - **housing:** Eviction, rent, or a letter from the city
   - **person:** Therapists, support groups and more
   - **family:** What helps, and help for you

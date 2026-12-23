@@ -1,6 +1,7 @@
 import type { Lesson } from "../course";
 import { applyChanges, emptyData, patchMain, put } from "../data";
 import { finishOnramp, keepOnramp, newOnramp } from "../roadmap";
+import { addRoom, rateRoom } from "../rooms";
 import type {
   Change,
   Collections,
@@ -11,7 +12,15 @@ import type {
   Reflection,
   SortSession,
 } from "../types";
-import { answerLetGo, isEvening, lineFor, todayPlan } from ".";
+import {
+  answerLetGo,
+  isEvening,
+  lineFor,
+  roomToAskAbout,
+  todayPlan,
+  undoLetGo,
+  withAskedOn,
+} from ".";
 
 const at = (iso: string) => new Date(iso).getTime();
 const stamps = { createdAt: 1, updatedAt: 1 };
@@ -91,7 +100,7 @@ test("a supporter who switches to their own use gets the first run, then a first
 });
 
 test("the first day is the lesson, then the look-back, then rest, and nothing else", () => {
-  let d = with_(onramped("2027-01-05T10:00:00"), waiting("p", "2027-01-05"));
+  let d = with_(onramped("2027-01-05T10:00:00"), waiting("p", "2027-01-06"));
   expect(kinds(d, "2027-01-05T10:05:00")).toEqual(["first", "lesson"]);
   expect(todayPlan(d, at("2027-01-05T10:05:00"), days).helpNow).toHaveLength(3);
   d = with_(d, doneDay("me-1", "2027-01-05T10:10:00"));
@@ -105,6 +114,16 @@ test("someone who left after the first run still starts with the first lesson", 
     "first",
     "lesson",
   ]);
+});
+
+test("before the first lesson, what they put off is mentioned on its day, and nothing else is", () => {
+  let d = with_(onramped("2027-01-01T10:00:00"), waiting("p", "2027-01-03"));
+  expect(kinds(d, "2027-01-02T10:00:00")).toEqual(["first", "lesson"]);
+  expect(kinds(d, "2027-01-03T10:00:00")).toEqual(["first", "lesson", "waiting"]);
+  // However long it has waited, the lesson stays the one thing to do.
+  expect(kinds(d, "2027-01-20T20:00:00")).toEqual(["first", "lesson", "waiting"]);
+  d = with_(d, doneDay("me-1", "2027-01-20T10:00:00"), lookBack("2027-01-20"));
+  expect(kinds(d, "2027-01-20T20:00:00")).toEqual(["done", "rest"]);
 });
 
 test("in the day: what is due, then the lesson, then a small step", () => {
@@ -202,6 +221,13 @@ test("a let-go pile is asked about on its day, and not once it has left", () => 
   expect(kinds(after("tomorrow"), "2027-01-09T09:00:00")).toContain("letGo");
   expect(after("kept").sorts.s!.letGoPlan).toBeNull();
   expect(answerLetGo(d, "gone", "left", 1)).toEqual([]);
+
+  // Taken back: the question returns, and what was written about the sort since then stays.
+  const plan = d.sorts.s!.letGoPlan;
+  const edited = with_(after("kept"), put("sorts", { ...after("kept").sorts.s!, hardest: "Dad" }));
+  const undone = with_(edited, ...undoLetGo(edited, "s", plan, 9)).sorts.s!;
+  expect(undone).toMatchObject({ letGoPlan: plan, hardest: "Dad", updatedAt: 9 });
+  expect(undoLetGo(d, "gone", plan, 1)).toEqual([]);
 });
 
 test("the small step follows the habit in focus, and settled habits are left alone", () => {
@@ -210,6 +236,25 @@ test("the small step follows the habit in focus, and settled habits are left alo
     todayPlan(d, at("2027-01-07T09:00:00"), days).primary;
   const d = with_(settled(), patchMain(settled(), "profile", { settled: ["sort"] }, 2));
   expect(step(d)).toMatchObject({ kind: "step", habit: "pause", route: "/pause" });
+});
+
+test("a room is asked about once a week, and not in the week after another question", () => {
+  const room = { id: "r", name: "Kitchen", kind: "kitchen", purpose: "" } as const;
+  const start = with_(emptyData(), ...addRoom(emptyData(), room, at("2027-01-01T10:00:00")));
+  const asks = (d: Data, day: string) => roomToAskAbout(d, day)?.id ?? null;
+  expect(["2027-01-07", "2027-01-08", "2027-01-10"].map((day) => asks(start, day))).toEqual([
+    null,
+    "r",
+    "r",
+  ]);
+  // Rated: a week until the next time.
+  const rated = with_(start, ...rateRoom(start, "r", 3, "", at("2027-01-08T10:00:00")));
+  expect([asks(rated, "2027-01-08"), asks(rated, "2027-01-15")]).toEqual([null, "r"]);
+  // "Not now", or an answer to anything else. The other question's own change is kept.
+  const less = [patchMain(start, "settings", { shortLookBack: true }, 2)];
+  const answered = with_(start, ...withAskedOn(start, less, at("2027-01-09T01:00:00")));
+  expect(answered.settings["main"]).toMatchObject({ shortLookBack: true, askedOn: "2027-01-08" });
+  expect([asks(answered, "2027-01-14"), asks(answered, "2027-01-15")]).toEqual([null, "r"]);
 });
 
 test("evening starts at six, or at an earlier afternoon reminder, and lasts until 4 am", () => {

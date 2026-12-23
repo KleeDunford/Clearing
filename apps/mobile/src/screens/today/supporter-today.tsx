@@ -11,6 +11,7 @@ import type { SpotName } from "@/components/art";
 import { useData, useToday } from "@/data";
 import { space, useRoom } from "@/theme";
 import { NotDurable } from "./not-durable";
+import { Unreadable } from "./unreadable";
 
 /** Today for someone who cares about a person who finds it hard to let go. */
 export function SupporterToday() {
@@ -20,6 +21,7 @@ export function SupporterToday() {
     <Screen title={words.title} lede={words.lede} testID="today">
       <View style={styles.page}>
         <NotDurable />
+        <Unreadable />
         <Lesson />
         <View>
           <LinkRow first {...say} onPress={() => router.push("/share")} />

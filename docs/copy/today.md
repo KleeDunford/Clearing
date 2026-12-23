@@ -121,6 +121,10 @@ The words are in `packages/content/src/today`. This page is made from them by `p
 - **links:**
   - **tools:** All tools
   - **settings:** Settings
+- **room:**
+  - **body:** One tap. It shows how a room changes over time.
+  - **no:** Not now
+- **see roadmap:** See your roadmap
 - **suggestion:**
   - Something on your safety list still needs a look.
   - Your look-backs show things coming in on several days lately.

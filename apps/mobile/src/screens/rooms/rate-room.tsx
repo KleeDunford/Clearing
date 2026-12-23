@@ -28,7 +28,7 @@ interface Saved {
 }
 
 /** One question, then what it means. A worse day gets the same drawing and the same light. */
-export function RateRoom({ room, fromRooms }: { room: Room; fromRooms: boolean }) {
+export function RateRoom({ room, fromRoom }: { room: Room; fromRoom: boolean }) {
   const router = useRouter();
   const leave = useLeave(`/room/${room.id}`);
   const words = roomWords.rate;
@@ -91,13 +91,14 @@ export function RateRoom({ room, fromRooms }: { room: Room; fromRooms: boolean }
       footer={
         <>
           <Button label={words.done} onPress={then(leave)} />
-          {fromRooms ? (
+          {/* From the room itself, "done" already leads to its steps. */}
+          {fromRoom ? null : (
             <Button
               kind="quiet"
               label={words.pickStep}
               onPress={then(() => router.replace(`/room/${room.id}`))}
             />
-          ) : null}
+          )}
         </>
       }
     >

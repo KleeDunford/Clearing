@@ -24,7 +24,7 @@ Most of us decide about an old magazine in a second. For some people, each one i
 
 So a full table isn't one job. It's a hundred hard decisions, waiting.
 
-> **What looks like not caring is often someone worn out by deciding.**
+> **What looks like not caring may be someone worn out by deciding.**
 
 Button: **Continue**
 
@@ -162,7 +162,7 @@ Button: **Continue**
 
 A room is too much for one day. So is a closet. Offer something with an edge: one bag, one shelf, one corner of the table.
 
-Ten minutes is plenty. Stop when they want to stop, even if it's going well. Ending while it still feels all right makes it easier to start again.
+Ten minutes is plenty. Stop when they want to stop, even if it's going well. Ending while it still feels all right can make it easier to start again.
 
 Button: **Continue**
 
@@ -310,7 +310,7 @@ Button: **Continue**
 **What could you do?** (pick one)
 
 - [ ] Tell her, and ask where to put it  
-  → This keeps her safe and keeps her in charge. You asked to move it, not to lose it.
+  → This keeps her safe and keeps her in charge. You asked to move it, not to lose it. If a burner is on, move the bag first, then tell her.
 - [ ] Take the bag out with you when you leave  
   → The stove would be safe, and one day she'd look for those letters. Asking takes a minute and keeps her trust.
 - [ ] Say nothing and keep the peace  
@@ -385,15 +385,16 @@ Button: **Continue**
 
 ### 5. When it can't wait
 
-*Idea · supporter-4-c5 · rests on F6, F15*
+*Idea · supporter-4-c5 · rests on F15, F24*
 
-If someone is in danger now, call your local emergency number. In the US, that's 911.
+If someone is in danger now, call 911, or your local emergency number.
 
-Going at their pace has limits. Get help soon if:
+If they talk about not wanting to live, call or text 988 with them (in the US).
 
-- a child or a frail person isn't safe or cared for
-- they talk about not wanting to live
-- the way out is blocked, or things could catch fire
+Going at their pace has limits. Get help if:
+
+- a child or a frail person isn't safe
+- the way out is blocked, or something could burn
 - there's no working toilet, water or heat
 - there are more animals than anyone can care for
 
@@ -419,7 +420,7 @@ Button: **Continue**
 
 A letter from a landlord or the city can be too frightening to open. Offer to read it together.
 
-1. Find the date, and what exactly they are asking for.
+1. Find the date, and what exactly they are asking for. Don't miss a court date.
 2. Call legal aid or a housing advice line before that date. Ask if more time is possible.
 3. Start with the way out, the stove and the heaters.
 

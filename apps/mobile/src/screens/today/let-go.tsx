@@ -1,5 +1,5 @@
 import { today as words } from "@clearing/content/today";
-import { answerLetGo, put } from "@clearing/core";
+import { answerLetGo, undoLetGo } from "@clearing/core";
 import type { Id, SortSession } from "@clearing/core";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
@@ -17,9 +17,12 @@ type Place = "main" | "list";
 
 /** "Has your let-go pile left?" is answered right here. The last answer can be taken back. */
 export function useLetGo() {
-  const [last, setLast] = useState<{ before: SortSession; answer: Answer; place: Place } | null>(
-    null,
-  );
+  const [last, setLast] = useState<{
+    sortId: Id;
+    before: SortSession["letGoPlan"];
+    answer: Answer;
+    place: Place;
+  } | null>(null);
   // The next pile's question comes up under the same finger.
   useChanged(last);
   // Leaving Today is long enough to be sure.
@@ -28,13 +31,13 @@ export function useLetGo() {
     (place: Place): AnswerLetGo =>
     (sortId, answer) => {
       const data = store.getData();
-      const before = data.sorts[sortId];
-      if (!before) return;
+      const sort = data.sorts[sortId];
+      if (!sort) return;
       void commit(answerLetGo(data, sortId, answer, now()));
-      setLast({ before, answer, place });
+      setLast({ sortId, before: sort.letGoPlan, answer, place });
     };
   const undo = () => {
-    if (last) void commit([put("sorts", { ...last.before, updatedAt: now() })]);
+    if (last) void commit(undoLetGo(store.getData(), last.sortId, last.before, now()));
     setLast(null);
   };
   const said = (place: Place) =>

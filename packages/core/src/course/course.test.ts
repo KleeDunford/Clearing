@@ -114,15 +114,17 @@ describe("answers copied to the rest of the app", () => {
     expect(chosenBeliefs(d)).toEqual(["memory"]);
   });
 
-  test("a skipped box never wipes their why, but clearing it here does", () => {
-    let d = applyChanges(emptyData(), [
+  test("a box left alone never wipes their why, and clearing it does, wherever it came from", () => {
+    const d = applyChanges(emptyData(), [
       patchMain(emptyData(), "profile", { why: "My sister to stay" }, 1),
     ]);
-    d = save(d, { why: "" });
-    expect(profileOf(d).why).toBe("My sister to stay");
-    d = save(d, { why: " Room to paint " });
-    expect(profileOf(d).why).toBe("Room to paint");
-    expect(profileOf(save(d, { why: "" })).why).toBe("");
+    expect(profileOf(save(d, {})).why).toBe("My sister to stay");
+    expect(profileOf(save(d, { why: " Room to paint " })).why).toBe("Room to paint");
+    const cleared = save(d, { why: "" });
+    expect(profileOf(cleared).why).toBe("");
+    // Written again somewhere else, and cleared here a second time.
+    const again = applyChanges(cleared, [patchMain(cleared, "profile", { why: "To paint" }, 60)]);
+    expect(profileOf(save(again, { why: "" })).why).toBe("");
   });
 
   test("own words are one record per question: written, edited, removed", () => {
@@ -139,8 +141,7 @@ describe("answers copied to the rest of the app", () => {
     d = applyChanges(d, [patchMain(d, "profile", { why: "Newer words" }, 60)]);
     d = applyChanges(d, finishDay(d, day, {}, 70));
     expect(profileOf(d).why).toBe("Newer words");
-    // Even when the old lesson's box comes filled in, and they press Continue.
-    expect(profileOf(save(d, { why: "Room to paint" }, 80)).why).toBe("Newer words");
-    expect(profileOf(save(d, { why: "Room to dance" }, 90)).why).toBe("Room to dance");
+    // What they type there now counts, the old words too.
+    expect(profileOf(save(d, { why: "Room to paint" }, 80)).why).toBe("Room to paint");
   });
 });

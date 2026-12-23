@@ -200,7 +200,7 @@ export const me4: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "On a day when you feel steady, go somewhere that tempts you a little. Look as long as you like. Come home with nothing. Feeling uncomfortable is part of the practice. Start a Pause and pick “Practice trip” to take along.",
+          text: "On a day when you feel steady, go somewhere that tempts you a little. Look as long as you like. Come home with nothing. Feeling uncomfortable is part of the practice. Take Pause along, and pick “Practice trip”.",
         },
         {
           type: "example",

@@ -17,6 +17,7 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
   - **body:** Clearing is for anyone who finds it hard to let things go and wants more room to live.
   - **me:** For me
   - **supporter:** For someone I care about
+  - **backup:** I have a backup to bring back
 - **about:**
   - **me:**
     - **title:** What Clearing is
@@ -256,7 +257,7 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
     - **safe:**
       - **title:** Keep the way clear
       - **what:** Doors, paths, the stove and heaters come first. Safer is progress, even if nothing leaves.
-      - **tonight:** Tonight, clear the path from your bed to the door. Move things to one side. Nothing has to go.
+      - **tonight:** Tonight, make a start on the path from your bed to the door. Move small things to one side. Nothing has to go.
   - **reorder:**
     - **open:** Change the order
     - **done:** Done

@@ -8,7 +8,7 @@ The words are in `packages/content/src/notebook`. This page is made from them by
 - **take:** Take a photo
 - **choose:** Choose one you have
 - **remove:** Remove photo
-- **note:** Photos stay on this device. They aren't in your backups, so they won't move to a new phone.
+- **note:** Clearing never sends your photos anywhere. A backup file leaves them out, so they won't move to a new phone.
 - **label:**
   - Your photo of {item}
   - Your photo

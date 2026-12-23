@@ -46,6 +46,19 @@ export type Migrations = Readonly<Record<number, Migration>>;
  */
 export const MIGRATIONS: Migrations = {};
 
+/** Brings a record up to today's shape, without checking it. Throws where a step does. */
+function upgrade(
+  collection: CollectionName,
+  value: unknown,
+  schema: number,
+  migrations = MIGRATIONS,
+  current = SCHEMA_VERSION,
+): unknown {
+  let record = value;
+  for (let v = schema; v < current; v++) record = migrations[v]?.(collection, record) ?? record;
+  return record;
+}
+
 /** Brings a record up to today's shape and checks it. Null when it can't be read. */
 export function readRecord<C extends CollectionName>(
   collection: C,
@@ -55,8 +68,7 @@ export function readRecord<C extends CollectionName>(
   current = SCHEMA_VERSION,
 ): Collections[C] | null {
   try {
-    let record = value;
-    for (let v = schema; v < current; v++) record = migrations[v]?.(collection, record) ?? record;
+    const record = upgrade(collection, value, schema, migrations, current);
     return isRecord(collection, record) ? record : null;
   } catch {
     return null; // A migration met something it didn't expect.

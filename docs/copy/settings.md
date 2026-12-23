@@ -155,6 +155,10 @@ The words are in `packages/content/src/settings`. This page is made from them by
     - **browser:** Look for it in your downloads. Its name starts with "clearing-backup".
   - **failed:** The file wasn't saved. Please try again.
   - **file name:** clearing-backup-{date}.json
+- **unreadable:**
+  - **body:** It hasn't been deleted. It's still on this device, but the app can't read it.
+  - **save:** Save a backup file now. It will hold everything the app can still read. Keep your older files too.
+  - **bring:** If you have an older backup file, bring it back. It fills in what's missing and keeps what's here.
 - **restore:**
   - **heading:** Bring back a backup
   - **body:** Choose a file you saved before. You'll see what's in it before anything changes.
@@ -189,7 +193,7 @@ The words are in `packages/content/src/settings`. This page is made from them by
     - **cant open:** That file couldn't be opened. Nothing has changed.
 - **photos:**
   - **heading:** What happens to photos
-  - **body:** Photos stay on this device and are never part of a backup. On a new device, the words you wrote about a photo come back and the picture doesn't.
+  - **body:** Clearing never sends your photos anywhere, and a backup file leaves them out. On a new device, the words you wrote about a photo come back and the picture doesn't.
   - **tip:** If a picture matters to you, keep one in your phone's own photo album too.
 - **online:**
   - **heading:** Keep a copy online
@@ -212,6 +216,7 @@ The words are in `packages/content/src/settings`. This page is made from them by
       - Your rooms and how well you can use them
       - Your safety list and monthly checks
       - Your notebook: memories, your own words, and thank-you notes
+      - The thoughts you said help you
       - Photos you add
       - The clearing, its seeds and its visitors
       - Anything you started and left half-way, until you finish it
@@ -220,7 +225,7 @@ The words are in `packages/content/src/settings`. This page is made from them by
     - **heading:** Where it is kept
     - **body:**
       - On this device, in Clearing's own storage. In a browser, it's in that browser. It goes if you delete the browser's data. Some browsers do that themselves when you haven't opened a site for a week or so.
-      - Clearing has no lock of its own. Anyone who can unlock this device and open the app can read what's in it.
+      - Clearing has no lock of its own. Anyone who can unlock this device and open the app can read what's in it. The page you had open last can also show in a phone's list of open apps.
   - **3:**
     - **heading:** What leaves this device
     - **body:**
@@ -228,6 +233,7 @@ The words are in `packages/content/src/settings`. This page is made from them by
     - **items:**
       - You share a message. The words in the box go to the person you pick, and nothing else does.
       - You save a backup file. It goes where you put it.
+      - You call, text or open a website from Help. That can show in your phone's own history.
     - **account item:** You sign in to an account. Your entries are then copied online.
     - **after:**
       - Your photos are never part of any of these.

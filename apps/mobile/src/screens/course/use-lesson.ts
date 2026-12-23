@@ -28,7 +28,7 @@ export function useLesson(day: CourseDay) {
   const [answers, setAnswers] = useState(opened.answers);
   const [finished, setFinished] = useState(false);
 
-  // Only what they touched is saved, so a box that came filled in never undoes a newer choice.
+  // Only what they touched is saved. A box that came filled in and was left alone changes nothing.
   const touched = useRef<LessonAnswers>({});
   const place = useRef(opened.index);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -48,21 +48,7 @@ export function useLesson(day: CourseDay) {
       const given = take();
       if (Object.keys(given).length) keep(given);
     };
-    /**
-     * A box that came filled in from elsewhere is first saved as it came. Without that, clearing
-     * it would look the same as skipping it, and the words would come back.
-     */
-    const started = new Set<string>();
-    const start = (id: string) => {
-      if (started.has(id)) return;
-      started.add(id);
-      const cameWith = opened.answers[id];
-      const saved = store.getData().course[day.id]?.answers[id];
-      if (cameWith !== undefined && JSON.stringify(cameWith) !== JSON.stringify(saved))
-        keep({ [id]: cameWith });
-    };
     const change = (id: string, value: Answer) => {
-      start(id);
       touched.current = { ...touched.current, [id]: value };
       setAnswers((all) => ({ ...all, [id]: value }));
     };

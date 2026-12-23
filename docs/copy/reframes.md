@@ -60,7 +60,7 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **body:** That feeling is strong, and sale signs and curbs are good at making it. But good things have turned up before, on ordinary days, and more will. What's hard to find is room.
 - **this-pull-has-a-top:**
   - **title:** This pull has a top
-  - **body:** It feels as if it'll keep climbing until you give in. Most pulls rise, level off and come down, even when you do nothing about them. You can stand here and let this one go past.
+  - **body:** It feels as if it'll keep climbing until you give in. Many pulls rise, level off and ease, even when you do nothing about them. You can stand here and give this one time to pass.
 - **leave-one-for-practice:**
   - **title:** Leave this one for practice
   - **body:** You can want it and leave it, both at once. Try it with this one, to see what it's like. Then notice how much you mind by bedtime.

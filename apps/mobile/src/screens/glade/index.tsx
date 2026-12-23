@@ -1,6 +1,6 @@
 import { glade } from "@clearing/content/glade";
 import type { ThingId, VisitorName } from "@clearing/core";
-import { useFocusEffect, useIsFocused, useRouter } from "expo-router";
+import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useRef, useState } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -25,7 +25,11 @@ type Over =
   | { kind: "seeds" }
   | { kind: "story"; id: VisitorName };
 
-/** The clearing: a window into the wood, who is there tonight, and a few quiet things below it. */
+/**
+ * The clearing: a window into the wood, who is there tonight, and a few quiet things below it.
+ * `?listen=<visit id>` opens on that visitor's words. It is asked for once, so it is taken off
+ * again: coming back to the clearing later is coming back to the clearing.
+ */
 export function GladeScreen() {
   const { color, calm, textScale } = useTheme();
   const focused = useIsFocused();
@@ -46,6 +50,15 @@ export function GladeScreen() {
   const onVisit = useCallback((id: string) => show({ kind: "visit", id }), [show]);
   const onThing = useCallback((id: ThingId) => show({ kind: "thing", id }), [show]);
   const onOpenSpot = useCallback(() => show({ kind: "spot" }), [show]);
+
+  const { listen } = useLocalSearchParams<{ listen?: string }>();
+  useFocusEffect(
+    useCallback(() => {
+      if (!listen) return;
+      onVisit(listen);
+      router.setParams({ listen: undefined });
+    }, [listen, onVisit, router]),
+  );
 
   /** What was planted, set out or opened a moment ago, in place of the line about the spring. */
   const [news, setNews] = useState<string | null>(null);

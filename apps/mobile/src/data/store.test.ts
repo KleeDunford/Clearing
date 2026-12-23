@@ -2,7 +2,7 @@ import { applyChanges, emptyData, patchMain, put, remove, settingsOf } from "@cl
 import type { Memory, OwnWords } from "@clearing/core";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
-import { loadAll } from "./storage";
+import { loadAll, unreadCount } from "./storage";
 import { createStore } from "./store";
 
 const disk = jest.mocked(AsyncStorage);
@@ -39,7 +39,7 @@ test("a phone with no room left still shows everything on it, and says what it c
   disk.multiSet.mockImplementation(full);
   const store = await opened();
   disk.setItem.mockImplementation(set);
-  expect(store.getState()).toMatchObject({ ready: true, durable: true, unreadable: false });
+  expect(store.getState()).toMatchObject({ ready: true, durable: true, unreadable: 0 });
   expect(texts(store)).toEqual(["One in, one out"]);
 
   await store.commit([put("ownWords", words("b"))]);
@@ -74,7 +74,7 @@ test("a record that can't be read is left alone, and doesn't take the others wit
     ["clearing/r/settings/main", JSON.stringify({ id: "main", textSize: "large" })],
   ]);
   const store = await opened();
-  expect(store.getState().unreadable).toBe(true);
+  expect(store.getState().unreadable).toBe(4);
   expect(store.getData()).toEqual(applyChanges(emptyData(), [put("ownWords", words("a"))]));
   expect(settingsOf(store.getData()).textSize).toBe("normal");
   expect(await AsyncStorage.getItem(keyOf("cut"))).toBe(cutOff);
@@ -95,7 +95,7 @@ test("one value the phone can't fetch doesn't keep the app from opening", async 
   const store = await opened();
   disk.multiGet.mockImplementation(get);
   expect(texts(store)).toEqual(["a"]);
-  expect(store.getState()).toMatchObject({ ready: true, unreadable: true });
+  expect(store.getState()).toMatchObject({ ready: true, unreadable: 1 });
 });
 
 test("records from an older version are brought up to date, once, and never back down", async () => {
@@ -116,7 +116,8 @@ test("records from an older version are brought up to date, once, and never back
   expect(await kept("a")).toBe("Gran's kitchen");
 
   steps.mockClear();
-  expect((await loadAll({ 1: steps }, 2)).unreadable).toEqual([]);
+  await loadAll({ 1: steps }, 2);
+  expect(unreadCount()).toBe(0);
   await loadAll(); // An older copy of the app, in a tab that was left open.
   await loadAll({ 1: steps }, 2);
   expect(steps).not.toHaveBeenCalled();

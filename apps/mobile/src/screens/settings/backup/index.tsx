@@ -1,11 +1,15 @@
+import { kitWords } from "@clearing/content/kit";
 import { backup as words } from "@clearing/content/settings";
 import { settingsOf } from "@clearing/core";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
+import { StyleSheet, View } from "react-native";
 import { Button, More, Notice, Screen, T } from "@/components";
 import { StepSwap } from "@/components/motion";
-import { useData } from "@/data";
+import { useData, useStoreState } from "@/data";
+import { NotDurable } from "@/screens/today/not-durable";
 import { isSyncConfigured, useSync } from "@/services/sync";
+import { space } from "@/theme";
 import { calendarDay, HERE, useSaveFile } from "../parts/save-file";
 import { Section } from "../parts/section";
 import { hasEntries } from "./contents";
@@ -18,11 +22,13 @@ type Step =
   | { at: "file"; file: ChosenFile }
   | { at: "done"; file: ChosenFile };
 
+/** `/settings/backup`, also from the welcome (`?from=welcome`), which then takes them on. */
 export function BackupScreen() {
+  const welcome = useLocalSearchParams<{ from?: string }>().from === "welcome";
   const [step, setStep] = useState<Step>({ at: "home" });
   const home = () => setStep({ at: "home" });
   return (
-    <Screen back={step.at === "home" ? true : home} backTo="/settings">
+    <Screen back={step.at === "home" ? true : home} backTo={welcome ? "/welcome" : "/settings"}>
       <StepSwap stepKey={step.at} direction={step.at === "home" ? "back" : "forward"}>
         {step.at === "home" && <Home onFile={(file) => setStep({ at: "file", file })} />}
         {step.at === "file" && (
@@ -32,7 +38,7 @@ export function BackupScreen() {
             onCancel={home}
           />
         )}
-        {step.at === "done" && <BroughtIn file={step.file} />}
+        {step.at === "done" && <BroughtIn file={step.file} welcome={welcome} />}
       </StepSwap>
     </Screen>
   );
@@ -45,6 +51,8 @@ function Home({ onFile }: { onFile: (file: ChosenFile) => void }) {
     <>
       <T as="title">{words.title}</T>
       <T tone="inkSoft">{words.lede}</T>
+      <NotDurable />
+      <CantOpen started={started} />
       {started && <Save />}
       <Choose first={!started} onFile={onFile} />
       <More label={words.photos.heading}>
@@ -53,6 +61,22 @@ function Home({ onFile }: { onFile: (file: ChosenFile) => void }) {
       </More>
       {isSyncConfigured && <Online />}
     </>
+  );
+}
+
+/** What can still be done when some of what they saved couldn't be read. */
+function CantOpen({ started }: { started: boolean }) {
+  const { unreadable } = useStoreState();
+  if (!unreadable) return null;
+  const { body, save, bring } = words.unreadable;
+  return (
+    <Notice title={kitWords.unreadable.title}>
+      <View style={styles.help}>
+        <T>{body}</T>
+        {started && <T>{save}</T>}
+        <T>{bring}</T>
+      </View>
+    </Notice>
   );
 }
 
@@ -102,3 +126,5 @@ function Online() {
     </Section>
   );
 }
+
+const styles = StyleSheet.create({ help: { gap: space.m } });

@@ -28,40 +28,44 @@ function placeOf(key: string): { collection: CollectionName; id: string } | null
   return key.startsWith(PREFIX) && collection ? { collection, id: rest.slice(slash + 1) } : null;
 }
 
+/** The keys that couldn't be read as records, until something else is saved there. */
+const unread = new Set<string>();
+export const unreadCount = () => unread.size;
+
 export interface Loaded {
   data: Data;
   /** False when this browser won't keep anything: data lasts until the page closes. */
   durable: boolean;
-  /** Keys that could not be read as records. They are left in place, never deleted. */
-  unreadable: string[];
 }
 
+/** Reads everything, and brings it up to today's shapes first if an older version wrote it. */
 export async function loadAll(migrations = MIGRATIONS, current = SCHEMA_VERSION): Promise<Loaded> {
+  unread.clear();
   let wanted: string[];
   try {
     wanted = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(PREFIX));
   } catch {
-    return { data: emptyData(), durable: false, unreadable: [] };
+    return { data: emptyData(), durable: false };
   }
   const savedBy = await savedSchema();
   const changes: Change[] = [];
-  const unread: [string, string | null][] = [];
+  const aside: [string, string][] = [];
   for (const [key, raw] of await readKeys(wanted)) {
     const change = read(key, raw, savedBy, migrations, current);
     if (change) changes.push(change);
-    else unread.push([key, raw]);
+    else {
+      unread.add(key);
+      if (raw) aside.push([ASIDE + key.slice(PREFIX.length), raw]);
+    }
   }
   let saves = true;
   try {
     // The version is written last, and never goes down: until every record has its new shape, the
-    // next start does this again.
+    // next start does this again. A better step may read then what this one couldn't.
     if (savedBy < current) await saveChanges(changes);
-    const schema = Math.max(savedBy, current);
+    const schema = unread.size ? savedBy : Math.max(savedBy, current);
     await AsyncStorage.setItem(META_KEY, JSON.stringify({ schema }));
     // A new record may take the place of one that can't be read, such as the glade.
-    const aside = unread.flatMap(([key, raw]): [string, string][] =>
-      raw ? [[ASIDE + key.slice(PREFIX.length), raw]] : [],
-    );
     if (aside.length) await AsyncStorage.multiSet(aside);
   } catch {
     saves = false;
@@ -70,7 +74,6 @@ export async function loadAll(migrations = MIGRATIONS, current = SCHEMA_VERSION)
     data: applyChanges(emptyData(), changes),
     // A full phone still shows what it has. Each save then says that it didn't work.
     durable: saves || wanted.length > 0,
-    unreadable: unread.map(([key]) => key),
   };
 }
 
@@ -134,6 +137,7 @@ export async function saveChanges(changes: readonly Change[]): Promise<void> {
   }
   if (sets.length) await AsyncStorage.multiSet(sets);
   if (gone.length) await AsyncStorage.multiRemove(gone);
+  for (const key of last.keys()) unread.delete(key);
 }
 
 /**
@@ -156,4 +160,5 @@ export function onOtherTab(listener: (change: Change) => void) {
 export async function eraseEverything(): Promise<void> {
   const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith("clearing"));
   if (keys.length) await AsyncStorage.multiRemove([...keys]);
+  unread.clear();
 }

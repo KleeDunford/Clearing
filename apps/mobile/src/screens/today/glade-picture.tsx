@@ -1,27 +1,15 @@
-import type { Ms } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useNow } from "@/data";
 import { GladeScene } from "@/screens/glade/art/scene";
-import type { GladePhase, GladeSceneProps } from "@/screens/glade/art/scene";
+import type { GladeSceneProps } from "@/screens/glade/art/scene";
+import { phaseFor } from "@/screens/glade/picture/places";
 import { radius, size, useRoom, useTheme } from "@/theme";
 
-/** The light for the hour: the same hours as the picture in the Clearing tab. */
-function lightAt(now: Ms): GladePhase {
-  const hour = new Date(now).getHours();
-  if (hour < 5 || hour >= 21) return "night";
-  if (hour < 8) return "dawn";
-  return hour < 17 ? "day" : "dusk";
-}
-/** A bright picture would glare on the dark page. */
-const DIM: Record<GladePhase, GladePhase> = {
-  dawn: "dusk",
-  day: "dusk",
-  dusk: "night",
-  night: "night",
-};
-
-/** The clearing at this time of day, as a picture to rest the eyes on. It says nothing and does nothing. */
+/**
+ * The clearing at this time of day, as a picture to rest the eyes on. It says nothing and does
+ * nothing. The light is the hour's, as in the Clearing tab: one place never looks two ways.
+ */
 export function GladePicture({
   areas = ["glade"],
   spring = "full",
@@ -30,11 +18,11 @@ export function GladePicture({
   /** The height everything else on the screen needs. The picture gives way to it, down to a strip. */
   others: number;
 }) {
-  const { isDark, calm } = useTheme();
+  const { calm } = useTheme();
   const { scale } = useRoom();
   const window = useWindowDimensions();
   const [width, setWidth] = useState(Math.min(window.width - 44, size.page));
-  const phase = lightAt(useNow());
+  const phase = phaseFor(useNow());
   const left = Math.max(window.height - others * scale, 110);
   const height = Math.round(Math.min(width * 0.8, left));
   return (
@@ -42,7 +30,7 @@ export function GladePicture({
       <GladeScene
         width={width}
         height={height}
-        phase={isDark ? DIM[phase] : phase}
+        phase={phase}
         areas={areas}
         spring={spring}
         flowers={[]}

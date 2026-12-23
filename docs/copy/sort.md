@@ -103,7 +103,7 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
   - **stay:** Keep going
 - **area:**
   - **title:** Pick one small area
-  - **help:** One bag, one shelf, one corner of a table. Small is the right size.
+  - **help:** One bag, one shelf, one corner of a table. Pick a spot you can reach with your feet on clear floor.
   - **area label:** Where?
   - **area placeholder:** Such as a drawer
   - **room label:** Which room is it in?
@@ -116,13 +116,14 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
   - **rating label:** Your guess
   - **low:** not at all
   - **high:** the most I can imagine
-  - **missing:** Pick a number to start. A rough guess is fine.
+  - **skip:** Start without a guess
   - **next:** Start sorting
 - **sorting:**
   - **title:** Put each thing in a pile
   - **help:** Start with the easiest one you can see.
   - **tips title:** A few tips
   - **tips:**
+    - Take from the top of a pile. Leave anything heavy, or higher than your shoulder.
     - For each thing you keep, ask where it will live.
     - If it's the same kind of thing as the last one, use the same answer.
     - If you go around in circles on something, it's a Maybe. Put it in the box and move on.

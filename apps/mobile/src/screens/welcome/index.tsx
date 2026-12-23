@@ -1,8 +1,8 @@
 import { onramp } from "@clearing/content/onramp";
 import { todayPlan } from "@clearing/core";
 import type { OnrampStep } from "@clearing/core";
-import { Redirect } from "expo-router";
-import { useState } from "react";
+import { Redirect, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { Confirm, Flow } from "@/components";
 import { store } from "@/data";
 import { now } from "@/services/clock";
@@ -32,10 +32,14 @@ const STEPS: Record<Exclude<OnrampStep, "reminder">, Step> = {
   roadmap,
 };
 
+const isDue = () => todayPlan(store.getData(), now(), []).primary.kind === "welcome";
+
 /** The first run (`/welcome`). Someone who has been through it goes to Today. */
 export function WelcomeScreen() {
-  // Asked once, when it opens: finishing changes the answer while this is still on screen.
-  const [due] = useState(() => todayPlan(store.getData(), now(), []).primary.kind === "welcome");
+  // Asked when it opens and when they come back to it, maybe with a backup brought in. Not in
+  // between: finishing changes the answer while this is still on screen.
+  const [due, setDue] = useState(isDue);
+  useFocusEffect(useCallback(() => setDue(isDue()), []));
   return due ? <Welcome /> : <Redirect href="/" />;
 }
 

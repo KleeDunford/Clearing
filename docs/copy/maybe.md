@@ -12,7 +12,7 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
 ## Next labels
 
 - Let it go
-- You can leave it closed.
+- You can leave it closed, unless there may be papers or medicine in it.
 - Keep what I want
 - Some of it or all of it.
 - Wait a while longer
@@ -51,7 +51,7 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
   - **date label:** When do you want to be asked about it?
   - **month:** In 30 days
   - **own date:** Pick a day
-  - **tip:** Write this on the outside, big enough to read from the door.
+  - **tip:** Write this on the outside, big enough to read from the door. Keep medicine, keys and papers with a date on them out of the box.
   - **save:** Save the box
   - **saved title:** The box is saved
   - **saved:** You don't have to think about it until then.

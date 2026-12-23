@@ -208,6 +208,7 @@ const SHAPES: { [C in Checked]: Check } = {
     acknowledgedAt: maybe(time),
     roadmapAskedOn: optional(day),
     settled: optional(list(habit)),
+    helped: optional(list(ref)),
   }),
   // Never in a file and never sent: this check is for the app's own storage.
   settings: shape<Settings>({
@@ -221,7 +222,9 @@ const SHAPES: { [C in Checked]: Check } = {
     discreet: flag,
     shortLookBack: optional(flag),
     backedUpAt: optional(time),
+    unreadableSeen: optional(between(0, 1_000_000)),
     nudgeAskAgain: optional(day),
+    askedOn: optional(day),
     lessAskAgain: optional(
       map(word<LessKind>({ fewerReminders: true, shorterLookBack: true, nextHabit: true }), day),
     ),

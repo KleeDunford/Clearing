@@ -279,7 +279,10 @@ export type FollowOn = { kind: "help" | "reframes" | "glade"; route: string };
 export function followOn(r: ReflectionDraft): FollowOn {
   if (r.dayRating === 1 || (heavyFeelings(r) > 1 && (r.dayRating ?? 1) <= 3))
     return { kind: "help", route: "/help" };
-  if (r.cameIn.length || r.beliefs.length) return { kind: "reframes", route: "/reframes" };
+  // With one reason marked, the page of thoughts has nothing left to ask.
+  const [belief, another] = r.beliefs;
+  if (belief && !another) return { kind: "reframes", route: `/reframes?belief=${belief}` };
+  if (r.cameIn.length || belief) return { kind: "reframes", route: "/reframes" };
   return { kind: "glade", route: "/glade" };
 }
 

@@ -201,7 +201,7 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
 - **ride:**
   - **title:** Ride it out
   - **lines:**
-    - A pull is a bit like a wave. It builds, it peaks and it eases, even if you do nothing about it.
+    - A pull is a bit like a wave. It builds, it peaks, and it usually starts to ease, even if you do nothing about it.
     - Put the thing down, or look away from the screen. Let your shoulders drop.
     - Breathe out slowly. Notice where in your body you feel the pull, and let it be there.
     - There's no clock here. Stay as long as you want.

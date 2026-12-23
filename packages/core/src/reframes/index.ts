@@ -4,10 +4,11 @@
  * offer first.
  */
 import { chosenBeliefs } from "../course";
-import { list } from "../data";
+import { list, patchMain, profileOf } from "../data";
 import type { VerdictReason } from "../pause";
 import { draw } from "../random";
-import type { Belief, Data, Id, Route } from "../types";
+import { journalDateFor } from "../time";
+import type { Belief, Change, Data, DateKey, Id, Ms, Route } from "../types";
 
 export * from "./evidence";
 export * from "./notebook";
@@ -85,10 +86,33 @@ export function rankReframes(
     .map((x) => x.card);
 }
 
+/** Years of evenings, and a small record still. The oldest go first. */
+const MOST_MARKS = 300;
+
+/** "This one helps", said on the page of thoughts. Once a day for each thought is enough. */
+export function markHelped(data: Data, reframeId: Id, now: Ms): Change[] {
+  const { helped = [] } = profileOf(data);
+  const mark = `${journalDateFor(now)}:${reframeId}`;
+  if (helped.includes(mark)) return [];
+  return [patchMain(data, "profile", { helped: [...helped, mark].slice(-MOST_MARKS) }, now)];
+}
+
+/** Every time a thought was marked as having helped, in a Pause, in a Sort or on its own. */
+export function helpedMarks(data: Data): { id: Id; journalDate: DateKey }[] {
+  const inPractice = [...list(data, "pauses"), ...list(data, "sorts")].flatMap(
+    ({ reframeHelped: id, journalDate }) => (id ? [{ id, journalDate }] : []),
+  );
+  // Read from inside a Pause and marked in both places, it helped once.
+  const known = new Set(inPractice.map((m) => `${m.journalDate}:${m.id}`));
+  const alone = (profileOf(data).helped ?? [])
+    .filter((mark) => !known.has(mark))
+    .map((mark) => ({ journalDate: mark.slice(0, 10), id: mark.slice(11) }));
+  return [...inPractice, ...alone];
+}
+
 function helpedCounts(data: Data): Record<Id, number> {
   const counts: Record<Id, number> = {};
-  for (const { reframeHelped: id } of [...list(data, "pauses"), ...list(data, "sorts")])
-    if (id) counts[id] = (counts[id] ?? 0) + 1;
+  for (const { id } of helpedMarks(data)) counts[id] = (counts[id] ?? 0) + 1;
   return counts;
 }
 

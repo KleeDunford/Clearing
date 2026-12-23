@@ -107,9 +107,9 @@ test("cleaning up removes only old photos that nothing mentions", async () => {
     put("memories", { id: "m", createdAt: 1, updatedAt: 1, photoId: used } as Memory),
     put("profile", { id: "main", answers: { draft: JSON.stringify({ inDraft }) } } as never),
   ]);
-  const loaded = { data, ready: true, durable: true, unreadable: false, saveFailed: false };
+  const loaded = { data, ready: true, durable: true, unreadable: 0, saveFailed: false };
   // One of these could belong to a record that didn't load.
-  removeOrphans({ ...loaded, unreadable: true });
+  removeOrphans({ ...loaded, unreadable: 1 });
   removeOrphans({ ...loaded, durable: false });
   expect(photoIds()).toHaveLength(4);
 
@@ -124,7 +124,7 @@ test("photos that came to a new phone without their words wait for the backup fi
   const later = makeId(now() - 6 * DAY_MS, "b");
   for (const id of [week, later])
     await keepPhoto(id, { uri: "", width: 1, height: 1, base64: "QUJD" });
-  const state = { ready: true, durable: true, unreadable: false, saveFailed: false };
+  const state = { ready: true, durable: true, unreadable: 0, saveFailed: false };
 
   // Nothing here yet, and then a first day on the new phone.
   removeOrphans({ ...state, data: emptyData() });

@@ -27,12 +27,15 @@ The words are in `packages/content/src/learn`. This page is made from them by `p
   - **title:** More to read
   - **me:**
     - **1:**
+      - **title:** Your roadmap
+      - **detail:** The five habits, in the order you want them
+    - **2:**
       - **title:** I'm stuck on one thing
       - **detail:** Thoughts for when it's hard to decide
-    - **2:**
+    - **3:**
       - **title:** Your notebook
       - **detail:** Thank-you notes, memories and your own words
-    - **3:**
+    - **4:**
       - **title:** Your look-backs
       - **detail:** The days you've written about
   - **supporter:**

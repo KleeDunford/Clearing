@@ -6,8 +6,10 @@
 import { checkInDueOn } from "../check-in";
 import { currentLesson } from "../course";
 import type { Lesson } from "../course";
-import { list, profileOf, put, safetyOf, settingsOf } from "../data";
+import { applyChanges, list, patchMain, profileOf, put, safetyOf, settingsOf } from "../data";
+import { dueMaybeBoxes } from "../maybe";
 import { onrampStarted, openSafetyProblems, practiceDates } from "../roadmap";
+import { roomToRate } from "../rooms";
 import {
   addDays,
   DAY_CUTOFF_HOUR,
@@ -16,7 +18,18 @@ import {
   daysBetween,
   journalDateFor,
 } from "../time";
-import type { Change, Data, DateKey, DayPart, HabitKey, Id, Ms, WayOut } from "../types";
+import type {
+  Change,
+  Data,
+  DateKey,
+  DayPart,
+  HabitKey,
+  Id,
+  Ms,
+  Room,
+  SortSession,
+  WayOut,
+} from "../types";
 
 export type TodayAction =
   | { kind: "welcome"; route: "/welcome"; started: boolean }
@@ -47,7 +60,10 @@ export interface TodayPlan {
   dayPart: DayPart;
   mood: TodayMood;
   primary: TodayAction;
-  /** At most three, in order of use. Empty on the first day and once the day is done. */
+  /**
+   * At most three, in order of use. Until the first lesson and look-back it holds only what they
+   * put off themselves and is due now, and once the evening is done it is empty.
+   */
   more: TodayAction[];
   helpNow: readonly (typeof HELP_NOW)[number][];
 }
@@ -96,23 +112,28 @@ export function todayPlan(data: Data, now: Ms, days: readonly Lesson[]): TodayPl
   const lookBack: TodayAction = { kind: "lookBack", route: `/reflect/${today}`, date: today };
   const lookedBack = Boolean(data.reflections[today]);
 
-  // The first day: the first lesson, then the look-back it teaches, then nothing.
+  const due = dueActions(data, today);
+  const evening = isEvening(data, now);
+  const actions = (list: Due[]) => list.map((d) => d.action);
+
+  // The first day: the first lesson, then the look-back it teaches, then nothing. Something they
+  // put off is still mentioned when its day comes, under the one thing to do.
   const started = journalDateFor(profile.onrampDoneAt);
   const taught = days.some((d) => d.audience === "me" && data.course[d.id]?.completedAt);
   const everLookedBack = Object.keys(data.reflections).length > 0;
   if (started === today || (!taught && !everLookedBack)) {
-    if (!taught && lesson[0]) return plan("first", lesson[0]);
-    return lookedBack ? plan("done", rest("tomorrow")) : plan("first", lookBack);
+    if (!taught && lesson[0]) return plan("first", lesson[0], actions(due));
+    return lookedBack
+      ? plan("done", rest("tomorrow"), evening ? [] : actions(due))
+      : plan("first", lookBack, actions(due));
   }
 
-  const due = dueActions(data, today);
   const check = checkIn(data, today);
   const fresh = (d: Due) => daysBetween(d.since, today) <= LEAD_DAYS;
-  const actions = (list: Due[]) => list.map((d) => d.action);
   const lead = actions(due.filter(fresh));
   const waiting = actions([...due, ...check].filter((d) => !fresh(d)));
 
-  if (isEvening(data, now))
+  if (evening)
     return lookedBack
       ? plan("done", rest("tomorrow"))
       : plan("evening", lookBack, [...lead, ...lesson, ...waiting].slice(0, 2));
@@ -155,6 +176,37 @@ export function answerLetGo(
   return [put("sorts", { ...sort, letGoPlan, updatedAt: now })];
 }
 
+/** Takes the last answer back. `before` is the plan as it was; whatever else has changed since stays. */
+export function undoLetGo(
+  data: Data,
+  sortId: Id,
+  before: SortSession["letGoPlan"],
+  now: Ms,
+): Change[] {
+  const sort = data.sorts[sortId];
+  return sort ? [put("sorts", { ...sort, letGoPlan: before, updatedAt: now })] : [];
+}
+
+/** A guess: how long after any gentle question on Today before it asks about a room. */
+const ROOM_ASK_DAYS = 7;
+
+/**
+ * The room to ask about at the foot of Today: the one the Rooms page is asking about, and only when
+ * nothing else was asked in the last week. So it never comes with another question, and "not now"
+ * holds until next week.
+ */
+export function roomToAskAbout(data: Data, today: DateKey): Room | null {
+  const { askedOn } = settingsOf(data);
+  if (askedOn && daysBetween(askedOn, today) < ROOM_ASK_DAYS) return null;
+  return roomToRate(data, today);
+}
+
+/** What an answer to a gentle question changes, and the day of it, so nothing else is asked today. */
+export function withAskedOn(data: Data, changes: readonly Change[], now: Ms): Change[] {
+  const after = applyChanges(data, changes);
+  return [...changes, patchMain(after, "settings", { askedOn: journalDateFor(now) }, now)];
+}
+
 /** An action with the day it came due. */
 interface Due {
   since: DateKey;
@@ -184,8 +236,7 @@ function dueActions(data: Data, today: DateKey): Due[] {
       },
     });
 
-  const boxes = list(data, "maybeBoxes")
-    .filter((b) => b.revisitOn <= today && (b.outcome === null || b.outcome === "waitMore"))
+  const boxes = dueMaybeBoxes(data, today)
     .map((b) => ({ id: b.id, label: b.label, since: b.revisitOn }))
     .sort(latestFirst);
   if (boxes[0])

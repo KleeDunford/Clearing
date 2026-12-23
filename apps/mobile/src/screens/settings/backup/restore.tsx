@@ -96,7 +96,7 @@ export function BringIn({
   );
 }
 
-export function BroughtIn({ file }: { file: ChosenFile }) {
+export function BroughtIn({ file, welcome }: { file: ChosenFile; welcome: boolean }) {
   const router = useRouter();
   return (
     <>
@@ -106,7 +106,8 @@ export function BroughtIn({ file }: { file: ChosenFile }) {
       <T as="title">{words.doneTitle}</T>
       <T>{file.dropped ? words.donePartly : words.done}</T>
       {!file.joins && <T>{words.settings}</T>}
-      <Button label={words.today} onPress={() => router.dismissTo("/")} />
+      {/* The welcome sees that it is over and leads on to Today, so it isn't left behind it. */}
+      <Button label={words.today} onPress={() => router.dismissTo(welcome ? "/welcome" : "/")} />
     </>
   );
 }
