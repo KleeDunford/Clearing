@@ -1,14 +1,14 @@
 import { checkInWords } from "@clearing/content/check-in";
-import { checkInsOf, journalDateFor, saveCheckIn } from "@clearing/core";
+import { checkInChanges, checkInsOf, journalDateFor, saveCheckIn } from "@clearing/core";
 import type { CheckInAnswer, DateKey } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { AppState, StyleSheet, View } from "react-native";
+import { AppState } from "react-native";
 import { Button, ChoiceList, Field, Flow, HelpLink, T } from "@/components";
 import { Spot } from "@/components/art";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
-import { space } from "@/theme";
+import { dayName } from "../patterns/dates";
 import { complete, createKeeper, dropAnswers, keptAnswers, NO_ANSWERS, STEPS } from "./answers";
 import type { CheckInDraft, CheckInStep } from "./answers";
 import { WhatItSays } from "./what-it-says";
@@ -66,16 +66,16 @@ export function CheckInFlow({
         progress={0}
         onClose={close}
         title={title}
-        footer={<Button label={button} onPress={() => begin(start)} />}
+        help={body}
+        above={<Spot name="calendar" size={128} trim />}
+        next={{ label: button, onPress: () => begin(start) }}
       >
-        <T>{body}</T>
         <T>{stop}</T>
-        <T tone="inkSoft">{privacy}</T>
-        <View style={styles.art}>
-          <Spot name="calendar" size={128} />
-        </View>
+        <T as="small" tone="inkSoft">
+          {privacy}
+        </T>
         {checkInsOf(data).length > 0 && (
-          <Button kind="quiet" icon="calendar" label={checkInWords.trend.title} onPress={onPast} />
+          <Button kind="quiet" icon="calendar" label={checkInWords.saved.seeAll} onPress={onPast} />
         )}
       </Flow>
     );
@@ -91,43 +91,42 @@ export function CheckInFlow({
         progress={0}
         onClose={close}
         title={title(startedOn, today)}
-        footer={
-          <>
-            <Button label={carryOn} onPress={() => begin(kept)} />
-            <Button
-              kind="secondary"
-              label={startOver}
-              onPress={() => {
-                void commit(dropAnswers(store.getData()));
-                begin(NO_ANSWERS);
-              }}
-            />
-          </>
-        }
-      >
-        <T>{body}</T>
-      </Flow>
+        help={body}
+        next={{ label: carryOn, onPress: () => begin(kept) }}
+        skip={{
+          label: startOver,
+          onPress: () => {
+            void commit(dropAnswers(store.getData()));
+            begin(NO_ANSWERS);
+          },
+        }}
+      />
     );
   }
 
-  if (at === "saved")
+  if (at === "saved") {
+    const { title, button } = checkInWords.saved;
+    const changed = checkInChanges(data);
+    const since = changed ? dayName(changed.since, today) : "";
     return (
       <Flow
         step="saved"
         progress={1}
-        title={checkInWords.saved.title}
-        footer={<Button label={checkInWords.saved.button} onPress={close} />}
+        over={changed ? title : undefined}
+        title={changed ? checkInWords.changed.title(since) : title}
+        next={{ label: button, onPress: close }}
       >
-        <WhatItSays data={data} today={today} onPast={onPast} />
+        <WhatItSays data={data} changed={changed} since={since} onPast={onPast} />
       </Flow>
     );
+  }
 
   const { step, answers, note } = draft;
   const index = STEPS.indexOf(step);
   const go = (to: number) => change({ ...draft, step: STEPS[to]! });
   const place = {
     step,
-    progress: (index + 1) / (STEPS.length + 1),
+    progress: { at: index + 1, of: STEPS.length },
     onBack: index > 0 ? () => go(index - 1) : undefined,
     onClose: close,
   };
@@ -142,7 +141,7 @@ export function CheckInFlow({
       setAt("saved");
     };
     return (
-      <Flow {...place} title={title} footer={<Button label={button} onPress={save} />}>
+      <Flow {...place} title={title} next={{ label: button, onPress: save }}>
         <Field
           label={label}
           help={help}
@@ -159,13 +158,10 @@ export function CheckInFlow({
     <Flow
       {...place}
       title={question}
-      footer={
-        <Button
-          label={checkInWords.next}
-          disabled={answers[step] === undefined}
-          onPress={() => go(index + 1)}
-        />
-      }
+      next={{
+        onPress: () => go(index + 1),
+        needs: answers[step] === undefined && checkInWords.needs,
+      }}
     >
       <ChoiceList
         label={question}
@@ -177,7 +173,3 @@ export function CheckInFlow({
     </Flow>
   );
 }
-
-const styles = StyleSheet.create({
-  art: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: space.l },
-});

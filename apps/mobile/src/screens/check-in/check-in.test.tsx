@@ -1,7 +1,7 @@
 import { checkInWords } from "@clearing/content/check-in";
-import { CHECK_IN_QUESTIONS } from "@clearing/core";
+import { CHECK_IN_QUESTIONS, saveCheckIn } from "@clearing/core";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { store } from "@/data";
+import { commit, store } from "@/data";
 import { CheckInScreen } from "./index";
 
 const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
@@ -22,7 +22,7 @@ const words = checkInWords;
 const press = (label: string) => fireEvent.press(screen.getByText(label));
 const answer = async (id: (typeof CHECK_IN_QUESTIONS)[number], value: 0 | 1 | 2 | 3 | 4) => {
   await press(words.questions[id].answers[value]);
-  await press(words.next);
+  await press("Continue");
 };
 
 it("keeps the place of someone who stops, and saves all five answers at the end", async () => {
@@ -55,4 +55,26 @@ it("keeps the place of someone who stops, and saves all five answers at the end"
   screen.getByText(words.help.distress);
   await press(words.help.button);
   expect(mockRouter.push).toHaveBeenCalledWith("/help");
+});
+
+it("shows from the second check on what they said then and now, better or worse", async () => {
+  await store.erase();
+  const DAY = 86_400_000;
+  const now = new Date("2027-06-19T19:00:00").getTime();
+  const was = { space: 3, lettingGo: 2, bringingIn: 1, distress: 1, life: 2 } as const;
+  await commit(saveCheckIn(store.getData(), { answers: was, note: "" }, now - 28 * DAY));
+  const is = { ...was, space: 2, distress: 2 } as const;
+  await commit(saveCheckIn(store.getData(), { answers: is, note: "" }, now));
+
+  await render(<CheckInScreen />);
+  screen.getByText(words.changed.title("May 22"));
+  for (const said of [
+    words.questions.space.answers[3],
+    words.questions.space.answers[2],
+    words.questions.distress.answers[1],
+    words.questions.distress.answers[2],
+  ])
+    screen.getByText(said);
+  screen.getByText(words.changed.kind);
+  screen.getByText("Letting go, Bringing things in, Everyday life");
 });
