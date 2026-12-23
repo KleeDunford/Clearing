@@ -48,8 +48,10 @@ export function Write({ block, value, told, onChange }: Props<Block<"write">> & 
     <View style={styles.known}>
       <Already data={data} block={block} />
       {name}
+      <Question>{block.label}</Question>
       <Field
         ruled
+        asked
         autoFocus={changing}
         label={block.label}
         help={block.help}
@@ -90,17 +92,21 @@ export function TwoSides({ block, value, onChange }: Props<Block<"twoSides">>) {
     <View style={styles.wrap}>
       {block.help ? <T tone="inkSoft">{block.help}</T> : null}
       <View style={[styles.sides, wide && styles.wide]}>
-        <View style={wide && styles.side}>
+        <View style={[styles.known, wide && styles.side]}>
+          <Question>{block.left}</Question>
           <Field
             ruled
+            asked
             label={block.left}
             value={left}
             onChangeText={(text) => onChange([text, right])}
           />
         </View>
-        <View style={wide && styles.side}>
+        <View style={[styles.known, wide && styles.side]}>
+          <Question>{block.right}</Question>
           <Field
             ruled
+            asked
             label={block.right}
             value={right}
             onChangeText={(text) => onChange([left, text])}
@@ -114,7 +120,8 @@ export function TwoSides({ block, value, onChange }: Props<Block<"twoSides">>) {
 const styles = StyleSheet.create({
   known: { gap: gap.under },
   already: { gap: gap.under, marginBottom: space.l },
-  change: { alignSelf: "flex-start" },
+  // Words alone, so they start where the other words do.
+  change: { alignSelf: "flex-start", paddingHorizontal: 0 },
   wrap: { gap: space.m },
   sides: { gap: gap.group },
   wide: { flexDirection: "row" },

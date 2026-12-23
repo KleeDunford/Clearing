@@ -12,6 +12,9 @@ const LETTER = 9.5;
 const lines = (text: string, width: number, letter = LETTER) =>
   Math.ceil((text.length * letter) / width);
 
+/** An empty page to write on: four lines, and the gap under the question. */
+const WRITING = 4 * 34 + 8;
+
 /** About how tall a block will be, in points at the usual text size. A little too much is fine. */
 function heightOf(block: CardBlock, width: number): number {
   switch (block.type) {
@@ -37,11 +40,15 @@ function heightOf(block: CardBlock, width: number): number {
       return lines(block.question, width) * 26 + 12 + answers + reply;
     }
     case "write":
-      return 150 + (block.help ? lines(block.help, width, 8.6) * 24 : 0);
+      return (
+        lines(block.label, width, LETTER) * 26 +
+        (block.help ? lines(block.help, width, 8.6) * 24 : 0) +
+        WRITING
+      );
     case "rate":
       return 340;
     case "twoSides":
-      return 320;
+      return 2 * (26 + WRITING) + 28 + (block.help ? 44 : 0);
     case "sortGame":
       return 480;
     case "tool":

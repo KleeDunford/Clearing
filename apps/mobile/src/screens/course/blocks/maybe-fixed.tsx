@@ -65,7 +65,12 @@ export function MaybeFixed({
           {words.fixedNote}
         </T>
       </View>
-      <Button kind="quiet" label={words.undo} onPress={() => mark(done.item, null)} />
+      <Button
+        kind="quiet"
+        label={words.undo}
+        onPress={() => mark(done.item, null)}
+        style={styles.undo}
+      />
     </View>
   );
 }
@@ -73,5 +78,6 @@ export function MaybeFixed({
 const styles = StyleSheet.create({
   offer: { marginTop: gap.under, gap: gap.under, alignItems: "flex-start" },
   fixed: { flexDirection: "row", alignItems: "center", gap: gap.under },
+  undo: { paddingHorizontal: 0 },
   shrink: { flexShrink: 1 },
 });

@@ -1,6 +1,8 @@
 import { COURSE_DAYS } from "@clearing/content/course";
 import { learnWords, lessonWords } from "@clearing/content/learn";
-import { saveCard } from "@clearing/core";
+import { roomWords } from "@clearing/content/rooms";
+import { safetyWords } from "@clearing/content/safety";
+import { addRoom, answerSafety, patchMain, profileOf, safetyOf, saveCard } from "@clearing/core";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { changed, setDoubleTap } from "@/components/steady";
 import { store } from "@/data";
@@ -30,7 +32,18 @@ const press = async (name: string, role: "button" | "radio" = "button") => {
   await act(async () => jest.advanceTimersByTime(1000));
 };
 const saved = (id: string) => store.getData().course[id];
-const titled = (title: string) => expect(screen.getByRole("header", { name: title })).toBeTruthy();
+const startsWith = (words: string) => new RegExp(`^${words.replace(/[?.]/g, "\\$&")}`);
+/** The title is heard first, and then which lesson and which card it is. */
+const titled = (title: string) =>
+  expect(screen.getByRole("header", { name: startsWith(title) })).toBeTruthy();
+/** A lesson, opened at the card that has this question. */
+const openAt = async (id: string, question: string) => {
+  const day = COURSE_DAYS[id]!;
+  const at = day.cards.findIndex((c) => c.blocks.some((b) => "id" in b && b.id === question));
+  await store.commit(saveCard(store.getData(), day, at, {}, Date.now()));
+  await render(<CourseDayScreen id={id} />);
+  return day.cards[at]!.blocks.find((b) => "id" in b && b.id === question)!;
+};
 
 beforeEach(async () => {
   jest.useFakeTimers({ now: new Date("2027-01-05T10:00:00") });
@@ -90,4 +103,59 @@ it("lets a thing change piles until the next one comes", async () => {
 
   await press(lessonWords.game.skip);
   titled(day.cards[at + 1]!.title);
+});
+
+it("opens a lesson from the end of the list on the first day", async () => {
+  await render(<CourseDayScreen id="me-9" />);
+  titled(COURSE_DAYS["me-9"]!.cards[0]!.title);
+});
+
+it("shows what they said before, and saves a new answer where it belongs", async () => {
+  await store.commit([
+    patchMain(store.getData(), "profile", { why: "Supper at the table" }, Date.now()),
+  ]);
+  const block = await openAt("me-2", "why");
+  if (block.type !== "write") throw new Error("Not a question to write on");
+  expect(screen.getByText(block.again!)).toBeTruthy();
+  expect(screen.getByText("Supper at the table")).toBeTruthy();
+  expect(screen.queryByLabelText(block.label)).toBeNull();
+
+  await press(lessonWords.known.change);
+  await fireEvent.changeText(screen.getByLabelText(block.label), "Cards with Dot");
+  await act(async () => jest.advanceTimersByTime(1000));
+  expect(profileOf(store.getData()).why).toBe("Cards with Dot");
+});
+
+it("offers the room they have, then the others by name", async () => {
+  const now = Date.now();
+  const room = (id: string, kind: "garage" | "kitchen", name: string) =>
+    addRoom(store.getData(), { id, kind, name, purpose: "" }, now);
+  await store.commit(room("r1", "garage", "The shop"));
+  await store.commit(room("r2", "kitchen", "Kitchen"));
+  await store.commit([patchMain(store.getData(), "profile", { firstRoomId: "r1" }, now)]);
+  await openAt("me-2", "room");
+  expect(screen.getByText("The shop")).toBeTruthy();
+  expect(screen.queryByRole("radio", { name: roomWords.kinds.bedroom.name })).toBeNull();
+
+  await press(lessonWords.known.anotherRoom);
+  expect(screen.getByRole("radio", { name: "The shop" })).toBeChecked();
+  expect(screen.queryByRole("radio", { name: roomWords.kinds.garage.name })).toBeNull();
+  await fireEvent.press(screen.getByRole("radio", { name: "Kitchen" }));
+  await act(async () => jest.advanceTimersByTime(1000));
+  expect(profileOf(store.getData()).firstRoomId).toBe("r2");
+});
+
+it("lets them mark a path as fixed, and take it back", async () => {
+  await store.commit(answerSafety(store.getData(), "paths", "problem", Date.now()));
+  const block = await openAt("me-8", "way-out");
+  if (block.type !== "pick") throw new Error("Not a question with answers");
+  const paths = () => safetyOf(store.getData()).answers.paths;
+  await fireEvent.press(screen.getByRole("radio", { name: block.options[0]!.label }));
+  await act(async () => jest.advanceTimersByTime(1000));
+  expect(paths()).toBe("problem");
+
+  await press(safetyWords.item.fixed);
+  expect(paths()).toBe("ok");
+  await press(safetyWords.item.undo);
+  expect(paths()).toBe("problem");
 });

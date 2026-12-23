@@ -56,5 +56,6 @@ export function RoomPick({ block, value, told, onChange }: PickProps) {
 
 const styles = StyleSheet.create({
   wrap: { gap: gap.under },
-  another: { alignSelf: "flex-start" },
+  // Words alone, so they start where the other words do.
+  another: { alignSelf: "flex-start", paddingHorizontal: 0 },
 });

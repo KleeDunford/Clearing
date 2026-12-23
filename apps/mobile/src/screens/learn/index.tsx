@@ -1,10 +1,9 @@
 import { COURSE_DAYS } from "@clearing/content/course";
 import { learnWords } from "@clearing/content/learn";
 import { currentLesson, dayStatus, nextLesson, profileOf } from "@clearing/core";
-import type { LessonStatus } from "@clearing/core";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
-import { Columns, Line, Lines, Screen, Section, Sections, T } from "@/components";
+import { Columns, Line, Lines, Screen, Section, Sections } from "@/components";
 import { useData, useToday } from "@/data";
 import { LessonNow, NoLessonNow } from "./lesson-now";
 
@@ -19,7 +18,9 @@ export function LearnScreen() {
   const lessons = DAYS.filter((day) => day.audience === audience);
   const now = currentLesson(data, DAYS, audience, today);
   const { list, more } = learnWords;
-  const status = (id: string) => dayStatus(data, DAYS, audience, id, today);
+  /** Where a lesson stands, in a word. One that hasn't been read has the arrow and nothing else. */
+  const status = (id: string) =>
+    list.status[dayStatus(data, DAYS, audience, id, today)] || undefined;
   const next = nextLesson(data, DAYS, audience)?.day;
   return (
     <Screen title={learnWords.title} wide>
@@ -34,7 +35,7 @@ export function LearnScreen() {
                   spot={day.cards[0]?.spot}
                   title={day.title}
                   detail={day.summary}
-                  end={<Status status={status(day.id)} />}
+                  end={status(day.id)}
                   onPress={() => router.navigate(`/course/${day.id}`)}
                 />
               ))}
@@ -56,14 +57,4 @@ export function LearnScreen() {
       </Columns>
     </Screen>
   );
-}
-
-/** Where a lesson stands, in a word. One that hasn't been read has the arrow and nothing else. */
-function Status({ status }: { status: LessonStatus }) {
-  const words = learnWords.list.status[status];
-  return words ? (
-    <T as="small" tone={status === "done" ? "inkSoft" : "brand"}>
-      {words}
-    </T>
-  ) : null;
 }

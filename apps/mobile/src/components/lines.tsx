@@ -52,7 +52,10 @@ export interface LinkRowProps {
   /** An aside, in ordinary weight. */
   quiet?: boolean;
   right?: IconName;
-  /** In place of the arrow, such as a date. Not read out: say it in `detail` too. */
+  /**
+   * In place of the arrow. A word or a date is read out after the title. Anything drawn is not: say
+   * it in `detail` too.
+   */
   end?: ReactNode;
   /** No rule over it. */
   first?: boolean;
@@ -105,7 +108,13 @@ export function LinkRow({
           </T>
         ) : null}
       </View>
-      {end ?? (onPress ? <Icon name={right} color={color.inkQuiet} /> : null)}
+      {typeof end === "string" ? (
+        <T as="small" tone="inkSoft">
+          {end}
+        </T>
+      ) : (
+        (end ?? (onPress ? <Icon name={right} color={color.inkQuiet} /> : null))
+      )}
     </>
   );
   if (!onPress)
@@ -117,7 +126,7 @@ export function LinkRow({
   return (
     <Tap
       onPress={onPress}
-      accessibilityLabel={spoken(title, detail)}
+      accessibilityLabel={spoken(title, typeof end === "string" && end, detail)}
       accessibilityState={expanded === undefined ? undefined : { expanded }}
       aria-expanded={expanded}
       testID={testID}
