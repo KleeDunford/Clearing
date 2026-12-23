@@ -43,7 +43,7 @@ Aged 40 to 75, often tired or low, often ashamed, may read slowly, may have shak
 - Rewards never depend on what was logged. No code path compares amounts, counts items or shows a total of things discarded as an achievement.
 - Nothing is ever lost for being away. No streak, no "you missed".
 - Help (`/help`) can be reached from Today, from the settings, and from any screen that asks about distress or danger, before and after the welcome.
-- Photos never leave the device, and are not in backup files or sync. The app says so where a photo is added.
+- The app never sends a photo anywhere, and photos are not in backup files or sync. The app says so where a photo is added. An iPhone's own iCloud backup can still hold them (D10 in `docs/decisions`), and the Privacy page says that.
 - Nothing personal is ever sent anywhere unless the person turns on backup or shares it themselves. There is no analytics or crash reporting in this build.
 
 ## 5. How the code fits together

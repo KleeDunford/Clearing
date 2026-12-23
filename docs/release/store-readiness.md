@@ -57,7 +57,7 @@ All but the last three are in the [App Review Guidelines](https://developer.appl
 
 **Privacy label.** Apple counts data as collected when it is [sent off the device and kept longer than needed to answer the request](https://developer.apple.com/support/app-privacy-on-the-app-store) (live). What stays on the phone is not collected. With the online copy off the answer is **Data Not Collected**. With it on, mood, monthly check-ins and hard days are best declared as Health.
 
-**Age rating.** From the [definitions](https://developer.apple.com/help/app-store-connect/reference/age-ratings) (2026-12-23): self-care advice gives 9+, and occasional medical information gives 13+. Help and Day 9 mention therapy and suicide, so the careful answers are **Health or Wellness Topics: yes** and **Medical or Treatment Information: infrequent**, which gives 13+.
+**Age rating.** From the [definitions](https://developer.apple.com/help/app-store-connect/reference/age-ratings) (2026-12-23): self-care advice gives 9+, and occasional medical information gives 13+. Help and Day 9 mention therapy and suicide, so the careful answers are **Health or Wellness Topics: yes** and **Medical or Treatment Information: infrequent**, which gives 13+. You can [choose a higher one](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating/), and have to if your own terms set a higher age (2026-12-21). If the answer to D7 is 18, choose the highest here too, so both stores and the Privacy page say the same.
 
 **Medical device question.** Apps in Health & Fitness or Medical that are offered in the US, UK or EU must [say whether they are a regulated medical device](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information) (2026-12-23). The answer is **no**. See FDA below.
 
@@ -150,6 +150,35 @@ For the owner to change and approve. Nothing here has been published.
 - **Category:** Health & Fitness is the plain answer, and it brings the medical device question above. The nearest app, Unburied (`name-check.md`), is in Lifestyle.
 - **Closing lines, both stores:** Clearing is self-help. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. For decisions about your health, talk to a doctor or another health professional.
 - **Note to reviewers:** No sign-in is needed, and every tool opens from the start. One lesson opens each day, and visitors come to the glade after an evening look-back, so the first day shows part of the app. Entries stay on the device.
+
+**Long description, both stores** (a first draft, under the limit of 4,000):
+
+```
+Clearing is for people who find it hard to let things go, and for the people who care about them.
+
+It helps you bring a little less in, let go at your own pace, and get your rooms back for the life you want. It works in small steps, a few minutes at a time.
+
+You make every decision. Clearing never tells you to throw something away, and never scores how much went.
+
+WHAT'S INSIDE
+- An evening look-back: two minutes on what came in, what went out and how the day felt.
+- A Pause for when something tempts you. You can still take it.
+- Short sorting sessions that start with two minutes and the easy things. You can stop whenever you like.
+- Ten short lessons on why letting go can be hard, and small ways to practice.
+- Your rooms: what you want each one for, and a first small step.
+- A safety check for doors, paths, heaters and alarms.
+- A quiet glade that opens up a little as you practice, with visitors who have stories to tell.
+- Help: US numbers to call or text, always one tap away.
+- A few lessons for family and friends who want to help without pushing.
+
+PRIVATE
+What you write stays on your phone. There is no account, no advertising and no tracking. You can save a backup file yourself.
+
+FREE
+Nothing is locked, and there is nothing to buy.
+
+Clearing draws on published research, and hasn't been tested in a study. Clearing is self-help. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. For decisions about your health, talk to a doctor or another health professional.
+```
 
 ## Not checked
 

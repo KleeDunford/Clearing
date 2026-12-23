@@ -1,0 +1,105 @@
+# Who should read Clearing before launch
+
+- **Everything in the app was written by an AI, from published research.** Nobody who has lived with hoarding, treats it, inspects homes or practices housing law has read it.
+- **Ask four people, and a lawyer.** We suggest not launching without the first three.
+- **Pay them if you can,** above all the person who has lived with it. Ask for their rate before they start.
+
+This is step E2 in [checklist.md](checklist.md). Codes that start with D are in the [list of choices](../decisions/0001-build-choices.md).
+
+## What to send
+
+1. **A way to try it.** The preview file is best (`node tooling/preview.mjs clearing.html`, an agent makes it): one file, opened in any browser, with buttons to jump between days. Or a phone build from C1 or C2.
+2. **The words they should read,** from [docs/copy](../copy). An agent runs `pnpm copy` first. A printed copy is fine.
+3. **Their questions,** from below.
+
+Say this to each of them:
+
+> Clearing is a self-help app for people who find it hard to let things go. It isn't out yet. I'd like you to tell me where it is wrong, where it could hurt someone, and what is missing. Please be blunt. Nothing you write in it reaches me.
+
+Ask for notes in writing, and ask if you may name them. **Don't put "reviewed by" in the app or the store.** It would read as a health claim.
+
+## Someone who has lived with hoarding
+
+**The most important reader. Two or three are better than one.** One of them could be a family member, for the supporter part.
+
+**Where to find them:** groups that meet online or in person are in the [directory of the International OCD Foundation](https://hoarding.iocdf.org/supportgroups/). Write to the person who runs a group, not to its members. [Local hoarding task forces](https://hoarding.iocdf.org/hoarding-task-forces/) often know people who speak about it openly.
+
+**What to send:** the app itself, for a week.
+
+1. Did anything make you feel judged, watched or talked down to? Which words?
+2. Did you want to stop at any point? Where?
+3. The glade: is it kind, or is it silly? Does it feel like a reward for throwing things out? It isn't meant to be.
+4. Visitors sometimes offer you a thing to keep (D23). Is that good practice at saying no, or does it feed the wish to collect?
+5. Two of the stories are sad (D24). Too sad?
+6. Is "slip" a word you would use about yourself (D22)?
+7. If someone picked up your phone, would you mind what they saw?
+8. What would you have wanted on your worst day that isn't here?
+
+## A clinician who treats hoarding
+
+A psychologist, a social worker or an occupational therapist who sees people with hoarding now.
+
+**Where to find them:** [the foundation's search](https://iocdf.org/find-help/), with "Hoarding Disorder (HD)" chosen. Ask the ones who also teach.
+
+**What to send:** the lessons (`course-me`, `course-supporter`), `sort`, `pause`, `check-in`, `safety` and `help`, and [what the research says](../research/evidence.md).
+
+1. Could any lesson or tool make someone worse? Think of someone who is also depressed, or who is grieving.
+2. When sorting feels bad, the app says the feeling tends to rise and then ease. Stopping is always one tap away and counts the same (D28). Is that right without a therapist there? Should it end the session at some point?
+3. When does it offer Help by itself, and is that early enough (D27)? **It never asks about suicide.** In one study, about 1 in 6 adults with hoarding disorder had wished in the past month to be dead or not wake up. Should it ask?
+4. The five monthly questions are our own, with no total and no label (D19). Do they do any harm?
+5. Does anything read as treatment or a diagnosis?
+6. Who should not use it? Should the first screen say so?
+7. Is the advice for families right?
+
+## A fire-safety person
+
+A fire inspector, or someone from a fire department's home visit program.
+
+**Where to find them:** call your local fire department on its everyday number and ask for **community risk reduction** or **fire prevention**. It is what they do every day, so ask if they would read it.
+
+**What to send:** `safety`, the first steps in `rooms`, the home and danger parts of `help`, and [where the facts come from](../research/safety-sources.md).
+
+1. Is anything here unsafe for an older person who lives alone?
+2. This advice is our own judgment, with no source (D29). Right or wrong?
+   - Clear stairs from the bottom up, sitting down if that is steadier.
+   - Clear a doorway's width in front of a door, and a path wide enough to walk without turning sideways.
+   - Three feet is "about one big step".
+   - Let a heater or a fire cool before you move things near it.
+   - Never climb on a pile or lean on one. Take things from the top.
+   - Unplug things near water with dry hands.
+   - Replace a smoke alarm that stays silent after a new battery.
+   - Clear the toilet before the sink, and the sink before the tub.
+3. Is the order right: ways out first, then paths, heat, the stove, alarms?
+4. We couldn't read [NFPA's own tip sheets](https://nfpa.org/safetytips). Does anything here disagree with them?
+5. We say to ask the fire department to look at the ways out, and that you can ask first what happens if they find a problem. Is that honest where you work?
+6. What have you seen in these homes that we left out? We say nothing about needles, chemicals, asbestos or pests (D32).
+
+## A housing lawyer or a tenants' group
+
+**Where to find them:** [legal aid offices](https://www.lsc.gov/), or a tenants' group in your state. Ask who there could read it. It can be the same lawyer as below only if they do housing.
+
+**What to send:** the part "I might lose my home" in `help`, and "Your place to live" in `safety`.
+
+1. Is this sentence true and safe in every state? "You can ask for more time. In the US, hoarding can count as a disability, and a landlord may have to give more time to someone who has one." (D30)
+2. And this one? "If a health condition makes this hard, fair housing law in the US may give you the right to ask, even after an eviction has started."
+3. Could asking hurt someone, for example by telling a landlord about a condition they didn't know of? Should we say so?
+4. "Look for a date in the letter. If it's from a court, answer by that date." Is there anything more urgent to say?
+5. Does it sound like legal advice from us?
+
+## The lawyer
+
+Step E3. A lawyer who knows health apps or privacy. Ask for a fixed price for reading and answering these.
+
+1. The Privacy page, and the public page made from it (F1): what is missing?
+2. Are we outside the FDA's rules for medical devices, with these words for the stores? The reasons are in [store-readiness.md](store-readiness.md#fda-a-wellness-app-not-a-medical-device).
+3. In Google's health form, is it right to say **Mental and Behavioral Health** as well as **Stress Management**?
+4. May we use the word "hoarding" as a search word in the stores?
+5. Texas, Utah and Louisiana have rules about age in app stores. Do they ask anything of an app for adults with no accounts?
+6. Do we need terms of use? The app has none.
+7. Does Washington's My Health My Data Act apply when nothing leaves the phone?
+8. The app tells people to call 911 and 988, and gives safety advice for the home. What should we say about our own responsibility? Do we need insurance?
+9. **Only if you want the online copy later:** the FTC's Health Breach Notification Rule, and what changes on the Privacy page.
+
+## When the notes come back
+
+Send them to an agent as they are, with who said it. It changes the words and the matching file in `docs/research`, and says which lines changed. If two readers disagree about safety, follow the one whose field it is.
