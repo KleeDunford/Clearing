@@ -23,7 +23,8 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
   const isLast = index === day.cards.length - 1;
   const { tool, rest } = footerTool(card, isLast);
 
-  const drawing = drawingSize(card, useShort());
+  const short = useShort();
+  const drawing = drawingSize(card, short);
   const endingTitle = useEndingTitle(day);
 
   const leave = () => steady(() => (router.canGoBack() ? router.back() : router.replace("/learn")));
@@ -38,7 +39,7 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
         above={
           <View style={styles.settle}>
             <Settle>
-              <Spot name={card.spot ?? "seedling"} size={132} />
+              <Spot name={card.spot ?? "seedling"} size={short ? 88 : 132} />
             </Settle>
           </View>
         }

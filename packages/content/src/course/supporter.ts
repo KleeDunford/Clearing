@@ -716,6 +716,10 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         title: "When it can't wait",
         spot: "phone",
         blocks: [
+          {
+            type: "text",
+            text: "If someone is in danger now, call your local emergency number. In the US, that's 911.",
+          },
           { type: "text", text: "Going at their pace has limits. Get help soon if:" },
           {
             type: "items",
@@ -726,10 +730,6 @@ export const SUPPORTER_DAYS: CourseDay[] = [
               "there's no working toilet, water or heat",
               "there are more animals than anyone can care for",
             ],
-          },
-          {
-            type: "text",
-            text: "If someone is in danger now, call your local emergency number. In the US, that's 911.",
           },
           { type: "tool", route: "/help", label: "Open Help" },
         ],
