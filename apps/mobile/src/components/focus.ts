@@ -4,10 +4,10 @@
  * read, and when one goes away the phone moves to something near it.
  */
 import { AccessibilityInfo } from "react-native";
-import type { TextInstance, ViewInstance } from "react-native";
+import type { TextInputInstance, TextInstance, ViewInstance } from "react-native";
 
 /** Anything on the screen that can be moved to. */
-export type Spot = ViewInstance | TextInstance;
+export type Spot = ViewInstance | TextInstance | TextInputInstance;
 
 /** Long enough for a page to slide in. Phones ignore a move made on the way. A guess. */
 export const PAGE_WAIT = 650;

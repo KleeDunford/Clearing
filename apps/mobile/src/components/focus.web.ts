@@ -1,5 +1,6 @@
 /** Focus in a browser: the keyboard, and with it a screen reader. (Phones: focus.ts.) */
 import type { Spot } from "./focus";
+import { spoken } from "./spoken";
 
 export type { Spot } from "./focus";
 
@@ -89,7 +90,7 @@ function readWith(title: HTMLElement) {
   for (; e && !e.querySelector(CONTROLS); e = e.previousElementSibling)
     over.unshift(linesOf(e as HTMLElement));
   const bar = title.closest(WHOLE)?.querySelector("[role=progressbar]");
-  const words = [...over, bar?.getAttribute("aria-valuetext")].filter(Boolean).join(". ");
+  const words = spoken(...over, bar?.getAttribute("aria-valuetext"));
   if (!words) return;
   const note = document.getElementById(WITH_TITLE) ?? document.createElement("div");
   Object.assign(note, { id: WITH_TITLE, hidden: true, textContent: words });
@@ -98,11 +99,7 @@ function readWith(title: HTMLElement) {
 }
 /** Each piece of text by itself: run together, "Kitchen" and "2 of 6" would be one word. */
 const linesOf = (e: HTMLElement) =>
-  (e.innerText ?? e.textContent ?? "")
-    .split(/\n+/)
-    .map((s) => s.trim())
-    .filter(Boolean)
-    .join(". ");
+  spoken(...(e.innerText ?? e.textContent ?? "").split(/\n+/).map((s) => s.trim()));
 
 /** Some browsers leave focus on a button that has just been turned off, where no key works. */
 export const isLost = () => {

@@ -12,12 +12,19 @@
  */
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
+import { Platform } from "react-native";
 import type { TextInstance, ViewInstance } from "react-native";
 import * as focus from "./focus";
 import type { Spot } from "./focus";
 
 /** Screen readers ignore a move made while the last press is still settling. */
 const SETTLE = 120;
+
+/** How long a press gets to lose the focus it had. Copying does, in a browser. */
+const PRESS_OVER = 300;
+
+/** How long a page that is still being fetched is waited for, before focus is left alone. */
+const FETCHED = 3000;
 
 /** A panel fades out first, and then a browser goes back to what opened it. */
 const PANEL_GONE = 450;
@@ -83,6 +90,8 @@ export class Place {
   private onTitle?: () => void;
   /** What a browser calls the page, where that isn't its title. */
   private name?: string;
+  /** They have come, but the title hasn't. It gets focus as soon as it is there. */
+  private late: { to: () => Spot | null; until: number } | null = null;
   /** Whether they are here now. Whatever opens while they are is a new page to them. */
   here = false;
 
@@ -111,6 +120,9 @@ export class Place {
   add(spot: Spot, level: number, words: string): () => void {
     this.titles.set(spot, { level, words });
     this.changed();
+    const { late } = this;
+    this.late = null;
+    if (late && performance.now() < late.until) send("page", late.to);
     const leave = this.panel ? undefined : this.around?.add(spot, level, words);
     return () => {
       this.titles.delete(spot);
@@ -134,6 +146,7 @@ export class Place {
     this.here = true;
     return () => {
       this.here = false;
+      this.late = null;
     };
   }
   /** Tells `hear` what the page is called, now and whenever that changes. */
@@ -192,7 +205,13 @@ export class Place {
   /** Puts focus on `back` if it is there, and on the title if not. */
   arrive(rank: "title" | "page", back?: () => Spot | null, wait?: number) {
     const to = () => back?.() ?? this.title ?? (focus.isLost() ? this.whole.title : null);
-    return send(rank, () => (focus.isWriting() ? null : to()), wait);
+    const now = () => {
+      if (focus.isWriting()) return null;
+      const spot = to();
+      if (!spot && this.here) this.late = { to: now, until: performance.now() + FETCHED };
+      return spot;
+    };
+    return send(rank, now, wait);
   }
 
   /** A panel closed. What opened it can be gone, and then the page is where they are. */
@@ -242,9 +261,12 @@ export function useHeading(level: number, words: string) {
  *
  * Focus goes to `fallback` if it is there, else to the nearest control, else to the title.
  */
-export function useKeepFocus(off: boolean, fallback?: RefObject<Spot | null>) {
+export function useKeepFocus<S extends Spot = ViewInstance>(
+  off: boolean,
+  fallback?: RefObject<Spot | null>,
+) {
   const place = useContext(PlaceContext);
-  const spot = useRef<ViewInstance>(null);
+  const spot = useRef<S>(null);
   const own = useRef<Control>({ there: true });
   const instead = useRef(fallback);
   useEffect(() => {
@@ -274,6 +296,11 @@ export function useKeepFocus(off: boolean, fallback?: RefObject<Spot | null>) {
     const { current } = spot;
     last = { control: own.current, place, spot: current, name: focus.nameOf(current) };
     pressedAny = true;
+    // Whatever happened, focus is on something afterwards. A phone sees to that itself.
+    if (Platform.OS !== "web") return;
+    const { current: control } = own;
+    const now = () => (control.there ? spot.current : null) ?? place?.whole.title ?? null;
+    send("nearest", () => (focus.isLost() ? now() : null), PRESS_OVER);
   };
   return { spot, notePress };
 }

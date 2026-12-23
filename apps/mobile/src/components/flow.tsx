@@ -3,10 +3,11 @@ import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { BackHandler, Platform } from "react-native";
 import { StepSwap } from "./motion";
-import { partOf } from "./progress";
+import { partOf, progressWords } from "./progress";
 import type { Progress } from "./progress";
 import { Screen } from "./screen";
 import type { ScreenProps } from "./screen";
+import { spoken, wordsIn } from "./spoken";
 import { T } from "./text";
 
 export interface FlowProps extends Pick<
@@ -68,11 +69,17 @@ export function Flow({
     }, [goBack]),
   );
 
+  // A phone goes to the title, past the line over it and the bar at the top. (Browsers: readWith.)
+  const heard =
+    Platform.OS === "web" ? undefined : spoken(title, wordsIn(above), progressWords(progress));
+
   return (
     <Screen {...screen} back={onBack} onClose={onClose} progress={progress}>
       <StepSwap stepKey={step} direction={shown.back ? "back" : "forward"} question>
         {above}
-        <T as="title">{title}</T>
+        <T as="title" accessibilityLabel={heard === title ? undefined : heard}>
+          {title}
+        </T>
         {help ? <T tone="inkSoft">{help}</T> : null}
         {children}
       </StepSwap>

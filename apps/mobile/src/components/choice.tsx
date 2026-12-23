@@ -4,6 +4,7 @@ import { Icon } from "./icon";
 import type { IconName } from "./icon";
 import { Tap } from "./pressable";
 import { useGroupKeys } from "./roving";
+import { spoken } from "./spoken";
 import { T } from "./text";
 
 export interface Option<V extends string | number> {
@@ -41,7 +42,7 @@ export function ChoiceList<V extends string | number>({
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
             aria-checked={on}
-            accessibilityLabel={o.detail ? `${o.label}. ${o.detail}` : o.label}
+            accessibilityLabel={spoken(o.label, o.detail)}
             style={[
               styles.option,
               {

@@ -22,4 +22,5 @@ export { useReveal } from "./reveal";
 export { useGroupKeys } from "./roving";
 export * from "./screen";
 export * from "./sheet";
+export { spoken } from "./spoken";
 export * from "./text";

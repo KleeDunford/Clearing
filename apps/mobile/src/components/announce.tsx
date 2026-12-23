@@ -35,6 +35,7 @@ interface Saying {
   when: "next" | "now";
 }
 let waiting: Saying[] = [];
+let turn = "";
 let timer: ReturnType<typeof setTimeout> | undefined;
 /** The last one on the page is the one to use: an open panel makes everything else unheard. */
 const regions: ((said: Saying | null) => void)[] = [];
@@ -43,8 +44,10 @@ function speak() {
   const all = waiting;
   waiting = [];
   const region = regions.at(-1);
+  // The same words twice would be no news to it. A space at the end makes them new.
+  turn = turn ? "" : "\u00a0";
   region?.({
-    words: all.map((s) => s.words).join(" "),
+    words: all.map((s) => s.words).join(" ") + turn,
     when: all.some((s) => s.when === "now") ? "now" : "next",
   });
   // Gone again, so nobody who reads down the page finds it there, and it can be said again.

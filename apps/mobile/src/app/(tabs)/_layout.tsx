@@ -30,7 +30,7 @@ export default function TabsLayout() {
   if (profile.onrampDoneAt === null && !welcomeStopped()) return <Redirect href="/welcome" />;
   return (
     <Tabs
-      screenLayout={({ children }) => <Page>{children}</Page>}
+      screenLayout={({ options, children }) => <Page name={options.title}>{children}</Page>}
       tabBar={(props) => (
         <TabKeys>
           <BottomTabBar {...props} />

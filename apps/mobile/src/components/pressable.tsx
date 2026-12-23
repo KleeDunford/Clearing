@@ -13,6 +13,7 @@ import { tap } from "@/services/haptics";
 import { size, useTheme } from "@/theme";
 import type { Spot } from "./focus";
 import { useKeepFocus } from "./place";
+import { spoken } from "./spoken";
 import { isDoubleTap, useShownAt } from "./steady";
 import { bothRefs } from "./step";
 
@@ -78,7 +79,7 @@ export function Tap({
       disabled={disabled}
       {...rest}
       // Browsers have nowhere to put a hint, so it goes after the name.
-      accessibilityLabel={Platform.OS === "web" && label && hint ? `${label}. ${hint}` : label}
+      accessibilityLabel={Platform.OS === "web" && label ? spoken(label, hint) : label}
       aria-busy={busy || undefined}
       ref={node}
       {...(Platform.OS === "web" &&

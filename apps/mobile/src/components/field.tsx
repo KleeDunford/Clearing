@@ -1,11 +1,15 @@
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
+import type { Ref } from "react";
 import { Platform, StyleSheet, TextInput, View } from "react-native";
-import type { TextInputProps } from "react-native";
+import type { TextInputInstance, TextInputProps } from "react-native";
 import { radius, size, space, type, useTheme } from "@/theme";
 import { useSay } from "./announce";
+import { useKeepFocus } from "./place";
+import { bothRefs } from "./step";
 import { roomy, T } from "./text";
 
-export interface FieldProps extends Omit<TextInputProps, "style" | "onChange"> {
+export interface FieldProps extends Omit<TextInputProps, "style" | "onChange" | "ref"> {
+  ref?: Ref<TextInputInstance>;
   label: string;
   help?: string;
   error?: string;
@@ -14,11 +18,14 @@ export interface FieldProps extends Omit<TextInputProps, "style" | "onChange"> {
 }
 
 /** A labelled text box. The label is always visible: a placeholder is never the only label. */
-export function Field({ label, help, error, multiline, ...rest }: FieldProps) {
+export function Field({ label, help, error, multiline, ref, ...rest }: FieldProps) {
   const { color, textScale } = useTheme();
   const [focused, setFocused] = useState(false);
   const id = useId();
   useSay(error);
+  // Enter can add what was written and put the box away.
+  const { spot } = useKeepFocus<TextInputInstance>(false);
+  const node = useMemo(() => bothRefs(spot, ref), [spot, ref]);
   return (
     <View style={styles.wrap}>
       <T as="label" nativeID={id}>
@@ -30,6 +37,7 @@ export function Field({ label, help, error, multiline, ...rest }: FieldProps) {
         </T>
       ) : null}
       <TextInput
+        ref={node}
         accessibilityLabel={label}
         accessibilityLabelledBy={id}
         accessibilityHint={help}
