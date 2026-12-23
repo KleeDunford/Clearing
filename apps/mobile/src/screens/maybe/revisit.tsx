@@ -2,9 +2,10 @@ import { isDueBox } from "@clearing/core";
 import type { MaybeBox } from "@clearing/core";
 import { maybeWords } from "@clearing/content/maybe";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button, Empty, Screen } from "@/components";
 import { StepSwap } from "@/components/motion";
+import { Steady } from "@/components/steady";
 import { useData, useToday } from "@/data";
 import { BoxForm } from "./box-form";
 import { BoxPage } from "./box-page";
@@ -19,19 +20,25 @@ export function MaybeRevisitScreen({ id }: { id: string }) {
   const start = (b: MaybeBox | undefined) => (b && isDueBox(b, today) ? "look" : "page");
   const [view, setView] = useState<"page" | "look" | "change">(() => start(box));
   const [made, setMade] = useState<MaybeBox | null>(null);
-  const leave = () => (router.canGoBack() ? router.back() : router.replace("/maybe"));
+  const left = useRef(false);
+  const leave = () => {
+    if (left.current) return;
+    left.current = true;
+    if (router.canGoBack()) router.back();
+    else router.replace("/maybe");
+  };
 
-  if (made)
-    return (
-      <StepSwap stepKey="saved">
-        <Saved box={made} onDone={leave} />
-      </StepSwap>
-    );
   if (id === "new")
     return (
-      <StepSwap stepKey="new">
-        <BoxForm onSaved={setMade} onLeave={leave} />
-      </StepSwap>
+      <Steady on={made ? "saved" : "new"}>
+        <StepSwap stepKey={made ? "saved" : "new"}>
+          {made ? (
+            <Saved box={made} onDone={leave} />
+          ) : (
+            <BoxForm onSaved={setMade} onLeave={leave} />
+          )}
+        </StepSwap>
+      </Steady>
     );
   if (!box) return <Missing />;
   return (

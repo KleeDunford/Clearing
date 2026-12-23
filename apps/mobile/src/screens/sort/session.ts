@@ -84,6 +84,7 @@ export function useSortSession(first: SortDraft, onLeave: () => void) {
   }, [first]);
 
   const leave = useCallback(() => {
+    if (latest.current.is === "left") return;
     latest.current.is = "left";
     onLeave();
   }, [onLeave]);

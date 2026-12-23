@@ -16,6 +16,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import type { ComponentType } from "react";
 import { Flow } from "@/components";
+import { Steady } from "@/components/steady";
 import { commit, store, useToday } from "@/data";
 import { now } from "@/services/clock";
 import { AfterFooter, AfterStep } from "./after";
@@ -58,18 +59,22 @@ export function SortScreen() {
     !kept ? fresh() : isCounting(kept.timer, now()) ? kept : null,
   );
 
-  if (kept && !draft)
-    return (
-      <Resume
-        draft={kept}
-        onCarryOn={() => setDraft(sortResume(kept, now()))}
-        onStartOver={() => {
-          void commit(dropDraft(store.getData(), "sort"));
-          setDraft(fresh());
-        }}
-      />
-    );
-  return draft && <Session first={draft} />;
+  return (
+    <Steady on={draft ? "session" : "resume"}>
+      {draft ? (
+        <Session first={draft} />
+      ) : kept ? (
+        <Resume
+          draft={kept}
+          onCarryOn={() => setDraft(sortResume(kept, now()))}
+          onStartOver={() => {
+            void commit(dropDraft(store.getData(), "sort"));
+            setDraft(fresh());
+          }}
+        />
+      ) : null}
+    </Steady>
+  );
 }
 
 /** The one left half-way. If its time was never stopped, it stops where the app was last seen. */
@@ -101,7 +106,7 @@ function Session({ first }: { first: SortDraft }) {
         : sortWords[step];
 
   return (
-    <>
+    <Steady on={step}>
       {/* A swipe back would close the whole session, not go back one step. */}
       <Stack.Screen options={{ gestureEnabled: step === "area" || step === "done" }} />
       <Flow
@@ -122,6 +127,6 @@ function Session({ first }: { first: SortDraft }) {
         onKeep={session.keepAndLeave}
         onDrop={session.dropAndLeave}
       />
-    </>
+    </Steady>
   );
 }

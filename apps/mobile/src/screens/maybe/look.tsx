@@ -3,10 +3,12 @@ import type { DateKey, MaybeAnswer, MaybeBox } from "@clearing/core";
 import { maybeFinish, maybeWords, neededLabels, nextLabels } from "@clearing/content/maybe";
 import { flowWords, toOptions } from "@clearing/content/pause";
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, ChoiceList, Field, Flow, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Enter, Settle } from "@/components/motion";
+import { Steady } from "@/components/steady";
 import { commit, store, useToday } from "@/data";
 import { now } from "@/services/clock";
 import { space } from "@/theme";
@@ -53,6 +55,7 @@ export function Look({
     void commit(revisitMaybeBox(before, box.id, answer, now()));
     go("finish");
   };
+  const page = (flow: ReactNode) => <Steady on={step}>{flow}</Steady>;
   const ask = (answer: unknown) =>
     asked && !answer ? (
       <T center accessibilityLiveRegion="polite">
@@ -61,7 +64,7 @@ export function Look({
     ) : null;
 
   if (step === "needed")
-    return (
+    return page(
       <Flow
         step={step}
         progress={0}
@@ -93,11 +96,11 @@ export function Look({
           value={needed}
           onChange={setNeeded}
         />
-      </Flow>
+      </Flow>,
     );
 
   if (step === "next")
-    return (
+    return page(
       <Flow
         step={step}
         progress={0.5}
@@ -131,11 +134,11 @@ export function Look({
           </Enter>
         ) : null}
         <Field label={words.noteLabel} value={note} onChangeText={setNote} multiline />
-      </Flow>
+      </Flow>,
     );
 
   const { title, body } = maybeFinish(box);
-  return (
+  return page(
     <Flow
       step={step}
       progress={1}
@@ -150,7 +153,7 @@ export function Look({
       footer={<Button label={maybeWords.done} onPress={onLeave} />}
     >
       <T>{body}</T>
-    </Flow>
+    </Flow>,
   );
 }
 

@@ -177,7 +177,7 @@ export const sortWords = {
   },
   maybe: {
     title: "The Maybe box",
-    help: "Close it and put it out of the way. You'll be asked about it once, on its day.",
+    help: "Close it and put it out of the way. You'll be asked about it on its day.",
     next: "Save the box",
     skip: "No box this time",
   },

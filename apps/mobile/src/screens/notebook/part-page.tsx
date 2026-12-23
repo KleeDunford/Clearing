@@ -4,6 +4,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Empty, Screen } from "@/components";
 import type { SpotName } from "@/components/art";
+import { SteadyPage } from "@/components/steady";
 import { useData } from "@/data";
 import { space, useTheme } from "@/theme";
 import { MemoryEntry, NoteEntry, WordsEntry } from "./entries";
@@ -46,41 +47,43 @@ export function PartPage({ part }: { part: Part }) {
     );
 
   return (
-    <Screen
-      back
-      backTo="/notebook"
-      title={words.title}
-      lede={words.help}
-      footer={write ? <Button label={write.label} onPress={write.start} /> : undefined}
-    >
-      <View>
-        {entries.slice(0, shown).map((entry, i) => (
-          <View
-            key={entry.id}
-            style={[styles.entry, i > 0 && { borderTopWidth: 1, borderTopColor: color.line }]}
-          >
-            {"sentence" in entry ? (
-              <MemoryEntry
-                memory={entry}
-                tilt={i % 2 ? 1 : -1}
-                onPress={() => write?.open(entry.id)}
-              />
-            ) : "kind" in entry ? (
-              <WordsEntry words={entry} onPress={() => write?.open(entry.id)} />
-            ) : (
-              <NoteEntry note={entry} />
-            )}
-          </View>
-        ))}
-      </View>
-      {entries.length > shown ? (
-        <Button
-          kind="secondary"
-          label={notebookWords.older}
-          onPress={() => setShown(shown + AT_ONCE)}
-        />
-      ) : null}
-    </Screen>
+    <SteadyPage>
+      <Screen
+        back
+        backTo="/notebook"
+        title={words.title}
+        lede={words.help}
+        footer={write ? <Button label={write.label} onPress={write.start} /> : undefined}
+      >
+        <View>
+          {entries.slice(0, shown).map((entry, i) => (
+            <View
+              key={entry.id}
+              style={[styles.entry, i > 0 && { borderTopWidth: 1, borderTopColor: color.line }]}
+            >
+              {"sentence" in entry ? (
+                <MemoryEntry
+                  memory={entry}
+                  tilt={i % 2 ? 1 : -1}
+                  onPress={() => write?.open(entry.id)}
+                />
+              ) : "kind" in entry ? (
+                <WordsEntry words={entry} onPress={() => write?.open(entry.id)} />
+              ) : (
+                <NoteEntry note={entry} />
+              )}
+            </View>
+          ))}
+        </View>
+        {entries.length > shown ? (
+          <Button
+            kind="secondary"
+            label={notebookWords.older}
+            onPress={() => setShown(shown + AT_ONCE)}
+          />
+        ) : null}
+      </Screen>
+    </SteadyPage>
   );
 }
 

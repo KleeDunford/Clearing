@@ -3,11 +3,16 @@ import type { SortDraft } from "@clearing/core";
 import { reframeWords } from "@clearing/content/reframes";
 import { sortWords } from "@clearing/content/sort";
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
+import type { ReactNode } from "react";
 import { store } from "@/data";
 import { SortScreen } from "./index";
 
 const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
 let mockParams: Record<string, string> = {};
+// Its own test is beside it. Here every tap is meant.
+jest.mock("@/components/steady", () => ({
+  Steady: ({ children }: { children: ReactNode }) => children,
+}));
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));

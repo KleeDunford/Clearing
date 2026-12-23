@@ -1,6 +1,6 @@
 import { unsavedWords } from "@clearing/content/notebook";
 import { Stack } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { BackHandler, Platform } from "react-native";
 import { Button, Confirm, Screen, T } from "@/components";
@@ -34,6 +34,13 @@ export function FormPage({
 }) {
   const [asking, setAsking] = useState(false);
   const [tooEarly, setTooEarly] = useState(false);
+  const saved = useRef(false);
+  /** Once: a second tap would save a second one. */
+  const save = () => {
+    if (saved.current) return;
+    saved.current = true;
+    onSave();
+  };
   const back = () => (changed ? setAsking(true) : onLeave());
 
   useEffect(() => {
@@ -60,7 +67,7 @@ export function FormPage({
           <Button
             label={saveLabel}
             busy={busy}
-            onPress={() => (missing ? setTooEarly(true) : onSave())}
+            onPress={() => (missing ? setTooEarly(true) : save())}
           />
         </>
       }
