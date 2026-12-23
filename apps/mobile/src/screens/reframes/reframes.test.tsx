@@ -6,6 +6,7 @@ import {
   reframeWords,
 } from "@clearing/content/reframes";
 import { addOwnWords, listMemories, ownReframes, patchMain } from "@clearing/core";
+import type { OwnWordsInput } from "@clearing/core";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { store } from "@/data";
 import { ReframesScreen } from "./index";
@@ -54,10 +55,15 @@ it("never sets a thing that holds a memory against their hope, their rules or th
     patchMain(store.getData(), "profile", { why: "Supper with my daughter" }, now),
     ...addOwnWords(store.getData(), { id: "r", kind: "rule", text: "One in, one out" }, now),
   ]);
-  const deal = (belief: "memory" | "responsibility") =>
+  const deal = (belief: "memory" | "responsibility" | null) =>
     dealThoughts(store.getData(), "2027-01-05", "sort", belief).map((t) => t.kind);
   expect(new Set(deal("memory"))).toEqual(new Set(["card"]));
   expect(deal("responsibility").slice(0, 4)).toEqual(["card", "rule", "why", "card"]);
+  // Not sure what makes it hard, it may be a memory: what they wrote about waste stays out of it.
+  const waste = { id: "w", kind: "reframe", text: "Someone can use it", belief: "responsibility" };
+  await store.commit(addOwnWords(store.getData(), { ...waste } as OwnWordsInput, now));
+  expect(deal(null)).not.toContain("own");
+  expect(deal("responsibility")).toContain("own");
 });
 
 it("opens on a kind thought after the look-back, and it runs out", async () => {
@@ -70,7 +76,7 @@ it("opens on a kind thought after the look-back, and it runs out", async () => {
     await press(dayThoughtWords.another);
     shown().forEach((id) => read.add(id));
   }
-  expect(read.size).toBe(4);
+  expect(read.size).toBe(3);
   await press(dayThoughtWords.done);
   expect(mockRouter.back).toHaveBeenCalled();
 });

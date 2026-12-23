@@ -6,8 +6,8 @@ import { StepSwap } from "@/components/motion";
 import { store, useToday } from "@/data";
 import { AppThought } from "./thought-page";
 
-/** Enough for one evening. Then the only thing left is Done. */
-const MOST = 4;
+/** Enough for one evening, and no more than core moves on by each day: tomorrow opens on a new one. */
+const MOST = 3;
 
 /**
  * /reframes?from=reflect. After the look-back: one kind thought about the day, at once, and another

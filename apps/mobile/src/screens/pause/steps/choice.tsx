@@ -89,5 +89,5 @@ function TheirWords({ theirs }: { theirs: readonly Theirs[] }) {
 const styles = StyleSheet.create({
   waiting: { gap: space.xl, paddingTop: space.s },
   theirs: { gap: space.m },
-  paper: { gap: space.xs },
+  paper: { padding: space.l, gap: space.xs },
 });

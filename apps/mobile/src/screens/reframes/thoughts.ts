@@ -31,7 +31,8 @@ const MOST = 7;
  *
  * A thing that holds a memory may be all that is left of somebody. So nothing is set against it: no
  * rule, no fact about other things, no hope. Only what they wrote for this kind of thing. While
- * nobody has said what makes it hard, their hope stays out of it too.
+ * nobody has said what makes it hard, their hope stays out of it too, and what they wrote about
+ * something else.
  */
 export function theirThoughts(
   data: Data,
@@ -40,9 +41,9 @@ export function theirThoughts(
   beliefs: readonly Belief[],
 ): Thought[] {
   const memory = beliefs.includes("memory");
-  const fits = (belief: Belief | null) =>
-    belief ? !beliefs.length || beliefs.includes(belief) : !memory;
-  const rule = memory && moment === "sort" ? null : ruleFor(data, moment);
+  const fits = (belief: Belief | null) => (belief ? beliefs.includes(belief) : !memory);
+  // In a Pause their rule stands over the choice already. Read twice, it starts to nag.
+  const rule = memory || moment === "pause" ? null : ruleFor(data, moment);
   const [own] = ownReframes(data, beliefs).filter((w) => fits(w.belief));
   const [fact] = memory ? [] : ownEvidence(data, today, moment);
   const why = profileOf(data).why.trim();

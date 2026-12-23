@@ -60,9 +60,11 @@ export function FinishStep({ draft, set, earned }: StepProps & { earned: string 
   return (
     <>
       {short && unnamed ? null : (
-        <Settle>
-          <Spot name={artFor(draft)} size={short || unnamed ? 104 : 140} trim />
-        </Settle>
+        <View style={styles.art}>
+          <Settle>
+            <Spot name={artFor(draft)} size={short || unnamed ? 104 : 140} trim />
+          </Settle>
+        </View>
       )}
       {finishOf(draft, today).body.map((line) => (
         <T key={line}>{line}</T>
@@ -128,4 +130,7 @@ function Notes({ draft, set }: StepProps) {
   );
 }
 
-const styles = StyleSheet.create({ notes: { marginTop: space.l } });
+const styles = StyleSheet.create({
+  art: { alignSelf: "flex-start" },
+  notes: { marginTop: space.l },
+});

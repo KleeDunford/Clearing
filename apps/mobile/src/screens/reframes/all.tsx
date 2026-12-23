@@ -61,7 +61,7 @@ export function AllThoughts({
           </Section>
         ) : null}
         {reasons.map((reason) => (
-          <View key={reason ?? "any"}>
+          <View key={reason ?? "any"} style={styles.part}>
             {reason ? <Spot name={beliefArt[reason]} size={72} trim /> : null}
             <Section title={reason ? beliefLabels[reason].label : reframeWords.anyTitle}>
               <Titles
@@ -124,5 +124,6 @@ function WriteOwn({ open, onClose }: { open: boolean; onClose: () => void }) {
 
 const styles = StyleSheet.create({
   own: { gap: space.m },
+  part: { gap: space.m },
   add: { alignSelf: "flex-start" },
 });
