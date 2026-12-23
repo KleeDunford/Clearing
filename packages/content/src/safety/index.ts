@@ -18,6 +18,8 @@ interface Item {
   fixes: string[];
   /** When to call someone, and who. */
   call: string;
+  /** A number worth a button of its own. Never 911: nobody may dial that with a slip of the finger. */
+  phone?: { label: string; number: string };
   /** The label for "this isn't in my home", where that is possible. */
   none?: string;
 }
@@ -63,6 +65,7 @@ const items: Record<SafetyItem, Item> = {
       "Never use the oven or stove to heat your home.",
     ],
     call: "If you can't clear the space today, leave space heaters and fires off. If that leaves you cold, call 211 and ask about help with heating.",
+    phone: { label: "Call 211 about heating", number: "211" },
     none: "I don't have any of these",
   },
   stove: {
@@ -166,11 +169,21 @@ const items: Record<SafetyItem, Item> = {
       "Start with what the letter names. Often it is the doors, the paths or the stove.",
     ],
     call: "Call a legal aid office as soon as you can. You may qualify for free help. A HUD housing counselor can help too, at 800-569-4287.",
+    phone: { label: "Call a housing counselor", number: "800-569-4287" },
   },
 };
 
 export const safetyWords = {
   title: "Safety check",
+  /** Under the title, where rooms are listed. */
+  row: {
+    start: "Doors, paths, heaters and alarms",
+    fix: (first: string, more: number) =>
+      more ? `To fix first: ${first}. Then ${more} more.` : `To fix: ${first}`,
+    open: (open: number) =>
+      open === 1 ? "One thing left to look at" : `${open} things left to look at`,
+    fine: "Nothing needs fixing right now",
+  },
   intro: {
     title: "Let's look at staying safe at home",
     body: "Eleven short questions. If something needs fixing, you'll get a few first steps and who to call.",
@@ -185,6 +198,8 @@ export const safetyWords = {
     problem: "Not right now",
     unsure: "I'm not sure",
   } satisfies Record<Exclude<SafetyAnswer, "na">, string>,
+  /** Under the answers, after "Not right now" or "I'm not sure". */
+  noted: "This goes on your list, with first steps.",
   whyTitle: "Why it matters",
   fixesTitle: "First steps",
   callTitle: "When to call someone",
@@ -192,12 +207,13 @@ export const safetyWords = {
   next: "Next",
   finish: "See my list",
 
-  /** Shown before any fix. */
+  /** Shown before any fix. The first line is always in view, the rest unfolds. */
   careful: {
     title: "Before you move anything",
+    first: "Keep your feet on clear floor. Never climb on a pile, or lean on one.",
+    more: "More ways to stay steady",
     items: [
-      "Never climb on a pile, or lean on one.",
-      "Keep your feet on clear floor, and take things from the top.",
+      "Take things from the top of a pile.",
       "Leave anything heavy, or higher than your shoulder, for when someone is with you.",
       "Keep a phone in your pocket.",
       "Stop when you're tired. If you feel faint or your chest hurts, stop and call 911.",
@@ -223,11 +239,29 @@ export const safetyWords = {
         ? "Nothing on your list needs fixing right now."
         : `Nothing to fix so far, with ${open} still to look at.`;
     },
+    /** The button on the first problem. */
+    start: "See the first steps",
+    carryOn: "Carry on with the questions",
+    settled: "Fixed or fine",
+    again: "Go through the questions again",
+  },
+
+  /** One thing on the list, on a page of its own. */
+  item: {
     fixed: "Mark as fixed",
     fixedNote: "Your home is safer than it was.",
-    addToRoom: "Add these steps to a room",
     change: "Change my answer",
-    again: "Go through the questions again",
+    back: "Back to my list",
+  },
+
+  addToRoom: {
+    button: "Add these steps to a room",
+    title: "Add steps to a room",
+    room: "Which room?",
+    steps: "Which steps?",
+    save: (room: string) => `Add to ${room}`,
+    added: (room: string) => `These are with the steps for ${room} now.`,
+    open: (room: string) => `Open ${room}`,
   },
 
   empty: {
@@ -253,6 +287,5 @@ export const safetyWords = {
     } satisfies Record<SupportReason, string>,
     body: "Some of this is easier, and safer, with someone beside you.",
     button: "See who can help",
-    notNow: "Not now",
   },
 };

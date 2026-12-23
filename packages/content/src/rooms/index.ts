@@ -185,84 +185,116 @@ export const roomWords = {
     button: "Add a room",
   },
   add: "Add another room",
-  move: {
-    up: (name: string) => `Move ${name} up`,
-    down: (name: string) => `Move ${name} down`,
-  },
   card: {
     use: (use: RoomUse | null) => (use === null ? "Not rated yet" : levels[use]),
-    steps: (open: number) =>
-      open === 0
-        ? "No steps waiting"
-        : open === 1
-          ? "1 small step ready"
-          : `${open} small steps ready`,
+    /** The first open step, on the list of rooms. */
+    next: (step: string) => `Next: ${step}`,
+  },
+
+  order: {
+    button: "Change the order",
+    help: "Pick a room, then move it up or down.",
+    up: (name: string) => `Move ${name} up`,
+    down: (name: string) => `Move ${name} down`,
+    /** Read aloud after a move. */
+    moved: (name: string, place: number, of: number) => `${name} is now ${place} of ${of}`,
+    done: "Done",
   },
 
   form: {
-    addTitle: "Add a room",
-    editTitle: "Change this room",
     kind: "What kind of room is it?",
     name: {
       label: "What do you call it?",
       help: "Optional. The kind of room is used if you leave this empty.",
+      field: "Its name",
+      placeholder: "The back room",
     },
     purpose: {
-      label: "What do you want to do in it?",
-      help: "Pick one or write your own.",
+      title: "What do you want to do in it?",
+      help: "Pick one, or write your own.",
+      label: "In your words",
       placeholder: "I want to…",
     },
     steps: {
-      title: "A few small first steps",
-      help: "Each takes less than ten minutes. Keep the ones you like. The ones that make the room safer come first.",
+      title: "A first small step",
+      help: "Each takes ten minutes or less. Pick one or two. You can add more later.",
     },
+    next: "Next",
     save: "Save this room",
+    leave: {
+      title: "Leave without saving?",
+      body: "What you've filled in here isn't saved yet.",
+      confirm: "Leave",
+      cancel: "Stay here",
+    },
+  },
+
+  edit: {
+    title: "Change this room",
+    steps: "Small steps",
+    removeStep: (text: string) => `Remove this step: ${text}`,
+    keepStep: (text: string) => `Keep this step: ${text}`,
+    save: "Save",
   },
 
   room: {
-    purpose: "What it's for",
+    /** When a room has no purpose yet. */
     noPurpose: "What would you like to do in this room?",
     steps: "Small steps",
     safety: "Safer first",
     /** Shown with the steps. The full list is `careful` in content/safety. */
     careful:
       "Keep your feet on clear floor. Leave anything heavy, or higher than your shoulder, for when someone is with you.",
-    done: "Done",
-    noSteps: "No steps yet. Add one you could do in ten minutes.",
-    ideas: "Ideas for this room",
-    addIdea: (text: string) => `Add this step: ${text}`,
+    done: "Steps you've done",
+    noSteps: "No steps waiting. Add one you could do in ten minutes.",
     addStep: {
-      label: "Add your own step",
+      open: "Add a step",
+      ideas: "Ideas for this room",
+      label: "Your own step",
       help: "Something you can do with your hands in ten minutes.",
-      button: "Add step",
+      button: "Add it",
+      close: "Done",
     },
-    removeStep: (text: string) => `Remove this step: ${text}`,
     stepDone: "One step done. Stop here or do another. Both are fine.",
     allDone: "Every step here is done. Try the room out for what it's for.",
     sort: "Sort a small area in here",
-    history: "Your ratings",
+    history: "How it's working",
+    earlier: "Earlier ratings",
     rate: "Rate this room",
+    missing: {
+      title: "That room isn't here",
+      body: "The link may be old. Your other rooms haven't changed.",
+      button: "See my rooms",
+    },
   },
 
   rate: {
-    /** On Today, about once a week, for one room. People name their rooms, so the name stands alone. */
+    /** Above the rooms, about once a week, for one room. People name their rooms, so the name stands alone. */
     prompt: (name: string) => ({
       title: `${name}: how is it working?`,
       detail: "One question, whenever you like",
     }),
     question: "How well can you use this room for what it's for?",
     levels,
-    /** Read after the question, when the room has a purpose. */
-    purpose: (purpose: string) => `What it's for: ${purpose}`,
+    /** Read after the question. */
+    about: (name: string, purpose: string) => (purpose ? `${name}: ${purpose}` : name),
     note: { label: "What made the difference?", help: "Optional." },
     button: "Save",
     saved: {
-      first: "Saved. This is where you're starting from.",
-      better: "This room works better for you than last time.",
-      same: "About the same as last time. Keeping a room steady takes care too.",
-      harder: "Harder to use than last time. Rooms go up and down. One small step is enough.",
-    } satisfies Record<RoomChange, string>,
+      first: { title: "Saved", body: "This is where you're starting from." },
+      better: {
+        title: "This room works better for you than last time",
+        body: "That's more room to live.",
+      },
+      same: { title: "About the same as last time", body: "Keeping a room steady takes care too." },
+      harder: {
+        title: "Harder to use than last time",
+        body: "Rooms go up and down. One small step is enough.",
+      },
+    } satisfies Record<RoomChange, { title: string; body: string }>,
+    clearing: "See the clearing",
     pickStep: "Pick one small step",
+    done: "Done",
   },
 
   archive: {
@@ -272,6 +304,9 @@ export const roomWords = {
     confirm: "Put it away",
     cancel: "Keep it here",
     list: "Rooms you've put away",
+    /** On the room itself, when it has been put away. */
+    away: "You've put this room away. Its steps and ratings are kept.",
     restore: "Bring it back",
+    restoreNamed: (name: string) => `Bring back ${name}`,
   },
 };
