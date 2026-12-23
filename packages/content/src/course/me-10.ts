@@ -7,6 +7,8 @@ export const me10: CourseDay = {
   title: "Keeping it going",
   summary: "Know what to do when a bad week comes.",
   minutes: 6,
+  closing:
+    "You know what to do in a bad week: write it down, do one small thing, and leave the rest.",
   required: false,
   habit: null,
   cards: [
@@ -121,6 +123,7 @@ export const me10: CourseDay = {
           reply:
             "When you notice it, that's a good day for one small thing. You don't have to wait until it's bad.",
         },
+        { type: "tool", route: "/help", label: "Open Help" },
       ],
       button: "Continue",
       evidence: ["F6", "F10"],

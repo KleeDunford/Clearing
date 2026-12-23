@@ -7,6 +7,7 @@ export const me8: CourseDay = {
   title: "Safe at home",
   summary: "Find the one or two things that would make home safer.",
   minutes: 6,
+  closing: "You know where to look first: the way out, the stove, the heaters and the alarm.",
   required: false,
   habit: "safe",
   cards: [
@@ -163,14 +164,14 @@ export const me8: CourseDay = {
       spot: "phone",
       blocks: [
         {
+          type: "key",
+          text: "If you smell gas or see smoke, get out first. Then call 911, or your local emergency number.",
+        },
+        {
           type: "text",
           text: "No heat, no water, a toilet that won't work, a door you can't get to, a letter about losing your home. Any of these is a reason to call someone, even if the place isn't how you'd like it seen.",
         },
         { type: "text", text: "Help says who to try, and what you could say." },
-        {
-          type: "key",
-          text: "If you smell gas or see smoke, get out first. Then call 911, or your local emergency number.",
-        },
         { type: "tool", route: "/help", label: "Open Help" },
       ],
       button: "Continue",

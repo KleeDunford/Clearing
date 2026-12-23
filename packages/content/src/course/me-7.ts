@@ -7,6 +7,7 @@ export const me7: CourseDay = {
   title: "A home for what stays",
   summary: "Give the things you use a place you can find again.",
   minutes: 6,
+  closing: "This one was for the things you're keeping. One group and one spot is plenty to try.",
   required: false,
   habit: "place",
   cards: [
@@ -31,18 +32,18 @@ export const me7: CourseDay = {
     {
       id: "me-7-c2",
       kind: "practice",
-      title: "Practice on another person's counter",
+      title: "Another person's counter",
       spot: "kettle",
       blocks: [
         {
           type: "sortGame",
           id: "counter",
           prompt:
-            "This counter belongs to someone like Priya, 38, who works nights. Which group would you put each thing in? If you'd do it differently from us, that's fine.",
+            "This counter belongs to someone like Priya, 38, who works nights. For each thing, tap the group you'd put it with. If you'd do it differently from us, that's fine.",
           piles: ["Papers", "Kitchen", "Bathroom", "Out the door"],
           things: [
-            { name: "Electric bill", note: "Papers, probably near the top." },
-            { name: "Can opener", note: "Easy. It can go back near the cans." },
+            { name: "Electric bill", note: "We'd put it with the papers, near the top." },
+            { name: "Can opener", note: "We'd put it in the kitchen, near the cans." },
             { name: "Toothpaste", note: "It wandered off. Things do." },
             {
               name: "A library book",

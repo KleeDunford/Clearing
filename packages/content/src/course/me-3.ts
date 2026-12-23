@@ -7,6 +7,7 @@ export const me3: CourseDay = {
   title: "Why letting go is hard",
   summary: "Tell which kind of pull a thing has on you.",
   minutes: 6,
+  closing: "You know the four kinds of pull now. You may begin to notice them.",
   required: false,
   habit: null,
   cards: [
@@ -159,7 +160,7 @@ export const me3: CourseDay = {
           type: "text",
           text: "Plenty of people have it, and there is help. Clearing can't tell you whether you do. Help has places to read more, and people to ask.",
         },
-        { type: "tool", route: "/help", label: "Read more in Help" },
+        { type: "tool", route: "/help", label: "Open Help" },
       ],
       button: "Continue",
       evidence: ["F1", "F2", "F9"],

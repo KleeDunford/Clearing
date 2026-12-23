@@ -7,6 +7,7 @@ export const me2: CourseDay = {
   title: "Your why",
   summary: "Name what you want the room for, and pick the room to start with.",
   minutes: 6,
+  closing: "You started with what you want the room for. The rest can lean on that.",
   required: false,
   habit: null,
   cards: [
@@ -160,6 +161,7 @@ export const me2: CourseDay = {
         {
           type: "pick",
           id: "room",
+          startsWith: "firstRoom",
           question: "Which room is it?",
           options: [
             { value: "kitchen", label: "Kitchen" },

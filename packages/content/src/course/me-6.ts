@@ -7,6 +7,8 @@ export const me6: CourseDay = {
   title: "Thinking it through",
   summary: "Look again at the thought that keeps a thing where it is.",
   minutes: 6,
+  closing:
+    "You have a few new ways to look at a thought that has you stuck. None of them decides for you.",
   required: false,
   habit: null,
   cards: [

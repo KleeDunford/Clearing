@@ -58,10 +58,13 @@ export type CardBlock =
       type: "pick";
       id: string;
       question: string;
-      options: { value: string; label: string; reply?: string }[];
+      /** `alone`: picking it clears the others, such as "Nothing". */
+      options: { value: string; label: string; reply?: string; alone?: boolean }[];
       many?: boolean;
       reply?: string;
       savesTo?: "profile.values" | "profile.acquires" | "beliefs";
+      /** Comes filled in with the room they chose in the welcome. The values are kinds of room. */
+      startsWith?: "firstRoom";
     }
   /** A few words of their own. Always optional. */
   | {
@@ -114,6 +117,8 @@ export interface CourseDay {
   summary: string;
   minutes: number;
   required: boolean;
+  /** One line at the end: what this lesson was. True even if every question was skipped. */
+  closing: string;
   /** The roadmap habit this day teaches, if one. Brings the day forward for people who need it most. */
   habit: HabitKey | null;
   cards: CourseCard[];

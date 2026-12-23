@@ -7,6 +7,8 @@ export const me4: CourseDay = {
   title: "Bringing less in",
   summary: "Use Pause when something tempts you.",
   minutes: 7,
+  closing:
+    "You have a few questions to ask the next thing that tempts you. Taking it is still allowed.",
   required: false,
   habit: "pause",
   cards: [

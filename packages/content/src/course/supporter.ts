@@ -14,6 +14,8 @@ export const SUPPORTER_DAYS: CourseDay[] = [
     title: "What is going on",
     summary: "Why letting go is so hard for them, and what you can and can't change.",
     minutes: 5,
+    closing:
+      "You know more now about why it's hard for them, and which half is yours to look after.",
     required: true,
     habit: null,
     cards: [
@@ -219,6 +221,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
     title: "What helps",
     summary: "How to help without deciding for them.",
     minutes: 5,
+    closing: "Ask first, think small, and let them decide. That's most of it.",
     required: false,
     habit: null,
     cards: [
@@ -427,6 +430,8 @@ export const SUPPORTER_DAYS: CourseDay[] = [
     title: "What backfires",
     summary: "Four things that feel like help and make it harder.",
     minutes: 5,
+    closing:
+      "You know four things that tend to make it harder, and how to mend it if one has happened.",
     required: false,
     habit: null,
     cards: [
@@ -622,6 +627,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
     title: "Looking after yourself",
     summary: "Your own limits, and when to bring in more help.",
     minutes: 6,
+    closing: "Your limits count, and so do you.",
     required: false,
     habit: null,
     cards: [
@@ -710,6 +716,10 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         title: "When it can't wait",
         spot: "phone",
         blocks: [
+          {
+            type: "text",
+            text: "If someone is in danger now, call your local emergency number. In the US, that's 911.",
+          },
           { type: "text", text: "Going at their pace has limits. Get help soon if:" },
           {
             type: "items",
@@ -720,10 +730,6 @@ export const SUPPORTER_DAYS: CourseDay[] = [
               "there's no working toilet, water or heat",
               "there are more animals than anyone can care for",
             ],
-          },
-          {
-            type: "text",
-            text: "If someone is in danger now, call your local emergency number. In the US, that's 911.",
           },
           { type: "tool", route: "/help", label: "Open Help" },
         ],
