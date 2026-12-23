@@ -23,8 +23,9 @@ export function Ending({ day, onDone }: { day: CourseDay; onDone: () => void }) 
   const lookBack = day.audience === "me" && !data.reflections[journalDateFor(now)];
   // They have been offered it already if it was this lesson's own tool.
   const offered = day.cards.at(-1)!.blocks.some((b) => b.type === "tool" && b.route === LOOK_BACK);
-  const offer = lookBack && !offered && isEvening(data, now);
-  const tonight = lookBack && !offer ? words.tonight : null;
+  const evening = isEvening(data, now);
+  const offer = lookBack && !offered && evening;
+  const tonight = lookBack && !evening ? words.tonight : null;
   const done = { label: words.done, onPress: onDone };
 
   const title = next
