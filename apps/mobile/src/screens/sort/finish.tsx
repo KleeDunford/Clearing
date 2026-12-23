@@ -1,13 +1,13 @@
 import { howItWent, sortOpen } from "@clearing/core";
 import type { DateKey, HowItWent, Rating10, SortDraft } from "@clearing/core";
-import { howItWentLine, placeName, sortFinish, sortWords } from "@clearing/content/sort";
+import { howItWentLine, placeName, sortFinish, sortNotes, sortWords } from "@clearing/content/sort";
 import { StyleSheet, View } from "react-native";
-import { Lines, Line, T, TickList } from "@/components";
+import { Line, Lines, spoken, T, Tap, TickList, Written } from "@/components";
 import { Spot } from "@/components/art";
 import { Glass } from "@/components/art/glass";
 import { Settle } from "@/components/motion";
 import { store, useToday } from "@/data";
-import { space, useRoom } from "@/theme";
+import { gap, space, useRoom, useTheme } from "@/theme";
 import { HelpNotice } from "./help-notice";
 import type { StepProps } from "./session";
 
@@ -25,6 +25,7 @@ export function finishOf(draft: SortDraft, today: DateKey) {
  * words, and a way home. What they were not asked is one row, for anyone who wants it.
  */
 export function FinishStep({ draft, reward, move }: StepProps) {
+  const { color } = useTheme();
   const today = useToday();
   const { body, offerHelp } = finishOf(draft, today);
   const went = howItWent(draft);
@@ -32,11 +33,8 @@ export function FinishStep({ draft, reward, move }: StepProps) {
   const care = offerHelp ? lines.pop() : undefined;
   const line = went && howItWentLine(went);
   const rated = draft.trail.includes("after");
-  const offer = !rated
-    ? "after"
-    : draft.hardest || draft.easier || draft.beliefs.length
-      ? null
-      : "notes";
+  const notes = sortNotes(draft);
+  const offer = !rated ? "after" : notes.length ? null : "notes";
   const room = store.getData().rooms[draft.roomId ?? ""]?.name;
   return (
     <>
@@ -65,6 +63,19 @@ export function FinishStep({ draft, reward, move }: StepProps) {
             onChange={(on) => move((d) => ({ ...d, unfinished: on.length > 0 }))}
           />
         ) : null}
+        {notes.map(({ label, text }) => (
+          <Tap
+            key={label}
+            onPress={() => move((d, at) => sortOpen(d, "notes", at))}
+            accessibilityLabel={spoken(label, text)}
+            style={[styles.note, { borderTopColor: color.line }]}
+          >
+            <T as="label" tone="inkSoft">
+              {label}
+            </T>
+            <Written>{text}</Written>
+          </Tap>
+        ))}
         {offer ? (
           <Lines>
             <Line
@@ -125,6 +136,8 @@ const styles = StyleSheet.create({
   glasses: { flexDirection: "row", gap: space.l, paddingTop: space.xs },
   glass: { flexShrink: 1, alignItems: "center", gap: 2 },
   extra: { gap: space.l, marginTop: space.s },
+  /** What they wrote, as it is kept. A press goes back to it. */
+  note: { gap: gap.under, borderTopWidth: 1, paddingTop: space.m },
   reward: { flexDirection: "row", alignItems: "center", gap: space.m },
   rewardText: { flex: 1 },
 });

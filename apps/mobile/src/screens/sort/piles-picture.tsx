@@ -18,12 +18,13 @@ export const PILES: readonly { pile: SortPile; art: SpotName }[] = [
  * and how large they can be.
  */
 export function usePiles() {
-  const { width, scale } = useRoom();
+  const { width, height, scale } = useRoom();
   const across = Math.min(width * scale, size.page) - 2 * size.margin;
   return {
     beside: width >= 236,
     boxed: width >= 280,
-    drawing: Math.round(Math.min(148, (across - 2 * space.s) / 3)),
+    // On its side a phone has no height to spare, and the names matter more than the drawings.
+    drawing: Math.round(Math.min(height < 460 ? 84 : 148, (across - 2 * space.s) / 3)),
   };
 }
 

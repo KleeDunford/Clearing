@@ -90,6 +90,7 @@ it("saves what they said, with the plan and the box, in one record", async () =>
   await press(words.done.offer.notes.title);
   await fireEvent.changeText(screen.getByLabelText(words.notes.hardestLabel), "The blue bowl");
   await press(words.notes.save);
+  screen.getByText("The blue bowl");
   await press(words.done.button);
   expect(mockRouter.back).toHaveBeenCalledTimes(1);
 

@@ -17,7 +17,7 @@ import { Enter, Settle } from "@/components/motion";
 import { commit, store, useToday } from "@/data";
 import { LeaveSheet } from "@/screens/sort/leave-sheet";
 import { now } from "@/services/clock";
-import { space } from "@/theme";
+import { size, space } from "@/theme";
 import { BoxLabel } from "./box-fields";
 import { DateChoice } from "./date-choice";
 import { useKeptLook } from "./kept-look";
@@ -179,4 +179,6 @@ export function Look({
   );
 }
 
-const styles = StyleSheet.create({ label: { gap: space.m, paddingBottom: space.s } });
+const styles = StyleSheet.create({
+  label: { gap: space.m, paddingBottom: space.s, maxWidth: size.control },
+});

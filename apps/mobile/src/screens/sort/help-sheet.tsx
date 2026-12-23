@@ -195,7 +195,7 @@ function OneThought({ thought: { from, title, body } }: { thought: Thought }) {
         </T>
       ) : null}
       {title ? <T as="heading">{title}</T> : null}
-      {from ? <Written>{body}</Written> : <T>{body}</T>}
+      {from === reframeWords.ownTitle ? <Written>{body}</Written> : <T>{body}</T>}
     </View>
   );
 }
