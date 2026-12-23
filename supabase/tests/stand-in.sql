@@ -9,10 +9,18 @@ create role service_role nologin bypassrls;
 create schema auth;
 grant usage on schema auth to anon, authenticated, service_role;
 create table auth.users (id uuid primary key, email text);
+-- One row per sign-in. Signing out deletes it, and only the auth server and the owner see it.
+create table auth.sessions (
+  id uuid primary key,
+  user_id uuid not null references auth.users (id) on delete cascade
+);
 
--- As Supabase defines it: the signed-in person's id, from the token PostgREST has checked.
+-- As Supabase defines them: what the token says, once PostgREST has checked it, and whose it is.
+create function auth.jwt() returns jsonb language sql stable as $$
+  select nullif(current_setting('request.jwt.claims', true), '')::jsonb
+$$;
 create function auth.uid() returns uuid language sql stable as $$
-  select nullif(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub', '')::uuid
+  select nullif(auth.jwt() ->> 'sub', '')::uuid
 $$;
 
 grant usage on schema public to anon, authenticated, service_role;

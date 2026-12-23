@@ -27,4 +27,5 @@ export const PAGES: Record<PageId, HelpPage> = {
   elsewhere: help.outsideUS,
 };
 
-export const isPage = (id: unknown): id is PageId => typeof id === "string" && id in PAGES;
+export const isPage = (id: unknown): id is PageId =>
+  typeof id === "string" && Object.keys(PAGES).includes(id);

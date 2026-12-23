@@ -46,11 +46,16 @@ create function test.text_of(p_collection text, p_id text) returns text language
   select data ->> 'text' from public.records where collection = p_collection and id = p_id
 $$;
 
-\set ann '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}'
-\set ben '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}'
+\set ann '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated","session_id":"00000000-0000-4000-8000-0000000000a1"}'
+\set ben '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated","session_id":"00000000-0000-4000-8000-0000000000b1"}'
+\set tablet '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated","session_id":"00000000-0000-4000-8000-0000000000a2"}'
 insert into auth.users values
   ('00000000-0000-4000-8000-00000000000a', 'ann@example.com'),
   ('00000000-0000-4000-8000-00000000000b', 'ben@example.com');
+insert into auth.sessions values
+  ('00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-00000000000a'),
+  ('00000000-0000-4000-8000-0000000000a2', '00000000-0000-4000-8000-00000000000a'),
+  ('00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-00000000000b');
 
 \echo 'Signed out'
 set role anon;
@@ -64,7 +69,7 @@ set role service_role;
 select test.refused('select * from public.records', '42501', 'the service role cannot read anyone''s records');
 reset role;
 set role authenticated;
-select test.refused($$select public.push_records('[]')$$, '42501', 'a token with no person in it cannot write');
+select test.refused($$select public.push_records('[]')$$, 'CL002', 'a token with no person in it cannot write');
 select test.refused($$select public.delete_my_records()$$, '42501', 'a token with no person in it cannot delete');
 
 \echo 'Reading and writing your own'
@@ -151,6 +156,13 @@ set role authenticated;
 select test.refused($$select public.push_records(test.row('memories', 'big', 1))$$, 'CL001', 'nor more than 20 MB');
 
 \echo 'Leaving'
+select set_config('request.jwt.claims', :'tablet', false) \g /dev/null
+select test.ok(test.push(test.row('rooms', 'attic', 1)) = 'saved', 'a second device can write');
+reset role;
+delete from auth.sessions where id = '00000000-0000-4000-8000-0000000000a2';
+set role authenticated;
+select test.refused($$select public.push_records(test.row('rooms', 'attic', 2, 1))$$, 'CL002', 'but not once it is signed out, though its token still works');
+select test.refused($$select 1 from auth.sessions$$, '42501', 'nobody can look at the sign-ins');
 select set_config('request.jwt.claims', :'ann', false) \g /dev/null
 select test.ok(public.delete_my_records() > 0, 'delete_my_records deletes your copy');
 select test.ok((select count(*) from public.records) = 0, 'all of it');
@@ -159,7 +171,7 @@ reset role;
 delete from auth.users where email = 'ann@example.com';
 select test.ok((select count(*) from public.records where user_id = '00000000-0000-4000-8000-00000000000a') = 0, 'deleting the account deletes its records');
 set role authenticated;
-select test.refused($$select public.push_records(test.row('rooms', 'kitchen', 1))$$, '23503', 'and a phone still signed in to it cannot write more');
+select test.refused($$select public.push_records(test.row('rooms', 'kitchen', 1))$$, 'CL002', 'and a phone still signed in to it cannot write more');
 reset role;
 delete from auth.users;
 drop schema test cascade;

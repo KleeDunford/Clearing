@@ -26,8 +26,12 @@ import {
   type Point,
 } from "./brush";
 import { track } from "./land";
+import { glow } from "./light";
 import { stones } from "./spring";
-import { bush, fern, foliage, trunk, tufts, type Trunk } from "./wood";
+import { bush, fern, foliage, trunks, tufts, type Trunk } from "./wood";
+
+/** Light at the end of a way in: somewhere worth going, behind the trees. */
+const daylight = (x: number, y: number) => glow(x, y, 26, 44, "skyLow", 0.9);
 
 /* ---------------------------------------------------------------- orchard, back left */
 
@@ -105,46 +109,30 @@ export function orchard(): Mark[] {
 }
 
 const WEST: Trunk[] = [
+  { spine: points("228 258, 230 190, 226 60"), width: 7 },
+  { spine: points("282 257, 280 200, 284 130, 280 60"), width: 5 },
+  { spine: points("314 258, 316 215, 312 130"), width: 4 },
+  { spine: points("338 260, 336 220, 340 150"), width: 4 },
+  { spine: points("303 263, 304 210, 300 150, 305 70"), width: 8 },
   {
-    key: "w1",
-    spine: points("303 262, 304 210, 300 150, 305 90"),
-    width: 8,
-    depth: "far",
-  },
-  {
-    key: "w2",
-    spine: points("258 268, 255 200, 261 130, 255 40"),
-    width: 12,
-    depth: "far",
-    limbs: [
-      {
-        spine: points("258 160, 276 132, 294 118"),
-        width: 5,
-      },
-    ],
-  },
-  {
-    key: "w3",
-    spine: points("236 263, 239 200, 234 40"),
-    width: 7,
-    depth: "far",
-  },
-  {
-    key: "w4",
-    spine: points("326 262, 325 215, 329 112"),
-    width: 5,
-    depth: "far",
+    spine: points("258 268, 255 200, 261 130, 255 20"),
+    width: 13,
+    limbs: [{ spine: points("258 160, 276 132, 294 118"), width: 5 }],
   },
 ];
 export const orchardClosed = (): Mark[] => [
-  ...track(points("352 290, 330 276, 296 268, 280 258"), 10, 5, "orchard hint", 0.95),
-  ...WEST.flatMap(trunk),
+  daylight(286, 238),
+  ...bush(ovals("222 240 30 20, 262 246 26 14, 306 248 24 12, 330 252 22 8"), "farthest", "brake"),
+  ...track(points("352 292, 332 276, 300 267, 278 252"), 12, 6, "orchard hint"),
+  ...trunks(WEST, "far", "west trees"),
   ...foliage(
-    ovals("232 128 36 26, 272 114 36 24, 306 128 28 18, 254 84 50 26, 296 96 34 18, 328 114 20 13"),
+    ovals(
+      "228 132 38 28, 270 114 38 26, 308 122 30 20, 254 78 52 28, 300 90 36 20, 334 146 18 13, 326 108 22 14, 236 176 26 12, 290 156 22 9",
+    ),
     "far",
     "west",
   ),
-  ...bush(ovals("212 260 34 15, 246 262 20 10, 306 263 24 7, 338 260 18 5"), "far", "west hedge"),
+  ...bush(ovals("212 258 34 18, 246 262 18 10, 308 263 20 7, 338 262 16 5"), "far", "west hedge"),
 ];
 
 /* ---------------------------------------------------------------- hilltop, back right */
@@ -152,12 +140,14 @@ export const orchardClosed = (): Mark[] => [
 export function hilltop(): Mark[] {
   const r = seeded("hill");
   const top: Point[] = points(
-    "420 262, 444 248, 468 226, 492 203, 518 189, 546 185, 582 192, 624 197, 690 206, 820 216",
+    "398 264, 428 255, 460 240, 490 221, 518 206, 548 197, 588 194, 640 200, 700 210, 820 220",
   );
-  const slope = closed([...top, [820, 272], [420, 272]]);
+  const slope = closed([...top, [820, 272], [398, 272]]);
   return [
     ...wash(
-      points("430 250, 470 214, 540 196, 620 206, 700 188, 820 196, 820 270, 430 270"),
+      points(
+        "424 262, 440 232, 482 214, 530 198, 590 178, 650 192, 720 176, 820 188, 820 270, 424 270",
+      ),
       "farther",
       "ridge",
       { layers: 2, opacity: 0.4 },
@@ -183,7 +173,7 @@ export function hilltop(): Mark[] {
       d: many(46, () => {
         const x = between(r, 440, 690);
         const y = between(r, 196, 258);
-        return y < 270 - (x - 420) * 0.75
+        return y < 276 - (x - 398) * 0.55
           ? ""
           : dab(
               x,
@@ -198,26 +188,26 @@ export function hilltop(): Mark[] {
     },
     { d: sketch(along(top, 10), 0.8, r), fill: "ink", opacity: 0.5 },
     ...track(
-      points("446 296, 458 270, 486 254, 522 240, 528 224, 508 214, 514 200, 532 188"),
-      13,
-      4,
+      points("446 298, 456 274, 482 258, 516 246, 530 234, 514 225, 512 215, 528 204"),
+      12,
+      3,
       "hill path",
-      1.5,
     ),
     {
       d:
-        ribbon(points("531 190, 529 172, 533 158, 531 140"), (t) => 5 * (1.3 - 0.7 * t), 8) +
-        ribbon(points("531 170, 520 156, 514 148"), (t) => 2.4 - t, 6) +
-        ribbon(points("532 164, 543 154, 549 146"), (t) => 2.2 - t, 6),
+        ribbon(points("532 206, 530 194, 534 180, 530 160"), (t) => 5.6 * (1.4 - 0.9 * t), 6) +
+        ribbon(points("531 190, 520 178, 508 170"), (t) => 2.8 - 1.6 * t, 6) +
+        ribbon(points("533 184, 545 172, 556 167"), (t) => 2.6 - 1.4 * t, 6),
       fill: "barkShade",
       opacity: 0.85,
     },
     ...foliage(
-      ovals("515 146 13 9, 531 132 16 11, 547 145 14 9, 531 147 13 8"),
+      ovals("508 168 15 8, 522 155 16 10, 540 151 17 10, 555 163 14 8, 531 166 14 7"),
       "orchard",
       "hill tree",
       1.6,
     ),
+    ...bush(ovals("462 246 14 6, 487 229 9 5, 444 256 12 5"), "far", "gorse"),
     {
       d: tufts(
         20,
@@ -235,46 +225,33 @@ export function hilltop(): Mark[] {
 }
 
 const EAST: Trunk[] = [
+  { spine: points("556 256, 553 190, 557 60"), width: 7 },
+  { spine: points("508 257, 510 200, 506 130, 510 60"), width: 5 },
+  { spine: points("452 259, 454 220, 450 152"), width: 4 },
+  { spine: points("471 262, 472 215, 468 130"), width: 5 },
+  { spine: points("488 263, 486 210, 491 150, 487 76"), width: 8 },
   {
-    key: "e1",
-    spine: points("488 262, 486 210, 491 150, 487 96"),
-    width: 8,
-    depth: "far",
-  },
-  {
-    key: "e2",
-    spine: points("528 269, 531 200, 525 140, 532 40"),
-    width: 12,
-    depth: "far",
-    limbs: [
-      {
-        spine: points("527 156, 508 130, 494 120"),
-        width: 5,
-      },
-    ],
-  },
-  {
-    key: "e3",
-    spine: points("548 262, 546 200, 550 60"),
-    width: 6,
-    depth: "far",
-  },
-  {
-    key: "e4",
-    spine: points("469 261, 470 220, 466 124"),
-    width: 5,
-    depth: "far",
+    spine: points("530 269, 533 200, 527 140, 534 20"),
+    width: 13,
+    limbs: [{ spine: points("529 156, 510 130, 496 120"), width: 5 }],
   },
 ];
 export const hilltopClosed = (): Mark[] => [
-  ...track(points("448 292, 466 274, 498 266, 510 257"), 10, 5, "hill hint", 0.95),
-  ...EAST.flatMap(trunk),
+  ...bush(
+    ovals("566 240 30 20, 524 246 26 14, 490 248 22 11, 458 252 20 8"),
+    "farthest",
+    "thicket",
+  ),
+  ...track(points("446 296, 468 276, 500 267, 516 252"), 12, 6, "hill hint"),
+  ...trunks(EAST, "far", "east trees"),
   ...foliage(
-    ovals("548 124 36 26, 512 118 34 22, 468 136 16 11, 480 130 26 17, 530 84 46 26, 492 98 30 16"),
+    ovals(
+      "554 130 38 28, 514 116 36 24, 474 128 26 17, 452 154 16 11, 530 78 48 28, 486 92 34 18, 460 108 20 13, 552 178 26 12, 500 158 22 9",
+    ),
     "far",
     "east",
   ),
-  ...bush(ovals("474 261 18 5, 492 263 14 6, 540 262 24 9, 570 261 34 15"), "far", "east hedge"),
+  ...bush(ovals("476 263 15 5, 494 264 11 5, 542 262 20 9, 572 258 32 18"), "far", "east hedge"),
 ];
 
 /* ---------------------------------------------------------------- water, shared */
@@ -293,7 +270,7 @@ function water(
     { d: shape, fill: "water", edge: "waterDeep", edgeWidth: 1.8, edgeOpacity: 0.55 },
     { d: streaks(46, 1), fill: "waterDeep", opacity: 0.32 },
     { d: streaks(20, 0.5), fill: "waterDeep", opacity: 0.3 },
-    { d: streaks(18, 0.6), fill: "glint", opacity: 0.5 },
+    { d: streaks(18, 0.6), fill: "glint", opacity: 0.38 },
   ];
 }
 
@@ -340,9 +317,9 @@ function reeds(x: number, y: number, h: number, count: number, key: string): Mar
 /* ---------------------------------------------------------------- stream, front left */
 
 const STREAM: Point[] = points(
-  "352 312, 322 312, 292 318, 264 340, 250 376, 238 420, 212 466, 168 512, 110 552, 40 590",
+  "363 303, 357 315, 328 320, 290 321, 257 337, 243 374, 235 420, 212 466, 168 512, 110 552, 40 590",
 );
-const streamWidth = (t: number) => 7 + 44 * t ** 1.3;
+const streamWidth = (t: number) => 9 + 42 * t ** 1.3;
 
 export function stream(): Mark[] {
   const r = seeded("stream");
@@ -366,7 +343,7 @@ export function stream(): Mark[] {
     { d: sketch(left, 0.8, r, 3) + sketch(right, 0.8, r, 3), fill: "ink", opacity: 0.5 },
     ...stones(
       ovals(
-        "262 344 7 4.5, 234 372 9 6, 226 392 8 5, 244 398 10 4.5, 236 408 10 4.5, 222 416 8 4.5, 256 414 8 5.5, 196 462 12 7, 232 462 9 6, 302 324 6 4",
+        "252 340 7 4.5, 226 372 9 6, 220 394 8 5, 240 398 10 4.5, 233 408 10 4.5, 217 416 8 4.5, 253 414 8 5.5, 196 462 12 7, 232 462 9 6, 308 330 6 4",
       ),
       "stream stones",
     ),
@@ -396,18 +373,18 @@ export function streamClosed(): Mark[] {
     fern(196, 446, 50, seeded("sc3"), 6),
   ];
   return [
-    ...track(points("300 372, 276 362, 252 352, 238 340"), 12, 6, "stream hint", 0.95),
-    ...[-14, -4, 5, 13].flatMap((lean, i) =>
-      trunk({
-        key: `hazel${i}`,
+    ...track(points("300 372, 276 362, 252 352, 238 340"), 12, 6, "stream hint"),
+    ...trunks(
+      [-14, -4, 5, 13].map((lean, i) => ({
         spine: [
           [236 + i * 3, 396],
           [236 + i * 3 + lean * 0.4, 360],
           [238 + lean * 1.6, 300 + Math.abs(lean)],
         ],
         width: 4.4,
-        depth: "middle",
-      }),
+      })),
+      "middle",
+      "hazel stems",
     ),
     ...foliage(
       ovals("222 322 24 17, 252 314 22 15, 238 296 24 13, 214 346 16 10"),
@@ -508,19 +485,15 @@ export function pondClosed(): Mark[] {
   const r = seeded("birch marks");
   const f = [fern(520, 418, 30, seeded("pc1"), 6), fern(572, 432, 44, seeded("pc2"), 6)];
   return [
-    ...track(points("486 380, 508 370, 532 362, 546 352"), 12, 6, "pond hint", 0.95),
-    ...trunk({
-      key: "birch1",
-      spine: points("536 398, 538 350, 534 300, 538 250"),
-      width: 6.5,
-      depth: "middle",
-    }),
-    ...trunk({
-      key: "birch2",
-      spine: points("558 408, 554 350, 560 290, 556 240"),
-      width: 7.5,
-      depth: "middle",
-    }),
+    ...track(points("486 380, 508 370, 532 362, 546 352"), 12, 6, "pond hint"),
+    ...trunks(
+      [
+        { spine: points("536 398, 538 350, 534 300, 538 250"), width: 6.5 },
+        { spine: points("558 408, 554 350, 560 290, 556 240"), width: 7.5 },
+      ],
+      "middle",
+      "birches",
+    ),
     {
       d: many(26, (i) => {
         const y = 262 + i * 5.4;

@@ -46,6 +46,12 @@ interface Deps {
 /** Thrown to leave a sync that no longer matters: the person signed out while it ran. */
 class Stopped extends Error {}
 
+/** A second press while the first is still working is the same request, not another one. */
+function once<A extends unknown[]>(step: (...args: A) => Promise<boolean>): typeof step {
+  let running: Promise<boolean> | null = null;
+  return (...args) => (running ??= step(...args).finally(() => (running = null)));
+}
+
 const isEmpty = (data: Data) => PORTABLE.every((c) => Object.keys(data[c]).length === 0);
 
 const SIGNED_OUT: SyncStatus = {
@@ -177,7 +183,7 @@ export function createSync({ store, now, open, clearSession }: Deps) {
   async function signOut(remember = true) {
     await stop(remember);
     await open()
-      .then((remote) => remote.signOut(false))
+      .then((remote) => remote.signOut("here"))
       .catch(() => {});
     // With no connection the sign-in may still be here. Someone may also have signed in meanwhile.
     if (!account && !held) await clearSession().catch(() => {});
@@ -221,6 +227,9 @@ export function createSync({ store, now, open, clearSession }: Deps) {
       await clearSession().catch(() => {});
       if (!left) set({ problem, email: mine.email });
     } else {
+      // It may have worked, and only the answer got lost. Compare everything again.
+      state = { ...newSyncState(), gone: state.gone };
+      await save();
       set({ state: problem === "offline" ? "offline" : "problem" });
       if (problem === "offline") later(RETRY_MS);
     }
@@ -259,7 +268,8 @@ export function createSync({ store, now, open, clearSession }: Deps) {
         hadRecords = hasRecords;
       });
       const saved = await readSaved();
-      if (!saved?.signedIn) return;
+      // An iPhone keeps a sign-in after the app is deleted. Put back, the app starts without it.
+      if (!saved?.signedIn) return void clearSession().catch(() => {});
       account = saved.account;
       state = recoverSync({ ...newSyncState(), ...saved.state }, store.getData());
       set({ email: account.email, lastSyncedAt: saved.lastSyncedAt });
@@ -267,7 +277,7 @@ export function createSync({ store, now, open, clearSession }: Deps) {
     },
 
     /** Emails a six-digit code. The first one also makes the account. */
-    async sendCode(address: string): Promise<boolean> {
+    sendCode: once(async (address: string) => {
       if (account) return false;
       const email = address.trim();
       if (!/^\S+@\S+\.\S+$/.test(email)) {
@@ -277,21 +287,23 @@ export function createSync({ store, now, open, clearSession }: Deps) {
       const sent = await attempt((remote) => remote.sendCode(email));
       if (sent) set({ state: "codeSent", email });
       return sent;
-    },
+    }),
 
     /** Signs in with the code and starts copying. */
-    async verifyCode(typed: string): Promise<boolean> {
+    verifyCode: once(async (typed: string) => {
       const { email } = status;
       if (status.state !== "codeSent" || !email) return false;
       return attempt(async (remote) => {
         const who = await remote.verifyCode(email, typed.replace(/\D/g, ""));
         const before = (await readSaved())?.account;
-        if (!before || before.id === who.id || isEmpty(store.getData())) return begin(who);
+        // The same address with another id: they deleted their account and came back.
+        const known = !before || before.id === who.id || before.email === who.email;
+        if (known || isEmpty(store.getData())) return begin(who);
         held = who;
         set({ state: "problem", email: who.email });
         throw new SyncError("otherAccount");
       });
-    },
+    }),
 
     /** The answer to "otherAccount": yes, put this device's records in this account too. */
     async joinAccount(): Promise<void> {
@@ -308,14 +320,16 @@ export function createSync({ store, now, open, clearSession }: Deps) {
     /** Works offline. Everything stays on this device, and in the online copy. */
     signOut: () => signOut(),
 
-    /** Deletes the online copy and signs out every device, so none of them puts it back. */
-    deleteOnlineCopy: () =>
+    /** Signs out the other devices, so none of them puts the copy back, and then deletes it. */
+    deleteOnlineCopy: once(() =>
       leave(async (remote) => {
+        await remote.signOut("others");
         await remote.deleteRecords();
-        await remote.signOut(true).catch(() => {});
+        await remote.signOut("here").catch(() => {});
       }, true),
+    ),
 
     /** Deletes the account and its online copy. Everything stays on this device. */
-    deleteAccount: () => leave((remote) => remote.deleteAccount(), false),
+    deleteAccount: once(() => leave((remote) => remote.deleteAccount(), false)),
   };
 }

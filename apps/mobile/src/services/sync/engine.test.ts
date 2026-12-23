@@ -23,7 +23,10 @@ let clock: number;
 let server: FakeServer;
 /** Set to make every call fail this way. */
 let broken: SyncProblem | null;
+/** Set to make a deletion work, but its answer get lost. */
+let loseReply: boolean;
 let accountId: string;
+let codeUsed: boolean;
 let calls: string[];
 let changeAppState: (state: string) => void;
 
@@ -37,15 +40,21 @@ const remote = (): Remote => {
   return {
     pull: (after, limit) => go("pull", () => server.pull(after, limit)),
     push: (rows) => go("push", () => server.push(rows)),
-    sendCode: (email) => go(`sendCode ${email}`, () => {}),
+    sendCode: (email) => go(`sendCode ${email}`, () => void (codeUsed = false)),
     verifyCode: (email, code) =>
       go(`verifyCode ${code}`, () => {
-        if (code !== "123456") throw new SyncError("badCode");
+        // Like the real one: each code works once.
+        if (code !== "123456" || codeUsed) throw new SyncError("badCode");
+        codeUsed = true;
         return { id: accountId, email };
       }),
     checkSignedIn: () => go("checkSignedIn", () => {}),
-    signOut: (everywhere) => go(`signOut ${everywhere ? "everywhere" : "here"}`, () => {}),
-    deleteRecords: () => go("deleteRecords", () => server.rows.clear()),
+    signOut: (where) => go(`signOut ${where}`, () => {}),
+    deleteRecords: () =>
+      go("deleteRecords", () => {
+        server.rows.clear();
+        if (loseReply) throw new SyncError("offline");
+      }),
     deleteAccount: () => go("deleteAccount", () => server.rows.clear()),
   };
 };
@@ -64,8 +73,8 @@ async function openApp() {
 type App = Awaited<ReturnType<typeof openApp>>;
 const settle = <T>(work: Promise<T>) =>
   Promise.all([work, jest.advanceTimersByTimeAsync(1000)]).then(([result]) => result);
-async function signIn({ sync }: App) {
-  await settle(sync.sendCode("ann@example.com"));
+async function signIn({ sync }: App, email = "ann@example.com") {
+  await settle(sync.sendCode(email));
   return settle(sync.verifyCode("123 456"));
 }
 const online = () => [...server.rows.values()].filter((r) => !r.deleted).map((r) => r.id);
@@ -94,6 +103,7 @@ beforeEach(async () => {
   clock = NOW;
   server = fakeServer(() => clock);
   broken = null;
+  loseReply = false;
   accountId = "ann";
   calls = [];
   clearSession.mockClear();
@@ -111,6 +121,7 @@ test("until someone signs in, the backend is never opened", async () => {
   changeAppState("active");
   await jest.advanceTimersByTimeAsync(120_000);
   expect(open).not.toHaveBeenCalled();
+  expect(clearSession).toHaveBeenCalled(); // One may be left from before the app was deleted.
   expect(sync.getStatus()).toMatchObject({ state: "signedOut", problem: null });
 });
 
@@ -207,6 +218,20 @@ test("mistakes while signing in are named, and can be tried again", async () => 
   expect(await settle(sync.verifyCode("123456"))).toBe(true);
 });
 
+test("pressing a button twice is the same as pressing it once", async () => {
+  const { sync } = await openApp();
+  const twice = (step: () => Promise<boolean>) => settle(Promise.all([step(), step()]));
+  expect(await twice(() => sync.sendCode("ann@example.com"))).toEqual([true, true]);
+  expect(await twice(() => sync.verifyCode("123456"))).toEqual([true, true]);
+  expect(sync.getStatus()).toMatchObject({ state: "upToDate", problem: null });
+  expect(await twice(sync.deleteAccount)).toEqual([true, true]);
+  expect(calls.filter((c) => !/^p/.test(c))).toEqual([
+    "sendCode ann@example.com",
+    "verifyCode 123456",
+    "deleteAccount",
+  ]);
+});
+
 test("signing out works offline, keeps every record, and nothing more is copied", async () => {
   const app = await openApp();
   await signIn(app);
@@ -246,16 +271,27 @@ test("a different account is asked about before this device's records go into it
   await settle(app.sync.signOut());
   server = fakeServer(() => clock);
   accountId = "ben";
-  expect(await signIn(app)).toBe(false);
+  expect(await signIn(app, "ben@example.com")).toBe(false);
   expect(app.sync.getStatus()).toMatchObject({ state: "problem", problem: "otherAccount" });
   await settle(app.sync.syncNow());
   expect(online()).toEqual([]);
   // Saying no leaves everything as it was, and asks again next time.
   await settle(app.sync.signOut());
-  expect(await signIn(app)).toBe(false);
+  expect(await signIn(app, "ben@example.com")).toBe(false);
   await settle(app.sync.joinAccount());
   expect(online()).toEqual(["ann's"]);
   expect(app.sync.getStatus().state).toBe("upToDate");
+});
+
+test("someone who deleted their account and made a new one is not asked who they are", async () => {
+  const app = await openApp();
+  await app.store.commit([put("ownWords", note("a"))]);
+  await signIn(app);
+  await settle(app.sync.signOut());
+  server = fakeServer(() => clock);
+  accountId = "ann, again"; // Deleted from her other device. The address is still hers.
+  expect(await signIn(app)).toBe(true);
+  expect(online()).toEqual(["a"]);
 });
 
 test("deleting the account waits for a copy on its way, and keeps the records here", async () => {
@@ -284,17 +320,33 @@ test("if the account could not be deleted, it says so and sync goes on", async (
   expect(online()).toEqual(["a"]);
 });
 
-test("deleting the online copy signs out every device", async () => {
+test("deleting the online copy signs out the other devices first, so none can put it back", async () => {
   const app = await openApp();
   await app.store.commit([put("ownWords", note("a"))]);
   await signIn(app);
+  calls = [];
   expect(await settle(app.sync.deleteOnlineCopy())).toBe(true);
-  expect(calls).toContain("signOut everywhere");
+  expect(calls).toEqual(["signOut others", "deleteRecords", "signOut here"]);
   expect(online()).toEqual([]);
   expect(app.sync.getStatus().state).toBe("signedOut");
   // Signing in again puts everything back, though this device had already copied it once.
   await signIn(app);
   expect(online()).toEqual(["a"]);
+});
+
+test("if nobody can tell whether the online copy was deleted, it is compared afresh", async () => {
+  const app = await openApp();
+  await app.store.commit([put("ownWords", note("a")), put("ownWords", note("b"))]);
+  await signIn(app);
+  void app.store.commit([remove("ownWords", "b")]);
+  loseReply = true;
+  expect(await settle(app.sync.deleteOnlineCopy())).toBe(false);
+  expect(app.sync.getStatus()).toMatchObject({ state: "offline", problem: "offline" });
+  // They leave it at that and close the app. "Up to date" has to be true.
+  const again = await openApp();
+  expect(again.sync.getStatus().state).toBe("upToDate");
+  expect(online()).toEqual(["a"]);
+  expect(Object.keys(again.store.getData().ownWords)).toEqual(["a"]);
 });
 
 test("a sign-in ended from elsewhere asks for a new code", async () => {
@@ -319,4 +371,23 @@ test("erasing everything on the device ends the sign-in and leaves the online co
   expect(clearSession).toHaveBeenCalled();
   expect(await AsyncStorage.getAllKeys()).toEqual([]);
   expect(online()).toEqual(["a"]);
+});
+
+test("a copy that arrives while everything is being erased is not written back", async () => {
+  const app = await openApp();
+  await app.store.commit([put("ownWords", note("a"))]);
+  await signIn(app);
+  const other = tablet();
+  await other.store.commit([put("ownWords", note("late"))]);
+  await other.sync();
+  const multiRemove = jest.mocked(AsyncStorage.multiRemove);
+  const removeAll = multiRemove.getMockImplementation()!;
+  multiRemove.mockImplementationOnce(async (keys) => {
+    await removeAll(keys);
+    await new Promise((done) => setTimeout(done, 200)); // A slow phone.
+  });
+  void app.sync.syncNow();
+  await settle(app.store.erase());
+  expect(await AsyncStorage.getAllKeys()).toEqual([]);
+  expect(app.store.getData().ownWords).toEqual({});
 });

@@ -29,8 +29,8 @@ export interface Remote extends SyncServer {
   verifyCode(email: string, code: string): Promise<Account>;
   /** Throws "signedOut" if the saved sign-in no longer works. */
   checkSignedIn(): Promise<void>;
-  /** Ends the sign-in on this device, or on every device. */
-  signOut(everywhere: boolean): Promise<void>;
+  /** Ends the sign-in on this device, or on all the others. */
+  signOut(where: "here" | "others"): Promise<void>;
   deleteRecords(): Promise<void>;
   deleteAccount(): Promise<void>;
 }
@@ -49,6 +49,9 @@ export interface SyncStatus {
   /** The account's address, or the one the code went to. */
   email: string | null;
   lastSyncedAt: Ms | null;
-  /** Records too long for the online copy. They stay on this device only. */
+  /**
+   * Records with changes the online copy doesn't have, though everything else went through: too
+   * long for it, or last written by a newer Clearing. They are safe on this device.
+   */
   notCopied: number;
 }

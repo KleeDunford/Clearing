@@ -1,4 +1,5 @@
 /** The lie of the land: the far wood, the open ground, and the paths across it. */
+import { VIEW } from "./anchors";
 import {
   along,
   between,
@@ -6,7 +7,6 @@ import {
   dot,
   leaf,
   many,
-  oval,
   ovals,
   points,
   ribbon,
@@ -20,7 +20,7 @@ import type { Tone } from "./palette";
 import { foliage, stems, tufts } from "./wood";
 
 /** The middle of the open ground. Everything keeps clear of it. */
-export const MIDDLE: Point = [400, 404];
+const MIDDLE: Point = [400, 404];
 
 /** A place on a ring round the open middle: 1 is its rim. */
 const ring =
@@ -72,7 +72,7 @@ function treetops(edge: readonly Point[], size: number, tone: Tone, r: Random): 
       x += w;
       y = next;
     }
-    return { d: `${d}L${Math.round(x)} 270Z`, fill: tone, opacity: 0.27 };
+    return { d: `${d}L${Math.round(x)} 270Z`, fill: tone, opacity: 0.3 };
   });
 }
 
@@ -189,25 +189,6 @@ export function ground(wide: boolean): Mark[] {
       fromTheSide(side, "grassDeep", 0.26, 50),
       fromTheSide(side, "grassDeep", 0.3, 20),
     ]),
-    // Where a wash of green ran toward the light and dried with an edge.
-    ...wash(oval(262, 372, 92, 40, 10), "grassShade", "pool 1", {
-      layers: 2,
-      opacity: 0.07,
-      rough: 0.35,
-      rim: 0.12,
-    }),
-    ...wash(oval(556, 404, 96, 46, 10), "grassShade", "pool 2", {
-      layers: 2,
-      opacity: 0.07,
-      rough: 0.35,
-      rim: 0.12,
-    }),
-    ...wash(oval(372, 566, 200, 44, 12), "grassShade", "pool 3", {
-      layers: 2,
-      opacity: 0.14,
-      rough: 0.35,
-      rim: 0.12,
-    }),
     // The bank at the foot of the far wood.
     ...wash(
       points(
@@ -215,7 +196,7 @@ export function ground(wide: boolean): Mark[] {
       ),
       "grassShade",
       "bank",
-      { layers: 3, opacity: 0.32, rough: 0.12 },
+      { layers: 3, opacity: 0.26, rough: 0.12, rim: 0.12 },
     ),
     {
       d: tufts(
@@ -233,12 +214,12 @@ export function ground(wide: boolean): Mark[] {
     { d: tufts(50, 11, ring(0.95, 1.45), r), fill: "grassDeep", opacity: 0.6 },
     // Daisies, no bigger than a dot.
     {
-      d: many(54, () => {
+      d: many(40, () => {
         const [x, y] = ring(0.35, 1.05)(r);
         return dot(x, y, 0.5 + (y - 250) / 330);
       }),
       fill: "blossom",
-      opacity: 0.95,
+      opacity: 0.75,
     },
     ...(wide
       ? [
@@ -256,48 +237,55 @@ export function ground(wide: boolean): Mark[] {
 
 /* ---------------------------------------------------------------- paths */
 
-/** A trodden way through the grass, `near` wide at its first point and `far` at its last. */
-export function track(
-  points: readonly Point[],
-  near: number,
-  far: number,
-  key: string,
-  opacity = 1,
-): Mark[] {
+/**
+ * A trodden way through the grass, leading up the page: `near` wide at its first point and `far` at
+ * its last. It fades out where it reaches the trees, and where it starts if that is on the page.
+ */
+export function track(points: readonly Point[], near: number, far: number, key: string): Mark[] {
   const r = seeded(key);
   const spine = along(points, 8);
-  const size = (i: number) => (near - far) * (1 - i / spine.length) ** 1.4 + far;
-  const anywhere = () => Math.floor(r() ** 1.5 * spine.length);
-  const band = (k: number) =>
-    ribbon(points, (t) => ((near - far) * (1 - t) ** 1.4 + far) * k * between(r, 0.8, 1.15), 18);
+  const width = (t: number) => (near - far) * (1 - t) ** 1.4 + far;
+  /** Somewhere along it, more often near than far: the point, and how wide it is there. */
+  const anywhere = () => {
+    const i = Math.floor(r() ** 1.5 * spine.length);
+    return [spine[i]!, width(i / spine.length)] as const;
+  };
+  const pale = (k: number, opacity: number): Mark => ({
+    d: ribbon(points, (t) => width(t) * k * between(r, 0.8, 1.15), 18),
+    fill: {
+      down: [points[points.length - 1]![1], points[0]![1]],
+      stops: [
+        [0, "path", 0],
+        [0.14, "path", opacity],
+        [0.6, "path", opacity],
+        [1, "path", points[0]![1] < VIEW.height ? 0 : opacity],
+      ],
+    },
+  });
   return [
-    { d: band(1.15), fill: "path", opacity: 0.35 * opacity },
-    { d: band(0.8), fill: "path", opacity: 0.5 * opacity },
+    pale(1.2, 0.5),
+    pale(0.75, 0.6),
     {
       d: many(Math.round(spine.length * 1.1), () => {
-        const i = anywhere();
-        const w = size(i);
+        const [[x, y], w] = anywhere();
         return dab(
-          spine[i]![0] + between(r, -0.42, 0.42) * w,
-          spine[i]![1],
+          x + between(r, -0.42, 0.42) * w,
+          y,
           w * between(r, 0.08, 0.3),
           w * 0.05 + 0.5,
           between(r, -0.2, 0.2),
         );
       }),
       fill: "pathShade",
-      opacity: 0.4 * opacity,
+      opacity: 0.5,
     },
     {
       d: tufts(
         Math.round(spine.length * 0.7),
         5 + near * 0.05,
         () => {
-          const i = anywhere();
-          return [
-            spine[i]![0] + (r() < 0.5 ? -1 : 1) * size(i) * between(r, 0.45, 0.62),
-            spine[i]![1],
-          ];
+          const [[x, y], w] = anywhere();
+          return [x + (r() < 0.5 ? -1 : 1) * w * between(r, 0.45, 0.62), y];
         },
         r,
       ),
@@ -309,4 +297,9 @@ export function track(
 
 /** The way in, past the spring, and off into the light between the far trees. */
 export const mainPath = () =>
-  track(points("452 590, 430 530, 392 470, 396 410, 434 350, 446 300, 432 264"), 63, 9, "path");
+  track(
+    points("452 590, 430 530, 392 470, 396 410, 434 350, 446 300, 436 268, 424 250"),
+    63,
+    8,
+    "path",
+  );

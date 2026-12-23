@@ -11,12 +11,14 @@ import { SESSION_KEY, sessionStorage } from "./session-storage";
 
 const TIMEOUT_MS = 30_000;
 
-/** A connection that never answers counts as none. */
+/** A connection that never answers, or stops half-way through the answer, counts as none. */
 const fetchWithTimeout: typeof fetch = async (input, init) => {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), TIMEOUT_MS);
   try {
-    return await fetch(input, { ...init, signal: stop.signal });
+    const answer = await fetch(input, { ...init, signal: stop.signal });
+    const { status, statusText, headers } = answer;
+    return new Response((await answer.text()) || null, { status, statusText, headers });
   } finally {
     clearTimeout(timer);
   }
@@ -29,7 +31,7 @@ const BY_CODE: Record<string, SyncProblem> = {
   over_email_send_rate_limit: "tooManyTries",
   over_request_rate_limit: "tooManyTries",
   CL001: "full", // push_records: the account is full
-  "23503": "signedOut", // push_records: the account no longer exists
+  CL002: "signedOut", // push_records: signed out from another device, or the account is gone
 };
 /** `status` is 0 when there was no answer at all. */
 function problemOf(error: { code?: string }, status = 0): SyncError {
@@ -78,8 +80,9 @@ export function connect(url: string, key: string): Remote {
       if (!data.user) throw new SyncError("server");
       return { id: data.user.id, email: data.user.email ?? email };
     },
-    async signOut(everywhere) {
-      await auth.signOut({ scope: everywhere ? "global" : "local" });
+    async signOut(where) {
+      const { error } = await auth.signOut({ scope: where === "here" ? "local" : "others" });
+      if (error) throw problemOf(error, error.status);
     },
     pull: (after, limit) => call<PullResult>("pull_records", { p_after: after, p_limit: limit }),
     push: (rows) => call<PushResult>("push_records", { p_rows: rows }),

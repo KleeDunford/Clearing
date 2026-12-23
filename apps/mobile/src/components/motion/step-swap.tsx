@@ -1,10 +1,10 @@
 import { useCallback, useContext, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { AccessibilityInfo, Platform, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import type { StyleProp, TextInstance, ViewStyle } from "react-native";
 import Animated from "react-native-reanimated";
 import { space, useTheme } from "@/theme";
-import { ScrollToTop, StepTitle } from "../step";
+import { focusOn, ScrollToTop, StepTitle } from "../step";
 import { arrive } from "./timing";
 
 /**
@@ -35,9 +35,10 @@ export function StepSwap({
   const { calm } = useTheme();
   const scrollToTop = useContext(ScrollToTop);
   const title = useRef<TextInstance>(null);
-  // The first step arrives with its screen, so only later ones move.
-  const [shown, setShown] = useState({ key: stepKey, moved: false });
-  if (shown.key !== stepKey) setShown({ key: stepKey, moved: true });
+  // The first step arrives with its screen, so only later ones move. The side is kept from when
+  // the step changed: a new `direction` on its own must not play the step again.
+  const [shown, setShown] = useState({ key: stepKey, from: 0 });
+  if (shown.key !== stepKey) setShown({ key: stepKey, from: direction === "forward" ? 24 : -24 });
 
   // React hands over null as a title goes. The first one in the step wins.
   const takeTitle = useCallback((node: TextInstance | null) => {
@@ -45,7 +46,7 @@ export function StepSwap({
   }, []);
 
   useLayoutEffect(() => {
-    if (!shown.moved) return;
+    if (!shown.from) return;
     scrollToTop?.();
     // Screen readers ignore a move made while the last button press is still settling.
     const timer = setTimeout(() => focusOn(title.current), 120);
@@ -56,29 +57,12 @@ export function StepSwap({
     <StepTitle value={takeTitle}>
       <Animated.View
         key={stepKey}
-        style={[
-          styles.step,
-          style,
-          shown.moved && arrive(calm, { x: direction === "forward" ? 24 : -24 }),
-        ]}
+        style={[styles.step, style, shown.from !== 0 && arrive(calm, { x: shown.from })]}
       >
         {children}
       </Animated.View>
     </StepTitle>
   );
-}
-
-/** Moves a screen reader or the keyboard to a title. */
-export function focusOn(title: TextInstance | null) {
-  if (!title) return;
-  if (Platform.OS === "web") {
-    const element = title as unknown as HTMLElement;
-    element.tabIndex = -1;
-    element.style.outline = "none";
-    element.focus({ preventScroll: true });
-  } else {
-    AccessibilityInfo.sendAccessibilityEvent(title, "focus");
-  }
 }
 
 const styles = StyleSheet.create({
