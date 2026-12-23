@@ -206,7 +206,8 @@ export function sortReframes(
   // Mid-sort, nobody has been asked what makes it hard. With keepsakes it is a fair guess.
   const guess: Belief[] = draft.category === "keepsakes" ? ["memory"] : [];
   const beliefs = draft.beliefs.length ? draft.beliefs : guess;
-  return rankReframes(cards, data, { moment: "sort", beliefs, route, exclude });
+  const { category } = draft;
+  return rankReframes(cards, data, { moment: "sort", beliefs, route, category, exclude });
 }
 
 /* -------------------------------------------------------------------- saving */

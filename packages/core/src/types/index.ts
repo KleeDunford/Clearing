@@ -173,7 +173,13 @@ export interface PauseRecord extends Stamped {
   waitResult: "left" | "took" | null;
   /** A practice trip: go, look, leave empty-handed (non-acquiring exposure, F10). */
   practiceTrip: boolean;
+  /** It came home with no empty spot for it. What they said a week later, asked once. */
+  endedUp?: EndedUp | "skipped";
+  /** The day of `waitResult`, for a record that has changed since. Read it with `decidedOn`. */
+  decidedOn?: DateKey;
 }
+/** Where a thing that came home without a spot is now. */
+export type EndedUp = "hasPlace" | "notYet" | "leftAgain";
 
 export interface SortSession extends Stamped {
   journalDate: DateKey;

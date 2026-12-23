@@ -5,6 +5,7 @@
  * It never bends a number, and it stays quiet rather than quote a fact that would hurt.
  */
 import { list } from "../data";
+import { decidedOn } from "../pause/decided";
 import { daysBetween, journalDateFor } from "../time";
 import type { Data, DateKey, Id } from "../types";
 
@@ -86,8 +87,7 @@ function leftBehind(data: Data, today: DateKey): Evidence[] {
     .flatMap((p) => {
       if (!p.item || (p.outcome !== "left" && p.waitResult !== "left")) return [];
       // A thing they waited on was left on the day they decided, not the day they saw it.
-      const on = p.waitResult ? journalDateFor(p.updatedAt) : p.journalDate;
-      return [{ id: p.id, item: p.item, days: daysBetween(on, today) }];
+      return [{ id: p.id, item: p.item, days: daysBetween(decidedOn(p) ?? today, today) }];
     });
   const [latest] = left
     .filter((l) => l.days >= LONG_ENOUGH_TO_FORGET)

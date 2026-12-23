@@ -4,6 +4,7 @@
  */
 import { applyChanges, list, put, remove } from "../data";
 import { rewardReflection } from "../glade";
+import { decidedOn } from "../pause/decided";
 import { ownReframes } from "../reframes";
 import { addDays, journalDateFor } from "../time";
 import { lineFor } from "../today";
@@ -99,7 +100,7 @@ export function draftReflection(data: Data, date: DateKey, now: Ms): ReflectionD
 /** The day a Pause was settled. Null while something is still waiting. */
 function endedOn(p: PauseRecord): DateKey | null {
   if (p.outcome !== "waiting") return p.journalDate;
-  return p.waitResult ? journalDateFor(p.updatedAt) : null;
+  return p.waitResult ? decidedOn(p) : null;
 }
 
 /** The day a let-go pile left. One planned for the day of the sort counts as gone; later waits. */

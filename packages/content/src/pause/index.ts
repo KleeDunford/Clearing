@@ -1,9 +1,11 @@
-/** Every word in the Pause (S3), the practice trip and the waiting list. */
-import { addDays, formatDate } from "@clearing/core";
+/** Every word in the Pause (S3), the practice trip, the waiting list, and the question a week later. */
+import { addDays, formatDate, lineFor } from "@clearing/core";
 import type {
   DateKey,
+  EndedUp,
   Feeling,
   PauseAnswer,
+  PauseHelp,
   PauseLength,
   PauseOutcome,
   PauseQuestionId,
@@ -12,7 +14,9 @@ import type {
   Place,
   Route,
   VerdictReason,
+  WaitDay,
 } from "@clearing/core";
+import { evidenceLine, reframeWords } from "../reframes";
 import { flowWords, toOptions } from "./options";
 import type { Labels } from "./options";
 
@@ -67,11 +71,8 @@ export const verdictLabels: Labels<PauseVerdict> = {
   between: { label: "It could go either way" },
   notNeeded: { label: "I could do without it" },
 };
-export const lengthLabels: Labels<PauseLength> = {
-  quick: {
-    label: "Quick pause",
-    detail: "Three short questions. Good when you’re standing there.",
-  },
+/** The quick one has no name: it is what "Something is tempting me" opens with. */
+export const lengthLabels: Labels<Exclude<PauseLength, "quick">> = {
   full: { label: "Think it through", detail: "A few more questions, for a strong pull." },
   trip: { label: "Practice trip", detail: "Go, look, and leave with empty hands." },
 };
@@ -84,9 +85,16 @@ const tripOutcomeLabels: Labels<"left" | "took"> = {
   left: { label: "I left with empty hands" },
   took: { label: "Something came with me" },
 };
-/** The last choice, for this kind of Pause. Pair with `pauseChoices` in core. */
-export const outcomeOptions = (length: PauseLength) =>
-  length === "trip" ? toOptions(tripOutcomeLabels) : toOptions(outcomeLabels);
+/** Where a thing may be somebody else's by tomorrow, waiting says so. */
+const waitingForNow = {
+  label: outcomeLabels.waiting.label,
+  detail: "It goes on a list for later. It may be gone by then.",
+};
+/** The last choice, for this kind of Pause. Pair with `pauseChoices` and `waitingAt` in core. */
+export const outcomeOptions = (length: PauseLength, mayBeGone = false) =>
+  length === "trip"
+    ? toOptions(tripOutcomeLabels)
+    : toOptions(mayBeGone ? { ...outcomeLabels, waiting: waitingForNow } : outcomeLabels);
 
 /* --------------------------------------------------------------------- the steps */
 
@@ -95,7 +103,9 @@ export const pauseWords = {
   start: {
     title: "Something is tempting me",
     lede: "Take a minute before you decide. You can still take it.",
-    lengthLabel: "What would help right now?",
+    /** Over the two longer ways, and one left half-way. The question itself is `spot`. */
+    moreTitle: "If you have more time",
+    carryOn: "Go on with the one you started",
   },
   resume: { ...flowWords.resume, title: "You started a Pause" },
 
@@ -113,7 +123,8 @@ export const pauseWords = {
     routeLabel: "How would it come in?",
     priceLabel: "Price",
     priceHelp: "Leave this blank if you don’t know.",
-    priceError: "Type a number, like 12.50, or leave this blank.",
+    /** Said when they go on and what is in the box is no price. */
+    priceNeeds: "Type the price as a number, like 12.50, or leave it blank.",
   },
   spot: {
     title: "Where would it live?",
@@ -157,9 +168,11 @@ export const pauseWords = {
       notSoon: "You don’t expect to use it in the next month.",
       noSpot: "It doesn’t have a place to live yet.",
       canGetLater: "You could get one later.",
+      cantGetLater: "You don’t think you could get one later.",
       notGoal: "It doesn’t help with your room.",
     } satisfies Record<VerdictReason, string>,
-    noReasons: "There isn’t much to go on yet, and that’s fine.",
+    /** After the others, when some answers were "Not sure". */
+    unsure: "You weren’t sure about the rest.",
     changeLabel: "What do you think?",
   },
   urge: {
@@ -202,22 +215,63 @@ export const pauseWords = {
   },
   choice: {
     title: "You decide",
-    help: "All three are fine. Stopping to choose is the practice.",
+    help: "All three are fine.",
     /** Instead of `help` when they need it. */
     helpNeeded: "It sounds like you need this one. Taking it is a good, ordinary choice.",
     label: "What will you do?",
     waitLabel: "When do you want to choose?",
-    tomorrow: "Tomorrow",
-    week: "In a week",
+    days: {
+      today: "Later today",
+      tomorrow: "Tomorrow",
+      week: "In a week",
+    } satisfies Record<WaitDay, string>,
     ownDate: "Pick a day",
     dateLabel: "The day",
     noteLabel: "A note to yourself for that day",
     notePlaceholder: "For example, measure the shelf first",
     save: "Save",
-    missing: "Pick one to finish.",
-    missingDate: "Pick a day to finish.",
+    missing: "Pick one, and it’s saved.",
+    missingDate: "Pick when you want to choose, and it’s saved.",
+  },
+  /** Asked once it is all saved, after a quick Pause. All of it can stay blank. */
+  notes: {
+    title: "For your notes, if you like",
+    itemLabel: "What was it?",
+    placeLabel: "Where were you?",
+    /** When it can wait, the thing is still there. */
+    waiting: {
+      title: "So you know it when it comes up",
+      itemLabel: "What is it?",
+      placeLabel: "Where is it?",
+    },
   },
 };
+
+const spotLine = (answer: PauseAnswer, spot: string) =>
+  ({
+    yes: spot
+      ? `You said there’s an empty spot for it: ${spot}.`
+      : "You said there’s an empty spot for it.",
+    no: "You said there’s no empty spot for it yet.",
+    unsure: "You weren’t sure where it would live.",
+  })[answer];
+
+/**
+ * What stands over the three choices: something of theirs, under a small label, or one plain line.
+ * It says back what they said and adds nothing.
+ */
+export function pauseHelpWords(help: PauseHelp): { label: string; own: string } | { line: string } {
+  switch (help.kind) {
+    case "rule":
+      return { label: reframeWords.ruleTitle, own: help.text };
+    case "hope":
+      return { label: reframeWords.whyTitle, own: help.text };
+    case "spot":
+      return { line: spotLine(help.answer, help.spot) };
+    case "before":
+      return { line: evidenceLine(help.evidence) };
+  }
+}
 
 /** What a practice trip says instead, on the steps it shares with a Pause. */
 export const tripWords = {
@@ -252,7 +306,7 @@ export const tripWords = {
     help: "Both are fine. You went, and you noticed.",
     label: "How did it end?",
     itemLabel: "What caught your eye?",
-    missing: "Pick one to finish.",
+    missing: "Pick one, and it’s saved.",
   },
 };
 
@@ -262,8 +316,13 @@ export const pauseStepWords = (length: PauseLength) =>
 
 /* ------------------------------------------------------------------- the finish */
 
-/** The same line after every choice, because the same thing was done well. */
-const HABIT = "You stopped, you looked, and you chose. That’s the habit.";
+/** The same after every choice, because the same thing was done well. A new one each day. */
+const HABIT = [
+  "You stopped, you looked, and you chose. That’s the habit.",
+  "You gave yourself a minute before you chose. That’s the habit.",
+  "Something pulled at you, and you stopped to look at it. That’s the habit.",
+  "You took a breath, and then you chose. That’s the whole habit.",
+] as const;
 
 type Finished = Pick<
   PauseRecord,
@@ -273,6 +332,7 @@ type Finished = Pick<
 /** The last screen. Leaving it, waiting and taking it are written with the same care. */
 export function pauseFinish(pause: Finished, today: DateKey): { title: string; body: string[] } {
   const { outcome, practiceTrip, homeSpot, waitUntil, verdict } = pause;
+  const habit = lineFor(HABIT, today);
   if (practiceTrip)
     return outcome === "left"
       ? {
@@ -292,20 +352,22 @@ export function pauseFinish(pause: Finished, today: DateKey): { title: string; b
   if (outcome === "left")
     return {
       title: "You left it",
-      body: [HABIT, "If it tugs at you later on, that’s normal. It’s often quieter by tomorrow."],
+      body: [habit, "If it tugs at you later on, that’s normal. It’s often quieter by tomorrow."],
     };
   if (outcome === "waiting")
     return {
       title: "It can wait",
       body: [
-        HABIT,
-        `${waitUntil ? `It will come up ${onDay(waitUntil, today)}` : "It’s on your list"}. You don’t have to hold it in your head until then.`,
+        habit,
+        waitUntil === today
+          ? "It will be on Today until you decide. You don’t have to hold it in your head."
+          : `${waitUntil ? `It will come up ${onDay(waitUntil, today)}` : "It’s on your list"}. You don’t have to hold it in your head until then.`,
       ],
     };
   return {
     title: verdict === "needed" ? "You need it, so it’s coming home" : "It’s coming home",
     body: [
-      HABIT,
+      habit,
       homeSpot
         ? `Once it’s through the door, take it straight to its spot: ${homeSpot}. Then enjoy it.`
         : "Once it’s through the door, give it a place first. Then enjoy it.",
@@ -333,12 +395,15 @@ export const waitingWords = {
   ask: "Do you still want it?",
   left: "No, I’ll leave it",
   took: "Yes, I’ll get it",
+  /** Offered where a thing may be somebody else's by now. */
+  gone: "It’s gone already",
   longer: "Ask me another day",
   undo: "Change my answer",
   /** Said once, after they decide. */
   done: {
     left: "You gave it time, and you let it go by. That’s a good way to choose.",
     took: "You gave it time, and you still want it. That’s a good way to choose.",
+    gone: "Then there’s nothing left to decide. Giving it time was the practice.",
     longer: (date: DateKey, today: DateKey) => `It will come up again ${onDay(date, today)}.`,
   },
   empty: {
@@ -346,4 +411,31 @@ export const waitingWords = {
     body: "When you’re not sure about something, choose Wait in a Pause. It will be here on the day you pick.",
     start: "Start a Pause",
   },
+};
+
+/* ------------------------------------------------------- a week later, on Today */
+
+/**
+ * For a thing that came home when there was no empty spot for it. Asked once, about a week after
+ * (core's `thingToAskAbout`), and answered with `answerEndedUp`. Every answer is as good as the
+ * others, and "skip" is too.
+ */
+export const endedUpWords = {
+  /** `item` is empty when they gave it no name, or keep names off Today. */
+  ask: (item: string) => (item ? `Where did “${item}” end up?` : "Where did it end up?"),
+  detail: "There was no empty spot for it when it came home.",
+  answers: {
+    hasPlace: { label: "It has a place now" },
+    notYet: { label: "Not yet" },
+    leftAgain: { label: "It left again" },
+  } satisfies Labels<EndedUp>,
+  skip: "Don’t ask about this",
+  /** Said once in place of the question. */
+  said: {
+    hasPlace: "Good to know. A thing with a place is easier to find, and to use.",
+    notYet: "That’s all right. When you feel like it, pick the spot first and make room there.",
+    leftAgain: "So it came, and it went. It was up to you both times.",
+  } satisfies Record<EndedUp, string>,
+  /** Under the answer "Not yet", for someone who feels like it now. */
+  makeRoom: { label: "Sort a small area", route: "/sort" },
 };
