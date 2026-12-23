@@ -58,3 +58,11 @@ test("with all five settled, each one can be picked up again", async () => {
   );
   expect(habitInFocus(store.getData())).toBe("sort");
 });
+
+test("a habit changes places, and the open one follows the order", async () => {
+  await render(<RoadmapScreen />);
+  await press(words.reorder.open);
+  await press(words.reorder.down(words.habits.reflect.title));
+  expect(profile().roadmap.slice(0, 2)).toEqual(["pause", "reflect"]);
+  expect(habitInFocus(store.getData())).toBe("pause");
+});

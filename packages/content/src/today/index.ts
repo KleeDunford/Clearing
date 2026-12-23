@@ -262,7 +262,7 @@ export const today = {
     /** Over the title of the card. */
     first: "Safe comes first",
     /** The step is done, and the next one takes its place. */
-    did: "I did this",
+    did: "This is done",
     /** Once every first step is done. */
     fixed: "It’s all right now",
     later: "Not today",
