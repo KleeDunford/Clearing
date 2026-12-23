@@ -1,33 +1,32 @@
-import type { CourseCard, CourseDay, ToolRoute } from "@clearing/content/course";
-import { lessonWords } from "@clearing/content/learn";
+import type { CourseDay, ToolRoute } from "@clearing/content/course";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { Button, Flow, T } from "@/components";
+import { Button, Flow, HelpLink, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Settle } from "@/components/motion";
 import { space } from "@/theme";
-import { LessonCard, lessonTool } from "./card";
-import { Ending, EndingFooter } from "./ending";
+import { drawingSize, footerTool, LessonCard } from "./card";
+import { Ending, EndingFooter, useEndingTitle } from "./ending";
 import { GameFooter, LastCardFooter } from "./footer";
 import { useLesson } from "./use-lesson";
 import { useSortGame } from "./use-sort-game";
 
-/** A card with something to answer needs the room more than the drawing does. */
-const asks = (card: CourseCard) => card.blocks.some((block) => "id" in block);
-
 /** Plays one lesson, a card at a time. Every question can be left: the main button moves on. */
 export function LessonPlayer({ day }: { day: CourseDay }) {
   const router = useRouter();
-  const { index, answers, answer, goTo, finish, finished, rereading } = useLesson(day);
+  const { index, answers, answer, type, goTo, finish, finished, rereading } = useLesson(day);
   const card = day.cards[index]!;
   const game = useSortGame(card, answers, answer);
   const isLast = index === day.cards.length - 1;
-  const tool = isLast ? lessonTool(card) : undefined;
+  const { tool, rest } = footerTool(card, isLast);
+
+  const drawing = drawingSize(card);
+  const endingTitle = useEndingTitle(day);
 
   const leave = () => (router.canGoBack() ? router.back() : router.replace("/learn"));
   const next = () => goTo(index + 1);
 
-  if (finished && !rereading)
+  if (finished)
     return (
       <Flow
         step="end"
@@ -40,7 +39,7 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
             </Settle>
           </View>
         }
-        title={lessonWords.ending.title}
+        title={endingTitle}
         footer={<EndingFooter day={day} onDone={leave} />}
       >
         <Ending day={day} />
@@ -55,7 +54,7 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
       onClose={leave}
       above={
         <View style={styles.above}>
-          {card.spot && !game && <Spot name={card.spot} size={asks(card) ? 80 : 112} />}
+          {drawing > 0 && <Spot name={card.spot!} size={drawing} />}
           {index === 0 && (
             <T as="label" tone="brand" style={styles.lesson}>
               {day.title}
@@ -82,14 +81,18 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
             }}
           />
         ) : (
-          <Button label={card.button} onPress={next} />
+          <>
+            <Button label={card.button} onPress={next} />
+            {tool && <HelpLink label={tool.label} />}
+          </>
         )
       }
     >
       <LessonCard
-        blocks={tool ? card.blocks.slice(0, -1) : card.blocks}
+        blocks={rest}
         answers={answers}
         onAnswer={answer}
+        onType={type}
         onTool={(route) => router.push(route)}
         game={game}
       />

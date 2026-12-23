@@ -33,7 +33,7 @@ export const me5: CourseDay = {
     {
       id: "me-5-c2",
       kind: "practice",
-      title: "Practice on another person's drawer",
+      title: "Another person's drawer",
       spot: "shelf",
       blocks: [
         {

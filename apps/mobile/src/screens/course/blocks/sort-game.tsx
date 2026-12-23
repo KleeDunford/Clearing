@@ -1,5 +1,6 @@
 import { lessonWords } from "@clearing/content/learn";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
+import type { StyleProp, ViewStyle } from "react-native";
 import { Button, Icon, T, Tap } from "@/components";
 import { Enter } from "@/components/motion";
 import { radius, space, useTheme } from "@/theme";
@@ -10,6 +11,10 @@ const words = lessonWords.game;
 /** One thing at a time on the table, and piles to put it in. Every pile is a fine answer. */
 export function SortGameTable({ game }: { game: SortGame }) {
   const { block, at, pile } = game;
+  const { height } = useWindowDimensions();
+  const four = block.piles.length > 3;
+  // Lower on a small phone, so that what is said about a thing stays in sight.
+  const minHeight = four || height < 700 ? 84 : 104;
   if (game.over) return <Piles game={game} />;
   const thing = block.things[at]!;
   return (
@@ -23,7 +28,7 @@ export function SortGameTable({ game }: { game: SortGame }) {
             name={name}
             slips={game.piles.filter((p) => p === name).length}
             chosen={name === pile}
-            half={block.piles.length > 3}
+            style={[{ minHeight }, four && styles.half]}
             onPress={() => game.put(name)}
           />
         ))}
@@ -65,14 +70,13 @@ function Tray({
   name,
   slips,
   chosen,
-  half,
+  style,
   onPress,
 }: {
   name: string;
   slips: number;
   chosen: boolean;
-  /** Four piles go two by two. */
-  half: boolean;
+  style: StyleProp<ViewStyle>;
   onPress: () => void;
 }) {
   const { color } = useTheme();
@@ -85,7 +89,7 @@ function Tray({
       accessibilityLabel={name}
       style={[
         styles.tray,
-        half && styles.half,
+        style,
         {
           backgroundColor: chosen ? color.brandWash : color.wash,
           borderColor: chosen ? color.brand : color.lineStrong,
@@ -108,12 +112,14 @@ function Tray({
           </Enter>
         ))}
       </View>
-      <View style={styles.trayName}>
-        {chosen && <Icon name="check" size={18} color={color.brand} />}
-        <T as="label" center style={styles.trayWords}>
-          {name}
-        </T>
-      </View>
+      <T as="label" center>
+        {name}
+      </T>
+      {chosen && (
+        <View style={styles.check}>
+          <Icon name="check" size={18} color={color.brand} />
+        </View>
+      )}
     </Tap>
   );
 }
@@ -163,18 +169,17 @@ const styles = StyleSheet.create({
   tray: {
     flexGrow: 1,
     flexBasis: "28%",
-    minHeight: 104,
     borderWidth: 1.5,
     borderRadius: radius.field,
-    paddingHorizontal: space.s,
+    paddingHorizontal: space.xs,
     paddingVertical: space.m,
     justifyContent: "flex-end",
     gap: space.s,
   },
+  // Four piles go two by two.
   half: { flexBasis: "45%" },
   slips: { flex: 1, justifyContent: "flex-end", alignItems: "center" },
   slip: { width: 44, height: 8, borderWidth: 1, borderRadius: 2, marginTop: -2 },
-  trayName: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 4 },
-  trayWords: { flexShrink: 1 },
+  check: { position: "absolute", top: 8, right: 8 },
   pile: { borderTopWidth: 1, paddingVertical: space.m, gap: 2 },
 });

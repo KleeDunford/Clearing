@@ -19,9 +19,11 @@ export function LessonNow({ day, status }: PathLesson) {
         </T>
         <T as="title">{day.title}</T>
         <T>{day.summary}</T>
-        <T as="small" tone="inkSoft">
-          {learnWords.minutes(day.minutes)}
-        </T>
+        {started ? null : (
+          <T as="small" tone="inkSoft">
+            {learnWords.minutes(day.minutes)}
+          </T>
+        )}
       </View>
       <Button
         label={started ? learnWords.resume : learnWords.start}

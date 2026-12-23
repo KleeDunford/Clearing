@@ -65,15 +65,12 @@ export const lessonWords = {
     empty: "Nothing",
   },
 
+  /** The title is `learnWords.tomorrow.title`, or `finished.title` after the last lesson. */
   ending: {
-    title: "That's today's lesson done",
-    /** For `CourseDay.closing`, which says what the lesson was. */
     tonight: "Your look-back will be on the Today page this evening.",
-    tomorrow: learnWords.tomorrow.detail,
     lookBack: "Look back on today",
     done: "Done",
-    last: (count: number) =>
-      `That was the last lesson. All ${inWords(count)} stay on the Learn page, to read again when you like.`,
+    stay: "All the lessons stay on the Learn page. Go back to any of them when it helps.",
   },
 
   /** A lesson opened from a link before its day. */

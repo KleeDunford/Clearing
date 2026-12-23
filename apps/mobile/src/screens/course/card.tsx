@@ -5,16 +5,37 @@ import { Button, HelpLink, RatingTen, T } from "@/components";
 import type { IconName } from "@/components";
 import { space } from "@/theme";
 import type { Answer, Block } from "./answers";
-import { Pick } from "./blocks/pick";
+import { inRows, Pick } from "./blocks/pick";
 import { Example, Items, KeyIdea, Question } from "./blocks/reading";
 import { SortGameTable } from "./blocks/sort-game";
 import { TwoSides, Write } from "./blocks/write";
 import type { SortGame } from "./use-sort-game";
 
-/** The tool a lesson ends with. It has the footer to itself, so the card leaves it out. */
-export function lessonTool(card: CourseCard): Block<"tool"> | undefined {
+/**
+ * Which tool goes in the footer, and what is left for the card. On the last card it is the tool
+ * the lesson was about. Before that it is Help, so that the way there never waits under the fold.
+ */
+export function footerTool(
+  card: CourseCard,
+  isLast: boolean,
+): { tool?: Block<"tool">; rest: readonly CardBlock[] } {
   const last = card.blocks.at(-1);
-  return last?.type === "tool" ? last : undefined;
+  if (last?.type !== "tool" || (!isLast && last.route !== "/help")) return { rest: card.blocks };
+  return { tool: last, rest: card.blocks.slice(0, -1) };
+}
+
+/**
+ * How big to make the card's drawing. The more there is to answer, the less room it takes, so that
+ * the last answer and what it says back are on the screen.
+ */
+export function drawingSize(card: CourseCard): number {
+  if (!card.spot) return 0;
+  const answering = card.blocks.reduce((sum, block) => {
+    if (block.type === "pick") return sum + (inRows(block) ? block.options.length : 2);
+    if (block.type === "write" || block.type === "rate") return sum + 2;
+    return sum + (block.type === "twoSides" || block.type === "sortGame" ? 4 : 0);
+  }, 0);
+  return answering === 0 ? 112 : answering < 4 ? 80 : 0;
 }
 
 /** Everything on a card under its title, top to bottom. */
@@ -22,12 +43,15 @@ export function LessonCard({
   blocks,
   answers,
   onAnswer,
+  onType,
   onTool,
   game,
 }: {
   blocks: readonly CardBlock[];
   answers: LessonAnswers;
   onAnswer: (id: string, value: Answer) => void;
+  /** For words, which come a letter at a time. */
+  onType: (id: string, value: Answer) => void;
   onTool: (route: ToolRoute) => void;
   game: SortGame | null;
 }) {
@@ -56,7 +80,7 @@ export function LessonCard({
             key={i}
             block={block}
             value={answers[block.id]}
-            onChange={(value) => onAnswer(block.id, value)}
+            onChange={(value) => onType(block.id, value)}
           />
         );
       case "twoSides":
@@ -65,7 +89,7 @@ export function LessonCard({
             key={i}
             block={block}
             value={answers[block.id]}
-            onChange={(value) => onAnswer(block.id, value)}
+            onChange={(value) => onType(block.id, value)}
           />
         );
       case "rate":

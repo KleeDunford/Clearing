@@ -1,6 +1,6 @@
 import { COURSE_DAYS } from "@clearing/content/course";
 import type { CourseDay } from "@clearing/content/course";
-import { lessonWords } from "@clearing/content/learn";
+import { learnWords, lessonWords } from "@clearing/content/learn";
 import { courseOrder, isEvening, journalDateFor } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { Button, T } from "@/components";
@@ -26,14 +26,20 @@ function useNext(day: CourseDay) {
   };
 }
 
+export function useEndingTitle(day: CourseDay): string {
+  const { lesson, count } = useNext(day);
+  return lesson ? learnWords.tomorrow.title : learnWords.finished.title(count);
+}
+
 /** The quiet end of a lesson: what it was, and what comes next. */
 export function Ending({ day }: { day: CourseDay }) {
   const next = useNext(day);
+  const tonight = next.lookBack === "line" ? <T>{words.tonight}</T> : null;
   return (
     <>
       <T>{day.closing}</T>
-      {next.lookBack === "line" ? <T>{words.tonight}</T> : null}
-      <T>{next.lesson ? words.tomorrow(next.lesson.title) : words.last(next.count)}</T>
+      {next.lesson ? tonight : <T>{words.stay}</T>}
+      {next.lesson ? <T>{learnWords.tomorrow.detail(next.lesson.title)}</T> : tonight}
     </>
   );
 }

@@ -161,6 +161,7 @@ export const me2: CourseDay = {
         {
           type: "pick",
           id: "room",
+          startsWith: "firstRoom",
           question: "Which room is it?",
           options: [
             { value: "kitchen", label: "Kitchen" },

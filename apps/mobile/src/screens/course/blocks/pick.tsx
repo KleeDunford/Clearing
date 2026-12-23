@@ -9,8 +9,9 @@ import { Question } from "./reading";
 
 type PickBlock = Block<"pick">;
 
-/** Short answers can sit beside each other. Longer ones need a line each. */
-const short = (block: PickBlock) => block.options.every((o) => o.label.length <= 26);
+/** Short answers sit beside each other. Long ones, and those with a reply, get a row each. */
+export const inRows = (block: PickBlock) =>
+  !block.many && block.options.some((o) => o.reply || o.label.length > 26);
 
 interface PickProps {
   block: PickBlock;
@@ -21,12 +22,12 @@ interface PickProps {
 export function Pick(props: PickProps) {
   const { block, value } = props;
   const answered = block.many ? asList(value).length > 0 : asText(value) !== "";
-  const chips = block.many || (short(block) && !block.options.some((o) => o.reply));
+  const rows = inRows(block);
   return (
     <View style={styles.wrap}>
       <Question>{block.question}</Question>
-      {chips ? <Side {...props} /> : <Rows {...props} />}
-      {chips && <Reply text={answered ? block.reply : undefined} />}
+      {rows ? <Rows {...props} /> : <Side {...props} />}
+      {!rows && <Reply text={answered ? block.reply : undefined} />}
     </View>
   );
 }

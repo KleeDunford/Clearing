@@ -32,7 +32,7 @@ export const me7: CourseDay = {
     {
       id: "me-7-c2",
       kind: "practice",
-      title: "Practice on another person's counter",
+      title: "Another person's counter",
       spot: "kettle",
       blocks: [
         {

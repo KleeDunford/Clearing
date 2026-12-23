@@ -63,6 +63,8 @@ export type CardBlock =
       many?: boolean;
       reply?: string;
       savesTo?: "profile.values" | "profile.acquires" | "beliefs";
+      /** Comes filled in with the room they chose in the welcome. The values are kinds of room. */
+      startsWith?: "firstRoom";
     }
   /** A few words of their own. Always optional. */
   | {

@@ -10,6 +10,15 @@ import type { PathLesson } from "./index";
 const words = learnWords.path;
 const MARK = 26;
 
+/** The line under a lesson, what a screen reader says after its title, and whether it can be opened. */
+const STATES: Record<LessonStatus, { line?: string; spoken?: string; opens?: boolean }> = {
+  done: { spoken: words.done, opens: true },
+  open: { line: words.today, opens: true },
+  inProgress: { line: words.today, opens: true },
+  tomorrow: { line: words.tomorrow },
+  later: { spoken: words.later },
+};
+
 /** Every lesson in this person's order, along a footpath. What has been opened can be opened again. */
 export function Path({ lessons }: { lessons: readonly PathLesson[] }) {
   const ahead = lessons.some(({ status }) => status !== "done");
@@ -31,25 +40,12 @@ export function Path({ lessons }: { lessons: readonly PathLesson[] }) {
 function Stop({ day, status, first, last }: PathLesson & { first: boolean; last: boolean }) {
   const router = useRouter();
   const { color } = useTheme();
-  const line = {
-    open: words.today,
-    inProgress: words.today,
-    tomorrow: words.tomorrow,
-    done: "",
-    later: "",
-  }[status];
-  const canOpen = status === "done" || status === "open" || status === "inProgress";
-  const spoken = {
-    ...{ done: words.done, later: words.later },
-    open: line,
-    inProgress: line,
-    tomorrow: line,
-  }[status];
+  const { line = "", spoken = line, opens = false } = STATES[status];
   const row = (
     <>
       <Trail status={status} first={first} last={last} />
       <View style={styles.words}>
-        <T as={canOpen ? "strong" : "body"} tone={status === "later" ? "inkSoft" : "ink"}>
+        <T as={opens ? "strong" : "body"} tone={status === "later" ? "inkSoft" : "ink"}>
           {day.title}
         </T>
         {line ? (
@@ -58,13 +54,13 @@ function Stop({ day, status, first, last }: PathLesson & { first: boolean; last:
           </T>
         ) : null}
       </View>
-      {canOpen && <Icon name="chevron-right" color={color.inkQuiet} />}
+      {opens && <Icon name="chevron-right" color={color.inkQuiet} />}
     </>
   );
   const label = `${day.title}. ${spoken}`;
   return (
     <View role="listitem">
-      {canOpen ? (
+      {opens ? (
         <Tap
           onPress={() => router.push(`/course/${day.id}`)}
           accessibilityLabel={label}

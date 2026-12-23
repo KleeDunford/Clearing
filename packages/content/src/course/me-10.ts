@@ -123,7 +123,7 @@ export const me10: CourseDay = {
           reply:
             "When you notice it, that's a good day for one small thing. You don't have to wait until it's bad.",
         },
-        { type: "tool", route: "/help", label: "Help and someone to talk to" },
+        { type: "tool", route: "/help", label: "Open Help" },
       ],
       button: "Continue",
       evidence: ["F6", "F10"],
