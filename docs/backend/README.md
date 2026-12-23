@@ -25,14 +25,15 @@ What happens when two devices disagree:
 - **Parts of the glade that are open stay open**, even when someone starts again on a new phone before signing in.
 - **A deletion travels too**, unless the record was edited elsewhere after it.
 - **Wrong clocks do no harm.** The server never stores a time more than five minutes ahead of its own, and an edit always counts as newer than the version it was made on.
+- **A record the app can't read is never written over.** It may come from a newer Clearing. Changes made to it here wait on this device, are counted in `useSync().notCopied`, and are combined with it once the app is updated.
 
-Signing out, deleting the online copy and deleting the account all leave the records on the device.
+Signing out, deleting the online copy and deleting the account all leave the records on the device. Deleting the online copy signs out the other devices first, and the database takes nothing more from a device that was signed out [7]. Otherwise a forgotten tablet could put the copy back.
 
 `packages/core/src/sync/sync.test.ts` runs three devices with wrong clocks, random edits and failing connections, and checks that they end up the same with nothing lost. `supabase/tests/run.sh` repeats that against the real database functions.
 
 ## Turning it on
 
-You need about an hour. Steps 1, 3 and 6 may cost money: see below.
+Steps 1, 3 and 6 may cost money: see below.
 
 1. **Create a project** at supabase.com, in the region nearest most people. Save the database password in a password manager.
 2. **Add the table and the function.** From the top folder of this repo:
@@ -51,7 +52,7 @@ You need about an hour. Steps 1, 3 and 6 may cost money: see below.
    EXPO_PUBLIC_SUPABASE_ANON_KEY=<the publishable key>
    ```
    Locally they go in `apps/mobile/.env` (see `.env.example`). They are not secrets: anyone can read them in the app, and the access rules are what protect people. **Never put the secret or `service_role` key here.**
-7. **Try it** with two devices and an address you own: sign in on both, write on one, open the other. Then delete the account in the app, and check that the user and the rows are gone in the dashboard.
+7. **Try it** with two devices and an address you own: sign in on both, write on one, open the other. Then delete the account in the app, and check that the user and the rows are gone in the dashboard. Nothing here has run on a real project yet, so this is its first real test. If every copy fails, look at the database logs: `push_records` reads `auth.sessions`, which the tests could only imitate.
 8. **Update the privacy policy and the store privacy answers** before anyone else gets that build. See the next section.
 
 To turn it off again, make a build without the two values. The online copies stay until you delete them or the project.
@@ -91,9 +92,10 @@ Turn on two-step sign-in for the Supabase account, and keep the number of people
 
 ## For whoever changes it
 
+- **A new field** needs a line in `backup/shapes.ts`, or core doesn't compile. A field that may be missing goes in `optional(…)`.
 - **A new kind of record** has to be added in three places: `types/` and `data/` in core, `backup/shapes.ts`, and the list of collections in a new migration. The compiler and `limits.test.ts` complain until all three agree.
-- **A changed shape** needs a higher `SCHEMA_VERSION` and a step in `MIGRATIONS` (`backup/index.ts`). Devices with an older app then stop syncing and ask for an update, and lose nothing. Backup files and sync use these steps already. The app's own storage (`apps/mobile/src/data/storage.ts`) doesn't yet, because there is only version 1: that has to be added with the first change.
-- **Limits:** 64 KB for one record, 20,000 records and 20 MB for one person (more than ten years of daily use). A record that is too long stays on the device, and `useSync().notCopied` counts it.
+- **A changed shape, or a new word in a list of choices** (a new feeling, say) needs a higher `SCHEMA_VERSION` once the app is in people's hands, because an older app can't read it. A changed shape also needs a step in `MIGRATIONS` (`backup/index.ts`). Devices with an older app then stop syncing and ask for an update, and lose nothing. Backup files and sync use these steps already. The app's own storage (`apps/mobile/src/data/storage.ts`) doesn't yet, because there is only version 1: that has to be added with the first change.
+- **Limits:** 64 KB for one record, 20,000 records and 20 MB for one person (more than ten years of daily use). A record that is too long stays on the device, and `notCopied` counts it too.
 - Never edit a migration that has been run on the real project. Add a new one.
 
 ## Sources
@@ -106,3 +108,4 @@ Read on 2026-12-23.
 4. https://resend.com/pricing
 5. https://supabase.com/docs/guides/auth/rate-limits
 6. https://supabase.com/security
+7. https://supabase.com/docs/guides/auth/sessions (a signed-out device's token works until it expires; how to check for that)

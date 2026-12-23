@@ -4,7 +4,7 @@
  * nothing the person wrote on either device is lost.
  */
 import { hash } from "../random";
-import type { CollectionName, Collections } from "../types";
+import type { CollectionName, Collections, Glade } from "../types";
 
 type Fields = Record<string, unknown>;
 
@@ -37,10 +37,16 @@ const BY_KEY = new Set(["answers", "fixedAt"]);
 /** Free text worth keeping both versions of. */
 const JOINED = new Set(["reframe", "learned", "note"]);
 
+/** Two versions of the same item (a step in a room, a thing that came in) are combined as well. */
 function joinLists(newer: unknown[], older: unknown[]): unknown[] {
   const nameOf = (x: unknown) => (isObject(x) && "id" in x ? stable(x.id) : stable(x));
-  const have = new Set(newer.map(nameOf));
-  return [...newer, ...older.filter((x) => !have.has(nameOf(x)))];
+  const left = new Map(older.map((x) => [nameOf(x), x]));
+  const joined = newer.map((x) => {
+    const same = left.get(nameOf(x));
+    left.delete(nameOf(x));
+    return isObject(x) && isObject(same) ? combineFields(x, same) : x;
+  });
+  return [...joined, ...left.values()];
 }
 
 function joinText(newer: string, older: string): string {
@@ -59,6 +65,11 @@ function combineField(key: string, newer: unknown, older: unknown): unknown {
   return newer;
 }
 
+function combineFields(newer: Fields, older: Fields): Fields {
+  const keys = Object.keys({ ...older, ...newer });
+  return Object.fromEntries(keys.map((key) => [key, combineField(key, newer[key], older[key])]));
+}
+
 export function combineRecords<C extends CollectionName>(
   collection: C,
   newer: Collections[C],
@@ -66,17 +77,20 @@ export function combineRecords<C extends CollectionName>(
 ): Collections[C] {
   const a = newer as unknown as Fields;
   const b = older as unknown as Fields;
-  const out: Fields = {};
-  for (const key of Object.keys({ ...b, ...a })) out[key] = combineField(key, a[key], b[key]);
+  const out = combineFields(a, b);
   const first = newer.createdAt <= older.createdAt ? a : b;
   out.createdAt = first.createdAt;
   if (collection === "glade") {
     // The nightly draw stays the one this person has always had.
     out.salt = first.salt || out.salt;
-    // Two glades that began apart (a new phone, before signing in): keep the one with things in it.
-    // The same glade changed twice: the newer one is right, even if everything was passed on.
-    const bare = (a.spots as unknown[]).every((spot) => spot === null);
-    if (bare && a.createdAt !== b.createdAt) out.spots = b.spots;
+    // Two glades that began apart (a new phone, before signing in): the older one's things go in the
+    // open spots. The same glade changed twice: the newer one is right, or a thing that was passed
+    // on would come back.
+    if (newer.createdAt !== older.createdAt) {
+      const { spots } = newer as Glade;
+      const others = (older as Glade).spots.filter((thing) => !spots.includes(thing));
+      out.spots = spots.map((thing) => thing ?? others.shift() ?? null);
+    }
   }
   return out as unknown as Collections[C];
 }

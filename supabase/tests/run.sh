@@ -46,12 +46,12 @@ sql -f "$here/records.sql"
 
 echo "Two phones at the same moment"
 person='00000000-0000-4000-8000-00000000000c'
-sql -c "insert into auth.users values ('$person', 'cat@example.com')"
+sql -c "insert into auth.users values ('$person', 'cat@example.com'); insert into auth.sessions values ('$person', '$person')"
 push() { # id, seconds to hold the transaction open
   sql -o /dev/null <<SQL
 begin;
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"$person"}', true);
+select set_config('request.jwt.claims', '{"sub":"$person","session_id":"$person"}', true);
 select public.push_records('[{"collection":"rooms","id":"$1","schema":1,"updated_at":1,"data":{"id":"$1"}}]');
 select pg_sleep($2);
 commit;

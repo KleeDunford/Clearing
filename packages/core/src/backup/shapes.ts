@@ -2,10 +2,11 @@
  * Checks that a record from outside (a backup file, another device) has the shape the app expects,
  * so a damaged or hostile one is left out instead of crashing a screen later.
  *
- * The compiler keeps this in step with types/: a new required field or a new allowed word there is
- * an error here until it is added. Fields these checks don't know are kept, not stripped, so an
- * older app never throws away what a newer one wrote.
+ * The compiler keeps this in step with types/: a new field or a new allowed word there is an error
+ * here until it is added. Fields these checks don't know are kept, not stripped, so an older app
+ * never throws away what a newer one wrote.
  */
+import { GLADE_SPOTS, MAIN } from "../data";
 import { isDateKey } from "../time";
 import type {
   Belief,
@@ -34,9 +35,9 @@ import type {
 } from "../types";
 
 type Check = (value: unknown) => boolean;
-type RequiredKey<T> = { [K in keyof T]-?: object extends Pick<T, K> ? never : K }[keyof T];
-/** A check for every required field of T; optional fields may be listed too. */
-type Fields<T> = Record<RequiredKey<T>, Check>;
+type OptionalCheck = Check & { optional: true };
+/** A check for every field of T. One that may be missing has to be wrapped in optional(). */
+type Fields<T> = { [K in keyof T]-?: object extends Pick<T, K> ? OptionalCheck : Check };
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
@@ -44,8 +45,12 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 const text: Check = (v) => typeof v === "string" && v.length <= 50_000;
 const flag: Check = (v) => typeof v === "boolean";
 const number: Check = (v) => typeof v === "number" && Number.isFinite(v);
+/** Another record's id, or a visitor's or a thing's name. It gets looked up in a plain object. */
+const ref: Check = (v) => typeof v === "string" && v.length <= 200 && !(v in Object.prototype);
 /** A moment JavaScript can turn into a date, in whole milliseconds. */
-const time: Check = (v) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 8.64e15;
+export const isTime: Check = (v) =>
+  Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 8.64e15;
+const time = isTime;
 const day: Check = isDateKey;
 const between =
   (low: number, high: number): Check =>
@@ -55,6 +60,9 @@ const maybe =
   (check: Check): Check =>
   (v) =>
     v === null || check(v);
+/** For a field that may be missing: `line: optional(number)`. */
+export const optional = (check: Check): OptionalCheck =>
+  Object.assign((v: unknown) => v === undefined || check(v), { optional: true as const });
 const list =
   (check: Check): Check =>
   (v) =>
@@ -69,7 +77,7 @@ function word<T extends string>(words: Record<T, true>): Check {
   return (v) => typeof v === "string" && known.has(v);
 }
 function shape<T>(fields: Fields<T>): Check {
-  const checks = Object.entries<Check>(fields);
+  const checks = Object.entries(fields) as [string, Check][];
   return (v) => isObject(v) && checks.every(([key, check]) => check(v[key]));
 }
 
@@ -171,19 +179,21 @@ const ledgerKind = word<LedgerKind>({
 
 const rating = between(0, 10);
 const answers = map(text, (v) => text(v) || number(v) || list(text)(v));
-const stamped = { id: text, createdAt: time, updatedAt: time };
+const stamped = { id: ref, createdAt: time, updatedAt: time };
+/** The single records. Under any other id they would never be read. */
+const single = { ...stamped, id: (v: unknown) => v === MAIN };
 
 type Synced = Exclude<CollectionName, "settings">;
 const SHAPES: { [C in Synced]: Check } = {
   profile: shape<Collections["profile"]>({
-    ...stamped,
+    ...single,
     audience: word({ me: true, supporter: true }),
     values: list(text),
     why: text,
     acquires: list(route),
     answers,
     roadmap: list(habit),
-    firstRoomId: maybe(text),
+    firstRoomId: maybe(ref),
     onrampDoneAt: maybe(time),
     acknowledgedAt: maybe(time),
   }),
@@ -198,7 +208,7 @@ const SHAPES: { [C in Synced]: Check } = {
     ...stamped,
     journalDate: day,
     item: text,
-    photoId: maybe(text),
+    photoId: maybe(ref),
     place,
     route,
     price: maybe(number),
@@ -208,8 +218,8 @@ const SHAPES: { [C in Synced]: Check } = {
     verdictChanged: flag,
     beliefs: list(belief),
     feeling: maybe(feeling),
-    reframesSeen: list(text),
-    reframeHelped: maybe(text),
+    reframesSeen: list(ref),
+    reframeHelped: maybe(ref),
     urgeBefore: maybe(rating),
     urgeAfter: maybe(rating),
     messageToSelf: text,
@@ -222,7 +232,7 @@ const SHAPES: { [C in Synced]: Check } = {
     ...stamped,
     journalDate: day,
     area: text,
-    roomId: maybe(text),
+    roomId: maybe(ref),
     category,
     plannedMinutes: number,
     actualSeconds: number,
@@ -235,9 +245,9 @@ const SHAPES: { [C in Synced]: Check } = {
     beliefs: list(belief),
     hardest: text,
     easier: text,
-    reframeHelped: maybe(text),
+    reframeHelped: maybe(ref),
     letGoPlan: maybe(shape<NonNullable<SortSession["letGoPlan"]>>({ way, when: day, done: flag })),
-    maybeBoxId: maybe(text),
+    maybeBoxId: maybe(ref),
     stoppedEarly: flag,
     firstTry: flag,
   }),
@@ -247,7 +257,7 @@ const SHAPES: { [C in Synced]: Check } = {
     label: text,
     where: text,
     revisitOn: day,
-    sortId: maybe(text),
+    sortId: maybe(ref),
     neededAnything: maybe(flag),
     outcome: maybe(word({ letGo: true, keptSome: true, waitMore: true })),
     revisitedAt: maybe(time),
@@ -258,7 +268,7 @@ const SHAPES: { [C in Synced]: Check } = {
     journalDate: day,
     item: text,
     sentence: text,
-    photoId: maybe(text),
+    photoId: maybe(ref),
   }),
   ownWords: shape<Collections["ownWords"]>({
     ...stamped,
@@ -269,10 +279,10 @@ const SHAPES: { [C in Synced]: Check } = {
   reflections: shape<Collections["reflections"]>({
     ...stamped,
     id: day,
-    cameIn: list(shape<CameIn>({ id: text, what: text, route, pauseId: maybe(text) })),
-    wentOut: list(shape<WentOut>({ id: text, what: text, way, sortId: maybe(text) })),
-    pauseIds: list(text),
-    sortIds: list(text),
+    cameIn: list(shape<CameIn>({ id: ref, what: text, route, pauseId: maybe(ref) })),
+    wentOut: list(shape<WentOut>({ id: ref, what: text, way, sortId: maybe(ref) })),
+    pauseIds: list(ref),
+    sortIds: list(ref),
     urgesRidden: number,
     feelings: list(feeling),
     beliefs: list(belief),
@@ -285,19 +295,19 @@ const SHAPES: { [C in Synced]: Check } = {
     name: text,
     kind: roomKind,
     purpose: text,
-    steps: list(shape<RoomStep>({ id: text, text, safety: flag, doneAt: maybe(time) })),
+    steps: list(shape<RoomStep>({ id: ref, text, safety: flag, doneAt: maybe(time) })),
     order: number,
     archived: flag,
   }),
   roomRatings: shape<Collections["roomRatings"]>({
     ...stamped,
-    roomId: text,
+    roomId: ref,
     journalDate: day,
     use: between(1, 5),
     note: text,
   }),
   safety: shape<Collections["safety"]>({
-    ...stamped,
+    ...single,
     answers: map(safetyItem, safetyAnswer),
     fixedAt: map(safetyItem, time),
   }),
@@ -322,31 +332,31 @@ const SHAPES: { [C in Synced]: Check } = {
   visits: shape<Visit>({
     ...stamped,
     journalDate: day,
-    visitorId: text,
-    chapter: number,
+    visitorId: ref,
+    chapter: between(0, 1000),
     offer: maybe(
       shape<NonNullable<Visit["offer"]>>({
         kind: word({ gives: true, asks: true }),
-        thingId: text,
+        thingId: ref,
       }),
     ),
     offerResult: maybe(word({ accepted: true, declined: true, passedOn: true })),
     seenAt: maybe(time),
   }),
   glade: shape<Glade>({
-    ...stamped,
-    spots: list(maybe(text)),
+    ...single,
+    spots: (v) => list(maybe(ref))(v) && (v as unknown[]).length === GLADE_SPOTS,
     springUntil: maybe(day),
-    areas: list(text),
-    flowers: list(shape<Glade["flowers"][number]>({ kind: text, plantedOn: day, until: day })),
-    meal: maybe(shape<NonNullable<Glade["meal"]>>({ visitorId: text, setOn: day })),
+    areas: list(ref),
+    flowers: list(shape<Glade["flowers"][number]>({ kind: ref, plantedOn: day, until: day })),
+    meal: maybe(shape<NonNullable<Glade["meal"]>>({ visitorId: ref, setOn: day })),
     salt: text,
   }),
   thankYous: shape<Collections["thankYous"]>({
     ...stamped,
     journalDate: day,
-    visitorId: text,
-    thingId: text,
+    visitorId: ref,
+    thingId: ref,
     text,
   }),
 };
@@ -356,10 +366,7 @@ const SHAPES: { [C in Synced]: Check } = {
  * control characters and half emoji, which the online copy could not store.
  */
 const isId = (id: unknown): id is Id =>
-  typeof id === "string" &&
-  id.length <= 200 &&
-  !(id in Object.prototype) &&
-  !/^$|[\u0000-\u001f\ud800-\udfff]/.test(id);
+  ref(id) && !/^$|[\u0000-\u001f\ud800-\udfff]/.test(id as string);
 
 /** Nothing in types/ is nested deeper than this. Stops a file built to exhaust the phone. */
 const MAX_DEPTH = 6;
