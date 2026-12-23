@@ -12,7 +12,7 @@ export const backup = {
     where: {
       phone: "You'll choose where it goes, such as your files or an email to yourself.",
       browser:
-        "It goes to your downloads. Some browsers clear what a site keeps when you haven't opened it for a week or so, so a file is worth having.",
+        "It goes to your downloads. Some browsers clear what a site keeps after a week or two without a visit, so a file is worth having.",
     },
     /** "Made", because no phone says whether the file was then kept. */
     last: (date: string) => `Last file made ${date}`,

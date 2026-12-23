@@ -59,7 +59,7 @@ export const reminders = {
     decline: "No, thank you",
   },
   /** Opens the time and the days, under the line that says them. */
-  change: "Change the time or days",
+  change: "Change time or days",
   time: {
     label: "Time",
     hourLater: "One hour later",
