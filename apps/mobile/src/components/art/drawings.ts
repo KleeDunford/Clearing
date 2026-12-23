@@ -18,7 +18,8 @@ import { mirror, oval } from "./ink";
 /** The side of the sheet the drawings are written on. */
 export const SHEET = 120;
 
-export type Tone = "leaf" | "honey" | "clay" | "sky" | "stone";
+/** Plum is for the heather on its packet, and for nothing else. */
+export type Tone = "leaf" | "honey" | "clay" | "sky" | "stone" | "plum";
 
 export interface Drawing {
   /** Colour, laid down first. */

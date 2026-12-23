@@ -1,4 +1,4 @@
-/** Colours for the drawings: the ink of the text, and five watercolours. */
+/** Colours for the drawings: the ink of the text, and the watercolours. */
 import type { Tone } from "./drawings";
 
 export interface ArtColors extends Record<Tone, string> {
@@ -17,6 +17,7 @@ export const artLight: ArtColors = {
   clay: "#D28D6B",
   sky: "#86B4BC",
   stone: "#B7B19C",
+  plum: "#A987AE",
   thin: 0.3,
   full: 0.62,
   rim: 0.35,
@@ -29,6 +30,7 @@ export const artDark: ArtColors = {
   clay: "#D08A6C",
   sky: "#74AAB5",
   stone: "#8E9A88",
+  plum: "#A282AB",
   thin: 0.34,
   full: 0.66,
   rim: 0.35,

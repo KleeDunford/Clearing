@@ -3,12 +3,9 @@ import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { light, OnPaper, space, useRoom, useTheme } from "@/theme";
+import { OnPaper, space, useRoom, useTheme } from "@/theme";
 import { brush } from "./ink";
 import { artLight } from "./palette";
-
-/** The same sheet by lamplight: still paper, but it doesn't shine in the dark. */
-const byLamp = "#F0EADA";
 
 /**
  * A piece of paper stuck to the page with tape: the label on a box, a memory, a photo. It is a
@@ -31,22 +28,31 @@ export function Paper({
   const lean = useRoom().scale > 1.01 ? 0 : tilt;
   return (
     <View style={[styles.wrap, tape && styles.taped, { transform: [{ rotate: `${lean}deg` }] }]}>
-      <View
-        style={[
-          styles.paper,
-          {
-            backgroundColor: isDark ? byLamp : light.card,
-            borderColor: isDark ? byLamp : light.line,
-            boxShadow: isDark
-              ? "0 3px 10px rgba(0, 0, 0, 0.35)"
-              : "0 2px 8px rgba(11, 24, 21, 0.12)",
-          },
-          style,
-        ]}
-      >
-        <OnPaper value={true}>{children}</OnPaper>
-      </View>
+      <OnPaper value={true}>
+        <Sheet
+          style={[
+            {
+              boxShadow: isDark
+                ? "0 3px 10px rgba(0, 0, 0, 0.35)"
+                : "0 2px 8px rgba(11, 24, 21, 0.12)",
+            },
+            style,
+          ]}
+        >
+          {children}
+        </Sheet>
+      </OnPaper>
       {tape && <Tape turn={-2 * lean - 1} />}
+    </View>
+  );
+}
+
+/** Apart from <Paper>, so that it takes its own colours from the paper look too. */
+function Sheet({ children, style }: { children: ReactNode; style: StyleProp<ViewStyle> }) {
+  const { color } = useTheme();
+  return (
+    <View style={[styles.paper, { backgroundColor: color.card, borderColor: color.line }, style]}>
+      {children}
     </View>
   );
 }

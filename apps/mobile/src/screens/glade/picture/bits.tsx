@@ -1,7 +1,7 @@
 /**
  * The small painted things that belong to the picture but to nobody in it: the place kept open for
- * a guest, the meal that is set out, and the sign that somebody has something to say. Made with the
- * scene's own brush and paints, so they change with the light like everything round them.
+ * a guest, and the meal that is set out. Made with the scene's own brush and paints, so they change
+ * with the light like everything round them.
  */
 import type { PartName } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
@@ -131,18 +131,6 @@ function meal(): Mark[] {
   ];
 }
 
-/** A small round of paper over somebody's head. */
-function says(): Mark[] {
-  const r = seeded("something to say");
-  const balloon = ragged(oval(60, 46, 50, 38, 12), 0.05, 1, r);
-  return [
-    { d: leaf(40, 72, 40, 11, 1.25), fill: "glint", edge: "ink", edgeWidth: 5 },
-    { d: closed(balloon), fill: "glint", edge: "ink", edgeWidth: 5 },
-    { d: leaf(42, 68, 30, 8, 1.25), fill: "glint" },
-    { d: dot(38, 46, 6) + dot(60, 46, 6) + dot(82, 46, 6), fill: "ink" },
-  ];
-}
-
 /** The same place cut out of the picture, with the grass it needs round it. */
 const onPaper = (): Mark[] => [
   ...wash(oval(60, 101, 58, 17, 12), "grass", "grass on paper", { opacity: 0.35, rough: 0.12 }),
@@ -187,7 +175,6 @@ const DRAWINGS = {
   openSpot: openSpot(),
   openSpotOnPaper: onPaper(),
   meal: meal(),
-  says: says(),
   path: path(),
 };
 
