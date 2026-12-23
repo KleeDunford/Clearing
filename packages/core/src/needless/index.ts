@@ -5,6 +5,7 @@
  * Settling is judged by how often the person practiced and how it felt, never by what they kept or
  * let go. Every number here is a guess nobody has tested (P11).
  */
+import { checkInsOf, checkInWorry } from "../check-in";
 import { list, patchMain, profileOf, safetyOf, settingsOf } from "../data";
 import { average } from "../insights/pattern";
 import { SAFETY_ITEMS } from "../safety";
@@ -29,13 +30,14 @@ export type LessOffer =
   /** `keep`: the weekdays that stay, 0 = Sunday. Empty: no reminder at all. */
   | { kind: "fewerReminders"; lookBacks: number; keep: number[] }
   | { kind: "shorterLookBack"; lookBacks: number }
-  /** `next` is null when every other habit has settled too. */
+  /** `settled` is the habit in focus. `next` is null when every other habit has settled too. */
   | { kind: "nextHabit"; settled: HabitKey; next: HabitKey | null };
 
 /* ------------------------------------------------------------------- reading */
 
 /** At most one offer, or null. */
 export function needItLess(data: Data, today: DateKey): LessOffer | null {
+  if (hardRightNow(data, today)) return null;
   const { lessAskAgain = {} } = settingsOf(data);
   const offers = [
     fewerReminders(data, today),
@@ -43,6 +45,12 @@ export function needItLess(data: Data, today: DateKey): LessOffer | null {
     shorterLookBack(data, today),
   ];
   return offers.find((o) => o !== null && (lessAskAgain[o.kind] ?? today) <= today) ?? null;
+}
+
+/** Someone who has said this month that it weighs on them is not told they need less help. */
+function hardRightNow(data: Data, today: DateKey): boolean {
+  const last = checkInsOf(data).at(-1);
+  return !!last && inWindow(last.journalDate, today) && checkInWorry(data).length > 0;
 }
 
 function fewerReminders(data: Data, today: DateKey): LessOffer | null {
@@ -67,10 +75,14 @@ function shorterLookBack(data: Data, today: DateKey): LessOffer | null {
 }
 
 function nextHabit(data: Data, today: DateKey): LessOffer | null {
-  // The first habit on the roadmap is the one being built now.
-  const [settled, ...others] = profileOf(data).roadmap;
+  const { roadmap, settled: done = [], roadmapAskedOn } = profileOf(data);
+  // The roadmap can also change in other ways. One question about it a month is enough.
+  if (roadmapAskedOn && inWindow(roadmapAskedOn, today)) return null;
+  // The first habit they haven't called settled is the one being built now.
+  const open = roadmap.filter((habit) => !done.includes(habit));
+  const settled = open[0];
   if (!settled || !hasSettled(data, settled, today)) return null;
-  const next = others.find((habit) => !hasSettled(data, habit, today)) ?? null;
+  const next = open.find((habit) => !hasSettled(data, habit, today)) ?? null;
   return { kind: "nextHabit", settled, next };
 }
 
@@ -88,7 +100,7 @@ function hasSettled(data: Data, habit: HabitKey, today: DateKey): boolean {
     }
     case "place": {
       const done = list(data, "rooms")
-        .flatMap((r) => r.steps)
+        .flatMap((r) => r.steps.filter((s) => !s.safety))
         .flatMap((s) => (s.doneAt === null ? [] : [{ journalDate: journalDateFor(s.doneAt) }]))
         .filter((s) => inWindow(s.journalDate, today));
       return regular(done, today, MIN_PRACTICE.place);
@@ -145,20 +157,29 @@ export function applyLess(data: Data, offer: LessOffer, now: Ms): Change[] {
     case "shorterLookBack":
       return [patchMain(data, "settings", { lessAskAgain, shortLookBack: true }, now)];
     case "nextHabit": {
-      const changes = [patchMain(data, "settings", { lessAskAgain }, now)];
-      const { settled, next } = offer;
-      if (!next) return changes;
-      const others = profileOf(data).roadmap.filter((h) => h !== next && h !== settled);
-      return [...changes, patchMain(data, "profile", { roadmap: [next, ...others, settled] }, now)];
+      const { roadmap, settled = [] } = profileOf(data);
+      // Any habit between the two has settled as well, or it would have been next.
+      const past = offer.next ? roadmap.slice(0, roadmap.indexOf(offer.next)) : roadmap;
+      return [
+        patchMain(data, "settings", { lessAskAgain }, now),
+        patchMain(
+          data,
+          "profile",
+          { settled: [...new Set([...settled, ...past])], roadmapAskedOn: journalDateFor(now) },
+          now,
+        ),
+      ];
     }
   }
 }
 
 /** Says no. The same offer stays away for twelve weeks. */
 export function declineLess(data: Data, offer: LessOffer, now: Ms): Change[] {
-  return [
-    patchMain(data, "settings", { lessAskAgain: askAgain(data, offer.kind, AFTER_NO, now) }, now),
-  ];
+  const lessAskAgain = askAgain(data, offer.kind, AFTER_NO, now);
+  const changes = [patchMain(data, "settings", { lessAskAgain }, now)];
+  return offer.kind === "nextHabit"
+    ? [...changes, patchMain(data, "profile", { roadmapAskedOn: journalDateFor(now) }, now)]
+    : changes;
 }
 
 function askAgain(data: Data, kind: LessKind, days: number, now: Ms) {

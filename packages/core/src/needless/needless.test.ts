@@ -1,4 +1,5 @@
 import { applyLess, declineLess, needItLess } from ".";
+import { saveCheckIn } from "../check-in";
 import { answerSafety, SAFETY_ITEMS } from "../safety";
 import {
   applyChanges,
@@ -73,7 +74,11 @@ test("a no is remembered, and other offers wait their turn", () => {
     next: "pause",
   });
   const moved = say(later, true, laterNow(twoWeeks));
-  expect(profileOf(moved).roadmap).toEqual(["pause", "reflect"]);
+  expect(profileOf(moved)).toMatchObject({
+    roadmap: ["reflect", "pause"],
+    settled: ["reflect"],
+    roadmapAskedOn: twoWeeks,
+  });
   expect(needItLess(moved, addDays(TODAY, 28))?.kind).toBe("shorterLookBack");
   expect(needItLess(moved, addDays(TODAY, 84))?.kind).toBe("fewerReminders");
 });
@@ -107,5 +112,34 @@ test("when every habit has settled, the offer is to need Clearing less, and noth
     person(["safe"], 0),
   );
   expect(needItLess(d, TODAY)).toEqual({ kind: "nextHabit", settled: "safe", next: null });
-  expect(profileOf(say(d, true)).roadmap).toEqual(["safe"]);
+  const done = say(d, true);
+  expect(profileOf(done).settled).toEqual(["safe"]);
+  expect(needItLess(done, addDays(TODAY, 200))).toBeNull();
+});
+
+test("a second tap changes nothing more", () => {
+  const d = person(["reflect", "pause"], 28);
+  const offer = { kind: "nextHabit", settled: "reflect", next: "pause" } as const;
+  const once = applyChanges(d, applyLess(d, offer, NOW));
+  expect(applyChanges(once, applyLess(once, offer, NOW))).toEqual(once);
+});
+
+test("moving on waits a month after any other change to the roadmap", () => {
+  const d = person(["reflect", "pause"], 28);
+  const quiet = applyChanges(d, [
+    patchMain(d, "settings", { reminder: DEFAULT_SETTINGS.reminder }, 2),
+    patchMain(d, "profile", { roadmapAskedOn: addDays(TODAY, -10) }, 2),
+  ]);
+  expect(needItLess(quiet, TODAY)).toBeNull();
+  const longAgo = patchMain(quiet, "profile", { roadmapAskedOn: addDays(TODAY, -28) }, 3);
+  expect(needItLess(applyChanges(quiet, [longAgo]), TODAY)?.kind).toBe("nextHabit");
+});
+
+test("nobody is told they need less in a month that weighs on them", () => {
+  const d = person(["reflect"], 28);
+  const answers = { space: 1, lettingGo: 1, bringingIn: 1, distress: 4, life: 1 } as const;
+  const heavy = (daysAgo: number) =>
+    applyChanges(d, saveCheckIn(d, { answers, note: "" }, laterNow(addDays(TODAY, -daysAgo))));
+  expect(needItLess(heavy(3), TODAY)).toBeNull();
+  expect(needItLess(heavy(40), TODAY)).not.toBeNull();
 });

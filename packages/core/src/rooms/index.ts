@@ -167,7 +167,9 @@ export function addStep(
   now: Ms,
 ): Change[] {
   const text = step.text.trim();
-  if (!text) return [];
+  // A second tap on the same idea adds nothing. A finished step can be added again.
+  const waiting = data.rooms[roomId]?.steps.some((s) => s.doneAt === null && s.text === text);
+  if (!text || waiting) return [];
   return change(data, roomId, now, (room) => ({
     steps: [...room.steps, { id: step.id, text, safety: step.safety, doneAt: null }],
   }));
@@ -193,6 +195,7 @@ export function toggleStep(data: Data, roomId: Id, stepId: Id, now: Ms): Change[
  * and opens its next part if this room works better than it ever has (I6). That is never undone.
  */
 export function rateRoom(data: Data, roomId: Id, use: RoomUse, note: string, now: Ms): Change[] {
+  if (!data.rooms[roomId]) return [];
   const journalDate = journalDateFor(now);
   const id = `${roomId}:${journalDate}`;
   const changes = [

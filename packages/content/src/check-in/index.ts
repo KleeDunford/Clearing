@@ -11,7 +11,7 @@ interface Question {
   question: string;
   /** One sentence for each answer, 0 to 4. */
   answers: Record<CheckInAnswer, string>;
-  /** What changed since an earlier month, for example "January". */
+  /** What changed since an earlier month: "January", or "January 2027" once the year is another one. */
   change: Record<CheckInChange, (since: string) => string>;
 }
 
@@ -121,7 +121,7 @@ export const checkInWords = {
   saved: {
     title: "Saved",
     first: "This is your starting point. Clearing will offer the next one in about a month.",
-    later: "Thank you for looking honestly. That's what this is for.",
+    later: "Your answers are kept for you to look back on.",
     button: "Done",
   },
   stop: {
@@ -133,9 +133,9 @@ export const checkInWords = {
   /** On a reason from `checkInWorry`. Offered beside "Done", never in its place. */
   help: {
     title: "You don't have to carry this alone",
-    distress:
-      "It sounds like this has been weighing on you. There are people who help with exactly this.",
-    life: "It sounds like daily life has been hard. There are people who help with exactly this.",
+    /** One line for each reason given. */
+    distress: "It sounds like this has been weighing on you. Talking to someone can help.",
+    life: "It sounds like daily life has been hard. There are people who help with this at home.",
     button: "See who can help",
   },
   trend: {

@@ -12,7 +12,7 @@ import {
 
 /** One sentence worth reading now. The words are in content/patterns `headline`. */
 export type Headline =
-  | { code: "easier"; easier: number; of: number; gap: number }
+  | { code: "easier"; easier: number; of: number }
   | { code: "falls"; by: number }
   | { code: "roomBetter"; roomId: Id; from: RoomUse; to: RoomUse }
   | { code: "helped"; reframeId: Id; times: number }
@@ -34,12 +34,7 @@ export function headline(data: Data, today: DateKey): Headline[] {
 function shownYouCan(data: Data, today: DateKey): Headline | null {
   const guess = guessVsReal(data);
   if (guess.ready && guess.averageGap >= 0.5 && guess.easier * 2 > guess.sessions.length)
-    return {
-      code: "easier",
-      easier: guess.easier,
-      of: guess.sessions.length,
-      gap: guess.averageGap,
-    };
+    return { code: "easier", easier: guess.easier, of: guess.sessions.length };
   if (guess.ready && (guess.averageFall ?? 0) >= 1)
     return { code: "falls", by: guess.averageFall! };
 
@@ -60,7 +55,7 @@ function worthNoticing(data: Data, today: DateKey): Headline | null {
   const { weekday, place, dayPart } = whenItComesIn(data, today);
   const day = weekday.ready ? weekday.top : null;
   if (day === weekdayOf(today)) return { code: "weekday", weekday: day, isToday: true };
-  if (place.ready && place.top && place.top !== "other") return { code: "place", place: place.top };
+  if (place.ready && place.top) return { code: "place", place: place.top };
   if (dayPart.ready && dayPart.top) return { code: "dayPart", dayPart: dayPart.top };
   if (day !== null) return { code: "weekday", weekday: day, isToday: false };
 

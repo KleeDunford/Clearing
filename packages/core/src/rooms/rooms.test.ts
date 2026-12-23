@@ -73,6 +73,20 @@ test("safety steps come first, and a tick can be undone", () => {
   expect(run(d, (d) => removeStep(d, "a", "2", day(2))).rooms.a!.steps).toHaveLength(1);
 });
 
+test("a second tap on the same idea adds nothing, and a finished one can come round again", () => {
+  const idea = (id: string) => (d: Data) =>
+    addStep(d, "a", { id, text: "Clear one coat hook.", safety: false }, day(1));
+  let d = run(home("a"), idea("1"), idea("2"));
+  expect(d.rooms.a!.steps).toHaveLength(1);
+  d = run(d, (d) => toggleStep(d, "a", "1", day(2)), idea("3"));
+  expect(d.rooms.a!.steps.map((s) => s.id)).toEqual(["1", "3"]);
+});
+
+test("a room that isn't there can't be changed or rated", () => {
+  const d = home();
+  expect([...rateRoom(d, "x", 5, "", day(1)), ...editRoom(d, "x", {}, day(1))]).toEqual([]);
+});
+
 test("one rating a day, compared with the last one, and the glade sees the new rating", () => {
   const paid = patchMain(emptyData(), "glade", { areas: ["glade", "pond"] }, 1);
   const reward = jest.mocked(rewardRoomBetter);

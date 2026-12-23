@@ -45,29 +45,32 @@ const DAY_PART: Record<DayPart, { label: string; hours: string; phrase: string }
   night: { label: "Night", hours: "10 pm to 5 am", phrase: "at night" },
 };
 
+// The labels for places, beliefs and feelings are the ones the Pause and the look-back use, so people
+// meet their own answers here. Change them together.
 const PLACE: Record<Place, { label: string; phrase: string }> = {
-  shop: { label: "Store", phrase: "in stores" },
+  shop: { label: "In a store", phrase: "in stores" },
   online: { label: "Online", phrase: "online" },
   thrift: { label: "Thrift store or yard sale", phrase: "at thrift stores and yard sales" },
-  curbside: { label: "Curb", phrase: "at the curb" },
-  freeTable: { label: "Free table", phrase: "at free tables" },
-  person: { label: "From someone", phrase: "when someone offers you something" },
+  curbside: { label: "By the curb", phrase: "by the curb" },
+  freeTable: { label: "Free table or giveaway", phrase: "at free tables and giveaways" },
+  person: { label: "Someone offered it", phrase: "when someone offers you something" },
   home: { label: "At home", phrase: "at home" },
   other: { label: "Somewhere else", phrase: "somewhere else" },
 };
 
-const ROUTE: Record<Route, { label: string; top: string }> = {
-  bought: { label: "Bought", top: "Buying comes up most often." },
-  free: { label: "Free", top: "Free things come up most often." },
-  gift: { label: "Gift", top: "Gifts come up most often." },
-  found: { label: "Found", top: "Found things come up most often." },
+/** These cover things left behind as well as things that came in, so none of them says "bought". */
+const ROUTE: Record<Route, string> = {
+  bought: "Buying",
+  free: "Free things",
+  gift: "Gifts",
+  found: "Found things",
 };
 
-const BELIEF: Record<Belief, { label: string; about: string }> = {
-  emotional: { label: "The feeling it gives me", about: "Comfort, or a sense of who you are." },
-  memory: { label: "The memory in it", about: "Worry that letting go means forgetting." },
-  control: { label: "It's mine to decide", about: "Wanting nobody else to choose for you." },
-  responsibility: { label: "Not wanting to waste it", about: "It could be useful one day." },
+const BELIEF: Record<Belief, { label: string; detail: string }> = {
+  emotional: { label: "It feels like part of me", detail: "Comfort, company, who I am" },
+  memory: { label: "It holds a memory", detail: "I'm afraid I'd forget" },
+  control: { label: "I want it to be my choice", detail: "Nobody else gets to decide" },
+  responsibility: { label: "It would be a waste", detail: "It's still good, or I might need it" },
 };
 
 const FEELING: Record<Feeling, string> = {
@@ -85,12 +88,15 @@ const FEELING: Record<Feeling, string> = {
 
 const WAITING_FOR: Record<PatternUnit, [one: string, many: string]> = {
   sessions: ["time you sort and rate how it felt", "times you sort and rate how it felt"],
-  moments: [
-    "thing that tempted you or came in, from a pause or a look-back",
-    "things that tempted you or came in, from pauses or look-backs",
+  temptedDays: [
+    "day with something that tempted you or came in",
+    "days with something that tempted you or came in",
   ],
-  pauses: ["pause", "pauses"],
-  weeks: ["week with something written down", "weeks with something written down"],
+  placeDays: [
+    "day with a Pause that says where you were",
+    "days with a Pause that says where you were",
+  ],
+  pauseDays: ["day with a Pause", "days with a Pause"],
   beliefDays: [
     "day when you mark what was pulling at you",
     "days when you mark what was pulling at you",
@@ -100,8 +106,13 @@ const WAITING_FOR: Record<PatternUnit, [one: string, many: string]> = {
     "days when something tempts you or comes in and you write down a feeling",
   ],
   ratings: ["rating of this room", "ratings of this room"],
+  weeks: ["week with a look-back, a Pause or a sort", "weeks with a look-back, a Pause or a sort"],
   checks: ["monthly check", "monthly checks"],
 };
+
+/** For days whose notes leave something out. `what` finishes the sentence. */
+const notSaid = (n: number, what: string) =>
+  n === 0 ? "" : `On ${count(n, "other day")}, ${what} written down.`;
 
 /* --------------------------------------------------------------------- words */
 
@@ -126,22 +137,27 @@ export const patternWords = {
     return `This appears after ${more} more ${WAITING_FOR[unit][more === 1 ? 0 : 1]}.`;
   },
 
-  /** `name`: the room's name for "roomBetter", the thought's own words for "helped". */
+  /**
+   * `name`: the room's name for "roomBetter", the thought's own words for "helped". Leave it out if
+   * they have deleted the thought since.
+   */
   headline(h: Headline, name = ""): string {
     switch (h.code) {
       case "easier":
-        return `Letting go was easier than you guessed in ${h.easier} of the last ${h.of} times you sorted.`;
+        return `Of the last ${h.of} times you sorted and rated it, ${h.easier} were easier than you guessed.`;
       case "falls":
-        return `By the time you finished sorting, the discomfort had come down by ${points(h.by)} out of 10.`;
+        return `On average, the discomfort has come down by ${points(h.by)} out of 10 by the time you finish sorting.`;
       case "roomBetter":
-        return `${name} works better for you than when you first rated it. It went from ${h.from} to ${h.to}.`;
+        return `${name}: this room works better for you than when you first rated it. It went from ${h.from} to ${h.to}, out of 5.`;
       case "helped":
-        return `This thought has helped you ${count(h.times, "time")}: “${name}”`;
+        return name
+          ? `This thought has helped you ${count(h.times, "time")}: “${name}”`
+          : `One thought has helped you ${count(h.times, "time")}.`;
       case "weeks":
-        return `You've practiced in ${count(h.weeks, "week")} so far.`;
+        return `You've practiced in ${count(h.weeks, "different week")} so far.`;
       case "weekday":
         return h.isToday
-          ? `Things have tempted you or come in most often on ${WEEKDAYS[h.weekday]}s, and that's today. The pause is there if you want it.`
+          ? `Things have tempted you or come in most often on ${WEEKDAYS[h.weekday]}s, and that's today. The Pause is there if you want it.`
           : `Things have tempted you or come in most often on ${WEEKDAYS[h.weekday]}s.`;
       case "place":
         return `Things have tempted you most often ${PLACE[h.place].phrase}.`;
@@ -192,8 +208,9 @@ export const patternWords = {
 
   when: {
     title: "When things tempt you",
-    about: "Times you paused, and things that came in, over the last 90 days.",
-    axis: { side: "How many times" },
+    about:
+      "The last 90 days, from your Pauses and your look-backs. This counts days, not how many things.",
+    axis: { side: "How many days" },
     weekday: {
       title: "Day of the week",
       label: (day: number) => WEEKDAYS[day]!,
@@ -209,24 +226,25 @@ export const patternWords = {
         top === null
           ? "No one time of day stands out."
           : `It comes up most often ${DAY_PART[top].phrase}.`,
+      missing: (n: number) => notSaid(n, "no time of day was"),
     },
     place: {
       title: "Place",
       label: (place: Place) => PLACE[place].label,
       summary: (top: Place | null) =>
         top === null ? "No one place stands out." : `It comes up most often ${PLACE[top].phrase}.`,
+      missing: (n: number) => notSaid(n, "no place was"),
     },
     route: {
-      title: "How it comes in",
-      label: (route: Route) => ROUTE[route].label,
-      summary: (top: Route | null) => (top === null ? "No one way stands out." : ROUTE[top].top),
+      title: "How it comes to you",
+      label: (route: Route) => ROUTE[route],
+      summary: (top: Route | null) =>
+        top === null
+          ? "No one way stands out."
+          : `${ROUTE[top]} ${top === "bought" ? "comes" : "come"} up most often.`,
+      missing: (n: number) => notSaid(n, "how it came to you wasn't"),
     },
-    row: (label: string, n: number) => `${label}: ${count(n, "time")}`,
-    /** Under place and time of day, when some moments came from look-backs alone. */
-    missing: (n: number) =>
-      n === 0
-        ? ""
-        : `${count(n, "thing")} from your look-backs ${n === 1 ? "isn't" : "aren't"} counted here, because a look-back doesn't ask where or what time.`,
+    row: (label: string, n: number) => `${label}: ${count(n, "day")}`,
   },
 
   pulls: {
@@ -235,11 +253,11 @@ export const patternWords = {
     range: { 30: "Last 30 days", 90: "Last 90 days" },
     axis: { side: "Days it came up" },
     label: (belief: Belief) => BELIEF[belief].label,
-    detail: (belief: Belief) => BELIEF[belief].about,
+    detail: (belief: Belief) => BELIEF[belief].detail,
     summary({ top, counts, days }: WhatPulls): string {
       if (top === null) return "No one thought stands out.";
       const on = counts.find((c) => c.key === top)?.count ?? 0;
-      return `“${BELIEF[top].label}” came up most, on ${on} of ${days} days.`;
+      return `“${BELIEF[top].label}” came up most, on ${on} of the ${days} days you marked one.`;
     },
     row: (belief: Belief, n: number) => `${BELIEF[belief].label}: ${count(n, "day")}`,
     /** Opens the thoughts that answer this belief. */
@@ -254,7 +272,7 @@ export const patternWords = {
   },
 
   feelings: {
-    title: "Feelings on those days",
+    title: "Feelings when things tempt you",
     about: "What you felt on days when something tempted you or came in, next to your other days.",
     axis: { side: "Share of days" },
     series: { those: "Something tempted you or came in", others: "Other days" },
@@ -291,7 +309,7 @@ export const patternWords = {
     about: "Looking back, pausing and sorting. Each one counts the same, whatever came of it.",
     axis: { side: "How many", bottom: "Weeks with something in them" },
     series: { lookBacks: "Look-backs", practice: "Pausing and sorting" },
-    summary: (total: number) => `You've practiced in ${count(total, "week")} so far.`,
+    summary: (total: number) => `You've practiced in ${count(total, "different week")} so far.`,
     row: (date: string, lookBacks: number, practice: number) =>
       `Week of ${date}: ${count(lookBacks, "look-back")}, paused or sorted ${count(practice, "time")}`,
     /** When there are more weeks than the chart shows. */
@@ -326,7 +344,7 @@ export const lessWords = {
             }
           : {
               title: "Ready to go without the reminder?",
-              body: `${looked} You may not need Clearing to ask any more. You can still look back whenever you like.`,
+              body: `${looked} You may not need Clearing to ask anymore. You can still look back whenever you like.`,
               yes: "Turn it off",
               no: "Keep the reminder",
               done: "The reminder is off. You can turn it on in Settings any time.",

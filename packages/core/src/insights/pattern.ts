@@ -5,7 +5,15 @@
 
 /** What a pattern is still waiting for. The words are in content/patterns `waitingFor`. */
 export type PatternUnit =
-  "sessions" | "moments" | "pauses" | "weeks" | "beliefDays" | "feelingDays" | "ratings" | "checks";
+  | "sessions"
+  | "temptedDays"
+  | "placeDays"
+  | "pauseDays"
+  | "beliefDays"
+  | "feelingDays"
+  | "ratings"
+  | "weeks"
+  | "checks";
 
 export type Pattern<T> =
   ({ ready: true } & T) | { ready: false; unit: PatternUnit; have: number; need: number };

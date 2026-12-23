@@ -32,7 +32,7 @@ const items: Record<SafetyItem, Item> = {
       "Open your front door. Move what stops it from opening all the way.",
       "Clear the floor in front of it, as wide as the door.",
       "Then do the same for a second door or window.",
-      "Keep both clear from now on, even for a short time.",
+      "After that, let nothing stand in front of either one, even for a minute.",
     ],
     call: "Your fire department has a non-emergency number. Ask if someone can look at your ways out with you. In a fire, get out first, then call 911, and don't go back in.",
   },
@@ -57,7 +57,7 @@ const items: Record<SafetyItem, Item> = {
     why: "Paper, cloth and boxes can catch fire when they are too close to heat.",
     fixes: [
       "Turn a space heater off, or let a fire go out, and let it cool before you move anything near it.",
-      "Move paper, clothes, bedding and boxes back first.",
+      "Then move paper, clothes, bedding and boxes 3 feet back.",
       "Plug a space heater straight into the wall, never into an extension cord or power strip.",
       "Turn space heaters off when you leave the room and when you go to sleep.",
       "Never use the oven or stove to heat your home.",
@@ -85,7 +85,7 @@ const items: Record<SafetyItem, Item> = {
     why: "An alarm can wake you while there is still time to get out.",
     fixes: [
       "Press the test button on each alarm. If you can't reach it, ask someone. Please don't climb.",
-      "If it doesn't beep, have the battery changed, then test it again.",
+      "If it doesn't beep, have the battery changed and test it again. If it still doesn't, it needs replacing.",
       "Look for the date on the back. An alarm needs replacing after 10 years.",
       "Test them once a month.",
       "Have a carbon monoxide alarm on every floor too.",
@@ -110,7 +110,7 @@ const items: Record<SafetyItem, Item> = {
     question: "Are your stairs clear, with a rail you can hold and a light that works?",
     why: "A clear step, a rail and a light help you keep your footing. Stairs may also be your way out.",
     fixes: [
-      "Clear one step at a time, starting with the one nearest you. Sit down to do it if that feels steadier.",
+      "Clear one step at a time, starting from the bottom if you can. Sit down to do it if that feels steadier.",
       "Keep one hand free for the rail, and carry small loads so you can see your feet.",
       "Let nothing wait on the stairs, even for a minute.",
       "Use a light you can switch on at the top and at the bottom.",
@@ -160,7 +160,8 @@ const items: Record<SafetyItem, Item> = {
     why: "A letter with a date on it is easier to deal with early, and there is often help.",
     fixes: [
       "Find the newest letter. Write its date on your calendar.",
-      "Answer it, even with a short note that says you want to work this out.",
+      "If it's from a court, call the court clerk. Ask how long you have to answer, and if there is a court date.",
+      "If it's from your landlord or the city, answer it, even with a short note that says you want to work this out.",
       "Ask for more time. Put it in writing, so you have a record. If a health condition makes this hard, fair housing law in the US may give you the right to ask, even after an eviction has started.",
       "Start with what the letter names. Often it is the doors, the paths or the stove.",
     ],
@@ -171,7 +172,7 @@ const items: Record<SafetyItem, Item> = {
 export const safetyWords = {
   title: "Safety check",
   intro: {
-    title: "Is your home safe to move around in?",
+    title: "Let's look at staying safe at home",
     body: "Eleven short questions. If something needs fixing, you'll get a few first steps and who to call.",
     privacy: "Your answers stay on this device unless you turn on backup.",
     skip: "Skip any question, or stop whenever you like. Each answer is saved as you go.",
@@ -223,7 +224,7 @@ export const safetyWords = {
         : `Nothing to fix so far, with ${open} still to look at.`;
     },
     fixed: "Mark as fixed",
-    fixedNote: "That's safer than it was. This counts.",
+    fixedNote: "Your home is safer than it was.",
     addToRoom: "Add these steps to a room",
     change: "Change my answer",
     again: "Go through the questions again",
@@ -247,8 +248,8 @@ export const safetyWords = {
       water: "There may be trouble with the water in your home.",
       bathroom: "Part of your bathroom can't be used right now.",
       housing: "Your place to live may be at risk.",
-      distress: "This has been weighing on you.",
-      life: "Daily life has been hard lately.",
+      distress: "At your last monthly check, your home was weighing on you.",
+      life: "At your last monthly check, daily life was hard.",
     } satisfies Record<SupportReason, string>,
     body: "Some of this is easier, and safer, with someone beside you.",
     button: "See who can help",

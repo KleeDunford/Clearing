@@ -21,10 +21,11 @@ import type {
   Route,
 } from "../types";
 import { average, standsOut, whenEnough } from "./pattern";
-import type { Pattern, PatternCount } from "./pattern";
+import type { Pattern, PatternCount, PatternUnit } from "./pattern";
 
 const MIN_SESSIONS = 3;
-const MIN_MOMENTS = 8;
+/** Eight, because they are spread over seven weekdays or eight places. */
+const MIN_MOMENT_DAYS = 8;
 const MIN_DAYS = 5;
 const MIN_WEEKS = 3;
 const MIN_RATINGS = 3;
@@ -81,45 +82,51 @@ export function guessVsReal(data: Data): Pattern<GuessVsReal> {
 
 /* ------------------------------------------------------ when things come in */
 
-/** One time something tempted the person, or came in without a Pause. */
+/** Something tempted the person, or came in. A null is something the note doesn't say. */
 interface Moment {
   date: DateKey;
-  route: Route;
-  /** Known only from a Pause, if they said. A look-back is written later and somewhere else. */
+  route: Route | null;
+  /** From Pauses alone: a look-back is written later and somewhere else. */
   place: Place | null;
   dayPart: DayPart | null;
 }
 
 /**
- * A thing that was paused on and also written in the look-back is one moment. Practice trips are
- * left out: the person chose that time and place, so it says nothing about when temptation comes.
+ * Practice trips are left out: the person chose that time and place, so it says nothing about when
+ * temptation comes.
  */
 function momentsSince(data: Data, since: DateKey): Moment[] {
   const fromPauses = list(data, "pauses")
     .filter((p) => !p.practiceTrip && p.journalDate >= since)
     .map((p) => ({
       date: p.journalDate,
-      route: p.route,
+      // Without a place the route is a default too, because the Pause works it out from the place.
+      route: p.placeSkipped ? null : p.route,
       place: p.placeSkipped ? null : p.place,
       dayPart: dayPartFor(p.createdAt),
     }));
   const fromLookBacks = list(data, "reflections")
     .filter((r) => r.id >= since)
-    .flatMap((r) =>
-      r.cameIn
-        .filter((thing) => {
-          const pause = thing.pauseId ? data.pauses[thing.pauseId] : undefined;
-          return !pause || pause.practiceTrip;
-        })
-        .map((thing) => ({ date: r.id, route: thing.route, place: null, dayPart: null })),
-    );
+    .flatMap((r) => {
+      const cameIn: (Route | null)[] = r.cameIn.map((thing) => thing.route);
+      // They left something behind that no Pause knows about. The count starts from the Pauses.
+      const leftBehind = r.urgesRidden > r.pauseIds.length ? [null] : [];
+      return [...cameIn, ...leftBehind].map((route) => ({
+        date: r.id,
+        route,
+        place: null,
+        dayPart: null,
+      }));
+    });
   return [...fromPauses, ...fromLookBacks];
 }
 
 export interface Breakdown<K> {
+  /** On how many days each one came up. */
   counts: PatternCount<K>[];
+  /** Days that say. */
   known: number;
-  /** Moments that don't say. Shown beside the chart, never guessed at. */
+  /** Days that don't. Shown beside the chart, never guessed at. */
   missing: number;
   top: K | null;
 }
@@ -137,39 +144,46 @@ export interface WhenItComesIn {
 const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6];
 const DAY_PARTS: DayPart[] = ["morning", "midday", "afternoon", "evening", "night"];
 
-/** The last 90 days, from Pauses and look-backs. Each part appears when it has enough of its own. */
+/**
+ * The last 90 days, from Pauses and look-backs. Counted in days, not things: ten things at one yard
+ * sale are one Saturday, not a pattern. Each part appears when it has enough days of its own.
+ */
 export function whenItComesIn(data: Data, today: DateKey): WhenItComesIn {
-  const all = momentsSince(data, addDays(today, 1 - MOMENT_DAYS));
+  const moments = momentsSince(data, addDays(today, 1 - MOMENT_DAYS));
+  const all = new Set(moments.map((m) => m.date)).size;
 
   const tally = <K>(of: (m: Moment) => K | null, keys?: readonly K[]): Breakdown<K> => {
-    const known = all.map(of).filter((k): k is K => k !== null);
-    const counts = (keys ?? [...new Set(known)]).map((key) => ({
-      key,
-      count: known.filter((k) => k === key).length,
-    }));
+    const days = new Map<K, Set<DateKey>>(keys?.map((key) => [key, new Set()]));
+    const known = new Set<DateKey>();
+    for (const m of moments) {
+      const key = of(m);
+      if (key === null) continue;
+      days.set(key, (days.get(key) ?? new Set()).add(m.date));
+      known.add(m.date);
+    }
+    const counts = [...days].map(([key, dates]) => ({ key, count: dates.size }));
     if (!keys) counts.sort((a, b) => b.count - a.count);
-    return {
-      counts,
-      known: known.length,
-      missing: all.length - known.length,
-      top: standsOut(counts),
-    };
+    return { counts, known: known.size, missing: all - known.size, top: standsOut(counts) };
   };
-  const weekday = tally((m) => weekdayOf(m.date), WEEKDAYS);
-  const dayPart = tally((m) => m.dayPart, DAY_PARTS);
-  const place = tally((m) => m.place);
-  const route = tally<Route>((m) => m.route);
-  const weeks = new Set(all.map((m) => weekStart(m.date))).size;
+  const ready = <K>(unit: PatternUnit, part: Breakdown<K>) =>
+    whenEnough(unit, part.known, MIN_MOMENT_DAYS, () => part);
 
+  const place = tally((m) => m.place);
   return {
-    // Eight things in one busy week say nothing about Tuesdays, so weekdays also need three weeks.
-    weekday:
-      weekday.known >= MIN_MOMENTS
-        ? whenEnough("weeks", weeks, MIN_WEEKS, () => weekday)
-        : whenEnough("moments", weekday.known, MIN_MOMENTS, () => weekday),
-    dayPart: whenEnough("pauses", dayPart.known, MIN_MOMENTS, () => dayPart),
-    place: whenEnough("pauses", place.known, MIN_MOMENTS, () => place),
-    route: whenEnough("moments", route.known, MIN_MOMENTS, () => route),
+    weekday: ready(
+      "temptedDays",
+      tally((m) => weekdayOf(m.date), WEEKDAYS),
+    ),
+    dayPart: ready(
+      "pauseDays",
+      tally((m) => m.dayPart, DAY_PARTS),
+    ),
+    // "Somewhere else" is not one place, so it never stands out.
+    place: ready("placeDays", { ...place, top: place.top === "other" ? null : place.top }),
+    route: ready(
+      "temptedDays",
+      tally((m) => m.route),
+    ),
   };
 }
 

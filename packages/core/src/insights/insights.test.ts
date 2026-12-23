@@ -126,13 +126,17 @@ describe("the guess and what happened", () => {
 });
 
 describe("when things come in", () => {
-  test("a paused thing that is also in the look-back is one moment", () => {
-    const p = pause(ago(1), { id: "x" });
-    const d = having(p, lookBack(ago(1), { cameIn: [thing(p.id), thing()] }));
-    expect(whenItComesIn(d, TODAY).route).toMatchObject({ ready: false, have: 2 });
+  test("ten things in one afternoon are one day, not a pattern", () => {
+    const busy = Array.from({ length: 10 }, () => pause(ago(0)));
+    const one = whenItComesIn(having(...busy), TODAY);
+    expect(one.place).toEqual({ ready: false, unit: "placeDays", have: 1, need: 8 });
+    const spread = [1, 2, 3, 4, 5, 6, 8].map((i) => pause(ago(i)));
+    const { weekday, route } = whenItComesIn(having(...busy, ...spread), TODAY);
+    expect(weekday).toMatchObject({ ready: true, known: 8, top: null });
+    expect(route).toMatchObject({ counts: [{ key: "bought", count: 8 }] });
   });
 
-  test("place and time come from Pauses, and the rest is counted as missing", () => {
+  test("place and time come from Pauses, and days without them are counted as missing", () => {
     const pauses = Array.from({ length: 8 }, (_, i) =>
       pause(ago(i * 7), i < 6 ? {} : { place: "online" }, i < 6 ? "10:00" : "20:00"),
     );
@@ -140,24 +144,46 @@ describe("when things come in", () => {
       ...pauses,
       pause(ago(4), { placeSkipped: true }),
       lookBack(ago(3), { cameIn: [thing(), thing()] }),
+      lookBack(ago(2), { urgesRidden: 1 }),
     );
     const { place, dayPart, weekday, route } = whenItComesIn(d, TODAY);
     expect(place).toMatchObject({ ready: true, known: 8, missing: 3, top: "thrift" });
-    expect(dayPart).toMatchObject({ ready: true, top: "morning" });
+    expect(dayPart).toMatchObject({ ready: true, known: 9, missing: 2, top: "morning" });
     expect(weekday).toMatchObject({ ready: true, known: 11, missing: 0, top: 6 });
-    expect(route).toMatchObject({ ready: true, counts: [{ key: "bought" }, { key: "free" }] });
+    // No place means the route was never asked, so it isn't called "bought".
+    expect(route).toMatchObject({
+      known: 9,
+      missing: 2,
+      counts: [
+        { key: "bought", count: 8 },
+        { key: "free", count: 1 },
+      ],
+    });
   });
 
-  test("one busy week says nothing about weekdays", () => {
-    const d = having(...Array.from({ length: 9 }, () => pause(ago(1))));
-    const { weekday, place } = whenItComesIn(d, TODAY);
-    expect(weekday).toEqual({ ready: false, unit: "weeks", have: 1, need: 3 });
-    expect(place.ready).toBe(true);
+  test("a pause at 1 am belongs to the evening before, and to the night", () => {
+    const late = [0, 1, 2, 3, 4, 5, 6, 7].map((i) =>
+      pause(ago(i), { createdAt: at(ago(i - 1), "01:00") }),
+    );
+    const { dayPart, weekday } = whenItComesIn(having(...late), TODAY);
+    expect(dayPart).toMatchObject({ top: "night" });
+    expect(weekday).toMatchObject({ counts: { 6: { key: 6, count: 2 } } });
+  });
+
+  test("somewhere else is not a place that stands out", () => {
+    const d = having(...Array.from({ length: 9 }, (_, i) => pause(ago(i), { place: "other" })));
+    expect(whenItComesIn(d, TODAY).place).toMatchObject({ ready: true, top: null });
   });
 
   test("practice trips and old notes are left out", () => {
-    const d = having(pause(ago(1), { practiceTrip: true }), pause(ago(200)));
-    expect(whenItComesIn(d, TODAY).place).toMatchObject({ ready: false, have: 0 });
+    const trip = pause(ago(1), { practiceTrip: true });
+    const d = having(
+      trip,
+      // The look-back counts the trip as something left behind.
+      lookBack(ago(1), { pauseIds: [trip.id], urgesRidden: 1 }),
+      pause(ago(200)),
+    );
+    expect(whenItComesIn(d, TODAY).weekday).toMatchObject({ ready: false, have: 0 });
   });
 
   test("a near tie has no leader", () => {
@@ -218,6 +244,14 @@ test("a feeling stands out only against the other days", () => {
   expect(feelingsAround(having(...tempted), TODAY)).toMatchObject({ ready: true, top: null });
 });
 
+test("a day they left something behind is a day something tempted them", () => {
+  const d = having(
+    ...[1, 2, 3, 4, 5].map((i) => lookBack(ago(i), { urgesRidden: 1, feelings: ["proud"] })),
+    lookBack(ago(9), { feelings: ["calm"] }),
+  );
+  expect(feelingsAround(d, TODAY)).toMatchObject({ ready: true, days: 5, otherDays: 1 });
+});
+
 test("weeks without practice are not in the answer at all", () => {
   const d = having(lookBack(ago(0)), pause(ago(1)), sort(ago(30)), lookBack(ago(90)));
   const p = practiceOverTime(d);
@@ -258,7 +292,7 @@ describe("the headline", () => {
       ...Array.from({ length: 8 }, (_, i) => pause(ago(i * 7))),
     );
     expect(headline(d, TODAY)).toEqual([
-      { code: "easier", easier: 3, of: 3, gap: 3 },
+      { code: "easier", easier: 3, of: 3 },
       { code: "weekday", weekday: 6, isToday: true },
     ]);
     expect(headline(d, addDays(TODAY, 1))[1]).toEqual({ code: "place", place: "thrift" });

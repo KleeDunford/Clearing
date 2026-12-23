@@ -31,6 +31,15 @@ test("small ups and downs are no change; two steps are", () => {
   ]);
 });
 
+test("three checks in one week are not months", () => {
+  const answers = { space: 4, lettingGo: 4, bringingIn: 4, distress: 4, life: 4 } as const;
+  const d = [0, 1, 2].reduce(
+    (d, i) => applyChanges(d, saveCheckIn(d, { answers, note: "" }, START + i * DAY_MS)),
+    emptyData(),
+  );
+  expect(checkInTrend(d)).toEqual({ ready: false, unit: "checks", have: 1, need: 3 });
+});
+
 test("Help is pointed to when it is hard now, or clearly harder than before", () => {
   expect(checkInWorry(emptyData())).toEqual([]);
   expect(checkInWorry(months([4, 4, 4, 2, 2]))).toEqual([]);

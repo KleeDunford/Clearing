@@ -27,7 +27,7 @@ const kinds: Record<RoomKind, Kind> = {
     steps: [
       safe("With the burners off and cool, take everything off the stovetop."),
       safe("Move paper, bags and towels 3 feet back from the stove."),
-      safe("Clear the floor between the door and the stove."),
+      safe("Clear the floor in front of the stove, so you can stand there steadily."),
       step("Clear one piece of counter, the size of a cutting board."),
       step("Wash what's in the sink for ten minutes, then stop."),
       step("Check the dates on one shelf of the fridge."),
@@ -41,10 +41,10 @@ const kinds: Record<RoomKind, Kind> = {
       "Open the window in the morning",
     ],
     steps: [
-      safe("Clear the floor on the side of the bed you get out of."),
-      safe("Clear a path from the bed to the door, wide enough to walk straight."),
+      safe("Clear the floor beside the bed, where your feet land."),
+      safe("Start a path from the bed to the door. Ten minutes, then stop."),
       safe("Move bedding and clothes 3 feet away from any heater."),
-      step("Clear your side of the bed into one box. You can decide about it another day."),
+      step("Put what's on your side of the bed in one box. You can decide about it another day."),
       step("Clear the nightstand, so it can hold a lamp, your glasses and a phone."),
     ],
   },
@@ -58,7 +58,7 @@ const kinds: Record<RoomKind, Kind> = {
     steps: [
       safe("Clear the floor around the toilet."),
       safe("Pick up any mat that slides."),
-      safe("Unplug anything electric near the sink or tub, and move it away."),
+      safe("With dry hands, unplug anything electric near the sink or tub. Move it away."),
       step("Take one bag's worth out of the tub or shower."),
       step("Clear the edge of the sink."),
       step("Put the empty bottles from one shelf in a bag."),
@@ -72,7 +72,7 @@ const kinds: Record<RoomKind, Kind> = {
       "Watch a movie with my feet up",
     ],
     steps: [
-      safe("Clear a path from the door to the chair you use most."),
+      safe("Start a path from the door to your chair. Ten minutes, then stop."),
       safe("Move anything within 3 feet of a heater or fireplace."),
       safe("Tuck loose cords along the wall, out of the way of your feet."),
       step("Clear one seat, so someone could sit down."),
@@ -88,8 +88,8 @@ const kinds: Record<RoomKind, Kind> = {
     ],
     steps: [
       safe("Open the front door. Move what stops it from opening all the way."),
-      safe("Pick up what's on the floor, starting at the door."),
-      safe("If there are stairs, clear the first three steps."),
+      safe("Pick up what's on the floor by the door. Ten minutes, then stop."),
+      safe("If there are stairs, clear the bottom three steps."),
       step("Clear one coat hook."),
       step("Choose one spot by the door for your keys and today's mail."),
     ],
@@ -102,7 +102,7 @@ const kinds: Record<RoomKind, Kind> = {
       "Play cards or do a puzzle",
     ],
     steps: [
-      safe("Clear a path to the table and around one chair."),
+      safe("Clear the way to one chair at the table."),
       safe("Take anything piled on a cord or an outlet off it."),
       step("Clear one place at the table, big enough for a plate."),
       step("Clear one chair, then sit in it."),
@@ -118,7 +118,7 @@ const kinds: Record<RoomKind, Kind> = {
     ],
     steps: [
       safe("Take papers off cords and outlets, and away from any heater."),
-      safe("Clear a path from the door to the chair."),
+      safe("Start a path from the door to the chair. Ten minutes, then stop."),
       step("Clear a space on the desk the size of a sheet of paper. Then one more."),
       step("Put unopened letters in one pile, newest on top."),
       step("Pick the junk mail out of one pile."),
@@ -128,7 +128,7 @@ const kinds: Record<RoomKind, Kind> = {
     name: "Garage or storage",
     purposes: ["Park the car inside", "Find a tool when I need it", "Use the workbench"],
     steps: [
-      safe("Move anything that can burn 3 feet away from the water heater or furnace."),
+      safe("Move paper, cloth and boxes 3 feet away from the water heater and furnace."),
       safe("Clear a path from the door to the light switch."),
       safe("Find any pile that leans. Leave it alone, and ask someone to help with it."),
       step("Put the tools from one shelf together."),
@@ -143,11 +143,11 @@ const kinds: Record<RoomKind, Kind> = {
       "Grow a few plants",
     ],
     steps: [
-      safe("Clear the path from the street to your door."),
-      safe("Clear the steps, and the ground in front of each door."),
+      safe("Walk from your door to the street, and move what you could trip on."),
+      safe("Clear the front steps, starting from the bottom."),
       safe("Try the outside light. If the bulb is out, ask someone to change it."),
       step("Clear one chair and the ground around it."),
-      step("Fill one bag from the corner nearest the door."),
+      step("Put the garden tools together in one place."),
     ],
   },
   other: {
@@ -159,8 +159,8 @@ const kinds: Record<RoomKind, Kind> = {
     ],
     steps: [
       safe("Clear the doorway, so the door opens all the way."),
-      safe("Clear a path to the window."),
-      safe("Move things away from heaters, outlets and cords."),
+      safe("Start a path from the door to the window. Ten minutes, then stop."),
+      safe("Move paper and cloth away from heaters, outlets and cords."),
       step("Clear one surface, starting at the edge nearest you."),
       step("Pick one corner and work there for ten minutes, then stop."),
     ],
@@ -224,6 +224,9 @@ export const roomWords = {
     noPurpose: "What would you like to do in this room?",
     steps: "Small steps",
     safety: "Safer first",
+    /** Shown with the steps. The full list is `careful` in content/safety. */
+    careful:
+      "Keep your feet on clear floor. Leave anything heavy, or higher than your shoulder, for when someone is with you.",
     done: "Done",
     noSteps: "No steps yet. Add one you could do in ten minutes.",
     ideas: "Ideas for this room",
@@ -242,9 +245,9 @@ export const roomWords = {
   },
 
   rate: {
-    /** On Today, about once a week, for one room. */
+    /** On Today, about once a week, for one room. People name their rooms, so the name stands alone. */
     prompt: (name: string) => ({
-      title: `How is ${name} working?`,
+      title: `${name}: how is it working?`,
       detail: "One question, whenever you like",
     }),
     question: "How well can you use this room for what it's for?",

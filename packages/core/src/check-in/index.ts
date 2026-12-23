@@ -21,7 +21,7 @@ export type CheckInAnswer = 0 | 1 | 2 | 3 | 4;
 const EVERY_DAYS = 28;
 /** The first one waits a week, so the first days stay about the evening look-back. */
 const FIRST_AFTER_DAYS = 7;
-const MIN_CHECKS = 3;
+const MIN_MONTHS = 3;
 /** One step on a five-step scale is ordinary up and down. Two is a change. A guess (P11). */
 const REAL_CHANGE = 2;
 const HIGH = 3;
@@ -76,10 +76,14 @@ export interface CheckInTrend {
   }[];
 }
 
-/** The latest check-in against the first. Small changes count as no change. */
+/**
+ * The latest check-in against the first. Small changes count as no change. It needs checks in three
+ * different months, because three in one hard week say nothing about months.
+ */
 export function checkInTrend(data: Data): Pattern<CheckInTrend> {
   const all = checkInsOf(data);
-  return whenEnough("checks", all.length, MIN_CHECKS, () => {
+  const months = new Set(all.map((c) => c.journalDate.slice(0, 7))).size;
+  return whenEnough("checks", months, MIN_MONTHS, () => {
     const first = all[0]!;
     const last = all[all.length - 1]!;
     return {
