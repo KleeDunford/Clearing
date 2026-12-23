@@ -23,11 +23,11 @@ Each is asked for at the moment it is used, never at the start.
 
 Picking a photo needs no permission. iOS still wants a sentence for the photo library in every app that contains the picker, so there is one.
 
-Android also lists four that nobody is asked about: `INTERNET` (the optional online copy), `VIBRATE` (small vibrations), `RECEIVE_BOOT_COMPLETED` (reminders survive a restart) and `POST_NOTIFICATIONS`. Two more, `WAKE_LOCK` and `ACCESS_NETWORK_STATE`, come with the notifications library and are harmless.
+In Android's own list these are `POST_NOTIFICATIONS`, `CAMERA` and `WRITE_EXTERNAL_STORAGE`. It has three more that nobody is asked about: `INTERNET` (the optional online copy), `VIBRATE` (small vibrations) and `RECEIVE_BOOT_COMPLETED` (reminders survive a restart). Two more, `WAKE_LOCK` and `ACCESS_NETWORK_STATE`, come with the notifications library and are harmless.
 
-`android.blockedPermissions` takes out what libraries add and Clearing doesn't use: the microphone, reading storage, drawing over other apps, push messages, install tracking, and icon badges for a dozen phone brands. Location is never asked for by anything installed.
+`android.blockedPermissions` takes out what libraries add and Clearing doesn't use: the microphone, reading storage, drawing over other apps, fingerprints, push messages, install tracking, and icon badges for a dozen phone brands. Location is never asked for by anything installed.
 
-**Check after the first Android build**, because it was put together without one: `aapt dump permissions <file>.apk` should list the ones above and nothing else.
+**Check after the first Android build**, because it was put together without one: `aapt dump permissions <file>.apk` should list the ones above, and one that starts with your own app id and ends in `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which Android's own library adds. If there is anything else, find out which library added it and block it here.
 
 ## Other choices in `app.json`
 

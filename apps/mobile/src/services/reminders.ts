@@ -104,11 +104,9 @@ export async function clearReminders() {
 /** The app came to the front: old reminders have done their job, and the window moves on. */
 async function opened() {
   void Notifications.dismissAllNotificationsAsync().catch(() => {});
-  if (afterSettings && (await reminderPermission()) === "allowed") {
-    const { kind, choice } = afterSettings;
-    afterSettings = undefined;
-    save(kind, choice);
-  }
+  const asked = afterSettings;
+  afterSettings = undefined;
+  if (asked && (await reminderPermission()) === "allowed") save(asked.kind, asked.choice);
   await refresh();
 }
 
