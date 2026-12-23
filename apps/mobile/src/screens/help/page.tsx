@@ -8,7 +8,7 @@ import { Resource } from "./resource";
 /** One need, on its own page: what to do first, then who to ask. */
 export function HelpPageScreen({ id }: { id: PageId }) {
   const { color } = useTheme();
-  const { title, intro, tips, resources, more, note } = PAGES[id];
+  const { title, intro, tips, resources, more } = PAGES[id];
   return (
     <Screen title={title} back backTo="/help">
       <T>{intro}</T>
@@ -18,7 +18,6 @@ export function HelpPageScreen({ id }: { id: PageId }) {
           <Resource resource={r} />
         </View>
       ))}
-      {note ? <T>{note}</T> : null}
       {more ? (
         <View style={[styles.resource, styles.more, { borderTopColor: color.line }]}>
           {more.map((list) => (

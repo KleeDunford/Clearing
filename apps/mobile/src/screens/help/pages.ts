@@ -8,7 +8,6 @@ export interface HelpPage {
   tips?: string[];
   resources: HelpResource[];
   more?: HelpList[];
-  note?: string;
 }
 
 /** These two are on the first screen itself, always open. */

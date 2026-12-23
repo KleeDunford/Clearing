@@ -63,7 +63,7 @@ const emergency: HelpResource = {
   id: "911",
   name: "911",
   what: "Fire, ambulance or police, at any time.",
-  note: "If you can't speak, try a text. It doesn't reach 911 everywhere.",
+  note: "If you can't speak, try a text. If it fails, a message tells you.",
   actions: [
     { kind: "call", label: "Call 911", spoken: "Call 9 1 1", href: "tel:911" },
     { kind: "text", label: "Text 911", spoken: "Text 9 1 1", href: "sms:911" },
@@ -134,7 +134,7 @@ const fireDepartment: HelpResource = {
   note: "Use their everyday number, not 911. You can ask first what happens if they find a problem.",
   actions: [
     web(
-      "Read about fire safety in a full home",
+      "Read about fire safety",
       "https://usfa.fema.gov/prevention/home-fires/at-risk-audiences/hoarding",
     ),
   ],
@@ -409,8 +409,8 @@ export const help = {
     title: "Outside the United States",
     intro:
       "The numbers in Help work in the US. If you're in danger somewhere else, call your local emergency number.",
-    resources: [findAHelpline],
-    note: "The International OCD Foundation's directory also lists help in other countries.",
+    /** The foundation's directory covers other countries too. */
+    resources: [findAHelpline, iocdf],
   },
   animals: {
     title: "If it's animals",
