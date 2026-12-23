@@ -18,12 +18,13 @@ import { Settle, StepSwap } from "@/components/motion";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 import { size, space, useTheme } from "@/theme";
-import { isThing, isVisitor, Thing, VisitorPortrait } from "./art/characters";
+import { isThing, isVisitor, Thing } from "./art/characters";
 import { BookPage } from "./parts/book-page";
 import { pagesOf } from "./parts/pages";
 import { Given, PassOnTo } from "./parts/pass-on";
-import { Aside, Prose, Rule } from "./parts/prose";
+import { Prose } from "./parts/prose";
 import { ThingList } from "./parts/thing-list";
+import { VisitorHead } from "./parts/visitor-head";
 
 type Step =
   | { at: "words"; page: number }
@@ -153,24 +154,23 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
     answered: leave,
   };
 
+  // Something can be given to somebody else who is here, and then it is their turn to speak.
+  const speaker = step.at === "given" && isVisitor(step.to) ? step.to : id;
+  const asks = step.at === "offer";
   const story = visit.line === undefined && visit.chapter < VISITORS[id].chapters;
   return (
     <BookPage open={open} onClose={close} onBack={before[step.at]} footer={footers[step.at]}>
       <StepSwap stepKey={visit.id}>
-        <View style={styles.head}>
-          <VisitorPortrait id={id} size={room.portrait} />
-          <View>
-            <T as="title" center>
-              {words.name}
-            </T>
-            <Aside center>
-              {story
-                ? `${words.title} · ${glade.stories.part(visit.chapter + 1)}`
-                : words.character}
-            </Aside>
-          </View>
-          <Rule />
-        </View>
+        <VisitorHead
+          id={speaker}
+          lines={
+            speaker === id && story
+              ? [words.title, glade.stories.part(visit.chapter + 1)]
+              : [visitorWords(speaker).character]
+          }
+          portrait={room.portrait}
+          compact={room.small || ["which", "who"].includes(step.at) || (asks && offer?.needsSpot)}
+        />
         <StepSwap
           stepKey={step.at === "words" ? `words ${step.page}` : step.at}
           direction={place.back ? "back" : "forward"}
@@ -179,8 +179,8 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
           {step.at === "offer" && offer && (
             <>
               <Prose>{offerText(id, offer.kind, offer.thingId)}</Prose>
-              <TheThing id={offer.thingId} />
               {offer.needsSpot && <T tone="inkSoft">{glade.offers.needsSpot}</T>}
+              <TheThing id={offer.thingId} />
             </>
           )}
           {step.at === "which" && (
@@ -232,20 +232,20 @@ function TheThing({ id }: { id: ThingId }) {
   );
 }
 
-/** How big the portrait is on this screen, and about how many letters fit under it. */
+/** How much room there is: for the portrait, and for how many letters under it. */
 function useRoom() {
   const { width, height } = useWindowDimensions();
   const { textScale } = useTheme();
   const insets = useSafeAreaInsets();
+  const small = height / textScale < 620;
   const portrait = Math.round(Math.max(104, Math.min(184, height * 0.2)));
-  const line = 35 * textScale;
-  const taken = insets.top + insets.bottom + 56 + portrait + 76 * textScale + 72 + 112;
-  const lines = Math.floor((height - taken) / line);
+  const head = small ? 100 : portrait + 100 * textScale + 40;
+  const footer = 88 * Math.min(textScale, 1.15);
+  const text = height - insets.top - insets.bottom - 56 - head - footer - space.xl;
   const letters = (Math.min(width - 2 * space.xl, size.page) / (22 * textScale)) * 2.05;
-  return { portrait, fits: Math.max(190, lines * letters) };
+  return { small, portrait, fits: Math.max(120, Math.floor(text / (35 * textScale)) * letters) };
 }
 
 const styles = StyleSheet.create({
-  head: { alignItems: "center", gap: space.m },
   thing: { alignSelf: "center" },
 });

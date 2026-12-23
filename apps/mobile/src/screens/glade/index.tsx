@@ -8,12 +8,11 @@ import type { ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, T } from "@/components";
 import { size, space, useTheme } from "@/theme";
-import { isThing, Thing } from "./art/characters";
 import { ListenPage } from "./listen-page";
-import { Bit } from "./picture/bits";
 import { GladePicture } from "./picture/glade-picture";
 import { isDim, pictureSize } from "./picture/places";
-import { SeedsSheet } from "./seeds-sheet";
+import { SeedsPage } from "./seeds-page";
+import { SpotRow } from "./spot-row";
 import { StoryPage, StoryShelf } from "./stories";
 import { OpenSpotSheet, ThingSheet } from "./thing-sheet";
 import { useGlade } from "./use-glade";
@@ -28,7 +27,7 @@ type Over =
 
 /** The clearing: a window into the wood, who is there tonight, and a few quiet things below it. */
 export function GladeScreen() {
-  const { color, isDark, calm } = useTheme();
+  const { color, calm } = useTheme();
   const focused = useIsFocused();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -53,7 +52,9 @@ export function GladeScreen() {
   const done = (line: string) => {
     setNews(line);
     close();
-    scroller.current?.scrollTo({ y: 0, animated: !calm });
+    // Once the page has slid away: a browser gives the focus back to its button first, and would
+    // stop on the way up.
+    setTimeout(() => scroller.current?.scrollTo({ y: 0, animated: !calm }), 400);
   };
 
   const picture = pictureSize(window.width, window.height - insets.bottom - TAB_BAR);
@@ -61,7 +62,7 @@ export function GladeScreen() {
   const what = over?.what;
   const page = { open: !!over?.open, onClose: close };
   const story = what?.kind === "story" && stories.find((s) => s.visitorId === what.id);
-  const covered = page.open && (what?.kind === "visit" || what?.kind === "story");
+  const covered = page.open && what?.kind !== "thing" && what?.kind !== "spot";
 
   return (
     <View style={[styles.page, { backgroundColor: color.page }]}>
@@ -84,7 +85,7 @@ export function GladeScreen() {
               {news ?? says}
             </T>
           </View>
-          {!first && <WhoIsHere here={view.here} onListen={onVisit} />}
+          {!first && <WhoIsHere here={view.here} waiting={waiting} onListen={onVisit} />}
           {canLookBack && !waiting.length && (
             <Button label={glade.lookBack} onPress={() => router.push(`/reflect/${today}`)} />
           )}
@@ -93,15 +94,7 @@ export function GladeScreen() {
               <View style={styles.part}>
                 <T as="heading">{glade.spots.title}</T>
                 <T tone="inkSoft">{glade.spots.count(view.openSpots)}</T>
-                <View style={styles.spots} aria-hidden>
-                  {view.spots.map((id, i) =>
-                    id && isThing(id) ? (
-                      <Thing key={i} id={id} size={60} dim={isDark} lit={isDark} />
-                    ) : (
-                      <Bit key={i} name="openSpot" size={60} phase={isDark ? "night" : "day"} />
-                    ),
-                  )}
-                </View>
+                <SpotRow spots={view.spots} onThing={onThing} onOpenSpot={onOpenSpot} />
               </View>
               <View style={styles.part}>
                 <T as="heading">{glade.seeds.title}</T>
@@ -129,7 +122,7 @@ export function GladeScreen() {
         <ThingSheet key={over!.n} {...page} thingId={what.id} view={view} />
       )}
       {what?.kind === "spot" && <OpenSpotSheet {...page} openSpots={view.openSpots} />}
-      {what?.kind === "seeds" && <SeedsSheet key={over!.n} {...page} view={view} onDone={done} />}
+      {what?.kind === "seeds" && <SeedsPage key={over!.n} {...page} view={view} onDone={done} />}
       {story && <StoryPage key={over!.n} {...page} story={story} />}
     </View>
   );
@@ -149,5 +142,4 @@ const styles = StyleSheet.create({
   },
   top: { gap: space.xs, paddingTop: space.s },
   part: { gap: space.m, paddingTop: space.m },
-  spots: { flexDirection: "row", justifyContent: "space-between", maxWidth: 420 },
 });

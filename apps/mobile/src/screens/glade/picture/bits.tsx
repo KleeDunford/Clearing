@@ -4,6 +4,7 @@
  * scene's own brush and paints, so they change with the light like everything round them.
  */
 import { StyleSheet, View } from "react-native";
+import { FLOWER_PATCHES } from "../art/scene";
 import type { GladePhase } from "../art/scene";
 import {
   between,
@@ -17,9 +18,12 @@ import {
   ovals,
   polygon,
   ragged,
+  ribbon,
   seeded,
+  wash,
 } from "../art/scene/brush";
 import type { Mark, Point } from "../art/scene/brush";
+import { flowers } from "../art/scene/flowers";
 import { Painting } from "../art/scene/painting";
 import { PALETTES } from "../art/scene/palette";
 
@@ -54,8 +58,8 @@ function openSpot(): Mark[] {
       d: closed(oval(60, 101, 60, 20, 14)),
       fill: {
         stops: [
-          [0, "sun", 0.9],
-          [0.55, "sun", 0.5],
+          [0, "sun", 0.6],
+          [0.55, "sun", 0.3],
           [1, "sun", 0],
         ],
       },
@@ -72,7 +76,7 @@ function openSpot(): Mark[] {
           }),
         )
         .join(""),
-      fill: "cloud",
+      fill: "blossom",
     },
     { d: daisies.map(([x, y]) => dot(x, y, 1.8)).join(""), fill: "primroseHeart" },
   ];
@@ -99,7 +103,7 @@ function meal(): Mark[] {
   const loaf = ragged(oval(51, 90, 16, 10, 9), 0.08, 1, r);
   return [
     { d: closed(oval(64, 108, 54, 11, 10)), fill: "shadow", opacity: 0.3 },
-    { d: polygon(cloth), fill: "cloud", edge: "ink", edgeWidth: 1.2 },
+    { d: polygon(cloth), fill: "blossom", edge: "ink", edgeWidth: 1.2 },
     {
       d: STRIPES.map(([x1, y1, x2, y2]) =>
         line([
@@ -111,7 +115,7 @@ function meal(): Mark[] {
       edgeWidth: 2.4,
       edgeOpacity: 0.55,
     },
-    { d: closed(loaf), fill: "bark", edge: "ink", edgeWidth: 1.3 },
+    { d: closed(loaf), fill: "primroseHeart", edge: "ink", edgeWidth: 1.3 },
     { d: leaf(40, 94, 24, 5, 0.05), fill: "barkShade", opacity: 0.45 },
     { d: leaf(46, 83, 7, 1.2, 1.2) + leaf(54, 82, 7, 1.2, 1.2), fill: "ink", opacity: 0.8 },
     {
@@ -136,7 +140,53 @@ function says(): Mark[] {
   ];
 }
 
-const DRAWINGS = { openSpot: openSpot(), meal: meal(), says: says() };
+/** The same place cut out of the picture, with the grass it needs round it. */
+const onPaper = (): Mark[] => [
+  ...wash(oval(60, 101, 58, 17, 12), "grass", "grass on paper", { opacity: 0.35, rough: 0.12 }),
+  ...openSpot(),
+];
+
+/** A path going off between the trees. */
+function path(): Mark[] {
+  const r = seeded("a path");
+  const way: Point[] = [
+    [34, 114],
+    [58, 101],
+    [70, 88],
+    [56, 76],
+    [62, 64],
+    [74, 56],
+  ];
+  const tree = (x: number, y: number, h: number): Mark[] => [
+    { d: ribbon([[x, y], [x + 1, y - h * 0.5], [x, y - h]], () => h * 0.11), fill: "barkShade" }, // prettier-ignore
+    ...wash(oval(x, y - h * 0.85, h * 0.32, h * 0.36, 9), "leaf", `crown ${x}`, { opacity: 0.4 }),
+    ...wash(oval(x + 3, y - h * 0.7, h * 0.24, h * 0.24, 8), "shade", `under ${x}`, {
+      opacity: 0.2,
+      layers: 2,
+    }),
+  ];
+  return [
+    ...wash(oval(60, 90, 56, 26, 12), "grass", "ground for a path", { opacity: 0.4, rough: 0.12 }),
+    ...tree(40, 70, 48),
+    ...tree(90, 72, 56),
+    { d: ribbon(way, (t) => 19 - 15 * t), fill: "path", edge: "pathShade", edgeWidth: 1.2 },
+    {
+      d: many(12, (i) =>
+        blade(14 + i * 8.6, 104 - (i % 3) * 5, 9 * between(r, 0.7, 1.1), between(r, -2, 3), 2),
+      ),
+      fill: "grassDeep",
+      opacity: 0.7,
+    },
+  ];
+}
+
+const DRAWINGS = {
+  openSpot: openSpot(),
+  openSpotOnPaper: onPaper(),
+  meal: meal(),
+  says: says(),
+  path: path(),
+};
 
 export function Bit({
   name,
@@ -159,5 +209,34 @@ export function Bit({
     </View>
   );
 }
+
+const BED = FLOWER_PATCHES[1]!;
+const beds = new Map<string, Mark[]>();
+
+/** A few flowers of one kind, as they will look in the grass. */
+export function FlowerBit({
+  kind,
+  size,
+  phase,
+}: {
+  kind: string;
+  size: number;
+  phase: GladePhase;
+}) {
+  let marks = beds.get(kind);
+  if (!marks) beds.set(kind, (marks = flowers([{ kind, patch: 1 }])));
+  return (
+    <View style={[styles.bit, { width: size, height: size }]} aria-hidden>
+      <Painting
+        marks={marks}
+        palette={PALETTES[phase]}
+        box={FLOWER_BOX}
+        width={size}
+        height={size}
+      />
+    </View>
+  );
+}
+const FLOWER_BOX = { x: BED.x - 50, y: BED.y - 68, width: 100, height: 100 };
 
 const styles = StyleSheet.create({ bit: { pointerEvents: "none" } });

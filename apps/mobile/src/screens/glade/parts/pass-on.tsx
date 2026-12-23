@@ -3,11 +3,9 @@ import { passOnThing } from "@clearing/core";
 import type { ThingId, Visit, VisitorId } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { Button, T } from "@/components";
-import { Settle } from "@/components/motion";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { space } from "@/theme";
-import { isVisitor, VisitorPortrait } from "../art/characters";
 import { Prose } from "./prose";
 
 /** Who it goes to. Every button is the same: nobody here is the right answer. */
@@ -47,11 +45,6 @@ export function PassOnTo({
 export function Given({ visitorId, thingId }: { visitorId: VisitorId; thingId: ThingId }) {
   return (
     <>
-      {isVisitor(visitorId) && (
-        <Settle>
-          <VisitorPortrait id={visitorId} size={132} />
-        </Settle>
-      )}
       <Prose>{answerText(visitorId, "asks", "passOn")}</Prose>
       <T tone="inkSoft">{glade.offers.passedOn(thingId)}</T>
     </>

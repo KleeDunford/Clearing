@@ -3,9 +3,9 @@ import type { GladeView, ThingId, VisitorId } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Sheet, T } from "@/components";
-import { StepSwap } from "@/components/motion";
+import { Settle, StepSwap } from "@/components/motion";
 import { useTheme } from "@/theme";
-import { isThing, Thing } from "./art/characters";
+import { isThing, isVisitor, Thing, VisitorPortrait } from "./art/characters";
 import { Given, PassOnTo } from "./parts/pass-on";
 import { capital } from "./parts/thing-list";
 import { Bit } from "./picture/bits";
@@ -35,6 +35,11 @@ export function ThingSheet({
       <StepSwap stepKey={to ? "given" : "thing"}>
         {to ? (
           <>
+            {isVisitor(to) && (
+              <Settle>
+                <VisitorPortrait id={to} size={132} />
+              </Settle>
+            )}
             <Given visitorId={to} thingId={id} />
             <Button label={glade.visitors.done} onPress={onClose} />
           </>
@@ -68,7 +73,7 @@ export function OpenSpotSheet({
   return (
     <Sheet open={open} onClose={onClose} title={glade.spots.open}>
       <View style={styles.middle}>
-        <Bit name="openSpot" size={168} phase={isDark ? "night" : "day"} />
+        <Bit name="openSpotOnPaper" size={168} phase={isDark ? "night" : "day"} />
       </View>
       <T>{glade.spots.openLine}</T>
       <T tone="inkSoft">{glade.spots.count(openSpots)}</T>

@@ -168,9 +168,11 @@ export const glade = {
     line: "Every part you've heard is here to read again.",
     empty: "When you've heard part of a story, you can read it again here.",
     part: (n: number) => `Part ${n}`,
-    /** Under a visitor's picture: how much of the story has been told. */
+    /** The caption under a visitor's picture, as in a field guide: "Hedgehog". */
+    caption: (id: string) => sentence(visitorWords(id).name.replace(/^The /, "")),
+    /** Under the caption: how much of the story has been told. */
     far: (heard: number, over: boolean) =>
-      over ? "The whole story" : count(heard, "part so far", "parts so far"),
+      over ? "Whole story" : count(heard, "part so far", "parts so far"),
     going: "There's more to come.",
     over: "That's the whole story. They still come by.",
   },
@@ -232,7 +234,7 @@ export const glade = {
     line: "They bloom for about two weeks, and then they're over. They don't do anything. They're flowers.",
     button: (id: string) => `Plant ${flowerWords(id).name.toLowerCase()}`,
     done: (id: string) => `${flowerWords(id).name} are in. They'll be here for about two weeks.`,
-    until: (date: string) => `In bloom until about ${date}`,
+    until: (id: string, date: string) => `${flowerWords(id).name}, in bloom until about ${date}.`,
     none: "Nothing's planted at the moment. The grass is doing well.",
     full: "Three patches are in bloom, and that's all there's room for. When one finishes, you can plant another.",
   },

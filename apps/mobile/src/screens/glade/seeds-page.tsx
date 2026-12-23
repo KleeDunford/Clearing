@@ -1,11 +1,4 @@
-import {
-  flowerWords,
-  glade,
-  milestoneLine,
-  partWords,
-  visitorWords,
-} from "@clearing/content/glade";
-import { kitWords } from "@clearing/content/kit";
+import { flowerWords, glade, milestoneLine, partWords } from "@clearing/content/glade";
 import {
   formatDate,
   journalDateFor,
@@ -19,17 +12,21 @@ import {
 import type { Change, FlowerName, GladeView, PartName, VisitorName } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, ChoiceList, Icon, Sheet, T, Tap } from "@/components";
-import type { Option } from "@/components";
+import { Button, Icon, T, Tap } from "@/components";
 import { StepSwap } from "@/components/motion";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 import { space, useTheme } from "@/theme";
+import { isVisitor, VisitorPortrait } from "./art/characters";
+import { BookPage } from "./parts/book-page";
+import { PictureChoice } from "./parts/picture-choice";
+import type { PictureOption } from "./parts/picture-choice";
+import { Bit, FlowerBit } from "./picture/bits";
 
 type Kind = "flowers" | "meal" | "paths";
 
 /** What seeds are for. Nothing here lasts except a path, and nothing is held up as missing. */
-export function SeedsSheet({
+export function SeedsPage({
   open,
   view,
   onClose,
@@ -66,6 +63,9 @@ export function SeedsSheet({
         label: flowerWords(value).name,
         detail: flowerWords(value).line,
       })),
+      now: view.flowers.map((f) =>
+        glade.flowers.until(f.kind, formatDate(f.until, { month: "long", day: "numeric" })),
+      ),
       button: glade.flowers.button,
       buy: (id) =>
         spend(plantFlowers(store.getData(), id as FlowerName, now()), glade.flowers.done(id)),
@@ -77,7 +77,7 @@ export function SeedsSheet({
         : choices.guests.length
           ? null
           : glade.meal.nobody,
-      options: choices.guests.map((value) => ({ value, label: visitorWords(value).name })),
+      options: choices.guests.map((value) => ({ value, label: glade.stories.caption(value) })),
       button: glade.meal.button,
       buy: (id) =>
         spend(setOutMeal(store.getData(), id as VisitorName, now()), glade.meal.done(id)),
@@ -97,29 +97,39 @@ export function SeedsSheet({
   const chosen = kind && things[kind];
 
   return (
-    <Sheet open={open} onClose={onClose} title={glade.seeds.title}>
+    <BookPage
+      open={open}
+      onClose={onClose}
+      onBack={kind ? () => go(null) : undefined}
+      footer={
+        kind &&
+        chosen && (
+          <Button
+            label={picked ? chosen.button(picked) : glade[kind].title}
+            disabled={!picked}
+            onPress={() => picked && chosen.buy(picked)}
+          />
+        )
+      }
+    >
       <StepSwap stepKey={kind ?? "all"} direction={kind ? "forward" : "back"}>
         {kind && chosen ? (
           <>
-            <T as="heading">{glade[kind].title}</T>
+            <T as="title">{glade[kind].title}</T>
             <T tone="inkSoft">{glade[kind].line}</T>
-            <ChoiceList
+            <PictureChoice
               label={glade[kind].title}
               options={chosen.options}
               value={picked}
               onChange={setPicked}
+              picture={(id, size) => <Picture kind={kind} id={id} size={size} />}
             />
-            <Button
-              label={picked ? chosen.button(picked) : glade[kind].title}
-              disabled={!picked}
-              onPress={() => picked && chosen.buy(picked)}
-            />
-            <Button kind="quiet" label={kitWords.goBack} onPress={() => go(null)} />
           </>
         ) : (
           <>
-            <View>
-              <T as="heading">{glade.seeds.have(view.seeds)}</T>
+            <T as="title">{glade.seeds.title}</T>
+            <View style={styles.lines}>
+              <T as="strong">{glade.seeds.have(view.seeds)}</T>
               <T tone="inkSoft">{glade.seeds.lasting}</T>
             </View>
             <View>
@@ -127,19 +137,7 @@ export function SeedsSheet({
                 <Row key={k} kind={k} choice={things[k]} seeds={view.seeds} onPress={() => go(k)} />
               ))}
             </View>
-            {view.flowers.length > 0 && (
-              <T as="small" tone="inkSoft">
-                {view.flowers
-                  .map(
-                    (f) =>
-                      `${flowerWords(f.kind).name}: ${glade.flowers.until(
-                        formatDate(f.until, { month: "long", day: "numeric" }),
-                      )}`,
-                  )
-                  .join("\n")}
-              </T>
-            )}
-            <View style={styles.next}>
+            <View style={styles.lines}>
               <T as="heading">{glade.seeds.next}</T>
               <T>{milestoneLine(nextMilestone(data, "journal"))}</T>
               <T>{milestoneLine(nextMilestone(data, "practice"))}</T>
@@ -148,22 +146,32 @@ export function SeedsSheet({
           </>
         )}
       </StepSwap>
-    </Sheet>
+    </BookPage>
   );
+}
+
+function Picture({ kind, id, size }: { kind: Kind; id?: string; size: number }) {
+  const phase = useTheme().isDark ? "night" : "day";
+  if (kind === "flowers") return <FlowerBit kind={id ?? "poppies"} size={size} phase={phase} />;
+  if (kind === "paths") return <Bit name="path" size={size} phase={phase} />;
+  if (id && isVisitor(id)) return <VisitorPortrait id={id} size={size} />;
+  return <Bit name="meal" size={size} phase={phase} />;
 }
 
 interface Choice {
   price: number;
   /** Why there is nothing to choose at the moment, if there isn't. */
   closed: string | null;
-  options: Option<string>[];
+  options: PictureOption[];
+  /** What is out there now, if it will not be there for long. */
+  now?: string[];
   button: (id: string) => string;
   buy: (id: string) => void;
 }
 
 function Row({
   kind,
-  choice: { price, closed },
+  choice: { price, closed, now: out = [] },
   seeds,
   onPress,
 }: {
@@ -177,17 +185,22 @@ function Row({
   const can = !closed && seeds >= price;
   const detail = closed ?? (can ? glade.seeds.price(price) : glade.seeds.short(price));
   const words = (
-    <View style={styles.words}>
-      <T as="strong">{title}</T>
-      <T as="small" tone="inkSoft">
-        {detail}
-      </T>
-    </View>
+    <>
+      <Picture kind={kind} size={68} />
+      <View style={styles.words}>
+        <T as="strong">{title}</T>
+        {[detail, ...out].map((text) => (
+          <T key={text} as="small" tone="inkSoft">
+            {text}
+          </T>
+        ))}
+      </View>
+    </>
   );
   const line = [styles.row, { borderTopColor: color.line }];
   if (!can) return <View style={line}>{words}</View>;
   return (
-    <Tap onPress={onPress} accessibilityLabel={`${title}. ${detail}`} style={line}>
+    <Tap onPress={onPress} accessibilityLabel={[title, detail, ...out].join(". ")} style={line}>
       {words}
       <Icon name="chevron-right" color={color.brand} />
     </Tap>
@@ -200,8 +213,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: space.m,
     borderTopWidth: 1,
-    paddingVertical: space.m + 2,
+    paddingVertical: space.s,
   },
   words: { flex: 1, gap: 2 },
-  next: { gap: space.s },
+  lines: { gap: space.s },
 });

@@ -4,10 +4,12 @@ import { list } from "@clearing/core";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { T, Tap } from "@/components";
 import { useData } from "@/data";
-import { size, space, useTheme } from "@/theme";
+import { space, useTheme } from "@/theme";
 import { isVisitor, VisitorPortrait } from "./art/characters";
 import { BookPage } from "./parts/book-page";
 import { Aside, Prose, Rule } from "./parts/prose";
+import { usePlates } from "./parts/plates";
+import { VisitorHead } from "./parts/visitor-head";
 
 export type Story = ReturnType<typeof storiesSoFar>[number];
 
@@ -19,12 +21,8 @@ export function StoryShelf({
   stories: readonly Story[];
   onOpen: (visitorId: VisitorName) => void;
 }) {
-  const { textScale } = useTheme();
-  const { width } = useWindowDimensions();
-  const room = Math.min(width - 2 * (space.xl - 2), size.page);
-  const columns = Math.max(2, Math.floor((room + space.l) / (104 * textScale + space.l)));
-  const wide = (room - (columns - 1) * space.l) / columns;
-  const portrait = Math.min(wide, 128);
+  const { wide } = usePlates();
+  const portrait = Math.min(wide - space.s, 128);
   return (
     <View style={styles.shelf}>
       {stories.map(({ visitorId, heard, over }) => {
@@ -40,7 +38,7 @@ export function StoryShelf({
             <VisitorPortrait id={visitorId} size={portrait} />
             <View>
               <T as="label" center>
-                {name}
+                {glade.stories.caption(visitorId)}
               </T>
               <T as="small" tone="inkSoft" center>
                 {far}
@@ -64,24 +62,17 @@ export function StoryPage({
   onClose: () => void;
 }) {
   const data = useData();
+  const { textScale } = useTheme();
+  const small = useWindowDimensions().height / textScale < 620;
   const words = visitorWords(visitorId);
   const notes = list(data, "thankYous").filter((n) => n.visitorId === visitorId);
   if (!isVisitor(visitorId)) return null;
   return (
     <BookPage open={open} onClose={onClose}>
-      <View style={styles.head}>
-        <VisitorPortrait id={visitorId} size={168} />
-        <View>
-          <T as="title" center>
-            {words.name}
-          </T>
-          <Aside center>{words.character}</Aside>
-        </View>
-        <Rule />
-        <T as="heading" center>
-          {words.title}
-        </T>
-      </View>
+      <VisitorHead id={visitorId} lines={[words.character]} portrait={168} compact={small} />
+      <T as="heading" center={!small}>
+        {words.title}
+      </T>
       {words.story.slice(0, heard).map((part, i) => (
         <View key={i} style={styles.part}>
           <Aside>{glade.stories.part(i + 1)}</Aside>
@@ -106,9 +97,8 @@ export function StoryPage({
 }
 
 const styles = StyleSheet.create({
-  shelf: { flexDirection: "row", flexWrap: "wrap", columnGap: space.l, rowGap: space.xl },
+  shelf: { flexDirection: "row", flexWrap: "wrap", columnGap: space.s, rowGap: space.xl },
   plate: { alignItems: "center", gap: space.s, borderRadius: 16 },
-  head: { alignItems: "center", gap: space.m },
   part: { gap: space.xs },
   notes: { gap: space.l, marginTop: space.m },
 });
