@@ -35,7 +35,11 @@ export function Notice({
       </View>
       <View style={styles.text}>
         {title ? <T as="strong">{title}</T> : null}
-        {typeof children === "string" ? <T>{children}</T> : children}
+        {typeof children === "string" ? (
+          <T>{children}</T>
+        ) : children ? (
+          <View style={styles.more}>{children}</View>
+        ) : null}
       </View>
     </View>
   );
@@ -45,4 +49,5 @@ const styles = StyleSheet.create({
   box: { flexDirection: "row", gap: space.m, borderRadius: radius.card, padding: space.l },
   icon: { justifyContent: "center" },
   text: { flex: 1, gap: space.xs },
+  more: { gap: space.m },
 });

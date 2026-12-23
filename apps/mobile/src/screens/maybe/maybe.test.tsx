@@ -2,22 +2,16 @@ import { createMaybeBox, list } from "@clearing/core";
 import { maybeWords } from "@clearing/content/maybe";
 import { unsavedWords } from "@clearing/content/notebook";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import type { ReactNode } from "react";
 import { store } from "@/data";
 import { MaybeRevisitScreen } from "./revisit";
 
 const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
-// Its own test is beside it. Here every tap is meant.
-jest.mock("@/components/steady", () => ({
-  Steady: ({ children }: { children: ReactNode }) => children,
-}));
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 jest.mock("expo-router", () => ({
+  ...jest.requireActual<object>("@/testing/router"),
   useRouter: () => mockRouter,
-  useFocusEffect: () => {},
-  Stack: { Screen: () => null },
 }));
 const DAY = 86_400_000;
 let mockNow = 0;

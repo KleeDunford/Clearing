@@ -12,11 +12,10 @@ import {
 import type { SortDraft, SortStep } from "@clearing/core";
 import { sortWords } from "@clearing/content/sort";
 import { randomUUID } from "expo-crypto";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import type { ComponentType } from "react";
 import { Flow } from "@/components";
-import { Steady } from "@/components/steady";
 import { commit, store, useToday } from "@/data";
 import { now } from "@/services/clock";
 import { AfterFooter, AfterStep } from "./after";
@@ -60,7 +59,7 @@ export function SortScreen() {
   );
 
   return (
-    <Steady on={draft ? "session" : "resume"}>
+    <>
       {draft ? (
         <Session first={draft} />
       ) : kept ? (
@@ -73,7 +72,7 @@ export function SortScreen() {
           }}
         />
       ) : null}
-    </Steady>
+    </>
   );
 }
 
@@ -106,9 +105,7 @@ function Session({ first }: { first: SortDraft }) {
         : sortWords[step];
 
   return (
-    <Steady on={step}>
-      {/* A swipe back would close the whole session, not go back one step. */}
-      <Stack.Screen options={{ gestureEnabled: step === "area" || step === "done" }} />
+    <>
       <Flow
         step={step}
         progress={sortProgress(draft)}
@@ -127,6 +124,6 @@ function Session({ first }: { first: SortDraft }) {
         onKeep={session.keepAndLeave}
         onDrop={session.dropAndLeave}
       />
-    </Steady>
+    </>
   );
 }

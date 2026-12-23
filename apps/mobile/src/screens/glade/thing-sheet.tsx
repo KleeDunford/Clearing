@@ -9,7 +9,6 @@ import { isThing, isVisitor, VisitorPortrait } from "./art/characters";
 import { Given, PassOnTo } from "./parts/pass-on";
 import { TheThing } from "./parts/the-thing";
 import { capital } from "./parts/thing-list";
-import { useSteady } from "./parts/use-steady";
 import { Bit } from "./picture/bits";
 
 type Step = { at: "thing" } | { at: "who" } | { at: "given"; to: VisitorId };
@@ -27,14 +26,11 @@ export function ThingSheet({
   onClose: () => void;
 }) {
   const [step, setStep] = useState<Step>({ at: "thing" });
-  const steady = useSteady();
   if (!isThing(id)) return null;
-  // The second half of a double tap would land beside the panel, and close it.
-  const close = () => steady(onClose);
   return (
     <Sheet
       open={open}
-      onClose={close}
+      onClose={onClose}
       title={step.at === "given" ? visitorWords(step.to).name : capital(thingWords(id).the)}
       closeButton={step.at === "thing"}
     >
@@ -47,7 +43,7 @@ export function ThingSheet({
               <Button
                 kind="secondary"
                 label={glade.passOn.title(id)}
-                onPress={() => steady(() => setStep({ at: "who" }))}
+                onPress={() => setStep({ at: "who" })}
               />
             ) : (
               <T tone="inkSoft">{glade.passOn.nobody}</T>
@@ -60,10 +56,9 @@ export function ThingSheet({
             <PassOnTo
               thingId={id}
               here={view.here}
-              steady={steady}
               onGiven={(to) => setStep({ at: "given", to })}
             />
-            <Button kind="quiet" label={glade.passOn.cancel} onPress={close} />
+            <Button kind="quiet" label={glade.passOn.cancel} onPress={onClose} />
           </>
         )}
         {step.at === "given" && (
@@ -74,7 +69,7 @@ export function ThingSheet({
               </Settle>
             )}
             <Given visitorId={step.to} thingId={id} />
-            <Button label={glade.visitors.done} onPress={close} />
+            <Button label={glade.visitors.done} onPress={onClose} />
           </>
         )}
       </StepSwap>
@@ -85,9 +80,8 @@ export function ThingSheet({
 /** A place kept open for a guest. */
 export function OpenSpotSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { isDark } = useTheme();
-  const steady = useSteady();
   return (
-    <Sheet open={open} onClose={() => steady(onClose)} title={glade.spots.open}>
+    <Sheet open={open} onClose={onClose} title={glade.spots.open}>
       <View style={styles.middle}>
         {/* Drawn on the floor of its square: this takes away the empty air above it. */}
         <View style={styles.lift}>

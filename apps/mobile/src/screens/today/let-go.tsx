@@ -5,10 +5,10 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, T } from "@/components";
+import { useChanged } from "@/components/steady";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { space } from "@/theme";
-import type { Steady } from "./use-steady";
 
 type Answer = Parameters<typeof answerLetGo>[2];
 export type AnswerLetGo = (sortId: Id, answer: Answer) => void;
@@ -16,22 +16,23 @@ export type AnswerLetGo = (sortId: Id, answer: Answer) => void;
 type Place = "main" | "list";
 
 /** "Has your let-go pile left?" is answered right here. The last answer can be taken back. */
-export function useLetGo(steady: Steady) {
+export function useLetGo() {
   const [last, setLast] = useState<{ before: SortSession; answer: Answer; place: Place } | null>(
     null,
   );
+  // The next pile's question comes up under the same finger.
+  useChanged(last);
   // Leaving Today is long enough to be sure.
   useFocusEffect(useCallback(() => () => setLast(null), []));
   const answerIn =
     (place: Place): AnswerLetGo =>
-    (sortId, answer) =>
-      steady(() => {
-        const data = store.getData();
-        const before = data.sorts[sortId];
-        if (!before) return;
-        void commit(answerLetGo(data, sortId, answer, now()));
-        setLast({ before, answer, place });
-      });
+    (sortId, answer) => {
+      const data = store.getData();
+      const before = data.sorts[sortId];
+      if (!before) return;
+      void commit(answerLetGo(data, sortId, answer, now()));
+      setLast({ before, answer, place });
+    };
   const undo = () => {
     if (last) void commit([put("sorts", { ...last.before, updatedAt: now() })]);
     setLast(null);

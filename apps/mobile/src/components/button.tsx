@@ -64,7 +64,8 @@ export function Button({
         ) : icon ? (
           <Icon name={icon} size={22} color={color[look.tone]} />
         ) : null}
-        <T as="button" tone={look.tone} center style={styles.label}>
+        {/* Centred words on two lines would drift away from the icon. */}
+        <T as="button" tone={look.tone} center={!icon} style={styles.label}>
           {label}
         </T>
       </View>

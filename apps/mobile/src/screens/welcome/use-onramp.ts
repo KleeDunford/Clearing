@@ -17,7 +17,6 @@ import { AppState, Platform } from "react-native";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { tap } from "@/services/haptics";
-import { useSteady } from "@/screens/today/use-steady";
 import { openPart, partsIn } from "./parts";
 import { stopWelcome } from "./stopped";
 
@@ -48,8 +47,6 @@ export function useOnramp() {
   const kept = useRef(place.draft);
   const over = useRef(false);
   const waiting = useRef<ReturnType<typeof setTimeout>[]>([]);
-  // "Continue" is where the next question has "Skip this": one tap must not do both.
-  const steady = useSteady();
 
   const keep = useCallback(() => {
     const { draft } = latest.current;
@@ -99,14 +96,13 @@ export function useOnramp() {
     else router.replace(to);
   };
 
-  const next = (patch: Partial<OnrampDraft> = {}) =>
-    steady(() => {
-      const { part } = latest.current;
-      const draft = { ...latest.current.draft, ...patch };
-      if (part < partsIn(draft.step) - 1) move({ draft, part: part + 1 });
-      else if (isLastOnrampStep(draft)) finish(draft);
-      else move({ draft: onrampNext(draft), part: 0 });
-    });
+  const next = (patch: Partial<OnrampDraft> = {}) => {
+    const { part } = latest.current;
+    const draft = { ...latest.current.draft, ...patch };
+    if (part < partsIn(draft.step) - 1) move({ draft, part: part + 1 });
+    else if (isLastOnrampStep(draft)) finish(draft);
+    else move({ draft: onrampNext(draft), part: 0 });
+  };
 
   return {
     draft: place.draft,
@@ -133,12 +129,11 @@ export function useOnramp() {
       const before = onrampBack(draft);
       move({ draft: before, part: openPart(before) });
     },
-    skip: () =>
-      steady(() => {
-        const { draft } = latest.current;
-        if (isLastOnrampStep(draft)) return finish(onrampSkip(draft));
-        move({ draft: onrampSkip(draft), part: 0 });
-      }),
+    skip() {
+      const { draft } = latest.current;
+      if (isLastOnrampStep(draft)) return finish(onrampSkip(draft));
+      move({ draft: onrampSkip(draft), part: 0 });
+    },
     stop() {
       keep();
       stopWelcome();

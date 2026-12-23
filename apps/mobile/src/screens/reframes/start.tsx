@@ -2,10 +2,10 @@ import { beliefLabels, reframeWords, twoSidesWords } from "@clearing/content/ref
 import { toOptions } from "@clearing/content/pause";
 import type { Belief } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
-import { Button, HelpLink, T } from "@/components";
+import { Button, HelpLink, LinkRow, T } from "@/components";
+import { Spot } from "@/components/art";
 import { space } from "@/theme";
 import { Heading } from "./heading";
-import { Row } from "./row";
 import { beliefArt } from "./thought-page";
 
 /** Opened in the middle of a hard moment: four reasons, and one tap on the one that fits. */
@@ -25,21 +25,21 @@ export function Start({
         <T as="heading">{reframeWords.filterLabel}</T>
         <View>
           {toOptions(beliefLabels).map(({ value, label, detail }, i) => (
-            <Row
+            <LinkRow
               key={value}
-              art={beliefArt[value]}
-              label={label}
+              art={<Spot name={beliefArt[value]} size={56} />}
+              title={label}
               detail={detail}
-              line={i > 0}
+              first={i === 0}
               onPress={() => onPick(value)}
             />
           ))}
         </View>
       </View>
       <View style={styles.part}>
-        <Row
-          art="scales"
-          label={twoSidesWords.title}
+        <LinkRow
+          art={<Spot name="scales" size={56} />}
+          title={twoSidesWords.title}
           detail={twoSidesWords.detail}
           onPress={onSides}
           boxed

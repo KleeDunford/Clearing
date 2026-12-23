@@ -5,6 +5,7 @@ import type { StyleProp, TextInstance, ViewStyle } from "react-native";
 import Animated from "react-native-reanimated";
 import { space, useTheme } from "@/theme";
 import { focusOn, ScrollToTop, StepTitle } from "../step";
+import { useChanged } from "../steady";
 import { arrive } from "./timing";
 
 /**
@@ -33,6 +34,7 @@ export function StepSwap({
   style?: StyleProp<ViewStyle>;
 }) {
   const { calm } = useTheme();
+  useChanged(stepKey);
   const scrollToTop = useContext(ScrollToTop);
   const outer = useContext(StepTitle);
   const title = useRef<TextInstance>(null);

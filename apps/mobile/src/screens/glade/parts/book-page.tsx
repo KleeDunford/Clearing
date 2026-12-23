@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Modal } from "react-native";
 import { Screen } from "@/components";
+import { useChanged } from "@/components/steady";
 import { useTheme } from "@/theme";
 
 /**
@@ -21,6 +22,7 @@ export function BookPage({
   children: ReactNode;
 }) {
   const { calm } = useTheme();
+  useChanged(open);
   return (
     <Modal
       visible={open}

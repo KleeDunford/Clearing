@@ -7,8 +7,8 @@ import { WelcomeScreen } from "./index";
 
 const mockRouter = { dismissTo: jest.fn(), replace: jest.fn(), push: jest.fn() };
 jest.mock("expo-router", () => ({
+  ...jest.requireActual<object>("@/testing/router"),
   useRouter: () => mockRouter,
-  useFocusEffect: () => {},
   Redirect: ({ href }: { href: string }) => `to ${href}`,
 }));
 jest.mock(

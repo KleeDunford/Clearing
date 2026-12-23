@@ -6,8 +6,7 @@ import { StyleSheet, View } from "react-native";
 import Svg, { Line } from "react-native-svg";
 import { Button, Card, Icon, T, Tap } from "@/components";
 import { Enter } from "@/components/motion";
-import { useRoom } from "@/screens/today/use-room";
-import { radius, space, useTheme } from "@/theme";
+import { radius, space, useRoom, useTheme } from "@/theme";
 
 const words = onramp.roadmap;
 

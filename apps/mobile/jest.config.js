@@ -7,6 +7,7 @@ module.exports = {
   watchman: false,
   // Reanimated runs in tests without its native half.
   resolver: "react-native-reanimated/jest/resolver.js",
+  setupFilesAfterEnv: ["<rootDir>/src/testing/setup.ts"],
   testMatch: ["<rootDir>/src/**/*.test.ts", "<rootDir>/src/**/*.test.tsx"],
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1",

@@ -6,8 +6,7 @@ import { Button, HelpLink, T } from "@/components";
 import { Spot } from "@/components/art";
 import { GladePicture } from "@/screens/today/glade-picture";
 import { NotDurable } from "@/screens/today/not-durable";
-import { useRoom } from "@/screens/today/use-room";
-import { space } from "@/theme";
+import { space, useRoom } from "@/theme";
 import type { Step } from "./view";
 
 export const who: Step = ({ next }) => ({

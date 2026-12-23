@@ -4,8 +4,7 @@ import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useNow } from "@/data";
 import { GladeScene } from "@/screens/glade/art/scene";
 import type { GladePhase, GladeSceneProps } from "@/screens/glade/art/scene";
-import { radius, size, useTheme } from "@/theme";
-import { useRoom } from "./use-room";
+import { radius, size, useRoom, useTheme } from "@/theme";
 
 /** The light for the hour: the same hours as the picture in the Clearing tab. */
 function lightAt(now: Ms): GladePhase {

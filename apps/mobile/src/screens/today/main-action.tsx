@@ -3,10 +3,9 @@ import { StyleSheet, View } from "react-native";
 import { Button, Card, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Enter, Settle } from "@/components/motion";
-import { space } from "@/theme";
+import { space, useRoom } from "@/theme";
 import { LetGoAnswers } from "./let-go";
 import type { AnswerLetGo } from "./let-go";
-import { useRoom } from "./use-room";
 import { drawingFor, wordsFor } from "./words";
 
 /** The one thing Today is about. When there is nothing, a cup of tea and no button. */

@@ -5,13 +5,14 @@ import { PlusJakartaSans_400Regular } from "@expo-google-fonts/plus-jakarta-sans
 import { PlusJakartaSans_500Medium } from "@expo-google-fonts/plus-jakarta-sans/500Medium";
 import { PlusJakartaSans_700Bold } from "@expo-google-fonts/plus-jakarta-sans/700Bold";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { Stack, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { SaveProblem } from "@/components/save-problem";
+import { useChanged } from "@/components/steady";
 import { store, useStoreState } from "@/data";
 import { startServices } from "@/services/start";
 import { useTheme } from "@/theme";
@@ -51,6 +52,8 @@ export default function RootLayout() {
 
 function Navigator() {
   const { color, isDark, calm } = useTheme();
+  // The second half of a double tap must not press something on the page that just came up.
+  useChanged(usePathname());
   return (
     <>
       <StatusBar style={isDark ? "light" : "dark"} />

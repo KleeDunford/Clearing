@@ -18,8 +18,7 @@ import { Settle } from "@/components/motion";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { ROOM_ART } from "./drawings";
-import { useLeave, useNoSwipeBack } from "./leave";
-import { useSteadyTap } from "./steady-tap";
+import { useLeave } from "./leave";
 
 interface Saved {
   use: RoomUse;
@@ -32,7 +31,6 @@ interface Saved {
 export function RateRoom({ room, fromRooms }: { room: Room; fromRooms: boolean }) {
   const router = useRouter();
   const leave = useLeave(`/room/${room.id}`);
-  const { steady } = useSteadyTap();
   const words = roomWords.rate;
   // Today's answer can still be changed, so it is shown. An older one could sway this one.
   const [today] = useState(() =>
@@ -41,8 +39,6 @@ export function RateRoom({ room, fromRooms }: { room: Room; fromRooms: boolean }
   const [use, setUse] = useState<RoomUse | null>(today?.use ?? null);
   const [note, setNote] = useState(today?.note ?? "");
   const [saved, setSaved] = useState<Saved | null>(null);
-  // The note is kept by the buttons here.
-  useNoSwipeBack(saved !== null);
 
   const save = () => {
     if (!use) return;
@@ -72,7 +68,7 @@ export function RateRoom({ room, fromRooms }: { room: Room; fromRooms: boolean }
         title={words.question}
         help={words.about(room.name, room.purpose)}
         onClose={leave}
-        footer={<Button label={words.button} disabled={!use} onPress={() => steady(save)} />}
+        footer={<Button label={words.button} disabled={!use} onPress={save} />}
       >
         <ChoiceList
           label={words.question}
@@ -94,7 +90,7 @@ export function RateRoom({ room, fromRooms }: { room: Room; fromRooms: boolean }
       onClose={then(leave)}
       footer={
         <>
-          <Button label={words.done} onPress={() => steady(then(leave))} />
+          <Button label={words.done} onPress={then(leave)} />
           {fromRooms ? (
             <Button
               kind="quiet"

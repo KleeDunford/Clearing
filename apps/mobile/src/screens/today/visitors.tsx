@@ -3,7 +3,7 @@ import { today as words } from "@clearing/content/today";
 import type { Visit } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { isVisitor, VisitorPortrait } from "@/screens/glade/art/characters";
-import { LinkRow } from "@/screens/tools/link-row";
+import { LinkRow } from "@/components/lines";
 
 /** One quiet line when somebody has come by the clearing and hasn't been heard yet. */
 export function Visitors({ visits }: { visits: readonly Visit[] }) {
@@ -15,7 +15,7 @@ export function Visitors({ visits }: { visits: readonly Visit[] }) {
       first
       quiet
       title={words.visitors([...new Set(visits.map((v) => theVisitor(v.visitorId)))])}
-      left={<VisitorPortrait id={first.visitorId} size={56} />}
+      art={<VisitorPortrait id={first.visitorId} size={56} />}
       onPress={() => router.navigate("/glade")}
     />
   );

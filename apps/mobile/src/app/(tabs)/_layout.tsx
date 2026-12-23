@@ -3,6 +3,7 @@ import { profileOf } from "@clearing/core";
 import { Redirect, Tabs } from "expo-router";
 import { useWindowDimensions } from "react-native";
 import { Icon } from "@/components";
+import { isDoubleTap } from "@/components/steady";
 import type { IconName } from "@/components";
 import { useData } from "@/data";
 import { welcomeStopped } from "@/screens/welcome/stopped";
@@ -26,6 +27,7 @@ export default function TabsLayout() {
   if (profile.onrampDoneAt === null && !welcomeStopped()) return <Redirect href="/welcome" />;
   return (
     <Tabs
+      screenListeners={{ tabPress: (e) => isDoubleTap() && e.preventDefault() }}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: color.brand,

@@ -43,7 +43,10 @@ jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
 );
-jest.mock("expo-router", () => ({ useRouter: () => ({ canGoBack: () => true, back: jest.fn() }) }));
+jest.mock("expo-router", () => ({
+  ...jest.requireActual<object>("@/testing/router"),
+  useRouter: () => ({ canGoBack: () => true, back: jest.fn() }),
+}));
 
 const become = (patch: Partial<SyncStatus>) => act(async () => mockSet(patch));
 const press = (name: string) => fireEvent.press(screen.getAllByRole("button", { name }).at(-1)!);

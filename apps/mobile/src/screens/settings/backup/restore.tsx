@@ -12,7 +12,6 @@ import { tap } from "@/services/haptics";
 import { space, useTheme } from "@/theme";
 import { calendarDay } from "../parts/save-file";
 import { Section } from "../parts/section";
-import { useSteady } from "../parts/use-steady";
 import { openBackup } from "./contents";
 import type { Opened } from "./contents";
 
@@ -99,7 +98,6 @@ export function BringIn({
 
 export function BroughtIn({ file }: { file: ChosenFile }) {
   const router = useRouter();
-  const steady = useSteady();
   return (
     <>
       <View style={styles.picture}>
@@ -108,7 +106,7 @@ export function BroughtIn({ file }: { file: ChosenFile }) {
       <T as="title">{words.doneTitle}</T>
       <T>{file.dropped ? words.donePartly : words.done}</T>
       {!file.joins && <T>{words.settings}</T>}
-      <Button label={words.today} onPress={() => steady(() => router.dismissTo("/"))} />
+      <Button label={words.today} onPress={() => router.dismissTo("/")} />
     </>
   );
 }

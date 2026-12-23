@@ -1,8 +1,7 @@
 import { shareIdeas } from "@clearing/core/share";
 import { share, SHARE_TEMPLATES } from "@clearing/content/share";
 import { useRouter } from "expo-router";
-import { Screen } from "@/components";
-import { Line, Lines } from "@/components/lines";
+import { Line, Lines, Screen } from "@/components";
 import { useData, useToday } from "@/data";
 import { OWN } from "./messages";
 import { useUnsent } from "./unsent";

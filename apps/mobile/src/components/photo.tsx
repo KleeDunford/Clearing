@@ -9,7 +9,18 @@ import { Notice } from "./notice";
 import { T } from "./text";
 
 /** A photo the person added. Says so in words when it isn't on this device (after a restore). */
-export function Photo({ id, item, height = 220 }: { id: Id; item: string; height?: number }) {
+export function Photo({
+  id,
+  item,
+  height = 220,
+  whole,
+}: {
+  id: Id;
+  item: string;
+  height?: number;
+  /** All of it, with room at the sides. Otherwise it fills its place and the edges are cut off. */
+  whole?: boolean;
+}) {
   const { color } = useTheme();
   const uri = usePhoto(id);
   if (!uri)
@@ -24,7 +35,7 @@ export function Photo({ id, item, height = 220 }: { id: Id; item: string; height
     <Image
       source={{ uri }}
       accessibilityLabel={photoWords.label(item)}
-      resizeMode="cover"
+      resizeMode={whole ? "contain" : "cover"}
       style={[styles.photo, { height, backgroundColor: color.wash }]}
     />
   );
@@ -75,7 +86,7 @@ export function PhotoField({
     <View style={styles.wrap}>
       {id ? (
         <>
-          <Photo id={id} item={item} />
+          <Photo id={id} item={item} height={260} whole />
           <Button
             kind="quiet"
             icon="x"

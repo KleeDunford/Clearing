@@ -6,7 +6,6 @@ import { Button, ChoiceList, Flow, HelpLink, More, T } from "@/components";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 import { useLeave } from "../rooms/leave";
-import { useSteadyTap } from "../rooms/steady-tap";
 
 /**
  * One question at a time. Each answer is saved as it is tapped, so leaving loses nothing and the
@@ -14,7 +13,6 @@ import { useSteadyTap } from "../rooms/steady-tap";
  */
 export function SafetyQuestions({ which }: { which: "all" | "rest" | SafetyItem }) {
   const leave = useLeave("/safety");
-  const { steady } = useSteadyTap();
   const { answers } = safetyOf(useData());
   const [items] = useState(() =>
     which === "all"
@@ -50,7 +48,7 @@ export function SafetyQuestions({ which }: { which: "all" | "rest" | SafetyItem 
         <Button
           label={label}
           kind={answer ? "primary" : "secondary"}
-          onPress={() => steady(() => (last ? leave() : setAt(at + 1)))}
+          onPress={() => (last ? leave() : setAt(at + 1))}
         />
       }
     >

@@ -5,14 +5,12 @@ import { courseOrder, currentLesson, dayStatus } from "@clearing/core";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { Button, Card, Screen, T } from "@/components";
+import { Button, Card, LinkRow, Screen, T } from "@/components";
 import { Spot } from "@/components/art";
 import type { SpotName } from "@/components/art";
 import { useData, useToday } from "@/data";
-import { LinkRow } from "@/screens/tools/link-row";
-import { space } from "@/theme";
+import { space, useRoom } from "@/theme";
 import { NotDurable } from "./not-durable";
-import { useRoom } from "./use-room";
 
 /** Today for someone who cares about a person who finds it hard to let go. */
 export function SupporterToday() {

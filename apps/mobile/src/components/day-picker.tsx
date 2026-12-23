@@ -46,7 +46,7 @@ export function DayPicker({
     >
       <View style={styles.head}>
         {move(lastMonth(month), kitWords.days.earlier, "chevron-left", month > firstOf(min))}
-        <T as="strong" accessibilityLiveRegion="polite">
+        <T as="strong" center accessibilityLiveRegion="polite" style={styles.month}>
           {formatDate(month, { month: "long", year: "numeric" })}
         </T>
         {move(
@@ -94,6 +94,7 @@ export function DayPicker({
 const styles = StyleSheet.create({
   wrap: { borderRadius: radius.card, borderWidth: 1, padding: space.s, gap: space.xs },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  month: { flex: 1 },
   move: { alignItems: "center", justifyContent: "center", borderRadius: radius.pill },
   week: { flexDirection: "row", flexWrap: "wrap" },
   cell: { width: `${100 / 7}%`, minWidth: 0 },

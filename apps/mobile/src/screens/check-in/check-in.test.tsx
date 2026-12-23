@@ -8,7 +8,10 @@ const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGo
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useFocusEffect: () => {} }));
+jest.mock("expo-router", () => ({
+  ...jest.requireActual<object>("@/testing/router"),
+  useRouter: () => mockRouter,
+}));
 const mockNow = new Date("2027-06-19T20:00:00").getTime();
 jest.mock("@/services/clock", () => ({
   ...jest.requireActual<object>("@/services/clock"),

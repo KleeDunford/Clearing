@@ -4,8 +4,7 @@ import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Icon, T, Tap } from "@/components";
 import type { IconName } from "@/components";
-import { radius, space, useTheme } from "@/theme";
-import { useRoom } from "./use-room";
+import { radius, space, useRoom, useTheme } from "@/theme";
 
 /** At the top of the page on every day, so nobody in trouble has to look for it. */
 export function HelpCorner() {

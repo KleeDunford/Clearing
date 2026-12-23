@@ -2,6 +2,7 @@ import { gladeOf, patchMain, put, rewardReflection, VISITOR_NAMES } from "@clear
 import type { Change, Data, Visit } from "@clearing/core";
 import { glade, thankYouNote, visitorWords, VISITOR_WORDS } from "@clearing/content/glade";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { setDoubleTap } from "@/components/steady";
 import { store } from "@/data";
 import { now } from "@/services/clock";
 import { pagesOf } from "./parts/pages";
@@ -10,18 +11,16 @@ import { GladeScreen } from "./index";
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
+  ...jest.requireActual<object>("@/testing/router"),
   useRouter: () => ({ push: mockPush }),
-  useIsFocused: () => true,
-  useFocusEffect: () => undefined,
 }));
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
 }));
-// Every look at the clock is a second later, so no two taps here are a double tap, unless it stops.
-const mockClock = { time: new Date(2027, 0, 5, 20, 0).getTime(), step: 1000 };
+let mockTime = new Date(2027, 0, 5, 20, 0).getTime();
 jest.mock("@/services/clock", () => ({
   ...jest.requireActual<object>("@/services/clock"),
-  now: () => (mockClock.time += mockClock.step),
+  now: () => (mockTime += 1000),
 }));
 
 const DATE = "2027-01-05";
@@ -86,7 +85,7 @@ describe("the screen", () => {
       for (const change of changes) await store.commit(change(store.getData()));
     });
   beforeEach(async () => {
-    mockClock.step = 1000;
+    setDoubleTap(0);
     await store.erase();
     mockPush.mockClear();
   });
@@ -116,11 +115,11 @@ describe("the screen", () => {
     await fill((data) => rewardReflection(data, DATE, now()));
     await render(<GladeScreen />);
     await press("The basket");
+    setDoubleTap(450);
     await press(glade.passOn.title("basket"));
-    mockClock.step = 100;
     await press(glade.passOn.to("robin"));
     expect(gladeOf(store.getData()).spots).toContain("basket");
-    mockClock.step = 1000;
+    setDoubleTap(0);
     await press(glade.passOn.to("robin"));
     expect(gladeOf(store.getData()).spots).not.toContain("basket");
     expect(Object.values(store.getData().thankYous)).toHaveLength(1);

@@ -7,19 +7,15 @@ import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { space } from "@/theme";
 import { Prose } from "./prose";
-import type { Steady } from "./use-steady";
 
 /** Who it goes to. Every button is the same: nobody here is the right answer. */
 export function PassOnTo({
   thingId,
   here,
-  steady,
   onGiven,
 }: {
   thingId: ThingId;
   here: readonly Visit[];
-  /** The page's own, so that the tap that brought this here can't also give the thing away. */
-  steady: Steady;
   onGiven: (visitorId: VisitorId) => void;
 }) {
   const give = (visitorId: VisitorId) => {
@@ -36,7 +32,7 @@ export function PassOnTo({
             key={visitorId}
             kind="secondary"
             label={glade.passOn.to(visitorId)}
-            onPress={() => steady(() => give(visitorId))}
+            onPress={() => give(visitorId)}
           />
         ))}
       </View>

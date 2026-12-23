@@ -7,6 +7,7 @@ export * from "./field";
 export * from "./flow";
 export * from "./help-link";
 export * from "./icon";
+export * from "./lines";
 export * from "./more";
 export * from "./notice";
 export * from "./photo";

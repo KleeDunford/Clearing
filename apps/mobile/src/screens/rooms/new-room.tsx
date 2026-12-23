@@ -10,9 +10,8 @@ import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { CheckList, CheckRow } from "./check-row";
 import { KindPicker } from "./kind-picker";
-import { useLeave, useNoSwipeBack } from "./leave";
+import { useLeave } from "./leave";
 import { PurposePicker } from "./purpose-picker";
-import { useSteadyTap } from "./steady-tap";
 
 type Step = "kind" | "name" | "purpose" | "steps";
 
@@ -20,7 +19,6 @@ type Step = "kind" | "name" | "purpose" | "steps";
 export function NewRoom() {
   const router = useRouter();
   const leave = useLeave("/rooms");
-  const { steady } = useSteadyTap();
   const words = roomWords.form;
   // Made once, so a double tap on Save can't add the room twice.
   const [id] = useState(() => makeId(now(), randomUUID()));
@@ -30,7 +28,6 @@ export function NewRoom() {
   const [purpose, setPurpose] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const [leaving, setLeaving] = useState(false);
-  useNoSwipeBack(kind !== null);
 
   // A name is asked for only when the kind of room doesn't tell this one apart.
   const usual = kind ? roomWords.kinds[kind].name : "";
@@ -69,7 +66,7 @@ export function NewRoom() {
     <Button
       kind={answered ? "primary" : "secondary"}
       label={answered ? words.next : words.skip}
-      onPress={() => steady(() => goTo(1))}
+      onPress={() => goTo(1)}
     />
   );
   const confirm = (
@@ -92,9 +89,7 @@ export function NewRoom() {
       <Flow
         {...shared}
         title={words.kind}
-        footer={
-          <Button label={words.next} disabled={!kind} onPress={() => steady(() => goTo(1))} />
-        }
+        footer={<Button label={words.next} disabled={!kind} onPress={() => goTo(1)} />}
       >
         <KindPicker value={kind} onChange={pickKind} />
         {confirm}
@@ -137,7 +132,7 @@ export function NewRoom() {
       {...shared}
       title={words.steps.title}
       help={words.steps.help}
-      footer={<Button label={words.save} onPress={() => steady(save)} />}
+      footer={<Button label={words.save} onPress={save} />}
     >
       <View>
         <CheckList label={words.steps.title}>

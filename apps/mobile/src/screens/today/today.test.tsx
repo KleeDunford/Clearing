@@ -2,11 +2,15 @@ import { today as words } from "@clearing/content/today";
 import { DAY_MS, patchMain, put } from "@clearing/core";
 import type { SortSession } from "@clearing/core";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { setDoubleTap } from "@/components/steady";
 import { store } from "@/data";
 import { TodayScreen } from "./index";
 
 const mockRouter = { push: jest.fn(), dismissTo: jest.fn() };
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useFocusEffect: () => {} }));
+jest.mock("expo-router", () => ({
+  ...jest.requireActual<object>("@/testing/router"),
+  useRouter: () => mockRouter,
+}));
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
@@ -57,10 +61,12 @@ afterEach(() => jest.useRealTimers());
 
 it("answers the let-go pile in place, and takes an answer back", async () => {
   await render(<TodayScreen />);
+  setDoubleTap(450);
   await press(words.letGo.kept);
   // The second tap of an unsteady hand lands on whatever took the question's place.
   await press(words.helpNow.items.tempted.title);
   expect(mockRouter.push).not.toHaveBeenCalled();
+  setDoubleTap(0);
   expect(plan()).toBeNull();
   expect(screen.getByText(words.letGo.said.kept)).toBeTruthy();
   expect(screen.queryByText(words.letGo.left)).toBeNull();

@@ -2,14 +2,21 @@ import { COURSE_DAYS } from "@clearing/content/course";
 import { learnWords, lessonWords } from "@clearing/content/learn";
 import { saveCard } from "@clearing/core";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { changed, setDoubleTap } from "@/components/steady";
 import { store } from "@/data";
 import { CourseDayScreen } from "./index";
 
-const mockRouter = { back: jest.fn(), canGoBack: () => true, push: jest.fn(), replace: jest.fn() };
-jest.mock("expo-router", () => {
-  const { useEffect } = jest.requireActual<typeof import("react")>("react");
-  return { useRouter: () => mockRouter, useFocusEffect: useEffect };
-});
+// The root layout tells the guard when the page changes. Here, going back does.
+const mockRouter = {
+  back: jest.fn(() => changed()),
+  canGoBack: () => true,
+  push: jest.fn(),
+  replace: jest.fn(),
+};
+jest.mock("expo-router", () => ({
+  ...jest.requireActual<object>("@/testing/router"),
+  useRouter: () => mockRouter,
+}));
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
@@ -28,9 +35,13 @@ const titled = (title: string) => expect(screen.getByRole("header", { name: titl
 beforeEach(async () => {
   jest.useFakeTimers({ now: new Date("2027-01-05T10:00:00") });
   jest.clearAllMocks();
+  setDoubleTap(450);
   await store.erase();
 });
-afterEach(() => jest.useRealTimers());
+afterEach(() => {
+  setDoubleTap(0);
+  jest.useRealTimers();
+});
 
 it("goes from card to card without needing answers, and finishes once", async () => {
   const { cards, closing } = COURSE_DAYS["me-1"]!;

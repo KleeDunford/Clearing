@@ -1,5 +1,5 @@
-import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useFocusEffect, useNavigation } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { BackHandler, Platform } from "react-native";
 import { StepSwap } from "./motion";
@@ -38,6 +38,13 @@ export function Flow({
 }: FlowProps) {
   const [shown, setShown] = useState({ step, progress, back: false });
   if (shown.step !== step) setShown({ step, progress, back: progress < shown.progress });
+
+  // An iPhone's swipe from the edge would leave the whole flow without asking, not go one step back.
+  const navigation = useNavigation();
+  useEffect(() => {
+    navigation.setOptions({ gestureEnabled: false });
+    return () => navigation.setOptions({ gestureEnabled: true });
+  }, [navigation]);
 
   const goBack = onBack ?? onClose;
   // Only while this flow is in front: a screen opened from it has its own way back.

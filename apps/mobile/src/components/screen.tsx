@@ -1,10 +1,10 @@
 import { kitWords } from "@clearing/content/kit";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
-import { useCallback, useImperativeHandle, useRef } from "react";
+import { useCallback, useImperativeHandle, useRef, useState } from "react";
 import type { ReactNode, Ref } from "react";
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from "react-native";
-import type { ScrollViewInstance } from "react-native";
+import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { radius, size, space, useTheme } from "@/theme";
 import { Icon } from "./icon";
@@ -53,13 +53,14 @@ export function Screen({
   scrollRef,
   testID,
 }: ScreenProps) {
-  const { color } = useTheme();
+  const { color, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const scroller = useRef<ScrollViewInstance>(null);
   useImperativeHandle(scrollRef, () => scroller.current!);
   const scrollToTop = useCallback(() => scroller.current?.scrollTo({ y: 0, animated: false }), []);
   const { reveal, onScroll } = useRevealIn(scroller);
+  const below = useMoreBelow();
   const goBack =
     typeof back === "function"
       ? back
@@ -119,7 +120,12 @@ export function Screen({
           style={styles.fill}
           contentContainerStyle={[styles.scroll, !hasBar && styles.noBar]}
           keyboardShouldPersistTaps="handled"
-          onScroll={onScroll}
+          onScroll={(e) => {
+            onScroll(e);
+            below.onScroll(e);
+          }}
+          onLayout={(e) => below.measure({ seen: e.nativeEvent.layout.height })}
+          onContentSizeChange={(_width, height) => below.measure({ all: height })}
           scrollEventThrottle={32}
         >
           {body}
@@ -136,6 +142,8 @@ export function Screen({
               backgroundColor: color.page,
               paddingBottom: Math.max(insets.bottom, space.l),
             },
+            // Words can end just at the fold. The shadow says there is more behind the buttons.
+            scroll && below.more && { boxShadow: `0 -8px 14px -6px ${isDark ? "#000A" : "#0003"}` },
           ]}
         >
           <View style={styles.footerInner}>{footer}</View>
@@ -143,6 +151,23 @@ export function Screen({
       ) : null}
     </KeyboardAvoidingView>
   );
+}
+
+/** Whether some of the page is still out of sight at the bottom. */
+function useMoreBelow() {
+  const [more, setMore] = useState(false);
+  const size = useRef({ all: 0, seen: 0, at: 0 });
+  const measure = useCallback((part: Partial<typeof size.current>) => {
+    Object.assign(size.current, part);
+    const { all, seen, at } = size.current;
+    // The last bit is only the space under the words.
+    setMore(seen > 0 && all - seen - at > space.xxl);
+  }, []);
+  const onScroll = useCallback(
+    (e: NativeSyntheticEvent<NativeScrollEvent>) => measure({ at: e.nativeEvent.contentOffset.y }),
+    [measure],
+  );
+  return { more, measure, onScroll };
 }
 
 const styles = StyleSheet.create({

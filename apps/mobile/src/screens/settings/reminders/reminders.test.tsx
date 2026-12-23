@@ -14,7 +14,10 @@ jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
 );
-jest.mock("expo-router", () => ({ useRouter: () => ({ canGoBack: () => true, back: jest.fn() }) }));
+jest.mock("expo-router", () => ({
+  ...jest.requireActual<object>("@/testing/router"),
+  useRouter: () => ({ canGoBack: () => true, back: jest.fn() }),
+}));
 
 const phone = jest.mocked(Notifications);
 type Answer = Awaited<ReturnType<typeof Notifications.getPermissionsAsync>>;

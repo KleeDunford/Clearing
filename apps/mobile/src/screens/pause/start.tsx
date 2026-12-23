@@ -3,11 +3,11 @@ import { waitingList } from "@clearing/core";
 import type { PauseLength } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { Button, Screen, T } from "@/components";
+import { Button, LinkRow, Screen, T } from "@/components";
+import { Spot } from "@/components/art";
 import type { SpotName } from "@/components/art";
 import { useData, useToday } from "@/data";
 import { space } from "@/theme";
-import { Row } from "../reframes/row";
 
 export const lengthArt: Record<PauseLength, SpotName> = {
   quick: "bag",
@@ -21,8 +21,9 @@ export function Start({ onStart }: { onStart: (length: PauseLength) => void }) {
   const waiting = waitingList(useData(), useToday()).length > 0;
   const { title, lede, lengthLabel } = pauseWords.start;
   const row = (length: PauseLength) => ({
-    ...lengthLabels[length],
-    art: lengthArt[length],
+    title: lengthLabels[length].label,
+    detail: lengthLabels[length].detail,
+    art: <Spot name={lengthArt[length]} size={56} />,
     onPress: () => onStart(length),
   });
   return (
@@ -30,10 +31,10 @@ export function Start({ onStart }: { onStart: (length: PauseLength) => void }) {
       <View style={styles.list}>
         <T as="heading">{lengthLabel}</T>
         {/* The quick one stands out: it is for someone with the thing in their hand. */}
-        <Row {...row("quick")} boxed />
+        <LinkRow {...row("quick")} boxed />
         <View>
-          <Row {...row("full")} />
-          <Row {...row("trip")} line />
+          <LinkRow {...row("full")} first />
+          <LinkRow {...row("trip")} />
         </View>
       </View>
       {waiting ? (

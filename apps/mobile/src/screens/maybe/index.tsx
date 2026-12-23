@@ -5,7 +5,6 @@ import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Empty, RowCard, Screen, T, Tap } from "@/components";
-import { SteadyPage } from "@/components/steady";
 import { useData, useToday } from "@/data";
 import { space, useTheme } from "@/theme";
 
@@ -31,44 +30,38 @@ export function MaybeBoxesScreen() {
     );
 
   return (
-    <SteadyPage>
-      <Screen
-        back
-        title={maybeWords.title}
-        lede={maybeWords.lede}
-        footer={
-          <Button
-            kind={due.length ? "secondary" : "primary"}
-            label={maybeWords.add}
-            onPress={add}
-          />
-        }
-      >
-        {due.length ? (
-          <Section title={maybeWords.dueTitle}>
-            {due.map((box) => (
-              <RowCard
-                key={box.id}
-                tone="brandWash"
-                title={box.label || maybeWords.noName}
-                detail={box.where}
-                onPress={() => show(box)}
-              />
-            ))}
-          </Section>
-        ) : null}
-        {waiting.length ? (
-          <Section title={maybeWords.waitingTitle}>
-            <Lines boxes={waiting} detail={(b) => maybeWords.opensOn(b.revisitOn)} onPress={show} />
-          </Section>
-        ) : null}
-        {decided.length ? (
-          <Section title={maybeWords.decidedTitle}>
-            <Lines boxes={decided} detail={maybeDecidedLine} onPress={show} />
-          </Section>
-        ) : null}
-      </Screen>
-    </SteadyPage>
+    <Screen
+      back
+      title={maybeWords.title}
+      lede={maybeWords.lede}
+      footer={
+        <Button kind={due.length ? "secondary" : "primary"} label={maybeWords.add} onPress={add} />
+      }
+    >
+      {due.length ? (
+        <Section title={maybeWords.dueTitle}>
+          {due.map((box) => (
+            <RowCard
+              key={box.id}
+              tone="brandWash"
+              title={box.label || maybeWords.noName}
+              detail={box.where}
+              onPress={() => show(box)}
+            />
+          ))}
+        </Section>
+      ) : null}
+      {waiting.length ? (
+        <Section title={maybeWords.waitingTitle}>
+          <Lines boxes={waiting} detail={(b) => maybeWords.opensOn(b.revisitOn)} onPress={show} />
+        </Section>
+      ) : null}
+      {decided.length ? (
+        <Section title={maybeWords.decidedTitle}>
+          <Lines boxes={decided} detail={maybeDecidedLine} onPress={show} />
+        </Section>
+      ) : null}
+    </Screen>
   );
 }
 

@@ -94,7 +94,7 @@ export function Chips<V extends string | number>({
 }: ManyProps<V>) {
   const { color } = useTheme();
   return (
-    <View accessibilityLabel={label} role="group" style={styles.chips}>
+    <View accessibilityLabel={label} role={single ? "radiogroup" : "group"} style={styles.chips}>
       {options.map((o) => {
         const on = value.includes(o.value);
         return (
@@ -105,19 +105,20 @@ export function Chips<V extends string | number>({
                 on ? value.filter((v) => v !== o.value) : single ? [o.value] : [...value, o.value],
               )
             }
-            accessibilityRole="checkbox"
+            accessibilityRole={single ? "radio" : "checkbox"}
             accessibilityState={{ checked: on }}
             aria-checked={on}
             accessibilityLabel={o.label}
             style={[
               styles.chip,
+              on && styles.chipOn,
               {
                 backgroundColor: on ? color.brand : color.card,
                 borderColor: on ? color.brand : color.lineStrong,
               },
             ]}
           >
-            {on && <Icon name="check" size={18} color={color.onBrand} />}
+            {on && <Icon name="check" size={CHECK} color={color.onBrand} />}
             <T as="label" tone={on ? "onBrand" : "ink"} style={styles.chipText}>
               {o.label}
             </T>
@@ -127,6 +128,12 @@ export function Chips<V extends string | number>({
     </View>
   );
 }
+
+// The check mark takes its room from the sides, so a picked chip is no wider than before and the
+// ones after it stay where they were.
+const CHIP_SIDE = space.l + 4;
+const CHECK = 18;
+const CHECK_GAP = 6;
 
 const styles = StyleSheet.create({
   list: { gap: space.s + 2 },
@@ -153,13 +160,14 @@ const styles = StyleSheet.create({
   chip: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: CHECK_GAP,
     minHeight: size.target,
     maxWidth: "100%",
     borderRadius: radius.pill,
     borderWidth: 1.5,
-    paddingHorizontal: space.l + 2,
+    paddingHorizontal: CHIP_SIDE,
     paddingVertical: space.s,
   },
+  chipOn: { paddingHorizontal: CHIP_SIDE - (CHECK + CHECK_GAP) / 2 },
   chipText: { flexShrink: 1 },
 });

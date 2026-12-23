@@ -16,7 +16,6 @@ import { MoreToDo } from "./more";
 import { NotDurable } from "./not-durable";
 import { Offer } from "./offer";
 import { RightNow } from "./right-now";
-import { useSteady } from "./use-steady";
 import { Visitors } from "./visitors";
 import { wordsFor } from "./words";
 
@@ -29,10 +28,8 @@ export function MyToday() {
   const date = journalDateFor(now);
   const plan = todayPlan(data, now, DAYS);
   const router = useRouter();
-  const steady = useSteady();
-  const letGo = useLetGo(steady);
-  // An answer about a let-go pile brings something else under the finger. A second tap is let go.
-  const open = (route: string) => steady(() => router.push(route as Href));
+  const letGo = useLetGo();
+  const open = (route: string) => router.push(route as Href);
   const glade = gladeView(data, date);
   const done = plan.mood === "done";
   const settled = plan.mood !== "first";

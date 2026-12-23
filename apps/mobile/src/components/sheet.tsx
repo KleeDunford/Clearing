@@ -11,6 +11,7 @@ import { Reveal } from "./reveal";
 import { Icon } from "./icon";
 import { arrive } from "./motion/timing";
 import { Tap } from "./pressable";
+import { isDoubleTap, useChanged } from "./steady";
 import { focusOn, ScrollToTop } from "./step";
 import { T } from "./text";
 
@@ -30,6 +31,7 @@ export function Sheet({
   closeButton?: boolean;
 }) {
   const { color, calm } = useTheme();
+  useChanged(open);
   const insets = useSafeAreaInsets();
   const heading = useRef<TextInstance>(null);
   const scroller = useRef<ScrollViewInstance>(null);
@@ -49,7 +51,7 @@ export function Sheet({
         {/* A shortcut for fingers. Screen readers and keyboards have the buttons. */}
         <View
           onStartShouldSetResponder={() => true}
-          onResponderRelease={onClose}
+          onResponderRelease={() => !isDoubleTap() && onClose()}
           style={[StyleSheet.absoluteFill, { backgroundColor: color.scrim }]}
         />
         <Animated.View

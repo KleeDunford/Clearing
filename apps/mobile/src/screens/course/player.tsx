@@ -11,12 +11,10 @@ import { GameFooter, LastCardFooter } from "./footer";
 import { useLesson } from "./use-lesson";
 import { useShort } from "./use-short";
 import { useSortGame } from "./use-sort-game";
-import { useSteady } from "./use-steady";
 
 /** Plays one lesson, a card at a time. Every question can be left: the main button moves on. */
 export function LessonPlayer({ day }: { day: CourseDay }) {
   const router = useRouter();
-  const steady = useSteady();
   const { index, answers, answer, type, goTo, finish, finished, rereading } = useLesson(day);
   const card = day.cards[index]!;
   const game = useSortGame(card, answers, answer);
@@ -27,8 +25,8 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
   const drawing = drawingSize(card, short);
   const endingTitle = useEndingTitle(day);
 
-  const leave = () => steady(() => (router.canGoBack() ? router.back() : router.replace("/learn")));
-  const next = () => steady(() => goTo(index + 1));
+  const leave = () => (router.canGoBack() ? router.back() : router.replace("/learn"));
+  const next = () => goTo(index + 1);
 
   if (finished)
     return (
@@ -55,7 +53,7 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
       // The piles at the end of the sorting practice are read from the top, like a new card.
       step={game?.over ? `${card.id}-piles` : card.id}
       progress={(index + 1) / day.cards.length}
-      onBack={index > 0 ? () => steady(() => goTo(index - 1)) : undefined}
+      onBack={index > 0 ? () => goTo(index - 1) : undefined}
       onClose={leave}
       above={
         <View style={styles.above}>
@@ -70,24 +68,20 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
       title={card.title}
       footer={
         game && !game.over ? (
-          <GameFooter game={game} onNext={() => steady(game.next)} onSkip={next} />
+          <GameFooter game={game} onNext={game.next} onSkip={next} />
         ) : isLast ? (
           <LastCardFooter
             label={card.button}
             tool={tool}
             onFinish={() => {
-              if (rereading) {
-                finish();
-                leave();
-              } else steady(finish);
+              finish();
+              if (rereading) leave();
             }}
-            onTool={(route: ToolRoute) =>
-              steady(() => {
-                finish();
-                // In place of the lesson, so coming back from the tool doesn't lead here again.
-                router.replace(route);
-              })
-            }
+            onTool={(route: ToolRoute) => {
+              finish();
+              // In place of the lesson, so coming back from the tool doesn't lead here again.
+              router.replace(route);
+            }}
           />
         ) : (
           <>

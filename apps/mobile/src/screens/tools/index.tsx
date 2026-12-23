@@ -2,9 +2,8 @@ import { tools } from "@clearing/content/tools";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { Screen, T } from "@/components";
+import { LinkRow, Screen, T } from "@/components";
 import { space } from "@/theme";
-import { LinkRow } from "./link-row";
 
 /** The tabs are under this page, so going to one goes back to them. */
 const TABS = ["/rooms", "/patterns"];

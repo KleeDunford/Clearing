@@ -1,5 +1,5 @@
 import { useWindowDimensions } from "react-native";
-import { useTheme } from "@/theme";
+import { useTheme } from "./index";
 
 /** As far as <T> lets the phone's own text size grow the words. */
 const MOST = 1.6;

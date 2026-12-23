@@ -5,7 +5,6 @@ import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Button, Empty, Screen } from "@/components";
 import { StepSwap } from "@/components/motion";
-import { Steady } from "@/components/steady";
 import { useData, useToday } from "@/data";
 import { BoxForm } from "./box-form";
 import { BoxPage } from "./box-page";
@@ -30,15 +29,9 @@ export function MaybeRevisitScreen({ id }: { id: string }) {
 
   if (id === "new")
     return (
-      <Steady on={made ? "saved" : "new"}>
-        <StepSwap stepKey={made ? "saved" : "new"}>
-          {made ? (
-            <Saved box={made} onDone={leave} />
-          ) : (
-            <BoxForm onSaved={setMade} onLeave={leave} />
-          )}
-        </StepSwap>
-      </Steady>
+      <StepSwap stepKey={made ? "saved" : "new"}>
+        {made ? <Saved box={made} onDone={leave} /> : <BoxForm onSaved={setMade} onLeave={leave} />}
+      </StepSwap>
     );
   if (!box) return <Missing />;
   return (

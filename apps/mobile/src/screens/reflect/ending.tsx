@@ -13,7 +13,6 @@ import { useData } from "@/data";
 import { isVisitor, VisitorPortrait } from "@/screens/glade/art/characters";
 import { radius, space, useTheme } from "@/theme";
 import { Later } from "./later";
-import type { Go } from "./look-back";
 import { Quote } from "./quote";
 import { Spring } from "./spring";
 
@@ -110,24 +109,16 @@ function opening(text: string): string {
   return first.length < 30 && second ? `${first} ${second}` : first;
 }
 
-export function Goodnight({
-  visit,
-  onDone,
-  go,
-}: {
-  visit: Visit | null;
-  onDone: () => void;
-  go: Go;
-}) {
+export function Goodnight({ visit, onDone }: { visit: Visit | null; onDone: () => void }) {
   const router = useRouter();
-  if (!visit) return <Button label={reflect.closing.done} onPress={go(onDone)} />;
+  if (!visit) return <Button label={reflect.closing.done} onPress={onDone} />;
   return (
     <>
       <Button
         label={glade.visitors.listen(visit.visitorId)}
-        onPress={go(() => router.dismissTo("/glade"))}
+        onPress={() => router.dismissTo("/glade")}
       />
-      <Button label={reflect.closing.done} kind="quiet" onPress={go(onDone)} />
+      <Button label={reflect.closing.done} kind="quiet" onPress={onDone} />
     </>
   );
 }
