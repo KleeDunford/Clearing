@@ -68,7 +68,8 @@ export function StepSwap({
   );
 }
 
-function focusOn(title: TextInstance | null) {
+/** Moves a screen reader or the keyboard to a title. */
+export function focusOn(title: TextInstance | null) {
   if (!title) return;
   if (Platform.OS === "web") {
     const element = title as unknown as HTMLElement;

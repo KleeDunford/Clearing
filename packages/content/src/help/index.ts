@@ -8,6 +8,8 @@
  * Outside the course, this is the one place that may say "hoarding" (BRIEF, section 3).
  */
 
+export { helpScreen } from "./screen";
+
 /** A button. The label always shows the number, so it still helps on a computer that can't call. */
 export interface HelpAction {
   kind: "call" | "text" | "web";
@@ -61,7 +63,7 @@ const emergency: HelpResource = {
   id: "911",
   name: "911",
   what: "Fire, ambulance or police, at any time.",
-  note: "Call if you can. If you can't speak, try a text. Texting 911 works in many places, not all, and a message comes back if it didn't go through.",
+  note: "If you can't speak, try a text. It doesn't reach 911 everywhere.",
   actions: [
     { kind: "call", label: "Call 911", spoken: "Call 9 1 1", href: "tel:911" },
     { kind: "text", label: "Text 911", spoken: "Text 9 1 1", href: "sms:911" },
@@ -74,7 +76,7 @@ const lifeline: HelpResource = {
   id: "988",
   name: "988 Lifeline",
   what: "Someone to talk to about suicide, or any time it all feels like too much.",
-  note: "Free and private, day and night. In English and Spanish.",
+  note: "You don't have to be sure it's serious enough. The 988 Lifeline is free and private, day and night, in English and Spanish.",
   actions: [
     { kind: "call", label: "Call 988", spoken: "Call 9 8 8", href: "tel:988" },
     { kind: "text", label: "Text 988", spoken: "Text 9 8 8", href: "sms:988" },
@@ -306,11 +308,10 @@ const sections: HelpSection[] = [
   {
     id: "danger",
     title: "I'm in danger now",
-    intro: "Fire, smoke, a smell of gas, someone hurt, someone hurting you, or you can't get out.",
+    intro: "Fire, someone hurt, someone hurting you, or you can't get out.",
     tips: [
       "If there's fire, smoke or gas, get out now and call from outside. Everything else can wait.",
-      "Say where you are first, with the apartment number.",
-      "Say which doors and paths are blocked, so they can reach you.",
+      "Say where you are first, then which doors and paths are blocked.",
     ],
     resources: [emergency, domesticViolence],
   },
@@ -318,7 +319,7 @@ const sections: HelpSection[] = [
     id: "hardTime",
     title: "I'm having a very hard time",
     intro:
-      "If you're thinking about ending your life, or tonight feels like too much, talk to someone now. You don't have to be sure it's serious enough.",
+      "If you're thinking about ending your life, or tonight feels like too much, talk to someone now.",
     resources: [lifeline, crisisTextLine],
   },
   {
@@ -407,7 +408,7 @@ export const help = {
   outsideUS: {
     title: "Outside the United States",
     intro:
-      "The numbers above work in the US. If you're in danger somewhere else, call your local emergency number.",
+      "The numbers in Help work in the US. If you're in danger somewhere else, call your local emergency number.",
     resources: [findAHelpline],
     note: "The International OCD Foundation's directory also lists help in other countries.",
   },
