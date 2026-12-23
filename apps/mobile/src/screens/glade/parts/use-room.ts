@@ -14,7 +14,7 @@ export function useRoom() {
 
   // The parts round the words, as listen-page lays them out. Nothing is lost when this is a line
   // off: the page scrolls. It is close enough that hardly anybody has to.
-  const head = small ? 64 + 24 + Math.max(84, tight ? 0 : 108 * textScale) : hero + 100 * textScale;
+  const head = small ? 64 + 24 + Math.max(84, 108 * textScale) : hero + 100 * textScale;
   const page = height - insets.bottom - head - (small ? insets.top : 0);
   const line = 35 * textScale;
   const letters = (Math.min(width - 2 * space.xl, size.page) / (22 * textScale)) * 2.2;

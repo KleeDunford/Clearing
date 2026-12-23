@@ -235,7 +235,7 @@ function Row({ choice, onPress }: { choice: Choice; onPress: () => void }) {
   const style = [styles.row, { borderTopColor: color.line }];
   const inside = (
     <>
-      <Picture kind={kind} size={narrow ? 64 : 104} />
+      <Picture kind={kind} size={narrow ? 64 : 92} />
       <View style={styles.words}>
         <T as="strong">{title}</T>
         {details.map((text) => (
@@ -243,7 +243,7 @@ function Row({ choice, onPress }: { choice: Choice; onPress: () => void }) {
             {text}
           </T>
         ))}
-        {options && <LooseSeeds count={takes} size={14} />}
+        {options && <LooseSeeds count={takes} size={13} />}
       </View>
     </>
   );

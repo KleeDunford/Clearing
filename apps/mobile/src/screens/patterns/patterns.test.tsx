@@ -64,7 +64,7 @@ it("says it in a sentence, draws it, and leads to one thing to do", async () => 
     Object.values(data.sorts).map((value) => ({ collection: "sorts", id: value.id, value })),
   );
   await render(<PatternsScreen />);
-  screen.getByText("Sorting was easier than you guessed, 3 of the last 3 times.");
+  screen.getByText("The last 3 times, sorting was easier than you guessed.");
   // A screen reader gets the numbers in place of the glasses.
   screen.getByLabelText("You guessed 8. The hardest moment was 5.");
   // The rest is folded away.

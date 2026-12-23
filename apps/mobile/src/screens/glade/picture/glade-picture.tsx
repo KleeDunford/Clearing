@@ -17,7 +17,7 @@ import { isDark, isNight, nearer, presence, whereTheyStand } from "./places";
 const BED: Record<string, number> = { bluebells: 0, poppies: 1, heather: 3, primroses: 4 };
 const MEAL: Spot = { x: 392, y: 396, scale: 0.62 };
 /** In the open grass at the front, between the two nearest spots. */
-const BIRDS: Spot = { x: 398, y: 492, scale: 0.86 };
+const BIRDS: Spot = { x: 398, y: 488, scale: 1.25 };
 
 export interface GladePictureProps {
   width: number;

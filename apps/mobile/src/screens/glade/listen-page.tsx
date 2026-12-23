@@ -175,7 +175,7 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
       footer={footers[step.at]}
     >
       <StepSwap stepKey={visit.id}>
-        <VisitorHead id={speaker} lines={room.tight ? about.slice(1) : about} portrait={portrait} />
+        <VisitorHead id={speaker} lines={about} portrait={portrait} />
         <StepSwap
           stepKey={step.at === "words" ? `words ${step.page}` : step.at}
           direction={place.back ? "back" : "forward"}

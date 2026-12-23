@@ -145,6 +145,12 @@ const feelingRules = (feeling: string) => [
   `When I’m ${feeling}, anything I want waits a day.`,
 ];
 
+/** "The last 3 times, …" when it was every time, and otherwise "…, 5 of the last 6 times". */
+const often = (times: number, of: number, what: string) =>
+  times === of
+    ? `The last ${of} times, ${what}.`
+    : `${what.charAt(0).toUpperCase()}${what.slice(1)}, ${times} of the last ${of} times.`;
+
 /* --------------------------------------------------------------------- words */
 
 export const patternWords = {
@@ -166,7 +172,7 @@ export const patternWords = {
     body: "Your notes don’t point to one day, one place or one feeling. That’s worth knowing too.",
   },
   /** Under the drawing on the empty page. */
-  example: "Sorting was easier than you guessed, 3 of the last 3 times.",
+  example: "The last 3 times, sorting was easier than you guessed.",
   more: "See more",
   less: "See less",
   waiting: "Still to come",
@@ -192,11 +198,15 @@ export const patternWords = {
   headline(h: Headline, name = ""): string {
     switch (h.code) {
       case "easier":
-        return `Sorting was easier than you guessed, ${h.times} of the last ${h.sessions.length} times.`;
+        return often(h.times, h.sessions.length, "sorting was easier than you guessed");
       case "harder":
-        return `Sorting was harder than you guessed, ${h.times} of the last ${h.sessions.length} times.`;
+        return often(h.times, h.sessions.length, "sorting was harder than you guessed");
       case "eased":
-        return `The hard feeling had come down by the end, ${h.times} of the last ${h.sessions.length} times you sorted.`;
+        return often(
+          h.times,
+          h.sessions.length,
+          "the hard feeling had come down by the end of a sort",
+        );
       case "roomBetter":
         return `${name}: this room works better for you than when you first rated it.`;
       case "helped":

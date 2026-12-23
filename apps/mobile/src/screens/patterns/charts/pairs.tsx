@@ -4,7 +4,7 @@ import { Glass, GLASS_SHAPE } from "@/components/art/glass";
 import { space } from "@/theme";
 import { useWordScale } from "./chart";
 
-const HEIGHT = 58;
+const HEIGHT = 54;
 const IN_A_ROW = 3;
 
 /**

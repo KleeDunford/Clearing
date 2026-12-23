@@ -87,6 +87,9 @@ test("numbers read as sentences", () => {
   expect(patternWords.headline(headlines[0]!)).toBe(
     "Sorting was easier than you guessed, 3 of the last 4 times.",
   );
+  expect(patternWords.headline(headlines[1]!)).toBe(
+    "The last 4 times, sorting was harder than you guessed.",
+  );
   expect(patternWords.note(headlines[0]!)).toContain("about 2 points lower");
   expect(patternWords.note(headlines[1]!)).toContain("about 1 point higher");
   expect(patternWords.waitingFor({ unit: "sessions", have: 2, need: 3 })).toBe(

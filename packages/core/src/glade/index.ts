@@ -135,7 +135,7 @@ export function rewardReflection(data: Data, date: DateKey, now: Ms): Change[] {
       hash(date, profileOf(data).createdAt, data.reflections[date]?.createdAt ?? now).toString(36),
   };
   const gifts = giftsDue(data, journalDays(data) + 1);
-  for (const _ of gifts) glade = gift(glade, today);
+  for (let i = 0; i < gifts.length; i++) glade = gift(glade, today);
   const { changes, over } = earnJournalDay(data, date, now);
   if (over) glade = sowWhatIsOver(glade, today);
   return [

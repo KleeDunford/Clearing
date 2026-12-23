@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import { T } from "@/components";
-import { font, space, useTheme } from "@/theme";
+import { font, useTheme } from "@/theme";
 
 /** What somebody says, set like the text of a book: the serif, larger, with room between lines. */
 export function Prose({ children }: { children: string }) {

@@ -238,7 +238,7 @@ export const glade = {
   },
   meal: {
     title: "Set out a meal",
-    line: "Seeds make good bread. Somebody you’ve met comes the next time the spring fills.",
+    line: "Seeds make good bread. Somebody you’ve met will come for it.",
     button: (id: string) => `Set out a meal for ${theVisitor(id)}`,
     done: (id: string) =>
       `There’s a meal out for ${theVisitor(id)}, who’ll come the next time the spring fills.`,
