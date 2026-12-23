@@ -83,10 +83,14 @@ export interface Profile extends Stamped {
   answers: Record<string, string | number | string[]>;
   /** The roadmap: every habit, biggest sticking point first. Empty before the onramp is done. */
   roadmap: HabitKey[];
+  /** When a change to the roadmap was last made or offered, so the app doesn't keep asking. */
+  roadmapAskedOn?: DateKey;
   firstRoomId: Id | null;
   onrampDoneAt: Ms | null;
   /** Set when the person first sees the "this is self-help, not treatment" screen. */
   acknowledgedAt: Ms | null;
+  /** Habits they have said are settled. The first one in `roadmap` not listed here is in focus. */
+  settled?: HabitKey[];
 }
 
 export type ThemeChoice = "system" | "light" | "dark";
@@ -104,7 +108,14 @@ export interface Settings extends Stamped {
   nudge: { on: boolean; time: string; weekdays: number[] };
   /** Hide item names and notes on the Today screen, for shared homes. */
   discreet: boolean;
+  /** The evening look-back shows only what came in, what went out and how the day felt. */
+  shortLookBack?: boolean;
+  /** For each kind of "you may need less of this" offer: not before this date. See needless/. */
+  lessAskAgain?: Partial<Record<LessKind, DateKey>>;
 }
+
+/** What the app can offer to thin out once a habit has settled. */
+export type LessKind = "fewerReminders" | "shorterLookBack" | "nextHabit";
 
 /* ------------------------------------------------------------------- course */
 
