@@ -3,7 +3,7 @@
  * uploaded, never in a backup file (X4). A record holds only the photo's id.
  */
 import { DAY_MS, makeId } from "@clearing/core";
-import type { Id } from "@clearing/core";
+import type { Id, Stamped } from "@clearing/core";
 import { randomUUID } from "expo-crypto";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
@@ -86,10 +86,16 @@ export function usePhoto(id: Id | null): string | null {
  * Deletes photos that nothing points at, left behind when a pause or a memory was started and never
  * saved. Looks for the id anywhere in the data, so an unfinished draft keeps its photo too. Does
  * nothing if any record didn't load, because that record's photo would look forgotten.
+ *
+ * Photos older than everything written here stay as well. An iPhone set up from another one's
+ * iCloud backup has the photos and not the words, and the words may still come from a backup file.
  */
 export function removeOrphans({ data, durable, unreadable }: StoreState) {
   if (!durable || unreadable) return;
-  const old = photoIds().filter((id) => now() - madeAt(id) > DAY_MS);
+  const began = Object.values(data)
+    .flatMap((records) => Object.values(records) as Stamped[])
+    .reduce((first, record) => Math.min(first, record.createdAt || first), Infinity);
+  const old = photoIds().filter((id) => now() - madeAt(id) > DAY_MS && madeAt(id) >= began);
   if (!old.length) return;
   const everything = JSON.stringify(data);
   old.filter((id) => !everything.includes(id)).forEach(deletePhoto);

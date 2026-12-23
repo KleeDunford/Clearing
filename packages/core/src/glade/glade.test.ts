@@ -272,6 +272,23 @@ describe("things", () => {
 });
 
 describe("odd devices and odd data", () => {
+  test("a flight west, where the date comes round again, takes nothing away", () => {
+    // They looked back and planted on the evening of day 30, and landed where it is still day 29.
+    let d = applyChanges(evenings(29), practice(40));
+    d = apply(
+      d,
+      (x) => rewardPractice(x, evening(28)),
+      reflect(30),
+      (x) => plantFlowers(x, "poppies", evening(30)),
+    );
+    d = apply(d, reflect(29), (x) => plantFlowers(x, "heather", evening(29)));
+    for (const day of [29, 30, 31]) {
+      const { spring, flowers } = gladeView(d, dateOf(day));
+      expect(spring).toBe("full");
+      expect(flowers.map((f) => f.kind)).toEqual(["poppies", "heather"]);
+    }
+  });
+
   test("a clock that was once set far ahead does not freeze the glade", () => {
     let d = apply(evenings(6), reflect(400), read(400));
     expect(gladeView(d, dateOf(5)).here).not.toEqual([]);

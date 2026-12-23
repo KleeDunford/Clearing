@@ -5,7 +5,7 @@
  */
 import { applyChanges, emptyData } from "@clearing/core";
 import type { Change, Data } from "@clearing/core";
-import { eraseEverything, loadAll, saveChanges } from "./storage";
+import { eraseEverything, loadAll, onOtherTab, saveChanges } from "./storage";
 
 export interface StoreState {
   data: Data;
@@ -27,6 +27,8 @@ export function createStore() {
   };
   let unsaved: Change[] = [];
   let saving: Promise<void> = Promise.resolve();
+  /** How many times everything was erased, so that a save from before it is never tried again. */
+  let erased = 0;
   const listeners = new Set<() => void>();
   const commitListeners = new Set<CommitListener>();
 
@@ -38,12 +40,14 @@ export function createStore() {
   const flush = () => {
     saving = saving.then(async () => {
       const batch = unsaved;
+      const before = erased;
       if (!batch.length || !state.durable) return;
       unsaved = [];
       try {
         await saveChanges(batch);
         if (state.saveFailed) set({ saveFailed: false });
       } catch {
+        if (before !== erased) return;
         unsaved = [...batch, ...unsaved];
         set({ saveFailed: true });
       }
@@ -66,6 +70,14 @@ export function createStore() {
     async load() {
       const { data, durable, unreadable } = await loadAll();
       set({ data, durable, unreadable: unreadable.length > 0, ready: true });
+      onOtherTab((change) => {
+        const { collection, id, value } = change;
+        // Something newer from this tab is still waiting to be saved.
+        if (unsaved.some((c) => c.collection === collection && c.id === id)) return;
+        const mine = state.data[collection][id] ?? null;
+        if (JSON.stringify(mine) !== JSON.stringify(value))
+          set({ data: applyChanges(state.data, [change]) });
+      });
     },
     /** Applies and saves. Resolves once saved, or once the save has failed and is queued. */
     commit(changes: readonly Change[], options: { remote?: boolean } = {}): Promise<void> {
@@ -78,14 +90,21 @@ export function createStore() {
     retry: flush,
     async erase() {
       const { data } = state;
+      const waiting = unsaved;
+      unsaved = [];
+      erased++;
       // Emptied first, so that sync stops, and can't save a record again while they are deleted.
       set({ data: emptyData() });
-      try {
-        await saving;
-        unsaved = [];
+      const done = saving.then(async () => {
         if (state.durable) await eraseEverything();
+      });
+      // Anything written from here on waits its turn, and is saved after.
+      saving = done.catch(() => {});
+      try {
+        await done;
       } catch (error) {
-        set({ data });
+        set({ data: applyChanges(data, unsaved) });
+        unsaved = [...waiting, ...unsaved];
         throw error;
       }
       set({ unreadable: false, saveFailed: false });

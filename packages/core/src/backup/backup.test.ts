@@ -7,8 +7,9 @@ import { optional } from "./shapes";
 const NOW = 1_800_000_000_000;
 const stamp = (id: string, at: number) => ({ id, createdAt: at, updatedAt: at });
 
-const reflection = (date: string, at: number, learned = ""): Reflection => ({
+const reflection = (date: string, at: number, learned = "", createdAt = at): Reflection => ({
   ...stamp(date, at),
+  createdAt,
   cameIn: [{ id: "c1", what: "A lamp", route: "free", pauseId: null }],
   wentOut: [],
   pauseIds: [],
@@ -83,13 +84,36 @@ test("bringing in the same file again changes nothing", () => {
 
 test("the newer version of a record wins, and nothing is deleted", () => {
   const here = applyChanges(mine, [
-    put("reflections", reflection("2027-01-05", 50, "Edited since")),
+    put("reflections", reflection("2027-01-05", 50, "Edited since", 10)),
     put("reflections", reflection("2027-01-06", 50)),
   ]);
   expect(importChanges(here, opened(file()).backup, NOW)).toEqual([]);
-  const older = applyChanges(emptyData(), [put("reflections", reflection("2027-01-05", 3))]);
+  const older = applyChanges(emptyData(), [
+    put("reflections", { ...reflection("2027-01-05", 3), createdAt: 10, learned: "It hurt" }),
+  ]);
   const after = applyChanges(older, importChanges(older, opened(file()).backup, NOW));
   expect(after.reflections["2027-01-05"]!.learned).toBe("It passed");
+});
+
+test("an evening written on two phones keeps what was written on both", () => {
+  // The new phone was tried out with tonight's look-back before the backup came in.
+  const quiet = { ...reflection("2027-01-05", 50), cameIn: [], feelings: [], dayRating: null };
+  const tried = applyChanges(emptyData(), [put("reflections", quiet)]);
+  const { backup } = opened(file());
+  const after = applyChanges(tried, importChanges(tried, backup, NOW));
+  expect(after.reflections["2027-01-05"]).toMatchObject({
+    learned: "It passed",
+    cameIn: [{ what: "A lamp" }],
+    dayRating: 3,
+  });
+  expect(importChanges(after, backup, NOW + 1)).toEqual([]);
+
+  const both = applyChanges(emptyData(), [
+    put("reflections", reflection("2027-01-05", 50, "Slept badly")),
+  ]);
+  const joined = applyChanges(both, importChanges(both, backup, NOW));
+  expect(joined.reflections["2027-01-05"]!.learned).toBe("It passed\nSlept badly");
+  expect(importChanges(joined, backup, NOW + 1)).toEqual([]);
 });
 
 test("seeds are joined by id and never paid twice", () => {
@@ -130,6 +154,14 @@ test("a file from a clock in the future can't outrank what is written later", ()
   const after = applyChanges(here, importChanges(here, backup, NOW + 20));
   expect(after.reflections["2027-01-05"]!.learned).toBe("Future\nWritten since");
   expect(importChanges(after, backup, NOW + 30)).toEqual([]);
+});
+
+test("a very long evening is in the backup too", () => {
+  const long = "It was a long day. ".repeat(4000);
+  const data = applyChanges(mine, [put("reflections", reflection("2027-01-05", 20, long))]);
+  const { backup, dropped } = opened(file(data));
+  expect(dropped).toBe(0);
+  expect(backup.records.reflections![0]!.learned).toBe(long);
 });
 
 test("a wrong, newer or cut-off file is told apart", () => {
@@ -185,6 +217,8 @@ test("records that could crash the app are left out and counted; the rest come i
 });
 
 test("a single record needs its own id, and the glade its number of spots", () => {
+  expect(readRecord("settings", mine.settings.main, 1)).toEqual(mine.settings.main);
+  expect(readRecord("settings", { ...mine.settings.main, reminder: null }, 1)).toBeNull();
   const glade = mine.glade.main!;
   expect(readRecord("glade", glade, 1)).toEqual(glade);
   expect(readRecord("glade", { ...glade, id: "other" }, 1)).toBeNull();

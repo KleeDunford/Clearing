@@ -408,6 +408,17 @@ test("erasing says so when the sign-in may still be here, and doesn't wait long 
   expect(await forgotten).toBe("failed");
 });
 
+test("erasing ends the sign-in too when nothing was written yet", async () => {
+  const app = await openApp();
+  await signIn(app);
+  await settle(Promise.all([app.store.erase(), app.sync.forget()]));
+  expect(app.sync.getStatus().state).toBe("signedOut");
+  await app.store.commit([put("ownWords", note("after"))]);
+  await jest.advanceTimersByTimeAsync(10_000);
+  expect(online()).toEqual([]);
+  expect((await AsyncStorage.getAllKeys()).filter((k) => k === SAVED_KEY)).toEqual([]);
+});
+
 test("a copy that arrives while everything is being erased is not written back", async () => {
   const app = await openApp();
   await app.store.commit([put("ownWords", note("a"))]);
