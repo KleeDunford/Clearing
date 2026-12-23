@@ -1,8 +1,9 @@
 import {
   draftOf,
-  dropDraft,
   isCounting,
+  MINUTE_MS,
   newSortDraft,
+  putDownSort,
   sortBack,
   sortProgress,
   sortResume,
@@ -10,48 +11,62 @@ import {
   stopTimer,
 } from "@clearing/core";
 import type { SortDraft, SortStep } from "@clearing/core";
-import { sortWords } from "@clearing/content/sort";
+import { placeName, sortWords } from "@clearing/content/sort";
 import { randomUUID } from "expo-crypto";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useCallback, useState } from "react";
 import type { ComponentType } from "react";
 import { Flow } from "@/components";
+import type { FlowProps } from "@/components";
 import { commit, store, useToday } from "@/data";
 import { now } from "@/services/clock";
-import { AfterFooter, AfterStep } from "./after";
-import { AreaFooter, AreaStep } from "./area";
-import { FinishArt, finishOf, FinishFooter, FinishStep } from "./finish";
-import { GuessFooter, GuessStep } from "./guess";
+import { afterButtons, AfterStep } from "./after";
+import { areaButtons, AreaStep } from "./area";
+import { FinishArt, finishButtons, finishOf, FinishStep } from "./finish";
+import { guessButtons, GuessStep } from "./guess";
 import { LeaveSheet } from "./leave-sheet";
-import { MaybeFooter, MaybeStep } from "./maybe-step";
-import { NotesFooter, NotesStep, notesTitle } from "./notes";
-import { PlanFooter, PlanStep } from "./plan";
+import { maybeButtons, MaybeStep } from "./maybe-step";
+import { notesButtons, NotesStep } from "./notes";
+import { pilesButtons, PilesStep } from "./piles";
+import { planButtons, PlanStep } from "./plan";
 import { Resume } from "./resume";
 import { useSortSession } from "./session";
 import type { StepProps } from "./session";
-import { SortingFooter, SortingStep } from "./sorting";
+import { sortingButtons, SortingStep } from "./sorting";
+import { useScreenOn, useSorted, useTimeUp } from "./use-timer";
 
-const STEPS: Record<
-  Exclude<SortStep, "done">,
-  { Body: ComponentType<StepProps>; Footer: ComponentType<StepProps> }
-> = {
-  area: { Body: AreaStep, Footer: AreaFooter },
-  guess: { Body: GuessStep, Footer: GuessFooter },
-  sorting: { Body: SortingStep, Footer: SortingFooter },
-  after: { Body: AfterStep, Footer: AfterFooter },
-  notes: { Body: NotesStep, Footer: NotesFooter },
-  plan: { Body: PlanStep, Footer: PlanFooter },
-  maybe: { Body: MaybeStep, Footer: MaybeFooter },
+/** What a step puts at the bottom of the page. */
+type Buttons = (step: StepProps) => Pick<FlowProps, "next" | "footer" | "skip">;
+
+const STEPS: Record<SortStep, { Body: ComponentType<StepProps>; buttons: Buttons }> = {
+  area: { Body: AreaStep, buttons: areaButtons },
+  guess: { Body: GuessStep, buttons: guessButtons },
+  sorting: { Body: SortingStep, buttons: sortingButtons },
+  after: { Body: AfterStep, buttons: afterButtons },
+  piles: { Body: PilesStep, buttons: pilesButtons },
+  plan: { Body: PlanStep, buttons: planButtons },
+  maybe: { Body: MaybeStep, buttons: maybeButtons },
+  done: { Body: FinishStep, buttons: finishButtons },
+  notes: { Body: NotesStep, buttons: notesButtons },
 };
+/** Where the spot's name stands over the title: while they are about to work on it, or do. */
+const NAMED: readonly SortStep[] = ["guess", "sorting"];
 
-/** /sort. `?room=<id>` starts it in one room, and `?area=` with the spot filled in. */
+/**
+ * /sort. `?room=<id>` starts it in one room, `?area=` with the spot filled in, and `?again=<id>` in
+ * the spot of an earlier sort, on the last page before the clock (`startedPlaces` in core).
+ */
 export function SortScreen() {
-  const { room, area } = useLocalSearchParams<{ room?: string; area?: string }>();
+  const { room, area, again } = useLocalSearchParams<{
+    room?: string;
+    area?: string;
+    again?: string;
+  }>();
   const fresh = () => {
     const data = store.getData();
     const roomId = room && data.rooms[room] ? room : null;
-    return newSortDraft(data, now(), randomUUID(), { roomId, area: area ?? "" });
+    return newSortDraft(data, now(), randomUUID(), { roomId, area: area ?? "", again });
   };
   const [kept] = useState(keptSession);
   // Still counting means the phone closed the app while they were sorting: straight back to it.
@@ -67,8 +82,8 @@ export function SortScreen() {
         <Resume
           draft={kept}
           onCarryOn={() => setDraft(sortResume(kept, now()))}
-          onStartOver={() => {
-            void commit(dropDraft(store.getData(), "sort"));
+          onAnother={() => {
+            void commit(putDownSort(store.getData()));
             setDraft(fresh());
           }}
         />
@@ -97,13 +112,20 @@ function Session({ first, home }: { first: SortDraft; home: Href }) {
   const [closing, setClosing] = useState(false);
   const { draft, move } = session.step;
   const step = sortStep(draft);
-  const { Body, Footer } =
-    step === "done" ? { Body: FinishStep, Footer: FinishFooter } : STEPS[step];
+  const { Body, buttons } = STEPS[step];
+
+  const sorted = useSorted(draft.timer);
+  useScreenOn(draft.timer.startedAt !== null);
+  const reached = step === "sorting" && sorted >= draft.minutes * MINUTE_MS;
+  const { title: ended, help: orGoOn } = sortWords.sorting.timeReached;
+  useTimeUp(reached, `${ended(draft.minutes)}. ${orGoOn}`);
+
+  const room = draft.roomId ? store.getData().rooms[draft.roomId]?.name : undefined;
   const heading: { title: string; help?: string } =
     step === "done"
       ? { title: finishOf(draft, today).title }
-      : step === "notes"
-        ? { title: notesTitle(draft) }
+      : reached
+        ? { title: ended(draft.minutes), help: orGoOn }
         : sortWords[step];
 
   return (
@@ -114,9 +136,10 @@ function Session({ first, home }: { first: SortDraft; home: Href }) {
         onBack={step === "area" ? undefined : () => move(sortBack)}
         onClose={() => (session.asksBeforeClosing() ? setClosing(true) : session.close())}
         above={step === "done" ? <FinishArt /> : undefined}
+        over={NAMED.includes(step) ? placeName(draft, room) || undefined : undefined}
         title={heading.title}
         help={heading.help}
-        footer={<Footer {...session.step} />}
+        {...buttons(session.step)}
       >
         <Body {...session.step} />
       </Flow>

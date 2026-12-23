@@ -1,9 +1,11 @@
 import { sortedFor } from "@clearing/core";
 import type { Ms, SortTimer } from "@clearing/core";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
+import { say } from "@/components";
 import { now } from "@/services/clock";
+import { chime, readyChime } from "@/services/chime";
 
 const LOOK_EVERY = 5_000;
 
@@ -22,6 +24,22 @@ export function useSorted(timer: SortTimer): Ms {
     };
   }, [running]);
   return sortedFor(timer, at);
+}
+
+/**
+ * Once, as the time they picked goes by: a soft sign from the phone, and the words said aloud. Their
+ * eyes and hands are on the pile. Coming back to a sort that is past its time is no news.
+ */
+export function useTimeUp(reached: boolean, words: string) {
+  const before = useRef(reached);
+  useEffect(readyChime, []);
+  useEffect(() => {
+    if (reached && !before.current) {
+      chime();
+      say(words);
+    }
+    before.current = reached;
+  }, [reached, words]);
 }
 
 const TAG = "sorting";

@@ -1,0 +1,206 @@
+import { ownEvidence, ownReframes, sortReframes } from "@clearing/core";
+import type { Belief, Id, SortDraft } from "@clearing/core";
+import { kitWords } from "@clearing/content/kit";
+import { toOptions } from "@clearing/content/pause";
+import {
+  beliefLabels,
+  evidenceLine,
+  REFRAME_CARDS,
+  reframeWords,
+  twoSidesWords,
+} from "@clearing/content/reframes";
+import { sortWords } from "@clearing/content/sort";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { Button, Line, Lines, LinkRow, Sheet, T, Written } from "@/components";
+import { StepSwap } from "@/components/motion";
+import { store, useToday } from "@/data";
+import { gap, space } from "@/theme";
+import { CarefulWith } from "../safety/careful-with";
+
+const { sorting, stuck } = sortWords;
+
+interface Thought {
+  /** Only a card's id is saved as what helped. */
+  card: Id | null;
+  key: string;
+  from?: string;
+  title?: string;
+  body: string;
+}
+/** First every time, before any reason to let go: keeping it is always open. */
+const KEEP: Thought = { card: null, key: "keep", ...stuck.keep };
+
+type Page = "help" | "ask" | "thoughts";
+
+/**
+ * Everything there is to help in the middle of a sort, behind one row: the thing they can't decide
+ * about, the tips, and what to be careful with.
+ *
+ * For the thing: what makes it hard, if they want to say, then one thought at a time. That they can
+ * keep it, their own words, what their own sessions showed, and the cards. It opens afresh for the
+ * next thing, and past the last thought there is the page of two lists.
+ */
+export function HelpSheet({
+  open,
+  draft,
+  onClose,
+  onHelped,
+}: {
+  open: boolean;
+  draft: SortDraft;
+  onClose: () => void;
+  onHelped: (card: Id | null) => void;
+}) {
+  const router = useRouter();
+  const today = useToday();
+  const [view, setView] = useState<Page>("help");
+  const [belief, setBelief] = useState<Belief | null>(null);
+  const [seen, setSeen] = useState<string[]>([]);
+
+  const leave = (then: () => void) => {
+    setView("help");
+    then();
+  };
+  const think = (about: Belief | null) => {
+    setBelief(about);
+    setSeen((keys) => keys.filter((key) => key !== KEEP.key));
+    setView("thoughts");
+  };
+
+  // Read when the sheet opens. Nothing on this screen changes what it is made from.
+  const data = store.getData();
+  const beliefs = belief ? [belief] : [];
+  const thoughts: Thought[] =
+    view !== "thoughts"
+      ? []
+      : [
+          KEEP,
+          ...ownReframes(data, beliefs).map((w) => ({
+            card: null,
+            key: w.id,
+            from: reframeWords.ownTitle,
+            body: w.text,
+          })),
+          ...ownEvidence(data, today, "sort").map((e) => ({
+            card: null,
+            key: e.kind,
+            from: reframeWords.evidenceTitle,
+            body: evidenceLine(e),
+          })),
+          ...sortReframes(REFRAME_CARDS, data, {
+            category: draft.category,
+            beliefs: belief ? beliefs : draft.beliefs,
+          }).map((c) => ({ card: c.id, key: c.id, title: c.title, body: c.body })),
+        ];
+  const thought = thoughts.find((t) => !seen.includes(t.key));
+
+  const buttons =
+    view === "help" ? undefined : view === "ask" ? (
+      <Button kind="quiet" label={kitWords.skip} onPress={() => think(null)} />
+    ) : thought ? (
+      <>
+        <Button
+          label={reframeWords.helps}
+          onPress={() => {
+            setSeen([...seen, thought.key]);
+            leave(() => onHelped(thought.card));
+          }}
+        />
+        <Button
+          kind="secondary"
+          label={reframeWords.another}
+          onPress={() => setSeen([...seen, thought.key])}
+        />
+      </>
+    ) : (
+      <>
+        <Button
+          label={kitWords.goBack}
+          onPress={() => {
+            setSeen([]);
+            leave(onClose);
+          }}
+        />
+        <Button
+          kind="secondary"
+          label={twoSidesWords.title}
+          onPress={() => {
+            leave(onClose);
+            router.push("/reframes?from=sort&page=sides");
+          }}
+        />
+      </>
+    );
+
+  return (
+    <Sheet
+      open={open}
+      onClose={() => leave(onClose)}
+      title={
+        view === "help" ? sorting.helpWith.open : view === "ask" ? stuck.ask : reframeWords.title
+      }
+      buttons={buttons}
+    >
+      <StepSwap stepKey={view === "thoughts" ? (thought?.key ?? "none") : view}>
+        {view === "help" ? (
+          <Help onStuck={() => setView("ask")} />
+        ) : view === "ask" ? (
+          <>
+            <T tone="inkSoft">{stuck.askHelp}</T>
+            <Lines label={stuck.ask}>
+              {toOptions(beliefLabels).map(({ value, label, detail }) => (
+                <Line key={value} title={label} detail={detail} onPress={() => think(value)} />
+              ))}
+            </Lines>
+          </>
+        ) : thought ? (
+          <OneThought thought={thought} />
+        ) : (
+          <T>{reframeWords.noneFit}</T>
+        )}
+      </StepSwap>
+    </Sheet>
+  );
+}
+
+function Help({ onStuck }: { onStuck: () => void }) {
+  return (
+    <>
+      <LinkRow
+        boxed
+        icon="message-circle"
+        title={sorting.stuck}
+        detail={sorting.stuckDetail}
+        onPress={onStuck}
+      />
+      <View style={styles.tips}>
+        <T as="heading">{sorting.helpWith.tipsTitle}</T>
+        {sorting.tips.map((tip) => (
+          <T key={tip}>{tip}</T>
+        ))}
+      </View>
+      <CarefulWith />
+    </>
+  );
+}
+
+function OneThought({ thought: { from, title, body } }: { thought: Thought }) {
+  return (
+    <View style={styles.thought}>
+      {from ? (
+        <T as="label" tone="inkSoft">
+          {from}
+        </T>
+      ) : null}
+      {title ? <T as="heading">{title}</T> : null}
+      {from ? <Written>{body}</Written> : <T>{body}</T>}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  thought: { gap: gap.under },
+  tips: { gap: space.m, marginTop: space.s },
+});

@@ -1,56 +1,30 @@
 import { sortNext, sortToEnd } from "@clearing/core";
-import { toOptions } from "@clearing/content/pause";
-import { isStillHard, pileLabels, sortWords } from "@clearing/content/sort";
-import { StyleSheet, View } from "react-native";
-import { Button, Chips, RatingTen } from "@/components";
-import { space } from "@/theme";
+import { isStillHard, sortWords } from "@clearing/content/sort";
+import { RatingPair } from "@/components";
 import { HelpNotice } from "./help-notice";
-import { Question } from "./question";
 import type { StepProps } from "./session";
 
 const words = sortWords.after;
 
 export function AfterStep({ draft, edit }: StepProps) {
   return (
-    <View style={styles.step}>
-      <Question label={words.peakLabel}>
-        <RatingTen
-          label={words.peakLabel}
-          low={words.low}
-          high={words.high}
-          value={draft.peak}
-          onChange={(peak) => edit({ peak })}
-        />
-      </Question>
-      <Question label={words.endLabel}>
-        <RatingTen
-          label={words.endLabel}
-          low={words.low}
-          high={words.high}
-          value={draft.end}
-          onChange={(end) => edit({ end })}
-        />
-        {isStillHard(draft.end) ? <HelpNotice>{words.stillHard}</HelpNotice> : null}
-      </Question>
-      <Question label={words.pilesLabel}>
-        <Chips
-          label={words.pilesLabel}
-          options={toOptions(pileLabels)}
-          value={draft.piles}
-          onChange={(piles) => edit({ piles })}
-        />
-      </Question>
-    </View>
-  );
-}
-
-export function AfterFooter({ move }: StepProps) {
-  return (
     <>
-      <Button label={sortWords.next} onPress={() => move(sortNext)} />
-      <Button kind="quiet" label={words.toEnd} onPress={() => move(sortToEnd)} />
+      <RatingPair
+        low={words.low}
+        high={words.high}
+        first={{
+          label: words.peakLabel,
+          value: draft.peak,
+          onChange: (peak) => edit({ peak }),
+        }}
+        second={{ label: words.endLabel, value: draft.end, onChange: (end) => edit({ end }) }}
+      />
+      {isStillHard(draft.end) ? <HelpNotice>{words.stillHard}</HelpNotice> : null}
     </>
   );
 }
 
-const styles = StyleSheet.create({ step: { gap: space.xl } });
+export const afterButtons = ({ move }: StepProps) => ({
+  next: { onPress: () => move(sortNext) },
+  skip: { label: words.toEnd, onPress: () => move(sortToEnd) },
+});

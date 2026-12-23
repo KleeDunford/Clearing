@@ -1,72 +1,130 @@
-import type { DateKey, SortDraft } from "@clearing/core";
-import { gapLine, sortFinish, sortFinishDone } from "@clearing/content/sort";
+import { howItWent, sortOpen } from "@clearing/core";
+import type { DateKey, HowItWent, Rating10, SortDraft } from "@clearing/core";
+import { howItWentLine, placeName, sortFinish, sortWords } from "@clearing/content/sort";
 import { StyleSheet, View } from "react-native";
-import { Button, T } from "@/components";
+import { Lines, Line, T, TickList } from "@/components";
 import { Spot } from "@/components/art";
+import { Glass } from "@/components/art/glass";
 import { Settle } from "@/components/motion";
 import { store, useToday } from "@/data";
-import { space, useTheme } from "@/theme";
-import { Gap } from "./gap";
+import { space, useRoom } from "@/theme";
 import { HelpNotice } from "./help-notice";
-import { gapOf } from "./notes";
 import type { StepProps } from "./session";
+
+const words = sortWords.done;
 
 /** From the saved record, so the last screen can't say anything the notebook doesn't. */
 export function finishOf(draft: SortDraft, today: DateKey) {
   const saved = store.getData().sorts[draft.id]!;
-  return sortFinish(saved, draft.piles, today);
+  // They came here from the middle of it and have said nothing more.
+  const rest = !draft.trail.includes("after") && !!saved.unfinished;
+  // The record holds the end as the hardest moment when that was higher. The words can say so.
+  return sortFinish({ ...saved, peak: draft.peak }, draft.piles, today, rest);
 }
 
-export function FinishStep({ draft, reward }: StepProps) {
-  const { color } = useTheme();
+/**
+ * The end. Whoever stopped because it was too much gets here in one press: the cup, a few kind
+ * words, and a way home. What they were not asked is one row, for anyone who wants it.
+ */
+export function FinishStep({ draft, reward, move }: StepProps) {
   const today = useToday();
   const { body, offerHelp } = finishOf(draft, today);
-  const gap = gapOf(draft);
-  // Whoever came through the notes has seen the gap. For anyone else, this is where it is.
-  const showGap = !draft.trail.includes("notes");
-  const lines = body.filter((line) => !gap || line !== gapLine(gap));
+  const went = howItWent(draft);
+  const lines = [...body];
   const care = offerHelp ? lines.pop() : undefined;
-  const [opening, ...rest] = lines;
+  const line = went && howItWentLine(went);
+  const offer = !draft.trail.includes("after")
+    ? "after"
+    : draft.hardest || draft.easier || draft.beliefs.length
+      ? null
+      : "notes";
+  const room = store.getData().rooms[draft.roomId ?? ""]?.name;
   return (
-    <View style={styles.step}>
-      <T>{opening}</T>
-      {gap && showGap ? <Gap gap={gap} /> : null}
-      {rest.map((line) => (
-        <T key={line}>{line}</T>
+    <>
+      {lines.map((text) => (
+        <View key={text} style={styles.said}>
+          {went && text === line ? <Glasses went={went} /> : null}
+          <T>{text}</T>
+        </View>
       ))}
       {care ? <HelpNotice>{care}</HelpNotice> : null}
       {reward ? (
-        <View style={[styles.reward, { borderTopColor: color.line }]}>
-          <Spot name="spring" size={72} />
+        <View style={styles.reward}>
+          <Spot name="spring" size={64} />
           <T tone="inkSoft" style={styles.rewardText}>
             {reward}
           </T>
         </View>
       ) : null}
-    </View>
+      <View style={styles.extra}>
+        {placeName(draft, room) ? (
+          <TickList
+            label={words.unfinished}
+            options={[{ value: "more", label: words.unfinished, detail: words.unfinishedDetail }]}
+            value={draft.unfinished ? ["more"] : []}
+            onChange={(on) => move((d) => ({ ...d, unfinished: on.length > 0 }))}
+          />
+        ) : null}
+        {offer ? (
+          <Lines>
+            <Line
+              title={words.offer[offer].title}
+              detail={words.offer[offer].detail}
+              icon={offer === "after" ? "message-circle" : "edit-2"}
+              onPress={() => move((d, at) => sortOpen(d, offer, at))}
+            />
+          </Lines>
+        ) : null}
+      </View>
+    </>
   );
 }
 
-export function FinishFooter({ leave }: StepProps) {
-  return <Button label={sortFinishDone} onPress={leave} />;
+export const finishButtons = ({ leave }: StepProps) => ({
+  next: { label: words.button, onPress: leave },
+});
+
+/** The guess, the hardest moment and the end, side by side in the glasses they were given in. */
+function Glasses({ went: { predicted, peak, end } }: { went: HowItWent }) {
+  const { scale } = useRoom();
+  const glasses: { label: string; level: Rating10 | null; seed: number }[] = [
+    { label: words.guess, level: predicted, seed: 5 },
+    { label: words.hardest, level: peak, seed: 3 },
+    { label: words.now, level: end, seed: 8 },
+  ];
+  const width = Math.round(98 * Math.min(scale, 1.3));
+  return (
+    // The line under it says the same in words.
+    <View style={styles.glasses} aria-hidden importantForAccessibility="no-hide-descendants">
+      {glasses.map(({ label, level, seed }) =>
+        level === null ? null : (
+          <View key={label} style={[styles.glass, { maxWidth: width }]}>
+            <Glass level={level} height={72} seed={seed} />
+            <T as="strong" center>
+              {level}
+            </T>
+            <T as="small" tone="inkSoft" center>
+              {label}
+            </T>
+          </View>
+        ),
+      )}
+    </View>
+  );
 }
 
 /** The same for every session: it is the practice that is done, whatever was kept or let go. */
 export const FinishArt = () => (
   <Settle>
-    <Spot name="cup" size={140} />
+    <Spot name="cup" size={140} trim />
   </Settle>
 );
 
 const styles = StyleSheet.create({
-  step: { gap: space.l },
-  reward: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.l,
-    borderTopWidth: 1,
-    paddingTop: space.l,
-    marginTop: space.s,
-  },
+  said: { gap: space.l },
+  glasses: { flexDirection: "row", gap: space.l, paddingTop: space.xs },
+  glass: { flexShrink: 1, alignItems: "center", gap: 2 },
+  extra: { gap: space.l, marginTop: space.s },
+  reward: { flexDirection: "row", alignItems: "center", gap: space.m },
   rewardText: { flex: 1 },
 });
