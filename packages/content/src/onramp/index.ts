@@ -45,7 +45,7 @@ export const onramp = {
     me: "For me",
     supporter: "For someone I care about",
     /** Straight to a quick Pause. The rest of this can wait. */
-    tempted: "Something is tempting me right now",
+    tempted: "Something is tempting me",
     /** A quiet link, for a new phone or an erased one. */
     backup: "I have a backup file",
   },
@@ -109,7 +109,7 @@ export const onramp = {
   },
   discomfort: { low: "not at all", high: "the most I can imagine" },
   tryGuess: {
-    title: "How uncomfortable do you think it will be to decide about it?",
+    title: "How uncomfortable will it be to decide?",
     needs: "Tap the glass, or skip this",
   },
   tryDecide: {
@@ -227,10 +227,10 @@ export const onramp = {
   roadmap: {
     title: "Your roadmap",
     body: "Five habits, one at a time. This is the one to start with.",
-    /** When it is opened again later. `building` is false once all five have become habits. */
+    /** When it is opened again later. `building` is false once all five feel settled. */
     again: (building: boolean) =>
       building
-        ? "Five habits, one at a time. The first one is the one you’re on now."
+        ? "Five habits, one at a time. The open one is the one you’re on now."
         : "Five habits, and all of them feel settled. Come back to any of them when you like.",
     /** The habit they are on, or any other: theirs to say, and to take back. */
     settle: "This one feels settled",

@@ -18,7 +18,7 @@ export function Who({ run }: { run: Onramp }) {
   const { height } = useWindowDimensions();
   const { scale } = useRoom();
   const { unreadable } = useStoreState();
-  const picture = Math.min(Math.max(height - UNDER * scale, height * 0.2), height * 0.56, 560);
+  const picture = Math.min(Math.max(height - UNDER * scale, height * 0.14), height * 0.56, 560);
   return (
     <Screen
       testID="welcome"

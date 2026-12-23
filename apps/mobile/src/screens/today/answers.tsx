@@ -135,15 +135,18 @@ export function Answers({
   action: Asked;
   onAnswer: OnAnswer;
   onOpen: (route: string) => void;
-  /** On the white card, where one button is the main one. */
-  main?: boolean;
+  /** On the white card, where one button is the main one. "tight": the step itself isn't shown. */
+  main?: boolean | "tight";
 }) {
-  const answers = answersTo(action, useData());
-  const last = answers.length - 1;
   const safety = action.kind === "safety";
+  const elsewhere = safety && main === "tight";
+  const all = answersTo(action, useData());
+  // Nobody can say they did what they haven't read.
+  const answers = elsewhere ? all.slice(-1) : all;
+  const last = answers.length - 1;
   // Where to put something off, or not to say, is always the last of them and in plain words.
   const kindOf = (i: number) =>
-    safety && i === 0 && main
+    safety && i === 0 && main && !elsewhere
       ? "primary"
       : i === last && action.kind !== "letGo"
         ? "quiet"
@@ -155,7 +158,7 @@ export function Answers({
           {safety && i === last && (
             <Button
               label={words.safety.how}
-              kind={main ? "secondary" : "quiet"}
+              kind={elsewhere ? "primary" : main ? "secondary" : "quiet"}
               onPress={() => onOpen(action.route)}
             />
           )}

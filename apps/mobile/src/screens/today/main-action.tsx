@@ -10,6 +10,9 @@ import { Answers, isAsked } from "./answers";
 import type { OnAnswer } from "./answers";
 import { drawingFor, wordsFor } from "./words";
 
+/** Under this height, with the size of the words taken off, the button would be out of sight. */
+export const TIGHT = 480;
+
 /** The one thing Today is about, on the one white card. With nothing to do, a cup of tea instead. */
 export function MainAction({
   action,
@@ -42,9 +45,10 @@ export function MainAction({
   const asked = isAsked(action);
   // On a small screen, or with big words, the drawing would push the button out of sight.
   const drawn = height >= 640 && width >= 320;
+  const tight = height < TIGHT;
   return (
     <Enter key={action.kind === "letGo" ? action.sortId : action.kind}>
-      <Card style={styles.card}>
+      <Card style={[styles.card, tight && styles.tight]}>
         <View style={styles.top}>
           <View style={[styles.words, styles.beside]}>
             {action.kind === "safety" ? (
@@ -56,9 +60,15 @@ export function MainAction({
           </View>
           {drawn && <Spot name={drawingFor(action)} size={84} />}
         </View>
-        <T tone="inkSoft">{detail}</T>
+        {/* A safety step is never cut short. With no room for all of it, it's read on its own page. */}
+        {tight && action.kind === "safety" ? null : <T tone="inkSoft">{detail}</T>}
         {asked ? (
-          <Answers main action={action} onAnswer={onAnswer} onOpen={onOpen} />
+          <Answers
+            main={tight ? "tight" : true}
+            action={action}
+            onAnswer={onAnswer}
+            onOpen={onOpen}
+          />
         ) : (
           <Button label={button} onPress={() => onOpen(action.route)} />
         )}
@@ -68,7 +78,8 @@ export function MainAction({
 }
 
 const styles = StyleSheet.create({
-  card: { gap: space.m },
+  card: { gap: space.l },
+  tight: { gap: space.m },
   top: { flexDirection: "row", alignItems: "center", gap: space.m },
   beside: { flex: 1 },
   words: { gap: space.xs },

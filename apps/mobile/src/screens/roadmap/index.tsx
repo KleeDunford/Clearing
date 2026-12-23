@@ -70,7 +70,10 @@ export function RoadmapScreen() {
         now={building}
         settled={settled}
         tonight={fresh}
-        onMove={move}
+        onMove={(habit, by) => {
+          setSaid(null);
+          move(habit, by);
+        }}
         onSettle={(habit, is) => {
           settle(habit, is);
           setSaid({ habit, settled: is });

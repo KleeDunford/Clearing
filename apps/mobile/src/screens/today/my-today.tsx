@@ -3,14 +3,14 @@ import { today as words } from "@clearing/content/today";
 import { formatDate, gladeView, journalDateFor, lineFor, todayPlan } from "@clearing/core";
 import type { TodayAction, TodayPlan } from "@clearing/core";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { Columns, Screen, Section, T } from "@/components";
+import { Columns, Screen, Section, Sections, T } from "@/components";
 import { useData, useNow } from "@/data";
 import { Forest } from "@/screens/glade/art/forest";
 import { useOpen } from "@/screens/tools/use-open";
 import { gap, space, useRoom } from "@/theme";
 import { useAnswers } from "./answers";
 import { HelpCorner, Links } from "./links";
-import { MainAction } from "./main-action";
+import { MainAction, TIGHT } from "./main-action";
 import { NotDurable } from "./not-durable";
 import { Offer } from "./offer";
 import { RightNow } from "./right-now";
@@ -35,13 +35,14 @@ const isClose = (a: TodayAction) =>
   CLOSE.includes(a.kind) || (a.kind === "lookBack" && !!a.started);
 /** More than this on one page is a list to get through. A question asked now and then waits. */
 const PLENTY = 6;
+const ROWS_BEFORE_VISITORS = 3;
 
 /** Today: one thing to do, what is close to it, help for this minute, and a short rest. */
 export function MyToday() {
   const data = useData();
   const now = useNow();
   const { height } = useWindowDimensions();
-  const { scale } = useRoom();
+  const { scale, height: room } = useRoom();
   const date = journalDateFor(now);
   const plan = todayPlan(data, now, DAYS);
   const { answerIn, said } = useAnswers();
@@ -52,7 +53,9 @@ export function MyToday() {
   const resting = plan.mood === "done" || plan.mood === "hard";
   const close = plan.more.filter(isClose);
   const rest = plan.more.filter((a) => !isClose(a));
-  const things = 1 + plan.more.length + plan.helpNow.length + (glade.unseen.length ? 1 : 0);
+  // Who came by waits for a page with room: about seven things are enough for one look.
+  const visits = plan.more.length < ROWS_BEFORE_VISITORS ? glade.unseen : [];
+  const things = 1 + plan.more.length + plan.helpNow.length + (visits.length ? 1 : 0);
   const mayAsk = plan.mood !== "first" && plan.mood !== "hard" && things <= PLENTY;
   return (
     <Screen
@@ -68,7 +71,7 @@ export function MyToday() {
         ) : undefined
       }
     >
-      <View style={styles.page}>
+      <View style={[styles.page, room < TIGHT && styles.tight]}>
         <Greeting plan={plan} date={date} title={resting && written} />
         <NotDurable />
         <Unreadable />
@@ -82,18 +85,18 @@ export function MyToday() {
             {said("rows")}
             <Rows actions={close} onOpen={open} onAnswer={answerIn("rows")} />
           </View>
-          <View style={styles.column}>
+          <Sections>
             <RightNow items={plan.helpNow} onOpen={open} />
-            {rest.length || glade.unseen.length ? (
+            {rest.length || visits.length ? (
               <Section title={words.moreTitle}>
                 <View>
                   <Rows actions={rest} onOpen={open} onAnswer={answerIn("rows")} />
-                  <Visitors visits={glade.unseen} first={!rest.length} />
+                  <Visitors visits={visits} first={!rest.length} />
                 </View>
               </Section>
             ) : null}
             {mayAsk && <Offer key={date} today={date} dayDone={resting} />}
-          </View>
+          </Sections>
         </Columns>
         <Links />
       </View>
@@ -105,7 +108,7 @@ export function MyToday() {
 function Greeting({ plan, date, title }: { plan: TodayPlan; date: string; title: boolean }) {
   const data = useData();
   // On a small screen, or with big words, the one thing to do comes sooner than a kind word.
-  const roomy = useRoom().height >= 560;
+  const roomy = useRoom().height >= 600;
   return (
     <View style={styles.greeting}>
       <View style={styles.top}>
@@ -125,6 +128,7 @@ function Greeting({ plan, date, title }: { plan: TodayPlan; date: string; title:
 
 const styles = StyleSheet.create({
   page: { gap: gap.group },
+  tight: { gap: space.l },
   column: { gap: space.l },
   greeting: { gap: space.xs },
   top: { flexDirection: "row", alignItems: "center", gap: space.s },
