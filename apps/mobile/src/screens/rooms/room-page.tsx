@@ -24,10 +24,7 @@ export function RoomPage({ room }: { room: Room }) {
     <Screen back backTo="/rooms" wide>
       <View style={styles.head}>
         <Spot name={ROOM_ART[room.kind]} size={140} trim />
-        <Heading
-          over={room.purpose ? room.name : undefined}
-          title={room.purpose || room.name}
-        />
+        <Heading over={room.purpose ? room.name : undefined} title={room.purpose || room.name} />
         {room.purpose ? null : <Button kind="secondary" label={words.noPurpose} onPress={edit} />}
         <LinkRow
           boxed

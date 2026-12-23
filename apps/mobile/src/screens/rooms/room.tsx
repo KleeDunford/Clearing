@@ -26,7 +26,7 @@ function MissingRoom() {
   const { title, body, button } = roomWords.room.missing;
   return (
     <Screen back backTo="/rooms">
-      <Empty art="door" title={title} body={body}>
+      <Empty art="path" title={title} body={body}>
         <Button label={button} onPress={() => router.dismissTo("/rooms")} />
       </Empty>
     </Screen>

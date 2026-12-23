@@ -27,7 +27,9 @@ export function Steps({ room }: { room: Room }) {
   const [before] = useState(
     () => new Set(room.steps.filter((s) => s.doneAt !== null).map((s) => s.id)),
   );
-  const taken = useTakenOff(room);
+  // An idea can be picked from the sheet again. Their own words are nowhere else.
+  const ideas = roomWords.kinds[room.kind].steps.map((s) => s.text);
+  const taken = useTakenOff(room).filter((s) => !ideas.includes(s.text));
   const isPast = (s: RoomStep) => s.doneAt !== null && before.has(s.id);
   const past = stepsInOrder(room).filter(isPast);
   const here = stepsInOrder({
@@ -138,12 +140,7 @@ export function Steps({ room }: { room: Room }) {
           <CheckList label={words.done}>{past.map(row)}</CheckList>
         </More>
       ) : null}
-      <AddStepSheet
-        room={room}
-        open={adding}
-        onClose={() => setAdding(false)}
-        onKept={setKept}
-      />
+      <AddStepSheet room={room} open={adding} onClose={() => setAdding(false)} onKept={setKept} />
     </View>
   );
 }

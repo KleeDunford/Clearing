@@ -215,6 +215,7 @@ export const roomWords = {
       help: "Pick one, or write your own.",
       label: "In your own words",
       placeholder: "I want to…",
+      needs: "Pick one or write a few words. You can skip it too.",
     },
     steps: {
       title: "A first small step",

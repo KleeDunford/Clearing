@@ -4,7 +4,7 @@ import type { Change, Data, Room } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Confirm, Field, Icon, More, Screen, T, Tap } from "@/components";
+import { Button, Confirm, Field, Icon, More, Screen, Section, T, Tap } from "@/components";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { space, useTheme } from "@/theme";
@@ -49,7 +49,7 @@ export function EditRoom({ room }: { room: Room }) {
     <Screen
       title={words.title}
       back={back}
-      footer={<Button label={words.save} disabled={!changed} onPress={save} />}
+      footer={<Button label={words.save} needs={!changed && words.needs} onPress={save} />}
     >
       <Field
         label={roomWords.form.name.label}
@@ -58,22 +58,24 @@ export function EditRoom({ room }: { room: Room }) {
         placeholder={room.name}
         maxLength={60}
       />
-      <T as="heading">{roomWords.form.purpose.title}</T>
-      <PurposePicker kind={kind} value={purpose} onChange={setPurpose} />
+      <Section title={roomWords.form.purpose.title}>
+        <PurposePicker kind={kind} value={purpose} onChange={setPurpose} />
+      </Section>
       {steps.length ? (
-        <View>
-          <T as="heading">{words.steps}</T>
-          {steps.map((step) => (
-            <RemovableStep
-              key={step.id}
-              text={step.text}
-              removed={removed.includes(step.id)}
-              onChange={(off) =>
-                setRemoved(off ? [...removed, step.id] : removed.filter((id) => id !== step.id))
-              }
-            />
-          ))}
-        </View>
+        <Section title={words.steps}>
+          <View>
+            {steps.map((step) => (
+              <RemovableStep
+                key={step.id}
+                text={step.text}
+                removed={removed.includes(step.id)}
+                onChange={(off) =>
+                  setRemoved(off ? [...removed, step.id] : removed.filter((id) => id !== step.id))
+                }
+              />
+            ))}
+          </View>
+        </Section>
       ) : null}
       <More label={roomWords.form.kind}>
         <KindPicker value={kind} onChange={setKind} />

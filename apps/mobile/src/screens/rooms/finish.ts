@@ -1,11 +1,5 @@
 import { safetyWords } from "@clearing/content/safety";
-import {
-  doSafetyStep,
-  SAFETY_ITEMS,
-  safetyOf,
-  toggleStep,
-  undoSafetyStep,
-} from "@clearing/core";
+import { doSafetyStep, SAFETY_ITEMS, safetyOf, toggleStep, undoSafetyStep } from "@clearing/core";
 import type { Change, Data, Ms, Room, RoomStep } from "@clearing/core";
 
 /**
