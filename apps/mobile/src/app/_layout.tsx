@@ -1,3 +1,4 @@
+import { kitWords } from "@clearing/content/kit";
 // One file each: the packages' index would put all their weights in the web build.
 import { Newsreader_400Regular_Italic } from "@expo-google-fonts/newsreader/400Regular_Italic";
 import { Newsreader_500Medium } from "@expo-google-fonts/newsreader/500Medium";
@@ -11,6 +12,9 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { Announcer } from "@/components/announce";
+import { setRing } from "@/components/focus";
+import { Page } from "@/components/page";
 import { SaveProblem } from "@/components/save-problem";
 import { useChanged } from "@/components/steady";
 import { store, useStoreState } from "@/data";
@@ -45,19 +49,31 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <Navigator />
         <SaveProblem />
+        <Announcer />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }
 
+/** The title of these is what somebody calls their room or their box. */
+const NAMES: Record<string, string> = {
+  "room/[id]": kitWords.pages.room,
+  "maybe/[id]": kitWords.pages.maybe,
+};
+
 function Navigator() {
   const { color, isDark, calm } = useTheme();
   // The second half of a double tap must not press something on the page that just came up.
   useChanged(usePathname());
+  useEffect(() => setRing(color.gold), [color]);
   return (
     <>
       <StatusBar style={isDark ? "light" : "dark"} />
       <Stack
+        // The tabs are pages of their own: see (tabs)/_layout.
+        screenLayout={({ route, children }) =>
+          route.name === "(tabs)" ? children : <Page name={NAMES[route.name]}>{children}</Page>
+        }
         screenOptions={{
           headerShown: false,
           animation: calm ? "fade" : "default",

@@ -1,9 +1,19 @@
+const APP = "Clearing";
+
 /** Words built into the shared parts of the app: the header, sheets, the day picker, the Help link. */
 export const kitWords = {
   back: "Back",
   close: "Close",
   goBack: "Go back",
   progress: "Progress",
+  /** Said after the title of a step, to someone who listens to the app. */
+  step: (at: number, of: number) => `Step ${at} of ${of}`,
+  /** What a browser shows in its tab and keeps in its history. */
+  pageTitle: (page: string) => (page && page !== APP ? `${page} · ${APP}` : APP),
+  /** Pages whose own title holds the person's words, which stay out of the browser's history. */
+  pages: { room: "A room", maybe: "Maybe box" },
+  /** The five tabs together, as a place to jump to. */
+  mainPages: "Main pages",
   help: "Help",
   tabs: {
     today: "Today",

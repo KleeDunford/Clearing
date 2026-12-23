@@ -4,13 +4,16 @@ import type { DateKey } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { radius, size, space, useTheme } from "@/theme";
+import { say } from "./announce";
 import { Icon } from "./icon";
 import { Tap } from "./pressable";
+import { useDayKeys } from "./roving";
 import { T } from "./text";
 
 const firstOf = (date: DateKey): DateKey => `${date.slice(0, 7)}-01`;
 const nextMonth = (first: DateKey): DateKey => firstOf(addDays(first, 32));
 const lastMonth = (first: DateKey): DateKey => firstOf(addDays(first, -1));
+const nameOf = (first: DateKey) => formatDate(first, { month: "long", year: "numeric" });
 
 /** A month to tap a day in. The same on every phone and in a browser. */
 export function DayPicker({
@@ -33,8 +36,13 @@ export function DayPicker({
   const days = Array.from({ length: count }, (_, i) => addDays(month, i));
   const blanks = weekdayOf(month);
   const can = (d: DateKey) => d >= min && (!max || d <= max);
+  const group = useDayKeys({ first: month, value, can, turnTo: (day) => setMonth(firstOf(day)) });
+  const turn = (to: DateKey) => {
+    setMonth(to);
+    say(nameOf(to));
+  };
   const move = (to: DateKey, name: string, icon: "chevron-left" | "chevron-right", ok: boolean) => (
-    <Tap onPress={() => setMonth(to)} disabled={!ok} accessibilityLabel={name} style={styles.move}>
+    <Tap onPress={() => turn(to)} disabled={!ok} accessibilityLabel={name} style={styles.move}>
       <Icon name={icon} />
     </Tap>
   );
@@ -46,8 +54,8 @@ export function DayPicker({
     >
       <View style={styles.head}>
         {move(lastMonth(month), kitWords.days.earlier, "chevron-left", month > firstOf(min))}
-        <T as="strong" center accessibilityLiveRegion="polite" style={styles.month}>
-          {formatDate(month, { month: "long", year: "numeric" })}
+        <T as="strong" center style={styles.month}>
+          {nameOf(month)}
         </T>
         {move(
           nextMonth(month),
@@ -63,7 +71,12 @@ export function DayPicker({
           </T>
         ))}
       </View>
-      <View style={styles.week}>
+      <View
+        ref={group}
+        accessibilityRole="radiogroup"
+        accessibilityLabel={nameOf(month)}
+        style={styles.week}
+      >
         {Array.from({ length: blanks }, (_, i) => (
           <View key={`blank${i}`} style={styles.cell} />
         ))}

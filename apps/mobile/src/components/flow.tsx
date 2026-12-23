@@ -3,15 +3,23 @@ import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { BackHandler, Platform } from "react-native";
 import { StepSwap } from "./motion";
+import { partOf } from "./progress";
+import type { Progress } from "./progress";
 import { Screen } from "./screen";
 import type { ScreenProps } from "./screen";
 import { T } from "./text";
 
-export interface FlowProps extends Pick<ScreenProps, "onClose" | "action" | "footer" | "testID"> {
+export interface FlowProps extends Pick<
+  ScreenProps,
+  "onClose" | "action" | "footer" | "pageTitle" | "testID"
+> {
   /** The step on screen. Changing it swaps the step, scrolls to the top and moves focus. */
   step: string;
-  /** 0 to 1. Going down means going back, so the step slides in from the other side. */
-  progress: number;
+  /**
+   * Which step of how many ({ at: 3, of: 8 }), or a part from 0 to 1. Going down means going back,
+   * so the step slides in from the other side.
+   */
+  progress: Progress;
   /** The step before this one. Leave out on the first step: back then closes the flow. */
   onBack?: () => void;
   /** Over the title: a drawing, or a short line such as "Question 2 of 6". */
@@ -36,8 +44,9 @@ export function Flow({
   children,
   ...screen
 }: FlowProps) {
-  const [shown, setShown] = useState({ step, progress, back: false });
-  if (shown.step !== step) setShown({ step, progress, back: progress < shown.progress });
+  const part = partOf(progress);
+  const [shown, setShown] = useState({ step, part, back: false });
+  if (shown.step !== step) setShown({ step, part, back: part < shown.part });
 
   // An iPhone's swipe from the edge would leave the whole flow without asking, not go one step back.
   const navigation = useNavigation();
@@ -61,7 +70,7 @@ export function Flow({
 
   return (
     <Screen {...screen} back={onBack} onClose={onClose} progress={progress}>
-      <StepSwap stepKey={step} direction={shown.back ? "back" : "forward"}>
+      <StepSwap stepKey={step} direction={shown.back ? "back" : "forward"} question>
         {above}
         <T as="title">{title}</T>
         {help ? <T tone="inkSoft">{help}</T> : null}
