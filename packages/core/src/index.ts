@@ -13,6 +13,7 @@ export * from "./rooms";
 export * from "./safety";
 export * from "./check-in";
 export * from "./course";
+export * from "./course/facts";
 export * from "./roadmap";
 export * from "./today";
 export * from "./reflect";

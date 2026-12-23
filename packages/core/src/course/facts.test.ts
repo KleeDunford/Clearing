@@ -1,0 +1,68 @@
+import { applyChanges, emptyData, patchMain, put } from "../data";
+import { addRoom } from "../rooms";
+import { SAFETY_ITEMS } from "../safety";
+import type { Data, Place, SortSession } from "../types";
+import { lastGuess, lessonFact, lessonShows } from "./facts";
+
+const TODAY = "2027-01-20";
+const at = (iso: string) => new Date(iso).getTime();
+
+const sort = (id: string, now: number, ratings: Partial<SortSession>) => (d: Data) =>
+  applyChanges(d, [
+    put("sorts", {
+      id,
+      createdAt: now,
+      updatedAt: now,
+      journalDate: TODAY,
+      ...ratings,
+    } as SortSession),
+  ]);
+/** One Pause a day, each somewhere. */
+const pausesAt = (places: Place[]) =>
+  applyChanges(
+    emptyData(),
+    places.map((place, i) => {
+      const journalDate = `2027-01-${String(i + 5).padStart(2, "0")}`;
+      const createdAt = at(`${journalDate}T10:00:00`);
+      const pause = { id: `p${i}`, createdAt, updatedAt: createdAt, journalDate, place };
+      return put("pauses", { ...pause, route: "found", beliefs: [], answers: {} } as never);
+    }),
+  );
+
+test("a block waits for its fact, or for there being none", () => {
+  const none = emptyData();
+  const garage = { id: "g", kind: "garage", name: "Garage", purpose: "" } as const;
+  const room = applyChanges(none, addRoom(none, garage, 1));
+  const shows = (d: Data, block: Parameters<typeof lessonShows>[1]) => lessonShows(d, block, TODAY);
+  expect(shows(none, { when: "room" })).toBe(false);
+  expect(shows(none, { unless: "room" })).toBe(true);
+  expect(shows(room, { when: "room" })).toBe(true);
+  expect(shows(room, { unless: ["guess", "room"] })).toBe(false);
+  expect(shows(room, { when: "room", unless: "guess" })).toBe(true);
+  expect(shows(none, {})).toBe(true);
+});
+
+test("the last guess is held against the hardest moment, or the end when that is all there is", () => {
+  let d = sort("a", 1, { predicted: 6, peak: null, end: 3 })(emptyData());
+  expect(lastGuess(d)).toEqual({ guess: 6, was: 3 });
+  d = sort("b", 2, { predicted: 5, peak: 7, end: 2 })(d);
+  expect(lastGuess(d)).toEqual({ guess: 5, was: 7 });
+  // One without a guess says nothing about guessing.
+  expect(lastGuess(sort("c", 3, { predicted: null, peak: 4, end: 1 })(d))?.guess).toBe(5);
+});
+
+test("the safety list is done when every question has an answer, whatever it is", () => {
+  const answers = Object.fromEntries(SAFETY_ITEMS.map((item) => [item, "unsure"]));
+  const d = applyChanges(emptyData(), [patchMain(emptyData(), "safety", { answers }, 1)]);
+  expect(lessonFact(d, "safetyDone", TODAY)).toBe(true);
+  expect(lessonFact(emptyData(), "safetyDone", TODAY)).toBe(false);
+});
+
+test("Patterns is asked about places only when it can answer", () => {
+  const few = pausesAt(["curbside", "shop"]);
+  expect(lessonFact(few, "places", TODAY)).toBe(false);
+  expect(lessonFact(few, "patterns", TODAY)).toBe(false);
+  const many = pausesAt(Array.from({ length: 9 }, () => "curbside"));
+  expect(lessonFact(many, "places", TODAY)).toBe(true);
+  expect(lessonFact(many, "patterns", TODAY)).toBe(false);
+});

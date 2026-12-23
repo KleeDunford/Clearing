@@ -16,7 +16,7 @@ export const me4: CourseDay = {
       id: "me-4-c1",
       kind: "insight",
       title: "Free things count too",
-      spot: "door",
+      spot: "table",
       blocks: [
         {
           type: "text",
@@ -34,12 +34,13 @@ export const me4: CourseDay = {
       id: "me-4-c2",
       kind: "practice",
       title: "How things reach you",
-      spot: "path",
+      spot: "door",
       blocks: [
         {
           type: "pick",
           id: "routes",
           question: "How do most things get into your home? Pick any that fit.",
+          again: "You’ve said how things mostly get in. Is that still right?",
           many: true,
           savesTo: "profile.acquires",
           options: [
@@ -58,7 +59,7 @@ export const me4: CourseDay = {
       id: "me-4-c3",
       kind: "practice",
       title: "The last thing that came home",
-      spot: "bag",
+      spot: "notebook",
       blocks: [
         {
           type: "text",
@@ -93,7 +94,7 @@ export const me4: CourseDay = {
       id: "me-4-c4",
       kind: "howTo",
       title: "What a Pause asks",
-      spot: "phone",
+      spot: "bag",
       blocks: [
         {
           type: "text",
@@ -204,8 +205,8 @@ export const me4: CourseDay = {
         },
         {
           type: "example",
-          title: "Someone like Denise, 52",
-          text: "She tried it at the thrift store on her lunch break. The first time, she lasted four minutes and came out with a jug. She’s going back on Thursday.",
+          title: "Someone like Denise, 58",
+          text: "She tried it at the yarn store on her lunch break. The first time, she lasted four minutes and came out with something blue. She’s going back on Thursday.",
         },
       ],
       button: "Continue",

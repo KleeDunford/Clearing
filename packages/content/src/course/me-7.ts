@@ -68,7 +68,7 @@ export const me7: CourseDay = {
       id: "me-7-c3",
       kind: "insight",
       title: "A few big groups",
-      spot: "box",
+      spot: "cupboard",
       blocks: [
         {
           type: "text",
@@ -86,7 +86,7 @@ export const me7: CourseDay = {
       id: "me-7-c4",
       kind: "practice",
       title: "Picking the spot",
-      spot: "door",
+      spot: "coat",
       blocks: [
         { type: "text", text: "A good spot tends to be:" },
         {
@@ -119,8 +119,8 @@ export const me7: CourseDay = {
         },
         {
           type: "example",
-          title: "Someone like Harold, 74",
-          text: "He gave his mugs one shelf. It holds eleven, and he has nineteen. The other eight are in a box with a date on it. He’s already been back for one.",
+          title: "Someone like Nadine, 58",
+          text: "She gave her yarn one cupboard. It holds most of it. The rest is in a box with a date on it. She’s already been back for the green.",
         },
       ],
       button: "Continue",
@@ -130,7 +130,7 @@ export const me7: CourseDay = {
       id: "me-7-c6",
       kind: "howTo",
       title: "Paper",
-      spot: "notebook",
+      spot: "desk",
       blocks: [
         { type: "text", text: "Paper keeps coming, so give it three trays and one day a week." },
         {
@@ -153,12 +153,13 @@ export const me7: CourseDay = {
       id: "me-7-c7",
       kind: "practice",
       title: "Today",
-      spot: "calendar",
+      spot: "drawer",
       blocks: [
         {
           type: "text",
           text: "Pick one small group you use every day: keys and wallet, coffee things, medicines. Choose one spot and put them there tonight. If they’ve wandered by the weekend, try a different spot.",
         },
+        { type: "wrote", answer: "often-lost", before: "You wrote:", after: "It could be that." },
         {
           type: "text",
           text: "If children live with you or visit, medicines need a spot they can’t reach or see.",
@@ -167,7 +168,8 @@ export const me7: CourseDay = {
           type: "text",
           text: "If it’s in a room you’re working on, you can write it there as a step.",
         },
-        { type: "tool", route: "/rooms", label: "Open my rooms" },
+        { type: "tool", when: "room", route: "/room/mine", label: "Open my room" },
+        { type: "tool", unless: "room", route: "/rooms", label: "Open my rooms" },
       ],
       button: "Finish",
       evidence: ["F8"],

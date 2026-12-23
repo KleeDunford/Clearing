@@ -3,11 +3,12 @@ import type { LessonAnswers, Rating10 } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { Button, HelpLink, RatingTen, T } from "@/components";
 import type { IconName } from "@/components";
-import { space } from "@/theme";
+import { gap } from "@/theme";
 import type { Answer, Block } from "./answers";
-import { inRows, Pick } from "./blocks/pick";
+import { Pick } from "./blocks/pick";
 import { Example, Items, KeyIdea, Question } from "./blocks/reading";
 import { SortGameTable } from "./blocks/sort-game";
+import { Told, Wrote } from "./blocks/told";
 import { TwoSides, Write } from "./blocks/write";
 import type { SortGame } from "./use-sort-game";
 
@@ -16,90 +17,87 @@ import type { SortGame } from "./use-sort-game";
  * the lesson was about. Before that it is Help, so that the way there never waits under the fold.
  */
 export function footerTool(
-  card: CourseCard,
+  blocks: readonly CardBlock[],
   isLast: boolean,
 ): { tool?: Block<"tool">; rest: readonly CardBlock[] } {
-  const last = card.blocks.at(-1);
-  if (last?.type !== "tool" || (!isLast && last.route !== "/help")) return { rest: card.blocks };
-  return { tool: last, rest: card.blocks.slice(0, -1) };
+  const last = blocks.at(-1);
+  if (last?.type !== "tool" || (!isLast && last.route !== "/help")) return { rest: blocks };
+  return { tool: last, rest: blocks.slice(0, -1) };
 }
 
-/**
- * How big to make the card's drawing. The more there is to answer, the less room it takes, so that
- * the last answer and what it says back are on the screen. On a small phone it makes way for the
- * words.
- */
-export function drawingSize(card: CourseCard, short: boolean): number {
-  if (!card.spot) return 0;
-  const answering = card.blocks.reduce((sum, block) => {
-    if (block.type === "pick") return sum + (inRows(block) ? block.options.length : 2);
-    if (block.type === "write" || block.type === "rate") return sum + 2;
-    return sum + (block.type === "twoSides" || block.type === "sortGame" ? 4 : 0);
-  }, 0);
-  if (short) return answering === 0 ? 64 : 0;
-  return answering === 0 ? 112 : answering < 4 ? 80 : 0;
-}
-
-/** Everything on a card under its title, top to bottom. */
+/** Everything on a card under its title and its drawing, top to bottom. */
 export function LessonCard({
+  card,
   blocks,
   answers,
+  told,
   onAnswer,
   onType,
   onTool,
   game,
 }: {
+  card: CourseCard;
   blocks: readonly CardBlock[];
   answers: LessonAnswers;
+  /** The questions that the app could answer itself. */
+  told: ReadonlySet<string>;
   onAnswer: (id: string, value: Answer) => void;
   /** For words, which come a letter at a time. */
   onType: (id: string, value: Answer) => void;
   onTool: (route: ToolRoute) => void;
   game: SortGame | null;
 }) {
-  return blocks.map((block, i) => {
+  return blocks.map((block) => {
+    // A block that comes or goes while the card is up leaves the others as they are.
+    const key = card.blocks.indexOf(block);
     switch (block.type) {
       case "text":
-        return <T key={i}>{block.text}</T>;
+        return <T key={key}>{block.text}</T>;
       case "items":
-        return <Items key={i} block={block} />;
+        return <Items key={key} block={block} />;
       case "key":
-        return <KeyIdea key={i} block={block} />;
+        return <KeyIdea key={key}>{block.text}</KeyIdea>;
       case "example":
-        return <Example key={i} block={block} />;
+        return <Example key={key} block={block} />;
+      case "wrote":
+        return <Wrote key={key} block={block} value={answers[block.answer]} />;
+      case "told":
+        return <Told key={key} block={block} />;
       case "pick":
         return (
           <Pick
-            key={i}
+            key={key}
             block={block}
             value={answers[block.id]}
+            told={told.has(block.id)}
             onChange={(value) => onAnswer(block.id, value)}
           />
         );
       case "write":
         return (
           <Write
-            key={i}
+            key={key}
             block={block}
             value={answers[block.id]}
+            told={told.has(block.id)}
             onChange={(value) => onType(block.id, value)}
           />
         );
       case "twoSides":
         return (
           <TwoSides
-            key={i}
+            key={key}
             block={block}
             value={answers[block.id]}
             onChange={(value) => onType(block.id, value)}
           />
         );
       case "rate":
-        return <Rate key={i} block={block} value={answers[block.id]} onAnswer={onAnswer} />;
+        return <Rate key={key} block={block} value={answers[block.id]} onAnswer={onAnswer} />;
       case "sortGame":
-        return game && <SortGameTable key={i} game={game} />;
+        return game && <SortGameTable key={key} game={game} />;
       case "tool":
-        return <ToolLink key={i} block={block} onTool={onTool} />;
+        return <ToolLink key={key} block={block} onTool={onTool} />;
     }
   });
 }
@@ -145,4 +143,4 @@ function ToolLink({ block, onTool }: { block: Block<"tool">; onTool: (route: Too
   );
 }
 
-const styles = StyleSheet.create({ rate: { gap: space.m } });
+const styles = StyleSheet.create({ rate: { gap: gap.under } });

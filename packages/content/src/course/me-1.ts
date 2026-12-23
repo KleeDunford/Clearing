@@ -15,7 +15,7 @@ export const me1: CourseDay = {
       id: "me-1-c1",
       kind: "insight",
       title: "What to expect",
-      spot: "door",
+      spot: "path",
       blocks: [
         {
           type: "text",
@@ -59,11 +59,11 @@ export const me1: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Some days a thing will come home that you meant to leave behind. We call that a slip. Slips are a normal part of this, so expect a few.",
+          text: "Some days a thing will come home that you meant to leave behind. That’s a normal part of this, so expect it now and then.",
         },
         {
           type: "text",
-          text: "A slip is information about your day. All it needs is writing down. You don’t have to explain it, or make up for it tomorrow.",
+          text: "People may call that a slip. Here it’s information about your day, and all it needs is writing down. You don’t have to explain it, or make up for it tomorrow.",
         },
         { type: "key", text: "Something came in. You wrote it down. That’s the habit." },
       ],
@@ -156,7 +156,13 @@ export const me1: CourseDay = {
       spot: "lamp",
       blocks: [
         {
+          type: "text",
+          when: "reminder",
+          text: "You’ve asked Clearing to remind you in the evening, so that part is taken care of.",
+        },
+        {
           type: "pick",
+          unless: "reminder",
           id: "when",
           savesTo: "reminder.time",
           question: "When could you look back tonight?",

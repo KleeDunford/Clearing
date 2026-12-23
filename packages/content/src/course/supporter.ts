@@ -449,7 +449,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-3-c1",
         kind: "insight",
         title: "When patience runs out",
-        spot: "shoulder",
+        spot: "wave",
         blocks: [
           {
             type: "text",
@@ -637,7 +637,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-4-c1",
         kind: "insight",
         title: "You count too",
-        spot: "shoulder",
+        spot: "cup",
         blocks: [
           {
             type: "text",
@@ -797,7 +797,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-4-c9",
         kind: "practice",
         title: "Someone for you",
-        spot: "cup",
+        spot: "shoulder",
         blocks: [
           {
             type: "text",

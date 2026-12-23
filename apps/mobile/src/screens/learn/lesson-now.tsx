@@ -1,31 +1,44 @@
+import type { CourseDay } from "@clearing/content/course";
 import { learnWords } from "@clearing/content/learn";
+import type { LessonReason } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Button, Card, T } from "@/components";
-import { Spot } from "@/components/art";
-import { useShort } from "@/screens/course/use-short";
-import { space } from "@/theme";
-import type { PathLesson } from "./index";
+import { Plate } from "@/components/art";
+import { gap, space, useRoom } from "@/theme";
 
-/** The lesson that is open now. The one thing to do on this page. */
-export function LessonNow({ day, status }: PathLesson) {
+/** Lower than on the lesson's own card, so that the button is in sight with it. */
+const usePictureHeight = () => (useRoom().height < 640 ? 100 : 150);
+
+/** The lesson for today. The one thing to do on this page. */
+export function LessonNow({
+  day,
+  status,
+  reason,
+}: {
+  day: CourseDay;
+  status: "open" | "inProgress";
+  reason: LessonReason;
+}) {
   const router = useRouter();
   const started = status === "inProgress";
-  const short = useShort();
+  const why = learnWords.why(reason);
   return (
     <Card style={styles.card}>
-      <Spot name={day.cards[0]?.spot ?? "notebook"} size={short ? 72 : 120} />
+      <Plate name={day.cards[0]?.spot ?? "notebook"} height={usePictureHeight()} />
       <View style={styles.words}>
-        <T as="label" tone="brand">
-          {started ? learnWords.now.inProgress : learnWords.now.open}
+        <T as="small" tone="inkSoft">
+          {started ? learnWords.now.inProgress : learnWords.now.open(day.minutes)}
         </T>
-        <T as="title">{day.title}</T>
+        <T as="title" style={styles.title}>
+          {day.title}
+        </T>
         <T>{day.summary}</T>
-        {started ? null : (
+        {why ? (
           <T as="small" tone="inkSoft">
-            {learnWords.minutes(day.minutes)}
+            {why}
           </T>
-        )}
+        ) : null}
       </View>
       <Button
         label={started ? learnWords.resume : learnWords.start}
@@ -36,22 +49,21 @@ export function LessonNow({ day, status }: PathLesson) {
 }
 
 /** Today's is done, or all of them are. Nothing to press. */
-export function NoLessonNow({ lessons }: { lessons: readonly PathLesson[] }) {
-  const next = lessons.find(({ status }) => status === "tomorrow")?.day;
+export function NoLessonNow({ day, count }: { day: CourseDay | undefined; count: number }) {
   const { tomorrow, finished } = learnWords;
   return (
-    <View style={styles.rest}>
-      <Spot name={next ? "cup" : "seedling"} size={120} />
+    <View style={styles.card}>
+      <Plate name={day ? "cup" : "seedling"} height={usePictureHeight()} />
       <View style={styles.words}>
-        <T as="heading">{next ? tomorrow.title : finished.title(lessons.length)}</T>
-        <T tone="inkSoft">{next ? tomorrow.detail(next.title) : finished.detail}</T>
+        <T as="heading">{day ? tomorrow.title : finished.title(count)}</T>
+        <T tone="inkSoft">{day ? tomorrow.detail(day.title) : finished.detail}</T>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { gap: space.l, paddingVertical: space.xl },
-  words: { gap: space.xs },
-  rest: { gap: space.m },
+  card: { gap: space.l },
+  words: { gap: gap.under },
+  title: { marginTop: gap.overTitle - gap.under },
 });

@@ -1,101 +1,89 @@
-import type { CourseDay } from "@clearing/content/course";
+import type { CourseDay, ToolRoute } from "@clearing/content/course";
+import { lessonWords } from "@clearing/content/learn";
+import { isEvening, journalDateFor, lessonShows, roomInFocus } from "@clearing/core";
 import { useRouter } from "expo-router";
-import { StyleSheet, View } from "react-native";
-import { Button, Flow, HelpLink, T } from "@/components";
-import { Spot } from "@/components/art";
-import { Settle } from "@/components/motion";
+import { Flow, HelpLink } from "@/components";
+import { Plate } from "@/components/art";
+import { useData, useNow, useToday } from "@/data";
 import { useOpen } from "@/screens/tools/use-open";
-import { space } from "@/theme";
-import { drawingSize, footerTool, LessonCard } from "./card";
-import { Ending, EndingFooter, useEndingTitle } from "./ending";
-import { GameFooter, LastCardFooter } from "./footer";
+import { footerTool, LessonCard } from "./card";
+import { Ending } from "./ending";
+import { usePicture } from "./picture";
 import { useLesson } from "./use-lesson";
-import { useShort } from "./use-short";
 import { useSortGame } from "./use-sort-game";
 
-/** Plays one lesson, a card at a time. Every question can be left: the main button moves on. */
+/**
+ * Plays one lesson, a card at a time. Every question can be left: the main button moves on. The
+ * title is always right under the bar, with the drawing under it, so nothing jumps between cards.
+ */
 export function LessonPlayer({ day }: { day: CourseDay }) {
   const router = useRouter();
-  const open = useOpen();
-  const { index, answers, answer, type, goTo, finish, finished, rereading } = useLesson(day);
+  const data = useData();
+  const today = useToday();
+  const { index, answers, told, answer, type, goTo, finish, finished, rereading } = useLesson(day);
   const card = day.cards[index]!;
   const game = useSortGame(card, answers, answer);
   const isLast = index === day.cards.length - 1;
-  const { tool, rest } = footerTool(card, isLast);
+  const { tool, rest } = footerTool(
+    card.blocks.filter((block) => lessonShows(data, block, today)),
+    isLast,
+  );
+  const picture = usePicture()(card.title, rest, isLast ? 2 : tool ? 2 : 1);
 
-  const short = useShort();
-  const drawing = drawingSize(card, short);
-  const endingTitle = useEndingTitle(day);
-
+  const openTool = useOpen();
+  const open = (route: ToolRoute) =>
+    openTool(route === "/room/mine" ? `/room/${roomInFocus(data)?.id}` : route);
   const leave = () => (router.canGoBack() ? router.back() : router.replace("/learn"));
   const next = () => goTo(index + 1);
+  const last = useLastButtons(card.button, tool, {
+    finish() {
+      finish();
+      if (rereading) leave();
+    },
+    open(route) {
+      // Coming back from the tool leads to the end of the lesson, and to what comes next.
+      finish();
+      open(route);
+    },
+  });
 
-  if (finished)
-    return (
-      <Flow
-        step="end"
-        progress={1}
-        onClose={leave}
-        above={
-          <View style={styles.settle}>
-            <Settle>
-              <Spot name={card.spot ?? "seedling"} size={short ? 88 : 132} />
-            </Settle>
-          </View>
-        }
-        title={endingTitle}
-        footer={<EndingFooter day={day} onDone={leave} />}
-      >
-        <Ending day={day} />
-      </Flow>
-    );
+  if (finished) return <Ending day={day} onDone={leave} />;
+
+  const playing = game && !game.over ? game : null;
+  const { next: another, last: piles, needs, skip } = lessonWords.game;
+  const buttons = playing
+    ? {
+        next: {
+          label: playing.at + 1 === playing.block.things.length ? piles : another,
+          onPress: playing.next,
+          needs: !playing.pile && needs,
+        },
+        skip: { label: skip, onPress: next },
+      }
+    : isLast
+      ? last
+      : {
+          next: { label: card.button, onPress: next },
+          footer: tool && <HelpLink label={tool.label} />,
+        };
 
   return (
     <Flow
       // The piles at the end of the sorting practice are read from the top, like a new card.
       step={game?.over ? `${card.id}-piles` : card.id}
-      progress={(index + 1) / day.cards.length}
+      progress={{ at: index + 1, of: day.cards.length }}
       onBack={index > 0 ? () => goTo(index - 1) : undefined}
       onClose={leave}
-      above={
-        <View style={styles.above}>
-          {drawing > 0 && <Spot name={card.spot!} size={drawing} />}
-          {index === 0 && (
-            <T as="label" tone="brand" style={styles.lesson}>
-              {day.title}
-            </T>
-          )}
-        </View>
-      }
+      over={day.title}
       title={card.title}
-      footer={
-        game && !game.over ? (
-          <GameFooter game={game} onNext={game.next} onSkip={next} />
-        ) : isLast ? (
-          <LastCardFooter
-            label={card.button}
-            tool={tool}
-            onFinish={() => {
-              finish();
-              if (rereading) leave();
-            }}
-            onTool={(route) => {
-              // Coming back from the tool leads to the end of the lesson, and what opens tomorrow.
-              finish();
-              open(route);
-            }}
-          />
-        ) : (
-          <>
-            <Button label={card.button} onPress={next} />
-            {tool && <HelpLink label={tool.label} />}
-          </>
-        )
-      }
+      {...buttons}
     >
+      {card.spot && picture ? <Plate name={card.spot} height={picture} /> : null}
       <LessonCard
+        card={card}
         blocks={rest}
         answers={answers}
+        told={told}
         onAnswer={answer}
         onType={type}
         onTool={open}
@@ -105,9 +93,27 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
   );
 }
 
-const styles = StyleSheet.create({
-  above: { gap: space.m },
-  // The lesson's own name, close over the title of its first card.
-  lesson: { marginBottom: -space.s },
-  settle: { alignSelf: "flex-start", marginLeft: space.l },
-});
+interface Button {
+  label: string;
+  onPress: () => void;
+}
+
+/**
+ * The last card: open the tool the lesson was about, or finish without it. Both finish the lesson.
+ * A look-back belongs to the evening, so before then finishing is the main thing to do.
+ */
+function useLastButtons(
+  label: string,
+  tool: ReturnType<typeof footerTool>["tool"],
+  then: { finish: () => void; open: (route: ToolRoute) => void },
+): { next: Button; skip?: Button } {
+  const data = useData();
+  const now = useNow();
+  const finish = { label, onPress: then.finish };
+  if (!tool) return { next: finish };
+  const open = { label: tool.label, onPress: () => then.open(tool.route) };
+  const later =
+    tool.route === "/reflect/today" &&
+    (!isEvening(data, now) || Boolean(data.reflections[journalDateFor(now)]));
+  return later ? { next: finish, skip: open } : { next: open, skip: finish };
+}

@@ -15,7 +15,7 @@ export const me3: CourseDay = {
       id: "me-3-c1",
       kind: "insight",
       title: "There are reasons",
-      spot: "seedling",
+      spot: "cup",
       blocks: [
         {
           type: "text",
@@ -34,7 +34,7 @@ export const me3: CourseDay = {
       id: "me-3-c2",
       kind: "insight",
       title: "Four kinds of pull",
-      spot: "box",
+      spot: "quilt",
       blocks: [
         { type: "text", text: "When it’s hard to let a thing go, it’s often one of these." },
         {
@@ -59,7 +59,7 @@ export const me3: CourseDay = {
       id: "me-3-c3",
       kind: "practice",
       title: "Which pull is yours?",
-      spot: "hands",
+      spot: "photo",
       blocks: [
         {
           type: "text",
@@ -69,6 +69,7 @@ export const me3: CourseDay = {
           type: "pick",
           id: "pulls",
           question: "What holds you to it? Pick any that fit, or none.",
+          again: "These are the ones you’ve picked. Is that still so?",
           many: true,
           savesTo: "beliefs",
           options: [
@@ -131,12 +132,12 @@ export const me3: CourseDay = {
       id: "me-3-c6",
       kind: "insight",
       title: "When someone else clears it",
-      spot: "bag",
+      spot: "door",
       blocks: [
         {
           type: "example",
-          title: "Someone like Ruth, 63",
-          text: "Her son filled a dumpster while she was away. He meant well. She stopped picking up when he called, and by the next winter the room was full again. She still thinks about one box she never got to look through.",
+          title: "It happened to someone",
+          text: "Her family cleared a room while she was away. They meant well. She stopped picking up when they called, and by the next winter the room was full again. She still thinks about one box she never got to look through.",
         },
         {
           type: "text",
@@ -150,7 +151,7 @@ export const me3: CourseDay = {
       id: "me-3-c7",
       kind: "insight",
       title: "There’s a name for this",
-      spot: "notebook",
+      spot: "chairs",
       blocks: [
         {
           type: "text",
@@ -169,7 +170,7 @@ export const me3: CourseDay = {
       id: "me-3-c8",
       kind: "practice",
       title: "Today",
-      spot: "lamp",
+      spot: "hands",
       blocks: [
         {
           type: "text",
