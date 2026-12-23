@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { radius, space, type, useTheme } from "@/theme";
+import { useSay } from "./announce";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
 import { T } from "./text";
@@ -18,6 +19,9 @@ export function Notice({
   icon?: IconName;
 }) {
   const { color, textScale } = useTheme();
+  // Something that went wrong is said when it comes up, wherever they are.
+  const said = [title, typeof children === "string" && children].filter(Boolean).join(". ");
+  useSay(kind === "problem" ? said : null, "now");
   const firstLine = (title ? type.strong.line : type.body.line) * textScale;
   const look = {
     note: { bg: color.goldWash, fg: color.gold, icon: "info" as const },
@@ -26,10 +30,7 @@ export function Notice({
     good: { bg: color.brandWash, fg: color.brand, icon: "check-circle" as const },
   }[kind];
   return (
-    <View
-      accessibilityLiveRegion={kind === "problem" ? "assertive" : "none"}
-      style={[styles.box, { backgroundColor: look.bg }]}
-    >
+    <View style={[styles.box, { backgroundColor: look.bg }]}>
       <View style={[styles.icon, { height: firstLine }]}>
         <Icon name={icon ?? look.icon} color={look.fg} />
       </View>

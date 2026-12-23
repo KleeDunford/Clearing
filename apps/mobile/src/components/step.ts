@@ -3,24 +3,22 @@
  * Kept free of animation code, because every <T> imports it.
  */
 import { createContext } from "react";
-import { AccessibilityInfo, Platform } from "react-native";
+import type { Ref, RefObject } from "react";
 import type { TextInstance } from "react-native";
 
-/** Inside a step, the first title hands itself over, so a screen reader can be moved to it. */
+export { focusOn } from "./focus";
+
+/** Hands over the headings inside it, for a screen that moves to one of them by itself. */
 export const StepTitle = createContext<((title: TextInstance | null) => void) | null>(null);
 
 /** Inside a <Screen>, scrolls back to the top. */
 export const ScrollToTop = createContext<(() => void) | null>(null);
 
-/** Moves a screen reader, and the keyboard in a browser, to a title. */
-export function focusOn(title: TextInstance | null) {
-  if (!title) return;
-  if (Platform.OS === "web") {
-    const element = title as unknown as HTMLElement;
-    element.tabIndex = -1;
-    element.style.outline = "none";
-    element.focus({ preventScroll: true });
-  } else {
-    AccessibilityInfo.sendAccessibilityEvent(title, "focus");
-  }
-}
+/** For a part of the kit that needs the ref a screen may want as well. */
+export const bothRefs =
+  <I>(own: RefObject<I | null>, given: Ref<I> | undefined) =>
+  (node: I | null) => {
+    own.current = node;
+    if (typeof given === "function") given(node);
+    else if (given) given.current = node;
+  };

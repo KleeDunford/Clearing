@@ -1,7 +1,7 @@
 import { kitWords } from "@clearing/content/kit";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
-import { useCallback, useImperativeHandle, useRef, useState } from "react";
+import { useCallback, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode, Ref } from "react";
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from "react-native";
 import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance } from "react-native";
@@ -9,7 +9,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { radius, size, space, useTheme } from "@/theme";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
+import { PlaceContext, useScreenPlace } from "./place";
 import { ProgressBar } from "./progress";
+import type { Progress } from "./progress";
 import { Tap } from "./pressable";
 import { Reveal, useRevealIn } from "./reveal";
 import { ScrollToTop } from "./step";
@@ -27,8 +29,13 @@ export interface ScreenProps {
   backTo?: Href;
   /** Flows only: closes the whole flow. Shown as an X at the right. */
   onClose?: () => void;
-  /** Flows only: 0 to 1. */
-  progress?: number;
+  /** Flows only: which step of how many ({ at: 3, of: 8 }), or a part from 0 to 1. */
+  progress?: Progress;
+  /**
+   * What the browser calls the page, in its tab and its history. Only for a page whose title is
+   * the person's own words, which other people who use the computer could read there.
+   */
+  pageTitle?: string;
   /** An icon button at the top right. */
   action?: { icon: IconName; label: string; onPress: () => void };
   /** Buttons that stay at the bottom of the screen. */
@@ -39,7 +46,17 @@ export interface ScreenProps {
 }
 
 /** Every screen and every step of a flow. Handles safe areas, the keyboard, width and the header. */
-export function Screen({
+export function Screen({ pageTitle, ...props }: ScreenProps) {
+  const place = useScreenPlace();
+  useLayoutEffect(() => place.nameWhole(pageTitle), [place, pageTitle]);
+  return (
+    <PlaceContext value={place}>
+      <Frame {...props} />
+    </PlaceContext>
+  );
+}
+
+function Frame({
   children,
   title,
   lede,

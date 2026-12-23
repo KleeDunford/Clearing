@@ -3,6 +3,8 @@ import { radius, size, space, useTheme } from "@/theme";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
 import { Tap } from "./pressable";
+import { useGroupKeys } from "./roving";
+import { spoken } from "./spoken";
 import { T } from "./text";
 
 export interface Option<V extends string | number> {
@@ -28,8 +30,9 @@ export function ChoiceList<V extends string | number>({
   label,
 }: OneProps<V>) {
   const { color } = useTheme();
+  const group = useGroupKeys();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.list}>
+    <View ref={group} accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.list}>
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -39,7 +42,7 @@ export function ChoiceList<V extends string | number>({
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
             aria-checked={on}
-            accessibilityLabel={o.detail ? `${o.label}. ${o.detail}` : o.label}
+            accessibilityLabel={spoken(o.label, o.detail)}
             style={[
               styles.option,
               {
@@ -93,8 +96,14 @@ export function Chips<V extends string | number>({
   single,
 }: ManyProps<V>) {
   const { color } = useTheme();
+  const group = useGroupKeys();
   return (
-    <View accessibilityLabel={label} role={single ? "radiogroup" : "group"} style={styles.chips}>
+    <View
+      ref={group}
+      accessibilityLabel={label}
+      role={single ? "radiogroup" : "group"}
+      style={styles.chips}
+    >
       {options.map((o) => {
         const on = value.includes(o.value);
         return (

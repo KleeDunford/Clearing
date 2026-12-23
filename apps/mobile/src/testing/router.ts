@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { createContext, useContext, useEffect } from "react";
 
 /**
  * Stands in for expo-router in a screen's test. Spread it, then replace what the test looks at:
@@ -11,8 +11,11 @@ import { useEffect } from "react";
 export const useRouter = () => ({ canGoBack: () => true, back() {}, push() {}, replace() {} });
 export const useNavigation = () => navigation;
 export const useLocalSearchParams = () => ({});
-export const useIsFocused = () => true;
+export const useIsFocused = () => useContext(InFront);
 export const useFocusEffect = (effect: () => void) => useEffect(effect, [effect]);
 export const Stack = { Screen: () => null };
 
-const navigation = { setOptions() {} };
+/** For a test with one page behind another: false round the one behind. */
+export const InFront = createContext(true);
+
+const navigation = { setOptions() {}, addListener: () => () => {} };

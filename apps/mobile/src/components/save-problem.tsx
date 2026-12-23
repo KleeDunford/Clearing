@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { store, useStoreState } from "@/data";
 import { radius, size, space, useTheme } from "@/theme";
+import { useSay } from "./announce";
 import { Button } from "./button";
 import { T } from "./text";
 
@@ -28,11 +29,9 @@ function Problem() {
     setTried("again");
   };
   const { title, body, again, button } = kitWords.notSaved;
+  useSay(tried === "no" ? `${title}. ${body}` : tried === "again" ? again : null, "now");
   return (
-    <View
-      accessibilityLiveRegion="assertive"
-      style={[styles.place, { top: insets.top + size.button + space.xs }]}
-    >
+    <View style={[styles.place, { top: insets.top + size.button + space.xs }]}>
       <View style={[styles.box, { backgroundColor: color.card, borderColor: color.clay }]}>
         <T as="strong">{title}</T>
         <T as="small">{tried === "again" ? again : body}</T>

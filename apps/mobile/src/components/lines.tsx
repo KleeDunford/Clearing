@@ -4,6 +4,7 @@ import { radius, space, useTheme } from "@/theme";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
 import { Tap } from "./pressable";
+import { spoken } from "./spoken";
 import { T } from "./text";
 
 /** A list written on ruled lines, for places to go. Quieter than a stack of cards. */
@@ -64,7 +65,7 @@ export function LinkRow({
   return (
     <Tap
       onPress={onPress}
-      accessibilityLabel={detail ? `${title}. ${detail}` : title}
+      accessibilityLabel={spoken(title, detail)}
       accessibilityState={expanded === undefined ? undefined : { expanded }}
       aria-expanded={expanded}
       style={[
