@@ -1,6 +1,7 @@
 /**
  * Words for the Today screen. Lists of lines change by date: pick one with `lineFor` from core.
  */
+import { formatDate } from "@clearing/core";
 import type {
   DayPart,
   HELP_NOW,
@@ -107,17 +108,29 @@ export const today = {
           button: action.started ? "Keep going" : "Start the lesson",
         };
       case "lookBack":
-        return {
-          title: "Look back on today",
-          detail: "What came in, what went out, how it felt. One tap on a quiet day.",
-          button: "Look back",
-        };
+        return action.started
+          ? {
+              title: "You started looking back on today",
+              detail: "What you wrote is here. Pick up where you stopped.",
+              button: "Keep going",
+            }
+          : {
+              title: "Look back on today",
+              detail: "What came in, what went out, how it felt. One tap on a quiet day.",
+              button: "Look back",
+            };
       case "yesterday":
-        return {
-          title: "Write about yesterday",
-          detail: "It’s still open today, if you’d like to.",
-          button: "Open yesterday",
-        };
+        return action.started
+          ? {
+              title: `You started writing about ${formatDate(action.date, { weekday: "long" })}`,
+              detail: "What you wrote is here, and it’s still open today.",
+              button: "Keep going",
+            }
+          : {
+              title: "Write about yesterday",
+              detail: "It’s still open today, if you’d like to.",
+              button: "Open yesterday",
+            };
       case "waiting":
         return {
           title:
