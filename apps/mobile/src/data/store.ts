@@ -77,10 +77,18 @@ export function createStore() {
     },
     retry: flush,
     async erase() {
-      await saving;
-      unsaved = [];
-      if (state.durable) await eraseEverything();
-      set({ data: emptyData(), unreadable: false, saveFailed: false });
+      const { data } = state;
+      // Emptied first, so that sync stops, and can't save a record again while they are deleted.
+      set({ data: emptyData() });
+      try {
+        await saving;
+        unsaved = [];
+        if (state.durable) await eraseEverything();
+      } catch (error) {
+        set({ data });
+        throw error;
+      }
+      set({ unreadable: false, saveFailed: false });
     },
   };
 }

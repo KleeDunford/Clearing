@@ -8,7 +8,7 @@ create sequence public.records_seq;
 
 create table public.records (
   user_id uuid not null references auth.users (id) on delete cascade,
-  -- Every collection in packages/core/src/types except "settings", which describes the device.
+  -- PORTABLE in packages/core/src/backup: every collection except settings and half-done drafts.
   collection text not null check (collection in (
     'profile', 'course', 'pauses', 'sorts', 'maybeBoxes', 'memories', 'ownWords', 'reflections',
     'rooms', 'roomRatings', 'safety', 'checkIns', 'ledger', 'visits', 'glade', 'thankYous'
@@ -87,8 +87,13 @@ declare
   v_count bigint;
   v_bytes bigint;
 begin
-  if v_user is null then
-    raise exception 'Not signed in' using errcode = '42501';
+  -- Signing out ends the session at once, but a token already handed out works for up to an hour.
+  -- Without this, a forgotten tablet could put back a copy its owner has just deleted.
+  if not exists (
+    select 1 from auth.sessions
+    where id = (auth.jwt() ->> 'session_id')::uuid and user_id = v_user
+  ) then
+    raise exception 'Not signed in' using errcode = 'CL002';
   end if;
   if jsonb_typeof(p_rows) is distinct from 'array' or jsonb_array_length(p_rows) > 500 then
     raise exception 'Expected a list of at most 500 records' using errcode = '22023';

@@ -1,11 +1,11 @@
 /**
- * A backup file: everything the person has written, in one file they keep. No photos, and no
- * settings (those describe the device). Pure: the app reads and writes the file itself.
+ * A backup file: everything the person has written, in one file they keep. No photos, no settings
+ * (those describe the device) and nothing half-finished. Pure: the app reads and writes the file.
  */
 import { COLLECTIONS, DEVICE_ONLY, list, put, SCHEMA_VERSION } from "../data";
 import { combineRecords, sameContent } from "../sync/combine";
 import type { Change, CollectionName, Collections, Data, Ms } from "../types";
-import { isRecord } from "./shapes";
+import { isRecord, isTime } from "./shapes";
 
 const FORMAT = "clearing-backup";
 
@@ -88,7 +88,7 @@ export function parseBackup(text: string): ParsedBackup {
   const { schema, exportedAt, appVersion } = file;
   if (typeof schema === "number" && schema > SCHEMA_VERSION)
     return { ok: false, problem: "newerVersion" };
-  if (!Number.isInteger(schema) || !Number.isFinite(exportedAt) || !file.records)
+  if (!Number.isInteger(schema) || schema! < 1 || !isTime(exportedAt) || !file.records)
     return { ok: false, problem: "damaged" };
 
   const records: Record<string, unknown[]> = {};
@@ -123,7 +123,10 @@ export function parseBackup(text: string): ParsedBackup {
 /** Records that hold progress. Both sides are kept: a new phone's fresh start never hides it. */
 const PROGRESS: readonly CollectionName[] = ["profile", "course", "safety", "glade"];
 
-/** What to store when a backup has a record this device has too. Null: leave ours as it is. */
+/**
+ * What to store when a backup has a record this device has too. Null: leave ours as it is.
+ * A time in the future says the clock was wrong, not which one is newer: then both are kept too.
+ */
 function pick<C extends CollectionName>(
   collection: C,
   ours: Collections[C],
@@ -131,8 +134,9 @@ function pick<C extends CollectionName>(
   now: Ms,
 ): Collections[C] | null {
   if (collection === "ledger" || sameContent(ours, theirs)) return null;
-  const newer = theirs.updatedAt > ours.updatedAt;
-  if (!PROGRESS.includes(collection)) return newer ? theirs : null;
+  const honest = theirs.updatedAt <= now;
+  const newer = honest && theirs.updatedAt > ours.updatedAt;
+  if (honest && !PROGRESS.includes(collection)) return newer ? theirs : null;
   const both = newer
     ? combineRecords(collection, theirs, ours)
     : combineRecords(collection, ours, theirs);
@@ -148,13 +152,13 @@ export function importChanges(data: Data, backup: Backup, now: Ms): Change[] {
   const changes: Change[] = [];
   const bring = <C extends CollectionName>(collection: C) => {
     const mine: Record<string, Collections[C]> = { ...data[collection] };
-    for (const record of backup.records[collection] ?? []) {
-      // The clock that wrote the file may have been wrong: nothing in it can be newer than now.
-      const theirs = { ...record, updatedAt: Math.min(record.updatedAt, now) } as Collections[C];
-      const ours = mine[record.id];
-      const result = ours ? pick(collection, ours, theirs, now) : theirs;
+    for (const theirs of (backup.records[collection] ?? []) as Collections[C][]) {
+      const ours = mine[theirs.id];
+      const result = ours
+        ? pick(collection, ours, theirs, now)
+        : { ...theirs, updatedAt: Math.min(theirs.updatedAt, now) };
       if (!result) continue;
-      mine[record.id] = result;
+      mine[theirs.id] = result;
       changes.push(put(collection, result));
     }
   };

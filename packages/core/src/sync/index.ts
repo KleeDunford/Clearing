@@ -64,9 +64,9 @@ export interface SyncState {
   gone: Record<string, Ms>;
   /** Writes sent but not confirmed: the reply may have been lost on the way. */
   sent: Record<string, { at: Ms; print: number }>;
-  /** Records the server could not take, as they were then. Tried again once they change. */
+  /** Changes that can't be sent, by their `updatedAt`. Tried again once the record changes. */
   refused: Record<string, Ms>;
-  /** The server has a record this version of the app could not read. */
+  /** The server has a record this version of the app can't read. */
   unread: boolean;
 }
 export const newSyncState = (): SyncState => ({
@@ -112,11 +112,13 @@ export interface Step {
  */
 export function noteCommit(state: SyncState, changes: readonly Change[], now: Ms): Step {
   const gone = { ...state.gone };
+  const refused = { ...state.refused };
   const restamped: Change[] = [];
   for (const { collection, id, value } of changes) {
     if (!isSynced(collection) || collection === "ledger") continue;
     const key = keyOf(collection, id);
     const known = Math.max(state.seen[key] ?? -1, gone[key] ?? -1, state.sent[key]?.at ?? -1);
+    delete refused[key];
     if (!value) {
       gone[key] = Math.max(now, known + 1);
     } else {
@@ -125,12 +127,13 @@ export function noteCommit(state: SyncState, changes: readonly Change[], now: Ms
         restamped.push(store(collection, { ...value, updatedAt: known + 1 }));
     }
   }
-  return { state: { ...state, gone }, changes: restamped };
+  return { state: { ...state, gone, refused }, changes: restamped };
 }
 
 /** Takes in rows from the server. */
 export function receive(state: SyncState, data: Data, rows: readonly SyncRow[], now: Ms): Step {
   const seen = { ...state.seen };
+  const refused = { ...state.refused };
   let { gone, sent, unread } = state;
   const changes: Change[] = [];
 
@@ -144,14 +147,16 @@ export function receive(state: SyncState, data: Data, rows: readonly SyncRow[], 
     const mine = recordIn(data, collection, id);
     const read = row.deleted ? null : readRecord(collection, row.data, row.schema);
     const theirs: AnyRecord | null = read && { ...read, id, updatedAt: at };
+    const ours = mine ? mine.updatedAt : gone[key];
+    const waiting = ours !== undefined && ours !== known;
     if (!theirs && !row.deleted) {
-      // Unreadable. Our own copy, if we have one, will replace it. If not, leave it alone and look
-      // again when the app next starts: an update may have learned to read it.
-      if (mine) seen[key] = at;
-      else unread = true;
+      // Unreadable: perhaps written by a newer app. Never write over it. What was changed here
+      // waits on this device, and every start looks again, in case an update has learned to read it.
+      unread = true;
+      if (waiting) refused[key] = ours;
       continue;
     }
-    const waiting = mine ? mine.updatedAt !== known : (gone[key] ?? known) !== known;
+    delete refused[key];
     const lost = sent[key]?.print === fingerprint(theirs);
     sent = without(sent, key);
     seen[key] = at;
@@ -180,7 +185,7 @@ export function receive(state: SyncState, data: Data, rows: readonly SyncRow[], 
       gone = { ...gone, [key]: at };
     }
   }
-  return { state: { ...state, seen, gone, sent, unread }, changes };
+  return { state: { ...state, seen, gone, sent, refused, unread }, changes };
 }
 
 /** Postgres can't store a null character or half an emoji. Neither says anything: drop them. */
@@ -225,6 +230,7 @@ export function nextBatch(state: SyncState, data: Data): Step & { rows: SyncWrit
     const base = state.seen[key];
     // Never sent, already sent, or written again since: nothing to say.
     if (base === undefined || base === at || recordIn(data, collection, id)) continue;
+    if (state.refused[key] === at) continue;
     sent[key] = { at, print: fingerprint(null) };
     rows.push({
       collection,

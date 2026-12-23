@@ -2,6 +2,7 @@ import { applyChanges, emptyData, patchMain, put, SCHEMA_VERSION } from "../data
 import type { Data, LedgerEntry, PauseRecord, Reflection } from "../types";
 import { exportData, importChanges, parseBackup, readRecord } from ".";
 import type { Migrations } from ".";
+import { optional } from "./shapes";
 
 const NOW = 1_800_000_000_000;
 const stamp = (id: string, at: number) => ({ id, createdAt: at, updatedAt: at });
@@ -120,6 +121,15 @@ test("a file from a clock in the future can't outrank what is written later", ()
     (c) => c.collection === "reflections",
   );
   expect(change!.value!.updatedAt).toBe(NOW);
+
+  // The same file again, after an edit here: both are kept, and a third time changes nothing.
+  const here = applyChanges(emptyData(), [
+    change!,
+    put("reflections", reflection("2027-01-05", NOW + 10, "Written since")),
+  ]);
+  const after = applyChanges(here, importChanges(here, backup, NOW + 20));
+  expect(after.reflections["2027-01-05"]!.learned).toBe("Future\nWritten since");
+  expect(importChanges(after, backup, NOW + 30)).toEqual([]);
 });
 
 test("a wrong, newer or cut-off file is told apart", () => {
@@ -137,6 +147,9 @@ test("a wrong, newer or cut-off file is told apart", () => {
   expect(problem(JSON.stringify({ ...JSON.parse(file()), schema: SCHEMA_VERSION + 1 }))).toBe(
     "newerVersion",
   );
+  // A version far below 1 would mean a billion upgrade steps, and a wild date breaks formatting.
+  for (const odd of [{ schema: -1e9 }, { schema: 0 }, { exportedAt: 1e300 }, { exportedAt: "x" }])
+    expect(problem(JSON.stringify({ ...JSON.parse(file()), ...odd }))).toBe("damaged");
 });
 
 test("records that could crash the app are left out and counted; the rest come in", () => {
@@ -159,6 +172,7 @@ test("records that could crash the app are left out and counted; the rest come i
     { ...good, answers: { alreadyHave: "perhaps" } },
     { ...good, urgeBefore: 11 },
     { ...good, extra: deep },
+    { ...good, reframeHelped: "constructor" },
   ];
   const raw = JSON.stringify({
     ...JSON.parse(file(emptyData())),
@@ -168,6 +182,18 @@ test("records that could crash the app are left out and counted; the rest come i
   expect(backup.records.pauses).toEqual([good]);
   expect(dropped).toBe(bad.length + 3);
   expect(importChanges(emptyData(), backup, NOW)).toHaveLength(1);
+});
+
+test("a single record needs its own id, and the glade its number of spots", () => {
+  const glade = mine.glade.main!;
+  expect(readRecord("glade", glade, 1)).toEqual(glade);
+  expect(readRecord("glade", { ...glade, id: "other" }, 1)).toBeNull();
+  expect(readRecord("glade", { ...glade, spots: [...glade.spots, null] }, 1)).toBeNull();
+});
+
+test("a field that may be missing is checked when it is there", () => {
+  const line = optional((v) => typeof v === "number");
+  expect([line(undefined), line(3), line("3"), line(null)]).toEqual([true, true, false, false]);
 });
 
 test("a field a newer app added is kept, not stripped", () => {

@@ -27,7 +27,7 @@ const session = (expiresIn: number) => {
   };
 };
 
-type Answer = [status: number, body: unknown] | "no connection";
+type Answer = [status: number, body: unknown] | "no connection" | "stops half-way";
 let answers: Record<string, Answer>;
 let asked: { path: string; body: unknown; auth: string | undefined }[];
 const realFetch = globalThis.fetch;
@@ -45,7 +45,12 @@ beforeEach(() => {
     });
     const answer = answers[path];
     if (!answer || answer === "no connection") throw new TypeError("Network request failed");
-    return new Response(JSON.stringify(answer[1]), {
+    if (answer === "stops half-way") {
+      const text = () =>
+        new Promise((_, fail) => init.signal!.addEventListener("abort", () => fail(new Error())));
+      return { status: 200, headers: new Headers(), text };
+    }
+    return new Response(answer[1] ? JSON.stringify(answer[1]) : null, {
       status: answer[0],
       headers: { "content-type": "application/json", "x-supabase-api-version": "2024-01-01" },
     });
@@ -118,7 +123,7 @@ test("says what went wrong in terms a screen can use", async () => {
   };
   expect(await pushing("no connection")).toBe("offline");
   expect(await pushing([401, { code: "PGRST301", message: "JWT expired" }])).toBe("signedOut");
-  expect(await pushing([409, { code: "23503", message: "foreign key" }])).toBe("signedOut");
+  expect(await pushing([400, { code: "CL002", message: "Not signed in" }])).toBe("signedOut");
   expect(await pushing([400, { code: "CL001", message: "full" }])).toBe("full");
   expect(await pushing([404, { code: "PGRST202", message: "no function" }])).toBe("server");
   answers["/functions/v1/delete-account"] = [500, { error: "no" }];
@@ -141,6 +146,29 @@ test("an old sign-in is renewed; without a connection the person stays signed in
   } finally {
     jest.useRealTimers();
   }
+});
+
+test("an answer that stops half-way counts as no connection, instead of waiting for ever", async () => {
+  const remote = await signedIn();
+  answers["/rest/v1/rpc/pull_records"] = "stops half-way";
+  jest.useFakeTimers();
+  try {
+    const pulling = problem(remote.pull(0, 1));
+    await jest.advanceTimersByTimeAsync(60_000);
+    expect(await pulling).toBe("offline");
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+test("signing out the other devices keeps this one, and says so if it didn't work", async () => {
+  const remote = await signedIn();
+  expect(await problem(remote.signOut("others"))).toBe("offline");
+  answers["/auth/v1/logout"] = [204, null];
+  await remote.signOut("others");
+  await remote.checkSignedIn();
+  await remote.signOut("here");
+  expect(await problem(remote.checkSignedIn())).toBe("signedOut");
 });
 
 test("a sign-in that was ended elsewhere is over", async () => {
