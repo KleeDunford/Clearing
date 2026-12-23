@@ -356,7 +356,7 @@ const sections: HelpSection[] = [
         items: [
           'Your doctor is a good first call. You can say, "I have trouble letting things go, and it\'s affecting my home. Who could I see?"',
           "Look for someone who has worked with hoarding. The kind of therapy with the most research behind it is CBT, short for cognitive behavioral therapy.",
-          "If nobody near you does this, ask about video visits.",
+          "If nobody near you does this, ask about video visits. They can help too.",
           "It's normal to talk to more than one before you choose.",
         ],
       },

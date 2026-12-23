@@ -57,7 +57,7 @@ Written 2026-12-01 for Phase 1; checked against the sources and brought up to da
 **F17 · Forced clean-outs backfire.** Clean-outs done to a person, without their decisions, cause distress and damage trust, and the things often come back, sometimes within months. This is the settled view of the main professional bodies and of agencies that have run them [C1 ✓, C39 ✓, C40 ✓]; we found no controlled study that measures how often.
 → The app never sets item-count targets, never rewards volume discarded, and gives support people guidance that says the same. It says "often", not "always", and gives no figure.
 
-**F18 · Family and support people matter.** In a survey of 665 relatives of people who hoard, many were frustrated and hostile towards them, more so when the hoarding was worse, when the person did not see a problem, and when the relative had grown up in the clutter [C47 ✓]. Guidance for families stresses safety first, no criticism, not arguing about whether things are worth keeping, and never clearing out behind someone's back [C49 ✓, C20].
+**F18 · Family and support people matter.** In a survey of 665 relatives and friends of people who hoard, many were frustrated and hostile towards them, more so when the hoarding was worse, when the person did not see a problem, and when the relative had grown up in the clutter [C47 ✓]. Guidance for families stresses safety first, no criticism, not arguing about whether things are worth keeping, and never clearing out behind someone's back [C49 ✓, C20].
 → An optional **support person** door: they get their own short course and can send encouragement, but see only what the person chooses to share. Their course speaks to someone who is worn out and angry, with reason, before it asks anything of them.
 
 ## 3. What to watch out for
@@ -87,6 +87,9 @@ Written 2026-12-01 for Phase 1; checked against the sources and brought up to da
 
 **F26 · Asking for help feels risky.** Eight people who struggle with this were interviewed about looking for help. Shame, dread of someone seeing the home, and fear of being judged or reported as a fire hazard kept many of them from asking. Most didn't use the word "hoarder" for themselves. Being pushed to clear felt to some like bullying. What they valued was warmth, patience, and interest in them rather than in their things [C51 ✓, eight people, so it shows what some feel and not how many].
 → Keeps the word rule in the BRIEF. Help says what to expect before each call, that nobody has to fix the home first, and that they can ask how a service works before giving a name. When the app suggests having someone round (F12), it is the person's choice who, when and which room.
+
+**F27 · Therapy by video helps too.** Records of 305 adults who had CBT for hoarding by video between 2021 and 2026 show scores a quarter lower at the last session for the typical person, and 23% of those who could reached clinically significant change. There was no comparison group, and the paper is a preprint [C52 ✓]. It fits the review above, where online samples did about as well as face-to-face ones (F9, F13).
+→ Help tells people to ask about video visits when nobody nearby does this. It is also one more reason to promise "part of the way" and no more.
 
 ## Citations
 
@@ -145,5 +148,6 @@ Written 2026-12-01 for Phase 1; checked against the sources and brought up to da
 | C49 ✓ | International OCD Foundation. *How to Help a Loved One with HD*. | [IOCDF](https://hoarding.iocdf.org/for-families/how-to-help-a-loved-one-with-hd/) | Page |
 | C50 ✓ | Avcı, M. (2026). *When Does a Room Become Usable Again? Interpreting Treatment Outcomes in Hoarding Disorder*. Zenodo. | [Zenodo 25063440](https://zenodo.org/records/25063440) | Record and summary |
 | C51 ✓ | McGrath, M., Russell, A. M., & Masterson, C. (2024). "A more human approach … I haven't found that really": experiences of hoarding difficulties and seeking help. *Behavioural and Cognitive Psychotherapy*, 52, 1–13. | [Journal page, open](https://www.cambridge.org/core/product/E468F69352A17C9D9246BA224F1F629F/core-reader) | Paper |
+| C52 ✓ | Feusner, J. D., Beatty, C. C., McGrath, P. B., et al. (2026). Therapist-delivered video CBT for hoarding disorder: a retrospective observational study of clinical outcomes from a large real-world sample of adults. medRxiv, May 19, 2026. Not peer reviewed. | [Record on Sciety](https://sciety.org/articles/activity/10.64898/2026.05.14.26353262) | Abstract |
 
 Other pages found during the search: [Boston University Hoarding Research Team](https://www.bu.edu/ssw/research/hoarding/), [systematic review of CBT for HD (PubMed 26795499)](https://pubmed.ncbi.nlm.nih.gov/26795499/), [CREST trial registration](https://clinicaltrials.gov/study/NCT01227057), [peer vs psychologist trial registration](https://clinicaltrials.gov/study/NCT02040805). None of these four was opened for this check.

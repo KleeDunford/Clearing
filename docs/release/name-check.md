@@ -17,7 +17,7 @@ Checked on 2026-12-23 by an AI agent for B1, using web search and public pages. 
 
 | Name | What it is | How close |
 |---|---|---|
-| **Clearing** ([App Store](https://apps.apple.com/my/app/clearing/id6480458848), [Google Play](https://play.google.com/store/apps/details?id=com.getclearingapp.getclearingapp&hl=en_US)) | Receipts and bookkeeping for property managers, by Clearing Tech, Inc. Finance. 100+ downloads on Play, updated July 2026. | **The exact name, taken on both stores.** A different kind of app. |
+| **Clearing** ([App Store](https://apps.apple.com/my/app/clearing/id6480458848), [Google Play](https://play.google.com/store/apps/details?id=com.getclearingapp.getclearingapp&hl=en_US)) | Receipts and bookkeeping for people who run short-term rentals, by Clearing Tech, Inc. Finance. 100+ downloads on Play, updated July 2026. | **The exact name, taken on both stores.** A different kind of app. |
 | **THE CLEARING** ([US Reg. 4489201](https://trademarks.justia.com/857/13/the-85713932.html)) | The Clearing, SPC. Mental health services, counseling, addiction treatment (class 44). Registered February 2014. | **The closest trademark.** See below. |
 | **Clearing Meditations** ([App Store](https://apps.apple.com/us/app/clearing-meditations/id6757168155)) | Nature writing and silent meditation, by Ultra-Normal LLC. Lifestyle. | **The closest app in feel**: calm, nature, one person's quiet time. |
 | **CLEARING** ([US application 90513492](https://markinton.com/trademark/clearing-90513492)) | Relief Labs, Inc., an online chronic pain clinic. Health software and medical services (classes 5, 9, 42, 44). | Abandoned in March 2024, so no longer a registration in the way. Whether the company still uses the name wasn't confirmed. |

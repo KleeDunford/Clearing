@@ -4,7 +4,7 @@
 - **Three results matter most:** in a randomized trial close to what we are building, only 13% finished the course and clutter improved no more than on a waiting list (F13); arguing with a thought worked no better than noticing it (F22); and past suicidal thoughts were common enough that Help must always be near (F24).
 - **Still open:** seven references nobody here has read, no phone number has been dialed, and Clearing itself is untested. The app should go on saying so.
 
-Checked on 2026-12-23 by an AI agent, for A1 in `docs/design/system.md`. The same day a second AI agent opened the sources behind most of the numbers again, with questions that didn't mention the first one's figures: C2, C4, C13, C15, C16, C19, C25, C27 to C32, C34, C36, C38, C39, C41, C43, C45, C46 and C48 to C50. The figures held. A few sentences were made more exact, and F26 is new. The corrected findings are in `evidence.md`; this file says what changed and why. Pages were read through a tool that fetches a page and answers questions about it, often from a stored copy. **Read the page itself before quoting anything word for word or using a number in public.**
+Checked on 2026-12-23 by an AI agent, for A1 in `docs/design/system.md`. The same day a second AI agent opened the sources behind most of the numbers again, with questions that didn't mention the first one's figures: C2, C4, C13, C15, C16, C19, C25, C27 to C32, C34, C36, C38, C39, C41, C43, C45, C46 and C48 to C50. The figures held. A few sentences were made more exact, and F26 and F27 are new. The corrected findings are in `evidence.md`; this file says what changed and why. Pages were read through a tool that fetches a page and answers questions about it, often from a stored copy. **Read the page itself before quoting anything word for word or using a number in public.**
 
 ## What was wrong, and what is right
 
@@ -38,6 +38,7 @@ F1, F7, F8, F10, F15, F18, F19 and F20 held up. Their wording was tightened and 
 | F24 | Of 99 adults with hoarding disorder, 16% had wished in the past month to be dead or not wake up, and 13% had attempted suicide at some time. | Help is one tap from Today, the look-back and anything that asks about distress. No screening or scoring: there is nobody here to act on an answer. |
 | F25 | Rooms change later than feelings and skills do. | Say so early, so week three isn't read as failure. |
 | F26 | Eight people described asking for help: shame, dread of someone seeing the home, fear of being reported, and few who would use the word "hoarder". | Say what to expect before each call. Nobody has to fix the home first. Keep the word out of the rest of the app. |
+| F27 | CBT by video: 305 people, scores about a quarter lower by the end, no comparison group, not yet peer reviewed. | Help suggests asking about video visits. |
 | F19 | Higher hoarding scores went with more spending on loot boxes (1,049 players; a link, not a cause). | No shop, random items, rarity or sets in the glade. |
 
 ### To look for in the finished app
