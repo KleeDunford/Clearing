@@ -205,6 +205,15 @@ export const today = {
   help: "Help",
   links: { tools: "All tools", settings: "Settings" },
 
+  /**
+   * About one room, a week or more after any other question here. The title is `rate.ask` with the
+   * room's name, and yes is `room.rate`, both from rooms/.
+   */
+  room: { body: "One tap. It shows how a room changes over time.", no: "Not now" },
+
+  /** After a yes that changed the roadmap. */
+  seeRoadmap: "See your roadmap",
+
   /** The one gentle suggestion about the roadmap. `habit` is the habit's title. */
   suggestion(reason: RoadmapSuggestion["reason"], habit: string) {
     const why: Record<RoadmapSuggestion["reason"], string> = {

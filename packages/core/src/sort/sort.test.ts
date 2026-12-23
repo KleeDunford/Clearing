@@ -235,9 +235,10 @@ const next = (data: Data, now = NOW) => {
 test("the first session is two minutes of rubbish, and the next is ten", () => {
   expect(next(emptyData())).toEqual(["rubbish", 2, "first"]);
   expect(next(history(["kitchen", 2, 4]))).toEqual(["kitchen", 10, "afterShort"]);
-  expect(next(history(["kitchen", 2, null]))).toEqual(["kitchen", 10, "afterShort"]);
-  // Stopped before the end and said nothing about it: perhaps it was too much.
+  // Nothing said about how it was: perhaps it was too much, whether or not the time was up.
+  expect(next(history(["kitchen", 2, null]))).toEqual(["kitchen", 2, "again"]);
   expect(next(history(["kitchen", 2, null, true]))).toEqual(["kitchen", 2, "again"]);
+  expect(next(history(["mixed", 2, null]))).toEqual(["rubbish", 2, "first"]);
   // The welcome's try is with one thing of any kind. After it, the easiest kind.
   expect(next(history(["mixed", 2, 2]))).toEqual(["rubbish", 10, "afterShort"]);
   // It didn't settle, so nothing gets longer yet.

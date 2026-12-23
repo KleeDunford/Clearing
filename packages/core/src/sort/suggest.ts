@@ -66,11 +66,13 @@ export function suggestSession(data: Data, now: Ms): SortSuggestion {
   const landed = last.end ?? last.peak ?? 0;
   if (landed >= VERY_HARD_END) return { ...stepDown(rung, minutes), reason: "gentler" };
   if (minutes < SORT_MINUTES[0]) {
-    // Stopped before two minutes were up and rated nothing: it may well have been too much.
-    const unknown = last.stoppedEarly && last.end === null && last.peak === null;
-    if (landed > BEARABLE_END || unknown) return { category, minutes, reason: "again" };
+    if (landed > BEARABLE_END) return { category, minutes, reason: "again" };
     // The try in the welcome is with any one thing. A first real session starts with the easiest kind.
     const kind = SORT_LADDER[Math.max(rung, 0)] ?? category;
+    // Nothing was rated, which is also how "It's too much right now" can end, however long it
+    // took. Nobody is offered five times as much on that.
+    if (last.end === null && last.peak === null)
+      return { category: kind, minutes, reason: rung < 0 ? "first" : "again" };
     return { category: kind, minutes: SORT_MINUTES[0], reason: "afterShort" };
   }
   if (now - last.createdAt > EASE_IN_AFTER_DAYS * DAY_MS)

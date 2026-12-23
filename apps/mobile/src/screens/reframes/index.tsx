@@ -1,4 +1,5 @@
-import { reframeWords, twoSidesWords } from "@clearing/content/reframes";
+import { beliefLabels, reframeWords, twoSidesWords } from "@clearing/content/reframes";
+import { markHelped } from "@clearing/core";
 import type { Belief } from "@clearing/core";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { Href } from "expo-router";
@@ -6,7 +7,8 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { Button, Empty, Screen } from "@/components";
 import { StepSwap } from "@/components/motion";
-import { store, useToday } from "@/data";
+import { commit, store, useToday } from "@/data";
+import { now } from "@/services/clock";
 import { AllThoughts } from "./all";
 import { useHardwareBack } from "./hardware-back";
 import { Helped } from "./helped";
@@ -27,33 +29,47 @@ type Page =
   | { name: "all" };
 
 /** Where this moment came from, so that going back returns there even after a reload. */
-const CAME_FROM: Record<string, Href> = { pause: "/pause", sort: "/sort" };
+const CAME_FROM: Record<string, Href> = {
+  pause: "/pause",
+  sort: "/sort",
+  patterns: "/patterns",
+};
+const isBelief = (value: unknown): value is Belief =>
+  typeof value === "string" && Object.hasOwn(beliefLabels, value);
 
 /**
  * /reframes. Stuck on one thing: what makes it hard, then other ways to look at it, one page at a
  * time. Every page they turn is remembered, so back always goes to the one before.
+ * `?belief=<Belief>` opens on the thoughts for that reason, and `?page=sides` on the two lists.
+ * Back from there leads out again, because that page is what they asked for.
  */
 export function ReframesScreen() {
   const router = useRouter();
   const today = useToday();
-  const { from } = useLocalSearchParams<{ from?: string }>();
+  const { from, belief, page } = useLocalSearchParams<Record<"from" | "belief" | "page", string>>();
   // "I'm stuck on one thing" is about a thing at home. A thing still in the store is a Pause.
   const moment: Moment = from === "pause" ? "pause" : "sort";
-  const [trail, setTrail] = useState<Page[]>([{ name: "start" }]);
+  const thoughts = (about: Belief, first?: string): Page => ({
+    name: "thought",
+    belief: about,
+    pages: dealThoughts(store.getData(), today, moment, about, first),
+    at: 0,
+  });
+  const [trail, setTrail] = useState<Page[]>(() => [
+    isBelief(belief) ? thoughts(belief) : { name: page === "sides" ? "sides" : "start" },
+  ]);
   const [backward, setBackward] = useState(false);
-  const page = trail.at(-1)!;
-
   const open = (next: Page) => {
     setBackward(false);
     setTrail([...trail, next]);
   };
-  const read = (belief: Belief, first?: string) =>
-    open({
-      name: "thought",
-      belief,
-      pages: dealThoughts(store.getData(), today, moment, belief, first),
-      at: 0,
-    });
+  const read = (about: Belief, first?: string) => open(thoughts(about, first));
+  /** Kept, so that it comes up first another time. A fact from their notes needs no keeping. */
+  const helps = (about: Belief, thought: Thought) => {
+    if (thought.kind === "card" || thought.kind === "own")
+      void commit(markHelped(store.getData(), thought.id, now()));
+    open({ name: "helped", belief: about, thought });
+  };
   const leave = () =>
     router.canGoBack() ? router.back() : router.replace(CAME_FROM[from ?? ""] ?? "/");
   const goBack = () => {
@@ -64,7 +80,8 @@ export function ReframesScreen() {
   useHardwareBack(goBack);
 
   const show = (): { body: ReactNode; footer?: ReactNode } => {
-    switch (page.name) {
+    const here = trail.at(-1)!;
+    switch (here.name) {
       case "start":
         return {
           body: (
@@ -76,21 +93,18 @@ export function ReframesScreen() {
           ),
         };
       case "thought": {
-        const { belief, pages, at } = page;
+        const { belief: about, pages, at } = here;
         const thought = pages[at]!;
         return {
-          body: <ThoughtPage thought={thought} about={[belief]} tall />,
+          body: <ThoughtPage thought={thought} about={[about]} tall />,
           footer: (
             <>
-              <Button
-                label={reframeWords.helps}
-                onPress={() => open({ name: "helped", belief, thought })}
-              />
+              <Button label={reframeWords.helps} onPress={() => helps(about, thought)} />
               <Button
                 kind="secondary"
                 label={reframeWords.another}
                 onPress={() =>
-                  open(at + 1 < pages.length ? { ...page, at: at + 1 } : { name: "end" })
+                  open(at + 1 < pages.length ? { ...here, at: at + 1 } : { name: "end" })
                 }
               />
             </>
@@ -98,7 +112,7 @@ export function ReframesScreen() {
         };
       }
       case "helped":
-        return { body: <Helped {...page} onDone={leave} /> };
+        return { body: <Helped {...here} onDone={leave} /> };
       case "end": {
         const { title, body, maybe } = reframeWords.end;
         const atHome = moment === "sort";
@@ -107,7 +121,7 @@ export function ReframesScreen() {
           footer: (
             <>
               {atHome ? (
-                <Button label={reframeWords.toMaybe} onPress={() => router.push("/maybe")} />
+                <Button label={reframeWords.toMaybe} onPress={() => router.push("/maybe/new")} />
               ) : null}
               <Button
                 kind={atHome ? "secondary" : "primary"}

@@ -7,7 +7,9 @@ import {
   evidenceLine,
   REFRAME_CARDS,
   reframeWords,
+  twoSidesWords,
 } from "@clearing/content/reframes";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Chips, More, Sheet, T } from "@/components";
@@ -27,6 +29,7 @@ interface Thought {
 /**
  * One thought at a time, over the sorting screen: their own words first, then what their own
  * sessions showed, then the cards. Opened again for the next thing, it goes on where it was.
+ * Past the last one there is still the page of two lists, which comes back to this screen.
  */
 export function StuckSheet({
   open,
@@ -39,6 +42,7 @@ export function StuckSheet({
   onClose: () => void;
   onHelped: (card: Id | null) => void;
 }) {
+  const router = useRouter();
   const today = useToday();
   const [belief, setBelief] = useState<Belief[]>([]);
   const [seen, setSeen] = useState<string[]>([]);
@@ -95,13 +99,23 @@ export function StuckSheet({
           </More>
         </>
       ) : (
-        <Button
-          label={kitWords.goBack}
-          onPress={() => {
-            setSeen([]);
-            onClose();
-          }}
-        />
+        <>
+          <Button
+            label={kitWords.goBack}
+            onPress={() => {
+              setSeen([]);
+              onClose();
+            }}
+          />
+          <Button
+            kind="secondary"
+            label={twoSidesWords.title}
+            onPress={() => {
+              onClose();
+              router.push("/reframes?from=sort&page=sides");
+            }}
+          />
+        </>
       )}
     </Sheet>
   );

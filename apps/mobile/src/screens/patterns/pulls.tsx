@@ -53,7 +53,10 @@ export function PullsSection({ data, today }: { data: Data; today: DateKey }) {
         kind="secondary"
         label={words.button}
         onPress={() =>
-          router.push({ pathname: "/reframes", params: pulls.top ? { belief: pulls.top } : {} })
+          router.push({
+            pathname: "/reframes",
+            params: { from: "patterns", ...(pulls.top && { belief: pulls.top }) },
+          })
         }
       />
     </Section>

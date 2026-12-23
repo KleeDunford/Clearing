@@ -6,9 +6,10 @@
 import { checkInDueOn } from "../check-in";
 import { currentLesson } from "../course";
 import type { Lesson } from "../course";
-import { list, profileOf, put, safetyOf, settingsOf } from "../data";
+import { applyChanges, list, patchMain, profileOf, put, safetyOf, settingsOf } from "../data";
 import { dueMaybeBoxes } from "../maybe";
 import { onrampStarted, openSafetyProblems, practiceDates } from "../roadmap";
+import { roomToRate } from "../rooms";
 import {
   addDays,
   DAY_CUTOFF_HOUR,
@@ -25,6 +26,7 @@ import type {
   HabitKey,
   Id,
   Ms,
+  Room,
   SortSession,
   WayOut,
 } from "../types";
@@ -183,6 +185,26 @@ export function undoLetGo(
 ): Change[] {
   const sort = data.sorts[sortId];
   return sort ? [put("sorts", { ...sort, letGoPlan: before, updatedAt: now })] : [];
+}
+
+/** A guess: how long after any gentle question on Today before it asks about a room. */
+const ROOM_ASK_DAYS = 7;
+
+/**
+ * The room to ask about at the foot of Today: the one the Rooms page is asking about, and only when
+ * nothing else was asked in the last week. So it never comes with another question, and "not now"
+ * holds until next week.
+ */
+export function roomToAskAbout(data: Data, today: DateKey): Room | null {
+  const { askedOn } = settingsOf(data);
+  if (askedOn && daysBetween(askedOn, today) < ROOM_ASK_DAYS) return null;
+  return roomToRate(data, today);
+}
+
+/** What an answer to a gentle question changes, and the day of it, so nothing else is asked today. */
+export function withAskedOn(data: Data, changes: readonly Change[], now: Ms): Change[] {
+  const after = applyChanges(data, changes);
+  return [...changes, patchMain(after, "settings", { askedOn: journalDateFor(now) }, now)];
 }
 
 /** An action with the day it came due. */

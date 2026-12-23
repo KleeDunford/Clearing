@@ -57,7 +57,7 @@ export function MyToday() {
           onLetGo={letGo.answerIn("list")}
           said={letGo.said("list")}
         />
-        {settled && <Offer key={date} today={date} />}
+        {settled && <Offer key={date} today={date} dayDone={done} />}
         <Links />
       </View>
     </Screen>

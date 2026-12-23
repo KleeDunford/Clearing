@@ -125,7 +125,7 @@ export function Goodnight({
     <>
       <Button
         label={glade.visitors.listen(visit.visitorId)}
-        onPress={go(() => router.dismissTo("/glade"))}
+        onPress={go(() => router.dismissTo({ pathname: "/glade", params: { listen: visit.id } }))}
       />
       <Button label={reflect.closing.done} kind="quiet" onPress={go(onDone)} />
     </>

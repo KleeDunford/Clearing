@@ -1,6 +1,7 @@
 import type { Lesson } from "../course";
 import { applyChanges, emptyData, patchMain, put } from "../data";
 import { finishOnramp, keepOnramp, newOnramp } from "../roadmap";
+import { addRoom, rateRoom } from "../rooms";
 import type {
   Change,
   Collections,
@@ -11,7 +12,15 @@ import type {
   Reflection,
   SortSession,
 } from "../types";
-import { answerLetGo, isEvening, lineFor, todayPlan, undoLetGo } from ".";
+import {
+  answerLetGo,
+  isEvening,
+  lineFor,
+  roomToAskAbout,
+  todayPlan,
+  undoLetGo,
+  withAskedOn,
+} from ".";
 
 const at = (iso: string) => new Date(iso).getTime();
 const stamps = { createdAt: 1, updatedAt: 1 };
@@ -227,6 +236,25 @@ test("the small step follows the habit in focus, and settled habits are left alo
     todayPlan(d, at("2027-01-07T09:00:00"), days).primary;
   const d = with_(settled(), patchMain(settled(), "profile", { settled: ["sort"] }, 2));
   expect(step(d)).toMatchObject({ kind: "step", habit: "pause", route: "/pause" });
+});
+
+test("a room is asked about once a week, and not in the week after another question", () => {
+  const room = { id: "r", name: "Kitchen", kind: "kitchen", purpose: "" } as const;
+  const start = with_(emptyData(), ...addRoom(emptyData(), room, at("2027-01-01T10:00:00")));
+  const asks = (d: Data, day: string) => roomToAskAbout(d, day)?.id ?? null;
+  expect(["2027-01-07", "2027-01-08", "2027-01-10"].map((day) => asks(start, day))).toEqual([
+    null,
+    "r",
+    "r",
+  ]);
+  // Rated: a week until the next time.
+  const rated = with_(start, ...rateRoom(start, "r", 3, "", at("2027-01-08T10:00:00")));
+  expect([asks(rated, "2027-01-08"), asks(rated, "2027-01-15")]).toEqual([null, "r"]);
+  // "Not now", or an answer to anything else. The other question's own change is kept.
+  const less = [patchMain(start, "settings", { shortLookBack: true }, 2)];
+  const answered = with_(start, ...withAskedOn(start, less, at("2027-01-09T01:00:00")));
+  expect(answered.settings["main"]).toMatchObject({ shortLookBack: true, askedOn: "2027-01-08" });
+  expect([asks(answered, "2027-01-14"), asks(answered, "2027-01-15")]).toEqual([null, "r"]);
 });
 
 test("evening starts at six, or at an earlier afternoon reminder, and lasts until 4 am", () => {

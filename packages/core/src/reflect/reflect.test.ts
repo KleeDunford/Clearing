@@ -260,6 +260,11 @@ test("closing words fit the day, and a hard day leads to help", () => {
   expect(closingFor(slip)).toBe("cameIn");
   expect(followOn(slip).kind).toBe("reframes");
   expect(closingFor({ ...slip, dayRating: 1 })).toBe("hard");
+  // One reason marked: straight to the thoughts for it. More than one: they choose.
+  const reasons = (beliefs: Collections["reflections"]["beliefs"]) =>
+    followOn({ ...slip, beliefs });
+  expect(reasons(["control"])).toEqual({ kind: "reframes", route: "/reframes?belief=control" });
+  expect(reasons(["control", "memory"])).toEqual({ kind: "reframes", route: "/reframes" });
   expect(followOn({ ...slip, dayRating: 1 }).kind).toBe("help");
   expect(followOn({ ...quiet, feelings: ["sad", "lonely"] }).kind).toBe("help");
   expect(followOn({ ...quiet, feelings: ["sad", "lonely"], dayRating: 3 }).kind).toBe("help");

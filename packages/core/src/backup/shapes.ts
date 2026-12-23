@@ -198,6 +198,7 @@ const SHAPES: { [C in Synced]: Check } = {
     acknowledgedAt: maybe(time),
     roadmapAskedOn: optional(day),
     settled: optional(list(habit)),
+    helped: optional(list(ref)),
   }),
   course: shape<Collections["course"]>({
     ...stamped,

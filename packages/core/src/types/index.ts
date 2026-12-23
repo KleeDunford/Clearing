@@ -91,6 +91,8 @@ export interface Profile extends Stamped {
   acknowledgedAt: Ms | null;
   /** Habits they have said are settled. The first one in `roadmap` not listed here is in focus. */
   settled?: HabitKey[];
+  /** Thoughts they said help, outside a Pause or a Sort: "<journalDate>:<reframe id>", oldest first. */
+  helped?: string[];
 }
 
 export type ThemeChoice = "system" | "light" | "dark";
@@ -114,6 +116,8 @@ export interface Settings extends Stamped {
   backedUpAt?: Ms;
   /** They said no to a daytime nudge built from their own notes: not offered again before this date. */
   nudgeAskAgain?: DateKey;
+  /** The day they last answered one of the gentle questions at the foot of Today. One a day at most. */
+  askedOn?: DateKey;
   /** For each kind of "you may need less of this" offer: not before this date. See needless/. */
   lessAskAgain?: Partial<Record<LessKind, DateKey>>;
 }

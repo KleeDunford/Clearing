@@ -1,5 +1,6 @@
 import { onramp } from "@clearing/content/onramp";
 import { lessWords } from "@clearing/content/patterns";
+import { roomWords } from "@clearing/content/rooms";
 import { today as words } from "@clearing/content/today";
 import {
   answerRoadmapSuggestion,
@@ -7,10 +8,14 @@ import {
   declineLess,
   needItLess,
   profileOf,
+  roomToAskAbout,
+  settingsOf,
   suggestRoadmapChange,
+  withAskedOn,
 } from "@clearing/core";
 import type { Change, Data, DateKey } from "@clearing/core";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
+import type { Href } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, T } from "@/components";
@@ -24,12 +29,21 @@ interface Question {
   body: string;
   yes: string;
   no: string;
-  done: string;
+  /** Said after a yes. A question that opens a page has nothing to say here. */
+  done?: string;
   answer: (yes: boolean) => Change[];
+  /** The page a yes opens. */
+  opens?: Href;
+  /** A yes that changed the roadmap, with a way to look at it. */
+  roadmap?: boolean;
 }
 
-/** One question a day at most. A change to the roadmap comes first: it can be about safety. */
-function questionFor(data: Data, today: DateKey): Question | null {
+/**
+ * One question a day at most. A change to the roadmap comes first: it can be about safety. A room
+ * comes last, and not once the day is done.
+ */
+function questionFor(data: Data, today: DateKey, dayDone: boolean): Question | null {
+  if (settingsOf(data).askedOn === today) return null;
   const change = suggestRoadmapChange(data, today);
   if (change) {
     const { detail, ...rest } = words.suggestion(
@@ -37,34 +51,60 @@ function questionFor(data: Data, today: DateKey): Question | null {
       onramp.roadmap.habits[change.habit].title,
     );
     const answer = (yes: boolean) => answerRoadmapSuggestion(store.getData(), change, yes, now());
-    return { ...rest, body: detail, answer };
+    return { ...rest, body: detail, answer, roadmap: true };
   }
   if (profileOf(data).roadmapAskedOn === today) return null;
   const less = needItLess(data, today);
-  if (!less) return null;
-  const answer = (yes: boolean) => (yes ? applyLess : declineLess)(store.getData(), less, now());
-  return { label: lessWords.label, ...lessWords.offer(less), answer };
+  if (less) {
+    const answer = (yes: boolean) => (yes ? applyLess : declineLess)(store.getData(), less, now());
+    const roadmap = less.kind === "nextHabit" && less.next !== null;
+    return { label: lessWords.label, ...lessWords.offer(less), answer, roadmap };
+  }
+  const room = dayDone ? null : roomToAskAbout(data, today);
+  return (
+    room && {
+      ...words.room,
+      title: roomWords.rate.ask(room.name),
+      yes: roomWords.room.rate,
+      answer: () => [],
+      opens: `/room/${room.id}?rate=today`,
+    }
+  );
 }
 
-/** The one gentle question now and then: change the roadmap, or need Clearing a little less. */
-export function Offer({ today }: { today: DateKey }) {
+/**
+ * The one gentle question now and then: change the roadmap, need Clearing a little less, or say how
+ * a room is working.
+ */
+export function Offer({ today, dayDone }: { today: DateKey; dayDone: boolean }) {
   const data = useData();
+  const router = useRouter();
   const { color } = useTheme();
   // Once one has been answered there isn't another the same day. What was said goes as they leave.
-  const [answered, setAnswered] = useState<{ said: string | null } | null>(null);
+  const [answered, setAnswered] = useState<{ said: string | null; roadmap?: boolean } | null>(null);
   useFocusEffect(useCallback(() => () => setAnswered((was) => was && { said: null }), []));
   if (answered)
     return answered.said ? (
-      <T tone="inkSoft" accessibilityLiveRegion="polite">
-        {answered.said}
-      </T>
+      <View style={styles.said}>
+        <T tone="inkSoft" accessibilityLiveRegion="polite">
+          {answered.said}
+        </T>
+        {answered.roadmap && (
+          <Button
+            label={words.seeRoadmap}
+            kind="secondary"
+            onPress={() => router.push("/roadmap")}
+          />
+        )}
+      </View>
     ) : null;
 
-  const question = questionFor(data, today);
+  const question = questionFor(data, today, dayDone);
   if (!question) return null;
   const say = (yes: boolean) => {
-    void commit(question.answer(yes));
-    setAnswered({ said: yes ? question.done : null });
+    void commit(withAskedOn(store.getData(), question.answer(yes), now()));
+    setAnswered({ said: (yes && question.done) || null, roadmap: question.roadmap });
+    if (yes && question.opens) router.push(question.opens);
   };
   return (
     <View style={[styles.offer, { borderTopColor: color.line }]}>
@@ -89,4 +129,5 @@ const styles = StyleSheet.create({
   offer: { borderTopWidth: 1, paddingTop: space.xl, gap: space.l },
   words: { gap: space.xs },
   answers: { gap: space.xs },
+  said: { gap: space.m },
 });

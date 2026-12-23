@@ -35,6 +35,7 @@ export const privacy: {
         "Your rooms and how well you can use them",
         "Your safety list and monthly check-ins",
         "Your notebook: memories, your own words, and thank-you notes",
+        "The thoughts you said help you",
         "Photos you add",
         "The glade, its seeds and its visitors",
         "Anything you started and left half-way, until you finish it",

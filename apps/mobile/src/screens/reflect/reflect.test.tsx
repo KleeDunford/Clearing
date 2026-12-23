@@ -46,7 +46,8 @@ test("a quiet day is saved with one tap, and the spring fills", async () => {
   await press("Continue");
   expect(screen.getByText(/the spring is full, and the robin has come to drink/)).toBeTruthy();
   await press("Listen to the robin");
-  expect(mockRouter.dismissTo).toHaveBeenCalledWith("/glade");
+  const listen = `${today}:robin`;
+  expect(mockRouter.dismissTo).toHaveBeenCalledWith({ pathname: "/glade", params: { listen } });
 });
 
 test("the second half of a double tap doesn't skip the ending", async () => {

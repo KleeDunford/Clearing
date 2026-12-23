@@ -7,6 +7,7 @@ import {
   addReason,
   deleteMemory,
   deleteOwnWords,
+  markHelped,
   NO_REASONS,
   ownEvidence,
   ownReframes,
@@ -125,6 +126,18 @@ test("what helped before comes back; the rest changes; the same input gives the 
   const helped = withData(pause(1, { reframeHelped: "d" }), sort(1, { reframeHelped: "d" }));
   expect(ids(rankReframes(plain, helped, wish))[0]).toBe("d");
   expect(reframesThatHelped(helped)).toEqual([{ id: "d", times: 2 }]);
+});
+
+test("a thought that helped outside a Pause counts too, once a day, and never twice over", () => {
+  let d = applyChanges(emptyData(), markHelped(emptyData(), "d", NOW));
+  expect(reframesThatHelped(d)).toEqual([{ id: "d", times: 1 }]);
+  expect(markHelped(d, "d", NOW + 1)).toEqual([]);
+  expect(ids(rankReframes(plain, d, { moment: "any" }))[0]).toBe("d");
+  d = applyChanges(d, markHelped(d, "d", NOW + DAY_MS));
+  expect(reframesThatHelped(d)).toEqual([{ id: "d", times: 2 }]);
+  // Marked on the page of thoughts and in the Pause it was opened from.
+  d = applyChanges(d, [pause(1, { reframeHelped: "d", journalDate: TODAY })]);
+  expect(reframesThatHelped(d)).toEqual([{ id: "d", times: 2 }]);
 });
 
 test("evidence is true, comes from them, and stays quiet when it would hurt", () => {

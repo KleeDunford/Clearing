@@ -16,7 +16,7 @@ export function RoomScreen({ id }: { id: string }) {
   const { edit, rate } = useLocalSearchParams<{ edit?: string; rate?: string }>();
   if (id === "new") return <NewRoom />;
   if (!room) return <MissingRoom />;
-  if (rate) return <RateRoom room={room} fromRooms={rate === "rooms"} />;
+  if (rate) return <RateRoom room={room} fromRoom={rate === "room"} />;
   if (edit) return <EditRoom room={room} />;
   return <RoomPage room={room} />;
 }
