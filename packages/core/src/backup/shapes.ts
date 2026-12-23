@@ -261,6 +261,8 @@ const SHAPES: { [C in Checked]: Check } = {
     waitUntil: maybe(day),
     waitResult: maybe(word({ left: true, took: true })),
     practiceTrip: flag,
+    endedUp: optional(word({ hasPlace: true, notYet: true, leftAgain: true, skipped: true })),
+    decidedOn: optional(day),
   }),
   sorts: shape<SortSession>({
     ...stamped,

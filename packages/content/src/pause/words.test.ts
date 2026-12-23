@@ -31,6 +31,11 @@ const said: unknown[] = [
     ),
   ),
   pause.outcomeOptions("trip"),
+  pause.outcomeOptions("quick", true),
+  (["yes", "no", "unsure"] as const).map((answer) =>
+    pause.pauseHelpWords({ kind: "spot", answer, spot: answer === "yes" ? "hall hook" : "" }),
+  ),
+  pause.pauseHelpWords({ kind: "rule", id: "r", text: "Sleep on it" }),
   pause.waitingWords.comesUp(LATER, TODAY),
   [TODAY, "2026-12-04"].map((d) => pause.waitingWords.chosen(d, TODAY)),
   pause.waitingWords.done.longer("2027-01-06", TODAY),
@@ -141,6 +146,24 @@ test("every finish says the same thing was done well, whatever was chosen", () =
   expect(new Set([left[0], waiting[0], took[0]]).size).toBe(1);
   expect(new Set([left[1], waiting[1], took[1]]).size).toBe(3);
   expect(waiting[1]).toContain("come up tomorrow");
+});
+
+test("what stands over the choices says back what they said, and leans no way", () => {
+  const spot = (answer: "yes" | "no" | "unsure") =>
+    pause.pauseHelpWords({ kind: "spot", answer, spot: "" });
+  for (const answer of ["yes", "no", "unsure"] as const)
+    expect(JSON.stringify(spot(answer))).toMatch(/You (said|weren’t sure)/);
+  expect(pause.pauseHelpWords({ kind: "rule", id: "r", text: "Sleep on it" })).toEqual({
+    label: "Your rule",
+    own: "Sleep on it",
+  });
+});
+
+test("waiting says so where a thing may be gone", () => {
+  const waiting = (mayBeGone: boolean) =>
+    pause.outcomeOptions("quick", mayBeGone).find((o) => o.value === "waiting")?.detail;
+  expect(waiting(true)).toContain("may be gone");
+  expect(waiting(false)).not.toContain("gone");
 });
 
 test("a session ends the same way whatever was kept, and claims only what was set up", () => {

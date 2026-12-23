@@ -5,7 +5,8 @@
  * It returns names and a day, never records, so no item, note, number or photo can travel into a
  * message by accident. Every update is always offered: people practice without logging it too.
  */
-import { addDays, journalDateFor } from "../time";
+import { decidedOn } from "../pause/decided";
+import { addDays } from "../time";
 import type { Data, DateKey } from "../types";
 
 export * from "./visit";
@@ -37,7 +38,7 @@ export function shareIdeas(data: Data, today: DateKey): ShareIdea[] {
   const decided = (result: "left" | "took") =>
     Object.values(data.pauses).flatMap((p) => {
       if (p.outcome === result) return p.journalDate;
-      return p.waitResult === result ? journalDateFor(p.updatedAt) : [];
+      return p.waitResult === result ? (decidedOn(p) ?? []) : [];
     });
   const dates: Partial<Record<ShareId, DateKey[]>> = {
     lookBack: reflections.map((r) => r.id),

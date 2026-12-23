@@ -1,36 +1,40 @@
 import { waitingWords as words } from "@clearing/content/pause";
 import { waitingList } from "@clearing/core";
-import type { Id, PauseRecord } from "@clearing/core";
+import type { Data, Id, PauseRecord, WaitingThing } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
-import { Button, Empty, Screen, T } from "@/components";
+import { Button, Empty, List, Screen, Section, Sections } from "@/components";
 import { useData, useToday } from "@/data";
-import { space, useTheme } from "@/theme";
-import { LaterThing, WaitingThing } from "./waiting-thing";
+import { isAnswered, WaitingRow } from "./waiting-thing";
 
 /** /pause/waiting. The things they gave some time. The ones whose day has come are first. */
 export function WaitingScreen() {
   const router = useRouter();
-  const { color } = useTheme();
   const data = useData();
   const today = useToday();
-  // What was waiting when they came in stays where it is, answered or not, so an answer can be
-  // seen and changed. Nothing jumps from one list to the other under their finger.
-  const [shown, setShown] = useState(() => waitingList(data, today));
-  const ids = new Set(shown.map((w) => w.pause.id));
-  const added = waitingList(data, today).filter((w) => !ids.has(w.pause.id));
-  if (added.length) setShown([...shown, ...added]);
+  const shown = useShown(data, waitingList(data, today));
+  const [open, setOpen] = useState<Id | null>(() => shown.find((w) => w.due)?.pause.id ?? null);
 
-  const now = (due: boolean) =>
+  const rows = (due: boolean) =>
     shown.flatMap((w) => {
       const pause: PauseRecord | undefined = data.pauses[w.pause.id];
-      return w.due === due && pause ? [{ pause, before: w.pause }] : [];
+      if (w.due !== due || !pause) return [];
+      const { id } = pause;
+      return [
+        <WaitingRow
+          key={id}
+          pause={pause}
+          before={w.pause}
+          due={due}
+          today={today}
+          open={open === id}
+          onToggle={() => setOpen(open === id ? null : id)}
+        />,
+      ];
     });
-  const [dueNow, later] = [now(true), now(false)];
-  const [open, setOpen] = useState<Id | null>(null);
+  const [ready, later] = [rows(true), rows(false)];
 
-  if (!dueNow.length && !later.length)
+  if (!ready.length && !later.length)
     return (
       <Screen back>
         <Empty art="calendar" title={words.empty.title} body={words.empty.body}>
@@ -38,39 +42,39 @@ export function WaitingScreen() {
         </Empty>
       </Screen>
     );
-
   return (
     <Screen title={words.title} lede={words.lede} back>
-      {dueNow.length ? (
-        <View style={styles.part}>
-          <T as="heading">{words.dueTitle}</T>
-          {dueNow.map((w) => (
-            <WaitingThing key={w.pause.id} {...w} today={today} />
-          ))}
-        </View>
-      ) : null}
-      {later.length ? (
-        <View style={styles.part}>
-          <T as="heading">{words.laterTitle}</T>
-          <View>
-            {later.map((w, i) => (
-              <View
-                key={w.pause.id}
-                style={i > 0 && { borderTopWidth: 1, borderTopColor: color.line }}
-              >
-                <LaterThing
-                  {...w}
-                  today={today}
-                  open={open === w.pause.id}
-                  onToggle={() => setOpen(open === w.pause.id ? null : w.pause.id)}
-                />
-              </View>
-            ))}
-          </View>
-        </View>
-      ) : null}
+      <Sections>
+        {ready.length ? (
+          <Section title={words.dueTitle}>
+            <List>{ready}</List>
+          </Section>
+        ) : null}
+        {later.length ? (
+          <Section title={words.laterTitle}>
+            <List>{later}</List>
+          </Section>
+        ) : null}
+      </Sections>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({ part: { gap: space.m, marginTop: space.m } });
+/**
+ * What was waiting when they came in stays where it is, answered or not, so an answer can be seen
+ * and changed. A new thing is added at the end. When the day turns while the page is open, what is
+ * due then moves up to the ones that are ready.
+ */
+function useShown(data: Data, waiting: readonly WaitingThing[]): readonly WaitingThing[] {
+  const [shown, setShown] = useState(waiting);
+  const ids = new Set(shown.map((w) => w.pause.id));
+  const due = new Set(waiting.flatMap((w) => (w.due ? [w.pause.id] : [])));
+  const turned = (w: WaitingThing) => {
+    const pause: PauseRecord | undefined = data.pauses[w.pause.id];
+    return !w.due && due.has(w.pause.id) && !!pause && !isAnswered(pause, w.pause);
+  };
+  const added = waiting.filter((w) => !ids.has(w.pause.id));
+  if (added.length || shown.some(turned))
+    setShown([...shown.map((w) => (turned(w) ? { ...w, due: true } : w)), ...added]);
+  return shown;
+}

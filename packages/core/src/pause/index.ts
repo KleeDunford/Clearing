@@ -7,10 +7,9 @@
  */
 import { applyChanges, list, makeId, put } from "../data";
 import { rewardPractice } from "../glade";
-import { canAskOn } from "../maybe";
 import { rankReframes } from "../reframes";
 import type { ReframeCard } from "../reframes";
-import { addDays, journalDateFor } from "../time";
+import { addDays, isDateKey, journalDateFor } from "../time";
 import type {
   Change,
   Data,
@@ -25,12 +24,16 @@ import type {
   Place,
   Route,
 } from "../types";
-import { goBack, goNext, goTo, progressOf, stepOf } from "./trail";
+import { goBack, goNext, goTo, stepOf } from "./trail";
 import type { Trail } from "./trail";
 
+export * from "./decided";
+export * from "./help";
+
 /**
- * "quick" is for someone in the shop with one free hand. "full" thinks it through. "trip" is
- * practice: go, look, leave empty-handed (F10).
+ * "quick" is for someone at a yard sale with one free hand: one question, and then the choice.
+ * What it was is asked afterwards. "full" thinks it through. "trip" is practice: go, look, leave
+ * empty-handed (F10).
  */
 export type PauseLength = "quick" | "full" | "trip";
 
@@ -71,6 +74,8 @@ export interface PauseDraft extends Pick<
   startedAt: Ms;
   length: PauseLength;
   trail: Trail<PauseStep>;
+  /** What is in the price box. It can't be read as a price while `priceUnclear`. */
+  priceTyped?: string;
   /** Null until they say. */
   place: Place | null;
   /** Null means "work it out from the place". */
@@ -91,12 +96,13 @@ export function newPauseDraft(now: Ms, entropy: string, prefill: PausePrefill = 
     id: makeId(now, entropy),
     startedAt: now,
     length,
-    trail: [length === "trip" ? "trip" : "item"],
+    trail: [({ quick: "spot", full: "item", trip: "trip" } as const)[length]],
     item: prefill.item ?? "",
     photoId: prefill.photoId ?? null,
     place: prefill.place ?? null,
     route: prefill.route ?? null,
     price: prefill.price ?? null,
+    priceTyped: "",
     homeSpot: prefill.homeSpot ?? "",
     answers: {},
     verdict: null,
@@ -117,11 +123,16 @@ export function newPauseDraft(now: Ms, entropy: string, prefill: PausePrefill = 
 /** Below this pull there is nothing much to ride out. A guess, not tested. */
 export const RIDE_FROM = 3;
 
+const ENOUGH_ANSWERS = 2;
+/** "Not sure" is a fine answer, and nothing to add up. */
+const clearAnswers = (draft: PauseDraft) =>
+  Object.values(answersOf(draft)).filter((a) => a !== "unsure").length;
+
 export function pauseSteps(draft: PauseDraft): PauseStep[] {
   if (draft.length === "trip") return ["trip", "urge", "ride", "urgeAgain", "choice", "done"];
-  if (draft.length === "quick") return ["item", "spot", "choice", "done"];
-  // With every question skipped there are no answers to add up, so nothing is said about them.
-  const told = draft.verdict !== null || Object.keys(answersOf(draft)).length > 0;
+  if (draft.length === "quick") return ["spot", "choice", "done"];
+  // One answer adds up to nothing, so with fewer than two nothing is said about them.
+  const told = draft.verdict !== null || clearAnswers(draft) >= ENOUGH_ANSWERS;
   const asked: PauseStep[] = ["item", "spot", "questions", ...(told ? ["verdict" as const] : [])];
   // A needed thing needs no talking out of.
   if (verdictOf(draft) === "needed") return [...asked, "choice", "done"];
@@ -131,8 +142,27 @@ export function pauseSteps(draft: PauseDraft): PauseStep[] {
 }
 
 export const pauseStep = (draft: PauseDraft): PauseStep => stepOf(draft.trail);
-export const pauseProgress = (draft: PauseDraft): number =>
-  progressOf(pauseSteps(draft), draft.trail);
+
+/**
+ * Where they are, for the bar: how many steps they have been through, and how many that makes with
+ * the ones still ahead. So it never goes back when a quick Pause opens up into the full one, or
+ * when an answer adds a step.
+ */
+export function pauseProgress(draft: PauseDraft): { at: number; of: number } {
+  const here = pauseStep(draft);
+  // The verdict may still come. Counted from the start, it can't push the end further away.
+  const mayBeTold = here === "item" || here === "spot" || here === "questions";
+  const steps = pauseSteps(
+    draft.length === "full" && mayBeTold && !draft.verdict
+      ? { ...draft, verdict: "between" }
+      : draft,
+  );
+  const at = draft.trail.filter((s) => s !== "done").length;
+  const ahead = steps
+    .slice(steps.indexOf(here) + 1)
+    .filter((s) => s !== "done" && !draft.trail.includes(s));
+  return { at, of: at + ahead.length };
+}
 
 /** Every question can be skipped. The one thing a Pause needs is the choice at the end. */
 export function canContinuePause(
@@ -141,12 +171,18 @@ export function canContinuePause(
   step: PauseStep = pauseStep(draft),
 ): boolean {
   if (step !== "choice") return true;
-  return draft.outcome === "waiting" ? canAskOn(draft.waitUntil, today) : draft.outcome !== null;
+  return draft.outcome === "waiting"
+    ? canWaitUntil(draft.waitUntil, today)
+    : draft.outcome !== null;
 }
 
+/** Past the steps they have been through already: the quick Pause asks about the spot first. */
 export const pauseNext = (draft: PauseDraft): PauseDraft => ({
   ...draft,
-  trail: goNext(pauseSteps(draft), draft.trail),
+  trail: goNext(
+    pauseSteps(draft).filter((s) => s === pauseStep(draft) || !draft.trail.includes(s)),
+    draft.trail,
+  ),
 });
 export const pauseBack = (draft: PauseDraft): PauseDraft => ({
   ...draft,
@@ -173,9 +209,35 @@ export function pauseChoices(draft: PauseDraft): PauseOutcome[] {
   return draft.length === "trip" ? ["left", "took"] : ["left", "waiting", "took"];
 }
 
-export function waitDates(today: DateKey): { tomorrow: DateKey; week: DateKey } {
-  return { tomorrow: addDays(today, 1), week: addDays(today, 7) };
+/* ---------------------------------------------------------------------- waiting */
+
+export type WaitDay = "today" | "tomorrow" | "week";
+export function waitDates(today: DateKey): Record<WaitDay, DateKey> {
+  return { today, tomorrow: addDays(today, 1), week: addDays(today, 7) };
 }
+
+/** What is out on the curb or at a yard sale today is somebody else's, or gone, tomorrow. */
+const PASSING: readonly Place[] = ["curbside", "freeTable", "thrift"];
+
+/**
+ * The days to offer for a thing in this place, and the one to suggest. Where it may be gone, or
+ * nobody has said where they are, none is suggested and there is "later today" as well.
+ */
+export function waitingAt(place: Place | null): {
+  days: WaitDay[];
+  suggested: WaitDay | null;
+  mayBeGone: boolean;
+} {
+  if (place && PASSING.includes(place))
+    return { days: ["today", "tomorrow"], suggested: null, mayBeGone: true };
+  if (!place || place === "other")
+    return { days: ["today", "tomorrow", "week"], suggested: null, mayBeGone: true };
+  return { days: ["tomorrow", "week"], suggested: "tomorrow", mayBeGone: false };
+}
+
+/** Today will do: it is then on Today until they decide. */
+export const canWaitUntil = (date: DateKey | null, today: DateKey): date is DateKey =>
+  isDateKey(date) && date >= today;
 
 /* ---------------------------------------------------------- what the app works out */
 
@@ -221,6 +283,7 @@ export type VerdictReason =
   | "notSoon"
   | "noSpot"
   | "canGetLater"
+  | "cantGetLater"
   | "notGoal";
 
 type Reasons = Partial<Record<PauseAnswer, VerdictReason>>;
@@ -230,7 +293,6 @@ const FOR: Partial<Record<PauseQuestionId, Reasons>> = {
   alreadyHave: { no: "noneLikeIt" },
   helpsGoal: { yes: "helpsGoal" },
 };
-// "I can't get it later" is left out on purpose: that is what a pull feels like, not a need.
 const AGAINST: Partial<Record<PauseQuestionId, Reasons>> = {
   alreadyHave: { yes: "haveOne" },
   useSoon: { no: "notSoon" },
@@ -238,11 +300,15 @@ const AGAINST: Partial<Record<PauseQuestionId, Reasons>> = {
   getLater: { yes: "canGetLater" },
   helpsGoal: { no: "notGoal" },
 };
+/** Said back like the others and counted for neither side: a pull feels like that, need or not. */
+const NEITHER: typeof FOR = { getLater: { no: "cantGetLater" } };
 
 /**
  * A suggestion, always theirs to change. Needed: there is a use for it soon, a place for it, and
  * they haven't said there is one like it at home. Not needed: two or more answers point away from it. Otherwise, in
  * between. Unsure and skipped answers count for neither side. The numbers are guesses, not tested.
+ *
+ * `reasons` is everything they answered, the ones that point the other way too.
  */
 export function suggestVerdict(answers: Partial<Record<PauseQuestionId, PauseAnswer>>): {
   verdict: PauseVerdict;
@@ -256,10 +322,10 @@ export function suggestVerdict(answers: Partial<Record<PauseQuestionId, PauseAns
     });
   const yes = codes(FOR);
   const no = codes(AGAINST);
+  const reasons = [...yes, ...no, ...codes(NEITHER)];
   if (yes.includes("useSoon") && yes.includes("hasSpot") && !no.includes("haveOne"))
-    return { verdict: "needed", reasons: yes };
-  if (no.length >= 2) return { verdict: "notNeeded", reasons: no };
-  return { verdict: "between", reasons: [...yes, ...no] };
+    return { verdict: "needed", reasons };
+  return { verdict: no.length >= 2 ? "notNeeded" : "between", reasons };
 }
 
 /** Theirs if they changed it, otherwise the suggestion. */
@@ -328,11 +394,19 @@ export function savePause(data: Data, draft: PauseDraft, now: Ms): Change[] {
   return [...saved, ...rewardPractice(applyChanges(data, saved), now)];
 }
 
-/** "$1,250.50" to 1250.5. Null for anything that is not a price, "12,50" included. */
+/**
+ * "$1,250.50" to 1250.5, and "about 10 dollars" to 10. Null for anything that has no one price in
+ * it: "12,50" and "2 for 5" can be read two ways.
+ */
 export function parsePrice(text: string): number | null {
-  const plain = text.replace(/[$\s]/g, "").replace(/,(?=\d{3}(\D|$))/g, "");
-  return /^(\d{1,7}(\.\d{0,2})?|\.\d{1,2})$/.test(plain) ? Number(plain) : null;
+  const plain = text.replace(/,(?=\d{3}(\D|$))/g, "");
+  const [number, ...others] = plain.match(/\d*\.?\d+(\.\d+)?|\d+\.?/g) ?? [];
+  if (!number || others.length) return null;
+  return /^(\d{1,7}(\.\d{0,2})?|\.\d{1,2})$/.test(number) ? Number(number) : null;
 }
+/** Something is in the price box, and no price can be read from it. */
+export const priceUnclear = (draft: Pick<PauseDraft, "priceTyped" | "price">): boolean =>
+  !!draft.priceTyped?.trim() && parsePrice(draft.priceTyped) === null;
 
 /* ------------------------------------------------------------- the waiting list */
 
@@ -357,7 +431,8 @@ export function waitingList(data: Data, today: DateKey): WaitingThing[] {
 export function resolveWaiting(data: Data, id: Id, result: "left" | "took", now: Ms): Change[] {
   const pause = data.pauses[id];
   if (pause?.outcome !== "waiting" || pause.waitResult === result) return [];
-  return [put("pauses", { ...pause, waitResult: result, updatedAt: now })];
+  const { decidedOn: _, ...rest } = pause;
+  return [put("pauses", { ...rest, waitResult: result, updatedAt: now })];
 }
 
 /** Still not sure: ask again on another day. */

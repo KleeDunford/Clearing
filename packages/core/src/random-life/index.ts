@@ -428,7 +428,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     for (let i = 0; i < 30 && pauseStep(d) !== "choice"; i++) {
       pass();
       d = answer(d);
-      must(pauseProgress(d) >= 0 && pauseProgress(d) <= 1, "progress is between 0 and 1");
+      must(pauseProgress(d).at <= pauseProgress(d).of, "no step is past the last one");
       if (chance(0.1)) d = pauseBack(d);
       else if (chance(0.05)) d = pauseToChoice(d);
       else if (chance(0.05)) d = pauseInFull(d);

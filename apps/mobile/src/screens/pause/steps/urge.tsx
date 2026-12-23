@@ -3,10 +3,9 @@ import { beliefLabels } from "@clearing/content/reframes";
 import type { Rating10 } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Chips, HelpLink, Icon, More, RatingTen, T } from "@/components";
+import { Chips, Group, Groups, HelpLink, Icon, More, RatingTen, T } from "@/components";
 import { Enter } from "@/components/motion";
 import { space, type, useTheme } from "@/theme";
-import { Ask } from "../ask";
 import type { StepProps } from "../flow";
 
 export function UrgeStep({ draft, set }: StepProps) {
@@ -26,7 +25,7 @@ export function UrgeStep({ draft, set }: StepProps) {
     </>
   );
   return (
-    <>
+    <Groups>
       <RatingTen
         label={words.ratingLabel}
         low={words.low}
@@ -34,20 +33,20 @@ export function UrgeStep({ draft, set }: StepProps) {
         value={draft.urgeBefore}
         onChange={(urgeBefore) => set({ urgeBefore })}
       />
-      <Ask label={words.beliefsLabel}>
+      <Group label={words.beliefsLabel}>
         <Chips
           label={words.beliefsLabel}
           options={toOptions(beliefLabels)}
           value={draft.beliefs}
           onChange={(beliefs) => set({ beliefs })}
         />
-      </Ask>
+      </Group>
       {showFeelings ? (
-        <Ask label={words.feelingLabel}>{feelings}</Ask>
+        <Group label={words.feelingLabel}>{feelings}</Group>
       ) : (
         <More label={words.feelingLabel}>{feelings}</More>
       )}
-    </>
+    </Groups>
   );
 }
 

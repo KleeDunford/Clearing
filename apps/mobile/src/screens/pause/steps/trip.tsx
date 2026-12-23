@@ -1,7 +1,6 @@
 import { placeLabels, toOptions, tripWords } from "@clearing/content/pause";
 import type { Place } from "@clearing/core";
-import { Chips } from "@/components";
-import { Ask } from "../ask";
+import { Chips, Group, Groups } from "@/components";
 import type { StepProps } from "../flow";
 import { Lines } from "../lines";
 
@@ -11,9 +10,9 @@ const words = tripWords.trip;
 
 export function TripStep({ draft, set }: StepProps) {
   return (
-    <>
+    <Groups>
       <Lines lines={words.steps} />
-      <Ask label={words.placeLabel}>
+      <Group label={words.placeLabel}>
         <Chips
           single
           label={words.placeLabel}
@@ -21,7 +20,7 @@ export function TripStep({ draft, set }: StepProps) {
           value={draft.place ? [draft.place] : []}
           onChange={([place = null]) => set({ place })}
         />
-      </Ask>
-    </>
+      </Group>
+    </Groups>
   );
 }

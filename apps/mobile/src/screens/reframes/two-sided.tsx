@@ -3,12 +3,11 @@ import { addReason, NO_REASONS, removeReason } from "@clearing/core";
 import type { DateKey, Side, TwoSides } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { Button, Field, Icon, T, Tap } from "@/components";
+import { Button, Field, Icon, Screen, T, Tap } from "@/components";
 import { Enter } from "@/components/motion";
 import { useToday } from "@/data";
 import { onErase } from "@/services/forget";
 import { radius, space, useTheme } from "@/theme";
-import { Heading } from "./heading";
 
 /** Held for the day while the app is open, so going to look at the thing loses nothing. Never stored. */
 let held: { day: DateKey; sides: TwoSides } | null = null;
@@ -20,7 +19,7 @@ const SIDES: readonly Side[] = ["keep", "letGo"];
 const WIDE = 600;
 
 /** Keep it or let it go: two lists, treated the same. Nothing here counts or compares them. */
-export function TwoSided() {
+export function TwoSided({ onBack }: { onBack: () => void }) {
   const today = useToday();
   const [sides, setSides] = useState(() => (held?.day === today ? held.sides : NO_REASONS));
   const wide = useWindowDimensions().width >= WIDE;
@@ -30,8 +29,7 @@ export function TwoSided() {
   };
   const some = sides.keep.length + sides.letGo.length > 0;
   return (
-    <>
-      <Heading title={words.title} lede={words.help} />
+    <Screen title={words.title} lede={words.help} back={onBack}>
       <View style={wide ? styles.wide : styles.narrow}>
         {SIDES.map((side) => (
           <SideList
@@ -55,7 +53,7 @@ export function TwoSided() {
       {some ? (
         <Button kind="quiet" label={words.startOver} onPress={() => change(NO_REASONS)} />
       ) : null}
-    </>
+    </Screen>
   );
 }
 

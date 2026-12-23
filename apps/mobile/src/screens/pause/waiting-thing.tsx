@@ -1,9 +1,9 @@
 import { waitingWords as words } from "@clearing/content/pause";
-import { resolveWaiting, waitLonger } from "@clearing/core";
+import { resolveWaiting, waitingAt, waitLonger } from "@clearing/core";
 import type { DateKey, PauseRecord } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Card, Icon, Photo, Sheet, T, Tap, useReveal } from "@/components";
+import { Button, LinkRow, Photo, Sheet, T, useReveal, useSay, Written } from "@/components";
 import { Enter } from "@/components/motion";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
@@ -17,85 +17,66 @@ interface ThingProps {
   today: DateKey;
 }
 
-const nameOf = (pause: PauseRecord) => pause.item || words.noName;
+export const isAnswered = (pause: PauseRecord, before: PauseRecord) =>
+  pause.waitResult !== null || pause.waitUntil !== before.waitUntil;
 
-/** Its day has come. One tap decides, and every answer can be changed. */
-export function WaitingThing({ pause, before, today }: ThingProps) {
-  return (
-    <Card>
-      <View style={styles.name}>
-        <T as="heading">{nameOf(pause)}</T>
-        {before.waitUntil && !isAnswered(pause, before) ? (
-          <T as="small" tone="inkSoft">
-            {words.chosen(before.waitUntil, today)}
-          </T>
-        ) : null}
-      </View>
-      <Deciding pause={pause} before={before} today={today} />
-    </Card>
-  );
-}
-
-/** Its day hasn't come yet. A line on the paper, which opens for someone who has made up their mind. */
-export function LaterThing({
+/**
+ * One line on the page, which opens on the question. A thing can be decided before its day too, by
+ * someone who has made up their mind.
+ */
+export function WaitingRow({
+  due,
   open,
   onToggle,
   ...thing
-}: ThingProps & { open: boolean; onToggle: () => void }) {
+}: ThingProps & { due: boolean; open: boolean; onToggle: () => void }) {
   const { color } = useTheme();
   const { pause, before, today } = thing;
   const answered = isAnswered(pause, before);
   const node = useReveal(open);
-  // Answered, the answer stays in sight, so there is nothing left to open or fold.
-  if (answered)
-    return (
-      <View style={styles.later}>
-        <T as="strong" style={styles.answered}>
-          {nameOf(pause)}
-        </T>
-        <Deciding {...thing} />
-      </View>
-    );
+  const name = pause.item || words.noName;
+  const day = before.waitUntil && (due ? words.chosen : words.comesUp)(before.waitUntil, today);
   return (
-    <View ref={node} style={styles.later}>
-      <Tap
-        onPress={onToggle}
-        accessibilityState={{ expanded: open }}
-        aria-expanded={open}
-        style={styles.row}
-      >
-        <View style={styles.words}>
-          <T as="strong">{nameOf(pause)}</T>
-          {before.waitUntil ? (
-            <T as="small" tone="inkSoft">
-              {words.comesUp(before.waitUntil, today)}
-            </T>
-          ) : null}
-        </View>
-        <Icon name={open ? "chevron-up" : "chevron-down"} color={color.inkQuiet} />
-      </Tap>
-      {open ? <Deciding {...thing} /> : null}
+    <View ref={node} style={[styles.thing, { borderBottomColor: color.line }]}>
+      {/* Answered, the answer stays in sight, so there is nothing left to open or fold. */}
+      {answered ? (
+        <LinkRow first title={name} />
+      ) : (
+        <LinkRow
+          first
+          title={name}
+          detail={day ?? undefined}
+          right={open ? "chevron-up" : "chevron-down"}
+          expanded={open}
+          onPress={onToggle}
+        />
+      )}
+      {open || answered ? <Deciding {...thing} /> : null}
     </View>
   );
 }
 
-const isAnswered = (pause: PauseRecord, before: PauseRecord) =>
-  pause.waitResult !== null || pause.waitUntil !== before.waitUntil;
-
-/** The question and its three answers, or what they answered. */
+/** The question and its answers, or what they answered. */
 function Deciding({ pause, before, today }: ThingProps) {
   const [picking, setPicking] = useState(false);
+  /** Somebody else took it. It is saved like leaving it, and the line after it says so. */
+  const [gone, setGone] = useState(false);
   const { id, waitResult, waitUntil, photoId, messageToSelf } = pause;
-  const decide = (result: "left" | "took") =>
+  const answered = isAnswered(pause, before);
+  const said = waitResult
+    ? words.done[gone && waitResult === "left" ? "gone" : waitResult]
+    : words.done.longer(waitUntil ?? today, today);
+  useSay(answered ? said : null);
+  const decide = (result: "left" | "took", wasGone = false) => {
+    setGone(wasGone);
     void commit(resolveWaiting(store.getData(), id, result, now()));
+  };
   const waitUntilDay = (date: DateKey) => void commit(waitLonger(store.getData(), id, date, now()));
 
-  if (isAnswered(pause, before))
+  if (answered)
     return (
       <Enter style={styles.answers}>
-        <T accessibilityLiveRegion="polite">
-          {waitResult ? words.done[waitResult] : words.done.longer(waitUntil ?? today, today)}
-        </T>
+        <T>{said}</T>
         {before.waitUntil ? (
           <Button
             kind="quiet"
@@ -115,20 +96,19 @@ function Deciding({ pause, before, today }: ThingProps) {
           <T as="small" tone="inkSoft">
             {words.yourNote}
           </T>
-          <T>{`“${messageToSelf}”`}</T>
+          <Written>{`“${messageToSelf}”`}</Written>
         </View>
       ) : null}
       <T as="strong">{words.ask}</T>
       <Button kind="secondary" label={words.left} onPress={() => decide("left")} />
       <Button kind="secondary" label={words.took} onPress={() => decide("took")} />
-      <Button
-        kind="quiet"
-        label={words.longer}
-        onPress={() => setPicking(true)}
-        style={styles.longer}
-      />
+      {waitingAt(pause.placeSkipped ? null : pause.place).mayBeGone ? (
+        <Button kind="secondary" label={words.gone} onPress={() => decide("left", true)} />
+      ) : null}
+      <Button kind="quiet" label={words.longer} onPress={() => setPicking(true)} />
       <Sheet open={picking} onClose={() => setPicking(false)} title={words.longer}>
         <WaitDay
+          days={["tomorrow", "week"]}
           today={today}
           value={null}
           onChange={(date) => {
@@ -143,12 +123,7 @@ function Deciding({ pause, before, today }: ThingProps) {
 }
 
 const styles = StyleSheet.create({
-  name: { gap: space.xs },
-  later: { gap: space.xs },
-  answered: { paddingTop: space.m },
-  row: { flexDirection: "row", alignItems: "center", gap: space.m, paddingVertical: space.m },
-  words: { flex: 1, gap: 2 },
-  answers: { gap: space.m },
-  longer: { paddingHorizontal: space.s },
+  thing: { borderBottomWidth: 1 },
+  answers: { gap: space.m, paddingBottom: space.l },
   undo: { alignSelf: "flex-start", paddingHorizontal: 0 },
 });

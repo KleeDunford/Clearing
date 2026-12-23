@@ -3,6 +3,7 @@ import type { Belief, Evidence, Side } from "@clearing/core";
 import type { Labels } from "../pause";
 
 export { REFRAME_CARDS } from "./cards";
+export { DAY_THOUGHTS } from "./day";
 
 /** The four beliefs, the way a person would say them. Used wherever the app asks about them. */
 export const beliefLabels: Labels<Belief> = {
@@ -14,13 +15,38 @@ export const beliefLabels: Labels<Belief> = {
 
 export const reframeWords = {
   title: "I’m stuck on one thing",
-  lede: "Here are other ways to look at it. None of them tells you what to choose.",
+  lede: "You can keep it, and you don’t have to decide today. Here are a few ways to look at it.",
   filterLabel: "What makes it hard?",
-  showAll: "Show them all",
+  /** For someone who can't say, or would rather not. */
+  notSure: { label: "I’m not sure", detail: "Show me a few thoughts" },
+  showAll: "Show all the thoughts",
   another: "Show me another",
   helpedTitle: "These have helped you before",
-  allTitle: "All of them",
+  allTitle: "All the thoughts",
+  /** Over the ones that fit whatever makes it hard. */
+  anyTitle: "For anything",
   helps: "This one helps",
+  /** Under the first thought, which says they can. */
+  keep: "I’m keeping it",
+  kept: {
+    title: "It stays",
+    body: "You looked at it, and you chose. That’s the habit.",
+    place: "Now it needs a place where you’ll see it, or use it.",
+    done: "Done",
+  },
+  /** For a thing that holds a memory: a quiet way to write, under every thought. */
+  write: "Write one sentence about it",
+  sentence: {
+    title: "One sentence about it",
+    help: "Who was there, or what comes back when you hold it. The sentence is yours, whether the thing stays or goes.",
+    save: "Put it in my notebook",
+    missing: "Write a few words first.",
+  },
+  written: {
+    title: "It’s in your notebook",
+    body: "It’s with your memories, and you can add a photo there any time.",
+    done: "Done",
+  },
   /** After "This one helps". */
   helped: {
     title: "Take that with you",
@@ -34,6 +60,7 @@ export const reframeWords = {
   saved: "It’s in your notebook.",
   /** Not "in your own words": it can be a card they kept as it was. */
   ownTitle: "From your notebook",
+  ruleTitle: "Your rule",
   ownAdd: "Write your own",
   evidenceTitle: "What happened before",
   whyTitle: "What you’re making room for",
@@ -47,6 +74,9 @@ export const reframeWords = {
   },
   toMaybe: "Start a Maybe box",
 };
+
+/** After the look-back: one kind thought about the day, and another for whoever wants it. */
+export const dayThoughtWords = { another: "Another one", done: "Done" };
 
 /** "about 3 weeks". */
 function about(days: number): string {
