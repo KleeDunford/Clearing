@@ -1,12 +1,25 @@
-declare const process: { env: Record<string, string> };
-import { checkBackup, live, restored } from ".";
+import { check, checkBackup, live, restored } from ".";
+import { importChanges } from "../backup";
+import { applyChanges } from "../data";
 
-const SEEDS = Array.from(
-  { length: Number(process.env.LIVES ?? 6) },
-  (_, i) => i + Number(process.env.FROM ?? 0),
-);
+/** Fixed, so that this fails only when something was changed. To look further, raise these two. */
+const LIVES = 6;
+const STEPS = 200;
+const seeds = Array.from({ length: LIVES }, (_, seed) => seed);
 
-test.each(SEEDS)("a life of any actions in any order keeps every promise (%i)", (seed) => {
-  const { data, now } = live(seed, Number(process.env.STEPS ?? 250));
+test.each(seeds)("months of doing anything, in any order, keep every promise (%i)", (seed) => {
+  const { data, now } = live(seed, STEPS);
   expect(checkBackup(data, now).fresh).toEqual(restored(data, now));
+});
+
+test("a backup joins a second life that began apart, once", () => {
+  const old = live(100, STEPS / 2);
+  const mine = live(101, STEPS / 2);
+  const now = Math.max(old.now, mine.now);
+  const { file } = checkBackup(old.data, now);
+  const data = applyChanges(mine.data, importChanges(mine.data, file, now));
+  check(data, now, true);
+  expect(importChanges(data, file, now + 1)).toEqual([]);
+  // And life goes on.
+  live(102, STEPS / 2, { data, now, did: [], joined: true });
 });

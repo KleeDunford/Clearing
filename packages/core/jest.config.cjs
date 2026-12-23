@@ -1,3 +1,6 @@
+// A place where the clocks change, as in the app's tests. `TZ=Pacific/Auckland npx jest` tries another.
+process.env.TZ ??= "America/New_York";
+
 /** @type {import('jest').Config} */
 module.exports = {
   testEnvironment: "node",

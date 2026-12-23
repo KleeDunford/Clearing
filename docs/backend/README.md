@@ -95,7 +95,7 @@ Turn on two-step sign-in for the Supabase account, and keep the number of people
 
 - **A new field** needs a line in `backup/shapes.ts`, or core doesn't compile. A field that may be missing goes in `optional(…)`.
 - **A new kind of record** has to be added in three places: `types/` and `data/` in core, `backup/shapes.ts`, and the list of collections in a new migration. The compiler and `limits.test.ts` complain until all three agree.
-- **A changed shape, or a new word in a list of choices** (a new feeling, say) needs a higher `SCHEMA_VERSION` once the app is in people's hands, because an older app can't read it. A changed shape also needs a step in `MIGRATIONS` (`backup/index.ts`). Devices with an older app then stop syncing and ask for an update, and lose nothing. Backup files and sync use these steps already. The app's own storage (`apps/mobile/src/data/storage.ts`) doesn't yet, because there is only version 1: that has to be added with the first change.
+- **A changed shape, or a new word in a list of choices** (a new feeling, say) needs a higher `SCHEMA_VERSION` once the app is in people's hands, because an older app can't read it. A changed shape also needs a step in `MIGRATIONS` (`backup/index.ts`). Devices with an older app then stop syncing and ask for an update, and lose nothing. Backup files, sync and the app's own storage all use these steps. A step can meet a record that has the new shape already, because saving was stopped half-way: it must leave that one as it is.
 - **Limits:** 64 KB for one record, 20,000 records and 20 MB for one person (more than ten years of daily use). A record that is too long stays on the device, and `notCopied` counts it too.
 - Never edit a migration that has been run on the real project. Add a new one.
 
