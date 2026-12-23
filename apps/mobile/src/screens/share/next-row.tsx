@@ -3,14 +3,22 @@ import { StyleSheet, View } from "react-native";
 import { Icon, spoken, T, Tap } from "@/components";
 import { space, useTheme } from "@/theme";
 
-/** At the foot of one page of several: the one after it. */
-export function NextRow({ title, onPress }: { title: string; onPress: () => void }) {
+/** At the foot of one page of several: the one after it. `under` a list, whose last rule is enough. */
+export function NextRow({
+  title,
+  under,
+  onPress,
+}: {
+  title: string;
+  under?: boolean;
+  onPress: () => void;
+}) {
   const { color } = useTheme();
   return (
     <Tap
       onPress={onPress}
       accessibilityLabel={spoken(`${supporterSay.next}:`, title)}
-      style={[styles.next, { borderTopColor: color.line }]}
+      style={[styles.next, !under && [styles.ruled, { borderTopColor: color.line }]]}
     >
       <View style={styles.words}>
         <T as="small" tone="inkSoft">
@@ -28,9 +36,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.m,
-    borderTopWidth: 1,
     paddingTop: space.l,
-    marginTop: space.l,
   },
+  ruled: { borderTopWidth: 1, marginTop: space.l },
   words: { flex: 1 },
 });

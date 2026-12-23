@@ -14,6 +14,7 @@ export const findMoment = (id: unknown) => PHRASEBOOK.find((m) => m.id === id);
 export function MomentPage({ moment }: { moment: Moment }) {
   const router = useRouter();
   const next = PHRASEBOOK[PHRASEBOOK.indexOf(moment) + 1];
+  const danger = moment.id === "safety" || moment.id === "danger";
   return (
     <Screen title={moment.title} lede={moment.tip} back backTo="/share">
       <Quotes>
@@ -21,11 +22,12 @@ export function MomentPage({ moment }: { moment: Moment }) {
           <Better key={pair.instead} {...pair} />
         ))}
       </Quotes>
-      {moment.id === "safety" || moment.id === "danger" ? <Danger /> : null}
+      {danger ? <Danger /> : null}
       {moment.id === "badDay" ? <HelpLink /> : null}
       {next ? (
         <NextRow
           title={next.title}
+          under={danger}
           onPress={() => router.replace({ pathname: "/share", params: { moment: next.id } })}
         />
       ) : null}

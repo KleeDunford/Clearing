@@ -21,8 +21,13 @@ export function HelpPageScreen({ page, pages }: { page: HelpPage; pages: HelpPag
       ))}
     </Lines>
   ) : null;
+  // A heading or the last of the links above has set the first of them apart already.
+  const apart = who !== undefined || (ways !== undefined && !ways.title);
   const people = resources.map((r, i) => (
-    <View key={r.id} style={[!(who && i === 0) && [styles.ruled, { borderTopColor: color.line }]]}>
+    <View
+      key={r.id}
+      style={apart && i === 0 ? null : [styles.ruled, { borderTopColor: color.line }]}
+    >
       <Resource resource={r} />
     </View>
   ));

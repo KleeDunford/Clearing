@@ -70,7 +70,7 @@ export function Section({
 /**
  * Side by side from 768 px, one under the other below that. For the parts of a page (a main card,
  * and what goes beside it) and for a list that suits two columns. Give the <Screen> `wide` too.
- * `flow` deals a list out: the first half down the left, the rest down the right.
+ * `flow` deals a list of <Line>s out: the first half down the left, the rest down the right.
  */
 export function Columns({
   children,
@@ -84,11 +84,17 @@ export function Columns({
 }) {
   const { wide } = useWide();
   const items = Children.toArray(children);
-  if (!wide) return <View style={{ gap: flow ? 0 : between }}>{items}</View>;
+  const role = flow ? "list" : undefined;
+  if (!wide)
+    return (
+      <View role={role} style={{ gap: flow ? 0 : between }}>
+        {items}
+      </View>
+    );
   const half = Math.ceil(items.length / 2);
   const columns = flow ? [items.slice(0, half), items.slice(half)] : items;
   return (
-    <View style={[styles.columns, { gap: between }]}>
+    <View role={role} style={[styles.columns, { gap: between }]}>
       {columns.map((column, i) => (
         <View key={i} style={styles.column}>
           {column}
