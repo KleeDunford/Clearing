@@ -244,7 +244,6 @@ export const onramp = {
       again: "It’s back on your list.",
     },
     undo: "Undo",
-    laterTitle: "Later, when you’re ready",
     reasons: {
       incoming: "You said things keep coming in.",
       deciding: "You said it’s hard to decide.",

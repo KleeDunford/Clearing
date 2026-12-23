@@ -1,12 +1,12 @@
 import { onramp } from "@clearing/content/onramp";
 import type { HabitKey, RoadmapStep } from "@clearing/core";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import Svg, { Line } from "react-native-svg";
-import { Button, Card, Icon, T, Tap } from "@/components";
+import { Button, Card, Icon, List, T, Tap } from "@/components";
 import { Enter } from "@/components/motion";
-import { radius, space, useRoom, useTheme } from "@/theme";
+import { radius, space, useTheme } from "@/theme";
 
 const words = onramp.roadmap;
 
@@ -20,15 +20,18 @@ export function Path({
   settled = [],
   tonight,
   onMove,
+  onSettle,
 }: {
   steps: readonly RoadmapStep[];
-  /** The habit being built now. None once all five have become habits. */
+  /** The habit being built now. None once all five feel settled. */
   now?: HabitKey;
-  /** Habits they have moved on from. */
+  /** Habits they have called settled. */
   settled?: readonly HabitKey[];
   /** The first time it is shown: what to do tonight. Later, Today says what to do. */
   tonight?: boolean;
   onMove: (habit: HabitKey, by: -1 | 1) => void;
+  /** "This one feels settled", or not after all. */
+  onSettle: (habit: HabitKey, settled: boolean) => void;
 }) {
   const [ordering, setOrdering] = useState(false);
   const at = steps.findIndex((s) => s.habit === now);
@@ -42,44 +45,47 @@ export function Path({
   };
   return (
     <View style={styles.path}>
-      {steps.map((step, i) => {
-        if (ordering)
-          return (
-            <Stop key={step.habit} n={i + 1} here={i === at} last={i === last}>
-              <Movable habit={step.habit} onMove={onMove} top={i === 0} bottom={i === last} />
-            </Stop>
-          );
-        if (i === at)
-          return (
-            <Fragment key={step.habit}>
-              <Stop n={i + 1} here last={i === last}>
-                <Open step={step} tonight={tonight} />
+      <List>
+        {steps.map((step, i) => {
+          const { habit } = step;
+          if (ordering)
+            return (
+              <Stop key={habit} n={i + 1} here={i === at} last={i === last}>
+                <Movable habit={habit} onMove={onMove} top={i === 0} bottom={i === last} />
               </Stop>
-              {i < last && (
-                <Stop>
-                  <T as="label" tone="inkSoft" style={styles.later}>
-                    {words.laterTitle}
-                  </T>
-                </Stop>
-              )}
-            </Fragment>
+            );
+          if (i === at)
+            return (
+              <Stop key={habit} n={i + 1} here last={i === last}>
+                <Open step={step} tonight={tonight} onSettle={() => onSettle(habit, true)} />
+              </Stop>
+            );
+          const said = line(step);
+          return (
+            <Enter key={habit} index={i + 1}>
+              <Stop n={i + 1} last={i === last}>
+                <View style={styles.stop}>
+                  <T as="strong">{words.habits[habit].title}</T>
+                  {said ? (
+                    <T as="small" tone="inkSoft">
+                      {said}
+                    </T>
+                  ) : null}
+                  {settled.includes(habit) && (
+                    <Button
+                      kind="quiet"
+                      label={words.unsettle}
+                      hint={words.habits[habit].title}
+                      onPress={() => onSettle(habit, false)}
+                      style={styles.start}
+                    />
+                  )}
+                </View>
+              </Stop>
+            </Enter>
           );
-        const said = line(step);
-        return (
-          <Enter key={step.habit} index={i + 1}>
-            <Stop n={i + 1} last={i === last}>
-              <View style={styles.stop}>
-                <T as="strong">{words.habits[step.habit].title}</T>
-                {said ? (
-                  <T as="small" tone="inkSoft">
-                    {said}
-                  </T>
-                ) : null}
-              </View>
-            </Stop>
-          </Enter>
-        );
-      })}
+        })}
+      </List>
       <Button
         label={ordering ? words.reorder.done : words.reorder.open}
         kind="quiet"
@@ -91,10 +97,16 @@ export function Path({
 }
 
 /** The habit to work on: why this one, what it is and, the first time, what to do tonight. */
-function Open({ step, tonight }: { step: RoadmapStep; tonight?: boolean }) {
+function Open({
+  step,
+  tonight,
+  onSettle,
+}: {
+  step: RoadmapStep;
+  tonight?: boolean;
+  onSettle: () => void;
+}) {
   const { color } = useTheme();
-  // On a narrow page the words need the room the moon would take.
-  const roomy = useRoom().width >= 360;
   const habit = words.habits[step.habit];
   const why = tonight || step.reason !== "next" ? words.why(step, true) : null;
   return (
@@ -109,11 +121,13 @@ function Open({ step, tonight }: { step: RoadmapStep; tonight?: boolean }) {
       </View>
       <T>{habit.what}</T>
       {tonight ? (
-        <View style={[styles.tonight, { backgroundColor: color.goldWash }]}>
-          {roomy && <Icon name="moon" size={22} color={color.gold} />}
+        <View style={[styles.tonight, { borderTopColor: color.line }]}>
+          <Icon name="moon" size={22} color={color.brand} />
           <T style={styles.words}>{habit.tonight}</T>
         </View>
-      ) : null}
+      ) : (
+        <Button kind="secondary" label={words.settle} onPress={onSettle} />
+      )}
     </Card>
   );
 }
@@ -221,14 +235,9 @@ const styles = StyleSheet.create({
   words: { flex: 1 },
   open: { marginBottom: space.l },
   heading: { gap: space.xs },
-  tonight: {
-    flexDirection: "row",
-    gap: space.m,
-    borderRadius: radius.field,
-    padding: space.l,
-  },
-  later: { paddingBottom: space.m },
+  tonight: { flexDirection: "row", gap: space.m, borderTopWidth: 1, paddingTop: space.m },
   stop: { gap: 2, paddingTop: 7, paddingBottom: space.xl, minHeight: 64 },
+  start: { alignSelf: "flex-start", paddingHorizontal: 0 },
   name: { flex: 1, paddingTop: 7 },
   movable: {
     flexDirection: "row",

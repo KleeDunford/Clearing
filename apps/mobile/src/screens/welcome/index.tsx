@@ -1,7 +1,6 @@
 import { onramp } from "@clearing/content/onramp";
-import { todayPlan } from "@clearing/core";
+import { onrampProgress, onrampStarted, profileOf, todayPlan } from "@clearing/core";
 import type { LaterQuestions, OnrampStep } from "@clearing/core";
-import { onrampProgress, onrampStarted, profileOf } from "@clearing/core";
 import { Redirect, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { Confirm, Flow } from "@/components";
