@@ -308,7 +308,7 @@ const sections: HelpSection[] = [
   {
     id: "danger",
     title: "I'm in danger now",
-    intro: "Fire, someone hurt, someone hurting you, or you can't get out.",
+    intro: "Call too if someone is hurt, or hurting you, or if you can't get out.",
     tips: [
       "If there's fire, smoke or gas, get out now and call from outside. Everything else can wait.",
       "Say where you are first, then which doors and paths are blocked.",

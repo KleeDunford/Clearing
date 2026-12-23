@@ -14,10 +14,9 @@ export function Urgent({ section }: { section: HelpSection }) {
   return (
     <Card tone="waterWash" style={styles.card}>
       <T as="heading">{title}</T>
-      <T as="small">{intro}</T>
-      {first ? <T as="strong">{first}</T> : null}
+      {first ? <T as="strong">{first}</T> : <T as="small">{intro}</T>}
       <Actions actions={lead.actions} urgent />
-      {rest.length > 0 && <T as="small">{rest.join(" ")}</T>}
+      {first ? <T as="small">{[intro, ...rest].join(" ")}</T> : null}
       {lead.note ? <T as="small">{lead.note}</T> : null}
     </Card>
   );
