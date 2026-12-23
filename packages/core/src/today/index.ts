@@ -1,0 +1,285 @@
+/**
+ * What Today shows: one main action, a few quieter ones, and the always-there help. It looks at
+ * the time of day and at what is waiting. When there is nothing to do it says so, and that is a
+ * finished day, not an empty one (P2, P3).
+ */
+import { currentLesson } from "../course";
+import type { Lesson } from "../course";
+import { list, profileOf, put, safetyOf, settingsOf } from "../data";
+import { onrampStarted, openSafetyProblems, practiceDates } from "../roadmap";
+import {
+  addDays,
+  DAY_CUTOFF_HOUR,
+  dayNumber,
+  dayPartFor,
+  daysBetween,
+  journalDateFor,
+} from "../time";
+import type { Change, Data, DateKey, DayPart, HabitKey, Id, Ms, WayOut } from "../types";
+
+export type TodayAction =
+  | { kind: "welcome"; route: "/welcome"; started: boolean }
+  | { kind: "lesson"; route: string; dayId: Id; started: boolean }
+  | { kind: "lookBack"; route: string; date: DateKey }
+  /** Yesterday can still be written until tonight's turnover. */
+  | { kind: "yesterday"; route: string; date: DateKey }
+  /** Things they said they would decide on later, and the day has come. */
+  | { kind: "waiting"; route: string; count: number; item: string | null }
+  | { kind: "maybe"; route: string; count: number; item: string | null }
+  /** A let-go pile that was to leave by today. No screen of its own: see `answerLetGo`. */
+  | { kind: "letGo"; route: null; sortId: Id; way: WayOut; item: string | null }
+  | { kind: "step"; route: string; habit: Exclude<HabitKey, "reflect"> }
+  | { kind: "checkIn"; route: "/check-in" }
+  | { kind: "rest"; route: null; until: "evening" | "tomorrow" };
+
+/** The one-line tone under the greeting. */
+export type TodayMood = "first" | "day" | "evening" | "again" | "quiet" | "done";
+
+/** "Something is tempting me", "sort a small area", "stuck on one thing" (P6). */
+export const HELP_NOW = [
+  { kind: "tempted", route: "/pause" },
+  { kind: "sort", route: "/sort" },
+  { kind: "stuck", route: "/reframes" },
+] as const;
+
+export interface TodayPlan {
+  dayPart: DayPart;
+  mood: TodayMood;
+  primary: TodayAction;
+  /** At most three, in order of use. Empty on the first day and once the day is done. */
+  more: TodayAction[];
+  helpNow: readonly (typeof HELP_NOW)[number][];
+}
+
+const EVENING = "18:00";
+/** Guesses: how long without a note before the greeting starts fresh, and how often to check in. */
+const AWAY_DAYS = 5;
+const FIRST_CHECK_IN_DAYS = 7;
+const CHECK_IN_DAYS = 28;
+/** Something due leads the screen on its day and the next. After that it waits quietly. */
+const LEAD_DAYS = 1;
+
+export function todayPlan(data: Data, now: Ms, days: readonly Lesson[]): TodayPlan {
+  const profile = profileOf(data);
+  const today = journalDateFor(now);
+  const dayPart = dayPartFor(now);
+  const plan = (mood: TodayMood, primary: TodayAction, more: TodayAction[] = []): TodayPlan => ({
+    dayPart,
+    mood,
+    primary,
+    more,
+    helpNow: profile.audience === "me" ? HELP_NOW : [],
+  });
+  const rest = (until: "evening" | "tomorrow"): TodayAction => ({
+    kind: "rest",
+    route: null,
+    until,
+  });
+
+  // No roadmap yet also means someone who came as a supporter and has switched since.
+  if (!profile.onrampDoneAt || (profile.audience === "me" && !profile.roadmap.length))
+    return plan("first", { kind: "welcome", route: "/welcome", started: onrampStarted(data) });
+
+  const next = currentLesson(data, days, profile.audience, today);
+  const lesson: TodayAction[] = next
+    ? [
+        {
+          kind: "lesson",
+          route: `/course/${next.day.id}`,
+          dayId: next.day.id,
+          started: next.status === "inProgress",
+        },
+      ]
+    : [];
+  if (profile.audience === "supporter")
+    return lesson[0] ? plan("day", lesson[0]) : plan("quiet", rest("tomorrow"));
+
+  const lookBack: TodayAction = { kind: "lookBack", route: `/reflect/${today}`, date: today };
+  const lookedBack = Boolean(data.reflections[today]);
+
+  // The first day: the first lesson, then the look-back it teaches, then nothing.
+  const started = journalDateFor(profile.onrampDoneAt);
+  const taught = days.some((d) => d.audience === "me" && data.course[d.id]?.completedAt);
+  const everLookedBack = Object.keys(data.reflections).length > 0;
+  if (started === today || (!taught && !everLookedBack)) {
+    if (!taught && lesson[0]) return plan("first", lesson[0]);
+    return lookedBack ? plan("done", rest("tomorrow")) : plan("first", lookBack);
+  }
+
+  const due = dueActions(data, today);
+  const check = checkIn(data, today);
+  const fresh = (d: Due) => daysBetween(d.since, today) <= LEAD_DAYS;
+  const actions = (list: Due[]) => list.map((d) => d.action);
+  const lead = actions(due.filter(fresh));
+  const waiting = actions([...due, ...check].filter((d) => !fresh(d)));
+
+  if (isEvening(data, now))
+    return lookedBack
+      ? plan("done", rest("tomorrow"))
+      : plan("evening", lookBack, [...lead, ...lesson, ...waiting].slice(0, 2));
+
+  const open = [...lead, ...lesson, ...habitStep(data, today), ...actions(check.filter(fresh))];
+  if (lookedBack) return plan("done", rest("tomorrow"), [...open, ...waiting].slice(0, 3));
+
+  const [first, ...others] = open;
+  const quieter = [...yesterday(data, today), ...others, ...waiting].slice(0, 2);
+  const lastUsed = [...datesUsed(data)].sort().at(-1) ?? today;
+  const away = daysBetween(lastUsed, today) >= AWAY_DAYS;
+  const mood = away ? "again" : first ? "day" : "quiet";
+  return plan(mood, first ?? rest("evening"), [...quieter, lookBack]);
+}
+
+/** Evening starts at six, or at their reminder if that is an earlier afternoon time. */
+export function isEvening(data: Data, now: Ms): boolean {
+  const { reminder } = settingsOf(data);
+  const starts =
+    reminder.on && reminder.time >= "12:00" && reminder.time < EVENING ? reminder.time : EVENING;
+  const d = new Date(now);
+  const clock = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  return clock >= starts || d.getHours() < DAY_CUTOFF_HOUR;
+}
+
+/** "Has your let-go pile left?" They can still keep it, and then nobody asks again. */
+export function answerLetGo(
+  data: Data,
+  sortId: Id,
+  answer: "left" | "tomorrow" | "kept",
+  now: Ms,
+): Change[] {
+  const sort = data.sorts[sortId];
+  if (!sort?.letGoPlan) return [];
+  const letGoPlan = {
+    left: { ...sort.letGoPlan, done: true },
+    tomorrow: { ...sort.letGoPlan, when: addDays(journalDateFor(now), 1) },
+    kept: null,
+  }[answer];
+  return [put("sorts", { ...sort, letGoPlan, updatedAt: now })];
+}
+
+/** An action with the day it came due. */
+interface Due {
+  since: DateKey;
+  action: TodayAction;
+}
+
+function dueActions(data: Data, today: DateKey): Due[] {
+  // In a shared home, names can stay off the first screen anyone sees.
+  const name = (text: string) => (settingsOf(data).discreet ? null : text.trim() || null);
+  const due: Due[] = [];
+
+  const waits = list(data, "pauses")
+    .flatMap((p) =>
+      p.outcome === "waiting" && !p.waitResult && p.waitUntil && p.waitUntil <= today
+        ? [{ item: p.item, since: p.waitUntil }]
+        : [],
+    )
+    .sort(latestFirst);
+  if (waits[0])
+    due.push({
+      since: waits[0].since,
+      action: {
+        kind: "waiting",
+        route: "/pause/waiting",
+        count: waits.length,
+        item: waits.length === 1 ? name(waits[0].item) : null,
+      },
+    });
+
+  const boxes = list(data, "maybeBoxes")
+    .filter((b) => b.revisitOn <= today && (b.outcome === null || b.outcome === "waitMore"))
+    .map((b) => ({ id: b.id, label: b.label, since: b.revisitOn }))
+    .sort(latestFirst);
+  if (boxes[0])
+    due.push({
+      since: boxes[0].since,
+      action: {
+        kind: "maybe",
+        route: boxes.length === 1 ? `/maybe/${boxes[0].id}` : "/maybe",
+        count: boxes.length,
+        item: boxes.length === 1 ? name(boxes[0].label) : null,
+      },
+    });
+
+  const pile = list(data, "sorts")
+    .flatMap((s) =>
+      s.letGoPlan && !s.letGoPlan.done && s.letGoPlan.when <= today
+        ? [{ id: s.id, area: s.area, way: s.letGoPlan.way, since: s.letGoPlan.when }]
+        : [],
+    )
+    .sort(latestFirst)[0];
+  if (pile)
+    due.push({
+      since: pile.since,
+      action: {
+        kind: "letGo",
+        route: null,
+        sortId: pile.id,
+        way: pile.way,
+        item: name(pile.area),
+      },
+    });
+  return due;
+}
+
+const latestFirst = (a: { since: DateKey }, b: { since: DateKey }) =>
+  a.since === b.since ? 0 : a.since < b.since ? 1 : -1;
+
+/**
+ * One small step for the habit in focus: the first on the roadmap that hasn't settled, with a day
+ * off after each day of practice. The evening look-back has no daytime step: the evening is it.
+ */
+function habitStep(data: Data, today: DateKey): TodayAction[] {
+  const profile = profileOf(data);
+  const habit = profile.roadmap.find((h) => !profile.settled?.includes(h));
+  if (!habit || habit === "reflect") return [];
+  const practised = practiceDates(data, habit);
+  if (practised.has(today) || practised.has(addDays(today, -1))) return [];
+  if (habit === "safe") {
+    const checked = Object.keys(safetyOf(data).answers).length > 0;
+    if (checked && !openSafetyProblems(data).length) return [];
+  }
+  const room = data.rooms[profile.firstRoomId ?? ""];
+  const route = {
+    pause: "/pause",
+    sort: "/sort",
+    place: room && !room.archived ? `/room/${room.id}` : "/rooms",
+    safe: "/safety",
+  }[habit];
+  return [{ kind: "step", route, habit }];
+}
+
+function checkIn(data: Data, today: DateKey): Due[] {
+  const last = list(data, "checkIns")
+    .map((c) => c.journalDate)
+    .sort()
+    .at(-1);
+  const since = last
+    ? addDays(last, CHECK_IN_DAYS)
+    : addDays(journalDateFor(profileOf(data).onrampDoneAt ?? 0), FIRST_CHECK_IN_DAYS);
+  return since <= today ? [{ since, action: { kind: "checkIn", route: "/check-in" } }] : [];
+}
+
+/** Offered to someone who was here in the last two days, so a gap is never pointed out. */
+function yesterday(data: Data, today: DateKey): TodayAction[] {
+  const date = addDays(today, -1);
+  const used = datesUsed(data);
+  return !data.reflections[date] && (used.has(date) || used.has(addDays(date, -1)))
+    ? [{ kind: "yesterday", route: `/reflect/${date}`, date }]
+    : [];
+}
+
+function datesUsed(data: Data): Set<DateKey> {
+  return new Set([
+    ...Object.keys(data.reflections),
+    ...practiceDates(data, "pause"),
+    ...practiceDates(data, "sort"),
+    ...list(data, "course").map((c) => journalDateFor(c.updatedAt)),
+    journalDateFor(profileOf(data).onrampDoneAt ?? 0),
+  ]);
+}
+
+/** Picks one of several lines by date, so words change daily and never repeat two days running. */
+export function lineFor<T>(lines: readonly [T, ...T[]], date: DateKey): T {
+  const n = lines.length;
+  return lines[((dayNumber(date) % n) + n) % n] ?? lines[0];
+}
