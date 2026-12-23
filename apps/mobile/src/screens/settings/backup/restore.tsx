@@ -105,7 +105,7 @@ export function BroughtIn({ file, welcome }: { file: ChosenFile; welcome: boolea
   const { saveFailed } = useStoreState();
   return (
     <>
-      <View style={styles.picture}>
+      <View style={[styles.picture, saveFailed && styles.underNote]}>
         <Spot name="notebook" size={160} />
       </View>
       <T as="title">{saveFailed ? words.notSavedTitle : words.doneTitle}</T>
@@ -123,4 +123,6 @@ const styles = StyleSheet.create({
   line: { flexDirection: "row", alignItems: "center", gap: space.s },
   words: { flex: 1 },
   picture: { alignItems: "center" },
+  /** Room for the note, so that it covers the picture and not the words. */
+  underNote: { paddingBottom: 180 },
 });

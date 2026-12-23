@@ -183,6 +183,8 @@ The words are in `packages/content/src/settings`. This page is made from them by
   - **done title:** Your backup is in
   - **done:** Everything from the file is here.
   - **done partly:** Part of the file couldn't be read, so that part was left out. The rest is here.
+  - **not saved title:** Your backup isn't saved here yet
+  - **not saved:** You can see what's in it, but this device hasn't kept it. Make some space, then try saving again. Hold on to the file until then.
   - **settings:** Text size, colors and reminders don't come with a backup. You can choose them again in Settings.
   - **today:** Go to Today
   - **nothing new:** Everything in that file was already here.
