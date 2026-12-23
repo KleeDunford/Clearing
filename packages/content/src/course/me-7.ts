@@ -87,12 +87,13 @@ export const me7: CourseDay = {
       title: "Picking the spot",
       spot: "door",
       blocks: [
+        { type: "text", text: "A good spot tends to be:" },
         {
           type: "items",
           items: [
-            "Near where you use it.",
-            "Easy to put back with one hand.",
-            "So plain you could tell someone over the phone where to look.",
+            "near where you use it",
+            "easy to put back with one hand",
+            "so plain you could tell someone over the phone where to look",
           ],
         },
         {

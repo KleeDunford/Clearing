@@ -39,10 +39,10 @@ export const me3: CourseDay = {
         {
           type: "items",
           items: [
-            "Comfort. It makes me feel better, or it's part of who I am.",
-            "Memory. If it goes, I might forget.",
-            "Control. It's mine, and I want the say over it.",
-            "Not wasting. There's use left in it, and somebody ought to use it.",
+            "It feels like part of me, or it comforts me.",
+            "It holds a memory. If it goes, I might forget.",
+            "I want it to be my choice. Nobody else gets to decide.",
+            "It would be a waste. It's still good, or I might need it.",
           ],
         },
         {
@@ -53,6 +53,7 @@ export const me3: CourseDay = {
       button: "Continue",
       evidence: ["F7"],
     },
+    // The same four labels as the look-back, Pause and the reframes, so people meet them once.
     {
       id: "me-3-c3",
       kind: "practice",
@@ -70,10 +71,10 @@ export const me3: CourseDay = {
           many: true,
           savesTo: "beliefs",
           options: [
-            { value: "emotional", label: "Comfort: it makes me feel better, or it's part of me" },
-            { value: "memory", label: "Memory: it holds something I don't want to forget" },
-            { value: "control", label: "Control: it's mine, and I want the say over it" },
-            { value: "responsibility", label: "Not wasting: there's use left in it" },
+            { value: "emotional", label: "It feels like part of me" },
+            { value: "memory", label: "It holds a memory" },
+            { value: "control", label: "I want it to be my choice" },
+            { value: "responsibility", label: "It would be a waste" },
           ],
           reply:
             "Clearing uses this to choose which thoughts to offer you first when you're stuck. It may be different for the next thing.",
@@ -171,7 +172,7 @@ export const me3: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Once today, when you can't decide about something, ask which pull it is: comfort, memory, control, or not wasting. Then put it back where it was, if you like.",
+          text: "Once today, when you can't decide about something, ask which of the four it is: it feels like part of me, it holds a memory, I want it to be my choice, or it would be a waste. Then put it back where it was, if you like.",
         },
         {
           type: "text",

@@ -42,6 +42,7 @@ export const me9: CourseDay = {
           type: "write",
           id: "who",
           label: "Who comes to mind?",
+          help: "If nobody does, leave it blank. Help has people whose job this is.",
           placeholder: "Carol from church",
         },
         {
@@ -85,7 +86,7 @@ export const me9: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Somebody will say it. It helps to have an answer ready, so you don't have to find one while you're upset.",
+          text: "You may have heard this one. It helps to have an answer ready, so you don't have to find one while you're upset.",
         },
         {
           type: "pick",
@@ -136,7 +137,7 @@ export const me9: CourseDay = {
         },
         {
           type: "text",
-          text: "There are also groups where people meet each week and work through it together. Those have helped people too, including groups run by ordinary people and not by therapists.",
+          text: "There are also groups where people meet each week and work through it together. Some are run by people who've had the same trouble themselves, and those have helped too.",
         },
         { type: "tool", route: "/help", label: "See where to look" },
       ],
@@ -175,6 +176,10 @@ export const me9: CourseDay = {
         {
           type: "text",
           text: "If you'd like them to know how it's going, start with an update. You'll see it before anyone else does.",
+        },
+        {
+          type: "text",
+          text: "If there's nobody to send it to, that's all right. Help has people you can talk to today.",
         },
         { type: "tool", route: "/share", label: "Write an update" },
       ],

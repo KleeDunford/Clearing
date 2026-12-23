@@ -22,7 +22,7 @@ export const me6: CourseDay = {
         },
         {
           type: "text",
-          text: "It's a guess about the future. It could be right. Checking a thought like that, before you act on it, is one of the skills that helps people with this.",
+          text: "It's a guess about the future, and it could be right. You don't have to argue with it. Noticing that it's a guess is a good place to start.",
         },
         { type: "text", text: "Here are a few that come up often. Some will be yours." },
       ],
@@ -70,7 +70,7 @@ export const me6: CourseDay = {
     },
     {
       id: "me-6-c3",
-      kind: "practice",
+      kind: "howTo",
       title: "“I'll forget if it goes”",
       spot: "notebook",
       blocks: [
@@ -80,14 +80,13 @@ export const me6: CourseDay = {
         },
         {
           type: "text",
-          text: "Try taking a photo and writing one sentence to go with it. Then see if you still want the thing as well. Keeping both is fine.",
+          text: "Try a photo and one sentence. “Dad's blue bowl. He made terrible pancakes in it.” Your notebook in Clearing has a place for both.",
         },
         {
-          type: "write",
-          id: "one-sentence",
-          label: "Pick one thing. What's the sentence?",
-          placeholder: "Dad's blue bowl. He made terrible pancakes in it.",
+          type: "text",
+          text: "Then see if you still want the thing as well. Keeping it and the photo is fine.",
         },
+        { type: "tool", route: "/notebook", label: "Open my notebook" },
       ],
       button: "Continue",
       evidence: ["F7"],
@@ -122,7 +121,7 @@ export const me6: CourseDay = {
         },
         {
           type: "text",
-          text: "It works the other way too. “If I let one go, I'll have to let them all go.” You won't. You'd be deciding about one thing. The next one gets its own decision, on another day if you like.",
+          text: "It works the other way too. “If I let one go, I'll have to let them all go.” That's a lot to hang on one coffee mug. You'd be deciding about the mug. The next thing gets its own decision, on another day if you like.",
         },
       ],
       button: "Continue",
@@ -179,7 +178,7 @@ export const me6: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Clearing has more thoughts like these, sorted by what's hard about a thing: comfort, memory, wanting the say over it, or not wasting it.",
+          text: "Clearing has more thoughts like these, sorted by what makes a thing hard to let go. It may feel like part of you, or hold a memory. You may want the choice to be yours, or hate to see it wasted.",
         },
         {
           type: "text",

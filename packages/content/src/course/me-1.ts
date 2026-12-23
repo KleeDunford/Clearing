@@ -22,9 +22,12 @@ export const me1: CourseDay = {
         },
         {
           type: "text",
-          text: "It goes slowly for most people. Today has one idea in it: looking back at your day, in the evening.",
+          text: "It goes slowly for most people. Letting go often gets easier before the rooms look any different.",
         },
-        { type: "text", text: "You can stop on any card and pick it up later." },
+        {
+          type: "text",
+          text: "Today has one idea in it: looking back at your day, in the evening. You can stop on any card and pick it up later.",
+        },
       ],
       button: "Start",
       evidence: ["F3", "F9"],
@@ -55,11 +58,11 @@ export const me1: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Some days a thing will come home that you meant to leave behind. We call that a slip. Slow and uneven is how this usually goes, so expect a few.",
+          text: "Some days a thing will come home that you meant to leave behind. We call that a slip. This usually goes up and down, so expect a few.",
         },
         {
           type: "text",
-          text: "All a slip needs is writing down. You don't have to explain it, and you don't have to make up for it tomorrow.",
+          text: "A slip is information about your day. All it needs is writing down. You don't have to explain it, or make up for it tomorrow.",
         },
         { type: "key", text: "Something came in. You wrote it down. That's the habit." },
       ],
@@ -77,16 +80,16 @@ export const me1: CourseDay = {
           items: [
             "What came in today? Bought, free, a gift, or found.",
             "What went out?",
-            "How was the day?",
+            "How did the day feel?",
           ],
         },
         {
           type: "text",
-          text: "Often the answer is “nothing”, and that's a full look-back. Groceries and other things that get used up don't need writing down.",
+          text: "Often the answer is “nothing”. That takes one tap, and it's a full look-back. Groceries and other things that get used up can be left out.",
         },
         {
           type: "text",
-          text: "What you write stays on this device unless you choose to back it up or share it.",
+          text: "There are one or two more questions. You can skip any of them. What you write stays on this device unless you back it up or share it.",
         },
       ],
       button: "Continue",
@@ -116,7 +119,7 @@ export const me1: CourseDay = {
         {
           type: "pick",
           id: "yesterday-day",
-          question: "And how was the day?",
+          question: "And how did the day feel?",
           options: [
             { value: "hard", label: "Hard" },
             { value: "mixed", label: "Some of each" },
@@ -135,7 +138,7 @@ export const me1: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Clearing has a small glade in a wood, with a spring in it. When you look back in the evening, the spring fills. Visitors come by overnight to drink, and in the morning you can see who's been.",
+          text: "Clearing has a small glade in a wood, with a spring in it. When you look back on your day, the spring fills, and a visitor comes by to drink. It's there to be pleasant, and you can leave it alone if you'd rather.",
         },
         {
           type: "text",

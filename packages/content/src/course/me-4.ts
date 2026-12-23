@@ -18,7 +18,7 @@ export const me4: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "When people worry about things coming in, they usually mean shopping. But a lot arrives with no price on it: a box on the curb, a giveaway table, a cousin who's moving.",
+          text: "Shopping gets most of the blame, but a lot arrives with no price on it: a box on the curb, a giveaway table, a cousin who's moving.",
         },
         {
           type: "text",
@@ -55,7 +55,7 @@ export const me4: CourseDay = {
     {
       id: "me-4-c3",
       kind: "practice",
-      title: "The last time it happened",
+      title: "The last thing that came home",
       spot: "bag",
       blocks: [
         {
@@ -81,7 +81,7 @@ export const me4: CourseDay = {
             { value: "forgot", label: "I can't remember" },
           ],
           reply:
-            "If the same place or feeling keeps turning up in your look-backs, Patterns will show you.",
+            "If the same place or feeling keeps turning up in what you write down, Patterns will show you.",
         },
       ],
       button: "Continue",
@@ -127,7 +127,7 @@ export const me4: CourseDay = {
         },
         {
           type: "text",
-          text: "“Somewhere” isn't an answer. The closet is full, the counter is busy, and the chair has a job already. If you can name the exact spot, good. If something else has to move first, it helps to know that while you're still in the parking lot.",
+          text: "“Somewhere” is easy to say in a parking lot. At home the closet may be full, and the chair may have a job already. If you can name the exact spot, good. If something else has to move first, it helps to know that before you're carrying it.",
         },
       ],
       button: "Continue",
@@ -141,7 +141,7 @@ export const me4: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Wanting a thing can feel as if it will go on until you have it. For many people it's strongest near the start, and then it comes down, even when they do nothing about it.",
+          text: "Wanting a thing can feel as if it will go on until you have it. For many people it comes down by itself, even when they do nothing about it. Some of it may hang around, and that's all right.",
         },
         {
           type: "text",
@@ -198,7 +198,7 @@ export const me4: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "On a day when you feel steady, go somewhere that tempts you. Look as long as you like. Come home with nothing. It may feel uncomfortable, and that's what you're practicing with.",
+          text: "On a day when you feel steady, go somewhere that tempts you. Look as long as you like. Come home with nothing. Feeling uncomfortable is part of the practice. Pause has a “Practice trip” to take along.",
         },
         {
           type: "example",

@@ -12,9 +12,9 @@ Look back on your day in about two minutes. About 4 minutes, 7 cards.
 
 Clearing is for getting room back, a little at a time, for the life you want at home. An empty house is not the goal. You'd have nowhere to sit.
 
-It goes slowly for most people. Today has one idea in it: looking back at your day, in the evening.
+It goes slowly for most people. Letting go often gets easier before the rooms look any different.
 
-You can stop on any card and pick it up later.
+Today has one idea in it: looking back at your day, in the evening. You can stop on any card and pick it up later.
 
 Button: **Start**
 
@@ -32,9 +32,9 @@ Button: **Continue**
 
 *Idea · me-1-c3 · rests on F9, F10*
 
-Some days a thing will come home that you meant to leave behind. We call that a slip. Slow and uneven is how this usually goes, so expect a few.
+Some days a thing will come home that you meant to leave behind. We call that a slip. This usually goes up and down, so expect a few.
 
-All a slip needs is writing down. You don't have to explain it, and you don't have to make up for it tomorrow.
+A slip is information about your day. All it needs is writing down. You don't have to explain it, or make up for it tomorrow.
 
 > **Something came in. You wrote it down. That's the habit.**
 
@@ -46,11 +46,11 @@ Button: **Continue**
 
 - What came in today? Bought, free, a gift, or found.
 - What went out?
-- How was the day?
+- How did the day feel?
 
-Often the answer is “nothing”, and that's a full look-back. Groceries and other things that get used up don't need writing down.
+Often the answer is “nothing”. That takes one tap, and it's a full look-back. Groceries and other things that get used up can be left out.
 
-What you write stays on this device unless you choose to back it up or share it.
+There are one or two more questions. You can skip any of them. What you write stays on this device unless you back it up or share it.
 
 Button: **Continue**
 
@@ -69,7 +69,7 @@ This is for practice. It won't go in your look-backs.
 - [ ] Nothing
 - [ ] I can't remember
 
-**And how was the day?** (pick one)
+**And how did the day feel?** (pick one)
 
 - [ ] Hard
 - [ ] Some of each
@@ -83,7 +83,7 @@ Button: **Continue**
 
 *Idea · me-1-c6 · rests on F6, F9, F19*
 
-Clearing has a small glade in a wood, with a spring in it. When you look back in the evening, the spring fills. Visitors come by overnight to drink, and in the morning you can see who's been.
+Clearing has a small glade in a wood, with a spring in it. When you look back on your day, the spring fills, and a visitor comes by to drink. It's there to be pleasant, and you can leave it alone if you'd rather.
 
 A hard day fills it the same as an easy one. If you're away for a while, nothing is lost. Your next look-back fills it again.
 
@@ -136,7 +136,7 @@ Shown in the empty box: Coffee at the table with my sister
 
 Button: **Continue**
 
-### 3. Being in two minds
+### 3. Of two minds
 
 *Idea · me-2-c3 · rests on F5*
 
@@ -173,7 +173,7 @@ Your reasons for leaving things as they are show you what to look after as you g
 - [ ] I might need these things  
   → Then nothing has to leave on a guess. “Not sure yet” is an answer here, and it gets its own box with a date on it.
 - [ ] I'm tired of being told  
-  → Fair enough. Nobody here can tell you. You decide what stays, today and later.
+  → Fair enough. Nobody here is going to tell you. You decide what stays, today and later.
 - [ ] Something else  
   → You know it better than we do. Go at the speed it allows.
 
@@ -243,10 +243,10 @@ Button: **Continue**
 
 When it's hard to let a thing go, it's often one of these.
 
-- Comfort. It makes me feel better, or it's part of who I am.
-- Memory. If it goes, I might forget.
-- Control. It's mine, and I want the say over it.
-- Not wasting. There's use left in it, and somebody ought to use it.
+- It feels like part of me, or it comforts me.
+- It holds a memory. If it goes, I might forget.
+- I want it to be my choice. Nobody else gets to decide.
+- It would be a waste. It's still good, or I might need it.
 
 None of these is foolish. A mother's coat can have all four.
 
@@ -260,10 +260,10 @@ Think of something you've kept a long time and get asked about.
 
 **What holds you to it? Pick any that fit, or none.** (pick any)
 
-- [ ] Comfort: it makes me feel better, or it's part of me
-- [ ] Memory: it holds something I don't want to forget
-- [ ] Control: it's mine, and I want the say over it
-- [ ] Not wasting: there's use left in it
+- [ ] It feels like part of me
+- [ ] It holds a memory
+- [ ] I want it to be my choice
+- [ ] It would be a waste
 
 After answering: Clearing uses this to choose which thoughts to offer you first when you're stuck. It may be different for the next thing.
 
@@ -320,7 +320,7 @@ Button: **Continue**
 
 *Try it · me-3-c8 · rests on F7*
 
-Once today, when you can't decide about something, ask which pull it is: comfort, memory, control, or not wasting. Then put it back where it was, if you like.
+Once today, when you can't decide about something, ask which of the four it is: it feels like part of me, it holds a memory, I want it to be my choice, or it would be a waste. Then put it back where it was, if you like.
 
 Noticing is the whole exercise. You can add it to your look-back tonight.
 
@@ -336,7 +336,7 @@ Use Pause when something tempts you. About 7 minutes, 9 cards.
 
 *Idea · me-4-c1 · rests on F4*
 
-When people worry about things coming in, they usually mean shopping. But a lot arrives with no price on it: a box on the curb, a giveaway table, a cousin who's moving.
+Shopping gets most of the blame, but a lot arrives with no price on it: a box on the curb, a giveaway table, a cousin who's moving.
 
 Many people who find letting go hard also find it hard to walk past something good. A free chair takes up as much floor as one you paid for.
 
@@ -357,7 +357,7 @@ After answering: Good to know. Pause works the same way for all four.
 
 Button: **Continue**
 
-### 3. The last time it happened
+### 3. The last thing that came home
 
 *Try it · me-4-c3 · rests on F10*
 
@@ -375,7 +375,7 @@ Shown in the empty box: The thrift store, after the dentist
 - [ ] Tired
 - [ ] I can't remember
 
-After answering: If the same place or feeling keeps turning up in your look-backs, Patterns will show you.
+After answering: If the same place or feeling keeps turning up in what you write down, Patterns will show you.
 
 Button: **Continue**
 
@@ -401,7 +401,7 @@ Button: **Continue**
 
 With a free thing there's no price to think about, so this is the question to lean on.
 
-“Somewhere” isn't an answer. The closet is full, the counter is busy, and the chair has a job already. If you can name the exact spot, good. If something else has to move first, it helps to know that while you're still in the parking lot.
+“Somewhere” is easy to say in a parking lot. At home the closet may be full, and the chair may have a job already. If you can name the exact spot, good. If something else has to move first, it helps to know that before you're carrying it.
 
 Button: **Continue**
 
@@ -409,7 +409,7 @@ Button: **Continue**
 
 *Idea · me-4-c6 · rests on F10, F11*
 
-Wanting a thing can feel as if it will go on until you have it. For many people it's strongest near the start, and then it comes down, even when they do nothing about it.
+Wanting a thing can feel as if it will go on until you have it. For many people it comes down by itself, even when they do nothing about it. Some of it may hang around, and that's all right.
 
 So give it some time. Walk around the block. Get a coffee. If you're not sure, Pause can keep the thing on a list and ask you again another day.
 
@@ -436,7 +436,7 @@ Button: **Continue**
 
 *How to · me-4-c8 · rests on F10*
 
-On a day when you feel steady, go somewhere that tempts you. Look as long as you like. Come home with nothing. It may feel uncomfortable, and that's what you're practicing with.
+On a day when you feel steady, go somewhere that tempts you. Look as long as you like. Come home with nothing. Feeling uncomfortable is part of the practice. Pause has a “Practice trip” to take along.
 
 > **Someone like Denise, 52**  
 > She tried it at the thrift store on her lunch break. The first time, she lasted four minutes and came out with a jug. She's going back on Thursday.
@@ -475,14 +475,14 @@ Button: **Continue**
 
 This kitchen drawer belongs to someone like Marcus, 44, who'd like it to close. Put each thing where you think it goes. There are no wrong piles.
 
-Piles: Keep · Let go · Not sure
+Piles: Keep · Let go · Maybe
 
 - **Scissors that cut**  
   → An easy keep is a decision too.
 - **Nine soy sauce packets**  
   → He could keep two. It doesn't have to be all or none.
 - **A key he doesn't recognize**  
-  → Keys are good at this. “Not sure” is a real answer.
+  → Keys are good at this. “Maybe” is a real answer.
 - **A menu from a place that closed**  
   → He liked that place. He may want a minute with it.
 - **A birthday candle shaped like a 4**  
@@ -494,13 +494,13 @@ At the end: That was six decisions. Some were quick, and one or two probably wer
 
 Button: **Continue**
 
-### 3. It rises, then it comes down
+### 3. It rises, and then it eases
 
 *Idea · me-5-c3 · rests on F11*
 
 Letting something go can feel bad for a while. You may want to go straight back and fish it out.
 
-If you stay with the feeling and let it be there, it usually comes down without you doing anything. It's often less bad than people expect beforehand.
+If you stay with the feeling and let it be there, it usually gets smaller without you doing anything, and often sooner than people expect.
 
 And if it's too much, stop. You haven't undone anything by stopping.
 
@@ -523,18 +523,18 @@ Button: **Continue**
 
 1. Pick one small area. A bag, a shelf, half a table.
 2. Pick a short time. Ten minutes is plenty.
-3. Take one thing at a time: keep, let go, or not sure.
+3. Take one thing at a time: keep, let go, or maybe.
 4. Stop when the time is up, or before.
 
 Stopping early counts the same. So does keeping every single thing. Clearing doesn't keep score of what goes.
 
 Button: **Continue**
 
-### 6. What to do with “not sure”
+### 6. What to do with a maybe
 
 *How to · me-5-c6 · rests on F8, F11*
 
-Put it in a real box, write a date on it, and set it somewhere out of the way. We call it a Maybe box.
+When you can't decide, put the thing in a real box, write a date on it, and set it somewhere out of the way. We call that a Maybe box.
 
 When the date comes, Clearing asks whether you needed anything from it. You might have. Either way you'll know something you were guessing at before.
 
@@ -564,7 +564,7 @@ One small area, for ten minutes. Pick easy things: expired food, old packaging, 
 
 If you're not up to it, pick the area and leave it at that. You'll know where to start next time.
 
-Second button: **Start a Sort session** (opens `/sort`)
+Second button: **Sort a small area** (opens `/sort`)
 
 Button: **Finish**
 
@@ -578,7 +578,7 @@ Look again at the thought that keeps a thing where it is. About 6 minutes, 8 car
 
 “I'll need this the day after I let it go.” It feels like a fact, because it turns up in your own voice.
 
-It's a guess about the future. It could be right. Checking a thought like that, before you act on it, is one of the skills that helps people with this.
+It's a guess about the future, and it could be right. You don't have to argue with it. Noticing that it's a guess is a good place to start.
 
 Here are a few that come up often. Some will be yours.
 
@@ -603,14 +603,15 @@ Button: **Continue**
 
 ### 3. “I'll forget if it goes”
 
-*Try it · me-6-c3 · rests on F7*
+*How to · me-6-c3 · rests on F7*
 
 A thing can bring someone right back into the room. It can't do that from the bottom of a box.
 
-Try taking a photo and writing one sentence to go with it. Then see if you still want the thing as well. Keeping both is fine.
+Try a photo and one sentence. “Dad's blue bowl. He made terrible pancakes in it.” Your notebook in Clearing has a place for both.
 
-**Pick one thing. What's the sentence?** (a few words)  
-Shown in the empty box: Dad's blue bowl. He made terrible pancakes in it.
+Then see if you still want the thing as well. Keeping it and the photo is fine.
+
+Second button: **Open my notebook** (opens `/notebook`)
 
 Button: **Continue**
 
@@ -630,7 +631,7 @@ Button: **Continue**
 
 If you can't do the whole room, it can seem pointless to start. But a foot of clear counter is enough to make a sandwich on.
 
-It works the other way too. “If I let one go, I'll have to let them all go.” You won't. You'd be deciding about one thing. The next one gets its own decision, on another day if you like.
+It works the other way too. “If I let one go, I'll have to let them all go.” That's a lot to hang on one coffee mug. You'd be deciding about the mug. The next thing gets its own decision, on another day if you like.
 
 Button: **Continue**
 
@@ -661,7 +662,7 @@ Button: **Continue**
 
 *Try it · me-6-c8 · rests on F7*
 
-Clearing has more thoughts like these, sorted by what's hard about a thing: comfort, memory, wanting the say over it, or not wasting it.
+Clearing has more thoughts like these, sorted by what makes a thing hard to let go. It may feel like part of you, or hold a memory. You may want the choice to be yours, or hate to see it wasted.
 
 Pick one thing you've been stuck on and find a thought that fits. You don't have to agree with it.
 
@@ -722,9 +723,11 @@ Button: **Continue**
 
 *Try it · me-7-c4 · rests on F8*
 
-- Near where you use it.
-- Easy to put back with one hand.
-- So plain you could tell someone over the phone where to look.
+A good spot tends to be:
+
+- near where you use it
+- easy to put back with one hand
+- so plain you could tell someone over the phone where to look
 
 **What do you hunt for most often, and where could it live?** (a few words)  
 Shown in the empty box: Keys. The hook by the door.
@@ -799,17 +802,19 @@ Walk it, or picture it. Then picture it in the dark, in a hurry. Look at the flo
 - [ ] I'd rather not say  
   → That's fine. You know the answer, and that's the part that matters.
 
+Second button: **Open Help** (opens `/help`)
+
 Button: **Continue**
 
 ### 3. Anything that gets hot
 
 *How to · me-8-c3 · rests on F15*
 
-- The stove: nothing on it or right beside it that could burn, even when it's off.
-- Heaters: three feet of space all round, about one big step. Plug them straight into the wall.
+- The stove: nothing on it, and nothing that could burn within three feet, even when it's off.
+- Heaters: the same three feet, which is about one big step. Plug them straight into the wall.
 - Cords and outlets: nothing piled on top.
 
-If the stove has turned into a shelf, clear one burner and the space around it first.
+If the stove has turned into a shelf, start there, with the burners off and cool. A box will do for now. Clear it all before you cook.
 
 Button: **Continue**
 
@@ -817,9 +822,9 @@ Button: **Continue**
 
 *How to · me-8-c4 · rests on F15*
 
-Press the test button on your smoke alarm. A broom handle works if you can't reach. If it's silent, try a new battery.
+Press the test button on your smoke alarm. If you can't reach it, use a broom handle and keep your feet on the floor. If it's silent, it may need a new battery.
 
-In many towns the fire department or the Red Cross will put one up for free if you ask. If you'd rather not have anyone in, a new battery alarm and someone with a stepladder will do.
+In many towns the fire department or the Red Cross will put one up for free if you ask. If you'd rather not have strangers in, ask someone you know to help you with a new one.
 
 Button: **Continue**
 
@@ -835,7 +840,9 @@ Button: **Continue**
 - [ ] Use the toilet
 - [ ] Lie down in my bed
 
-After answering: If you left one out, that's a good place to put your effort first. One at a time.
+After answering: Anything you left out is a good place to start, one thing at a time. If it's broken, or you can't get to it, Help says who to call.
+
+Second button: **Open Help** (opens `/help`)
 
 Button: **Continue**
 
@@ -897,6 +904,7 @@ Button: **Continue**
 Nobody has to touch your things to be useful. They could drive a bag to the donation place, sit with you for ten minutes while you sort, or call on Sunday and talk about something else.
 
 **Who comes to mind?** (a few words)  
+If nobody does, leave it blank. Help has people whose job this is.  
 Shown in the empty box: Carol from church
 
 **What's one small thing you'd let them do?** (a few words)  
@@ -921,7 +929,7 @@ Button: **Continue**
 
 *Try it · me-9-c4 · rests on F17, F18*
 
-Somebody will say it. It helps to have an answer ready, so you don't have to find one while you're upset.
+You may have heard this one. It helps to have an answer ready, so you don't have to find one while you're upset.
 
 **Which of these could you say out loud?** (pick one)
 
@@ -950,7 +958,7 @@ Button: **Continue**
 
 Some therapists work with exactly this. They'll talk with you, and practice deciding and letting go alongside you. It helps many people, more often part of the way than all of it.
 
-There are also groups where people meet each week and work through it together. Those have helped people too, including groups run by ordinary people and not by therapists.
+There are also groups where people meet each week and work through it together. Some are run by people who've had the same trouble themselves, and those have helped too.
 
 Second button: **See where to look** (opens `/help`)
 
@@ -976,6 +984,8 @@ Send one message to one person. It doesn't have to mention any of this. “Are y
 
 If you'd like them to know how it's going, start with an update. You'll see it before anyone else does.
 
+If there's nobody to send it to, that's all right. Help has people you can talk to today.
+
 Second button: **Write an update** (opens `/share`)
 
 Button: **Finish**
@@ -998,18 +1008,18 @@ Button: **Continue**
 
 *Try it · me-10-c2 · rests on F4, F7*
 
-**Where do you think most things come in from?** (pick one)
+**Where do you think things tempt you most?** (pick one)
 
-- [ ] Stores
+- [ ] In stores
 - [ ] Online
-- [ ] Thrift stores and yard sales
-- [ ] The curb, or free tables
-- [ ] People giving me things
+- [ ] At thrift stores and yard sales
+- [ ] At the curb, or a free table
+- [ ] When someone offers me something
 - [ ] No idea
 
 After answering: Hold on to that, and then have a look.
 
-Patterns is made from your own look-backs. After a week or two it can show where things come in, how you were feeling, and what helped. If it's still empty, that's fine. It fills as you go.
+Patterns is made from what you've written down. As you look back, pause and sort, it can show where things tempt you, how you were feeling, and what helped. If it's still empty, that's fine. It fills as you go.
 
 Second button: **Open Patterns** (opens `/patterns`)
 
@@ -1066,7 +1076,7 @@ Deciding can be tiring. A rule you made on a good day means there's one fewer to
 - No yard sales when I'm hungry.
 
 **My rule** (a few words)  
-It's yours, so you can bend it.
+Clearing keeps it in your notebook. It's yours, so you can bend it.
 
 Button: **Continue**
 
@@ -1074,7 +1084,7 @@ Button: **Continue**
 
 *Idea · me-10-c7 · rests on F3*
 
-As your evenings settle into a habit, Clearing will remind you less. One day you may notice you haven't opened it in weeks, and the table is still clear. That's what it's for.
+As your evenings settle into a habit, Clearing will offer to remind you less. One day you may notice you haven't opened it in weeks, and the table is still clear. That's what it's for.
 
 Everything will still be here if you want it again, for one evening or for a whole winter.
 
@@ -1084,10 +1094,10 @@ Button: **Continue**
 
 *Try it · me-10-c8 · rests on F20*
 
-Do a check-in. It's five short questions about how things are at the moment. It isn't a test, and it won't put a label on you.
+Do the monthly check. It's five short questions about how things have been. It isn't a test, and it won't put a label on you.
 
 Clearing offers it about once a month, so you can see for yourself which way things are going.
 
-Second button: **Start a check-in** (opens `/check-in`)
+Second button: **Start the monthly check** (opens `/check-in`)
 
 Button: **Finish**

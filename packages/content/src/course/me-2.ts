@@ -57,7 +57,7 @@ export const me2: CourseDay = {
     {
       id: "me-2-c3",
       kind: "insight",
-      title: "Being in two minds",
+      title: "Of two minds",
       spot: "scales",
       blocks: [
         {
@@ -130,7 +130,7 @@ export const me2: CourseDay = {
               value: "told",
               label: "I'm tired of being told",
               reply:
-                "Fair enough. Nobody here can tell you. You decide what stays, today and later.",
+                "Fair enough. Nobody here is going to tell you. You decide what stays, today and later.",
             },
             {
               value: "other",

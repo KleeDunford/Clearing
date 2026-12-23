@@ -37,20 +37,20 @@ export const me10: CourseDay = {
         {
           type: "pick",
           id: "pattern-guess",
-          question: "Where do you think most things come in from?",
+          question: "Where do you think things tempt you most?",
           options: [
-            { value: "shop", label: "Stores" },
+            { value: "shop", label: "In stores" },
             { value: "online", label: "Online" },
-            { value: "secondhand", label: "Thrift stores and yard sales" },
-            { value: "curbside", label: "The curb, or free tables" },
-            { value: "person", label: "People giving me things" },
+            { value: "secondhand", label: "At thrift stores and yard sales" },
+            { value: "curbside", label: "At the curb, or a free table" },
+            { value: "person", label: "When someone offers me something" },
             { value: "unsure", label: "No idea" },
           ],
           reply: "Hold on to that, and then have a look.",
         },
         {
           type: "text",
-          text: "Patterns is made from your own look-backs. After a week or two it can show where things come in, how you were feeling, and what helped. If it's still empty, that's fine. It fills as you go.",
+          text: "Patterns is made from what you've written down. As you look back, pause and sort, it can show where things tempt you, how you were feeling, and what helped. If it's still empty, that's fine. It fills as you go.",
         },
         { type: "tool", route: "/patterns", label: "Open Patterns" },
       ],
@@ -147,7 +147,7 @@ export const me10: CourseDay = {
           type: "write",
           id: "rule",
           label: "My rule",
-          help: "It's yours, so you can bend it.",
+          help: "Clearing keeps it in your notebook. It's yours, so you can bend it.",
           savesTo: "ownWords.rule",
         },
       ],
@@ -162,7 +162,7 @@ export const me10: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "As your evenings settle into a habit, Clearing will remind you less. One day you may notice you haven't opened it in weeks, and the table is still clear. That's what it's for.",
+          text: "As your evenings settle into a habit, Clearing will offer to remind you less. One day you may notice you haven't opened it in weeks, and the table is still clear. That's what it's for.",
         },
         {
           type: "text",
@@ -180,13 +180,13 @@ export const me10: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Do a check-in. It's five short questions about how things are at the moment. It isn't a test, and it won't put a label on you.",
+          text: "Do the monthly check. It's five short questions about how things have been. It isn't a test, and it won't put a label on you.",
         },
         {
           type: "text",
           text: "Clearing offers it about once a month, so you can see for yourself which way things are going.",
         },
-        { type: "tool", route: "/check-in", label: "Start a check-in" },
+        { type: "tool", route: "/check-in", label: "Start the monthly check" },
       ],
       button: "Finish",
       evidence: ["F20"],

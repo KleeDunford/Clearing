@@ -6,7 +6,8 @@
  *   pnpm copy course help     those features
  *
  * It loads whatever modules exist, so a new feature needs nothing here. A line with a number or a
- * name in it is a function; it is shown as its template, with {the value} where the value goes.
+ * name in it is a function. It is shown as its template: {minutes} is where the minutes go, and
+ * {isn't/aren't} is one or the other. Needs Node 22.15 or later.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
@@ -19,9 +20,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "packages/content/src");
 const OUT = join(ROOT, "docs/copy");
 
-/** Fields that hold names for the code, not words for people. */
+/** Fields that hold names for the code. `kind: "sort"` is a name; `kind: "What kind?"` is words. */
 const CODE_KEYS = new Set(
-  "id type kind value values route spot icon tone art evidence savesTo audience habit belief beliefs".split(
+  "id type kind value values route routes spot icon tone art evidence savesTo audience habit belief beliefs moment style".split(
     " ",
   ),
 );
@@ -52,24 +53,67 @@ registerHooks({
 
 const hasLetters = (text) => /\p{L}/u.test(text);
 
+/** A code field whose value is one name, or a list of them. `value` is written as code. */
+const isCode = (key, value) =>
+  CODE_KEYS.has(key) && /^(["'][\w/.-]*["']|[\w.]+|\[[^{]*\])$/.test(value);
+
+/** What a value in a template is, in words: `WEEKDAYS[h.weekday]` is {weekday}. */
+function placeholder(node) {
+  if (ts.isStringLiteralLike(node)) return node.text;
+  if (ts.isIdentifier(node)) return label(node.text);
+  if (ts.isParenthesizedExpression(node)) return placeholder(node.expression);
+  if (ts.isTemplateExpression(node)) return template(node);
+  if (ts.isPropertyAccessExpression(node)) return label(node.name.text);
+  if (ts.isElementAccessExpression(node)) {
+    const key = placeholder(node.argumentExpression);
+    return hasLetters(key) ? key : placeholder(node.expression);
+  }
+  if (ts.isConditionalExpression(node))
+    return either(placeholder(node.whenTrue), placeholder(node.whenFalse));
+  if (ts.isBinaryExpression(node))
+    return either(
+      placeholder(node.left),
+      hasLetters(node.right.getText()) && placeholder(node.right),
+    );
+  if (ts.isCallExpression(node)) {
+    // count(n, "evening", "evenings") is {n evening/evenings}; names.join(", ") is {names}.
+    const words = node.arguments.filter((a) => ts.isStringLiteralLike(a) && hasLetters(a.text));
+    const from = node.arguments.find(
+      (a) => !words.includes(a) && !ts.isArrowFunction(a) && hasLetters(a.getText()),
+    );
+    const callee = node.expression;
+    const value = from ?? (ts.isPropertyAccessExpression(callee) ? callee.expression : callee);
+    return [placeholder(value), words.map((a) => a.text).join("/")].filter(Boolean).join(" ");
+  }
+  return node.getText();
+}
+const either = (a, b) => [...new Set([a, b])].filter(Boolean).join("/");
+const template = (node) =>
+  node.head.text +
+  node.templateSpans.map((s) => `{${placeholder(s.expression).trim()}}${s.literal.text}`).join("");
+
+const LOOKUPS = new Set(["includes", "has", "get", "startsWith", "endsWith"]);
+
 /** Every piece of text written in some code, leaving out names, comparisons and lookups. */
 function wordsIn(code) {
   const found = [];
   const visit = (node) => {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isTypeNode(node)) return;
     if (ts.isPropertyAssignment(node)) {
-      if (!CODE_KEYS.has(node.name.text)) visit(node.initializer);
+      if (!isCode(node.name.text, node.initializer.getText())) visit(node.initializer);
     } else if (ts.isBinaryExpression(node) && /^[!=]==?$/.test(node.operatorToken.getText())) {
       for (const side of [node.left, node.right]) if (!ts.isStringLiteralLike(side)) visit(side);
     } else if (ts.isCaseClause(node)) {
       node.statements.forEach(visit);
-    } else if (ts.isElementAccessExpression(node)) {
+    } else if (
+      ts.isElementAccessExpression(node) ||
+      (ts.isCallExpression(node) && LOOKUPS.has(node.expression.name?.text))
+    ) {
       visit(node.expression);
     } else if (ts.isStringLiteralLike(node)) {
       found.push(node.text);
     } else if (ts.isTemplateExpression(node)) {
-      const spans = node.templateSpans.map((s) => `{${s.expression.getText()}}${s.literal.text}`);
-      found.push(node.head.text + spans.join(""));
+      found.push(template(node));
     } else {
       ts.forEachChild(node, visit);
     }
@@ -78,15 +122,11 @@ function wordsIn(code) {
   return found.filter(hasLetters);
 }
 
-/** "fn.toString()" as code that parses alone: a method shorthand needs an object around it. */
-function functionParts(fn) {
+/** The lines a function can say. A method written as `name() {}` needs an object around it. */
+function linesOf(fn) {
   const code = fn.toString();
   const alone = /^(async\s+)?(function\b|\(|[\w$]+\s*=>)/.test(code);
-  const params = /^[^(]*?([\w$]+)\s*=>|\(([^)]*)\)/.exec(code);
-  return {
-    params: (params?.[1] ?? params?.[2] ?? "").trim(),
-    lines: wordsIn(alone ? `(${code})` : `({${code}})`),
-  };
+  return wordsIn(alone ? `(${code})` : `({${code}})`);
 }
 
 /* --------------------------------------------------------------- any feature */
@@ -107,11 +147,9 @@ function list(key, value, depth, seen) {
     return hasLetters(value) && !value.startsWith("/") ? [`${name} ${inline(value)}`] : [];
   }
   if (typeof value === "function") {
-    const { params, lines } = functionParts(value);
-    if (!lines.length) return [];
-    const head = `${pad}- **${label(key)}** (${params}):`;
-    if (lines.length === 1) return [`${head} ${inline(lines[0])}`];
-    return [head, ...lines.map((line) => `${pad}  - ${inline(line)}`)];
+    const lines = linesOf(value).map(inline);
+    if (lines.length < 2) return lines.map((line) => `${name} ${line}`);
+    return [name, ...lines.map((line) => `${pad}  - ${line}`)];
   }
   if (!value || typeof value !== "object" || seen.has(value)) return [];
   seen.add(value);
@@ -127,7 +165,8 @@ function list(key, value, depth, seen) {
 
 /** Fields worth reading. Things in a list go by their id when they have one. */
 function entries(value) {
-  if (!Array.isArray(value)) return Object.entries(value).filter(([key]) => !CODE_KEYS.has(key));
+  if (!Array.isArray(value))
+    return Object.entries(value).filter(([key, v]) => !isCode(key, JSON.stringify(v) ?? ""));
   return value.map((item, i) => [String(item?.id ?? i + 1), item]);
 }
 
@@ -148,14 +187,15 @@ function featureFile(feature, module) {
     return [`## ${sentenceCase(label(key))}\n\n${text}`];
   });
   // Private helpers and constants are not exported, but a person still reads their words.
-  const printed = sections.join("\n");
+  const printed = sections.join("\n").split("\n");
   const files = readdirSync(join(SRC, feature), { recursive: true, encoding: "utf8" });
   const rest = files
     .filter((file) => file.endsWith(".ts") && !/\.test\.ts$|(^|[\\/])types\.ts$/.test(file))
     .flatMap((file) => wordsIn(readFileSync(join(SRC, feature, file), "utf8")))
-    .filter((text) => !text.startsWith("/") && !printed.includes(inline(text)));
+    .map(inline)
+    .filter((text) => !text.startsWith("/") && !printed.some((line) => line.endsWith(` ${text}`)));
   if (rest.length) {
-    const lines = [...new Set(rest)].map((text) => `- ${inline(text)}`);
+    const lines = [...new Set(rest)].map((text) => `- ${text}`);
     sections.push(`## Pieces used inside the lines above\n\n${lines.join("\n")}`);
   }
   return page(sentenceCase(label(feature)), feature, sections);

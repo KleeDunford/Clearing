@@ -62,11 +62,13 @@ export const me8: CourseDay = {
             },
           ],
         },
+        { type: "tool", route: "/help", label: "Open Help" },
       ],
       button: "Continue",
       evidence: ["F15"],
     },
-    // Three feet and the wall outlet: mass.gov "Space Heater Safety", read 2026-12-23.
+    // Three feet from the stove and heaters: usfa.fema.gov "Hoarding and Fire Safety". The wall outlet:
+    // mass.gov "Space Heater Safety". Both read 2026-12-23.
     {
       id: "me-8-c3",
       kind: "howTo",
@@ -76,14 +78,14 @@ export const me8: CourseDay = {
         {
           type: "items",
           items: [
-            "The stove: nothing on it or right beside it that could burn, even when it's off.",
-            "Heaters: three feet of space all round, about one big step. Plug them straight into the wall.",
+            "The stove: nothing on it, and nothing that could burn within three feet, even when it's off.",
+            "Heaters: the same three feet, which is about one big step. Plug them straight into the wall.",
             "Cords and outlets: nothing piled on top.",
           ],
         },
         {
           type: "text",
-          text: "If the stove has turned into a shelf, clear one burner and the space around it first.",
+          text: "If the stove has turned into a shelf, start there, with the burners off and cool. A box will do for now. Clear it all before you cook.",
         },
       ],
       button: "Continue",
@@ -99,11 +101,11 @@ export const me8: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Press the test button on your smoke alarm. A broom handle works if you can't reach. If it's silent, try a new battery.",
+          text: "Press the test button on your smoke alarm. If you can't reach it, use a broom handle and keep your feet on the floor. If it's silent, it may need a new battery.",
         },
         {
           type: "text",
-          text: "In many towns the fire department or the Red Cross will put one up for free if you ask. If you'd rather not have anyone in, a new battery alarm and someone with a stepladder will do.",
+          text: "In many towns the fire department or the Red Cross will put one up for free if you ask. If you'd rather not have strangers in, ask someone you know to help you with a new one.",
         },
       ],
       button: "Continue",
@@ -128,8 +130,9 @@ export const me8: CourseDay = {
             { value: "bed", label: "Lie down in my bed" },
           ],
           reply:
-            "If you left one out, that's a good place to put your effort first. One at a time.",
+            "Anything you left out is a good place to start, one thing at a time. If it's broken, or you can't get to it, Help says who to call.",
         },
+        { type: "tool", route: "/help", label: "Open Help" },
       ],
       button: "Continue",
       evidence: ["F15"],

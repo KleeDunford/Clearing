@@ -39,7 +39,7 @@ export const me5: CourseDay = {
           id: "drawer",
           prompt:
             "This kitchen drawer belongs to someone like Marcus, 44, who'd like it to close. Put each thing where you think it goes. There are no wrong piles.",
-          piles: ["Keep", "Let go", "Not sure"],
+          piles: ["Keep", "Let go", "Maybe"],
           things: [
             { name: "Scissors that cut", note: "An easy keep is a decision too." },
             {
@@ -48,7 +48,7 @@ export const me5: CourseDay = {
             },
             {
               name: "A key he doesn't recognize",
-              note: "Keys are good at this. “Not sure” is a real answer.",
+              note: "Keys are good at this. “Maybe” is a real answer.",
             },
             {
               name: "A menu from a place that closed",
@@ -72,7 +72,7 @@ export const me5: CourseDay = {
     {
       id: "me-5-c3",
       kind: "insight",
-      title: "It rises, then it comes down",
+      title: "It rises, and then it eases",
       spot: "wave",
       blocks: [
         {
@@ -81,7 +81,7 @@ export const me5: CourseDay = {
         },
         {
           type: "text",
-          text: "If you stay with the feeling and let it be there, it usually comes down without you doing anything. It's often less bad than people expect beforehand.",
+          text: "If you stay with the feeling and let it be there, it usually gets smaller without you doing anything, and often sooner than people expect.",
         },
         {
           type: "text",
@@ -125,7 +125,7 @@ export const me5: CourseDay = {
           items: [
             "Pick one small area. A bag, a shelf, half a table.",
             "Pick a short time. Ten minutes is plenty.",
-            "Take one thing at a time: keep, let go, or not sure.",
+            "Take one thing at a time: keep, let go, or maybe.",
             "Stop when the time is up, or before.",
           ],
         },
@@ -140,12 +140,12 @@ export const me5: CourseDay = {
     {
       id: "me-5-c6",
       kind: "howTo",
-      title: "What to do with “not sure”",
+      title: "What to do with a maybe",
       spot: "box",
       blocks: [
         {
           type: "text",
-          text: "Put it in a real box, write a date on it, and set it somewhere out of the way. We call it a Maybe box.",
+          text: "When you can't decide, put the thing in a real box, write a date on it, and set it somewhere out of the way. We call that a Maybe box.",
         },
         {
           type: "text",
@@ -199,7 +199,7 @@ export const me5: CourseDay = {
           type: "text",
           text: "If you're not up to it, pick the area and leave it at that. You'll know where to start next time.",
         },
-        { type: "tool", route: "/sort", label: "Start a Sort session" },
+        { type: "tool", route: "/sort", label: "Sort a small area" },
       ],
       button: "Finish",
       evidence: ["F8", "F14"],
