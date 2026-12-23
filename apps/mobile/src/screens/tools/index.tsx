@@ -1,18 +1,12 @@
 import { tools } from "@clearing/content/tools";
-import { useRouter } from "expo-router";
-import type { Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { LinkRow, Screen, T } from "@/components";
 import { space } from "@/theme";
-
-/** The tabs are under this page, so going to one goes back to them. */
-const TABS = ["/rooms", "/patterns"];
+import { useOpen } from "./use-open";
 
 /** Every tool in one plain list (`/tools`), grouped by what someone is trying to do. */
 export function ToolsScreen() {
-  const router = useRouter();
-  const open = (route: string) =>
-    TABS.includes(route) ? router.dismissTo(route as Href) : router.push(route as Href);
+  const open = useOpen();
   return (
     <Screen title={tools.title} lede={tools.body} back>
       <View style={styles.groups}>

@@ -7,7 +7,7 @@ export default function NotFound() {
   return (
     <Screen title={kitWords.notFound.title}>
       <T>{kitWords.notFound.body}</T>
-      <Button label={kitWords.notFound.button} onPress={() => router.replace("/")} />
+      <Button label={kitWords.notFound.button} onPress={() => router.dismissTo("/")} />
     </Screen>
   );
 }

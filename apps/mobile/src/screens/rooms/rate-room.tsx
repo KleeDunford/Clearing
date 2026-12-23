@@ -111,7 +111,7 @@ export function RateRoom({ room, fromRoom }: { room: Room; fromRoom: boolean }) 
           <Button
             kind="secondary"
             label={words.clearing}
-            onPress={then(() => router.replace("/glade"))}
+            onPress={then(() => router.dismissTo("/glade"))}
           />
         </>
       ) : null}

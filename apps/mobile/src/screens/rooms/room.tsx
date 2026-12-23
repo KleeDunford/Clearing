@@ -27,7 +27,7 @@ function MissingRoom() {
   return (
     <Screen back backTo="/rooms">
       <Empty art="door" title={title} body={body}>
-        <Button label={button} onPress={() => router.replace("/rooms")} />
+        <Button label={button} onPress={() => router.dismissTo("/rooms")} />
       </Empty>
     </Screen>
   );
