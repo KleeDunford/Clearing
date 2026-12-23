@@ -1,5 +1,5 @@
 import { profileOf } from "@clearing/core";
-import { Tabs } from "expo-router";
+import { Redirect, Tabs } from "expo-router";
 import { Icon } from "@/components";
 import type { IconName } from "@/components";
 import { useData } from "@/data";
@@ -15,7 +15,10 @@ const TABS: { name: string; title: string; icon: IconName; supporter: boolean }[
 
 export default function TabsLayout() {
   const { color, textScale } = useTheme();
-  const supporter = profileOf(useData()).audience === "supporter";
+  const profile = profileOf(useData());
+  const supporter = profile.audience === "supporter";
+  // Only the tabs wait for the welcome. Help and the tools open from any link, at any time.
+  if (profile.onrampDoneAt === null) return <Redirect href="/welcome" />;
   return (
     <Tabs
       screenOptions={{

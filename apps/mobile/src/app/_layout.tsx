@@ -1,10 +1,9 @@
-import { profileOf } from "@clearing/core";
-import { Newsreader_400Regular_Italic, Newsreader_500Medium } from "@expo-google-fonts/newsreader";
-import {
-  PlusJakartaSans_400Regular,
-  PlusJakartaSans_500Medium,
-  PlusJakartaSans_700Bold,
-} from "@expo-google-fonts/plus-jakarta-sans";
+// One file each: the packages' index would put all their weights in the web build.
+import { Newsreader_400Regular_Italic } from "@expo-google-fonts/newsreader/400Regular_Italic";
+import { Newsreader_500Medium } from "@expo-google-fonts/newsreader/500Medium";
+import { PlusJakartaSans_400Regular } from "@expo-google-fonts/plus-jakarta-sans/400Regular";
+import { PlusJakartaSans_500Medium } from "@expo-google-fonts/plus-jakarta-sans/500Medium";
+import { PlusJakartaSans_700Bold } from "@expo-google-fonts/plus-jakarta-sans/700Bold";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -13,7 +12,7 @@ import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { SaveProblem } from "@/components/save-problem";
-import { store, useData, useStoreState } from "@/data";
+import { store, useStoreState } from "@/data";
 import { startServices } from "@/services/start";
 import { useTheme } from "@/theme";
 
@@ -52,7 +51,6 @@ export default function RootLayout() {
 
 function Navigator() {
   const { color, isDark, calm } = useTheme();
-  const started = profileOf(useData()).onrampDoneAt !== null;
   return (
     <>
       <StatusBar style={isDark ? "light" : "dark"} />
@@ -62,16 +60,7 @@ function Navigator() {
           animation: calm ? "fade" : "default",
           contentStyle: { backgroundColor: color.page },
         }}
-      >
-        <Stack.Protected guard={!started}>
-          <Stack.Screen name="welcome" />
-        </Stack.Protected>
-        <Stack.Protected guard={started}>
-          <Stack.Screen name="(tabs)" />
-        </Stack.Protected>
-        {/* Reachable before the welcome is finished: help is never behind a step. */}
-        <Stack.Screen name="help" />
-      </Stack>
+      />
     </>
   );
 }
