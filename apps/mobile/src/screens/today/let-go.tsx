@@ -11,26 +11,32 @@ import { space } from "@/theme";
 
 type Answer = Parameters<typeof answerLetGo>[2];
 export type AnswerLetGo = (sortId: Id, answer: Answer) => void;
+/** Asked as the main thing, or in the quieter list. What it says back appears in the same spot. */
+type Place = "main" | "list";
 
 /** "Has your let-go pile left?" is answered right here. The last answer can be taken back. */
 export function useLetGo() {
-  const [last, setLast] = useState<{ before: SortSession; answer: Answer } | null>(null);
+  const [last, setLast] = useState<{ before: SortSession; answer: Answer; place: Place } | null>(
+    null,
+  );
   // Leaving Today is long enough to be sure.
   useFocusEffect(useCallback(() => () => setLast(null), []));
-  return {
-    answer(sortId: Id, answer: Answer) {
+  const answerIn =
+    (place: Place): AnswerLetGo =>
+    (sortId, answer) => {
       const data = store.getData();
       const before = data.sorts[sortId];
       if (!before) return;
       void commit(answerLetGo(data, sortId, answer, now()));
-      setLast({ before, answer });
-    },
-    said: last && words.letGo.said[last.answer],
-    undo() {
-      if (last) void commit([put("sorts", { ...last.before, updatedAt: now() })]);
-      setLast(null);
-    },
+      setLast({ before, answer, place });
+    };
+  const undo = () => {
+    if (last) void commit([put("sorts", { ...last.before, updatedAt: now() })]);
+    setLast(null);
   };
+  const said = (place: Place) =>
+    last?.place === place ? <LetGoSaid said={words.letGo.said[last.answer]} onUndo={undo} /> : null;
+  return { answerIn, said };
 }
 
 export function LetGoAnswers({
@@ -60,7 +66,7 @@ export function LetGoAnswers({
   );
 }
 
-export function LetGoSaid({ said, onUndo }: { said: string; onUndo: () => void }) {
+function LetGoSaid({ said, onUndo }: { said: string; onUndo: () => void }) {
   return (
     <View accessibilityLiveRegion="polite" style={styles.said}>
       <T style={styles.words}>{said}</T>

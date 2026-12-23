@@ -79,7 +79,7 @@ function WhichTime({ time, onChange }: { time: string; onChange: (time: string) 
       {other && (
         <View style={styles.clock}>
           {nudge(words.earlier, "minus", at - STEP)}
-          <T as="title" center accessibilityLiveRegion="polite" style={styles.time}>
+          <T as="heading" center accessibilityLiveRegion="polite" style={styles.time}>
             {clockLabel(time)}
           </T>
           {nudge(words.later, "plus", at + STEP)}
@@ -90,8 +90,8 @@ function WhichTime({ time, onChange }: { time: string; onChange: (time: string) 
 }
 
 const styles = StyleSheet.create({
-  clock: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.l },
-  time: { minWidth: 132 },
+  clock: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.m },
+  time: { minWidth: 116 },
   nudge: {
     width: 56,
     height: 56,

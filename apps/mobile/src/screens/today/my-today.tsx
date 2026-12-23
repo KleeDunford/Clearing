@@ -7,7 +7,7 @@ import { Screen, T } from "@/components";
 import { useData, useNow } from "@/data";
 import { space } from "@/theme";
 import { GladePicture } from "./glade-picture";
-import { LetGoSaid, useLetGo } from "./let-go";
+import { useLetGo } from "./let-go";
 import { Links } from "./links";
 import { MainAction } from "./main-action";
 import { MoreToDo } from "./more";
@@ -37,12 +37,12 @@ export function MyToday() {
         )}
         <Greeting plan={plan} date={date} />
         <NotDurable />
-        {!done && <MainAction action={plan.primary} onLetGo={letGo.answer} />}
-        {letGo.said ? <LetGoSaid said={letGo.said} onUndo={letGo.undo} /> : null}
+        {!done && <MainAction action={plan.primary} onLetGo={letGo.answerIn("main")} />}
+        {letGo.said("main")}
         {done && <Visitors visits={glade.unseen} />}
         <RightNow items={plan.helpNow} />
         {!done && <Visitors visits={glade.unseen} />}
-        <MoreToDo actions={plan.more} onLetGo={letGo.answer} />
+        <MoreToDo actions={plan.more} onLetGo={letGo.answerIn("list")} said={letGo.said("list")} />
         {settled && <Offer key={date} today={date} />}
         <Links />
       </View>
