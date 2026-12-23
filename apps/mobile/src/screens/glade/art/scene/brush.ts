@@ -103,7 +103,7 @@ export function wash(
   shape: readonly Point[],
   fill: Tone,
   key: string,
-  { layers = 4, opacity = 0.2, rough = 0.3, rim = 0.3, edge = fill } = {},
+  { layers = 4, opacity = 0.2, rough = 0.3, rim = 0.3 } = {},
 ): Mark[] {
   const r = seeded(key);
   const base = ragged(shape, rough, 1, r);
@@ -113,7 +113,7 @@ export function wash(
     ),
     fill,
     opacity,
-    ...(i === layers - 1 && rim ? { edge, edgeWidth: 0.7, edgeOpacity: rim } : {}),
+    ...(i === layers - 1 && rim ? { edge: fill, edgeWidth: 0.7, edgeOpacity: rim } : {}),
   }));
 }
 

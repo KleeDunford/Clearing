@@ -1,11 +1,12 @@
-/// <reference types="node" />
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { PORTABLE } from "../backup";
 import { BATCH, PAGE } from ".";
 
+declare const __dirname: string;
+const { readFileSync } = jest.requireActual<{ readFileSync(path: string, as: "utf8"): string }>(
+  "node:fs",
+);
 const sql = readFileSync(
-  join(__dirname, "../../../../supabase/migrations/20261223000000_records.sql"),
+  `${__dirname}/../../../../supabase/migrations/20261223000000_records.sql`,
   "utf8",
 );
 

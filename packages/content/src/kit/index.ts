@@ -4,7 +4,7 @@ export const kitWords = {
   close: "Close",
   goBack: "Go back",
   progress: "Progress",
-  help: "Help and someone to talk to",
+  help: "Help",
   tabs: {
     today: "Today",
     learn: "Learn",
@@ -23,7 +23,7 @@ export const kitWords = {
   },
   broken: {
     title: "Something went wrong on this screen",
-    body: "What you saved is still on this device. Try again, and if it keeps happening, close the app and open it.",
+    body: "What you saved is still on this device. Try again, and if it keeps happening, close the app and open it again.",
     button: "Try again",
   },
   notFound: {

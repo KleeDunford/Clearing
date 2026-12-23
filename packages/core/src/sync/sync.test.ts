@@ -1,6 +1,6 @@
 import { applyChanges, emptyData, gladeOf, patchMain, put, remove, SCHEMA_VERSION } from "../data";
 import { draw, pick } from "../random";
-import type { Change, Data, LedgerEntry, Reflection, Room } from "../types";
+import type { Change, Data, Glade, LedgerEntry, Reflection, Room } from "../types";
 import {
   BATCH,
   newSyncState,
@@ -11,6 +11,7 @@ import {
   runSync,
 } from ".";
 import type { SyncServer, SyncState } from ".";
+import { combineRecords } from "./combine";
 import { fakeServer } from "./fake-server";
 import { PSQL, psqlServer } from "./psql-server";
 
@@ -193,6 +194,10 @@ describe.each(servers)("against %s", (_, newServer) => {
     phone.edit(put("rooms", room("r1", "Hall", NOW + 9)));
     await phone.sync();
     expect(phone.state.refused).toEqual({});
+    phone.edit(put("rooms", { ...room("r3", "Attic", NOW), purpose: "x".repeat(70_000) }));
+    await phone.sync();
+    phone.edit(remove("rooms", "r3"));
+    expect(phone.state.refused).toEqual({});
   });
 
   test("more records than fit in one batch or one page", async () => {
@@ -323,6 +328,67 @@ describe.each(servers)("against %s", (_, newServer) => {
   );
 });
 
+/** A record written by an app that knows a kind of room this one doesn't. */
+async function fromNewerApp(server: SyncServer, base: number | null, kind: string, id = "r1") {
+  const updated_at = (base ?? NOW) + 1;
+  const data = { ...room(id, "What they wrote", updated_at), kind };
+  const row = { collection: "rooms", id, updated_at, deleted: false, base, schema: SCHEMA_VERSION };
+  await server.push([{ ...row, data }]);
+}
+
+test("a record this app can't read is never written over, and is combined once it can", async () => {
+  const server = fakeServer(() => NOW);
+  const phone = new Device("phone", server, () => NOW);
+  phone.edit(put("rooms", room("r1", "Kitchen", NOW)));
+  await phone.sync();
+  await fromNewerApp(server, NOW, "treehouse");
+  await phone.sync(); // Read, but not understood. Nothing was changed here, so nothing waits.
+  expect(phone.state.refused).toEqual({});
+  phone.edit(put("rooms", { ...phone.data.rooms.r1!, purpose: "Cook", updatedAt: NOW + 9 }));
+  await phone.sync();
+  expect(server.rows.get("rooms/r1")!.data).toHaveProperty("name", "What they wrote");
+  expect(Object.keys(phone.state.refused)).toEqual(["rooms/r1"]);
+
+  // The app is updated, and now knows the word.
+  (server.rows.get("rooms/r1")!.data as Room).kind = "office";
+  phone.state = recoverSync(phone.state, phone.data);
+  await phone.sync();
+  expect(phone.data.rooms.r1).toMatchObject({ purpose: "Cook" });
+  expect(phone.state).toMatchObject({ refused: {}, unread: false });
+  expect(server.rows.get("rooms/r1")!.data).toEqual(phone.data.rooms.r1);
+});
+
+test("deleting a record this app can't read waits as well, instead of trying for ever", async () => {
+  const server = fakeServer(() => NOW);
+  const phone = new Device("phone", server, () => NOW);
+  phone.edit(put("rooms", room("r1", "Kitchen", NOW)));
+  await phone.sync();
+  await fromNewerApp(server, NOW, "treehouse");
+  phone.edit(remove("rooms", "r1"));
+  await phone.sync();
+  expect(server.rows.get("rooms/r1")!.deleted).toBe(false);
+});
+
+test("a step ticked on one device stays ticked when the room is changed on another", () => {
+  const step = { id: "s1", text: "Clear the way to the door", safety: true, doneAt: null };
+  const older = { ...room("r1", "Hall", NOW), steps: [{ ...step, doneAt: NOW }] };
+  const newer = { ...room("r1", "Hall", NOW + 1), steps: [step, { ...step, id: "s2" }] };
+  expect(combineRecords("rooms", newer, older).steps.map((s) => s.doneAt)).toEqual([NOW, null]);
+});
+
+test("the glade of a new phone takes in the old one's things, and one passed on stays gone", () => {
+  const glade = (spots: (string | null)[], began: number, now: number) => {
+    const { value } = patchMain(emptyData(), "glade", { spots }, now);
+    return { ...(value as Glade), createdAt: began };
+  };
+  const old = glade(["basket", "kite", null, "teapot", null], 10, 20);
+  const fresh = glade(["basket", null, null, null, null], 900, 900);
+  const both = combineRecords("glade", fresh, old);
+  expect(both.spots).toEqual(["basket", "kite", "teapot", null, null]);
+  const passedOn = glade(["basket", null, "teapot", null, null], 10, 950);
+  expect(combineRecords("glade", passedOn, both).spots).toEqual(passedOn.spots);
+});
+
 test("a record that vanished from the device comes back from the online copy", async () => {
   const phone = new Device(
     "phone",
@@ -339,14 +405,10 @@ test("a record that vanished from the device comes back from the online copy", a
   expect(phone.data).toEqual(before);
 });
 
-test("rows from a newer app stop the sync; unreadable ones are left alone and tried again", async () => {
+test("rows with a newer shape stop the sync", async () => {
   const server = fakeServer(() => NOW);
   const row = { collection: "rooms", id: "r1", updated_at: 5, deleted: false, base: null };
-  await server.push([{ ...row, data: { id: "r1", kind: "treehouse" }, schema: SCHEMA_VERSION }]);
   const phone = new Device("phone", server, () => NOW);
-  await phone.sync();
-  expect(phone.data.rooms).toEqual({});
-  expect(recoverSync(phone.state, phone.data).cursor).toBe(0);
-  await server.push([{ ...row, id: "r2", data: { id: "r2" }, schema: SCHEMA_VERSION + 1 }]);
+  await server.push([{ ...row, data: { id: "r1" }, schema: SCHEMA_VERSION + 1 }]);
   await expect(phone.sync()).rejects.toThrow(NewerVersionError);
 });

@@ -13,13 +13,17 @@ import {
   type Point,
   type Random,
 } from "./brush";
+import { tufts } from "./wood";
 
-/** Roots for `count` plants in a patch, the farthest first so that near ones overlap them. */
+/**
+ * Roots for `count` plants in a drift: close together in the middle and straying at its ends, the
+ * farthest first so that near ones overlap them.
+ */
 function roots({ x, y, scale }: FlowerPatch, count: number, r: Random): Point[] {
   return Array.from({ length: count }, (): Point => {
     const a = r() * Math.PI * 2;
-    const k = Math.sqrt(r());
-    return [x + Math.cos(a) * k * 34 * scale, y - 4 * scale + Math.sin(a) * k * 9 * scale];
+    const k = r() ** 0.8;
+    return [x + Math.cos(a) * k * 46 * scale, y - 6 * scale + Math.sin(a) * k * 12 * scale];
   }).sort((p, q) => p[1] - q[1]);
 }
 
@@ -41,7 +45,7 @@ const bluebells: Draw = (at, s, r) => {
     }
   }
   return [
-    { d: leaves, fill: "leafNear", opacity: 0.75 },
+    { d: leaves, fill: "leaf", opacity: 0.85 },
     { d: stems, edge: "shade", edgeWidth: 0.8 * s },
     { d: dark, fill: "bluebellShade", opacity: 0.95 },
     { d: bells, fill: "bluebell" },
@@ -144,33 +148,35 @@ const heather: Draw = (at, s, r) => {
   ];
 };
 
-const KINDS: Record<string, { draw: Draw; count: number }> = {
-  bluebells: { draw: bluebells, count: 17 },
-  primroses: { draw: primroses, count: 14 },
-  poppies: { draw: poppies, count: 16 },
-  heather: { draw: heather, count: 18 },
-};
+const KINDS = new Map<string, { draw: Draw; count: number }>([
+  ["bluebells", { draw: bluebells, count: 24 }],
+  ["primroses", { draw: primroses, count: 20 }],
+  ["poppies", { draw: poppies, count: 26 }],
+  ["heather", { draw: heather, count: 24 }],
+]);
 
-/** Nothing for a kind it does not know. A patch number past the end starts again from the first. */
+/**
+ * A patch number past the end starts again from the first. What it cannot draw it leaves out: the
+ * list may come from a damaged backup, or from a newer app that has more flowers.
+ */
 export function flowers(list: readonly { kind: string; patch: number }[]): Mark[] {
   const count = FLOWER_PATCHES.length;
   return list
-    .map(({ kind, patch }) => ({
-      kind: KINDS[kind],
-      name: kind,
-      at: FLOWER_PATCHES[((patch % count) + count) % count]!,
-    }))
+    .flatMap(({ kind, patch }) => {
+      const plant = KINDS.get(kind);
+      const at = FLOWER_PATCHES[((patch % count) + count) % count];
+      return plant && at ? [{ ...plant, kind, at }] : [];
+    })
     .sort((a, b) => a.at.y - b.at.y)
-    .flatMap(({ kind, name, at }) => {
-      if (!kind) return [];
-      const r = seeded(`${name} ${at.x}`);
+    .flatMap(({ draw, count: plants, kind, at }) => {
+      const r = seeded(`${kind} ${at.x}`);
       return [
         {
-          d: leaf(at.x - 40 * at.scale, at.y - 1, 80 * at.scale, 12 * at.scale, 0),
+          d: tufts(16, 11 * at.scale, () => roots(at, 1, r)[0]!, r),
           fill: "grassDeep",
-          opacity: 0.28,
+          opacity: 0.6,
         } satisfies Mark,
-        ...kind.draw(roots(at, kind.count, r), at.scale, r),
+        ...draw(roots(at, plants, r), at.scale * 0.82, r),
       ];
     });
 }

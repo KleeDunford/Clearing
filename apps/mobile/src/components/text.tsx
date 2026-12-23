@@ -1,6 +1,7 @@
 import { useContext } from "react";
+import type { Ref } from "react";
 import { Platform, Text } from "react-native";
-import type { TextProps, TextStyle } from "react-native";
+import type { TextInstance, TextProps, TextStyle } from "react-native";
 import { font, type, useTheme } from "@/theme";
 import type { Colors, TypeRole } from "@/theme";
 import { StepTitle } from "./step";
@@ -12,6 +13,7 @@ export interface TProps extends TextProps {
     "ink" | "inkSoft" | "inkQuiet" | "brand" | "onBrand" | "gold" | "clay" | "water"
   >;
   center?: boolean;
+  ref?: Ref<TextInstance>;
 }
 
 /**
@@ -23,6 +25,13 @@ export const roomy = {
   letterSpacing: 0.2,
   ...(Platform.OS === "web" && ({ wordSpacing: "0.06em" } as object)),
 };
+
+/**
+ * Keeps a last word from sitting on a line of its own. Titles break into even lines; other text
+ * takes a word down to keep it company.
+ */
+const evenLines = { textWrap: "balance" } as object;
+const noStrays = { textWrap: "pretty" } as object;
 
 /** All text in the app. Sizes follow the text-size setting; headings are announced as headings. */
 export function T({ as = "body", tone = "ink", center, style, ...rest }: TProps) {
@@ -40,10 +49,18 @@ export function T({ as = "body", tone = "ink", center, style, ...rest }: TProps)
   return (
     <Text
       accessibilityRole={heading ? "header" : undefined}
+      aria-level={as === "heading" ? 2 : heading ? 1 : undefined}
       maxFontSizeMultiplier={1.6}
+      lineBreakStrategyIOS="push-out"
+      textBreakStrategy={heading ? "balanced" : "highQuality"}
       ref={stepTitle && heading ? stepTitle : undefined}
       {...rest}
-      style={[t.family !== font.serif && roomy, base, style]}
+      style={[
+        t.family !== font.serif && roomy,
+        Platform.OS === "web" && (heading ? evenLines : noStrays),
+        base,
+        style,
+      ]}
     />
   );
 }

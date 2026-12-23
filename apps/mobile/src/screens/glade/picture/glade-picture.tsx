@@ -6,8 +6,7 @@ import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Tap } from "@/components";
 import { Enter } from "@/components/motion";
-import { size as sizes } from "@/theme";
-import { isThing, Thing, Visitor } from "../art/characters";
+import { isThing, STANDS_AT, Thing, Visitor } from "../art/characters";
 import { boxAt, GladeScene, SPOTS, THING_SIZE, VISITOR_SIZE } from "../art/scene";
 import type { GladePhase, Spot } from "../art/scene";
 import { visitors } from "../art/visitors";
@@ -56,7 +55,7 @@ export const GladePicture = memo(function GladePicture({
   const calm = stillness || !awake;
   const dim = isNight(phase);
   const areas: AreaId[] = ["glade", ...view.parts];
-  const at = (spot: Spot, base: number) => boxAt(spot, base, width, height);
+  const at = (spot: Spot, base: number) => boxAt(spot, base, width, height, STANDS_AT);
   const flowers = view.flowers.flatMap(({ kind }) =>
     FLOWERS.includes(kind as never) ? [{ kind, patch: BED[kind]! }] : [],
   );
@@ -82,7 +81,7 @@ export const GladePicture = memo(function GladePicture({
           />
           {/* Read out in this order; `z` puts whoever is nearer in front. */}
           {whereTheyStand(view.here, areas).map(({ visit, id, place }, i) => {
-            const box = at({ ...place, scale: place.scale * presence(id) }, VISITOR_SIZE);
+            const box = at(place, VISITOR_SIZE * presence(id));
             if (visit.seenAt === null && !awake) return null;
             const says = waiting.includes(visit.id);
             const [left, top, side] = visitors[id].portrait;
@@ -175,28 +174,24 @@ function Stands({
   onPress,
   children,
 }: {
-  box: { left: number; top: number; size: number };
+  box: ReturnType<typeof boxAt>;
   z: number;
   label: string;
   hint?: string;
   onPress: () => void;
   children: ReactNode;
 }) {
-  const reach = Math.max(sizes.target, box.size);
-  const aside = (reach - box.size) / 2;
-  // The feet stay where they are; extra room goes evenly around the drawing.
+  const { left, top, size, reach } = box;
   return (
     <Tap
       onPress={onPress}
       accessibilityLabel={hint ? `${label}. ${hint}` : label}
       style={{
         position: "absolute",
-        left: box.left - aside,
-        top: box.top - aside,
-        width: reach,
-        height: reach,
-        padding: aside,
-        borderRadius: reach * 0.3,
+        left: left - reach,
+        top: top - reach,
+        padding: reach,
+        borderRadius: size * 0.3,
         zIndex: Math.round(z),
       }}
     >

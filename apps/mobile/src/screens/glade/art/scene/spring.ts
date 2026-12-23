@@ -9,12 +9,15 @@ import {
   pen,
   polygon,
   ragged,
+  ribbon,
   seeded,
   wash,
+  type Fade,
   type Mark,
   type Oval,
   type Point,
 } from "./brush";
+import type { Tone } from "./palette";
 import { tufts } from "./wood";
 
 /** Where the water is, for everything that glints or glows there. */
@@ -65,18 +68,39 @@ export function stones(list: readonly Oval[], key: string): Mark[] {
       opacity: 0.7,
     },
     {
-      d: shapes.map((s) => pen([...s, s[0]!, s[1]!], 1, r, 99)).join(""),
+      d: shapes.map((s) => pen([...s, s[0]!, s[1]!], 0.85, r, 99)).join(""),
       fill: "ink",
       opacity: 0.72,
     },
   ];
 }
 
-export function spring(full: boolean): Mark[] {
+/** `runs` when the stream is open: it carries away what would otherwise soak into the grass. */
+export function spring(full: boolean, runs: boolean): Mark[] {
   const r = seeded("spring");
   const [x, y] = SPRING;
   const pool = (rx: number, ry: number, dy: number) =>
     closed(ragged(oval(x, y + dy, rx, ry, 9), 0.1, 1, r));
+  const rill = (width: number) =>
+    ribbon(
+      [
+        [x - 9, y + 4],
+        [x - 10, y + 14],
+        [x - 22, y + 22],
+        [x - 46, y + 28],
+        [x - 62, y + 29],
+      ],
+      (t) => width * (1 - t ** 2) * between(r, 0.85, 1.15),
+      6,
+    );
+  const soaksIn = (tone: Tone, opacity: number): Fade => ({
+    down: [y + 4, y + 31],
+    stops: [
+      [0, tone, opacity],
+      [0.6, tone, opacity],
+      [1, tone, 0],
+    ],
+  });
   return [
     ...wash(oval(x, y + 6, 64, 19, 9), "grassDeep", "round the spring", {
       layers: 3,
@@ -126,6 +150,26 @@ export function spring(full: boolean): Mark[] {
           { d: pool(29, 6.5, 4.5), fill: "waterDeep" },
           { d: pool(26, 5.4, 4.5), fill: "water", opacity: 0.75 },
         ] satisfies Mark[])),
+    // Full, it runs over between the two front stones, and a little way into the grass.
+    ...(full && !runs
+      ? ([
+          { d: rill(19), fill: soaksIn("grassDeep", 0.25) },
+          { d: rill(12), fill: soaksIn("waterDeep", 0.75) },
+          { d: rill(9.5), fill: soaksIn("water", 1) },
+          {
+            d:
+              leaf(x - 11, y + 7, 9, 0.8, 1.6) +
+              leaf(x - 8, y + 8, 8, 0.7, 1.7) +
+              leaf(x - 13, y + 19, 11, 0.8, 2.7),
+            fill: "waterDeep",
+            opacity: 0.6,
+          },
+          {
+            d: tufts(9, 9, () => [x - between(r, 26, 62), y + between(r, 24, 33)], r),
+            fill: "grassShade",
+          },
+        ] satisfies Mark[])
+      : []),
     ...stones(
       [
         [x - 43, y, 10, 7],
@@ -136,37 +180,6 @@ export function spring(full: boolean): Mark[] {
       ],
       "spring front",
     ),
-    // Where it runs over between the two front stones.
-    ...(full
-      ? ([
-          {
-            d: closed([
-              [x - 19, y + 7],
-              [x - 5, y + 8],
-              [x - 4, y + 15],
-              [x + 4, y + 19],
-              [x - 2, y + 23],
-              [x - 17, y + 24],
-              [x - 27, y + 20],
-              [x - 18, y + 14],
-            ]),
-            fill: "water",
-            edge: "waterDeep",
-            edgeWidth: 0.8,
-            edgeOpacity: 0.6,
-          },
-          {
-            d:
-              many(5, (i) =>
-                leaf(x - 16.5 + i * 2.6, y + 8, between(r, 5, 9), 0.7, 1.5 + (2 - i) * 0.12),
-              ) +
-              leaf(x - 22, y + 20.5, 15, 0.9, 0.05) +
-              leaf(x - 13, y + 17.5, 13, 0.8, 0.05),
-            fill: "waterDeep",
-            opacity: 0.55,
-          },
-        ] satisfies Mark[])
-      : []),
     {
       d:
         tufts(8, 13, () => [x + between(r, -58, -34), y + between(r, 13, 19)], r) +

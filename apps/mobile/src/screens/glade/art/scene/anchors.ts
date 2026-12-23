@@ -10,7 +10,6 @@
  * the box is between 0.6 and 1.55 times as wide as it is tall. Below 0.6 the sides start to go.
  */
 import type { AreaId } from "@clearing/core";
-import { STANDS_AT } from "../visitors/art";
 
 export const VIEW = { width: 780, height: 560 } as const;
 export const SAFE = { left: 222, right: 558, top: 50, bottom: 530 } as const;
@@ -32,15 +31,15 @@ export interface VisitorPlace extends Spot {
 export type FlowerPatch = Spot;
 
 /** The side of the square a thing or a visitor is drawn in at scale 1, in VIEW units. */
-export const THING_SIZE = 76;
+export const THING_SIZE = 62;
 export const VISITOR_SIZE = 110;
 
 /** The five spots for things, in the order of `Glade.spots`: all round the edge, none in the middle. */
 export const SPOTS: readonly Spot[] = [
-  { x: 300, y: 352, scale: 0.72 },
+  { x: 306, y: 358, scale: 0.74 },
   { x: 466, y: 350, scale: 0.7 },
-  { x: 288, y: 480, scale: 0.98 },
-  { x: 508, y: 482, scale: 1 },
+  { x: 276, y: 462, scale: 0.98 },
+  { x: 512, y: 466, scale: 1 },
   { x: 488, y: 305, scale: 0.66 },
 ];
 
@@ -50,19 +49,22 @@ export const VISITOR_PLACES: readonly VisitorPlace[] = [
   { id: "spring", x: 420, y: 350, scale: 0.62, facing: "left" },
   { id: "front", x: 392, y: 526, scale: 1.08, facing: "right" },
   { id: "pond", x: 510, y: 418, scale: 0.86, facing: "right", needs: "pond" },
-  { id: "stream", x: 272, y: 426, scale: 0.84, facing: "left", needs: "stream" },
+  { id: "stream", x: 284, y: 406, scale: 0.8, facing: "left", needs: "stream" },
   { id: "orchard", x: 300, y: 276, scale: 0.5, facing: "right", needs: "orchard" },
-  { id: "hilltop", x: 500, y: 258, scale: 0.47, facing: "left", needs: "hilltop" },
+  { id: "hilltop", x: 500, y: 242, scale: 0.47, facing: "left", needs: "hilltop" },
 ];
 
-/** `flowers[].patch` is an index into this list. */
+/**
+ * `flowers[].patch` is an index into this list. Flowers are part of the picture, so a thing or a
+ * visitor is always drawn over them: no patch grows up in front of a spot.
+ */
 export const FLOWER_PATCHES: readonly FlowerPatch[] = [
   { x: 316, y: 400, scale: 0.85 },
-  { x: 476, y: 512, scale: 1.15 },
-  { x: 340, y: 340, scale: 0.62 },
-  { x: 548, y: 434, scale: 0.9 },
-  { x: 322, y: 512, scale: 1.12 },
-  { x: 516, y: 326, scale: 0.62 },
+  { x: 474, y: 520, scale: 1.15 },
+  { x: 356, y: 352, scale: 0.64 },
+  { x: 552, y: 440, scale: 0.9 },
+  { x: 326, y: 522, scale: 1.12 },
+  { x: 520, y: 332, scale: 0.62 },
 ];
 
 /** Places a visitor can stand now, given the parts that are open. */
@@ -81,12 +83,22 @@ export function toScreen(point: { x: number; y: number }, width: number, height:
   return { x: left + point.x * scale, y: top + point.y * scale };
 }
 
+/** The smallest square a shaky finger can be asked to hit, in screen points. */
+const TAP = 48;
+
 /**
- * The square to draw a thing or a visitor in, in screen points, ready for an absolute style. Its
- * feet, STANDS_AT of the way down, are on the anchor. `base` is THING_SIZE or VISITOR_SIZE.
+ * The square to draw a thing or a visitor in, in screen points, ready for an absolute style.
+ * `base` is THING_SIZE or VISITOR_SIZE, times the visitor's own size if it has one. `feet` is how
+ * far down its square the drawing stands: 1 is the bottom edge. Small ones need `reach` more
+ * points on every side to be easy to tap.
  */
-export function boxAt(spot: Spot, base: number, width: number, height: number) {
+export function boxAt(spot: Spot, base: number, width: number, height: number, feet = 1) {
   const size = base * spot.scale * fit(width, height).scale;
   const { x, y } = toScreen(spot, width, height);
-  return { left: x - size / 2, top: y - size * STANDS_AT, size };
+  return {
+    left: x - size / 2,
+    top: y - size * feet,
+    size,
+    reach: Math.max(0, (TAP - size) / 2),
+  };
 }

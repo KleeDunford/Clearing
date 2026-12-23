@@ -16,6 +16,8 @@ export interface ButtonProps {
   busy?: boolean;
   /** Says more than the label to a screen reader, when the label alone is unclear. */
   hint?: string;
+  /** Read out instead of the label, for a number a screen reader would garble ("9 8 8"). */
+  spoken?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -28,29 +30,29 @@ export function Button({
   disabled,
   busy,
   hint,
+  spoken = label,
   style,
   testID,
 }: ButtonProps) {
   const { color } = useTheme();
-  const off = disabled && !busy;
-  const look = {
+  // Turned off, it goes flat and grey but can still be read. Fading it would lose the words.
+  const flat = {
+    bg: kind === "quiet" ? "transparent" : color.wash,
+    border: "transparent",
+    tone: "inkQuiet" as const,
+  };
+  const looks = {
     primary: { bg: color.brand, border: color.brand, tone: "onBrand" as const },
     secondary: { bg: color.card, border: color.lineStrong, tone: "ink" as const },
     quiet: { bg: "transparent", border: "transparent", tone: "brand" as const },
     danger: { bg: color.card, border: color.clay, tone: "clay" as const },
-  }[kind];
-  // Turned off, it goes flat and grey but can still be read. Fading it would lose the words.
-  if (off)
-    Object.assign(look, {
-      bg: kind === "quiet" ? "transparent" : color.wash,
-      border: "transparent",
-      tone: "inkQuiet",
-    });
+  };
+  const look = disabled && !busy ? flat : looks[kind];
   return (
     <Tap
       onPress={onPress}
       disabled={disabled || busy}
-      accessibilityLabel={label}
+      accessibilityLabel={spoken}
       accessibilityHint={hint}
       accessibilityState={{ disabled: !!(disabled || busy), busy: !!busy }}
       testID={testID}
@@ -79,6 +81,7 @@ const styles = StyleSheet.create({
     paddingVertical: space.m,
     alignItems: "center",
     justifyContent: "center",
+    // Tap fades what is turned off. A button says it with colour instead, so it can be read.
     opacity: 1,
   },
   row: { flexDirection: "row", alignItems: "center", gap: space.s },

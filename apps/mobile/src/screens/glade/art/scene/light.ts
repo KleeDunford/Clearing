@@ -2,7 +2,6 @@
 import {
   between,
   closed,
-  dab,
   dot,
   leaf,
   many,
@@ -10,7 +9,6 @@ import {
   points,
   polygon,
   ragged,
-  ribbon,
   seeded,
   sized,
   wash,
@@ -23,7 +21,8 @@ import { SPRING } from "./spring";
 
 /* ---------------------------------------------------------------- kinds of light */
 
-const glow = (
+/** A soft round light with no edge. */
+export const glow = (
   x: number,
   y: number,
   rx: number,
@@ -79,22 +78,38 @@ const beams = (list: readonly Point[][], strength: number): Mark[] =>
     }),
   );
 
-/** Shadows of the framing trees, and of some that stand outside the picture. */
+/**
+ * Shadows of the framing trees, and of some that stand outside the picture. Each is laid with
+ * loose strokes that follow the ground: close together for the trunk, broken up for the leaves.
+ */
 function shadows(dx: number, dy: number, opacity: number, feet: readonly Sized[]): Mark {
   const r = seeded("shadows");
+  const turn = Math.atan2(dy, dx);
+  const long = Math.hypot(dx, dy);
   return {
     d: feet
-      .map(([x, y, w]) =>
-        ribbon(
-          [
-            [x, y],
-            [x + dx * 0.5, y + dy * 0.5 + between(r, -3, 3)],
-            [x + dx, y + dy],
-          ],
-          (t) => w * (0.8 + t * 0.9) * (1 - t ** 3) * between(r, 0.7, 1.25),
-          26,
-        ),
-      )
+      .map(([x, y, w]) => {
+        const stroke = (t: number, off: number, len: number, wide: number) =>
+          leaf(x + dx * t, y + dy * t + off * w, len, wide, turn + between(r, -0.05, 0.05));
+        return (
+          many(12, (i) =>
+            stroke(
+              i * 0.05,
+              between(r, -0.3, 0.3),
+              long * between(r, 0.16, 0.28),
+              w * between(r, 0.35, 0.8),
+            ),
+          ) +
+          many(Math.round(w * 1.6), () =>
+            stroke(
+              between(r, 0.6, 1.05),
+              between(r, -1.3, 1.3),
+              between(r, 10, 38),
+              between(r, 3, 8),
+            ),
+          )
+        );
+      })
       .join(""),
     fill: "shadow",
     opacity,
@@ -227,26 +242,13 @@ const corners = (tone: Tone, opacity: number): Mark => ({
     ],
   },
 });
-/** The tooth of the paper: specks where the paint has settled, and specks it has missed. */
-const grain = (settled: number, missed: number): Mark[] => {
-  const r = seeded("grain");
-  const speck = () =>
-    dab(
-      between(r, 180, 600),
-      between(r, 0, 560),
-      between(r, 0.8, 2.6),
-      between(r, 0.6, 1.2),
-      r() * 6.3,
-    );
-  return [
-    { d: many(420, speck), fill: "ink", opacity: settled },
-    { d: many(300, speck), fill: "rim", opacity: missed },
-  ];
-};
 /** Last of all: the edges of the page settle back. */
 export const EDGES: Record<Phase, Mark[]> = {
-  dawn: [...grain(0.2, 0.45), corners("shade", 0.3)],
-  day: [...grain(0.2, 0.5), corners("shade", 0.34)],
-  dusk: [...grain(0.2, 0.28), corners("shadeNear", 0.42)],
-  night: [...grain(0.26, 0.1), corners("shadeNear", 0.6)],
+  dawn: [corners("shade", 0.3)],
+  day: [corners("shade", 0.34)],
+  dusk: [corners("shadeNear", 0.42)],
+  night: [corners("shadeNear", 0.6)],
 };
+
+/** How much of the paper shows through the paint. */
+export const PAPER: Record<Phase, number> = { dawn: 1, day: 1, dusk: 0.9, night: 0.45 };
