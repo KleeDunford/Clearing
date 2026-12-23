@@ -13,7 +13,7 @@ export const helpScreen = {
   usOnly: "US numbers. Not in the US?",
   /** What is behind each row, so the right one is quick to spot. */
   rows: {
-    home: "Fire, falls and smoke alarms",
+    home: "Fire, falls, smoke alarms and poison",
     housing: "Eviction, rent, or a letter from the city",
     person: "Therapists, support groups and more",
     family: "What helps, and help for you",

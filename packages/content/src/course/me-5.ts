@@ -24,7 +24,7 @@ export const me5: CourseDay = {
         },
         {
           type: "text",
-          text: "Letting go tends to get easier with practice, and practice works best when it starts small and easy. An expired coupon is a good place to begin.",
+          text: "Letting go tends to get easier with practice. Start with something small and easy. An expired coupon is a good place to begin.",
         },
       ],
       button: "Continue",
@@ -138,6 +138,10 @@ export const me5: CourseDay = {
           type: "text",
           text: "Stopping early counts the same. So does keeping every single thing. Clearing doesn't keep score of what goes.",
         },
+        {
+          type: "text",
+          text: "Leave needles, chemicals, guns and animal droppings alone. The sorting screen says what to do.",
+        },
       ],
       button: "Continue",
       evidence: ["F8", "F17"],
@@ -150,7 +154,7 @@ export const me5: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "When you can't decide, put the thing in a real box, write a date on it, and set it somewhere out of the way. We call that a Maybe box.",
+          text: "When you can't decide, put the thing in a real box, write a date on it, and set it somewhere out of the way, clear of doors and heaters. We call that a Maybe box.",
         },
         {
           type: "text",
@@ -158,7 +162,7 @@ export const me5: CourseDay = {
         },
       ],
       button: "Continue",
-      evidence: ["F8", "F11"],
+      evidence: ["F8"],
     },
     {
       id: "me-5-c7",
@@ -198,7 +202,7 @@ export const me5: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "One small area, for ten minutes. Pick easy things: expired food, old packaging, mail you've already read.",
+          text: "One small area, for ten minutes. Pick easy things: expired food, old packaging, junk mail.",
         },
         {
           type: "text",

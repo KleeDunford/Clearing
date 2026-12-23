@@ -80,7 +80,7 @@ const lifeline: HelpResource = {
   id: "988",
   name: "988 Lifeline",
   what: "Someone to talk to about suicide, or any time it all feels like too much.",
-  note: "You don't have to be sure it's serious enough. The 988 Lifeline is free and private, day and night, in English and Spanish.",
+  note: "You don't have to be sure it's serious enough, and you can call about someone else. The 988 Lifeline is free and private, day and night, in English and Spanish.",
   actions: [
     { kind: "call", label: "Call 988", spoken: "Call 9 8 8", href: "tel:988" },
     { kind: "text", label: "Text 988", spoken: "Text 9 8 8", href: "sms:988" },
@@ -156,6 +156,23 @@ const redCross: HelpResource = {
   checkedOn: CHECKED,
 };
 
+const poisonHelp: HelpResource = {
+  id: "poison-help",
+  name: "Poison Help",
+  what: "For when someone swallows, breathes in or touches something that could hurt them.",
+  note: "Free and private, day and night. If they collapse, have a seizure, have trouble breathing or won't wake up, call 911.",
+  actions: [
+    {
+      kind: "call",
+      label: "Call 1-800-222-1222",
+      spoken: "Call 1, 8 0 0, 2 2 2, 1 2 2 2",
+      href: "tel:+18002221222",
+    },
+  ],
+  source: "https://www.poison.org/contact-us",
+  checkedOn: CHECKED,
+};
+
 const twoOneOne: HelpResource = {
   id: "211",
   name: "211",
@@ -202,7 +219,7 @@ const iocdf: HelpResource = {
   id: "iocdf",
   name: "International OCD Foundation: hoarding",
   what: "A directory of therapists, clinics and groups, and plain information about hoarding.",
-  note: "In the directory, enter where you live and choose Hoarding Disorder (HD).",
+  note: "In the directory, enter where you live, then look for someone who treats hoarding.",
   actions: [
     web("Search for a therapist", "https://iocdf.org/find-help/"),
     web("Read about hoarding", "https://hoarding.iocdf.org/"),
@@ -234,7 +251,7 @@ const eldercare: HelpResource = {
   id: "eldercare",
   name: "Eldercare Locator",
   what: "Finds services near you for older adults and the people who help them.",
-  note: "Monday to Friday, 8 am to 9 pm Eastern time. Help in many languages.",
+  note: "Monday to Friday, 8 am to 9 pm Eastern time. Help in many languages. They can help you find who to call if an older adult isn't safe or cared for.",
   actions: [
     {
       kind: "call",
@@ -245,6 +262,25 @@ const eldercare: HelpResource = {
     web("Find help near you", "https://eldercare.acl.gov/"),
   ],
   source: "https://eldercare.acl.gov/Public/About/Contact_Info/Index.aspx",
+  checkedOn: CHECKED,
+};
+
+/** Hours, languages and privacy: childwelfare.gov, "How to Report Child Abuse and Neglect". */
+const childhelp: HelpResource = {
+  id: "childhelp",
+  name: "Childhelp National Child Abuse Hotline",
+  what: "For when you're worried that a child isn't safe or cared for.",
+  note: "Private, day and night, in many languages. They don't ask for your name.",
+  actions: [
+    {
+      kind: "call",
+      label: "Call 1-800-422-4453",
+      spoken: "Call 1, 8 0 0, 4 2 2, 4 4 5 3",
+      href: "tel:+18004224453",
+    },
+    web("Chat online", "https://www.childhelphotline.org/"),
+  ],
+  source: "https://www.childhelphotline.org/",
   checkedOn: CHECKED,
 };
 
@@ -332,7 +368,7 @@ const sections: HelpSection[] = [
       "Keep things at least 3 feet from the stove and from heaters.",
       "Press the test button on your smoke alarm, or ask someone to.",
     ],
-    resources: [fireDepartment, redCross, twoOneOne],
+    resources: [fireDepartment, redCross, poisonHelp, twoOneOne],
   },
   {
     id: "housing",
@@ -389,12 +425,13 @@ const sections: HelpSection[] = [
     title: "For family and friends",
     intro: "Living close to this is hard, and you may be worn out. There's help for you too.",
     tips: [
+      "If they talk about not wanting to live, or suddenly give away what they love most, call or text 988 with them.",
       "Start with what's dangerous: a blocked door, a covered heater, a fall. The rest can wait.",
       "Ask before you touch anything. Clearing things out behind someone's back hurts, and the things often come back.",
       "Say what you're afraid of, not what's wrong with them.",
       "Expect it to be slow and uneven. A step back isn't the end of it.",
     ],
-    resources: [familyGuide, namiFamily, eldercare],
+    resources: [familyGuide, namiFamily, childhelp, eldercare],
   },
 ];
 
@@ -410,7 +447,7 @@ export const help = {
     intro:
       "The numbers in Help work in the US. If you're in danger somewhere else, call your local emergency number.",
     /** The foundation's directory covers other countries too. */
-    resources: [findAHelpline, iocdf],
+    resources: [findAHelpline, iocdf, supportGroups],
   },
   animals: {
     title: "If it's animals",

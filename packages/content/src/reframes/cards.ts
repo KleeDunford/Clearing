@@ -178,7 +178,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "this-pull-has-a-top",
     title: "This pull has a top",
-    body: "It feels as if it'll keep climbing until you give in. Most pulls rise, level off and come down, even when you do nothing about them. You can stand here and let this one go past.",
+    body: "It feels as if it'll keep climbing until you give in. Many pulls rise, level off and ease, even when you do nothing about them. You can stand here and give this one time to pass.",
     beliefs: ["control", "emotional"],
     style: null,
     moment: "pause",

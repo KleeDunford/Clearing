@@ -84,7 +84,7 @@ export const sortWords = {
 
   area: {
     title: "Pick one small area",
-    help: "One bag, one shelf, one corner of a table. Small is the right size.",
+    help: "One bag, one shelf, one corner of a table. Pick a spot you can reach with your feet on clear floor.",
     areaLabel: "Where?",
     areaPlaceholder: "Such as a drawer",
     roomLabel: "Which room is it in?",
@@ -108,6 +108,7 @@ export const sortWords = {
     help: "Start with the easiest one you can see.",
     tipsTitle: "A few tips",
     tips: [
+      "Take from the top of a pile. Leave anything heavy, or higher than your shoulder.",
       "For each thing you keep, ask where it will live.",
       "If it's the same kind of thing as the last one, use the same answer.",
       "If you go around in circles on something, it's a Maybe. Put it in the box and move on.",
