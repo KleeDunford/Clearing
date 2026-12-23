@@ -144,26 +144,27 @@ export function canContinueSort(
 function arrive(draft: SortDraft, trail: Trail<SortStep>, now: Ms): SortDraft {
   const step = stepOf(trail);
   const today = journalDateFor(now);
-  return {
-    ...draft,
-    trail,
-    timer: step === "sorting" ? startTimer(draft.timer, now) : stopTimer(draft.timer, now),
-    plan: step === "plan" ? (draft.plan ?? defaultPlan(draft.category, today)) : draft.plan,
-    maybe:
-      step === "maybe"
-        ? (draft.maybe ?? {
-            label: draft.area.trim(),
-            where: "",
-            revisitOn: maybeRevisitDate(today),
-          })
-        : draft.maybe,
-  };
+  let { plan, maybe } = draft;
+  if (step === "plan") {
+    plan ??= defaultPlan(draft.category, today);
+    // Picked on an earlier day and never saved: a pile can't leave yesterday.
+    if (plan.when < today) plan = { ...plan, when: today };
+  }
+  if (step === "maybe") {
+    maybe ??= { label: draft.area.trim(), where: "", revisitOn: maybeRevisitDate(today) };
+    if (!canAskOn(maybe.revisitOn, today)) maybe = { ...maybe, revisitOn: maybeRevisitDate(today) };
+  }
+  const timer = step === "sorting" ? startTimer(draft.timer, now) : stopTimer(draft.timer, now);
+  return { ...draft, trail, timer, plan, maybe };
 }
 
 export const sortNext = (draft: SortDraft, now: Ms): SortDraft =>
   arrive(draft, goNext(sortSteps(draft), draft.trail), now);
 export const sortBack = (draft: SortDraft, now: Ms): SortDraft =>
   arrive(draft, goBack(sortSteps(draft), draft.trail), now);
+
+/** Going on with one that was put down, maybe days ago: the timer runs again if they were sorting. */
+export const sortResume = (draft: SortDraft, now: Ms): SortDraft => arrive(draft, draft.trail, now);
 
 /** Skips the step they are on. A skipped plan or Maybe box is not saved. */
 export function sortSkip(draft: SortDraft, now: Ms): SortDraft {
@@ -276,37 +277,3 @@ export function discomfortGap(session: Pick<SortSession, "predicted" | "peak" | 
     fellBy: end === null ? null : peak - end,
   };
 }
-
-type SortWithPlan = SortSession & { letGoPlan: NonNullable<SortSession["letGoPlan"]> };
-
-/** Let-go piles that have not left yet, soonest first. */
-export function openLetGoPlans(data: Data): SortWithPlan[] {
-  return list(data, "sorts")
-    .filter((s): s is SortWithPlan => s.letGoPlan !== null && !s.letGoPlan.done)
-    .sort((a, b) =>
-      a.letGoPlan.when < b.letGoPlan.when ? -1 : a.letGoPlan.when > b.letGoPlan.when ? 1 : 0,
-    );
-}
-
-function patchPlan(
-  data: Data,
-  sortId: Id,
-  patch: Partial<NonNullable<SortSession["letGoPlan"]>>,
-  now: Ms,
-): Change[] {
-  const session = data.sorts[sortId];
-  if (!session?.letGoPlan) return [];
-  return [
-    put("sorts", { ...session, letGoPlan: { ...session.letGoPlan, ...patch }, updatedAt: now }),
-  ];
-}
-/** The pile has left. `updatedAt` is then the day it went, so saying it twice changes nothing. */
-export const markLetGoDone = (data: Data, sortId: Id, now: Ms): Change[] =>
-  data.sorts[sortId]?.letGoPlan?.done ? [] : patchPlan(data, sortId, { done: true }, now);
-/** Not today: a new day, or another way out. */
-export const changeLetGoPlan = (
-  data: Data,
-  sortId: Id,
-  patch: { way?: WayOut; when?: DateKey },
-  now: Ms,
-): Change[] => patchPlan(data, sortId, patch, now);

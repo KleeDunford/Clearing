@@ -1,4 +1,4 @@
-import { closedMaybeBoxes, openMaybeBoxes } from "@clearing/core";
+import { closedMaybeBoxes, isDueBox, openMaybeBoxes } from "@clearing/core";
 import type { MaybeBox } from "@clearing/core";
 import { maybeDecidedLine, maybeWords } from "@clearing/content/maybe";
 import { useRouter } from "expo-router";
@@ -14,8 +14,8 @@ export function MaybeBoxesScreen() {
   const data = useData();
   const today = useToday();
   const open = openMaybeBoxes(data);
-  const due = open.filter((b) => b.revisitOn <= today);
-  const waiting = open.filter((b) => b.revisitOn > today);
+  const due = open.filter((b) => isDueBox(b, today));
+  const waiting = open.filter((b) => !isDueBox(b, today));
   const decided = closedMaybeBoxes(data);
   const show = (box: MaybeBox) => router.push(`/maybe/${box.id}`);
   const add = () => router.push("/maybe/new");

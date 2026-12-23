@@ -31,7 +31,7 @@ export const categoryLabels: Labels<SortCategory> = {
   mixed: { label: "A bit of everything", detail: "Whatever is in that spot" },
 };
 export const pileLabels: Labels<SortPile> = {
-  keep: { label: "Keep", detail: "It has a place to live." },
+  keep: { label: "Keep", detail: "It stays, and gets a place." },
   letGo: { label: "Let go", detail: "Donate, give, recycle or trash." },
   maybe: { label: "Maybe", detail: "Not sure yet. A box with a date." },
 };
@@ -86,7 +86,7 @@ export const sortWords = {
     title: "Pick one small area",
     help: "One bag, one shelf, one corner of a table. Small is the right size.",
     areaLabel: "Where?",
-    areaPlaceholder: "Such as a kitchen drawer",
+    areaPlaceholder: "Such as a drawer",
     roomLabel: "Which room is it in?",
     categoryLabel: "What kind of things?",
     change: "Change",
@@ -104,9 +104,9 @@ export const sortWords = {
   },
   /** Up for ten minutes or more, and read from a step away. */
   sorting: {
-    title: "One thing at a time",
-    how: "Pick up the easiest thing you can see. Which pile?",
-    tipsTitle: "If it helps",
+    title: "Put each thing in a pile",
+    help: "Start with the easiest one you can see.",
+    tipsTitle: "A few tips",
     tips: [
       "For each thing you keep, ask where it will live.",
       "If it's the same kind of thing as the last one, use the same answer.",
@@ -128,9 +128,10 @@ export const sortWords = {
     tooMuch: {
       open: "It's too much right now",
       title: "You can stop here",
-      body: "Put down whatever is in your hand. Nothing else has to be decided today, and stopping now counts the same as finishing.",
+      body: "Put down whatever is in your hand. Nothing else has to be decided today. Stopping counts the same as finishing.",
       stop: "Stop for today",
-      stay: "Wait a minute, then go on",
+      /** Stops the time and leaves the screen up. */
+      rest: "Take a break",
     },
   },
   after: {
@@ -146,15 +147,16 @@ export const sortWords = {
     stillHard: "That's a lot to be feeling. Take your time. There's help here if you want it.",
     helpLink: "See ways to get help",
   },
-  /** On the drawing of the guess against what happened. */
+  /** The guess against what happened: over the drawing, and on it. */
   gap: {
+    title: "How it went",
     guess: "Your guess",
     hardest: "Hardest moment",
     now: "Right now",
   },
   notes: {
     title: "What did you notice?",
-    /** Under the drawing, over the questions. */
+    /** Under the title, over the questions. */
     intro: "A few words for later. Skip it if you're tired.",
     hardestLabel: "What was hardest?",
     hardestPlaceholder: "Such as a blue cup",
@@ -176,7 +178,7 @@ export const sortWords = {
   },
   maybe: {
     title: "The Maybe box",
-    help: "Close it, write the date on it, and put it out of the way. You'll be asked about it once, on that day.",
+    help: "Close it and put it out of the way. You'll be asked about it once, on its day.",
     next: "Save the box",
     skip: "No box this time",
   },
@@ -209,7 +211,7 @@ export function sortFinish(
   const stillHard = isStillHard(session.end);
   const body = [
     session.stoppedEarly
-      ? "You picked one small area, you sorted, and you stopped when you were ready. That's the practice."
+      ? "You picked one small area, you worked on it, and you stopped when you were ready. That's the practice."
       : "You picked one small area, and you sorted. That's the practice.",
   ];
   if (gap) body.push(gapLine(gap));

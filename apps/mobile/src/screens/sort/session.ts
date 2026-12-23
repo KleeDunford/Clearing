@@ -19,9 +19,14 @@ export interface StepProps {
   leave: () => void;
 }
 
-/** Someone who opened the screen and looked has nothing to keep, so they are asked nothing. */
-const hasBegun = (draft: SortDraft) =>
-  draft.trail.length > 1 || !!draft.area.trim() || !!store.getData().drafts.sort;
+/**
+ * Someone who opened the screen and looked has nothing to keep, so they are asked nothing. An area
+ * that a link filled in isn't theirs yet.
+ */
+const hasBegun = (draft: SortDraft, first: SortDraft) =>
+  draft.trail.length > 1 ||
+  draft.area.trim() !== first.area.trim() ||
+  !!store.getData().drafts.sort;
 
 /**
  * One sort session. Every step it reaches is kept on the device, so it is still there after a
@@ -67,7 +72,7 @@ export function useSortSession(first: SortDraft, onLeave: () => void) {
     const place = latest.current;
     const keepPlace = () => {
       if (place.is === "changed") void commit(saveSort(store.getData(), place.draft, now()));
-      if (place.is === "open" && hasBegun(place.draft)) keep(place.draft);
+      if (place.is === "open" && hasBegun(place.draft, first)) keep(place.draft);
     };
     // The timer goes on counting while the phone is in a pocket, so it is kept running here.
     const sub = AppState.addEventListener("change", (state) => state !== "active" && keepPlace());
@@ -76,7 +81,7 @@ export function useSortSession(first: SortDraft, onLeave: () => void) {
       place.draft = stopped(place.draft);
       keepPlace();
     };
-  }, []);
+  }, [first]);
 
   const leave = useCallback(() => {
     latest.current.is = "left";
@@ -88,14 +93,14 @@ export function useSortSession(first: SortDraft, onLeave: () => void) {
       draft,
       edit: (patch) => {
         if (saved) latest.current.is = "changed";
-        show({ ...draft, ...patch });
+        show({ ...latest.current.draft, ...patch });
       },
       move,
       reward,
       leave,
     } as StepProps,
     /** False when there is nothing to lose by closing. */
-    asksBeforeClosing: () => !saved && hasBegun(draft),
+    asksBeforeClosing: () => !saved && hasBegun(draft, first),
     /** Closes at any point. After the end, whatever they went back and changed is saved too. */
     close: () => {
       if (saved) save(draft);

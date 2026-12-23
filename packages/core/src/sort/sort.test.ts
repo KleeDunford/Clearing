@@ -3,17 +3,15 @@ import { DAY_MS, HOUR_MS, MINUTE_MS } from "../time";
 import type { Data, SortCategory, SortSession } from "../types";
 import {
   canContinueSort,
-  changeLetGoPlan,
   discomfortGap,
   LONGEST_STRETCH,
-  markLetGoDone,
   NEW_TIMER,
   newSortDraft,
-  openLetGoPlans,
   saveSort,
   sortBack,
   sortedFor,
   sortNext,
+  sortResume,
   sortSkip,
   sortStep,
   sortSteps,
@@ -123,13 +121,14 @@ test("saving again corrects the same records, even after the pile has gone", () 
     maybe: { label: "Mugs", where: "", revisitOn: "2027-02-04" },
   });
   let data = applyChanges(emptyData(), saveSort(emptyData(), d, NOW));
-  expect(openLetGoPlans(data)).toHaveLength(1);
-  data = applyChanges(data, markLetGoDone(data, d.id, NOW));
-  expect(markLetGoDone(data, d.id, NOW + DAY_MS)).toEqual([]);
+  const saved = data.sorts[d.id]!;
+  const gone = { ...saved, letGoPlan: { ...saved.letGoPlan!, done: true } };
+  data = applyChanges(data, [put("sorts", gone)]);
   data = applyChanges(data, saveSort(data, { ...d, hardest: "The blue one" }, NOW + 1));
-  expect(list(data, "sorts")).toHaveLength(1);
+  expect(list(data, "sorts")).toMatchObject([
+    { hardest: "The blue one", letGoPlan: { done: true } },
+  ]);
   expect(list(data, "maybeBoxes")).toHaveLength(1);
-  expect(openLetGoPlans(data)).toEqual([]);
   data = applyChanges(data, saveSort(data, { ...d, piles: [] }, NOW + 2));
   expect(list(data, "maybeBoxes")).toEqual([]);
 });
@@ -142,18 +141,6 @@ test("stopping early, keeping everything and letting go are rewarded alike", () 
   saveSort(emptyData(), start({ predicted: 5, piles: ["letGo"], timer: ran }), NOW);
   expect(rewarded.mock.calls).toEqual([[1], [1], [1]]);
   expect(saveSort(emptyData(), start(), NOW)).toEqual([]);
-});
-
-test("a let-go pile can move to another day", () => {
-  const d = start({ predicted: 5, piles: ["letGo"], plan: { way: "donate", when: "2027-01-05" } });
-  let data = applyChanges(emptyData(), saveSort(emptyData(), d, NOW));
-  data = applyChanges(data, changeLetGoPlan(data, d.id, { when: "2027-01-09" }, NOW));
-  expect(openLetGoPlans(data)[0]?.letGoPlan).toEqual({
-    way: "donate",
-    when: "2027-01-09",
-    done: false,
-  });
-  expect(markLetGoDone(data, "nobody", NOW)).toEqual([]);
 });
 
 test("the hardest moment is never below the end", () => {
@@ -195,6 +182,26 @@ test("going back from the sorting stops the clock, and coming again carries on",
   expect(sortedFor(d.timer, NOW + HOUR_MS + MINUTE_MS)).toBe(2 * MINUTE_MS);
 });
 
+test("a session put down for days goes on from there, with no day that has already gone", () => {
+  const later = NOW + 40 * DAY_MS;
+  const sorting = start({
+    trail: ["area", "guess", "sorting"],
+    timer: { startedAt: null, counted: 9 },
+  });
+  expect(sortResume(sorting, later).timer).toEqual({ startedAt: later, counted: 9 });
+  const plan = { way: "sell", when: TODAY } as const;
+  expect(sortResume(start({ trail: ["area", "plan"], plan }), later)).toMatchObject({
+    plan: { way: "sell", when: "2027-02-14" },
+    timer: NEW_TIMER,
+  });
+  const maybe = { label: "Mugs", where: "Hall", revisitOn: "2027-02-04" };
+  expect(sortResume(start({ trail: ["area", "maybe"], maybe }), later).maybe).toEqual({
+    ...maybe,
+    revisitOn: "2027-03-16",
+  });
+  expect(sortResume(start({ trail: ["area", "maybe"], maybe }), NOW + DAY_MS).maybe).toEqual(maybe);
+});
+
 /* -------------------------------------------------------------- what comes next */
 
 /** Every one of these had a peak of 7: high, and not what decides. */
@@ -225,6 +232,8 @@ test("the first session is two minutes of rubbish, and the next is ten", () => {
   expect(next(emptyData())).toEqual(["rubbish", 2, "first"]);
   expect(next(history(["kitchen", 2, 4]))).toEqual(["kitchen", 10, "afterShort"]);
   expect(next(history(["kitchen", 2, null]))).toEqual(["kitchen", 10, "afterShort"]);
+  // Stopped before the end and said nothing about it: perhaps it was too much.
+  expect(next(history(["kitchen", 2, null, true]))).toEqual(["kitchen", 2, "again"]);
   // The welcome's try is with one thing of any kind. After it, the easiest kind.
   expect(next(history(["mixed", 2, 2]))).toEqual(["rubbish", 10, "afterShort"]);
   // It didn't settle, so nothing gets longer yet.

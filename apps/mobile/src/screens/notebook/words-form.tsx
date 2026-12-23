@@ -6,7 +6,7 @@ import { beliefLabels } from "@clearing/content/reframes";
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Chips, Field, T, Tap } from "@/components";
+import { Chips, Field, Icon, T, Tap } from "@/components";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { space, useTheme } from "@/theme";
@@ -88,7 +88,8 @@ function Ideas({ onPick }: { onPick: (text: string) => void }) {
           onPress={() => onPick(idea)}
           style={[styles.idea, { borderBottomColor: color.line }]}
         >
-          <T>{idea}</T>
+          <T style={styles.ideaText}>{idea}</T>
+          <Icon name="plus" size={20} color={color.brand} />
         </Tap>
       ))}
     </View>
@@ -97,5 +98,12 @@ function Ideas({ onPick }: { onPick: (text: string) => void }) {
 
 const styles = StyleSheet.create({
   question: { gap: space.m },
-  idea: { justifyContent: "center", borderBottomWidth: 1, paddingVertical: space.m },
+  idea: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.m,
+    borderBottomWidth: 1,
+    paddingVertical: space.m,
+  },
+  ideaText: { flex: 1 },
 });

@@ -20,12 +20,12 @@ export const maybeWords = {
   add: "Start a Maybe box",
   change: "Change it",
   /** For a box made by mistake. */
-  remove: "Take this box out",
+  remove: "Remove from this app",
   confirmRemove: {
-    title: "Take this box out?",
-    body: "It goes from this app, and you won't be asked about it. The real box stays where you put it.",
-    yes: "Take it out",
-    no: "Keep it",
+    title: "Remove this box from the app?",
+    body: "You won't be asked about it. The real box stays where you put it.",
+    yes: "Remove it",
+    no: "Leave it here",
   },
   dueTitle: "Ready to look at",
   waitingTitle: "Waiting",
@@ -60,7 +60,6 @@ export const maybeWords = {
 
   /** The day it comes up. */
   revisit: {
-    title: (label: string) => label || "Your Maybe box",
     where: (where: string) => `You put it here: ${where}`,
     /** On a box whose day hasn't come. */
     early: "Look at it now",
@@ -76,7 +75,7 @@ export const maybeWords = {
   /** For a link to a box that is not on this device. */
   missing: {
     title: "This box isn't here",
-    body: "It may have been taken out, or saved on another device.",
+    body: "It may have been removed, or saved on another device.",
     back: "See my Maybe boxes",
   },
   done: "Done",

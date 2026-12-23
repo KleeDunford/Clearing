@@ -26,14 +26,13 @@ export function SortingStep({ draft, move }: StepProps) {
   const { color } = useTheme();
   const [tooMuch, setTooMuch] = useState(false);
   const running = draft.timer.startedAt !== null;
+  const pause = () => move((d, at) => ({ ...d, timer: stopTimer(d.timer, at) }));
+  const goOn = () => move((d, at) => ({ ...d, timer: startTimer(d.timer, at) }));
   const sorted = useSorted(draft.timer);
   useScreenOn(running);
 
   return (
     <>
-      <T as="heading" accessibilityRole="text">
-        {words.how}
-      </T>
       <View>
         {PILES.map(({ pile, art }, i) => (
           <View
@@ -63,9 +62,7 @@ export function SortingStep({ draft, move }: StepProps) {
           kind="quiet"
           icon={running ? "pause" : "play"}
           label={running ? words.pauseTime : words.startTime}
-          onPress={() =>
-            move((d, at) => ({ ...d, timer: (running ? stopTimer : startTimer)(d.timer, at) }))
-          }
+          onPress={running ? pause : goOn}
           style={styles.timeButton}
         />
       </View>
@@ -74,20 +71,26 @@ export function SortingStep({ draft, move }: StepProps) {
           <T accessibilityLiveRegion="polite">{words.timeReached}</T>
         </Enter>
       ) : null}
-      <Button
-        kind="quiet"
-        label={words.tooMuch.open}
-        onPress={() => setTooMuch(true)}
-        style={styles.start}
-      />
-      <More label={words.tipsTitle}>
-        {words.tips.map((tip) => (
-          <T key={tip}>{tip}</T>
-        ))}
-      </More>
+      <View>
+        <Button
+          kind="quiet"
+          label={words.tooMuch.open}
+          onPress={() => setTooMuch(true)}
+          style={styles.start}
+        />
+        <More label={words.tipsTitle}>
+          {words.tips.map((tip) => (
+            <T key={tip}>{tip}</T>
+          ))}
+        </More>
+      </View>
       <TooMuchSheet
         open={tooMuch}
         onClose={() => setTooMuch(false)}
+        onRest={() => {
+          setTooMuch(false);
+          pause();
+        }}
         onStop={() => {
           setTooMuch(false);
           move(sortNext);
@@ -100,25 +103,27 @@ export function SortingStep({ draft, move }: StepProps) {
 function TooMuchSheet({
   open,
   onClose,
+  onRest,
   onStop,
 }: {
   open: boolean;
   onClose: () => void;
+  onRest: () => void;
   onStop: () => void;
 }) {
   const router = useRouter();
   const { tooMuch } = words;
   return (
-    <Sheet open={open} onClose={onClose} title={tooMuch.title} closeButton={false}>
+    <Sheet open={open} onClose={onClose} title={tooMuch.title}>
       <T>{tooMuch.body}</T>
       <Button label={tooMuch.stop} onPress={onStop} />
-      <Button label={tooMuch.stay} kind="secondary" onPress={onClose} />
+      <Button label={tooMuch.rest} kind="secondary" onPress={onRest} />
       <Button
         kind="quiet"
         icon="life-buoy"
         label={kitWords.help}
         onPress={() => {
-          onClose();
+          onRest();
           router.push("/help");
         }}
       />

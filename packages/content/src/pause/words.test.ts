@@ -86,7 +86,7 @@ const said: unknown[] = [
     }),
   ),
   maybe.maybeWords.opensOn(LATER),
-  maybe.maybeWords.revisit.title("Cables"),
+  maybe.maybeWords.revisit.where("the closet"),
   reframes.evidenceLine({ kind: "easierThanGuessed", id: "s", area: "", predicted: 7, peak: 4 }),
   reframes.evidenceLine({ kind: "cameDown", id: "s", area: "Hall shelf", peak: 8, end: 2 }),
   reframes.evidenceLine({ kind: "usuallyEasier", sessions: 5, easier: 4 }),

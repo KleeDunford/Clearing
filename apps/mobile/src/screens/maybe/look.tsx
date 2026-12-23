@@ -1,14 +1,16 @@
-import { addDays, maybeRevisitDate, revisitMaybeBox } from "@clearing/core";
+import { addDays, applyChanges, maybeRevisitDate, put, revisitMaybeBox } from "@clearing/core";
 import type { DateKey, MaybeAnswer, MaybeBox } from "@clearing/core";
 import { maybeFinish, maybeWords, neededLabels, nextLabels } from "@clearing/content/maybe";
 import { flowWords, toOptions } from "@clearing/content/pause";
 import { useState } from "react";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Button, ChoiceList, Field, Flow, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Enter, Settle } from "@/components/motion";
 import { commit, store, useToday } from "@/data";
 import { now } from "@/services/clock";
+import { space } from "@/theme";
+import { BoxLabel } from "./box-fields";
 import { DateChoice } from "./date-choice";
 
 const words = maybeWords.revisit;
@@ -16,7 +18,8 @@ type Step = "needed" | "next" | "finish";
 
 /**
  * The day a box comes up. First what they already know without opening it, then what happens to it.
- * Nothing is saved before the end, and leaving earlier leaves the box as it was.
+ * Nothing is saved before the end, and leaving earlier leaves the box as it was. From the end they
+ * can go back and answer differently: the new answer replaces the old one.
  */
 export function Look({
   box,
@@ -31,6 +34,7 @@ export function Look({
   onLeave: () => void;
 }) {
   const today = useToday();
+  const [unanswered] = useState(box);
   const [step, setStep] = useState<Step>("needed");
   const [asked, setAsked] = useState(false);
   const [needed, setNeeded] = useState<"no" | "yes" | null>(null);
@@ -45,7 +49,8 @@ export function Look({
   const save = () => {
     if (!needed || !next) return setAsked(true);
     const answer = { needed: needed === "yes", next, revisitOn: until, note };
-    void commit(revisitMaybeBox(store.getData(), box.id, answer, now()));
+    const before = applyChanges(store.getData(), [put("maybeBoxes", unanswered)]);
+    void commit(revisitMaybeBox(before, box.id, answer, now()));
     go("finish");
   };
   const ask = (answer: unknown) =>
@@ -62,8 +67,18 @@ export function Look({
         progress={0}
         onBack={onBack}
         action={{ icon: "edit-2", label: maybeWords.change, onPress: onChange }}
-        title={words.title(box.label)}
-        help={box.where ? words.where(box.where) : undefined}
+        above={
+          <View style={styles.label}>
+            <BoxLabel small label={box.label} revisitOn={unanswered.revisitOn} />
+            {box.where ? (
+              <T tone="inkSoft" center>
+                {words.where(box.where)}
+              </T>
+            ) : null}
+          </View>
+        }
+        title={words.neededLabel}
+        help={words.neededHelp}
         footer={
           <>
             {ask(needed)}
@@ -72,11 +87,6 @@ export function Look({
           </>
         }
       >
-        <Spot name="box" size={120} />
-        <View>
-          <T as="strong">{words.neededLabel}</T>
-          <T tone="inkSoft">{words.neededHelp}</T>
-        </View>
         <ChoiceList
           label={words.neededLabel}
           options={toOptions(neededLabels)}
@@ -108,7 +118,7 @@ export function Look({
           onChange={setNext}
         />
         {next === "waitMore" ? (
-          <Enter style={{ gap: 12 }}>
+          <Enter style={styles.date}>
             <T as="label">{words.dateLabel}</T>
             <DateChoice
               label={words.dateLabel}
@@ -129,6 +139,7 @@ export function Look({
     <Flow
       step={step}
       progress={1}
+      onBack={() => go("next")}
       onClose={onLeave}
       above={
         <Settle>
@@ -142,3 +153,8 @@ export function Look({
     </Flow>
   );
 }
+
+const styles = StyleSheet.create({
+  label: { gap: space.m, paddingBottom: space.s },
+  date: { gap: space.m },
+});

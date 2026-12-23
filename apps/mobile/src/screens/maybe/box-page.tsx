@@ -1,4 +1,4 @@
-import { deleteMaybeBox } from "@clearing/core";
+import { deleteMaybeBox, isOpenBox } from "@clearing/core";
 import type { MaybeBox } from "@clearing/core";
 import { maybeFinish, maybeWords } from "@clearing/content/maybe";
 import { useState } from "react";
@@ -8,8 +8,6 @@ import { Spot } from "@/components/art";
 import { commit, store } from "@/data";
 import { Written } from "@/screens/notebook/entries";
 import { BoxLabel } from "./box-fields";
-
-export const isOpen = (box: MaybeBox) => box.outcome === null || box.outcome === "waitMore";
 
 /** A box whose day hasn't come, or one that has been decided. Nothing is asked here. */
 export function BoxPage({
@@ -24,20 +22,20 @@ export function BoxPage({
   onRemoved: () => void;
 }) {
   const [asking, setAsking] = useState(false);
-  const found = maybeFinish(box);
+  const open = isOpenBox(box);
   const { confirmRemove } = maybeWords;
   return (
     <Screen
       back
       backTo="/maybe"
-      title={isOpen(box) ? maybeWords.waitingTitle : found.title}
+      title={open ? maybeWords.waitingTitle : box.label || maybeWords.noName}
       footer={
-        isOpen(box) ? (
+        open ? (
           <Button kind="secondary" label={maybeWords.revisit.early} onPress={onLook} />
         ) : undefined
       }
     >
-      {isOpen(box) ? (
+      {open ? (
         <>
           <BoxLabel label={box.label} revisitOn={box.revisitOn} />
           {box.where ? <T>{maybeWords.revisit.where(box.where)}</T> : null}
@@ -45,13 +43,13 @@ export function BoxPage({
       ) : (
         <>
           <Spot name="box" size={120} />
-          <T as="heading">{box.label || maybeWords.noName}</T>
-          <T>{found.body}</T>
+          <T as="heading">{maybeWords.outcome[box.outcome ?? "letGo"]}</T>
+          <T>{maybeFinish(box).body}</T>
           {box.note ? <Written>{box.note}</Written> : null}
         </>
       )}
       <View style={styles.actions}>
-        {isOpen(box) ? (
+        {open ? (
           <Button
             kind="quiet"
             icon="edit-2"

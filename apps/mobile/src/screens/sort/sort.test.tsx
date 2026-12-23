@@ -15,6 +15,7 @@ jest.mock("expo-router", () => ({
   useRouter: () => mockRouter,
   useLocalSearchParams: () => mockParams,
   useFocusEffect: () => {},
+  Stack: { Screen: () => null },
 }));
 let mockNow = 0;
 jest.mock("@/services/clock", () => ({ now: () => mockNow }));
@@ -106,6 +107,25 @@ it("keeps their place when the screen goes away, and doesn't count the time they
   await press(words.resume.startOver);
   screen.getByText(words.area.title);
   expect(store.getData().drafts).toEqual({});
+});
+
+it("asks nothing and keeps nothing when they only looked, even with the area filled in", async () => {
+  const shown = await render(<SortScreen />);
+  await fireEvent.press(screen.getByLabelText("Close"));
+  expect(mockRouter.back).toHaveBeenCalled();
+  expect(screen.queryByText(words.close.title)).toBeNull();
+  await shown.unmount();
+  expect(store.getData().drafts).toEqual({});
+});
+
+it("stops the time when they take a break from too much", async () => {
+  await render(<SortScreen />);
+  await startSorting(6);
+  minutes(3);
+  await press(words.sorting.tooMuch.open);
+  await press(words.sorting.tooMuch.rest);
+  screen.getByText(words.sorting.pausedAt(3));
+  expect(draft().timer.startedAt).toBeNull();
 });
 
 it("offers help after a hard one, and a later change goes into the same record", async () => {

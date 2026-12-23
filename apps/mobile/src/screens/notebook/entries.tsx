@@ -2,6 +2,7 @@ import type { Id, Memory, OwnWords, ThankYou } from "@clearing/core";
 import { glade } from "@clearing/content/glade";
 import { notebookWords, photoWords } from "@clearing/content/notebook";
 import { beliefLabels } from "@clearing/content/reframes";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { Icon, Photo, T, Tap } from "@/components";
@@ -31,14 +32,23 @@ export function Written({ children }: { children: string }) {
 function Entry({
   label,
   onPress,
+  above,
   children,
 }: {
   label: string;
   onPress?: () => void;
+  /** Over the words, and part of what can be pressed. */
+  above?: ReactNode;
   children: ReactNode;
 }) {
   const { color } = useTheme();
-  if (!onPress) return <View style={styles.words}>{children}</View>;
+  if (!onPress)
+    return (
+      <View style={styles.entry}>
+        {above}
+        <View style={styles.words}>{children}</View>
+      </View>
+    );
   return (
     <Tap
       onPress={onPress}
@@ -46,15 +56,42 @@ function Entry({
       accessibilityHint={notebookWords.edit}
       style={styles.entry}
     >
-      <View style={styles.words}>{children}</View>
-      <Icon name="edit-2" size={18} color={color.inkQuiet} />
+      {above}
+      <View style={styles.row}>
+        <View style={styles.words}>{children}</View>
+        <Icon name="edit-2" size={18} color={color.inkQuiet} />
+      </View>
     </Tap>
   );
+}
+
+/** Most photos from a phone are taller than wide. Shown in their own shape, nobody loses their head. */
+const TALLEST = 3 / 4;
+const WIDEST = 3 / 2;
+function useShape(uri: string | null) {
+  const [shape, setShape] = useState(4 / 3);
+  useEffect(() => {
+    if (!uri) return;
+    let wanted = true;
+    Image.getSize(
+      uri,
+      (width, height) => {
+        if (wanted && width && height)
+          setShape(Math.min(WIDEST, Math.max(TALLEST, width / height)));
+      },
+      () => {},
+    );
+    return () => {
+      wanted = false;
+    };
+  }, [uri]);
+  return shape;
 }
 
 /** The photo with square corners, as a print has. */
 function Print({ id, item }: { id: Id; item: string }) {
   const uri = usePhoto(id);
+  const aspectRatio = useShape(uri);
   // The shared Photo says so when it isn't on this device.
   if (!uri) return <Photo id={id} item={item} />;
   return (
@@ -62,7 +99,7 @@ function Print({ id, item }: { id: Id; item: string }) {
       source={{ uri }}
       accessibilityLabel={photoWords.label(item)}
       resizeMode="cover"
-      style={styles.print}
+      style={[styles.print, { aspectRatio }]}
     />
   );
 }
@@ -79,20 +116,20 @@ export function MemoryEntry({
 }) {
   const { item, sentence, photoId } = memory;
   return (
-    <View style={styles.memory}>
-      {photoId ? (
-        <Taped tilt={tilt}>
-          <Print id={photoId} item={item} />
-        </Taped>
-      ) : null}
-      <Entry
-        label={[item, sentence].filter(Boolean).join(". ") || photoWords.label("")}
-        onPress={onPress}
-      >
-        {item ? <T as="strong">{item}</T> : null}
-        {sentence ? <Written>{sentence}</Written> : null}
-      </Entry>
-    </View>
+    <Entry
+      label={[photoId ? photoWords.label(item) : item, sentence].filter(Boolean).join(". ")}
+      onPress={onPress}
+      above={
+        photoId ? (
+          <Taped tilt={tilt}>
+            <Print id={photoId} item={item} />
+          </Taped>
+        ) : null
+      }
+    >
+      {item ? <T as="strong">{item}</T> : null}
+      {sentence ? <Written>{sentence}</Written> : null}
+    </Entry>
   );
 }
 
@@ -126,9 +163,9 @@ export function NoteEntry({ note }: { note: ThankYou }) {
 }
 
 const styles = StyleSheet.create({
-  entry: { flexDirection: "row", alignItems: "flex-start", gap: space.m, paddingVertical: space.s },
+  entry: { gap: space.m, paddingVertical: space.s },
+  row: { flexDirection: "row", alignItems: "flex-start", gap: space.m },
   words: { flex: 1, gap: space.xs },
-  memory: { gap: space.m },
-  print: { width: "100%", aspectRatio: 4 / 3 },
+  print: { width: "100%" },
   note: { flexDirection: "row", alignItems: "flex-start", gap: space.l, paddingVertical: space.s },
 });

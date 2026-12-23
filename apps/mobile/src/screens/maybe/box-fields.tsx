@@ -54,14 +54,18 @@ export function BoxFields({
   );
 }
 
-/** What to write on the real box, the way it could look there. */
-export function BoxLabel({ label, revisitOn }: Pick<MaybeBox, "label" | "revisitOn">) {
+/** What to write on the real box, the way it could look there. `small` is for telling which box it is. */
+export function BoxLabel({
+  label,
+  revisitOn,
+  small,
+}: Pick<MaybeBox, "label" | "revisitOn"> & { small?: boolean }) {
   return (
-    <Taped tilt={-1} style={styles.label}>
-      <T as="heading" center accessibilityRole="text">
+    <Taped tilt={-1} style={[styles.label, small && styles.small]}>
+      <T as={small ? "strong" : "heading"} center accessibilityRole="text">
         {label.trim() || maybeWords.noName}
       </T>
-      <T as="title" center accessibilityRole="text">
+      <T as={small ? "body" : "title"} center accessibilityRole="text">
         {formatDate(revisitOn, { month: "long", day: "numeric", year: "numeric" })}
       </T>
     </Taped>
@@ -72,4 +76,5 @@ const styles = StyleSheet.create({
   fields: { gap: space.xl },
   date: { gap: space.m },
   label: { paddingVertical: space.xl, paddingHorizontal: space.l, gap: space.xs },
+  small: { paddingVertical: space.l, gap: 0 },
 });

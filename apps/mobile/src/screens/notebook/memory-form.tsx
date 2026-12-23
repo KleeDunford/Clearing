@@ -26,8 +26,8 @@ export function MemoryForm({ id }: { id: Id }) {
 
   const save = () => {
     const input = { id: before?.id ?? makeId(now(), randomUUID()), item, sentence, photoId };
-    void commit(addMemory(store.getData(), input, now()));
-    if (savedPhoto && savedPhoto !== photoId) deletePhoto(savedPhoto);
+    const old = savedPhoto !== photoId ? [savedPhoto] : [];
+    void commit(addMemory(store.getData(), input, now())).then(() => deleteOnceSaved(old));
     leave();
   };
   /** A photo added on this page and never saved has nowhere to belong. */
@@ -36,8 +36,8 @@ export function MemoryForm({ id }: { id: Id }) {
     leave();
   };
   const takeOut = () => {
-    void commit(deleteMemory(store.getData(), id));
-    for (const photo of new Set([savedPhoto, photoId])) if (photo) deletePhoto(photo);
+    const photos = [savedPhoto, photoId];
+    void commit(deleteMemory(store.getData(), id)).then(() => deleteOnceSaved(photos));
     leave();
   };
 
@@ -80,4 +80,13 @@ export function MemoryForm({ id }: { id: Id }) {
       {before ? <TakeOut words={words.confirmDelete} onTakeOut={takeOut} /> : null}
     </FormPage>
   );
+}
+
+/**
+ * While the change isn't saved, what is on the device still points at the photo. It is let go with
+ * the other forgotten ones at a later start (`removeOrphans`).
+ */
+function deleteOnceSaved(photos: (Id | null)[]) {
+  if (store.getState().saveFailed) return;
+  for (const photo of new Set(photos)) if (photo) deletePhoto(photo);
 }

@@ -5,13 +5,13 @@ import {
   newSortDraft,
   sortBack,
   sortProgress,
+  sortResume,
   sortStep,
-  startTimer,
 } from "@clearing/core";
 import type { SortDraft, SortStep } from "@clearing/core";
 import { sortWords } from "@clearing/content/sort";
 import { randomUUID } from "expo-crypto";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import type { ComponentType } from "react";
 import { Flow } from "@/components";
@@ -23,7 +23,7 @@ import { FinishArt, finishOf, FinishFooter, FinishStep } from "./finish";
 import { GuessFooter, GuessStep } from "./guess";
 import { LeaveSheet } from "./leave-sheet";
 import { MaybeFooter, MaybeStep } from "./maybe-step";
-import { NotesFooter, NotesStep } from "./notes";
+import { NotesFooter, NotesStep, notesTitle } from "./notes";
 import { PlanFooter, PlanStep } from "./plan";
 import { Resume } from "./resume";
 import { useSortSession } from "./session";
@@ -59,7 +59,7 @@ export function SortScreen() {
     return (
       <Resume
         draft={kept}
-        onCarryOn={() => setDraft(carriedOn(kept))}
+        onCarryOn={() => setDraft(sortResume(kept, now()))}
         onStartOver={() => {
           void commit(dropDraft(store.getData(), "sort"));
           setDraft(fresh());
@@ -73,8 +73,6 @@ function stillSorting(draft: SortDraft): SortDraft | null {
   const { startedAt } = draft.timer;
   return startedAt !== null && now() - startedAt < LONGEST_STRETCH ? draft : null;
 }
-const carriedOn = (draft: SortDraft): SortDraft =>
-  sortStep(draft) === "sorting" ? { ...draft, timer: startTimer(draft.timer, now()) } : draft;
 
 function Session({ first }: { first: SortDraft }) {
   const router = useRouter();
@@ -89,13 +87,17 @@ function Session({ first }: { first: SortDraft }) {
   const step = sortStep(draft);
   const { Body, Footer } =
     step === "done" ? { Body: FinishStep, Footer: FinishFooter } : STEPS[step];
-  const heading =
+  const heading: { title: string; help?: string } =
     step === "done"
       ? { title: finishOf(draft, today).title }
-      : (sortWords[step] as { title: string; help?: string });
+      : step === "notes"
+        ? { title: notesTitle(draft) }
+        : sortWords[step];
 
   return (
     <>
+      {/* A swipe back would close the whole session, not go back one step. */}
+      <Stack.Screen options={{ gestureEnabled: step === "area" || step === "done" }} />
       <Flow
         step={step}
         progress={sortProgress(draft)}

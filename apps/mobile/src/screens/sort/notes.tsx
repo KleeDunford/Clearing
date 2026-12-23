@@ -12,13 +12,18 @@ import type { StepProps } from "./session";
 
 const words = sortWords.notes;
 
-/** The gap comes first: it is what there is to notice. */
+/** What happened has the page to itself first. Writing about it is below, for whoever wants to. */
+export const notesTitle = (draft: SortDraft) => (gapOf(draft) ? sortWords.gap.title : words.title);
+
 export function NotesStep({ draft, edit }: StepProps) {
   const gap = gapOf(draft);
   return (
     <View style={styles.step}>
       {gap ? <Gap gap={gap} /> : null}
-      <T tone="inkSoft">{words.intro}</T>
+      <View style={styles.intro}>
+        {gap ? <T as="heading">{words.title}</T> : null}
+        <T tone="inkSoft">{words.intro}</T>
+      </View>
       <Field
         label={words.hardestLabel}
         placeholder={words.hardestPlaceholder}
@@ -55,4 +60,4 @@ export function gapOf({ predicted, peak, end }: SortDraft) {
   return discomfortGap({ predicted, peak: hardest, end });
 }
 
-const styles = StyleSheet.create({ step: { gap: space.xl } });
+const styles = StyleSheet.create({ step: { gap: space.xl }, intro: { gap: space.s } });

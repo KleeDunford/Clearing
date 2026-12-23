@@ -45,21 +45,26 @@ export function createMaybeBox(data: Data, input: NewMaybeBox, now: Ms): Change[
   return [put("maybeBoxes", box)];
 }
 
-const isOpen = (box: MaybeBox) => box.outcome === null || box.outcome === "waitMore";
+/** Still waiting for an answer. */
+export const isOpenBox = (box: MaybeBox): boolean =>
+  box.outcome === null || box.outcome === "waitMore";
+/** Still waiting, and its day has come. */
+export const isDueBox = (box: MaybeBox, today: DateKey): boolean =>
+  isOpenBox(box) && box.revisitOn <= today;
 
 /** Boxes still waiting, the next to come up first. */
 export function openMaybeBoxes(data: Data): MaybeBox[] {
   return list(data, "maybeBoxes")
-    .filter(isOpen)
+    .filter(isOpenBox)
     .sort((a, b) => (a.revisitOn < b.revisitOn ? -1 : a.revisitOn > b.revisitOn ? 1 : 0));
 }
 export function dueMaybeBoxes(data: Data, today: DateKey): MaybeBox[] {
-  return openMaybeBoxes(data).filter((b) => b.revisitOn <= today);
+  return openMaybeBoxes(data).filter((b) => isDueBox(b, today));
 }
 /** Boxes that have been decided, latest first. */
 export function closedMaybeBoxes(data: Data): MaybeBox[] {
   return list(data, "maybeBoxes")
-    .filter((b) => !isOpen(b))
+    .filter((b) => !isOpenBox(b))
     .sort((a, b) => (b.revisitedAt ?? 0) - (a.revisitedAt ?? 0));
 }
 

@@ -1,3 +1,4 @@
+import { isDueBox } from "@clearing/core";
 import type { MaybeBox } from "@clearing/core";
 import { maybeWords } from "@clearing/content/maybe";
 import { useRouter } from "expo-router";
@@ -6,7 +7,7 @@ import { Button, Empty, Screen } from "@/components";
 import { StepSwap } from "@/components/motion";
 import { useData, useToday } from "@/data";
 import { BoxForm } from "./box-form";
-import { BoxPage, isOpen } from "./box-page";
+import { BoxPage } from "./box-page";
 import { Look } from "./look";
 import { Saved } from "./saved";
 
@@ -15,8 +16,7 @@ export function MaybeRevisitScreen({ id }: { id: string }) {
   const router = useRouter();
   const today = useToday();
   const box = useData().maybeBoxes[id];
-  const due = (b: MaybeBox | undefined) => !!b && isOpen(b) && b.revisitOn <= today;
-  const start = (b: MaybeBox | undefined) => (due(b) ? "look" : "page");
+  const start = (b: MaybeBox | undefined) => (b && isDueBox(b, today) ? "look" : "page");
   const [view, setView] = useState<"page" | "look" | "change">(() => start(box));
   const [made, setMade] = useState<MaybeBox | null>(null);
   const leave = () => (router.canGoBack() ? router.back() : router.replace("/maybe"));
@@ -42,7 +42,7 @@ export function MaybeRevisitScreen({ id }: { id: string }) {
         <Look
           box={box}
           onChange={() => setView("change")}
-          onBack={() => (due(box) ? leave() : setView("page"))}
+          onBack={() => (isDueBox(box, today) ? leave() : setView("page"))}
           onLeave={leave}
         />
       ) : (

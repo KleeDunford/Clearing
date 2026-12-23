@@ -43,6 +43,29 @@ it("asks what they needed on the day, and says back what they found out", async 
     outcome: "letGo",
     revisitedAt: mockNow,
   });
+
+  // A slip of the finger: going back and answering again leaves no trace of the first answer.
+  await fireEvent.press(screen.getByLabelText("Back"));
+  await fireEvent.press(screen.getByLabelText("Back"));
+  await press("Yes, I used something");
+  await press("Next");
+  await press("Wait a while longer");
+  await press(maybeWords.revisit.save);
+  expect(store.getData().maybeBoxes.cables).toMatchObject({
+    neededAnything: true,
+    outcome: "waitMore",
+  });
+  await fireEvent.press(screen.getByLabelText("Back"));
+  await fireEvent.press(screen.getByLabelText("Back"));
+  await press("No, nothing");
+  await press("Next");
+  await press("Keep what I want");
+  await press(maybeWords.revisit.save);
+  expect(store.getData().maybeBoxes.cables).toMatchObject({
+    neededAnything: false,
+    outcome: "keptSome",
+    revisitOn: "2027-02-04",
+  });
 });
 
 it("lets a waiting box be changed or taken out, and asks nothing before its day", async () => {
