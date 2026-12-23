@@ -18,6 +18,8 @@ interface Item {
   fixes: string[];
   /** When to call someone, and who. */
   call: string;
+  /** A number worth a button of its own. Never 911: nobody may dial that with a slip of the finger. */
+  phone?: { label: string; number: string };
   /** The label for "this isn't in my home", where that is possible. */
   none?: string;
 }
@@ -26,7 +28,7 @@ const items: Record<SafetyItem, Item> = {
   exits: {
     name: "Ways out",
     question: "Are there two ways out of your home that open all the way?",
-    help: "A window can be one, if you could get out of it safely. If you live upstairs or have one door, choose “I'm not sure” and ask your fire department.",
+    help: "A window counts, if you could get out of it safely. If you live upstairs or have one door, choose “I'm not sure”.",
     why: "In a fire there can be very little time. A clear way out helps you leave, and helps firefighters reach you.",
     fixes: [
       "Open your front door. Move what stops it from opening all the way.",
@@ -63,6 +65,7 @@ const items: Record<SafetyItem, Item> = {
       "Never use the oven or stove to heat your home.",
     ],
     call: "If you can't clear the space today, leave space heaters and fires off. If that leaves you cold, call 211 and ask about help with heating.",
+    phone: { label: "Call 211 about heating", number: "211" },
     none: "I don't have any of these",
   },
   stove: {
@@ -166,11 +169,23 @@ const items: Record<SafetyItem, Item> = {
       "Start with what the letter names. Often it is the doors, the paths or the stove.",
     ],
     call: "Call a legal aid office as soon as you can. You may qualify for free help. A HUD housing counselor can help too, at 800-569-4287.",
+    phone: { label: "Call a housing counselor", number: "800-569-4287" },
   },
 };
 
 export const safetyWords = {
   title: "Safety check",
+  /** Under the title, where rooms are listed. */
+  row: {
+    start: "Doors, paths and alarms",
+    fix: (first: string, more: number) =>
+      more ? `To fix: ${first} and ${more} more` : `To fix: ${first}`,
+    unsure: (things: number) =>
+      things === 1 ? "One thing worth a look" : `${things} things worth a look`,
+    /** Some questions haven't been asked. They don't have to be, so this doesn't count them. */
+    soFar: "Nothing to fix so far",
+    fine: "Nothing to fix right now",
+  },
   intro: {
     title: "Let's look at staying safe at home",
     body: "Eleven short questions. If something needs fixing, you'll get a few first steps and who to call.",
@@ -185,22 +200,30 @@ export const safetyWords = {
     problem: "Not right now",
     unsure: "I'm not sure",
   } satisfies Record<Exclude<SafetyAnswer, "na">, string>,
+  /** Under the answers, after "Not right now" or "I'm not sure". */
+  noted: "This goes on your list, with first steps.",
   whyTitle: "Why it matters",
   fixesTitle: "First steps",
+  /** Over the same steps, once it is fixed or fine. */
+  fixesLaterTitle: "If that changes",
   callTitle: "When to call someone",
   skip: "Skip this one",
   next: "Next",
   finish: "See my list",
+  /** After one question asked on its own. */
+  done: "Done",
 
-  /** Shown before any fix. */
+  /** Shown before any fix. The first two lines are always in view, the rest unfolds. */
   careful: {
     title: "Before you move anything",
+    first: "Keep your feet on clear floor. Never climb or lean on a pile.",
+    stop: "If you feel faint or your chest hurts, stop and call 911.",
+    more: "More ways to stay steady",
     items: [
-      "Never climb on a pile, or lean on one.",
-      "Keep your feet on clear floor, and take things from the top.",
+      "Take things from the top of a pile.",
       "Leave anything heavy, or higher than your shoulder, for when someone is with you.",
       "Keep a phone in your pocket.",
-      "Stop when you're tired. If you feel faint or your chest hurts, stop and call 911.",
+      "Stop when you're tired.",
     ],
   },
 
@@ -219,21 +242,37 @@ export const safetyWords = {
       if (problems === 1) return "One thing to fix. Start with its first step.";
       if (problems > 1)
         return `${problems} things to fix. Start with the first one. The rest can wait their turn.`;
-      return open === 0
-        ? "Nothing on your list needs fixing right now."
-        : `Nothing to fix so far, with ${open} still to look at.`;
+      return open ? "Nothing to fix so far." : "Nothing needs fixing right now.";
     },
-    fixed: "Mark as fixed",
-    fixedNote: "Your home is safer than it was.",
-    addToRoom: "Add these steps to a room",
-    change: "Change my answer",
+    /** The button on the first problem. */
+    start: "See the first steps",
+    /** Over the other problems. */
+    then: "Then, when you're ready",
+    carryOn: "Carry on with the questions",
+    settled: "Fixed or fine",
     again: "Go through the questions again",
   },
 
-  empty: {
-    title: "Start with safe",
-    body: "Before anything else, it helps to know the doors open, the paths are clear and the alarms work.",
-    button: "Start the safety check",
+  /** One thing on the list, on a page of its own. */
+  item: {
+    fixed: "Mark as fixed",
+    fixedNote: "Your home is safer than it was.",
+    /** After a tap by accident. */
+    undo: "Not fixed yet",
+    change: "Change my answer",
+    /** On something they weren't sure about. Asks its question again. */
+    looked: "I've had a look",
+    back: "Back to my list",
+  },
+
+  addToRoom: {
+    button: "Add these steps to a room",
+    title: "Add steps to a room",
+    room: "Which room?",
+    steps: "Which steps?",
+    save: (room: string) => `Add to ${room}`,
+    added: (room: string) => `Added to ${room}.`,
+    open: (room: string) => `Open ${room}`,
   },
 
   /** Offered when `supportNeeded` gives a reason. The person can always carry on without it. */
@@ -253,6 +292,5 @@ export const safetyWords = {
     } satisfies Record<SupportReason, string>,
     body: "Some of this is easier, and safer, with someone beside you.",
     button: "See who can help",
-    notNow: "Not now",
   },
 };

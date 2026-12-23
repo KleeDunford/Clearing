@@ -25,7 +25,7 @@ const kinds: Record<RoomKind, Kind> = {
       "Make tea without moving things first",
     ],
     steps: [
-      safe("With the burners off and cool, take everything off the stovetop."),
+      safe("With the burners off and cool, take everything off the stovetop and out of the oven."),
       safe("Move paper, bags and towels 3 feet back from the stove."),
       safe("Clear the floor in front of the stove, so you can stand there steadily."),
       step("Clear one piece of counter, the size of a cutting board."),
@@ -87,7 +87,7 @@ const kinds: Record<RoomKind, Kind> = {
       "Come home and hang up my coat",
     ],
     steps: [
-      safe("Open the front door. Move what stops it from opening all the way."),
+      safe("Open your front door. Move what stops it from opening all the way."),
       safe("Pick up what's on the floor by the door. Ten minutes, then stop."),
       safe("If there are stairs, clear the bottom three steps."),
       step("Clear one coat hook."),
@@ -180,98 +180,134 @@ export const roomWords = {
   intro: "Start with what you want to do in a room. The things in it come second.",
   kinds,
   empty: {
-    title: "Which room would help you most?",
+    title: "Which room would help most?",
     body: "Pick one room and what you'd like to do in it. One is plenty.",
     button: "Add a room",
   },
   add: "Add another room",
-  move: {
-    up: (name: string) => `Move ${name} up`,
-    down: (name: string) => `Move ${name} down`,
-  },
   card: {
-    use: (use: RoomUse | null) => (use === null ? "Not rated yet" : levels[use]),
-    steps: (open: number) =>
-      open === 0
-        ? "No steps waiting"
-        : open === 1
-          ? "1 small step ready"
-          : `${open} small steps ready`,
+    use: (use: RoomUse) => levels[use],
+    /** The first open step, on the list of rooms. */
+    next: (step: string) => `Next: ${step}`,
+  },
+
+  order: {
+    button: "Change the order",
+    help: "Pick a room, then move it up or down.",
+    up: "Move up",
+    down: "Move down",
+    /** Shown and read aloud after a move. */
+    moved: (name: string, place: number, of: number) => `${name} is now ${place} of ${of}`,
+    done: "Done",
   },
 
   form: {
-    addTitle: "Add a room",
-    editTitle: "Change this room",
     kind: "What kind of room is it?",
     name: {
       label: "What do you call it?",
-      help: "Optional. The kind of room is used if you leave this empty.",
+      help: "So you can tell it from the others. You can leave it empty.",
+      field: "Its name",
+      placeholder: "The back room",
     },
     purpose: {
-      label: "What do you want to do in it?",
-      help: "Pick one or write your own.",
+      title: "What do you want it for?",
+      help: "Pick one, or write your own.",
+      label: "In your words",
       placeholder: "I want to…",
     },
     steps: {
-      title: "A few small first steps",
-      help: "Each takes less than ten minutes. Keep the ones you like. The ones that make the room safer come first.",
+      title: "A first small step",
+      help: "Each takes ten minutes or less. Pick one or two. You can add more later.",
     },
+    next: "Next",
+    /** Instead of Next, while there is no answer. */
+    skip: "Skip this",
     save: "Save this room",
+    leave: {
+      title: "Leave without saving?",
+      body: "What you filled in isn't saved yet.",
+      confirm: "Leave",
+      cancel: "Stay here",
+    },
+  },
+
+  edit: {
+    title: "Change this room",
+    steps: "Small steps",
+    removeStep: (text: string) => `Remove this step: ${text}`,
+    keepStep: (text: string) => `Keep this step: ${text}`,
+    save: "Save",
   },
 
   room: {
-    purpose: "What it's for",
-    noPurpose: "What would you like to do in this room?",
+    /** When a room has no purpose yet. */
+    noPurpose: "Choose what it's for",
     steps: "Small steps",
-    safety: "Safer first",
+    safety: "Safety first",
+    /** Over the other steps, when there are safety steps above them. */
+    others: "Then",
     /** Shown with the steps. The full list is `careful` in content/safety. */
     careful:
       "Keep your feet on clear floor. Leave anything heavy, or higher than your shoulder, for when someone is with you.",
-    done: "Done",
-    noSteps: "No steps yet. Add one you could do in ten minutes.",
-    ideas: "Ideas for this room",
-    addIdea: (text: string) => `Add this step: ${text}`,
+    done: "Steps you've done",
+    noSteps: "No steps waiting. Add one you could do in ten minutes.",
     addStep: {
-      label: "Add your own step",
+      open: "Add a step",
+      ideas: "Ideas for this room",
+      label: "Your own step",
       help: "Something you can do with your hands in ten minutes.",
-      button: "Add step",
+      button: "Add it",
+      close: "Done",
     },
-    removeStep: (text: string) => `Remove this step: ${text}`,
-    stepDone: "One step done. Stop here or do another. Both are fine.",
-    allDone: "Every step here is done. Try the room out for what it's for.",
+    stepDone: "Step done. Stop here or do another. Both are fine.",
+    allDone: "Every step here is done. Try the room out.",
     sort: "Sort a small area in here",
-    history: "Your ratings",
-    rate: "Rate this room",
+    history: "How it's working",
+    earlier: "Earlier",
+    rate: "Say how it is now",
+    missing: {
+      title: "That room isn't here",
+      body: "The link may be old. Your other rooms haven't changed.",
+      button: "See my rooms",
+    },
   },
 
   rate: {
-    /** On Today, about once a week, for one room. People name their rooms, so the name stands alone. */
-    prompt: (name: string) => ({
-      title: `${name}: how is it working?`,
-      detail: "One question, whenever you like",
-    }),
+    /** Under one room on the list, about once a week. With its name when it is read aloud. */
+    ask: (name?: string) => (name ? `${name}: how is it working?` : "How is it working?"),
     question: "How well can you use this room for what it's for?",
     levels,
-    /** Read after the question, when the room has a purpose. */
-    purpose: (purpose: string) => `What it's for: ${purpose}`,
+    /** Read after the question. */
+    about: (name: string, purpose: string) => (purpose ? `${name}: ${purpose}` : name),
     note: { label: "What made the difference?", help: "Optional." },
     button: "Save",
     saved: {
-      first: "Saved. This is where you're starting from.",
-      better: "This room works better for you than last time.",
-      same: "About the same as last time. Keeping a room steady takes care too.",
-      harder: "Harder to use than last time. Rooms go up and down. One small step is enough.",
-    } satisfies Record<RoomChange, string>,
+      first: { title: "Saved", body: "This is where you're starting from." },
+      better: {
+        title: "This room works better for you than last time",
+        body: "That's more room to live.",
+      },
+      same: { title: "About the same as last time", body: "Keeping a room steady takes care too." },
+      harder: {
+        title: "Harder to use than last time",
+        body: "Rooms go up and down. One small step is enough.",
+      },
+    } satisfies Record<RoomChange, { title: string; body: string }>,
+    clearing: "See the clearing",
     pickStep: "Pick one small step",
+    done: "Done",
   },
 
   archive: {
     button: "Put this room away",
     title: "Put this room away?",
-    body: "It leaves your list. Its steps and ratings are kept, and you can bring it back.",
+    body: "It leaves your list. Its steps and history are kept, and you can bring it back.",
     confirm: "Put it away",
     cancel: "Keep it here",
     list: "Rooms you've put away",
+    /** On the room itself, when it has been put away. */
+    away: "You've put this room away. Its steps and history are kept.",
     restore: "Bring it back",
+    restoreNamed: (name: string) => `Bring back ${name}`,
   },
 };

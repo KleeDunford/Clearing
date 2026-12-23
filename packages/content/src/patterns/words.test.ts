@@ -62,7 +62,7 @@ const said = [
   patternWords.rooms.summary(4, 2),
   patternWords.when.dayPart.missing(3),
   patternWords.headline({ code: "helped", reframeId: "gone", times: 2 }),
-  ...strings(roomWords.rate.prompt("Kitchen")),
+  roomWords.rate.ask("Kitchen"),
   safetyWords.list.summary(0, 0),
   safetyWords.list.summary(0, 3),
   safetyWords.list.summary(4, 1),
