@@ -1,0 +1,104 @@
+import { backup as words } from "@clearing/content/settings";
+import { settingsOf } from "@clearing/core";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { Button, More, Notice, Screen, T } from "@/components";
+import { StepSwap } from "@/components/motion";
+import { useData } from "@/data";
+import { isSyncConfigured, useSync } from "@/services/sync";
+import { calendarDay, HERE, useSaveFile } from "../parts/save-file";
+import { Section } from "../parts/section";
+import { hasEntries } from "./contents";
+import { BringIn, BroughtIn, Choose } from "./restore";
+import type { ChosenFile } from "./restore";
+
+type Step =
+  | { at: "home" }
+  /** A file was chosen, and nothing has changed yet. */
+  | { at: "file"; file: ChosenFile }
+  | { at: "done"; file: ChosenFile };
+
+export function BackupScreen() {
+  const [step, setStep] = useState<Step>({ at: "home" });
+  const home = () => setStep({ at: "home" });
+  return (
+    <Screen back={step.at === "home" ? true : home} backTo="/settings">
+      <StepSwap stepKey={step.at} direction={step.at === "home" ? "back" : "forward"}>
+        {step.at === "home" && <Home onFile={(file) => setStep({ at: "file", file })} />}
+        {step.at === "file" && (
+          <BringIn
+            file={step.file}
+            onDone={() => setStep({ at: "done", file: step.file })}
+            onCancel={home}
+          />
+        )}
+        {step.at === "done" && <BroughtIn file={step.file} />}
+      </StepSwap>
+    </Screen>
+  );
+}
+
+function Home({ onFile }: { onFile: (file: ChosenFile) => void }) {
+  // On a new or erased device there is nothing to save, and a file to bring back.
+  const started = hasEntries(useData());
+  return (
+    <>
+      <T as="title">{words.title}</T>
+      <T tone="inkSoft">{words.lede}</T>
+      {started && <Save />}
+      <Choose first={!started} onFile={onFile} />
+      <More label={words.photos.heading}>
+        <T>{words.photos.body}</T>
+        <T>{words.photos.tip}</T>
+      </More>
+      {isSyncConfigured && <Online />}
+    </>
+  );
+}
+
+function Save() {
+  const { backedUpAt } = settingsOf(useData());
+  const { state, save } = useSaveFile();
+  const { save: text } = words;
+  return (
+    <Section heading={text.heading}>
+      <T>{text.body}</T>
+      <Button
+        icon="download"
+        label={text.button}
+        busy={state === "busy"}
+        onPress={() => void save()}
+      />
+      {state === "failed" && <Notice kind="problem">{text.failed}</Notice>}
+      {state === "done" ? (
+        <Notice kind="good">{text.done[HERE]}</Notice>
+      ) : (
+        <T as="small" tone="inkSoft">
+          {text.where[HERE]}
+        </T>
+      )}
+      {backedUpAt && state !== "done" ? (
+        <T as="small" tone="inkSoft">
+          {text.last(calendarDay(backedUpAt))}
+        </T>
+      ) : null}
+    </Section>
+  );
+}
+
+function Online() {
+  const router = useRouter();
+  const { state } = useSync();
+  const on = state !== "signedOut" && state !== "codeSent";
+  const { online } = words;
+  return (
+    <Section heading={online.heading}>
+      <T>{on ? online.on : online.body}</T>
+      <Button
+        kind="secondary"
+        label={on ? online.manage : online.button}
+        onPress={() => router.push("/settings/account")}
+      />
+    </Section>
+  );
+}

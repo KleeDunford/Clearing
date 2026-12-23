@@ -1,6 +1,7 @@
 /** "Erase everything" in Settings: records, photos and reminders on this device. */
 import { store } from "@/data/store";
 import { clearBackupCopies } from "./backup-file";
+import { shiftClock } from "./clock";
 import { deleteAllPhotos } from "./photos";
 import { clearReminders } from "./reminders";
 
@@ -15,6 +16,7 @@ export async function eraseAll(): Promise<"erased" | "failed"> {
     attempt(deleteAllPhotos),
     attempt(clearBackupCopies),
   ]);
+  shiftClock(0); // Preview only: where its jump was kept has been erased too, so keep it again.
   return parts.every((p) => p.status === "fulfilled") ? "erased" : "failed";
 }
 

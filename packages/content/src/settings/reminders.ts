@@ -2,6 +2,7 @@
 import type { DayPart } from "@clearing/core";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 /** "20:00" becomes "8:00 PM". */
 export function clockLabel(time: string): string {
@@ -9,7 +10,10 @@ export function clockLabel(time: string): string {
   return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 }
 
-/** Weekday numbers (0 is Sunday) in words: "Every day", "Weekdays", "Monday and Friday". */
+/**
+ * Weekday numbers (0 is Sunday) in words: "Every day", "Weekdays", "Monday and Friday", "Mon, Tue
+ * and Sat".
+ */
 export function daysLabel(weekdays: readonly number[]): string {
   const on = [0, 1, 2, 3, 4, 5, 6].filter((d) => weekdays.includes(d));
   const set = on.join("");
@@ -17,7 +21,7 @@ export function daysLabel(weekdays: readonly number[]): string {
   if (set === "0123456") return "Every day";
   if (set === "12345") return "Weekdays";
   if (set === "06") return "Weekends";
-  const names = on.map((d) => DAYS[d]);
+  const names = on.map((d) => (on.length > 2 ? SHORT : DAYS)[d]);
   return names.length === 1
     ? `${names[0]}s`
     : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
@@ -33,14 +37,14 @@ const PARTS: Record<DayPart, string> = {
 
 export const reminders = {
   title: "Reminders",
-  lede: "None are on unless you turn them on.",
+  lede: "Quiet notes from your phone, if you want them.",
   evening: {
     title: "Evening reminder",
     detail: "A quiet nudge to look back at your day",
   },
   nudge: {
     title: "Daytime nudge",
-    detail: "For a time of day when wanting things is strongest",
+    detail: "For the time when things tempt you most",
     /**
      * What stands out in their own notes (core `whenItComesIn`): a weekday, a part of the day, or
      * both. Those are counted apart, so this never claims "Saturday mornings". It is an offer:
@@ -54,8 +58,26 @@ export const reminders = {
     accept: "Yes, remind me then",
     decline: "No, thank you",
   },
-  time: "Time",
-  days: { label: "Days", short: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], names: DAYS },
+  /** Opens the time and the days, under the line that says them. */
+  change: "Change time or days",
+  time: {
+    label: "Time",
+    hourLater: "One hour later",
+    hourEarlier: "One hour earlier",
+    minutesLater: "15 minutes later",
+    minutesEarlier: "15 minutes earlier",
+    am: "AM",
+    pm: "PM",
+    /** Read out in place of the letters. */
+    morning: "AM, before noon",
+    evening: "PM, after noon",
+  },
+  days: {
+    label: "Days",
+    short: SHORT,
+    names: DAYS,
+    every: "Every day",
+  },
   noDays: "Pick at least one day, or turn this off.",
   /** One line for the Settings list: "8:00 PM, every day". */
   summary: (time: string, weekdays: readonly number[]) =>
@@ -65,10 +87,10 @@ export const reminders = {
     detail: "Reminders can show on your lock screen, so they never say what Clearing is about.",
   },
   permission: {
-    /** Before the phone's own question. */
-    ask: "Your phone will ask if Clearing can send notifications. Say yes to get this reminder.",
-    blockedTitle: "Your phone is blocking this",
-    blocked: "Notifications are off for Clearing. You can turn them on in your phone's settings.",
+    /** Shown until the phone has asked its own question. */
+    ask: "The first time you turn one on, your phone will ask about notifications. Choose Allow.",
+    blockedTitle: "Notifications are off for Clearing",
+    blocked: "Your phone won't show a reminder until you turn them on in its settings.",
     open: "Open phone settings",
   },
   browser:
@@ -77,7 +99,7 @@ export const reminders = {
 
 function lowerFirst(text: string): string {
   // Day names keep their capital; "Every day" and the like join a sentence.
-  return DAYS.some((d) => text.startsWith(d)) ? text : text[0]!.toLowerCase() + text.slice(1);
+  return SHORT.some((d) => text.startsWith(d)) ? text : text[0]!.toLowerCase() + text.slice(1);
 }
 
 /**
