@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { BackHandler } from "react-native";
+import { BackHandler, Platform, StyleSheet } from "react-native";
+import { space } from "@/theme";
 import { StepSwap } from "./motion";
 import { Screen } from "./screen";
 import type { ScreenProps } from "./screen";
@@ -13,6 +14,8 @@ export interface FlowProps extends Pick<ScreenProps, "onClose" | "action" | "foo
   progress: number;
   /** The step before this one. Leave out on the first step: back then closes the flow. */
   onBack?: () => void;
+  /** A small line above the title, such as the date being written about. */
+  over?: string;
   title: string;
   help?: string;
   children?: ReactNode;
@@ -27,6 +30,7 @@ export function Flow({
   progress,
   onBack,
   onClose,
+  over,
   title,
   help,
   children,
@@ -37,7 +41,7 @@ export function Flow({
 
   const goBack = onBack ?? onClose;
   useEffect(() => {
-    if (!goBack) return;
+    if (!goBack || Platform.OS === "web") return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       goBack();
       return true;
@@ -48,6 +52,11 @@ export function Flow({
   return (
     <Screen {...screen} back={onBack} onClose={onClose} progress={progress}>
       <StepSwap stepKey={step} direction={shown.back ? "back" : "forward"}>
+        {over ? (
+          <T as="small" tone="inkSoft" style={styles.over}>
+            {over}
+          </T>
+        ) : null}
         <T as="title">{title}</T>
         {help ? <T tone="inkSoft">{help}</T> : null}
         {children}
@@ -55,3 +64,7 @@ export function Flow({
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  over: { marginBottom: -space.m },
+});

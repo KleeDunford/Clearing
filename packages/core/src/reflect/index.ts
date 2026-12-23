@@ -4,7 +4,9 @@
  */
 import { applyChanges, list, put, remove } from "../data";
 import { rewardReflection } from "../glade";
+import { ownReframes } from "../reframes";
 import { addDays, journalDateFor } from "../time";
+import { lineFor } from "../today";
 import type {
   Belief,
   CameIn,
@@ -181,6 +183,19 @@ export function guessAndEnd(
       : [];
   });
   return rated.at(-1) ?? null;
+}
+
+/**
+ * Something kind they wrote on another day or put in their notebook, to read again tonight.
+ * A different one each evening, as far as there are any. Null before they have written one.
+ */
+export function pastThought(data: Data, date: DateKey): { text: string; on: DateKey } | null {
+  const notes = [
+    ...list(data, "reflections").map((r) => ({ text: r.reframe, on: r.id })),
+    ...ownReframes(data).map((w) => ({ text: w.text, on: journalDateFor(w.createdAt) })),
+  ].filter((note) => note.text && note.on !== date);
+  const [first, ...rest] = notes;
+  return first ? lineFor([first, ...rest], date) : null;
 }
 
 /* ------------------------------------------------------------------ saving */

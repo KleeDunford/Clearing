@@ -10,12 +10,10 @@ type When = "today" | "yesterday";
 
 export const reflect = {
   title: (when: When) => (when === "today" ? "Look back on today" : "Look back on yesterday"),
-  progress: (step: number, total: number) => `Step ${step} of ${total}`,
   nav: {
     continue: "Continue",
     skip: "Skip this",
-    back: "Back",
-    /** On every step: what is there so far is a full look-back. */
+    /** What is there so far is a full look-back. */
     saveNow: "Save and stop here",
     save: "Save my day",
     leave: {
@@ -29,12 +27,11 @@ export const reflect = {
 
   cameIn: {
     title: (when: When) => (when === "today" ? "What came in today?" : "What came in yesterday?"),
-    body: "Bought, free, given or found. It all counts, and none of it is held against you.",
-    /** The one-tap day. Shown while both lists are empty. */
-    quiet: {
-      label: "Nothing came in, nothing went out",
-      detail: "A quiet day is a full look-back",
-    },
+    body: "It all counts, and none of it is held against you.",
+    /** The one-tap day, and the way on when only half of that is true. While both lists are empty. */
+    quiet: "Nothing came in or went out",
+    onlyOut: "Something went out",
+    /** The way on, when something went out already. */
     nothing: "Nothing came in",
     add: "Add something",
     what: { label: "What was it?", help: "You don't have to name it.", placeholder: "A lamp" },
@@ -45,7 +42,7 @@ export const reflect = {
       gift: "Given to me",
       found: "Found",
     } satisfies Record<Route, string>,
-    fromPause: "From your Pause",
+    fromPause: "from your Pause",
     /** Things that tempted them and stayed where they were. */
     left: {
       label: "Did anything tempt you that you left behind?",
@@ -59,7 +56,7 @@ export const reflect = {
   wentOut: {
     title: (when: When) =>
       when === "today" ? "Did anything go out today?" : "Did anything go out yesterday?",
-    body: "Big or small. If nothing did, that's fine too.",
+    body: "If nothing did, that's fine too.",
     nothing: "Nothing went out",
     add: "Add something",
     what: { label: "What was it?", help: "You don't have to name it.", placeholder: "Old papers" },
@@ -72,13 +69,15 @@ export const reflect = {
       sell: "Sold",
       return: "Returned",
     } satisfies Record<WayOut, string>,
-    fromSort: "From your sort",
+    fromSort: "from your sort",
     /** Next to a pile that was to leave that day (core's `isPlanned`). */
     planned: "You planned for this to leave. Take it off the list if it's still at home.",
   },
 
   /** For an entry they chose not to name. */
   unnamed: "Something",
+  addAnother: "Add another",
+  changeItem: "Opens it so you can change it",
   removeItem: (what: string) => `Remove ${what || "this"}`,
 
   felt: {
@@ -128,12 +127,20 @@ export const reflect = {
     ] satisfies Lines,
     label: "In your own words",
     placeholder: "I'm learning, and this day was part of it",
+    /** Over something they wrote before. */
+    past: (date: string) => `You wrote this on ${date}`,
+    /** Folded away: one card from the library. */
+    read: "Or read one instead",
   },
 
   day: {
     title: (when: When) =>
       when === "today" ? "How was the day overall?" : "How was yesterday overall?",
     body: "This is about the day, not about you.",
+    /** After the one tap, when the day is saved already. */
+    quietBody: "Your day is saved. This is extra.",
+    /** After the one tap, for a quiet day with more to it. */
+    more: "Write a little more",
     ratings: {
       1: "Hard",
       2: "A bit hard",

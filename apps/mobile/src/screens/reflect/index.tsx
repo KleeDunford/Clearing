@@ -1,9 +1,55 @@
-import { Screen, T } from "@/components";
+import { reflect } from "@clearing/content/reflect";
+import { canReflectOn, journalDateFor } from "@clearing/core";
+import type { DateKey } from "@clearing/core";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { Button, Empty, Screen } from "@/components";
+import { store, useNow } from "@/data";
+import { now } from "@/services/clock";
+import { DayPage } from "./day-page";
+import { WriteLookBack } from "./look-back";
 
+/** `/reflect/2027-01-05`, or `/reflect/today`. */
 export function ReflectScreen({ date }: { date: string }) {
+  return <Day key={date} date={date} />;
+}
+
+/**
+ * One day. A day with a look-back opens to read, whole, and can be changed from there while it is
+ * open. A day without one opens to write. Any other day says kindly that it has closed.
+ */
+function Day({ date: asked }: { date: string }) {
+  const router = useRouter();
+  const time = useNow();
+  // "Today" stays the day it was when this opened, also when 4 am goes by.
+  const [date] = useState<DateKey>(() => (asked === "today" ? journalDateFor(now()) : asked));
+  const [view, setView] = useState<"read" | "write" | "closed">(() =>
+    store.getData().reflections[date] ? "read" : canReflectOn(date, now()) ? "write" : "closed",
+  );
+  const [rereading] = useState(view === "read");
+  const leave = () => (router.canGoBack() ? router.back() : router.replace("/"));
+
+  if (view === "read")
+    return (
+      <DayPage
+        date={date}
+        onChange={canReflectOn(date, time) ? () => setView("write") : undefined}
+      />
+    );
+  if (view === "write")
+    return (
+      <WriteLookBack
+        date={date}
+        onLeave={rereading ? () => setView("read") : leave}
+        onDone={rereading ? () => setView("read") : () => router.dismissTo("/")}
+      />
+    );
+  const { title, body, button } = reflect.tooOld;
   return (
-    <Screen title="Reflect" back>
-      <T>{date}</T>
+    <Screen back>
+      <Empty art="notebook" title={title} body={body}>
+        <Button label={button} onPress={() => router.replace("/reflect/today")} />
+      </Empty>
     </Screen>
   );
 }

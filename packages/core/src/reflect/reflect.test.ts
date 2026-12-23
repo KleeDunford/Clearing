@@ -11,6 +11,7 @@ import {
   guessAndEnd,
   isPlanned,
   isQuiet,
+  pastThought,
   reflectionsByMonth,
   reflectSteps,
   saveReflection,
@@ -201,6 +202,27 @@ test("kinds of reason stay hidden until they have been explained", () => {
   );
   expect(beliefsIntroduced(data(...week.slice(1)))).toBe(false);
   expect(beliefsIntroduced(data(...week))).toBe(true);
+});
+
+test("their own words from other days come back, a different one each evening", () => {
+  expect(pastThought(emptyData(), DAY)).toBeNull();
+  const wrote = (id: string, reframe: string) =>
+    put("reflections", { id, ...stamps, reframe } as Collections["reflections"]);
+  const d = data(
+    wrote("2027-01-02", "I can wait a day"),
+    wrote("2027-01-03", ""),
+    wrote(DAY, "Tonight's own words"),
+    put("ownWords", {
+      id: "w",
+      kind: "reframe",
+      text: "Enough is plenty",
+      createdAt: new Date("2027-01-04T01:00:00").getTime(),
+    } as Collections["ownWords"]),
+  );
+  const nights = [DAY, "2027-01-06"].map((date) => pastThought(d, date)!);
+  expect(nights.map((n) => n.on).sort()).not.toContain(DAY);
+  expect(nights[0]).not.toEqual(nights[1]);
+  expect(pastThought(data(wrote(DAY, "Tonight's own words")), DAY)).toBeNull();
 });
 
 test("closing words fit the day, and a hard day leads to help", () => {
