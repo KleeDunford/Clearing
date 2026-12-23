@@ -3,22 +3,28 @@ import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useCallback, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode, Ref } from "react";
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { radius, size, space, useTheme } from "@/theme";
+import { gap, radius, size, space, useRoom, useTheme } from "@/theme";
+import { useFoot } from "./foot";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
 import { PlaceContext, useScreenPlace } from "./place";
-import { ProgressBar } from "./progress";
+import { ProgressBar, progressWords } from "./progress";
 import type { Progress } from "./progress";
 import { Tap } from "./pressable";
 import { Reveal, useRevealIn } from "./reveal";
+import { spoken } from "./spoken";
 import { ScrollToTop } from "./step";
 import { T } from "./text";
 
 export interface ScreenProps {
   children: ReactNode;
+  /** A picture from edge to edge behind the clock and the battery, for a page without a bar. */
+  hero?: ReactNode;
+  /** A small line over the title: a date, or what the page belongs to. */
+  over?: string;
   /** Serif title at the top of the content. */
   title?: string;
   /** One quiet line under the title. */
@@ -38,8 +44,15 @@ export interface ScreenProps {
   pageTitle?: string;
   /** An icon button at the top right. */
   action?: { icon: IconName; label: string; onPress: () => void };
-  /** Buttons that stay at the bottom of the screen. */
+  /**
+   * Buttons that stay at the bottom of the screen: the main one, then the quieter ones. Where they
+   * would take more than a third of the height they come after the page instead.
+   */
   footer?: ReactNode;
+  /** For flows: which step this is, so the footer is measured afresh. */
+  step?: string;
+  /** Room for <Columns>, on a screen that has two of them from 768 px. */
+  wide?: boolean;
   scroll?: boolean;
   scrollRef?: Ref<ScrollViewInstance>;
   testID?: string;
@@ -58,6 +71,8 @@ export function Screen({ pageTitle, ...props }: ScreenProps) {
 
 function Frame({
   children,
+  hero,
+  over,
   title,
   lede,
   back,
@@ -66,6 +81,8 @@ function Frame({
   progress,
   action,
   footer,
+  step,
+  wide,
   scroll = true,
   scrollRef,
   testID,
@@ -78,32 +95,38 @@ function Frame({
   const scrollToTop = useCallback(() => scroller.current?.scrollTo({ y: 0, animated: false }), []);
   const { reveal, onScroll } = useRevealIn(scroller);
   const below = useMoreBelow();
+  const foot = useFoot(step);
+  const across = { maxWidth: wide ? size.wide : size.page };
   const goBack =
     typeof back === "function"
       ? back
       : () => (router.canGoBack() ? router.back() : router.replace(backTo));
+  // Without a bar the words start lower down, if the phone can spare it.
+  const noBar = { paddingTop: useRoom().height < SMALL ? space.m : space.xl };
+  const top = hero ? styles.underHero : noBar;
   const hasBar = !!back || !!onClose || !!action || progress !== undefined;
   const body = (
-    <View style={styles.body}>
-      {title || lede ? (
-        <View style={styles.heading}>
-          {title ? <T as="title">{title}</T> : null}
-          {lede ? <T tone="inkSoft">{lede}</T> : null}
-        </View>
-      ) : null}
+    <View style={[styles.body, across]}>
+      <Heading over={over} title={title} lede={lede} progress={progress} />
       <ScrollToTop value={scrollToTop}>
         <Reveal value={reveal}>{children}</Reveal>
       </ScrollToTop>
     </View>
   );
+  const buttons = footer ? (
+    <View onLayout={foot.onLayout} style={[styles.footerInner, across]}>
+      {footer}
+    </View>
+  ) : null;
+  const stays = foot.stays || !scroll;
   return (
     <KeyboardAvoidingView
       behavior="padding"
-      style={[styles.page, { backgroundColor: color.page, paddingTop: insets.top }]}
+      style={[styles.page, { backgroundColor: color.page, paddingTop: hero ? 0 : insets.top }]}
       testID={testID}
     >
       {hasBar && (
-        <View style={styles.bar}>
+        <View style={[styles.bar, { maxWidth: across.maxWidth + 2 * size.margin }]}>
           {back ? (
             <Tap onPress={goBack} accessibilityLabel={kitWords.back} style={styles.barButton}>
               <Icon name="arrow-left" />
@@ -135,7 +158,7 @@ function Frame({
         <ScrollView
           ref={scroller}
           style={styles.fill}
-          contentContainerStyle={[styles.scroll, !hasBar && styles.noBar]}
+          contentContainerStyle={[styles.scroll, !hasBar && top]}
           keyboardShouldPersistTaps="handled"
           onScroll={(e) => {
             onScroll(e);
@@ -145,12 +168,14 @@ function Frame({
           onContentSizeChange={(_width, height) => below.measure({ all: height })}
           scrollEventThrottle={32}
         >
+          {hero ? <View style={styles.hero}>{hero}</View> : null}
           {body}
+          {buttons && !stays ? <View style={styles.after}>{buttons}</View> : null}
         </ScrollView>
       ) : (
-        <View style={[styles.fill, styles.scroll, !hasBar && styles.noBar]}>{body}</View>
+        <View style={[styles.fill, styles.scroll, !hasBar && top]}>{body}</View>
       )}
-      {footer ? (
+      {buttons && stays ? (
         <View
           style={[
             styles.footer,
@@ -163,10 +188,45 @@ function Frame({
             scroll && below.more && { boxShadow: `0 -8px 14px -6px ${isDark ? "#000A" : "#0003"}` },
           ]}
         >
-          <View style={styles.footerInner}>{footer}</View>
+          {buttons}
         </View>
       ) : null}
     </KeyboardAvoidingView>
+  );
+}
+
+/** The top of a page or a step: a small line, the title, and a few words. The same gaps everywhere. */
+export function Heading({
+  over,
+  title,
+  lede,
+  progress,
+}: {
+  over?: string;
+  title?: string;
+  lede?: string;
+  progress?: Progress;
+}) {
+  if (!over && !title && !lede) return null;
+  // A phone goes to the title, past the line over it and the bar at the top. (Browsers: readWith.)
+  const heard = spoken(title, over, progress !== undefined && progressWords(progress));
+  return (
+    <View style={styles.heading}>
+      {over ? (
+        <T as="small" tone="inkSoft" style={styles.over}>
+          {over}
+        </T>
+      ) : null}
+      {title ? (
+        <T
+          as="title"
+          accessibilityLabel={Platform.OS === "web" || heard === title ? undefined : heard}
+        >
+          {title}
+        </T>
+      ) : null}
+      {lede ? <T tone="inkSoft">{lede}</T> : null}
+    </View>
   );
 }
 
@@ -187,16 +247,22 @@ function useMoreBelow() {
   return { more, measure, onScroll };
 }
 
+/** A height in words: a small phone, or a middling one with large text. */
+const SMALL = 560;
+/** Between the parts of a page that have no wrapper of their own. */
+const BETWEEN = space.l;
+
 const styles = StyleSheet.create({
   page: { flex: 1 },
   fill: { flex: 1 },
+  // The arrow and the X are drawn in from the edge of their buttons. This puts the ink of the arrow
+  // on the edge of the title, on a phone and on a page that stops growing.
   bar: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: space.s,
+    paddingHorizontal: size.margin - (size.target - 24) / 2 - 4,
     minHeight: 56,
     width: "100%",
-    maxWidth: size.page + 32,
     alignSelf: "center",
   },
   barButton: {
@@ -209,17 +275,20 @@ const styles = StyleSheet.create({
   barMiddle: { flex: 1, paddingHorizontal: space.s },
   scroll: {
     flexGrow: 1,
-    paddingHorizontal: space.xl - 2,
+    paddingHorizontal: size.margin,
     paddingTop: space.s,
     paddingBottom: space.xxl,
   },
-  noBar: { paddingTop: space.xl },
-  heading: { gap: space.s, marginBottom: space.xs },
-  body: { width: "100%", maxWidth: size.page, alignSelf: "center", gap: space.l, flexGrow: 1 },
+  underHero: { paddingTop: 0 },
+  hero: { marginHorizontal: -size.margin, marginBottom: space.l },
+  heading: { gap: gap.under, marginBottom: gap.group - BETWEEN },
+  over: { marginBottom: gap.overTitle - gap.under },
+  body: { width: "100%", alignSelf: "center", gap: BETWEEN, flexGrow: 1 },
   footer: {
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingTop: space.m,
-    paddingHorizontal: space.xl - 2,
+    paddingHorizontal: size.margin,
   },
-  footerInner: { width: "100%", maxWidth: size.page, alignSelf: "center", gap: space.s },
+  after: { paddingTop: gap.group },
+  footerInner: { width: "100%", alignSelf: "center", gap: space.s },
 });

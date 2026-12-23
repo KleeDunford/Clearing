@@ -2,9 +2,8 @@ import { addDays, formatDate, maybeRevisitDate } from "@clearing/core";
 import type { MaybeBox } from "@clearing/core";
 import { maybeWords } from "@clearing/content/maybe";
 import { StyleSheet, View } from "react-native";
-import { Field, T } from "@/components";
+import { Field, T, Taped } from "@/components";
 import { useToday } from "@/data";
-import { Taped } from "@/screens/notebook/taped";
 import { space } from "@/theme";
 import { DateChoice } from "./date-choice";
 

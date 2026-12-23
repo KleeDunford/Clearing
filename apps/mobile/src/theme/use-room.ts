@@ -1,5 +1,6 @@
 import { useWindowDimensions } from "react-native";
 import { useTheme } from "./index";
+import { from } from "./tokens";
 
 /** As far as <T> lets the phone's own text size grow the words. */
 const MOST = 1.6;
@@ -13,4 +14,10 @@ export function useRoom() {
   const { width, height, fontScale } = useWindowDimensions();
   const scale = textScale * Math.min(Math.max(fontScale, 1), MOST);
   return { width: width / scale, height: height / scale, scale };
+}
+
+/** `wide`: room for two columns. `desk`: the tabs are down the left side too. */
+export function useWide() {
+  const { width } = useWindowDimensions();
+  return { wide: width >= from.wide, desk: width >= from.desk };
 }

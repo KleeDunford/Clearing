@@ -11,7 +11,7 @@ export interface TProps extends TextProps {
   as?: TypeRole;
   tone?: keyof Pick<
     Colors,
-    "ink" | "inkSoft" | "inkQuiet" | "brand" | "onBrand" | "gold" | "clay" | "water"
+    "ink" | "inkSoft" | "inkQuiet" | "brand" | "onBrand" | "onMain" | "gold" | "clay" | "water"
   >;
   center?: boolean;
   /**
@@ -39,6 +39,17 @@ export const roomy = {
 const evenLines = { textWrap: "balance" } as object;
 const noStrays = { textWrap: "pretty" } as object;
 
+/**
+ * Large serif words are easy to read already. They grow about half as much as the rest, so that a
+ * greeting doesn't push the page off a small phone.
+ */
+const SERIF_GROWS = 0.6;
+const isSerif = (as: TypeRole) =>
+  type[as].family === font.serif || type[as].family === font.serifItalic;
+/** What the text-size setting does to one kind of text. */
+export const scaleOf = (as: TypeRole, textScale: number) =>
+  isSerif(as) ? 1 + (textScale - 1) * SERIF_GROWS : textScale;
+
 /** 0 for text that isn't a heading. A screen can take the role away from large text. */
 function levelOf(as: TypeRole, role: TextProps["accessibilityRole"], level?: number) {
   if (level) return level;
@@ -51,10 +62,11 @@ function levelOf(as: TypeRole, role: TextProps["accessibilityRole"], level?: num
 export function T({ as = "body", tone = "ink", center, level, ref, style, ...rest }: TProps) {
   const { color, textScale } = useTheme();
   const t = type[as];
+  const scale = scaleOf(as, textScale);
   const base: TextStyle = {
     fontFamily: t.family,
-    fontSize: t.size * textScale,
-    lineHeight: t.line * textScale,
+    fontSize: t.size * scale,
+    lineHeight: t.line * scale,
     color: color[tone],
     textAlign: center ? "center" : undefined,
   };
@@ -78,7 +90,7 @@ export function T({ as = "body", tone = "ink", center, level, ref, style, ...res
       {...rest}
       ref={node}
       style={[
-        t.family !== font.serif && roomy,
+        !isSerif(as) && roomy,
         Platform.OS === "web" && (heading ? evenLines : noStrays),
         base,
         style,

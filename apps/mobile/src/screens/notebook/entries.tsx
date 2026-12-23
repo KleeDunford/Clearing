@@ -5,11 +5,10 @@ import { beliefLabels } from "@clearing/content/reframes";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Image, StyleSheet, View } from "react-native";
-import { Icon, Photo, T, Tap } from "@/components";
+import { Icon, Photo, T, Tap, Taped } from "@/components";
 import { isVisitor, VisitorPortrait } from "@/screens/glade/art/characters";
 import { usePhoto } from "@/services/photos";
 import { font, space, type, useTheme } from "@/theme";
-import { Taped } from "./taped";
 
 /** What the person wrote themselves, in the notebook's own hand. */
 export function Written({ children }: { children: string }) {

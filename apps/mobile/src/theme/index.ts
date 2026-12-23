@@ -6,7 +6,7 @@ import { dark, light, paperAtNight, TEXT_SCALE } from "./tokens";
 import type { Colors } from "./tokens";
 
 export * from "./tokens";
-export { useRoom } from "./use-room";
+export { useRoom, useWide } from "./use-room";
 
 export interface Theme {
   color: Colors;

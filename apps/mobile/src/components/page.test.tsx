@@ -68,12 +68,7 @@ it("goes to the title of a page that opens, and back to the button that opened i
 
 it("says the line over the question and the step along with the question", async () => {
   await render(
-    <Flow
-      step="a"
-      progress={{ at: 3, of: 8 }}
-      above={<T as="label">Kitchen</T>}
-      title="How was it?"
-    >
+    <Flow step="a" progress={{ at: 3, of: 8 }} over="Kitchen" title="How was it?">
       <T>Words</T>
     </Flow>,
   );

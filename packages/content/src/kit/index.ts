@@ -5,6 +5,19 @@ export const kitWords = {
   back: "Back",
   close: "Close",
   goBack: "Go back",
+  /** The main button of a step, and the plain words under it when the step can be left empty. */
+  next: "Continue",
+  skip: "Skip",
+  /** Over a pale sample on an empty page. */
+  example: "An example",
+  /** The glass that says how something feels. */
+  glass: {
+    /** In place of the number, until it is touched. */
+    hint: "Tap the glass",
+    /** For screen readers. `end` is the word for the bottom or the top, at 0 and at 10. */
+    none: "Not answered yet",
+    of: (level: number, end = "") => `${level} of 10${end && `, ${end}`}`,
+  },
   progress: "Progress",
   /** Said after the title of a step, to someone who listens to the app. */
   step: (at: number, of: number) => `Step ${at} of ${of}`,

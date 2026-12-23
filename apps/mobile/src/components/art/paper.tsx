@@ -119,7 +119,8 @@ export function Ruled({
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginHorizontal: space.xs },
+  // A note, not a banner: on a wide page it keeps the width of a piece of paper.
+  wrap: { marginHorizontal: space.xs, maxWidth: 440 },
   taped: { marginTop: space.m },
   paper: { borderRadius: 3, borderWidth: 1, padding: space.s + 2 },
   tape: { position: "absolute", top: -13, alignSelf: "center", pointerEvents: "none" },

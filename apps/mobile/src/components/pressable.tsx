@@ -4,9 +4,9 @@ import { Platform, Pressable, StyleSheet } from "react-native";
 import type {
   FocusEvent,
   GestureResponderEvent,
-  PressableInstance,
   PressableProps,
   StyleProp,
+  ViewInstance,
   ViewStyle,
 } from "react-native";
 import { tap } from "@/services/haptics";
@@ -18,7 +18,7 @@ import { isDoubleTap, useShownAt } from "./steady";
 import { bothRefs } from "./step";
 
 export interface TapProps extends Omit<PressableProps, "style" | "ref"> {
-  ref?: Ref<PressableInstance>;
+  ref?: Ref<ViewInstance>;
   style?: StyleProp<ViewStyle>;
   /** Off for buttons that give their own feedback. */
   haptic?: boolean;
