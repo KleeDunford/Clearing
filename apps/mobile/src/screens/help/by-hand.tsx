@@ -8,7 +8,7 @@ import { size, space, useTheme } from "@/theme";
 import { plainly } from "./device";
 
 /** "Call" and "Text" get a column of their own, so the numbers stand under each other. */
-const COLUMN = 52;
+const COLUMN = 40;
 
 /** A number to use on any phone, or an address to type: large, easy to select, easy to copy. */
 export function ByHand({ action, both }: { action: HelpAction; both?: boolean }) {
@@ -63,7 +63,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
-    columnGap: space.m,
+    // The longest number and Copy fit on one line in half a tablet's width.
+    columnGap: space.xs,
     minHeight: size.target,
   },
   words: {
@@ -80,7 +81,7 @@ const styles = StyleSheet.create({
     gap: space.s,
     marginLeft: "auto",
     // As wide as "Copied", or it would move when it is pressed.
-    minWidth: 92,
+    minWidth: 84,
     justifyContent: "flex-end",
   },
 });
