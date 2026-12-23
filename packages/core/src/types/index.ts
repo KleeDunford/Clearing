@@ -264,6 +264,8 @@ export interface Reflection extends Stamped {
   reframe: string;
   /** They chose to be shown that thought again on other evenings. Without it, it stays in its day. */
   keepThought?: boolean;
+  /** A thing was taken out of the closed day, so its page doesn't claim that nothing came or went. */
+  thingsTakenOut?: boolean;
   /** What they wanted to remember about the day: a note, about anything at all. Optional. */
   learned: string;
   /** 1 hard … 5 good. */

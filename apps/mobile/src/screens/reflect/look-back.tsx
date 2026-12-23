@@ -3,27 +3,27 @@ import { formatDate, isQuiet } from "@clearing/core";
 import type { DateKey, ReflectStep } from "@clearing/core";
 import { useState } from "react";
 import type { ComponentType } from "react";
-import { StyleSheet } from "react-native";
 import { Button, Flow, Sheet, T } from "@/components";
+import type { FlowProps } from "@/components";
 import { useData } from "@/data";
-import { space } from "@/theme";
 import { broughtBy, Ending, Goodnight } from "./ending";
 import { CameInStep } from "./steps/came-in";
 import { DayStep } from "./steps/day";
 import { FeltStep } from "./steps/felt";
-import { ThoughtStep } from "./steps/thought";
+import { ThoughtStep, useQuestion } from "./steps/thought";
 import { WentOutStep } from "./steps/went-out";
 import { useLookBack } from "./use-look-back";
 import type { LookBack } from "./use-look-back";
 import { useWhen } from "./when";
+import type { When } from "./when";
 
 const { nav } = reflect;
 const STEPS: Record<ReflectStep, ComponentType<LookBack>> = {
   cameIn: CameInStep,
   wentOut: WentOutStep,
+  day: DayStep,
   felt: FeltStep,
   thought: ThoughtStep,
-  day: DayStep,
 };
 
 /** Writes one day's look-back, or changes it, from the first question to the end of the evening. */
@@ -42,11 +42,11 @@ export function WriteLookBack({
   const { step } = book;
   const data = useData();
   const when = useWhen(date);
+  const question = useQuestion(book.draft);
   const [leaving, setLeaving] = useState(false);
-
   const stay = () => setLeaving(false);
 
-  const page = () => {
+  const page = (): Omit<FlowProps, "step" | "progress"> => {
     if (step === "done") {
       const visit = broughtBy(book.before, data, date);
       return {
@@ -57,18 +57,12 @@ export function WriteLookBack({
       };
     }
     const Step = STEPS[step];
-    const { title, body } = reflect[step];
     return {
-      above: step === "cameIn" && (
-        <T as="small" tone="inkSoft" style={styles.date}>
-          {formatDate(date)}
-        </T>
-      ),
-      title: typeof title === "string" ? title : title(when),
-      help: step === "day" && book.quiet ? reflect.day.quietBody : body,
+      ...headOf(book, when, question),
+      ...buttonsOf(book),
       onBack: book.back,
-      onClose: () => (book.changed ? setLeaving(true) : onLeave()),
-      footer: <Onward book={book} />,
+      // After the one tap everything on the page is saved as it is written.
+      onClose: () => (book.changed && !book.quiet ? setLeaving(true) : onLeave()),
       children: <Step {...book} />,
     };
   };
@@ -76,68 +70,87 @@ export function WriteLookBack({
   return (
     <>
       <Flow step={step} progress={book.progress} testID="look-back" {...page()} />
-      <Sheet open={leaving} onClose={stay} title={nav.leave.title} closeButton={false}>
-        <T>{nav.leave.body}</T>
-        <Button
-          label={nav.leave.save}
-          onPress={() => {
-            stay();
-            book.finish();
-          }}
-        />
-        <Button label={nav.leave.stay} kind="secondary" onPress={stay} />
-        <Button
-          label={nav.leave.leave}
-          kind="quiet"
-          onPress={() => {
-            stay();
-            book.discard();
-            onLeave();
-          }}
-        />
+      <Sheet
+        open={leaving}
+        onClose={stay}
+        title={nav.leave.title}
+        buttons={
+          <>
+            <Button
+              label={nav.leave.save}
+              onPress={() => {
+                stay();
+                book.finish();
+              }}
+            />
+            <Button
+              label={nav.leave.later}
+              kind="secondary"
+              onPress={() => {
+                stay();
+                onLeave();
+              }}
+            />
+            <Button
+              label={nav.leave.discard}
+              kind="danger"
+              onPress={() => {
+                stay();
+                book.discard();
+                onLeave();
+              }}
+            />
+          </>
+        }
+      >
+        <T>{nav.leave.body(when)}</T>
       </Sheet>
     </>
   );
 }
 
-/** The buttons at the bottom. Where there is something to say yes or no to, they are the answer. */
-function Onward({ book }: { book: LookBack }) {
-  const { step, draft } = book;
-  const next = book.next;
+/** The question of a step, with a line over it where that says which day or what it is for. */
+function headOf(
+  { step, draft, quiet }: LookBack,
+  when: When,
+  question: string,
+): Pick<FlowProps, "over" | "title" | "help"> {
+  if (step === "thought") return { over: reflect.thought.over, title: question };
+  if (step === "day" && quiet)
+    return { over: reflect.day.saved, title: reflect.day.title(when), help: reflect.day.quietBody };
+  if (step === "done") return { title: reflect.closing.title };
+  const { title, body } = reflect[step];
+  return {
+    over: step === "cameIn" ? formatDate(draft.id) : undefined,
+    title: title(when),
+    help: body,
+  };
+}
+
+/** What to press. Where there is something to say yes or no to, the buttons are the answer. */
+function buttonsOf(book: LookBack): Pick<FlowProps, "next" | "footer" | "skip"> {
+  const { step, draft, next } = book;
   if (step === "cameIn" && isQuiet(draft))
-    return (
-      <>
-        <Button label={reflect.cameIn.quiet} onPress={book.saveQuiet} />
-        <Button label={reflect.cameIn.onlyOut} kind="secondary" onPress={next} />
-      </>
-    );
+    return {
+      next: { label: reflect.cameIn.quiet, onPress: book.saveQuiet },
+      footer: <Button label={reflect.cameIn.onlyOut} kind="secondary" onPress={next} />,
+    };
   if (step === "day" && book.quiet)
-    return (
-      <>
-        <Button
-          label={draft.dayRating ? nav.continue : nav.skip}
-          kind={draft.dayRating ? "primary" : "secondary"}
-          onPress={next}
-        />
-        {!book.short && <Button label={reflect.day.more} kind="quiet" onPress={book.writeMore} />}
-      </>
-    );
-  if (step === "day") return <Button label={nav.save} onPress={book.finish} />;
+    return {
+      next: { onPress: book.finish },
+      skip: { label: reflect.day.more, onPress: book.writeMore },
+    };
+  if (book.last) return { next: { label: nav.save, onPress: book.finish } };
   const nothing =
     step === "cameIn" && !draft.cameIn.length
       ? reflect.cameIn.nothing
       : step === "wentOut" && !draft.wentOut.length
         ? reflect.wentOut.nothing
-        : null;
-  return (
-    <>
-      <Button label={nothing ?? nav.continue} onPress={next} />
-      <Button label={nav.saveNow} kind="quiet" onPress={book.finish} />
-    </>
-  );
+        : undefined;
+  // Things the app wrote on the next page are seen before they are saved.
+  const unseen = step === "cameIn" && !book.seen.includes("wentOut") && draft.wentOut.length > 0;
+  return {
+    next: { label: nothing, onPress: next },
+    skip: unseen ? undefined : { label: nav.saveNow, onPress: book.finish },
+  };
 }
-
-const styles = StyleSheet.create({
-  /** Close to the title it belongs to. */
-  date: { marginBottom: -space.m },
-});

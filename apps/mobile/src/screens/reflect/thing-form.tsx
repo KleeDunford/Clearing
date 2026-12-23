@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import { Card, Chips, Field, T } from "@/components";
+import { Card, Chips, Field, Group } from "@/components";
 import type { Option } from "@/components";
 import { Enter } from "@/components/motion";
 import { space } from "@/theme";
@@ -23,8 +23,8 @@ export function ThingForm<Way extends string>({
   what: string;
   onWhat: (what: string) => void;
   ways: readonly Option<Way>[];
-  way: Way;
-  onWay: (way: Way) => void;
+  way: Way | null;
+  onWay: (way: Way | null) => void;
   onDone: () => void;
   onRemove: () => void;
 }) {
@@ -40,16 +40,15 @@ export function ThingForm<Way extends string>({
           returnKeyType="done"
           onSubmitEditing={onDone}
         />
-        <View style={styles.how}>
-          <T as="label">{words.how}</T>
+        <Group label={words.how}>
           <Chips
             single
             label={words.how}
             options={ways}
-            value={[way]}
-            onChange={([next]) => next && onWay(next)}
+            value={way ? [way] : []}
+            onChange={([next = null]) => onWay(next)}
           />
-        </View>
+        </Group>
         <View style={styles.corner}>
           <Remove what={what.trim()} onPress={onRemove} />
         </View>
@@ -60,6 +59,5 @@ export function ThingForm<Way extends string>({
 
 const styles = StyleSheet.create({
   around: { marginVertical: space.m },
-  how: { gap: space.s },
   corner: { position: "absolute", top: space.xs, right: space.s },
 });

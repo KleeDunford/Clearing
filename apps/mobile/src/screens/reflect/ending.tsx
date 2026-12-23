@@ -1,12 +1,12 @@
 import { glade, rewardLine, visitorWords, visitText } from "@clearing/content/glade";
 import { reflect } from "@clearing/content/reflect";
-import { closingFor, followOn, lineFor, rewardSummary } from "@clearing/core";
+import { followOn, lineInTurn, rewardSummary } from "@clearing/core";
 import type { Data, DateKey, ReflectionDraft, Visit } from "@clearing/core";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Icon, T, Tap } from "@/components";
+import { Button, Icon, T, Tap, Written } from "@/components";
 import type { IconName } from "@/components";
 import { Spot } from "@/components/art";
 import { Settle } from "@/components/motion";
@@ -17,7 +17,6 @@ import { useGlade } from "@/screens/glade/use-glade";
 import { radius, space, useTheme } from "@/theme";
 import { Later } from "./later";
 import { opening } from "./opening";
-import { Quote } from "./quote";
 import { Spring } from "./spring";
 
 /** The visitor this look-back brought, the one with a story first. Null after a change to an old one. */
@@ -43,7 +42,7 @@ export function Ending({
   const { help, reframes } = reflect.followOn;
   return (
     <>
-      <T as="heading">{lineFor(reflect.closing.lines[closingFor(draft)], draft.id)}</T>
+      <T as="heading">{lineInTurn(data, draft, reflect.closing.lines)}</T>
       {/* On a heavy evening this comes before anything else, and doesn't wait to be scrolled to. */}
       {kind === "help" && (
         <Also icon="life-buoy" label={help.title} onPress={() => router.push(route as Href)} />
@@ -101,7 +100,7 @@ function Guest({ visit }: { visit: Visit }) {
       <VisitorPortrait id={id} size={88} />
       <View style={[styles.speech, { flexBasis: 190 * textScale }]}>
         <T as="label">{visitorWords(id).name}</T>
-        <Quote>{`“${opening(visitText(visit))}”`}</Quote>
+        <Written>{`“${opening(visitText(visit))}”`}</Written>
       </View>
     </View>
   );

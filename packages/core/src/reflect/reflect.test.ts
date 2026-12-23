@@ -16,9 +16,11 @@ import {
   lineInTurn,
   pastThought,
   pileOf,
+  putLineBack,
   reflectionsByMonth,
   reflectSteps,
   saveReflection,
+  saysQuiet,
   takeOutLine,
 } from ".";
 
@@ -307,6 +309,12 @@ test("one line of their own can be taken out of a closed day, and the rest stays
   expect(d.reflections[DAY]).toMatchObject({ reframe: "", learned: "Carol called" });
   expect(pastThought(d, "2027-02-04")).toBeNull();
   out({ in: "cameIn", id: "lamp" });
+  expect(d.reflections[DAY]!.cameIn.map((c) => c.id)).toEqual(["mug"]);
+  // The last one can be put back, and an empty list doesn't claim that nothing came in.
+  const before = d.reflections[DAY]!;
+  out({ in: "cameIn", id: "mug" });
+  expect(saysQuiet(d.reflections[DAY]!)).toBe(false);
+  d = applyChanges(d, putLineBack(d, before, later));
   expect(d.reflections[DAY]!.cameIn.map((c) => c.id)).toEqual(["mug"]);
   out({ in: "hardest", id: "drawer" });
   expect(d.sorts.drawer!.hardest).toBe("");

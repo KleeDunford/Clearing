@@ -21,6 +21,9 @@ export function closingFor(r: ReflectionDraft): ReflectClosing {
   return r.feelings.length || r.reframe || r.learned ? "usual" : "quiet";
 }
 
+/** The same before the kinder thought is written, so that its question stays while they answer. */
+export const kindBeforeThought = (r: ReflectionDraft) => closingFor({ ...r, reframe: "" });
+
 /** One thing to go on to, and it can always be left for another day. */
 export type FollowOn = { kind: "help" | "reframes" | "glade"; route: string };
 
@@ -41,16 +44,18 @@ export function followOn(r: ReflectionDraft): FollowOn {
  * gone longest without, so none comes back before every other line that would fit has been used: with
  * thirty lines for each kind of day, that is a month of evenings. It follows from the look-backs
  * before this one, never from chance, so it is the same line each time this day is opened.
+ * `kindOf` is what the line goes by, for one that comes before the whole day is written.
  */
 export function lineInTurn(
   data: Data,
   day: ReflectionDraft,
   linesFor: (kind: ReflectClosing) => readonly string[],
+  kindOf: (day: ReflectionDraft) => ReflectClosing = closingFor,
 ): string {
   const kinds = Object.keys(data.reflections)
     .filter((date) => date < day.id)
     .sort()
-    .map((date) => closingFor(data.reflections[date]!));
+    .map((date) => kindOf(data.reflections[date]!));
   const mixed = new Map<ReflectClosing, readonly string[]>();
   /** In an order of its own, so the lines that were written next to each other don't come so. */
   const inOrder = (kind: ReflectClosing) => {
@@ -66,7 +71,7 @@ export function lineInTurn(
   const used = new Map<string, number>();
   const usedOn = (line: string) => used.get(line) ?? -1;
   let chosen = "";
-  [...kinds, closingFor(day)].forEach((kind, evening) => {
+  [...kinds, kindOf(day)].forEach((kind, evening) => {
     const [first = "", ...rest] = inOrder(kind);
     chosen = rest.reduce((best, line) => (usedOn(line) < usedOn(best) ? line : best), first);
     used.set(chosen, evening);

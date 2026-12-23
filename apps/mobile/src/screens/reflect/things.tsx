@@ -1,8 +1,7 @@
 import { reflect } from "@clearing/content/reflect";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
-import { Button, Chips, T } from "@/components";
-import { space } from "@/theme";
+import { StyleSheet } from "react-native";
+import { Button, Chips, Group, List } from "@/components";
 import { ThingForm } from "./thing-form";
 import { TakenOff, ThingLine } from "./thing-line";
 
@@ -12,8 +11,9 @@ export interface ThingsProps<Thing extends { id: string; what: string }, Way ext
   words: { add: string; how: string; what: { label: string; placeholder: string } };
   /** The ways a thing comes in or goes out. Tapping one is all it takes to write something down. */
   ways: Record<Way, string>;
-  wayOf: (thing: Thing) => Way;
-  withWay: (thing: Thing, way: Way) => Thing;
+  /** Null while nobody has said. */
+  wayOf: (thing: Thing) => Way | null;
+  withWay: (thing: Thing, way: Way | null) => Thing;
   make: (way: Way) => Thing;
   /** What a line is called, when that is more than its own words. */
   nameOf?: (thing: Thing) => string;
@@ -42,6 +42,10 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
   const isOpen = things.some((t) => t.id === openId);
   const options = (Object.keys(ways) as Way[]).map((value) => ({ value, label: ways[value] }));
 
+  const waySaid = (thing: Thing) => {
+    const way = wayOf(thing);
+    return way && ways[way];
+  };
   const change = (thing: Thing) => onChange(things.map((t) => (t.id === thing.id ? thing : t)));
   const add = (way: Way) => {
     const thing = make(way);
@@ -71,7 +75,7 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
       <ThingLine
         key={thing.id}
         what={nameOf(thing) || reflect.unnamed}
-        how={[ways[wayOf(thing)], source(thing)].filter(Boolean).join(", ")}
+        how={[waySaid(thing), source(thing)].filter(Boolean).join(", ")}
         note={note?.(thing)}
         onOpen={() => setOpenId(thing.id)}
         onRemove={() => remove(thing)}
@@ -90,7 +94,7 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
 
   return (
     <>
-      {rows.length > 0 && <View>{rows}</View>}
+      {rows.length > 0 && <List>{rows}</List>}
       {isOpen ? (
         <Button
           kind="quiet"
@@ -100,8 +104,7 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
           style={styles.another}
         />
       ) : (
-        <View style={styles.add}>
-          <T as="label">{words.add}</T>
+        <Group label={words.add}>
           <Chips
             single
             label={words.add}
@@ -109,13 +112,12 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
             value={[]}
             onChange={([way]) => way && add(way)}
           />
-        </View>
+        </Group>
       )}
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  add: { gap: space.m },
   another: { alignSelf: "flex-start", paddingHorizontal: 0 },
 });

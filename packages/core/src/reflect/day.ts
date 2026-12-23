@@ -173,6 +173,9 @@ export function reflectSteps(
   return short ? ["cameIn", "wentOut", "day"] : REFLECT_STEPS;
 }
 
+/** Nothing came in and nothing went out, as far as the page still says: see `thingsTakenOut`. */
+export const saysQuiet = (day: Reflection) => isQuiet(day) && !day.thingsTakenOut;
+
 /** Nothing came in and nothing went out. The one-tap answer is offered when this is true. */
 export function isQuiet(draft: ReflectionDraft): boolean {
   return !draft.cameIn.length && !draft.wentOut.length;
@@ -289,9 +292,17 @@ export function takeOutLine(data: Data, date: DateKey, line: OwnLine, now: Ms): 
       : line.in === "reframe"
         ? { reframe: "", keepThought: false }
         : line.in === "cameIn"
-          ? { cameIn: without(day.cameIn) }
-          : { wentOut: without(day.wentOut) };
+          ? { cameIn: without(day.cameIn), thingsTakenOut: true }
+          : { wentOut: without(day.wentOut), thingsTakenOut: true };
   return [put("reflections", { ...day, ...patch, updatedAt: now })];
+}
+
+/** Puts back the line that was taken out last: `before` is the record it was in. */
+export function putLineBack(data: Data, before: Reflection | SortSession, now: Ms): Change[] {
+  if ("cameIn" in before)
+    return data.reflections[before.id] ? [put("reflections", { ...before, updatedAt: now })] : [];
+  const sort = data.sorts[before.id];
+  return sort ? [put("sorts", { ...before, updatedAt: sort.updatedAt + 1 })] : [];
 }
 
 /** The sorting they did on a day, for its page. The one small thing of a first try is on its list. */

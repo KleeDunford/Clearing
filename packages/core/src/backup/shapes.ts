@@ -323,6 +323,7 @@ const SHAPES: { [C in Checked]: Check } = {
     beliefs: list(belief),
     reframe: text,
     keepThought: optional(flag),
+    thingsTakenOut: optional(flag),
     learned: text,
     dayRating: maybe(between(1, 5)),
   }),

@@ -44,7 +44,7 @@ export type TodayAction =
   | { kind: "welcome"; route: "/welcome"; started: boolean }
   | { kind: "lesson"; route: string; dayId: Id; started: boolean }
   /** `started`: some of it is written and not saved yet. */
-  | { kind: "lookBack"; route: string; date: DateKey; started: boolean }
+  | { kind: "lookBack"; route: string; date: DateKey; started?: boolean }
   /** Yesterday can still be written until tonight's turnover. */
   | { kind: "yesterday"; route: string; date: DateKey; started: boolean }
   /** Things they said they would decide on later, and the day has come. */

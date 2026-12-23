@@ -1,61 +1,98 @@
 import { history } from "@clearing/content/history";
-import { formatDate, reflectionsByMonth } from "@clearing/core";
-import type { Reflection } from "@clearing/core";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { StyleSheet, View } from "react-native";
-import { Button, Empty, More, Notice, Screen, T } from "@/components";
-import { useData } from "@/data";
-import { space } from "@/theme";
-import { DayRow } from "./day-row";
+import { formatDate, openDays, reflectionsByMonth } from "@clearing/core";
+import type { DateKey, OpenDay, Reflection } from "@clearing/core";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
+import { Button, Empty, List, More, Notice, Screen, Section, Sections, useSay } from "@/components";
+import { useData, useNow } from "@/data";
+import { takeRemoved } from "@/screens/reflect/removed";
+import { DayRow, ExampleRow, OpenRow } from "./day-row";
 
 /** Newer months lie open. Older ones are folded under their name, so a long year stays findable. */
 const OPEN_MONTHS = 2;
 
-/** Every look-back they have, newest first. The days between are not shown, and nothing is counted. */
+type Row = { date: DateKey; day?: Reflection; open?: OpenDay };
+
+/**
+ * Every look-back they have, newest first, and the days that can still be written in their place
+ * among them. The other days between are not shown, and nothing is counted.
+ */
 export function HistoryScreen() {
   const router = useRouter();
-  const { removed } = useLocalSearchParams<{ removed?: string }>();
   const data = useData();
-  const months = reflectionsByMonth(data);
+  const open = openDays(data, useNow());
+  const [removed, setRemoved] = useState<DateKey | null>(null);
+  useFocusEffect(useCallback(() => setRemoved(takeRemoved()), []));
   // Until it is written again, the day they deleted is confirmed as gone.
-  const gone =
-    removed && !data.reflections[removed] ? <Notice kind="good">{history.removed}</Notice> : null;
+  const gone = removed && !data.reflections[removed] ? history.removed : null;
+  useSay(gone);
 
-  if (!months.length)
+  const months = monthsWith(data.reflections, reflectionsByMonth(data), open);
+  const notice = gone ? <Notice kind="good">{gone}</Notice> : null;
+  if (!months.length || (!Object.keys(data.reflections).length && !open.some(started)))
     return (
       <Screen title={history.title} back>
-        {gone}
-        <Empty art="notebook" title={history.empty.title} body={history.empty.body}>
+        {notice}
+        <Empty
+          art="notebook"
+          title={history.empty.title}
+          body={history.empty.body}
+          example={<ExampleRow />}
+        >
           <Button label={history.empty.button} onPress={() => router.push("/reflect/today")} />
         </Empty>
       </Screen>
     );
   return (
-    <Screen title={history.title} lede={history.body} back>
-      {gone}
-      {months.map(({ month, days }, i) => {
-        const name = formatDate(`${month}-01`, { month: "long", year: "numeric" });
-        return i < OPEN_MONTHS ? (
-          <View key={month} style={styles.month}>
-            <T as="heading">{name}</T>
-            <Days days={days} />
-          </View>
-        ) : (
-          <More key={month} label={name}>
-            <Days days={days} />
-          </More>
-        );
-      })}
+    <Screen title={history.title} back>
+      {notice}
+      <Sections>
+        {months.map(({ month, rows }, i) => {
+          const name = formatDate(`${month}-01`, { month: "long", year: "numeric" });
+          return i < OPEN_MONTHS ? (
+            <Section key={month} title={name}>
+              <Days rows={rows} label={name} />
+            </Section>
+          ) : (
+            <More key={month} label={name}>
+              <Days rows={rows} label={name} />
+            </More>
+          );
+        })}
+      </Sections>
     </Screen>
   );
 }
 
-const Days = ({ days }: { days: Reflection[] }) => (
-  <View>
-    {days.map((day) => (
-      <DayRow key={day.id} day={day} />
-    ))}
-  </View>
-);
+const started = ({ state }: OpenDay) => state !== "blank";
 
-const styles = StyleSheet.create({ month: { marginTop: space.s } });
+/** The months of the list, with the open days put in at their date. */
+function monthsWith(
+  saved: Record<DateKey, Reflection>,
+  written: { month: string; days: Reflection[] }[],
+  open: OpenDay[],
+): { month: string; rows: Row[] }[] {
+  const months = new Map<string, Row[]>();
+  const add = (row: Row) => {
+    const month = row.date.slice(0, 7);
+    months.set(month, [...(months.get(month) ?? []), row]);
+  };
+  for (const day of open) add({ date: day.date, day: saved[day.date], open: day });
+  for (const { days } of written)
+    for (const day of days) if (!open.some((o) => o.date === day.id)) add({ date: day.id, day });
+  return [...months]
+    .sort(([a], [b]) => (a < b ? 1 : -1))
+    .map(([month, rows]) => ({ month, rows: rows.sort((a, b) => (a.date < b.date ? 1 : -1)) }));
+}
+
+const Days = ({ rows, label }: { rows: Row[]; label: string }) => (
+  <List label={label}>
+    {rows.map(({ date, day, open }) =>
+      day ? (
+        <DayRow key={date} day={day} halfChanged={!!open} />
+      ) : (
+        <OpenRow key={date} date={date} started={!!open && started(open)} />
+      ),
+    )}
+  </List>
+);

@@ -2,8 +2,6 @@
 import type { Drawing } from "@/components/art";
 import { oval } from "@/components/art/ink";
 
-export { weather } from "@/components/art";
-
 /** A round stone, flat underneath, sitting on this point. */
 const stone = (x: number, y: number, w: number, h: number) => {
   const at = (dx: number, dy: number) => `${(x + dx * w).toFixed(1)} ${(y + dy * h).toFixed(1)}`;
