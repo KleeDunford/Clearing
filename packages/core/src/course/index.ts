@@ -157,14 +157,19 @@ export function chosenBeliefs(data: Data): Belief[] {
   return Array.isArray(saved) ? (saved.filter((b) => BELIEFS.includes(b)) as Belief[]) : [];
 }
 
-/** Touches only the answers passed in, so browsing an old day never undoes a newer choice. */
+/**
+ * Copies what changed in this save and nothing else. So going through an old day again never undoes
+ * a newer choice, even when its boxes come filled in with the old answers.
+ */
 function copyAnswers(data: Data, day: Lesson, answers: LessonAnswers, now: Ms): Change[] {
   const profile = profileOf(data);
+  const before = data.course[day.id]?.answers ?? {};
   const patch: Partial<Profile> = {};
   const words: Change[] = [];
   for (const block of day.cards.flatMap((c) => c.blocks)) {
     const answer = block.id === undefined ? undefined : answers[block.id];
     if (block.id === undefined || answer === undefined) continue;
+    if (JSON.stringify(answer) === JSON.stringify(before[block.id])) continue;
     const picked = Array.isArray(answer) ? answer : [String(answer)].filter(Boolean);
     const text = String(answer).trim();
     switch (block.savesTo) {
@@ -189,8 +194,7 @@ function copyAnswers(data: Data, day: Lesson, answers: LessonAnswers, now: Ms): 
         break;
       case "profile.why":
         // An empty box means "skipped" unless this same box is where the words came from.
-        if (text || String(data.course[day.id]?.answers[block.id] ?? "").trim() === profile.why)
-          patch.why = text;
+        if (text || String(before[block.id] ?? "").trim() === profile.why) patch.why = text;
         break;
       case "ownWords.rule":
       case "ownWords.reframe":

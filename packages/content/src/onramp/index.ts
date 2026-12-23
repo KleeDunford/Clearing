@@ -70,7 +70,7 @@ export const onramp = {
         },
         {
           title: "What you write stays with you",
-          text: "It's kept on this phone or computer. The person you care about won't see it unless you show them.",
+          text: "It's kept on this phone or computer. Clearing never sends it to the person you care about.",
         },
       ],
       button: "Start the first lesson",
@@ -152,7 +152,7 @@ export const onramp = {
       deciding: "Is it hard to decide what to do with a thing?",
       noPlace: "Are there things you keep that have no place of their own?",
       gettingAround: "Is it hard, or not safe, to get around at home?",
-      thread: "Do you start, and then lose the thread?",
+      thread: "Do you start on a spot, then lose the thread?",
       unaware: "Do things pile up before you notice?",
     } satisfies Record<StickingPoint, string>,
     answers: {
@@ -160,7 +160,8 @@ export const onramp = {
       sometimes: "Sometimes",
       rarely: "Not really",
     } satisfies Record<HowOften, string>,
-    skip: "Skip these questions",
+    /** `answered` is how many they have answered. Those still count. */
+    skip: (answered: number) => (answered ? "Skip the rest" : "Skip these questions"),
   },
 
   safety: {
@@ -180,7 +181,8 @@ export const onramp = {
       unsure: "Not sure",
       na: "I don't have one",
     } satisfies Record<SafetyAnswer, string>,
-    note: "Thank you. Keeping the way clear will be near the top of your roadmap.",
+    /** Shown once any answer is "No". Core then puts that habit first. */
+    note: "Thank you for saying so. Keeping the way clear will come first on your roadmap.",
     help: "If you feel in danger now, open Help",
   },
 
@@ -289,12 +291,15 @@ export const onramp = {
     title: "Would you like an evening reminder?",
     body: "One short message, at the time you pick, to look back on your day. You can turn it off at any time.",
     times: [
-      { value: "19:00", label: "7:00 pm" },
-      { value: "20:00", label: "8:00 pm" },
-      { value: "21:00", label: "9:00 pm" },
+      { value: "19:00", label: "7:00 PM" },
+      { value: "20:00", label: "8:00 PM" },
+      { value: "21:00", label: "9:00 PM" },
     ],
     other: "Another time",
+    /** Next to the button. If the phone says no, keep `reminder` null and say so. */
     permission: "Your phone may ask if Clearing can send you notifications.",
+    blocked:
+      "Your phone is blocking this, so there's no reminder for now. You can turn it on later in Settings.",
     yes: "Remind me",
     no: "No, thank you",
   },

@@ -53,11 +53,12 @@ const LIMITS = {
   settleIn: 14,
   askAgain: 28,
   window: 28,
-  /** Something came in on this many days in two weeks. */
+  /** Something came in on this many days out of this many. */
   cameInDays: 4,
+  cameInWindow: 14,
   /** "Where will it live?" answered "no" this many times. */
   noSpot: 3,
-  /** This many sorts that felt this hard. */
+  /** Their last sorts, this many in a row, felt this hard. */
   hardSorts: 2,
   hardAt: 7,
 } as const;
@@ -185,24 +186,28 @@ export function suggestRoadmapChange(data: Data, today: DateKey): RoadmapSuggest
 }
 
 function strongestSign(data: Data, today: DateKey): RoadmapSuggestion | null {
-  const recent = (date: DateKey, days: number) => date <= today && daysBetween(date, today) < days;
+  const recent = (date: DateKey, days: number = LIMITS.window) =>
+    date <= today && daysBetween(date, today) < days;
   if (openSafetyProblems(data).some((item) => URGENT.includes(item)))
     return { habit: "safe", reason: "wayNotClear" };
 
-  const cameIn = list(data, "reflections").filter((r) => r.cameIn.length && recent(r.id, 14));
+  const cameIn = list(data, "reflections").filter(
+    (r) => r.cameIn.length && recent(r.id, LIMITS.cameInWindow),
+  );
   if (cameIn.length >= LIMITS.cameInDays) return { habit: "pause", reason: "cameIn" };
 
   const noSpot = list(data, "pauses").filter(
-    (p) => p.answers.whereLive === "no" && recent(p.journalDate, LIMITS.window),
+    (p) => p.answers.whereLive === "no" && recent(p.journalDate),
   );
   if (noSpot.length >= LIMITS.noSpot) return { habit: "place", reason: "noSpot" };
 
-  const hard = list(data, "sorts").filter(
-    (s) =>
-      (s.peak ?? s.end ?? s.predicted) >= LIMITS.hardAt && recent(s.journalDate, LIMITS.window),
-  );
-  if (hard.length >= LIMITS.hardSorts) return { habit: "sort", reason: "hardToDecide" };
-  return null;
+  const lastSorts = list(data, "sorts")
+    .filter((s) => recent(s.journalDate))
+    .slice(-LIMITS.hardSorts);
+  const allHard = lastSorts.every((s) => (s.peak ?? s.end ?? 0) >= LIMITS.hardAt);
+  return lastSorts.length === LIMITS.hardSorts && allHard
+    ? { habit: "sort", reason: "hardToDecide" }
+    : null;
 }
 
 /** Yes puts the habit first and back in focus. Either way, it won't ask again for a month. */

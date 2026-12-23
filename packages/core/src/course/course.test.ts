@@ -139,5 +139,8 @@ describe("answers copied to the rest of the app", () => {
     d = applyChanges(d, [patchMain(d, "profile", { why: "Newer words" }, 60)]);
     d = applyChanges(d, finishDay(d, day, {}, 70));
     expect(profileOf(d).why).toBe("Newer words");
+    // Even when the old lesson's box comes filled in, and they press Continue.
+    expect(profileOf(save(d, { why: "Room to paint" }, 80)).why).toBe("Newer words");
+    expect(profileOf(save(d, { why: "Room to dance" }, 90)).why).toBe("Room to dance");
   });
 });

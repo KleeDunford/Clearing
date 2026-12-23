@@ -5,8 +5,8 @@
  */
 import { currentLesson } from "../course";
 import type { Lesson } from "../course";
-import { list, profileOf, safetyOf, settingsOf } from "../data";
-import { openSafetyProblems, practiceDates } from "../roadmap";
+import { list, profileOf, put, safetyOf, settingsOf } from "../data";
+import { onrampStarted, openSafetyProblems, practiceDates } from "../roadmap";
 import {
   addDays,
   DAY_CUTOFF_HOUR,
@@ -15,10 +15,10 @@ import {
   daysBetween,
   journalDateFor,
 } from "../time";
-import type { Data, DateKey, DayPart, HabitKey, Id, Ms, WayOut } from "../types";
+import type { Change, Data, DateKey, DayPart, HabitKey, Id, Ms, WayOut } from "../types";
 
 export type TodayAction =
-  | { kind: "welcome"; route: "/welcome" }
+  | { kind: "welcome"; route: "/welcome"; started: boolean }
   | { kind: "lesson"; route: string; dayId: Id; started: boolean }
   | { kind: "lookBack"; route: string; date: DateKey }
   /** Yesterday can still be written until tonight's turnover. */
@@ -26,7 +26,7 @@ export type TodayAction =
   /** Things they said they would decide on later, and the day has come. */
   | { kind: "waiting"; route: string; count: number; item: string | null }
   | { kind: "maybe"; route: string; count: number; item: string | null }
-  /** A let-go pile that was to leave by today. No screen of its own: Today asks and saves it. */
+  /** A let-go pile that was to leave by today. No screen of its own: see `answerLetGo`. */
   | { kind: "letGo"; route: null; sortId: Id; way: WayOut; item: string | null }
   | { kind: "step"; route: string; habit: Exclude<HabitKey, "reflect"> }
   | { kind: "checkIn"; route: "/check-in" }
@@ -76,7 +76,9 @@ export function todayPlan(data: Data, now: Ms, days: readonly Lesson[]): TodayPl
     until,
   });
 
-  if (!profile.onrampDoneAt) return plan("first", { kind: "welcome", route: "/welcome" });
+  // No roadmap yet also means someone who came as a supporter and has switched since.
+  if (!profile.onrampDoneAt || (profile.audience === "me" && !profile.roadmap.length))
+    return plan("first", { kind: "welcome", route: "/welcome", started: onrampStarted(data) });
 
   const next = currentLesson(data, days, profile.audience, today);
   const lesson: TodayAction[] = next
@@ -97,7 +99,7 @@ export function todayPlan(data: Data, now: Ms, days: readonly Lesson[]): TodayPl
 
   // The first day: the first lesson, then the look-back it teaches, then nothing.
   const started = journalDateFor(profile.onrampDoneAt);
-  const taught = list(data, "course").some((c) => c.completedAt);
+  const taught = days.some((d) => d.audience === "me" && data.course[d.id]?.completedAt);
   const everLookedBack = Object.keys(data.reflections).length > 0;
   if (started === today || (!taught && !everLookedBack)) {
     if (!taught && lesson[0]) return plan("first", lesson[0]);
@@ -135,6 +137,23 @@ export function isEvening(data: Data, now: Ms): boolean {
   const d = new Date(now);
   const clock = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   return clock >= starts || d.getHours() < DAY_CUTOFF_HOUR;
+}
+
+/** "Has your let-go pile left?" They can still keep it, and then nobody asks again. */
+export function answerLetGo(
+  data: Data,
+  sortId: Id,
+  answer: "left" | "tomorrow" | "kept",
+  now: Ms,
+): Change[] {
+  const sort = data.sorts[sortId];
+  if (!sort?.letGoPlan) return [];
+  const letGoPlan = {
+    left: { ...sort.letGoPlan, done: true },
+    tomorrow: { ...sort.letGoPlan, when: addDays(journalDateFor(now), 1) },
+    kept: null,
+  }[answer];
+  return [put("sorts", { ...sort, letGoPlan, updatedAt: now })];
 }
 
 /** An action with the day it came due. */
@@ -206,8 +225,8 @@ const latestFirst = (a: { since: DateKey }, b: { since: DateKey }) =>
   a.since === b.since ? 0 : a.since < b.since ? 1 : -1;
 
 /**
- * One small step for the habit in focus: the first on the roadmap that hasn't settled, with a day off after each day of practice.
- * The evening look-back has no daytime step: the evening is the step.
+ * One small step for the habit in focus: the first on the roadmap that hasn't settled, with a day
+ * off after each day of practice. The evening look-back has no daytime step: the evening is it.
  */
 function habitStep(data: Data, today: DateKey): TodayAction[] {
   const profile = profileOf(data);

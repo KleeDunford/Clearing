@@ -72,10 +72,13 @@ export interface OnrampDraft extends RoadmapAnswers {
   order: HabitKey[] | null;
   /** "HH:MM" for an evening reminder, or null for none. */
   reminder: string | null;
+  /** False in a browser, which can't send one. The reminder is then never offered. */
+  canRemind: boolean;
 }
 
-export function newOnramp(): OnrampDraft {
+export function newOnramp(canRemind = true): OnrampDraft {
   return {
+    canRemind,
     step: "who",
     audience: null,
     values: [],
@@ -111,11 +114,25 @@ export function stepsFor(draft: OnrampDraft): OnrampStep[] {
     ...trying,
     ...result,
     "roadmap",
-    "reminder",
+    ...(draft.canRemind ? (["reminder"] as const) : []),
   ];
 }
 
-/** Whether the main button has something to go on. "Skip" is there on every step but the first. */
+/** The screens that belong to the one before them, as far as the person is concerned. */
+const PART_OF: Partial<Record<OnrampStep, OnrampStep>> = {
+  safety: "sticking",
+  tryDecide: "tryGuess",
+  tryRate: "tryGuess",
+  tryResult: "tryGuess",
+};
+
+/** "Step 3 of 9". Screens that appear along the way don't count, so the total never grows. */
+export function onrampProgress(draft: OnrampDraft): { step: number; total: number } {
+  const steps = stepsFor(draft).filter((s) => !PART_OF[s]);
+  return { step: steps.indexOf(PART_OF[draft.step] ?? draft.step) + 1, total: steps.length };
+}
+
+/** Whether the main button has something to go on. Where it doesn't, there is Skip. */
 export function canContinue(draft: OnrampDraft): boolean {
   switch (draft.step) {
     case "who":
@@ -143,7 +160,9 @@ export function canContinue(draft: OnrampDraft): boolean {
   }
 }
 
-export const canSkip = (step: OnrampStep) => step !== "who";
+/** Every question can be skipped but the first. The other steps ask nothing: Continue is enough. */
+const NO_SKIP: readonly OnrampStep[] = ["who", "about", "tryResult", "roadmap"];
+export const canSkip = (step: OnrampStep) => !NO_SKIP.includes(step);
 
 export function isLastOnrampStep(draft: OnrampDraft): boolean {
   const steps = stepsFor(draft);
@@ -161,14 +180,15 @@ const BLANK: Partial<Record<OnrampStep, Partial<OnrampDraft>>> = {
   wishes: { values: [], why: "" },
   room: { room: null },
   comesIn: { acquires: [] },
-  sticking: { sticking: {} },
-  safety: { safety: {} },
   tryGuess: { firstTry: null },
   tryDecide: { firstTry: null },
   reminder: { reminder: null },
 };
 
-/** Goes on without this step's answer. Leaving the small try before deciding drops it whole. */
+/**
+ * Goes on without this step's answer. In the two lists of questions, what they have answered so far
+ * still counts. Leaving the small try before deciding drops it whole.
+ */
 export function onrampSkip(draft: OnrampDraft): OnrampDraft {
   if (!canSkip(draft.step)) return draft;
   const { step } = draft;
@@ -202,15 +222,18 @@ export function keepOnramp(data: Data, draft: OnrampDraft, now: Ms): Change[] {
   ];
 }
 
+export const onrampStarted = (data: Data) => DRAFT_KEY in profileOf(data).answers;
+
 /** The kept draft, or a new one. */
-export function openOnramp(data: Data): OnrampDraft {
+export function openOnramp(data: Data, canRemind = true): OnrampDraft {
+  const fresh = newOnramp(canRemind);
   const kept = profileOf(data).answers[DRAFT_KEY];
-  if (typeof kept !== "string") return newOnramp();
+  if (typeof kept !== "string") return fresh;
   try {
-    const draft: OnrampDraft = { ...newOnramp(), ...JSON.parse(kept) };
+    const draft: OnrampDraft = { ...fresh, ...JSON.parse(kept), canRemind };
     return stepsFor(draft).includes(draft.step) ? draft : { ...draft, step: "who" };
   } catch {
-    return newOnramp();
+    return fresh;
   }
 }
 
@@ -221,14 +244,15 @@ export function openOnramp(data: Data): OnrampDraft {
 export function finishOnramp(data: Data, draft: OnrampDraft, now: Ms): Change[] {
   const profile = profileOf(data);
   const { [DRAFT_KEY]: _draft, ...answers } = profile.answers;
-  const done = {
-    acknowledgedAt: profile.acknowledgedAt ?? now,
-    onrampDoneAt: profile.onrampDoneAt ?? now,
-  };
-  if (draft.audience === "supporter")
-    return [patchMain(data, "profile", { ...done, answers, audience: "supporter" }, now)];
+  const acknowledgedAt = profile.acknowledgedAt ?? now;
+  if (draft.audience === "supporter") {
+    const onrampDoneAt = profile.onrampDoneAt ?? now;
+    const patch = { audience: "supporter", answers, acknowledgedAt, onrampDoneAt } as const;
+    return [patchMain(data, "profile", patch, now)];
+  }
 
-  // Someone may go through this again later. What they skip then keeps its earlier answer.
+  // Someone may go through this again later. What they skip then keeps its earlier answer, and the
+  // roadmap is the one they were shown at the end.
   const values = draft.values.length ? draft.values : profile.values;
   const why = draft.why.trim() || profile.why || (values[0] ?? "");
   const room = firstRoom(data, draft, now);
@@ -237,8 +261,10 @@ export function finishOnramp(data: Data, draft: OnrampDraft, now: Ms): Change[] 
       data,
       "profile",
       {
-        ...done,
         audience: "me",
+        acknowledgedAt,
+        // Without a roadmap they haven't been here before, so this is their first day.
+        onrampDoneAt: profile.roadmap.length ? (profile.onrampDoneAt ?? now) : now,
         values,
         why,
         acquires: draft.acquires.length ? draft.acquires : profile.acquires,
@@ -275,12 +301,14 @@ function firstRoom(data: Data, draft: OnrampDraft, now: Ms): Room | null {
   return {
     steps: [],
     order: 0,
-    archived: false,
     id: makeId(now, "first-room"),
     createdAt: now,
-    ...old,
+    // Another kind of room is another room: the first one keeps its own steps.
+    ...(old?.kind === draft.room.kind ? old : null),
     ...draft.room,
+    name: draft.room.name.trim(),
     purpose: draft.room.purpose.trim(),
+    archived: false,
     updatedAt: now,
   };
 }
@@ -288,7 +316,7 @@ function firstRoom(data: Data, draft: OnrampDraft, now: Ms): Room | null {
 function firstTrySession(draft: OnrampDraft, now: Ms): SortSession | null {
   const t = draft.firstTry;
   if (!t || t.predicted === null || t.decision === null) return null;
-  const at = t.endedAt ?? now;
+  const at = t.endedAt ?? t.startedAt;
   const one = (d: FirstTry["decision"]) => (t.decision === d ? 1 : 0);
   return {
     id: "first-try",

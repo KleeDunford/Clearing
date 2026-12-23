@@ -118,6 +118,10 @@ const wentOutFrom = (s: SortSession): WentOut => ({
   sortId: s.id,
 });
 
+/** A pile that was to leave that day, and nobody has said it did. The list says so next to it. */
+export const isPlanned = (data: Data, { sortId }: WentOut): boolean =>
+  data.sorts[sortId ?? ""]?.letGoPlan?.done === false;
+
 const boxWentOut = (b: MaybeBox): WentOut => ({
   id: `maybe:${b.id}`,
   what: b.label,
@@ -136,9 +140,9 @@ function likelyWay({ category, firstTry }: SortSession): WayOut {
 /* ------------------------------------------------------------------- steps */
 
 /**
- * The steps for this day. After "nothing came in, nothing went out" (`quiet`) the one question left
- * is how the day was, and that can be skipped too. `short` is the person's own setting. Every step
- * can save and stop.
+ * The steps for this day. The tap on "nothing came in, nothing went out" saves the day as it is, so
+ * it really is one tap. The one question left is then how the day was (`quiet`), and answering it
+ * saves again. `short` is the person's own setting. Every step can save and stop.
  */
 export function reflectSteps(
   draft: ReflectionDraft,
@@ -170,25 +174,38 @@ export function guessAndEnd(
   data: Data,
   draft: ReflectionDraft,
 ): { guess: number; end: number } | null {
-  const rated = draft.sortIds.map((id) => data.sorts[id]).filter((s) => s && s.end !== null);
-  const last = rated.at(-1);
-  return last && last.end !== null ? { guess: last.predicted, end: last.end } : null;
+  const rated = draft.sortIds.flatMap((id) => {
+    const s = data.sorts[id];
+    return s && s.journalDate === draft.id && s.end !== null
+      ? [{ guess: s.predicted, end: s.end }]
+      : [];
+  });
+  return rated.at(-1) ?? null;
 }
 
 /* ------------------------------------------------------------------ saving */
 
 /**
  * Saves the look-back and its reward together. A let-go pile on the "went out" list is marked as
- * gone, so Today doesn't ask about it again. Returns nothing for a day that is read-only.
+ * gone, so Today doesn't ask about it again. Someone who stops on the first step never saw that
+ * list, so a pile that was only planned is left off, and Today asks. Returns nothing for a day
+ * that is read-only.
  */
-export function saveReflection(data: Data, draft: ReflectionDraft, now: Ms): Change[] {
+export function saveReflection(
+  data: Data,
+  draft: ReflectionDraft,
+  now: Ms,
+  stoppedAt: ReflectStep = "day",
+): Change[] {
   if (!canReflectOn(draft.id, now)) return [];
+  const wentOut =
+    stoppedAt === "cameIn" ? draft.wentOut.filter((w) => !isPlanned(data, w)) : draft.wentOut;
   const tidy = <T extends { what: string }>(items: T[]) =>
     items.map((item) => ({ ...item, what: item.what.trim() }));
   const record: Reflection = {
     ...draft,
     cameIn: tidy(draft.cameIn),
-    wentOut: tidy(draft.wentOut),
+    wentOut: tidy(wentOut),
     reframe: draft.reframe.trim(),
     learned: draft.learned.trim(),
     createdAt: data.reflections[draft.id]?.createdAt ?? now,
@@ -230,7 +247,7 @@ export function closingFor(r: ReflectionDraft): ReflectClosing {
 export type FollowOn = { kind: "help" | "reframes" | "glade"; route: string };
 
 export function followOn(r: ReflectionDraft): FollowOn {
-  if (r.dayRating === 1 || (closingFor(r) === "hard" && heavyFeelings(r) > 1))
+  if (r.dayRating === 1 || (heavyFeelings(r) > 1 && (r.dayRating ?? 1) <= 3))
     return { kind: "help", route: "/help" };
   if (r.cameIn.length || r.beliefs.length) return { kind: "reframes", route: "/reframes" };
   return { kind: "glade", route: "/glade" };

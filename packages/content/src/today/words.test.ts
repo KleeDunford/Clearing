@@ -8,7 +8,8 @@ import { tools } from "../tools";
 import { today } from ".";
 
 const actions: TodayAction[] = [
-  { kind: "welcome", route: "/welcome" },
+  { kind: "welcome", route: "/welcome", started: false },
+  { kind: "welcome", route: "/welcome", started: true },
   { kind: "lesson", route: "", dayId: "me-2", started: false },
   { kind: "lesson", route: "", dayId: "me-2", started: true },
   { kind: "lookBack", route: "", date: "2027-01-05" },

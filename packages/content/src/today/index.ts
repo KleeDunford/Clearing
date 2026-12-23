@@ -39,8 +39,8 @@ const steps: Record<(TodayAction & { kind: "step" })["habit"], ActionWords> = {
     button: "Pick an area",
   },
   place: {
-    title: "Today's small step: one home",
-    detail: "Pick one thing you're keeping and choose the spot where it lives.",
+    title: "Today's small step: a spot for one thing",
+    detail: "Pick one thing you're keeping and choose where it lives.",
     button: "Open your room",
   },
   safe: {
@@ -52,11 +52,11 @@ const steps: Record<(TodayAction & { kind: "step" })["habit"], ActionWords> = {
 
 export const today = {
   hello: {
-    morning: ["Good morning", "Morning", "Hello, and good morning"],
-    midday: ["Hello", "Good to see you", "Hello there"],
-    afternoon: ["Good afternoon", "Hello", "Hello this afternoon"],
-    evening: ["Good evening", "Evening", "Hello this evening"],
-    night: ["Hello", "Hello, night owl", "Still up? Hello"],
+    morning: ["Good morning", "Hello", "Good to see you"],
+    midday: ["Hello", "Hello there", "Good to see you"],
+    afternoon: ["Good afternoon", "Hello", "Good to see you"],
+    evening: ["Good evening", "Hello", "Good to see you"],
+    night: ["Hello", "Hello there", "Good to see you"],
   } satisfies Record<DayPart, Lines>,
 
   line: {
@@ -64,7 +64,7 @@ export const today = {
     day: [
       "One small thing is plenty for today.",
       "Here's one thing you could do. You choose.",
-      "A little practice goes a long way. So does a rest.",
+      "A little practice is enough. So is a rest.",
       "Small is the right size.",
     ],
     evening: [
@@ -74,16 +74,16 @@ export const today = {
       "A slip or a win, it all counts the same.",
     ],
     again: [
-      "Good to see you. Start anywhere.",
+      "Start anywhere you like.",
       "Everything is where you left it.",
-      "Today is a fine day to pick this up.",
+      "One small thing is enough to begin with.",
     ],
-    quiet: ["All quiet. Enjoy your day.", "You're up to date.", "The day is yours."],
+    quiet: ["All quiet for now.", "The rest of the day is yours.", "No hurry about anything."],
     done: [
       "You looked at your day. Now it can rest.",
       "That's plenty. Put your feet up.",
       "Your day has a place now, and you can leave it there.",
-      "Nothing more to do. Be kind to yourself.",
+      "You did what you came to do.",
     ],
   } satisfies Record<TodayMood, Lines>,
 
@@ -92,9 +92,11 @@ export const today = {
     switch (action.kind) {
       case "welcome":
         return {
-          title: "Make Clearing yours",
-          detail: "A few short questions, and you can skip most of them.",
-          button: "Begin",
+          title: "Find where to start",
+          detail: action.started
+            ? "Your answers are kept. Pick up where you stopped."
+            : "A few short questions. You can skip nearly all of them.",
+          button: action.started ? "Keep going" : "Begin",
         };
       case "lesson":
         return {
@@ -135,7 +137,10 @@ export const today = {
               : action.item
                 ? `Your Maybe box: ${action.item}`
                 : "A Maybe box is ready",
-          detail: "One question: did you need anything from it?",
+          detail:
+            action.count > 1
+              ? "One question for each: did you need anything from it?"
+              : "One question: did you need anything from it?",
           button: action.count > 1 ? "See the boxes" : "Open the question",
         };
       case "letGo":
@@ -149,7 +154,7 @@ export const today = {
       case "checkIn":
         return {
           title: "Your monthly check",
-          detail: "Five short questions about how things are at home. There's no score to beat.",
+          detail: "Five short questions about how things are at home. There's no score.",
           button: "Start the check",
         };
       case "rest":
@@ -167,12 +172,13 @@ export const today = {
     }
   },
 
-  /** The two answers to "has it left?". */
-  letGo: { left: "It has left", tomorrow: "Ask me tomorrow" },
+  /** The answers to "has it left?", by core's `answerLetGo`. */
+  letGo: { left: "It has left", tomorrow: "Ask me tomorrow", kept: "I'm keeping it after all" },
 
   moreTitle: "If you'd like to do more",
+  /** Not "help": that word is kept for /help. */
   helpNow: {
-    title: "Help right now",
+    title: "Right now",
     items: {
       tempted: { title: "Something is tempting me", detail: "Take a Pause before you decide" },
       sort: { title: "I want to sort a small area", detail: "One spot, a few minutes" },
@@ -184,11 +190,10 @@ export const today = {
   /** The one gentle suggestion about the roadmap. `habit` is the habit's title. */
   suggestion(reason: RoadmapSuggestion["reason"], habit: string) {
     const why: Record<RoadmapSuggestion["reason"], string> = {
-      wayNotClear: "Your safety list has something open that could block the way or start a fire.",
+      wayNotClear: "Something on your safety list still needs a look.",
       cameIn: "Your look-backs show things coming in on several days lately.",
       noSpot: "A few times lately, there wasn't a spot for something new.",
-      hardToDecide:
-        "Your last few sorts felt hard. A little more practice, in smaller bits, may help.",
+      hardToDecide: "Your last two sorts felt hard. Smaller spots, more often, may feel easier.",
     };
     return {
       title: "Would you like to change your roadmap?",

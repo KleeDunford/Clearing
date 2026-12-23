@@ -15,7 +15,7 @@ export const history = {
       cameIn.length ? `Came in: ${names(cameIn)}` : "",
       wentOut.length ? `Went out: ${names(wentOut)}` : "",
     ].filter(Boolean);
-    return lines.join(". ") || "A quiet day";
+    return lines.join(". ") || "Nothing came in or went out";
   },
   open: (date: string) => `Read ${date}`,
 

@@ -9,6 +9,7 @@ import {
   draftReflection,
   followOn,
   guessAndEnd,
+  isPlanned,
   isQuiet,
   reflectionsByMonth,
   reflectSteps,
@@ -161,6 +162,24 @@ test("a later pile shows up on the day it left, once", () => {
   expect(next.wentOut.map((w) => [w.what, w.way])).toEqual([["shelf", "sell"]]);
   d = save(d, next, NEXT_DAY);
   expect(draftReflection(d, DAY, NEXT_DAY).wentOut).toEqual([]);
+  // Its guess belongs to the day of the sort.
+  expect(guessAndEnd(d, next)).toBeNull();
+});
+
+test("a pile that was only planned is not called gone by someone who never saw the list", () => {
+  const plan = { way: "donate" as const, when: DAY, done: false };
+  const d = data(
+    sort("shelf", { letGoPlan: plan }),
+    sort("bag", { letGoPlan: { ...plan, done: true }, updatedAt: EVENING }),
+  );
+  const draft = draftReflection(d, DAY, EVENING);
+  expect(draft.wentOut.map((w) => [w.what, isPlanned(d, w)])).toEqual([
+    ["bag", false],
+    ["shelf", true],
+  ]);
+  const early = applyChanges(d, saveReflection(d, draft, EVENING, "cameIn"));
+  expect(early.reflections[DAY]!.wentOut.map((w) => w.what)).toEqual(["bag"]);
+  expect(early.sorts.shelf!.letGoPlan!.done).toBe(false);
 });
 
 test("deleting a day removes that day and touches nothing else", () => {
@@ -195,6 +214,8 @@ test("closing words fit the day, and a hard day leads to help", () => {
   expect(closingFor({ ...slip, dayRating: 1 })).toBe("hard");
   expect(followOn({ ...slip, dayRating: 1 }).kind).toBe("help");
   expect(followOn({ ...quiet, feelings: ["sad", "lonely"] }).kind).toBe("help");
+  expect(followOn({ ...quiet, feelings: ["sad", "lonely"], dayRating: 3 }).kind).toBe("help");
+  expect(followOn({ ...quiet, feelings: ["sad", "lonely"], dayRating: 4 }).kind).toBe("glade");
   expect(closingFor({ ...quiet, urgesRidden: 1 })).toBe("practice");
   expect(followOn(quiet).kind).toBe("glade");
 });

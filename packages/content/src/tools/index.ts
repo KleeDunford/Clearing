@@ -39,13 +39,13 @@ export const tools: {
       links: [
         {
           route: "/pause/waiting",
-          title: "Things I'm waiting on",
+          title: "Things you're waiting on",
           detail: "What you left for later, and when to look again",
         },
         {
           route: "/maybe",
-          title: "My Maybe boxes",
-          detail: 'Boxes for "not sure yet", each with a date',
+          title: "Your Maybe boxes",
+          detail: "Boxes for “not sure yet”, each with a date",
         },
       ],
     },
@@ -53,38 +53,43 @@ export const tools: {
       title: "Looking back",
       links: [
         {
+          route: "/reflect/today",
+          title: "Look back on today",
+          detail: "What came in, what went out and how it felt",
+        },
+        {
           route: "/history",
-          title: "My look-backs",
+          title: "Your look-backs",
           detail: "The days you've written about",
         },
         {
           route: "/notebook",
-          title: "My notebook",
+          title: "Your notebook",
           detail: "Memories, your own words and thank-you notes",
         },
         {
           route: "/patterns",
-          title: "What my notes show",
+          title: "What your notes show",
           detail: "When things come in, and what makes letting go hard",
         },
         {
           route: "/check-in",
-          title: "My monthly check",
+          title: "Your monthly check",
           detail: "Five short questions about how things are at home",
         },
       ],
     },
     {
-      title: "My home",
+      title: "Your home",
       links: [
         {
           route: "/rooms",
-          title: "My rooms",
+          title: "Your rooms",
           detail: "What each room is for, and small steps to get there",
         },
         {
           route: "/safety",
-          title: "Is my home safe to get around?",
+          title: "Is it safe to get around?",
           detail: "Doors, paths, stove, heaters and alarms",
         },
       ],

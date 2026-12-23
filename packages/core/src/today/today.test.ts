@@ -1,5 +1,6 @@
 import type { Lesson } from "../course";
 import { applyChanges, emptyData, patchMain, put } from "../data";
+import { finishOnramp, keepOnramp, newOnramp } from "../roadmap";
 import type {
   Change,
   Collections,
@@ -10,7 +11,7 @@ import type {
   Reflection,
   SortSession,
 } from "../types";
-import { isEvening, lineFor, todayPlan } from ".";
+import { answerLetGo, isEvening, lineFor, todayPlan } from ".";
 
 const at = (iso: string) => new Date(iso).getTime();
 const stamps = { createdAt: 1, updatedAt: 1 };
@@ -67,6 +68,26 @@ const settled = () =>
 
 test("before the first run there is one thing to do", () => {
   expect(kinds(emptyData(), "2027-01-05T10:00:00")).toEqual(["first", "welcome"]);
+  const kept = with_(emptyData(), ...keepOnramp(emptyData(), newOnramp(), 1));
+  expect(todayPlan(kept, at("2027-01-05T10:00:00"), days).primary).toMatchObject({ started: true });
+});
+
+test("a supporter who switches to their own use gets the first run, then a first day", () => {
+  const supporter = with_(
+    emptyData(),
+    patchMain(
+      emptyData(),
+      "profile",
+      { audience: "supporter", onrampDoneAt: at("2027-01-01T10:00:00") },
+      1,
+    ),
+    doneDay("supporter-1", "2027-01-01T11:00:00"),
+  );
+  let d = with_(supporter, patchMain(supporter, "profile", { audience: "me" }, 2));
+  expect(kinds(d, "2027-01-09T10:00:00")).toEqual(["first", "welcome"]);
+  const now = at("2027-01-09T10:00:00");
+  d = with_(d, ...finishOnramp(d, { ...newOnramp(), audience: "me" }, now));
+  expect(kinds(d, "2027-01-09T10:05:00")).toEqual(["first", "lesson"]);
 });
 
 test("the first day is the lesson, then the look-back, then rest, and nothing else", () => {
@@ -171,6 +192,16 @@ test("a let-go pile is asked about on its day, and not once it has left", () => 
   const due = todayPlan(with_(settled(), pile(false)), at("2027-01-08T09:00:00"), days);
   expect(due.primary).toMatchObject({ kind: "letGo", sortId: "s", item: "Hall shelf" });
   expect(kinds(with_(settled(), pile(true)), "2027-01-08T09:00:00")).not.toContain("letGo");
+
+  // It has left, ask tomorrow, or keep it after all: each answer ends the question for today.
+  const d = with_(settled(), pile(false));
+  const after = (answer: Parameters<typeof answerLetGo>[2]) =>
+    with_(d, ...answerLetGo(d, "s", answer, at("2027-01-08T09:00:00")));
+  for (const answer of ["left", "tomorrow", "kept"] as const)
+    expect(kinds(after(answer), "2027-01-08T09:05:00")).not.toContain("letGo");
+  expect(kinds(after("tomorrow"), "2027-01-09T09:00:00")).toContain("letGo");
+  expect(after("kept").sorts.s!.letGoPlan).toBeNull();
+  expect(answerLetGo(d, "gone", "left", 1)).toEqual([]);
 });
 
 test("the small step follows the habit in focus, and settled habits are left alone", () => {

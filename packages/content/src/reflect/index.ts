@@ -27,7 +27,7 @@ export const reflect = {
     save: "Save my day",
     leave: {
       title: "Leave without saving?",
-      body: "Nothing you wrote here has been saved yet.",
+      body: "What you've written here hasn't been saved yet.",
       save: "Save what's here",
       leave: "Leave without saving",
       stay: "Keep writing",
@@ -80,6 +80,8 @@ export const reflect = {
       return: "Returned",
     } satisfies Record<WayOut, string>,
     fromSort: "From your sort",
+    /** Next to a pile that was to leave that day (core's `isPlanned`). */
+    planned: "You planned for this to leave. Take it off the list if it's still at home.",
   },
 
   /** For an entry they chose not to name. */
@@ -126,18 +128,18 @@ export const reflect = {
     body: "Answer the question, or write whatever comes. You can leave this blank.",
     prompts: [
       "What would you say to a friend who had this day?",
-      "What is one thing you handled today, even a small one?",
+      "What is one thing you handled, even a small one?",
       "If something was hard to let go, what made it matter to you?",
       "What would you like to remember next time something tempts you?",
-      "What did you decide today that was yours to decide?",
-      "Is there a gentler way to say what you told yourself today?",
-      "What was a good use of your home today, however small?",
-      "What can wait until tomorrow?",
+      "What did you decide that was yours to decide?",
+      "Is there a gentler way to say what you've been telling yourself?",
+      "What did your home let you do, however small?",
+      "What is one thing that can wait?",
       "What do you have enough of already?",
-      "Who or what made today a little easier?",
+      "Who or what made the day a little easier?",
     ] satisfies Lines,
     label: "In your own words",
-    placeholder: "I'm learning, and today was part of it",
+    placeholder: "I'm learning, and this day was part of it",
   },
 
   day: {
@@ -153,6 +155,7 @@ export const reflect = {
     } satisfies Record<NonNullable<Reflection["dayRating"]>, string>,
   },
 
+  /** True of today and of yesterday, morning or night. */
   closing: {
     title: "Your day is saved",
     lines: {
@@ -165,14 +168,14 @@ export const reflect = {
       cameIn: [
         "Something came in. You wrote it down. That's the habit.",
         "You noticed, and you were honest about it. That's the habit at work.",
-        "It's on the page now, and nothing is lost. Tomorrow is open.",
+        "It's on the page now, and nothing is lost.",
         "Writing it down is the part that counts, and you did it.",
       ],
       practice: [
-        "You practiced today, and the choices were yours. That's the habit.",
-        "You decided some things today. Now you can rest.",
-        "You practiced, and you wrote it down. That's a full day.",
-        "Whatever you chose today, it was your choice. Thank you for looking back.",
+        "You made some choices, and you wrote them down. That's the habit.",
+        "You decided some things. Now the day can rest.",
+        "The choices were yours, and so are these notes. That counts in full.",
+        "Whatever you chose, it was your choice. Thank you for looking back.",
       ],
       quiet: [
         "A quiet day, written down. That's the habit.",
@@ -183,7 +186,7 @@ export const reflect = {
       usual: [
         "Your day is written down. That's the habit.",
         "You took a moment for yourself. That counts in full.",
-        "You looked at your day, and that's enough for tonight.",
+        "You looked at your day, and that's enough.",
       ],
     } satisfies Record<ReflectClosing, Lines>,
     done: "That's all for now",

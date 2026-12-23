@@ -1,10 +1,11 @@
 import { applyChanges, emptyData, patchMain, profileOf, put, settingsOf } from "../data";
 import { addDays } from "../time";
-import type { Data, HabitKey, PauseRecord, Reflection } from "../types";
+import type { Data, HabitKey, PauseRecord, Reflection, SortSession } from "../types";
 import {
   answerRoadmapSuggestion,
   buildRoadmap,
   canContinue,
+  canSkip,
   finishOnramp,
   firstTryResult,
   HABITS,
@@ -14,7 +15,9 @@ import {
   newOnramp,
   onrampBack,
   onrampNext,
+  onrampProgress,
   onrampSkip,
+  onrampStarted,
   openOnramp,
   reorderRoadmap,
   roadmapOf,
@@ -79,13 +82,18 @@ describe("the first run", () => {
     expect(d.rooms).toEqual({});
   });
 
-  test("every step but the first can be skipped, and the reminder is asked last", () => {
+  test("every question but the first can be skipped, and the reminder is asked last", () => {
     let draft = newOnramp();
     expect(canContinue(draft)).toBe(false);
     expect(onrampSkip(draft)).toBe(draft);
     draft = onrampNext({ ...draft, audience: "me" });
     const seen = [draft.step];
-    while (!isLastOnrampStep(draft)) seen.push((draft = onrampSkip(draft)).step);
+    while (!isLastOnrampStep(draft)) {
+      // Where there is nothing to skip, the main button always works.
+      expect(canSkip(draft.step) || canContinue(draft)).toBe(true);
+      draft = canSkip(draft.step) ? onrampSkip(draft) : onrampNext(draft);
+      seen.push(draft.step);
+    }
     expect(seen).toEqual([
       "about",
       "wishes",
@@ -105,6 +113,36 @@ describe("the first run", () => {
   test("the safety check appears when getting around is hard", () => {
     expect(stepsFor(me({ sticking: { gettingAround: "rarely" } }))).not.toContain("safety");
     expect(stepsFor(me({ sticking: { gettingAround: "sometimes" } }))).toContain("safety");
+  });
+
+  test("skipping the rest of the questions keeps the ones they answered", () => {
+    const draft = me({ step: "sticking", sticking: { gettingAround: "often" } });
+    const next = onrampSkip(draft);
+    expect(next).toMatchObject({ step: "safety", sticking: { gettingAround: "often" } });
+    expect(onrampSkip({ ...next, safety: { exits: "problem" } }).safety).toEqual({
+      exits: "problem",
+    });
+  });
+
+  test("progress never goes back and its total never grows", () => {
+    const firstTry = { thing: "", decision: null, end: null, startedAt: NOW, endedAt: null };
+    let draft = me({ sticking: { gettingAround: "often" } });
+    const seen = [onrampProgress(draft)];
+    while (!isLastOnrampStep(draft)) {
+      if (draft.step === "tryGuess") draft = { ...draft, firstTry: { ...firstTry, predicted: 4 } };
+      if (draft.step === "tryRate") draft = { ...draft, firstTry: { ...draft.firstTry!, end: 4 } };
+      seen.push(onrampProgress((draft = onrampNext(draft))));
+    }
+    expect(seen.map((p) => p.step)).toEqual([1, 2, 3, 4, 5, 6, 6, 7, 7, 7, 7, 8, 9]);
+    expect(new Set(seen.map((p) => p.total))).toEqual(new Set([9]));
+  });
+
+  test("a browser can't send a reminder, so none is offered", () => {
+    const draft = { ...openOnramp(emptyData(), false), audience: "me" as const };
+    expect(stepsFor(draft).at(-1)).toBe("roadmap");
+    // The kept draft follows the device it is opened on.
+    const kept = applyChanges(emptyData(), keepOnramp(emptyData(), draft, NOW));
+    expect(stepsFor(openOnramp(kept)).at(-1)).toBe("reminder");
   });
 
   test("the small try grows step by step, and can be left or walked back", () => {
@@ -160,10 +198,35 @@ describe("the first run", () => {
     }
   });
 
+  test("picking another room later makes a new one and leaves the first with its steps", () => {
+    const pick = (kind: "kitchen" | "bedroom") =>
+      me({ room: { kind, name: kind, purpose: "" }, step: "reminder" });
+    let d = applyChanges(emptyData(), finishOnramp(emptyData(), pick("kitchen"), NOW));
+    const [kitchen] = Object.values(d.rooms);
+    const steps = [{ id: "s", text: "Clear the stove", safety: true, doneAt: null }];
+    d = applyChanges(d, [put("rooms", { ...kitchen!, steps })]);
+    d = applyChanges(d, finishOnramp(d, pick("bedroom"), NOW + 9000));
+    expect(d.rooms[kitchen!.id]).toMatchObject({ kind: "kitchen", steps });
+    expect(d.rooms[profileOf(d).firstRoomId!]).toMatchObject({ kind: "bedroom", steps: [] });
+  });
+
+  test("someone who came as a supporter and switched has their first day when they finish", () => {
+    let d = applyChanges(
+      emptyData(),
+      finishOnramp(emptyData(), { ...newOnramp(), audience: "supporter" }, NOW),
+    );
+    d = applyChanges(d, [patchMain(d, "profile", { audience: "me" }, NOW)]);
+    const later = NOW + 40 * 86_400_000;
+    d = applyChanges(d, finishOnramp(d, me(), later));
+    expect(profileOf(d)).toMatchObject({ onrampDoneAt: later, acknowledgedAt: NOW });
+    expect(profileOf(d).roadmap).toHaveLength(5);
+  });
+
   test("closing half-way keeps the draft, and finishing clears it", () => {
     const draft = me({ step: "room", values: ["Eat at the table"] });
     const kept = applyChanges(emptyData(), keepOnramp(emptyData(), draft, NOW));
     expect(openOnramp(kept)).toEqual(draft);
+    expect([onrampStarted(emptyData()), onrampStarted(kept)]).toEqual([false, true]);
     expect(profileOf(kept).onrampDoneAt).toBeNull();
     const done = applyChanges(kept, finishOnramp(kept, draft, NOW));
     expect(openOnramp(done)).toEqual(newOnramp());
@@ -238,6 +301,25 @@ describe("suggesting a change", () => {
     expect(s.habit).toBe("pause");
     d = applyChanges(d, answerRoadmapSuggestion(d, s, true, NOW));
     expect(profileOf(d)).toMatchObject({ settled: [] });
+  });
+
+  test("sorting is suggested while the last ones felt hard, not after it has eased", () => {
+    const sorts = (...peaks: number[]) =>
+      applyChanges(
+        start(["pause", "sort", "place", "safe", "reflect"]),
+        peaks.map((peak, i) =>
+          put("sorts", {
+            id: `s${i}`,
+            createdAt: i,
+            updatedAt: i,
+            journalDate: TODAY,
+            peak,
+          } as SortSession),
+        ),
+      );
+    expect(suggestRoadmapChange(sorts(3, 8, 7), TODAY)?.reason).toBe("hardToDecide");
+    expect(suggestRoadmapChange(sorts(8, 9, 4), TODAY)).toBeNull();
+    expect(suggestRoadmapChange(sorts(9), TODAY)).toBeNull();
   });
 
   test("things with no spot to live in point to giving them a home", () => {
