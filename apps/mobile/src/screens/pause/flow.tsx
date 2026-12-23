@@ -1,30 +1,37 @@
-import { rewardLine } from "@clearing/content/glade";
-import { pauseStepWords, pauseWords, tripWords } from "@clearing/content/pause";
+import { kitWords } from "@clearing/content/kit";
+import {
+  pauseFinishDone,
+  pauseHelpWords,
+  pauseStepWords,
+  pauseWords,
+  tripWords,
+} from "@clearing/content/pause";
 import {
   answersOf,
   canContinuePause,
   pauseBack,
+  pauseHelp,
   pauseInFull,
   pauseNext,
   pauseProgress,
   pauseStep,
   pauseToChoice,
-  rewardSummary,
-  savePause,
+  priceUnclear,
   suggestVerdict,
-  verdictOf,
+  sureOfIt,
 } from "@clearing/core";
-import type { PauseDraft, PauseStep } from "@clearing/core";
+import type { PauseDraft } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { Button, Flow, Sheet, T } from "@/components";
+import type { FlowProps } from "@/components";
 import { commit, store, useToday } from "@/data";
-import { now } from "@/services/clock";
 import { tap } from "@/services/haptics";
 import { deletePhoto } from "@/services/photos";
+import { writePause } from "./save";
 import { ChoiceStep } from "./steps/choice";
-import { FinishFooter, FinishStep, finishTitle } from "./steps/finish";
+import { FinishStep, finishTitle, useNextThing } from "./steps/finish";
 import { ItemStep } from "./steps/item";
 import { QuestionsStep } from "./steps/questions";
 import { RideStep } from "./steps/ride";
@@ -40,39 +47,40 @@ export interface StepProps {
   set: (patch: Partial<PauseDraft>) => void;
 }
 
-/** Steps where moving on with nothing filled in is a skip, and the button says so. */
-const ANSWERED: Partial<Record<PauseStep, (d: PauseDraft) => boolean>> = {
-  item: (d) => !!(d.item.trim() || d.place || d.photoId || d.price !== null),
-  spot: (d) => d.answers.whereLive !== undefined,
-  questions: (d) => Object.keys(d.answers).some((q) => q !== "whereLive"),
-  urge: (d) => d.urgeBefore !== null || d.beliefs.length > 0 || d.feeling !== null,
-  urgeAgain: (d) => d.urgeAfter !== null,
-};
-
-export function PauseFlow({ first }: { first: PauseDraft }) {
+/** Every step after the first page: the choice of a quick Pause, and all of the longer ones. */
+export function PauseFlow({
+  draft,
+  onDraft,
+  earned,
+  onEarned,
+  onStart,
+}: {
+  draft: PauseDraft;
+  onDraft: (next: PauseDraft | ((draft: PauseDraft) => PauseDraft)) => void;
+  /** Null until it is saved. Then what it brought to the clearing. */
+  earned: string | null;
+  onEarned: (line: string) => void;
+  /** Back from the first step of a longer one, to the page that opens it. */
+  onStart: () => void;
+}) {
   const router = useRouter();
   const today = useToday();
-  const [draft, setDraft] = useState(first);
   const [stopping, setStopping] = useState(false);
-  const [problem, setProblem] = useState(false);
   /** A photo is on its way in. The buttons onward wait the few seconds it takes. */
   const [adding, setAdding] = useState(false);
-  /** Null until it is saved. Then what it brought to the clearing, which may be nothing. */
-  const [earned, setEarned] = useState<string | null>(null);
-  const endDraft = useKeptDraft(draft);
+  const endDraft = useKeptDraft(draft, earned !== null);
+  const nextThing = useNextThing(draft);
 
   const step = pauseStep(draft);
+  const quick = draft.length === "quick";
   const words = pauseStepWords(draft.length);
-  const set = (patch: Partial<PauseDraft>) => {
-    setProblem(false);
-    setDraft((d) => ({ ...d, ...patch }));
-  };
+  const set = (patch: Partial<PauseDraft>) => onDraft((d) => ({ ...d, ...patch }));
 
   const leave = () => (router.canGoBack() ? router.back() : router.replace("/"));
   const close = () => {
     // They came back from the last screen. What they see is what stays saved.
     if (earned !== null) {
-      if (step !== "done" && canContinuePause(draft, today, "choice")) write();
+      if (step !== "done" && canContinuePause(draft, today, "choice")) writePause(draft);
       return leave();
     }
     if (isBlank(draft)) leave();
@@ -80,26 +88,14 @@ export function PauseFlow({ first }: { first: PauseDraft }) {
   };
   const leaveUnsaved = () => {
     void commit(endDraft());
-    if (draft.photoId) deletePhoto(draft.photoId);
+    if (draft.photoId && !store.getData().pauses[draft.id]) deletePhoto(draft.photoId);
     leave();
   };
-
-  /** Leaving it, waiting and taking it all come through here. Gives back what it brought. */
-  const write = (): string => {
-    const before = store.getData();
-    const saving = commit([...savePause(before, draft, now()), ...endDraft()]);
-    const oldPhoto = before.pauses[draft.id]?.photoId;
-    // Until this is saved, what is on the device still points at the old photo.
-    if (oldPhoto && oldPhoto !== draft.photoId)
-      void saving.then(() => store.getState().saveFailed || deletePhoto(oldPhoto));
-    return rewardLine(rewardSummary(before, store.getData()));
-  };
   const save = () => {
-    if (!canContinuePause(draft, today)) return setProblem(true);
-    const line = write();
-    setEarned((first) => first || line);
+    const line = writePause(draft, endDraft());
+    onEarned(earned || line);
     tap("done");
-    setDraft(pauseNext(draft));
+    onDraft(pauseNext(draft));
   };
 
   const frame = (): { title: string; help?: string; body: ReactNode } => {
@@ -130,92 +126,118 @@ export function PauseFlow({ first }: { first: PauseDraft }) {
         };
       case "urgeAgain":
         return { title: words.urgeAgain.title, body: <UrgeAgainStep {...at} /> };
-      case "choice": {
-        // A suggestion they never saw is not something to remind them of.
-        const needed = draft.trail.includes("verdict") && verdictOf(draft) === "needed";
+      case "choice":
         return {
           title: words.choice.title,
-          help: needed ? words.choice.helpNeeded : words.choice.help,
-          body: <ChoiceStep {...at} />,
+          help: sureOfIt(draft) ? words.choice.helpNeeded : words.choice.help,
+          body: (
+            <ChoiceStep
+              {...at}
+              theirs={pauseHelp(store.getData(), draft, today).map(pauseHelpWords)}
+            />
+          ),
         };
-      }
       case "done":
         return {
           title: finishTitle(draft, today),
-          body: <FinishStep draft={draft} earned={earned} />,
+          body: <FinishStep draft={draft} set={set} earned={earned} />,
         };
     }
   };
-  const { title, help, body } = frame();
 
-  const onNext = () => setDraft(pauseNext(draft));
-  const skipping = ANSWERED[step] ? !ANSWERED[step](draft) : false;
-  const next =
-    step === "trip" ? tripWords.trip.next : step === "ride" ? words.ride.ready : words.next;
-  const canDecide = step !== "trip";
-
-  const footer =
-    step === "done" ? (
-      <FinishFooter draft={draft} onDone={leave} />
-    ) : step === "choice" ? (
-      <>
-        {problem ? (
-          <T tone="clay" accessibilityLiveRegion="assertive" center>
-            {draft.outcome === "waiting" ? words.choice.missingDate : words.choice.missing}
-          </T>
-        ) : null}
-        <Button label={words.choice.save} onPress={save} />
-      </>
-    ) : (
-      <>
-        <Button
-          kind={skipping ? "secondary" : "primary"}
-          label={skipping ? words.skip : next}
-          busy={adding}
-          onPress={onNext}
-        />
-        {canDecide ? (
+  /** What moves on from this step. Every question can be left blank, so going on is also skipping. */
+  const onward = (): Pick<FlowProps, "next" | "footer"> => {
+    if (step === "done")
+      return {
+        next: { label: pauseFinishDone, onPress: leave },
+        footer: nextThing ? (
+          <Button
+            kind="quiet"
+            label={nextThing.label}
+            onPress={() => router.replace(nextThing.route)}
+          />
+        ) : null,
+      };
+    if (step === "choice") {
+      const { missing, missingDate, save: label } = words.choice;
+      return {
+        next: {
+          label,
+          onPress: save,
+          needs:
+            !canContinuePause(draft, today) &&
+            (draft.outcome === "waiting" ? missingDate : missing),
+        },
+      };
+    }
+    // A price nobody can read is said here, and never thrown away in silence.
+    const needs = step === "item" && priceUnclear(draft) && pauseWords.item.priceNeeds;
+    return {
+      next: {
+        label: step === "trip" ? tripWords.trip.next : step === "ride" ? words.ride.ready : undefined,
+        onPress: () => onDraft(pauseNext(draft)),
+        busy: adding,
+        needs,
+      },
+      footer:
+        step === "trip" ? null : (
           <Button
             kind="quiet"
             label={words.toChoice}
             disabled={adding}
-            onPress={() => setDraft(pauseToChoice(draft))}
+            needs={needs}
+            onPress={() => onDraft(pauseToChoice(draft))}
           />
-        ) : null}
-      </>
-    );
-
-  /** From the spot, the questions come next. From the choice, core goes back to what was skipped. */
-  const toFull = () => {
-    const full = pauseInFull(draft);
-    setDraft(step === "spot" ? pauseNext(full) : full);
+        ),
+    };
   };
-  const canThink = draft.length === "quick" && (step === "spot" || step === "choice");
+  const { title, help, body } = frame();
 
   return (
     <>
       <Flow
         step={step}
-        progress={pauseProgress(draft)}
-        onBack={draft.trail.length > 1 ? () => setDraft(pauseBack(draft)) : undefined}
-        onClose={close}
+        // With no bar, this only says which side the next page comes in from.
+        progress={quick ? { at: draft.trail.length, of: 10 } : pauseProgress(draft)}
+        bar={!quick}
+        onBack={draft.trail.length > 1 ? () => onDraft(pauseBack(draft)) : onStart}
+        onClose={quick ? undefined : close}
+        action={
+          quick
+            ? {
+                icon: "life-buoy",
+                label: kitWords.help,
+                onPress: () => router.push("/help"),
+              }
+            : undefined
+        }
         title={title}
         help={help}
-        footer={footer}
+        {...onward()}
       >
         {body}
-        {canThink ? <Button kind="quiet" label={pauseWords.toFull} onPress={toFull} /> : null}
+        {quick && step === "choice" ? (
+          <Button
+            kind="quiet"
+            label={pauseWords.toFull}
+            onPress={() => onDraft(pauseInFull(draft))}
+          />
+        ) : null}
       </Flow>
       <Sheet
         open={stopping}
         onClose={() => setStopping(false)}
         title={words.close.title}
         closeButton={false}
+        buttons={
+          <>
+            <Button label={words.close.keep} onPress={leave} />
+            <Button kind="secondary" label={words.close.leave} onPress={leaveUnsaved} />
+            <Button kind="quiet" label={words.close.stay} onPress={() => setStopping(false)} />
+          </>
+        }
       >
         <T>{words.close.body}</T>
-        <Button label={words.close.keep} onPress={leave} />
-        <Button kind="secondary" label={words.close.leave} onPress={leaveUnsaved} />
-        <Button kind="quiet" label={words.close.stay} onPress={() => setStopping(false)} />
       </Sheet>
     </>
   );

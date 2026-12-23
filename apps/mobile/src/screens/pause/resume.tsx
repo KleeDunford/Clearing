@@ -1,18 +1,20 @@
-import { lengthLabels, pauseWords } from "@clearing/content/pause";
+import { pauseWords } from "@clearing/content/pause";
 import type { PauseDraft } from "@clearing/core";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { Button, Photo, Screen, T } from "@/components";
+import { Button, Photo, Screen, T, Written } from "@/components";
 import { Spot } from "@/components/art";
 import { space } from "@/theme";
-import { lengthArt } from "./start";
+import { lengthArt, nameOfDraft } from "./start";
 
-/** They stopped half-way last time. Nothing was lost: go on from there, or start fresh. */
+/** They asked for a longer one, and the last one is still half-way. Which of the two is it? */
 export function Resume({
   draft,
+  onBack,
   onCarryOn,
   onStartOver,
 }: {
   draft: PauseDraft;
+  onBack: () => void;
   onCarryOn: () => void;
   onStartOver: () => void;
 }) {
@@ -24,7 +26,7 @@ export function Resume({
     <Screen
       title={title}
       lede={body}
-      back
+      back={onBack}
       footer={
         <>
           <Button label={carryOn} onPress={onCarryOn} />
@@ -35,17 +37,13 @@ export function Resume({
       <View style={styles.what}>
         {draft.photoId ? (
           <Photo id={draft.photoId} item={item} height={short ? 130 : 220} />
-        ) : short ? null : (
-          <Spot name={lengthArt[draft.length]} size={150} />
+        ) : short || draft.length === "quick" ? null : (
+          <Spot name={lengthArt[draft.length]} size={120} trim />
         )}
-        <T as="heading" accessibilityRole={undefined} center>
-          {item || lengthLabels[draft.length].label}
-        </T>
+        {item ? <Written>{nameOfDraft(draft)}</Written> : <T as="strong">{nameOfDraft(draft)}</T>}
       </View>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  what: { flexGrow: 1, justifyContent: "center", alignItems: "center", gap: space.l },
-});
+const styles = StyleSheet.create({ what: { gap: space.l, alignItems: "flex-start" } });
