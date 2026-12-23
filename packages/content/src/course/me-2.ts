@@ -107,7 +107,7 @@ export const me2: CourseDay = {
         {
           type: "pick",
           id: "loudest",
-          question: "Which is loudest for you at the moment?",
+          question: "Which is loudest for you right now?",
           options: [
             {
               value: "upsetting",

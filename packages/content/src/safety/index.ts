@@ -261,7 +261,7 @@ export const safetyWords = {
     undo: "Not fixed yet",
     change: "Change my answer",
     /** On something they weren't sure about. Asks its question again. */
-    looked: "I've had a look",
+    looked: "I've taken a look",
     back: "Back to my list",
   },
 

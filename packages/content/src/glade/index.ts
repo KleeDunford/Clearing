@@ -219,7 +219,7 @@ export const glade = {
 
   seeds: {
     title: "Seeds",
-    have: (n: number) => (n ? `You have ${seedCount(n)}.` : "No seeds at the moment."),
+    have: (n: number) => (n ? `You have ${seedCount(n)}.` : "No seeds right now."),
     open: "What seeds are for",
     from: "Seeds come from looking back on your day, and from practice: pausing before something comes in, or sorting a small area. A hard day earns the same as an easy one. What you kept or brought home makes no difference.",
     /** Above the two lines from `milestoneLine`. */

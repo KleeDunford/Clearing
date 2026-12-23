@@ -194,7 +194,7 @@ The words are in `packages/content/src/safety`. This page is made from them by `
   - **fixed note:** Your home is safer than it was.
   - **undo:** Not fixed yet
   - **change:** Change my answer
-  - **looked:** I've had a look
+  - **looked:** I've taken a look
   - **back:** Back to my list
 - **add to room:**
   - **button:** Add these steps to a room

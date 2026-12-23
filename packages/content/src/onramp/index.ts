@@ -85,7 +85,7 @@ export const onramp = {
 
   wishes: {
     title: "What would you do with a clear room?",
-    body: "Tick any you like, or write your own.",
+    body: "Pick any you like, or write your own.",
     /** Saved as they are, so they read well wherever the app shows them again. */
     options: [
       "Have someone over for coffee",
@@ -101,7 +101,7 @@ export const onramp = {
     why: {
       label: "In your own words",
       help: "Clearing can show you this when you're stuck on a thing.",
-      placeholder: "For example, I'd like to have my sister to stay",
+      placeholder: "For example, I'd like my sister to come and stay",
     },
   },
 

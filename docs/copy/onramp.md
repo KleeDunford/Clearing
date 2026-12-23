@@ -47,7 +47,7 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
   - **help:** Need help right now?
 - **wishes:**
   - **title:** What would you do with a clear room?
-  - **body:** Tick any you like, or write your own.
+  - **body:** Pick any you like, or write your own.
   - **options:**
     - Have someone over for coffee
     - Cook a real meal
@@ -61,7 +61,7 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
   - **why:**
     - **label:** In your own words
     - **help:** Clearing can show you this when you're stuck on a thing.
-    - **placeholder:** For example, I'd like to have my sister to stay
+    - **placeholder:** For example, I'd like my sister to come and stay
 - **room:**
   - **title:** Which room matters most to you?
   - **body:** One is enough for now. You can add more later.

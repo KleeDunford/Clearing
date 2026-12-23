@@ -164,7 +164,7 @@ Button: **Continue**
 
 Your reasons for leaving things as they are show you what to look after as you go.
 
-**Which is loudest for you at the moment?** (pick one)
+**Which is loudest for you right now?** (pick one)
 
 - [ ] Sorting upsets me  
   → Then start with things you have no feelings about, a few minutes at a time. You can stop whenever you want to.
@@ -937,7 +937,7 @@ You may have heard this one. It helps to have an answer ready, so you don't have
 
 - [ ] “I'm doing the kitchen, one shelf at a time.”
 - [ ] “When it's done without me, it sets me back.”
-- [ ] “I'd love a ride to the donation place. I don't need a view on the lamp.”
+- [ ] “I'd love a ride to the donation place. I don't need an opinion on the lamp.”
 - [ ] “I don't want to talk about it today.”
 
 After answering: Try it once in an empty room. You don't owe anyone a longer answer than that.
@@ -1021,7 +1021,7 @@ Button: **Continue**
 - [ ] When someone offers me something
 - [ ] No idea
 
-After answering: Hold on to that, and then have a look.
+After answering: Hold on to that, and then take a look.
 
 Patterns is made from what you've written down. As you look back, pause and sort, it can show where things tempt you, how you were feeling, and what helped. If it's still empty, that's fine. It fills as you go.
 

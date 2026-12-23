@@ -99,7 +99,7 @@ export const me9: CourseDay = {
             { value: "setback", label: "“When it's done without me, it sets me back.”" },
             {
               value: "lift",
-              label: "“I'd love a ride to the donation place. I don't need a view on the lamp.”",
+              label: "“I'd love a ride to the donation place. I don't need an opinion on the lamp.”",
             },
             { value: "later", label: "“I don't want to talk about it today.”" },
           ],

@@ -48,7 +48,7 @@ export const me10: CourseDay = {
             { value: "person", label: "When someone offers me something" },
             { value: "unsure", label: "No idea" },
           ],
-          reply: "Hold on to that, and then have a look.",
+          reply: "Hold on to that, and then take a look.",
         },
         {
           type: "text",
