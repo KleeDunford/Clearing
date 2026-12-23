@@ -11,7 +11,7 @@ export const supporterToday = {
   lesson: {
     heading: "Today's lesson",
     start: "Start",
-    resume: "Carry on",
+    resume: "Keep going",
     minutes: (n: number) => `About ${n} minutes`,
     /** After today's lesson, when the next one opens tomorrow. */
     tomorrow: {

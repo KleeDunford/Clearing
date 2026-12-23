@@ -92,13 +92,12 @@ export const outcomeOptions = (length: PauseLength) =>
 
 export const pauseWords = {
   ...flowWords,
-  name: "Pause",
   start: {
     title: "Something is tempting me",
     lede: "Take a minute before you decide. You can still take it.",
     lengthLabel: "What would help right now?",
   },
-  resume: { ...flowWords.resume, title: "You have a Pause open" },
+  resume: { ...flowWords.resume, title: "You started a Pause" },
 
   /** Always on screen, on every step before the choice. */
   toChoice: "I've decided",

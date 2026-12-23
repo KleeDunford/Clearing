@@ -70,11 +70,11 @@ export const tools: {
         {
           route: "/notebook",
           title: "Your notebook",
-          detail: "Memories, your own words and thank-you notes",
+          detail: "Thank-you notes, memories and your own words",
         },
         {
           route: "/patterns",
-          title: "What your notes show",
+          title: "Your patterns",
           detail: "When things come in, and what makes letting go hard",
         },
         {
@@ -94,7 +94,7 @@ export const tools: {
         },
         {
           route: "/safety",
-          title: "Is it safe to get around?",
+          title: "Your safety list",
           detail: "Doors, paths, stove, heaters and alarms",
         },
       ],
@@ -104,13 +104,13 @@ export const tools: {
       links: [
         {
           route: "/share",
-          title: "Share something with someone",
+          title: "Share an update",
           detail: "You write it, check it and send it",
         },
         {
           route: "/help",
-          title: "Talk to someone",
-          detail: "Phone numbers, and how to find help near you",
+          title: "Help",
+          detail: "People to call or text, and how to find help near you",
         },
       ],
     },

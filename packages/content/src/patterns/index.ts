@@ -129,10 +129,12 @@ export const patternWords = {
   /** Above the pictures that need more notes, at the end of the page. */
   waiting: { title: "More will show as you go", rest: "What else will show here" },
   /** Beside the headline when today is the weekday that stands out. */
-  openPause: "Open the Pause",
+  openPause: "Start a Pause",
   /** Every chart can be read as a list instead. */
   showList: "Show as a list",
   showChart: "Show as a chart",
+  /** Read aloud in place of the two above, since there are several on the page. */
+  showFor: (button: string, chart: string) => `${button}: ${chart}`,
 
   /** Under a chart's title, in place of the chart. */
   waitingFor({ unit, have, need }: { unit: PatternUnit; have: number; need: number }): string {
@@ -162,7 +164,7 @@ export const patternWords = {
         return `You've practiced in ${count(h.weeks, "different week")} so far.`;
       case "weekday":
         return h.isToday
-          ? `Things have tempted you or come in most often on ${WEEKDAYS[h.weekday]}s, and that's today. The Pause is there if you want it.`
+          ? `Things have tempted you or come in most often on ${WEEKDAYS[h.weekday]}s, and that's today. A Pause is there if you want one.`
           : `Things have tempted you or come in most often on ${WEEKDAYS[h.weekday]}s.`;
       case "place":
         return `Things have tempted you most often ${PLACE[h.place].phrase}.`;
@@ -380,7 +382,7 @@ export const lessWords = {
         return offer.next
           ? {
               title: "Ready for the next habit?",
-              body: `From what you've written down, ${HABIT[offer.settled]} is becoming a habit. The next one on your list is ${HABIT[offer.next]}.`,
+              body: `From what you've written down, ${HABIT[offer.settled]} is becoming a habit. The next one on your roadmap is ${HABIT[offer.next]}.`,
               yes: "Move on to the next one",
               no: "Stay with this one",
               done: `Next: ${HABIT[offer.next]}. Everything else stays open to you.`,

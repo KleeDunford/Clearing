@@ -37,7 +37,7 @@ export const me9: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Nobody has to touch your things to be useful. They could drive a bag to the donation place, sit with you for ten minutes while you sort, or call on Sunday and talk about something else.",
+          text: "Nobody has to touch your things to be useful. They could drive a bag to the donation place. They could sit with you for ten minutes while you sort. They could call on Sunday and talk about something else.",
         },
         {
           type: "write",

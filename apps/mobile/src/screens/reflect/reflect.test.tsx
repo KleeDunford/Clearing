@@ -120,7 +120,7 @@ test("a day that is written opens to read, and changing it says nothing about re
 
   await render(<ReflectScreen date={today} />);
   expect(screen.getByText("Slowly")).toBeTruthy();
-  await press("Change this look-back");
+  await press("Change what you wrote");
   await press("Something went out");
   await press("Donated");
   await press("Save and stop here");

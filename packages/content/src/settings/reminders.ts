@@ -113,7 +113,7 @@ export const notifications = {
     "How was today? Two minutes is plenty.",
     "Kettle on, feet up, a look back at the day.",
     "Any kind of day is worth a line.",
-    "There's a light on in the glade.",
+    "There's a light on, if you'd like to look in.",
     "One small moment from today. Any moment will do.",
     "Time to put today to bed.",
     "What will you remember from today?",

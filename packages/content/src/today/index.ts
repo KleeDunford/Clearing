@@ -30,8 +30,8 @@ const wayOut: Record<WayOut, string> = {
 const steps: Record<(TodayAction & { kind: "step" })["habit"], ActionWords> = {
   pause: {
     title: "Today's step: one Pause",
-    detail: "If something tempts you, open this before you decide. You can still take it.",
-    button: "Open the Pause",
+    detail: "If something tempts you, start here before you decide. You can still take it.",
+    button: "Start a Pause",
   },
   sort: {
     title: "Today's step: one small area",
@@ -71,7 +71,7 @@ export const today = {
       "Two minutes, then the day is done.",
       "Whatever today was like, it belongs here.",
       "Time to put the day down.",
-      "A slip or a win, it all counts the same.",
+      "Hard day or easy day, it all counts the same.",
     ],
     again: [
       "Start anywhere you like.",

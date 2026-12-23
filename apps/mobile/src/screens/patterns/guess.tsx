@@ -44,6 +44,7 @@ export function GuessSection({
   return (
     <Section title={words.title} summary={words.summary(pattern, said)}>
       <Chart
+        title={words.title}
         rows={sessions.map((s) => words.row({ ...s, date: dayName(s.journalDate, today) }))}
         draw={(width) => (
           <GuessChart

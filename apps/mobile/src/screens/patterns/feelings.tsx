@@ -20,6 +20,7 @@ export function FeelingsSection({ feelings }: { feelings: FeelingsAround }) {
   return (
     <Section title={words.title} summary={words.summary(top)}>
       <Chart
+        title={words.title}
         rows={counts.map((c) => words.row(c.key, c.count, days, c.other, otherDays))}
         draw={(width) => (
           <View style={styles.chart}>

@@ -104,6 +104,10 @@ const reached = (kind: MilestoneKind, at: number) =>
       ? "That's your first practice."
       : `You've practiced ${at} times.`;
 
+/** Two of a kind can arrive at once, and the higher one says it all. */
+const highest = (milestones: RewardSummary["milestones"]) =>
+  milestones.filter((m) => !milestones.some((o) => o.kind === m.kind && o.at > m.at));
+
 /**
  * What one evening, one practice or one better room brought, in a line or two. Empty when nothing
  * did. It is read outside the clearing, so it says where this is happening.
@@ -119,7 +123,7 @@ export function rewardLine(summary: RewardSummary): string {
   return [
     first && `In the clearing, ${first}.`,
     second && `${sentence(second)}.`,
-    ...milestones.map((m) => reached(m.kind, m.at)),
+    ...highest(milestones).map((m) => reached(m.kind, m.at)),
     seeds &&
       `You have ${count(seeds, "more seed", "more seeds")}${first ? "" : " for the clearing"}.`,
   ]
@@ -175,7 +179,7 @@ export const glade = {
   },
 
   spots: {
-    title: "In the glade",
+    title: "In the clearing",
     open: "An open spot",
     openLine: "Room for somebody to sit.",
     count: (open: number) =>
@@ -192,8 +196,8 @@ export const glade = {
     needsSpot:
       "Every spot has something in it. You can pass something on first, or say no, thank you. Both are good answers.",
     /** A plain word after each answer, under what the visitor says. */
-    accepted: (thingId: string) => `${sentence(thingWords(thingId).the)} is in the glade now.`,
-    declined: "You decided. The glade stays as it is.",
+    accepted: (thingId: string) => `${sentence(thingWords(thingId).the)} is in the clearing now.`,
+    declined: "You decided. The clearing stays as it is.",
     passedOn: (thingId: string) =>
       `You passed on ${thingWords(thingId).the}. There's a thank-you note in your notebook.`,
     kept: (thingId: string) => `You decided. ${sentence(thingWords(thingId).the)} stays.`,
@@ -264,12 +268,12 @@ export function describeGlade(view: GladeView): string {
   const here = view.here.map((v) => theVisitor(v.visitorId));
   const parts = view.parts.map((p) => partWords(p).the);
   return [
-    "A glade in a wood.",
+    "A clearing in the woods.",
     view.spring === "full" ? "The spring is full." : "The spring is low.",
     here.length
       ? `${sentence(listed(here))} ${here.length === 1 ? "is" : "are"} here.`
       : "Nobody has been by yet.",
-    things.length && `In the glade: ${listed(things)}.`,
+    things.length && `In the clearing: ${listed(things)}.`,
     view.openSpots && `${sentence(count(view.openSpots, "open spot", "open spots"))}.`,
     flowers.length && `In bloom: ${listed(flowers)}.`,
     view.meal && `A meal is set out for ${theVisitor(view.meal)}.`,

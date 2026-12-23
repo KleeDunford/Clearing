@@ -26,6 +26,7 @@ export function RoomsSection({ data, today }: { data: Data; today: DateKey }) {
             first={i === 0}
           >
             <Chart
+              title={room.name}
               rows={line.points.map((p) => words.row(dayName(p.journalDate, today), p.use))}
               draw={(width) => (
                 <LevelLine

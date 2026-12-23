@@ -129,12 +129,16 @@ test("the end of the look-back says what happened in a line", () => {
   expect(rewardLine({ ...nothing, seeds: 2, milestones: [{ kind: "practice", at: 3 }] })).toBe(
     "You've practiced 3 times. You have 2 more seeds for the clearing.",
   );
+  const two = [3, 7].map((at) => ({ kind: "journal" as const, at }));
+  expect(rewardLine({ ...nothing, milestones: [...two, { kind: "practice", at: 1 }] })).toBe(
+    "You've looked back on 7 evenings. That's your first practice.",
+  );
   expect(milestoneLine(nextMilestone(after, "journal"))).toBe(
     "At 3 evenings in all: 2 seeds. You've looked back on 1 so far.",
   );
   expect(milestoneLine(nextMilestone(after, "practice"))).toBe("At your first practice: 2 seeds.");
   expect(describeGlade(gladeView(after, journalDateFor(now)))).toBe(
-    "A glade in a wood. The spring is full. The robin is here. In the glade: a basket. 4 open spots.",
+    "A clearing in the woods. The spring is full. The robin is here. In the clearing: a basket. 4 open spots.",
   );
 });
 

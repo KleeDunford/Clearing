@@ -28,7 +28,7 @@ export const deer: VisitorWords = {
   ],
   after: [
     "Three points on each side now. I haven't said anything. I'm standing so that you can see them.",
-    "I came straight down tonight. I stopped once, for a moth.",
+    "I came straight down today. I stopped once, for a moth.",
     "The hill's all grass and sky this week. I lay down in the middle of it, and nothing happened, for hours.",
     "I had a card from the mice. It said, 'Crunchy. Thank you.'",
   ],

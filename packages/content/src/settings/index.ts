@@ -61,7 +61,8 @@ export const settings = {
     },
     discreet: {
       title: "Hide details on Today",
-      detail: "Names of things and your notes stay off it, in case other people see your screen.",
+      detail:
+        "Today won't show names of things or your notes, in case other people see your screen.",
     },
   },
   /** Profile.audience, so a wrong choice in the first run can be undone. */
@@ -98,7 +99,7 @@ export const settings = {
     button: "Erase everything",
     title: "Erase everything on this device?",
     body: {
-      me: "This deletes all you've written, your photos, your rooms, the glade and your settings. It can't be undone. Backup files you saved stay where they are.",
+      me: "This deletes all you've written, your photos, your rooms, the clearing and your settings. It can't be undone. Backup files you saved stay where they are.",
       supporter:
         "This deletes your place in the lessons, all you've written and your settings. It can't be undone. Backup files you saved stay where they are.",
     } satisfies Record<Audience, string>,

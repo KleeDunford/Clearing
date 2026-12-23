@@ -29,7 +29,7 @@ export const me6: CourseDay = {
         { type: "text", text: "Here are a few that come up often. Some will be yours." },
       ],
       button: "Continue",
-      evidence: ["F7", "F10"],
+      evidence: ["F7", "F10", "F22"],
     },
     {
       id: "me-6-c2",

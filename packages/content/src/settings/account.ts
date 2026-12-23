@@ -4,7 +4,7 @@ export const account = {
   lede: "You don't need an account to use Clearing. It does one job: it keeps a copy of your entries online.",
   copied: {
     heading: "What is copied",
-    body: "Everything you write in Clearing, your answers in the lessons, and the glade.",
+    body: "Everything you write in Clearing, your answers in the lessons, and the clearing with its visitors.",
     never: "Photos and this device's settings are never copied.",
   },
   /** Builds with no online backup set up. */

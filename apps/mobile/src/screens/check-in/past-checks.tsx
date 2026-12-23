@@ -79,6 +79,7 @@ function Questions({ trend, today }: { trend: CheckInTrend; today: DateKey }) {
             first={i === 0}
           >
             <Chart
+              title={questions[id].name}
               rows={points.map((p) => words.row(dayName(p.journalDate, today), id, p.answers[id]))}
               draw={(width) => (
                 <LevelLine

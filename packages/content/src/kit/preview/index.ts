@@ -19,7 +19,7 @@ export const previewWords = {
     body: "Three weeks in the life of an invented person take the place of everything that is here now. This can't be undone.",
     confirm: "Fill it",
     cancel: "Keep what's here",
-    done: "Three weeks are in, up to last night. Look at Patterns, Rooms and the Clearing.",
+    done: "Three weeks are in, up to last night. Look at the Patterns, Rooms and Clearing tabs.",
     failed: "That didn't work. Please try again.",
     open: "Go to Today",
   },

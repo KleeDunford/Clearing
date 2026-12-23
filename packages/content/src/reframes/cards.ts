@@ -160,7 +160,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "not-now",
     title: "“Not now” is a real answer",
-    body: "It doesn't have to be forever or never. Put it in the Maybe box, or give it a week and see if you still think about it. Choosing later, on purpose, is choosing.",
+    body: "It doesn't have to be forever or never. Put it in a Maybe box, or give it a week and see if you still think about it. Choosing later, on purpose, is choosing.",
     beliefs: ["control"],
     style: "allOrNothing",
     moment: "any",

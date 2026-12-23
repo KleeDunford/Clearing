@@ -12,7 +12,7 @@ export const hedgehog: VisitorWords = {
     "An apple fell on me today and stayed on. I walked about under it until dark, a whole apple taller, and everyone was polite about it.",
     "I met a badger whose house has eleven rooms. Mine has one, and I'm in it. I asked how he ever finds his slippers, and he said it depends which slippers.",
     "There's a dark part of the path, by the big roots, and I've always gone around. Last night I went through. I rolled up twice, and I came out the other side with the same number of legs.",
-    "There's frost tonight, the bed's ready, and I've had my shake. There's nothing stuck to me at all. If I'm quiet when I next come by, it's because I'm asleep, and walked here out of habit.",
+    "There's a frost coming, the bed's ready, and I've had my shake. There's nothing stuck to me at all. If I'm quiet when I next come by, it's because I'm asleep, and walked here out of habit.",
   ],
   company: [
     "Don't get up. I'm going to sit by the wet stone and think about beetles.",
@@ -20,7 +20,7 @@ export const hedgehog: VisitorWords = {
     "It's quiet here. I can hear my own feet. All four are doing well.",
     "I came the long way. There's a slug on the short way, and we've had words.",
     "I've been to the gate and back. That's all my news, and I've had a lovely evening.",
-    "The moon's bright tonight. I've been walking in the other parts.",
+    "The moon was bright last night. I walked in the other parts.",
     "I practiced saying hello on the way here. It was going to be better than this.",
     "A moth landed on my nose, and I didn't like to move. We were there for some time.",
     "I heard an owl, and I rolled up. Then I remembered that I know her. I said good evening from in there.",
@@ -30,7 +30,7 @@ export const hedgehog: VisitorWords = {
     "I'm asleep, officially. I got up for a drink.",
     "I dreamed I was smooth. It was very drafty.",
     "There's something stuck to my back again. I've decided it's a hat.",
-    "I came by the big roots tonight. I didn't roll up. I did hum.",
+    "I came past the big roots on my way here. I didn't roll up. I did hum.",
   ],
   offers: (aThing) =>
     `This came along with me, on my left side. I think it's ${aThing}. Would you like it? You don't have to say yes to be kind.`,

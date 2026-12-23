@@ -102,7 +102,7 @@ const questions: Record<CheckInQuestionId, Question> = {
 
 export const checkInWords = {
   title: "Monthly check",
-  /** On Today, when one is due. */
+  /** On Patterns, when one is due. */
   due: { title: "Your monthly check", detail: "Five questions, about two minutes" },
   intro: {
     title: "How has this month been?",

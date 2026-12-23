@@ -174,7 +174,7 @@ const items: Record<SafetyItem, Item> = {
 };
 
 export const safetyWords = {
-  title: "Safety check",
+  title: "Safety list",
   /** Under the title, where rooms are listed. */
   row: {
     start: "Doors, paths and alarms",
@@ -248,7 +248,7 @@ export const safetyWords = {
     start: "See the first steps",
     /** Over the other problems. */
     then: "Then, when you're ready",
-    carryOn: "Carry on with the questions",
+    carryOn: "Go on with the questions",
     settled: "Fixed or fine",
     again: "Go through the questions again",
   },

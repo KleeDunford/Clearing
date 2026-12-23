@@ -76,7 +76,7 @@ export const me7: CourseDay = {
         },
         {
           type: "text",
-          text: "A handful of groups is plenty for a room. If you find you're making a label for rubber bands and a different label for small rubber bands, it's time for a cup of tea.",
+          text: "A handful of groups is plenty for a room. Once there's a label for rubber bands and another for small rubber bands, it's time for a cup of tea.",
         },
       ],
       button: "Continue",
