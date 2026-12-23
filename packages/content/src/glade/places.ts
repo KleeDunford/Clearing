@@ -5,7 +5,7 @@ export const THING_WORDS: Record<ThingName, { a: string; the: string; line: stri
   basket: {
     a: "a basket",
     the: "the basket",
-    line: "Round, and light to carry. It was here when the glade was.",
+    line: "Round, and light to carry. It was here before anybody came.",
   },
   lantern: {
     a: "a lantern",

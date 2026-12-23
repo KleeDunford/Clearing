@@ -113,7 +113,7 @@ export const reflect = {
     learned: {
       label: "Did you notice anything?",
       help: "You can leave this blank.",
-      placeholder: "The first few minutes were the hardest",
+      placeholder: "For example, the first few minutes were the hardest",
     },
   },
 
@@ -129,11 +129,11 @@ export const reflect = {
       "Is there a gentler way to say what you've been telling yourself?",
       "What did your home let you do, however small?",
       "What is one thing that can wait?",
-      "What do you have enough of already?",
+      "What went better than you thought it would?",
       "Who or what made the day a little easier?",
     ] satisfies Lines,
     label: "In your own words",
-    placeholder: "I'm learning, and this day was part of it",
+    placeholder: "For example, I'm learning, and this day was part of it",
     /** Over something they wrote before. */
     past: (date: string) => `You wrote this on ${date}`,
     /** Folded away, for someone too tired to write. */
@@ -184,7 +184,7 @@ export const reflect = {
         "That was a hard day. You looked at it anyway, and that counts.",
         "Hard days belong here too. Thank you for writing it down.",
         "Some days are heavy. This one is on the page now, so you can put it down.",
-        "You were honest about a hard day. That takes courage.",
+        "You were honest about a hard day. Be easy on yourself now.",
       ],
       cameIn: [
         "Something came in. You wrote it down. That's the habit.",

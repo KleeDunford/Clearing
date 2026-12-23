@@ -1,9 +1,10 @@
 /// <reference types="node" />
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Belief, Route } from "@clearing/core";
+import type { Belief, RoomKind, Route } from "@clearing/core";
 import { COURSE_DAYS, ME_DAYS, SUPPORTER_DAYS } from ".";
 import type { CardBlock } from ".";
+import { roomWords } from "../rooms";
 
 const REPO = join(__dirname, "../../../..");
 const DAYS = [...ME_DAYS, ...SUPPORTER_DAYS];
@@ -121,6 +122,14 @@ test("cards that state something name the finding they rest on", () => {
     if (card.kind !== "practice") expect([card.id, card.evidence ?? []]).not.toEqual([card.id, []]);
     for (const code of card.evidence ?? []) expect(evidence).toContain(`**${code} ·`);
   }
+});
+
+test("a lesson calls a room what the Rooms screen calls it", () => {
+  const names = BLOCKS.flatMap(({ block }) =>
+    block.type === "pick" && block.startsWith === "firstRoom" ? block.options : [],
+  ).filter((option) => option.value !== "unsure");
+  expect(names.length).toBeGreaterThan(0);
+  for (const { value, label } of names) expect(label).toBe(roomWords.kinds[value as RoomKind].name);
 });
 
 test("answers the app uses elsewhere are in the app's own terms", () => {

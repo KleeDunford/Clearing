@@ -19,7 +19,7 @@ const cards = SUPPORTER_DAYS.flatMap((d) => d.cards);
 
 test("plain words: none of the ones the brief rules out", () => {
   const never =
-    /\b(hoarders?|clutter\w*|junk|mess|messy|dirty|lazy|addict\w*|failures?|should|just|simply|only|journey|empower\w*|unlock your)\b|[!—]|\p{Extended_Pictographic}/iu;
+    /\b(hoarders?|clutter\w*|junk|mess|messy|dirty|lazy|addict\w*|failures?|should|just|simply|only|journey|empower\w*|unlock your|glade|sessions?)\b|[!—]|\p{Extended_Pictographic}/iu;
   expect(all.length).toBeGreaterThan(300);
   expect(all.filter((s) => never.test(s))).toEqual([]);
 });
@@ -100,17 +100,17 @@ test("the privacy page names everything the app stores", () => {
     profile: "What you said when you started",
     course: "your answers in the lessons",
     reflections: "look-backs",
-    pauses: "pauses",
-    sorts: "sort sessions",
+    pauses: "Pauses",
+    sorts: "sorting",
     maybeBoxes: "Maybe boxes",
     rooms: "Your rooms",
     roomRatings: "how well you can use them",
     safety: "safety list",
-    checkIns: "check-ins",
+    checkIns: "monthly checks",
     memories: "memories",
     ownWords: "your own words",
     thankYous: "thank-you notes",
-    glade: "The glade",
+    glade: "The clearing",
     ledger: "seeds",
     visits: "visitors",
     drafts: "left half-way",

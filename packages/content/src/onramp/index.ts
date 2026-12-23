@@ -11,18 +11,23 @@ import type {
   SafetyAnswer,
   StickingPoint,
 } from "@clearing/core";
+import { roomWords } from "../rooms";
 
 interface Choice {
   label: string;
   detail?: string;
 }
 
+/** The welcome asks with the names and the ideas of the Rooms screen, so a room is called one thing. */
+const fromRooms = <K extends "name" | "purposes">(key: K) =>
+  Object.fromEntries(
+    Object.entries(roomWords.kinds).map(([kind, words]) => [kind, words[key]]),
+  ) as Record<RoomKind, (typeof roomWords.kinds)[RoomKind][K]>;
+
 export const onramp = {
   nav: {
     continue: "Continue",
     skip: "Skip this",
-    back: "Back",
-    progress: (step: number, total: number) => `Step ${step} of ${total}`,
     stop: {
       title: "Stop for now?",
       body: "Your answers are kept. You can pick up from here next time.",
@@ -52,7 +57,7 @@ export const onramp = {
         },
         {
           title: "Your notes stay with you",
-          text: "They're kept on this phone or computer. They go nowhere unless you turn on backup or share them yourself.",
+          text: "They're kept on this phone or computer. They go nowhere unless you back them up or share them yourself.",
         },
       ],
       button: "Continue",
@@ -80,7 +85,7 @@ export const onramp = {
 
   wishes: {
     title: "What would you do with a clear room?",
-    body: "Tick any you like, or write your own.",
+    body: "Pick any you like, or write your own.",
     /** Saved as they are, so they read well wherever the app shows them again. */
     options: [
       "Have someone over for coffee",
@@ -95,41 +100,19 @@ export const onramp = {
     ],
     why: {
       label: "In your own words",
-      help: "Clearing will bring this back to you when a choice is hard.",
-      placeholder: "I'd like to have my sister to stay",
+      help: "Clearing can show you this when you're stuck on a thing.",
+      placeholder: "For example, I'd like my sister to come and stay",
     },
   },
 
   room: {
     title: "Which room matters most to you?",
     body: "One is enough for now. You can add more later.",
-    kinds: {
-      kitchen: "Kitchen",
-      bedroom: "Bedroom",
-      living: "Living room",
-      bathroom: "Bathroom",
-      hall: "Hall or stairs",
-      dining: "Dining room",
-      office: "Office or spare room",
-      garage: "Garage or basement",
-      outside: "Yard or porch",
-      other: "Somewhere else",
-    } satisfies Record<RoomKind, string>,
-    name: { label: "What do you call it?", placeholder: "The back room" },
+    kinds: fromRooms("name"),
+    name: { label: "What do you call it?", placeholder: "Such as the back room" },
     purposeTitle: "What would you like to use it for?",
-    purposes: {
-      kitchen: ["Cook at the stove", "Make breakfast", "Wash the dishes"],
-      bedroom: ["Sleep in the bed", "Get dressed with room to move", "Walk to the bed safely"],
-      living: ["Sit on the couch", "Have someone over", "Watch TV together"],
-      bathroom: ["Use the shower", "Reach the sink", "Keep clean towels within reach"],
-      hall: ["Walk through safely", "Open the front door all the way", "Use the stairs safely"],
-      dining: ["Eat at the table", "Have people for dinner", "Do a puzzle or a craft"],
-      office: ["Pay bills at the desk", "Have a guest stay", "Work on a hobby"],
-      garage: ["Park the car", "Find the tools", "Reach the furnace or the breaker box"],
-      outside: ["Sit outside", "Grow something", "Walk to the door safely"],
-      other: ["Use it for what it's meant for", "Walk through safely", "Find what I need"],
-    } satisfies Record<RoomKind, string[]>,
-    own: { label: "Or write it yourself", placeholder: "Bake with my grandson" },
+    purposes: fromRooms("purposes"),
+    own: { label: "Or write it yourself", placeholder: "Such as baking bread" },
   },
 
   comesIn: {
@@ -152,7 +135,7 @@ export const onramp = {
       deciding: "Is it hard to decide what to do with a thing?",
       noPlace: "Are there things you keep that have no place of their own?",
       gettingAround: "Is it hard, or not safe, to get around at home?",
-      thread: "Do you start on a spot, then lose the thread?",
+      thread: "Do you start in one spot, then end up in another?",
       unaware: "Do things pile up before you notice?",
     } satisfies Record<StickingPoint, string>,
     answers: {
@@ -189,7 +172,7 @@ export const onramp = {
   tryGuess: {
     title: "Try one small thing",
     body: "Pick one thing within reach. Something easy, like a receipt or an empty box. This takes about two minutes.",
-    thing: { label: "What is it? You can skip this.", placeholder: "An old receipt" },
+    thing: { label: "What is it? You can skip this.", placeholder: "Such as an old receipt" },
     /** Saved as the thing's name when they leave the box blank. */
     unnamed: "One small thing",
     question: "How uncomfortable do you think it will be to decide about it?",
@@ -235,7 +218,7 @@ export const onramp = {
     /** When it is opened again later. `building` is false once all five have become habits. */
     again: (building: boolean) =>
       building
-        ? "Five habits, one at a time. The open one is the one you're building now."
+        ? "Five habits, one at a time. The big one is the one you're building now."
         : "Five habits, and from what you've written down, all of them are becoming yours.",
     /** Under a habit they have moved on from. */
     settled: "This one is becoming a habit.",
@@ -245,7 +228,7 @@ export const onramp = {
       deciding: "You said it's hard to decide.",
       noPlace: "You said some things have no place of their own.",
       gettingAround: "You said it's hard to get around at home.",
-      thread: "You said you lose the thread.",
+      thread: "You said you start in one spot and end up in another.",
       unaware: "You said things pile up before you notice.",
       safetyAnswer: "You said something at home may not be safe right now.",
     } satisfies Record<Exclude<RoadmapReason, "next">, string>,

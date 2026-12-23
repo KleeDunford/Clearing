@@ -33,12 +33,12 @@ export const history = {
     rating: "The day",
   },
 
-  edit: "Change this look-back",
+  edit: "Change what you wrote",
   closed:
     "You can change a look-back until the end of the next day. After that, it's here to read.",
   remove: {
-    button: "Delete this look-back",
-    title: "Delete this look-back?",
+    button: "Delete what you wrote",
+    title: "Delete what you wrote?",
     body: "What you wrote for this day will be gone for good. The seeds you got for it stay yours.",
     yes: "Delete it",
     no: "Keep it",

@@ -119,7 +119,7 @@ const items: Record<SafetyItem, Item> = {
       "Let nothing wait on the stairs, even for a minute.",
       "Use a light you can switch on at the top and at the bottom.",
     ],
-    call: "Ask someone to fix a loose rail, a loose step or torn carpet, and to change a bulb you can't reach from the floor.",
+    call: "Ask someone to fix a loose rail, a loose step or torn carpet. Ask them to change any bulb you can't reach from the floor.",
     none: "I don't have stairs",
   },
   water: {
@@ -166,7 +166,7 @@ const items: Record<SafetyItem, Item> = {
       "Find the newest letter. Write its date on your calendar.",
       "If it's from a court, call the court clerk. Ask how long you have to answer, and if there is a court date.",
       "If it's from your landlord or the city, answer it, even with a short note that says you want to work this out.",
-      "Ask for more time. Put it in writing, so you have a record. If a health condition makes this hard, fair housing law in the US may give you the right to ask, even after an eviction has started.",
+      "Ask for more time. Put it in writing, so you have a record. In the US, fair housing law may give you the right to ask if a health condition makes this hard. That can be true even after an eviction has started.",
       "Start with what the letter names. Often it is the doors, the paths or the stove.",
     ],
     call: "Call a legal aid office as soon as you can. You may qualify for free help. A HUD housing counselor can help too, at 800-569-4287.",
@@ -175,7 +175,7 @@ const items: Record<SafetyItem, Item> = {
 };
 
 export const safetyWords = {
-  title: "Safety check",
+  title: "Safety list",
   /** Under the title, where rooms are listed. */
   row: {
     start: "Doors, paths and alarms",
@@ -190,7 +190,7 @@ export const safetyWords = {
   intro: {
     title: "Let's look at staying safe at home",
     body: "Eleven short questions. If something needs fixing, you'll get a few first steps and who to call. The phone numbers are for the US.",
-    privacy: "Your answers stay on this device unless you turn on backup.",
+    privacy: "Your answers stay on this device unless you back them up.",
     skip: "Skip any question, or stop whenever you like. Each answer is saved as you go.",
     button: "Start",
   },
@@ -295,7 +295,7 @@ export const safetyWords = {
     start: "See the first steps",
     /** Over the other problems. */
     then: "Then, when you're ready",
-    carryOn: "Carry on with the questions",
+    carryOn: "Go on with the questions",
     settled: "Fixed or fine",
     again: "Go through the questions again",
   },
@@ -308,7 +308,7 @@ export const safetyWords = {
     undo: "Not fixed yet",
     change: "Change my answer",
     /** On something they weren't sure about. Asks its question again. */
-    looked: "I've had a look",
+    looked: "I've taken a look",
     back: "Back to my list",
   },
 
@@ -334,7 +334,7 @@ export const safetyWords = {
       water: "There may be trouble with the water in your home.",
       bathroom: "Part of your bathroom can't be used right now.",
       housing: "Your place to live may be at risk.",
-      distress: "At your last monthly check, your home was weighing on you.",
+      distress: "At your last monthly check, your home was heavy on your mind.",
       life: "At your last monthly check, daily life was hard.",
     } satisfies Record<SupportReason, string>,
     body: "Some of this is easier, and safer, with someone beside you.",

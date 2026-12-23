@@ -48,7 +48,7 @@ export const me10: CourseDay = {
             { value: "person", label: "When someone offers me something" },
             { value: "unsure", label: "No idea" },
           ],
-          reply: "Hold on to that, and then have a look.",
+          reply: "Hold on to that, and then take a look.",
         },
         {
           type: "text",
@@ -136,13 +136,13 @@ export const me10: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Deciding can be tiring. A rule you made on a good day means there's one fewer to make on a bad one. Plain ones are easiest to keep.",
+          text: "Deciding can be tiring. A rule you made on a good day means one less decision on a bad one. Plain ones are easiest to keep.",
         },
         {
           type: "items",
           items: [
             "If I can't say where it will live, it waits a day.",
-            "The let-go bag leaves on Fridays.",
+            "The let-go pile leaves on Fridays.",
             "No yard sales when I'm hungry.",
           ],
         },

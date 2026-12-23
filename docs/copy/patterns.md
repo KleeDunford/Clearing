@@ -1,0 +1,277 @@
+# Patterns
+
+The words are in `packages/content/src/patterns`. This page is made from them by `pnpm copy`, so change them there.
+
+## Weekdays
+
+- Sunday
+- Monday
+- Tuesday
+- Wednesday
+- Thursday
+- Friday
+- Saturday
+
+## Weekdays short
+
+- Sun
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+
+## Pattern words
+
+- **title:** Patterns
+- **intro:** Everything here comes from what you've written down. It shows what has been, not what will be.
+- **source:** From what you've written down
+- **empty:**
+  - **title:** Your patterns will show up here
+  - **body:** As you look back in the evening, pause, and practice letting go, this page fills in. There's nothing extra to do.
+  - **button:** Look back on today
+- **early:**
+  - **title:** You've made a start
+  - **body:** A pattern needs a few days of notes behind it. These come first.
+- **waiting:**
+  - **title:** More will show as you go
+  - **rest:** What else will show here
+- **open pause:** Start a Pause
+- **show list:** Show as a list
+- **show chart:** Show as a chart
+- **show for:** {button}: {chart}
+- **waiting for:** This appears after {more} more {unit}.
+- **headline:**
+  - The last {of} times you rated it, sorting was easier than you guessed.
+  - {easier} of the last {of} times you rated it, sorting was easier than you guessed.
+  - On average, the discomfort has come down by {by} out of 10 by the time you finish sorting.
+  - {name}: this room works better for you than when you first rated it. It went from {from} to {to}, out of 5.
+  - This thought has helped you {times time}: “{name}”
+  - One thought has helped you {times time}.
+  - You've practiced in {weeks different week} so far.
+  - Things have tempted you or come in most often on {weekday}s, and that's today. A Pause is there if you want one.
+  - Things have tempted you or come in most often on {weekday}s.
+  - Things have tempted you most often {phrase}.
+  - Things have tempted you most often {phrase}.
+  - What has pulled at you most in the last 30 days: “{label}”.
+  - You wrote “{feeling}” more often on days when something tempted you or came in than on other days.
+- **guess:**
+  - **title:** Was it as hard as you guessed?
+  - **about:** Each line below is one time you sorted. The one above is shaded.
+  - **axis:**
+    - **top:** 10: the most I can imagine
+    - **bottom:** 0: not at all
+  - **series:**
+    - **guess:** Your guess
+    - **peak:** Hardest moment
+    - **end:** At the end
+  - **earlier:** The time before
+  - **later:** The next time
+  - **no area:** One time you sorted
+  - **not rated:** Not rated
+  - **summary:**
+    - On average, the hardest moment was {average gap} lower than you guessed.
+    - On average, the hardest moment was {average gap} higher than you guessed. A smaller area or an easier kind of thing is always open to you.
+    - On average, the hardest moment was about what you guessed.
+    - It was easier than you guessed all {n} times.
+    - It was easier than you guessed {easier} of {n} times.
+    - By the end, it had come down by {average fall}.
+  - **row:**
+    - {date}, {area}.
+    - {date}.
+    - You guessed {guess}. The hardest moment was {peak}.
+    - At the end it was {end}.
+- **when:**
+  - **title:** When things tempt you
+  - **about:** The last 90 days, from your Pauses and your look-backs. This counts days, not how many things.
+  - **weekday:**
+    - **title:** Day of the week
+    - **summary:**
+      - No one day stands out.
+      - {top}s come up most often.
+  - **day part:**
+    - **title:** Time of day
+    - **summary:**
+      - No one time of day stands out.
+      - It comes up most often {phrase}.
+    - **missing:** no time of day was written down
+  - **place:**
+    - **title:** Place
+    - **summary:**
+      - No one place stands out.
+      - It comes up most often {phrase}.
+    - **missing:** no place was written down
+  - **route:**
+    - **title:** How it comes to you
+    - **summary:**
+      - No one way stands out.
+      - {top} {comes/come} up most often.
+    - **missing:** how it came to you wasn't written down
+  - **row:** {label}: {n day}
+- **pulls:**
+  - **title:** What pulls at you
+  - **about:** The kinds of thought you marked, counted in days.
+  - **range:**
+    - **30:** Last 30 days
+    - **90:** Last 90 days
+  - **range label:** How far back
+  - **summary:**
+    - No one thought stands out.
+    - “{label}” came up most, on {on} of the {days} days you marked one.
+  - **row:** {label}: {n day}
+  - **button:** Thoughts that may help
+- **helped:**
+  - **title:** Thoughts that have helped
+  - **about:** The ones you marked while pausing or sorting.
+  - **times:**
+    - Helped once
+    - Helped twice
+    - Helped {n} times
+  - **empty:** When a thought helps you, mark it. It will be here when you want it again.
+- **feelings:**
+  - **title:** Feelings when things tempt you
+  - **about:** What you felt on days when something tempted you or came in, next to your other days.
+  - **series:**
+    - **those:** Something tempted you or came in
+    - **others:** Other days
+  - **part:** {n} of {days} {day/days}
+  - **shown:** The chart shows the four that came up most.
+  - **summary:**
+    - No one feeling stands out.
+    - You wrote “{top}” more often on those days than on other days.
+  - **row:**
+    - {feeling}: {n} of {days day}
+    - {feeling}: {n} of {days day}, and {other} of {other days other day}
+  - **caution:** These happened on the same day. That doesn't mean one led to the other.
+- **rooms:**
+  - **title:** Your rooms
+  - **about:** How well you can use each room for what it's for, from 1 to 5.
+  - **axis:**
+    - **top:** 5: works the way you want
+    - **bottom:** 1: can't be used right now
+  - **latest:**
+    - Not rated yet
+    - Now: {use} of 5
+  - **summary:**
+    - It went from {from} to {to} since your first rating.
+    - It went from {from} to {to} since your first rating. Rooms go up and down. One small step is enough.
+    - It is at {to}, the same as your first rating.
+  - **row:** {date}: {use} of 5
+  - **empty:** Add a room and rate it now and then, and its line will show here.
+- **practice:**
+  - **title:** Weeks you practiced
+  - **about:** Looking back, pausing and sorting. Each one counts the same, whatever came of it.
+  - **series:**
+    - **look backs:** Look-backs
+    - **practice:** Pausing and sorting
+  - **summary:** You've practiced in {total different week} so far.
+  - **row:** Week of {date}: {look backs look-back}, paused or sorted {practice time}
+  - **shown:** This shows the latest {shown}.
+
+## Less words
+
+- **label:** You may need this less now
+- **offer:**
+  - You looked back on {look backs evening} in the last four weeks.
+  - Fewer reminders?
+  - {looked} It's becoming a habit. Clearing could remind you on {keep}, and leave the other evenings to you.
+  - Remind me less
+  - Keep them as they are
+  - Done. You can change this in Settings any time.
+  - Ready to go without the reminder?
+  - {looked} You may not need Clearing to ask anymore. You can still look back whenever you like.
+  - Turn it off
+  - Keep the reminder
+  - The reminder is off. You can turn it on in Settings any time.
+  - A shorter look-back?
+  - You looked back on {look backs evening} in the last eight weeks. You know how this goes. It could be three things now: what came in, what went out, and how the day felt.
+  - Make it shorter
+  - Keep it as it is
+  - Your look-back is shorter now. You can bring the rest back in Settings any time.
+  - Ready for the next habit?
+  - From what you've written down, {settled} is becoming a habit. The next one on your roadmap is {next}.
+  - Move on to the next one
+  - Stay with this one
+  - Next: {next}. Everything else stays open to you.
+  - You may not need Clearing every day
+  - From what you've written down, all five habits are becoming yours. That's what Clearing is for. Come when it helps, and leave it alone when it doesn't.
+  - Good to know
+  - Keep things as they are
+  - Clearing is here whenever you want it.
+
+## Pieces used inside the lines above
+
+- {one}s
+- {n} {one/many}
+- about {n point}
+- {words} and {words}
+- Morning
+- 5 to 11 am
+- in the morning
+- Midday
+- 11 am to 2 pm
+- in the middle of the day
+- Afternoon
+- 2 to 6 pm
+- in the afternoon
+- Evening
+- 6 to 10 pm
+- in the evening
+- Night
+- 10 pm to 5 am
+- at night
+- In a store
+- in stores
+- Online
+- online
+- Thrift store or yard sale
+- at thrift stores and yard sales
+- By the curb
+- by the curb
+- Free table or giveaway
+- at free tables and giveaways
+- Someone offered it
+- when someone offers you something
+- At home
+- at home
+- Somewhere else
+- somewhere else
+- Buying
+- Free things
+- Gifts
+- Found things
+- Calm
+- Hopeful
+- Proud
+- Tired
+- Lonely
+- Anxious
+- Sad
+- Bored
+- Overwhelmed
+- Irritated
+- time you sort and rate how it felt
+- times you sort and rate how it felt
+- day with something that tempted you or came in
+- days with something that tempted you or came in
+- day with a Pause that says where you were
+- days with a Pause that says where you were
+- day with a Pause
+- days with a Pause
+- day when you mark what was pulling at you
+- days when you mark what was pulling at you
+- day when something tempts you or comes in and you write down a feeling
+- days when something tempts you or comes in and you write down a feeling
+- rating of this room
+- ratings of this room
+- week with a look-back, a Pause or a sort
+- weeks with a look-back, a Pause or a sort
+- monthly check
+- monthly checks
+- On {n other day}, {what}.
+- looking back each evening
+- pausing before you bring something in
+- practicing letting go
+- giving what stays a home
+- keeping the way clear

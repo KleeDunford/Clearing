@@ -31,12 +31,12 @@ export const privacy: {
       items: [
         "What you said when you started, and your answers in the lessons",
         "Your evening look-backs: what came in, what went out, and how the day felt",
-        "Your pauses, sort sessions and Maybe boxes",
+        "Your Pauses, your sorting and your Maybe boxes",
         "Your rooms and how well you can use them",
-        "Your safety list and monthly check-ins",
+        "Your safety list and monthly checks",
         "Your notebook: memories, your own words, and thank-you notes",
         "Photos you add",
-        "The glade, its seeds and its visitors",
+        "The clearing, its seeds and its visitors",
         "Anything you started and left half-way, until you finish it",
         "Your settings",
       ],
@@ -44,7 +44,7 @@ export const privacy: {
     {
       heading: "Where it is kept",
       body: [
-        "On this device, in Clearing's own storage. In a browser, it's in that browser. It goes if you delete the browser's data, and some browsers do that themselves when you haven't opened a site for a week or so.",
+        "On this device, in Clearing's own storage. In a browser, it's in that browser. It goes if you delete the browser's data. Some browsers do that themselves when you haven't opened a site for a week or so.",
         "Clearing has no lock of its own. Anyone who can unlock this device and open the app can read what's in it. The page you had open last can also show in a phone's list of open apps.",
       ],
     },

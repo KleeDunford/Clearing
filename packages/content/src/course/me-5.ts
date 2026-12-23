@@ -5,10 +5,10 @@ export const me5: CourseDay = {
   audience: "me",
   number: 5,
   title: "Practicing letting go",
-  summary: "Do a short Sort session on one small area.",
+  summary: "Sort one small area for a few minutes.",
   minutes: 7,
   closing:
-    "One small area, a short time, and you can stop whenever you like. That's a Sort session.",
+    "One small area, a short time, and you can stop whenever you like. That's the whole practice.",
   required: false,
   habit: "sort",
   cards: [
@@ -68,7 +68,7 @@ export const me5: CourseDay = {
               note: "Small things can be the heavy ones. This can wait for another day.",
             },
           ],
-          done: "That was six decisions. Some were quick, and one or two probably weren't. A Sort session is the same thing with your own drawer.",
+          done: "That was six decisions. Some were quick, and one or two probably weren't. Sorting at home is the same thing with your own drawer.",
         },
       ],
       button: "Continue",
@@ -86,7 +86,7 @@ export const me5: CourseDay = {
         },
         {
           type: "text",
-          text: "If you stay with the feeling and let it be there, it usually gets smaller without you doing anything, and often sooner than people expect.",
+          text: "If you stay with the feeling and let it be there, it usually starts to ease by itself. Some of it may hang around.",
         },
         {
           type: "text",
@@ -104,7 +104,7 @@ export const me5: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Before a Sort session, Clearing asks how uncomfortable you think it will be. Afterward, it asks how it was. In time you'll have your own answers, which are worth more than ours.",
+          text: "Before you sort, Clearing asks how uncomfortable you think it will be. Afterward, it asks how it was. In time you'll have your own answers, which are worth more than ours.",
         },
         {
           type: "rate",
@@ -121,7 +121,7 @@ export const me5: CourseDay = {
     {
       id: "me-5-c5",
       kind: "howTo",
-      title: "How a Sort session goes",
+      title: "How sorting goes",
       spot: "bag",
       blocks: [
         {
@@ -154,7 +154,7 @@ export const me5: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "When you can't decide, put the thing in a real box, write a date on it, and set it somewhere out of the way, clear of doors and heaters. We call that a Maybe box.",
+          text: "When you can't decide, put the thing in a real box. Write a date on it, and set it out of the way, clear of doors and heaters. We call that a Maybe box.",
         },
         {
           type: "text",

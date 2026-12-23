@@ -1,0 +1,410 @@
+# Settings, privacy and reminders
+
+The words are in `packages/content/src/settings`. This page is made from them by `pnpm copy`, so change them there.
+
+## Clock label
+
+- **clock label:** {h}:{m} {AM/PM}
+
+## Days label
+
+- No days picked
+- Every day
+- Weekdays
+- Weekends
+- {names}s
+- {names} and {length}
+
+## Notifications
+
+- **title:** Clearing
+- **evening:**
+  - A few quiet minutes, if you'd like them.
+  - How was today? Two minutes is plenty.
+  - Kettle on, feet up, a look back at the day.
+  - Any kind of day is worth a line.
+  - There's a light on, if you'd like to look in.
+  - One small moment from today. Any moment will do.
+  - Time to put today to bed.
+  - What will you remember from today?
+  - Before you sleep: a breath, and a look back.
+  - Good day, hard day, plain day. All welcome here.
+- **daytime:**
+  - A minute to breathe, if you'd like one.
+  - Your pause is one tap away.
+  - How are you feeling right now?
+  - Slow is a fine speed today.
+  - A good moment for a glass of water and a slow breath.
+- **actions:**
+  - **later:** In an hour
+  - **off:** Turn off
+
+## About
+
+- **title:** About Clearing
+- **sections:**
+  - **1:**
+    - **heading:** What it is
+    - **body:**
+      - Clearing helps you bring less in, let go at your own pace, and get your rooms back for the life you want. It works in small steps, a few minutes at a time.
+      - You make every decision. Clearing never tells you to throw something away, and it never scores how much went. If you're away for a while, you lose nothing.
+  - **2:**
+    - **heading:** What it isn't
+    - **body:**
+      - Clearing is self-help. It isn't medical care or a medical device. It can't tell you whether you have a condition, and it doesn't replace a doctor or a therapist. If you're worried about your health, please talk to one.
+      - If your home isn't safe, or things feel too heavy to carry, Help has people you can call.
+  - **3:**
+    - **heading:** Where the ideas come from
+    - **body:**
+      - The lessons and tools draw on published research into why letting go is hard and what has helped people: small steps, practice, and looking again at what things mean to us.
+      - Most of that research was done with people helping people, not with apps. Clearing itself hasn't been tested in a study.
+  - **4:**
+    - **heading:** The name
+    - **body:**
+      - A clearing is an open place in the woods, where the light gets in. Room to live.
+- **help button:** Open Help
+- **version:** Version {version}
+
+## Account
+
+- **title:** Account
+- **lede:** You don't need an account to use Clearing. It does one job: it keeps a copy of your entries online.
+- **copied:**
+  - **heading:** What is copied
+  - **body:** Everything you write in Clearing, your answers in the lessons, and the clearing with its visitors.
+  - **never:** Photos and this device's settings are never copied.
+- **unavailable:** This version of Clearing has no online copy. You can save a backup file instead.
+- **email:**
+  - **label:** Email address
+  - **help:** We'll email you a code to sign in. There is no password.
+  - **send:** Email me a code
+  - **invalid:** That doesn't look like an email address. Please check it.
+- **code:**
+  - **title:** Check your email
+  - **body:** We sent a code to {email}. It can take a minute to arrive. If you don't see it, look in your spam folder.
+  - **label:** Code from the email
+  - **confirm:** Sign in
+  - **again:** Send a new code
+  - **sent again:** A new code is on its way.
+  - **change:** Use a different email
+- **problems:**
+  - **wrong code:** That code didn't work. Check the numbers, or ask for a new one.
+  - **too many:** That's a lot of tries in a short time. Wait a few minutes, then try again.
+  - **signed out:** You've been signed out here. Everything is safe on this device. To go on copying, sign in again.
+  - **full:** Your online copy is full, so new entries aren't copied. Everything is safe on this device, and a backup file still saves all of it.
+  - **newer version:** Another device of yours has a newer version of Clearing. Update the app here to go on copying. Everything is safe on this device.
+  - **not deleted:** We couldn't tell whether it was deleted. Everything on this device is still here. Check your connection, then try again.
+  - **offline:** There's no connection right now. Everything is safe on this device.
+  - **unknown:** That didn't work. Nothing on this device has changed. Please try again.
+- **other account:**
+  - **title:** Put these entries in this account?
+  - **body:** You signed in as {email}. The entries on this device were last copied to a different account. If they are yours too, you can add them to this one. If not, sign out and nothing changes.
+  - **join:** Add them
+  - **leave:** Sign out
+- **signed in:**
+  - **as:** Signed in as {email}
+  - **up to date:** Everything here is in your online copy.
+  - **working:** Copying…
+  - **waiting:** Waiting for a connection. Everything is safe on this device.
+  - **failed:** The last copy didn't finish. Everything is safe on this device.
+  - **not copied:**
+    - One entry couldn't be copied. It's safe on this device.
+    - {n} entries couldn't be copied. They're safe on this device.
+  - **last:** Last copied {day} at {time}
+  - **days:**
+    - **today:** today
+    - **yesterday:** yesterday
+  - **now:** Copy now
+- **sign out:**
+  - **button:** Sign out
+  - **title:** Sign out?
+  - **body:** Everything stays on this device, and the copy online stays where it is. New entries won't be copied until you sign in again.
+  - **confirm:** Sign out
+  - **cancel:** Stay signed in
+- **delete:**
+  - **heading:** Delete what's online
+- **remove copy:**
+  - **button:** Delete the online copy
+  - **title:** Delete the online copy?
+  - **body:** This deletes what's kept online and signs you out, here and on your other devices. Your account stays, and so does everything on this device.
+  - **confirm:** Delete the online copy
+  - **cancel:** Keep it
+  - **done:** The online copy is deleted and you're signed out. Everything on this device is still here.
+- **remove:**
+  - **button:** Delete account
+  - **title:** Delete your account?
+  - **body:** This deletes your email address and the copy kept online. It can't be undone. Everything on this device stays here.
+  - **confirm:** Delete account
+  - **cancel:** Keep my account
+  - **done:** Your account and its online copy are deleted. Everything on this device is still here.
+
+## Backup
+
+- **title:** Backup
+- **lede:** What you write lives on this device. A backup is a second copy, in case the device is lost or replaced.
+- **save:**
+  - **heading:** Save a backup file
+  - **body:** Everything you've written goes into one file, without your photos. Anyone who opens the file can read it, so keep it somewhere private.
+  - **button:** Save a backup file
+  - **where:**
+    - **phone:** You'll choose where it goes, such as your files or an email to yourself.
+    - **browser:** It goes to your downloads. Some browsers clear what a site keeps after a week or two without a visit, so a file is worth having.
+  - **last:** Last file made {date}
+  - **done:**
+    - **phone:** If you picked a place for it, your backup file is there now. If you didn't, save it again.
+    - **browser:** Look for it in your downloads. Its name starts with "clearing-backup".
+  - **failed:** The file wasn't saved. Please try again.
+  - **file name:** clearing-backup-{date}.json
+- **restore:**
+  - **heading:** Bring back a backup
+  - **body:** Choose a file you saved before. You'll see what's in it before anything changes.
+  - **button:** Choose a file
+  - **confirm title:** Bring this backup in?
+  - **from:** This file was made on {date}. In it:
+  - **holds:**
+    - evening look-back
+    - evening look-backs
+    - Pause or sort
+    - Pauses and sorts
+    - room
+    - rooms
+    - notebook page
+    - notebook pages
+    - lesson
+    - lessons
+    - The clearing, as it was
+  - **joins:** It will be added to what's on this device. Where both have the same entry, the newer one stays.
+  - **confirm button:** Bring it in
+  - **cancel:** Go back
+  - **done title:** Your backup is in
+  - **done:** Everything from the file is here.
+  - **done partly:** Part of the file couldn't be read, so that part was left out. The rest is here.
+  - **settings:** Text size, colors and reminders don't come with a backup. You can choose them again in Settings.
+  - **today:** Go to Today
+  - **nothing new:** Everything in that file was already here.
+  - **problems:**
+    - **not clearing:** That isn't a Clearing backup file. Nothing has changed.
+    - **newer version:** That file comes from a newer version of Clearing. Update the app, then try again. Nothing has changed.
+    - **damaged:** That file is damaged and can't be read. Nothing has changed.
+    - **cant open:** That file couldn't be opened. Nothing has changed.
+- **photos:**
+  - **heading:** What happens to photos
+  - **body:** Photos stay on this device and are never part of a backup. On a new device, the words you wrote about a photo come back and the picture doesn't.
+  - **tip:** If a picture matters to you, keep one in your phone's own photo album too.
+- **online:**
+  - **heading:** Keep a copy online
+  - **body:** This is optional and needs an email address. It keeps two devices the same, and a copy safe if you lose one.
+  - **button:** Set up an account
+  - **on:** Your online copy is on.
+  - **manage:** Open Account
+
+## Privacy
+
+- **title:** Privacy
+- **lede:** What you write stays on this device unless you choose to copy it or share it. There are no ads and no tracking.
+- **sections:**
+  - **1:**
+    - **heading:** What Clearing keeps
+    - **items:**
+      - What you said when you started, and your answers in the lessons
+      - Your evening look-backs: what came in, what went out, and how the day felt
+      - Your Pauses, your sorting and your Maybe boxes
+      - Your rooms and how well you can use them
+      - Your safety list and monthly checks
+      - Your notebook: memories, your own words, and thank-you notes
+      - Photos you add
+      - The clearing, its seeds and its visitors
+      - Anything you started and left half-way, until you finish it
+      - Your settings
+  - **2:**
+    - **heading:** Where it is kept
+    - **body:**
+      - On this device, in Clearing's own storage. In a browser, it's in that browser. It goes if you delete the browser's data. Some browsers do that themselves when you haven't opened a site for a week or so.
+      - Clearing has no lock of its own. Anyone who can unlock this device and open the app can read what's in it.
+  - **3:**
+    - **heading:** What leaves this device
+    - **body:**
+      - Clearing sends nothing, until you do one of these:
+    - **items:**
+      - You share a message. The words in the box go to the person you pick, and nothing else does.
+      - You save a backup file. It goes where you put it.
+    - **account item:** You sign in to an account. Your entries are then copied online.
+    - **after:**
+      - Your photos are never part of any of these.
+      - Reminders are set on the phone itself. Nothing is sent to make them appear.
+      - If someone you know uses Clearing too, your app and theirs aren't connected. Nobody can look in.
+  - **4:**
+    - **heading:** Your phone's own backups
+    - **body:**
+      - What you write is left out of the backups your phone makes by itself, so a new phone starts empty. A backup file brings your words over.
+      - On an iPhone, photos you add here can be in its iCloud backup. You can turn that off in the phone's settings.
+  - **5:**
+    - **heading:** If you use a browser
+    - **body:**
+      - As with any website, the company that hosts the page can see that a device opened it. It can't see what you write.
+  - **6:**
+    - **heading:** If you make an account
+    - **body:**
+      - We keep your email address, to send you sign-in codes, and a copy of your entries. They are stored by Supabase, the company that runs our database.
+      - Your copy is protected on its way there and while it's stored, and other people who use Clearing can't open it. It isn't locked with a key of your own, so the people who run Clearing could open it. We don't read it, sell it or share it.
+  - **7:**
+    - **heading:** How to delete everything
+    - **items:**
+      - On this device: go to Settings and choose Erase everything. Deleting the app from a phone does it too.
+      - Backup files, messages you sent, and any backup your phone made are out of Clearing's reach. You'd need to delete those yourself.
+    - **account item:** Online: go to Settings, then Account. You can delete the online copy, or the whole account with your email address.
+- **updated:** Last changed December 23, 2026
+
+## Reminders
+
+- **title:** Reminders
+- **lede:** Quiet notes from your phone, if you want them.
+- **evening:**
+  - **title:** Evening reminder
+  - **detail:** A quiet nudge to look back at your day
+- **nudge:**
+  - **title:** Daytime nudge
+  - **detail:** For the time when things tempt you most
+  - **suggestion:**
+    - on {weekday}s
+    - and
+    - From what you've written down, things tempt you most {when}. Would a nudge help then?
+  - **accept:** Yes, remind me then
+  - **decline:** No, thank you
+- **change:** Change time or days
+- **time:**
+  - **label:** Time
+  - **hour later:** One hour later
+  - **hour earlier:** One hour earlier
+  - **minutes later:** 15 minutes later
+  - **minutes earlier:** 15 minutes earlier
+  - **am:** AM
+  - **pm:** PM
+  - **morning:** AM, before noon
+  - **evening:** PM, after noon
+- **days:**
+  - **label:** Days
+  - **short:**
+    - Sun
+    - Mon
+    - Tue
+    - Wed
+    - Thu
+    - Fri
+    - Sat
+  - **names:**
+    - Sunday
+    - Monday
+    - Tuesday
+    - Wednesday
+    - Thursday
+    - Friday
+    - Saturday
+  - **every:** Every day
+- **no days:** Pick at least one day, or turn this off.
+- **summary:** {time}, {weekdays}
+- **preview:**
+  - **heading:** What it might say
+  - **detail:** Reminders can show on your lock screen, so they never say what Clearing is about.
+- **permission:**
+  - **ask:** The first time you turn one on, your phone will ask about notifications. Choose Allow.
+  - **blocked title:** Notifications are off for Clearing
+  - **blocked:** Your phone won't show a reminder until you turn them on in its settings.
+  - **open:** Open phone settings
+- **browser:** Reminders need the Clearing app on a phone. If you use a browser, a daily alarm on your phone works well too.
+
+## Settings
+
+- **title:** Settings
+- **switch:**
+  - **on:** On
+  - **off:** Off
+- **pages:**
+  - **help:**
+    - **title:** Help
+    - **detail:** People to call or text
+  - **reminders:**
+    - **title:** Reminders
+    - **off:** Off
+    - **browser:** These need a phone
+  - **backup:**
+    - **title:** Backup
+    - **never:** Keep a copy of your words
+  - **account:**
+    - **title:** Account
+    - **signed out:** Optional. You don't need one.
+    - **attention:** Needs a look
+  - **privacy:**
+    - **title:** Privacy
+  - **about:**
+    - **title:** About Clearing
+- **look:**
+  - **heading:** How it looks
+  - **theme:**
+    - **label:** Colors
+    - **options:**
+      - Same as device
+      - Light
+      - Dark
+  - **size:**
+    - **label:** Text size
+    - **options:**
+      - Regular
+      - Large
+      - Larger
+    - **sample:** This is how words will look.
+  - **less movement:**
+    - **title:** Less movement
+    - **detail:** Pages fade instead of sliding, and pictures stay still.
+  - **taps:**
+    - **title:** Small vibrations
+    - **detail:** A light tap from the phone when you press.
+- **daily:**
+  - **heading:** Day to day
+  - **short:**
+    - **title:** Shorter look-back
+    - **detail:** Three things: what came in, what went out, and how the day felt.
+  - **discreet:**
+    - **title:** Hide details on Today
+    - **detail:** Today won't show names of things or your notes, in case other people see your screen.
+- **who:**
+  - **heading:** Who Clearing is for
+  - **now:**
+    - **me:** It's set up for you.
+    - **supporter:** It's set up for helping someone you care about.
+  - **change:**
+    - **me:** I'm here to help someone else
+    - **supporter:** I want to use it for myself
+  - **ask:**
+    - **supporter:**
+      - **title:** Change to helping someone else?
+      - **body:** You'll see short lessons on how to help them. Your own tools are put away and your reminders stop. Everything you've written stays, and you can change back any time.
+    - **me:**
+      - **title:** Change to using it for yourself?
+      - **body:** Your own tools and lessons come back, with everything you've written. You can change back any time.
+      - **first:** There are a few questions first, so it fits you. Your lessons on helping someone stay, and you can change back any time.
+  - **confirm:** Change
+- **erase:**
+  - **heading:** Start over
+  - **detail:** This deletes everything Clearing keeps on this device. You'll be asked first.
+  - **button:** Erase everything
+  - **title:** Erase everything on this device?
+  - **body:**
+    - **me:** This deletes all you've written, your photos, your rooms, the clearing and your settings. It can't be undone. Backup files you saved stay where they are.
+    - **supporter:** This deletes your place in the lessons, all you've written and your settings. It can't be undone. Backup files you saved stay where they are.
+  - **signed in:** You'll be signed out here. Your online copy stays, and signing in again brings it back. To delete that too, go to Account first.
+  - **backup first:** Save a backup file first
+  - **confirm:** Erase everything
+  - **cancel:** Keep it all
+  - **done:** Everything on this device is erased
+  - **done button:** Go to the start
+  - **failed:** That didn't work, so some of it may still be here. Please try again.
+
+## Pieces used inside the lines above
+
+- {n} {one/many}
+- in the morning
+- around midday
+- in the afternoon
+- in the evening
+- late at night

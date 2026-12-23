@@ -9,7 +9,7 @@ export const otter: VisitorWords = {
     "I've got a stone. It lives under my arm, it's flat on one side, and it's the best stone there is. I checked it against all the others, which took a summer.",
     "I threw my stone up, and it came down somewhere else. I looked for it until dark. Then I found it, under my other arm.",
     "There's a game where you put a leaf on the water and run along beside it, shouting. When it goes around the bend, you stop. My cousin never stops, so he's in the reeds a lot.",
-    "My mother taught me that game. She used to float on her back with me on her front, like a boat with a very loud passenger. She isn't on the river now, so I put in a big yellow leaf for her, and I didn't shout, and I watched it all the way.",
+    "My mother taught me that game. She used to float on her back with me on her front, like a boat with a very loud passenger. She isn't on the river now. I put in a big yellow leaf for her, and I didn't shout, and I watched it all the way.",
     "I had a swim and felt better. Then I felt worse, and then I had a fish. It comes and goes, like the water by the flat rock.",
     "A small otter has turned up from somewhere, and I'm teaching her to slide. She goes down backward with her eyes shut. Then she says, 'Did you see?' and I say I saw.",
     "She asked to hold my stone, so I let her. She turned it over twice, and said, 'It's warm,' and gave it back. Then we did a leaf each, and hers is still going, as far as anybody knows.",

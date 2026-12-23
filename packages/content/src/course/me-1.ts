@@ -134,12 +134,12 @@ export const me1: CourseDay = {
     {
       id: "me-1-c6",
       kind: "insight",
-      title: "The spring in the glade",
+      title: "The spring in the clearing",
       spot: "spring",
       blocks: [
         {
           type: "text",
-          text: "Clearing has a small glade in a wood, with a spring in it. When you look back on your day, the spring fills, and a visitor comes by to drink. It's there to be pleasant, and you can leave it alone if you'd rather.",
+          text: "The app has its own small clearing in the woods, with a spring of water. When you look back on your day, the spring fills, and a visitor comes by to drink. It's there to be pleasant. You can leave it alone if you'd rather.",
         },
         {
           type: "text",
@@ -147,7 +147,7 @@ export const me1: CourseDay = {
         },
       ],
       button: "Continue",
-      evidence: ["F6", "F9", "F19"],
+      evidence: ["F6", "F9", "F19", "F23"],
     },
     {
       id: "me-1-c7",
@@ -171,7 +171,7 @@ export const me1: CourseDay = {
           type: "text",
           text: "If it's already evening, you can do it now. Two minutes is plenty, and you can leave out whatever you like.",
         },
-        { type: "tool", route: "/reflect/today", label: "Open today's look-back" },
+        { type: "tool", route: "/reflect/today", label: "Look back on today" },
       ],
       button: "Finish",
       evidence: ["F6"],

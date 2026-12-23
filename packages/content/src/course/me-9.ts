@@ -37,7 +37,7 @@ export const me9: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Nobody has to touch your things to be useful. They could drive a bag to the donation place, sit with you for ten minutes while you sort, or call on Sunday and talk about something else.",
+          text: "Nobody has to touch your things to be useful. They could drive a bag to the donation place. They could sit with you for ten minutes while you sort. They could call on Sunday and talk about something else.",
         },
         {
           type: "write",
@@ -99,7 +99,8 @@ export const me9: CourseDay = {
             { value: "setback", label: "“When it's done without me, it sets me back.”" },
             {
               value: "lift",
-              label: "“I'd love a ride to the donation place. I don't need a view on the lamp.”",
+              label:
+                "“I'd love a ride to the donation place. I don't need an opinion on the lamp.”",
             },
             { value: "later", label: "“I don't want to talk about it today.”" },
           ],

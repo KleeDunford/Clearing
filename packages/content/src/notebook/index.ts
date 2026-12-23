@@ -6,14 +6,14 @@ export const photoWords = {
   add: "Add a photo",
   take: "Take a photo",
   choose: "Choose one you have",
-  remove: "Remove the photo",
+  remove: "Remove photo",
   /** Always shown where a photo is added. */
   note: "Clearing never sends your photos anywhere. A backup file leaves them out, so they won't move to a new phone.",
   label: (item: string) => (item ? `Your photo of ${item}` : "Your photo"),
   missing: "The photo isn't on this device.",
   denied:
-    "The camera is turned off for Clearing. You can choose a photo you have, or turn the camera on in Settings.",
-  openSettings: "Open Settings",
+    "The camera is turned off for Clearing. You can choose a photo you have, or turn the camera on in your phone's settings.",
+  openSettings: "Open phone settings",
   full: "There's no room left here for the photo. Your words will still be saved.",
   unreadable: "That photo couldn't be added. You can try another, or go on without one.",
 };
@@ -89,8 +89,8 @@ export const notebookWords = {
   },
   thankYous: {
     title: "Thank-you notes",
-    help: "From visitors to your clearing.",
+    help: "From visitors to the clearing.",
     empty:
-      "No notes yet. When you pass something on in your clearing, a visitor may leave you one.",
+      "No notes yet. When you pass something on to a visitor in the clearing, they'll write you one.",
   },
 } satisfies Record<OwnWords["kind"], object> & Record<string, unknown>;

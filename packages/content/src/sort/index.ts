@@ -79,8 +79,7 @@ export function suggestionLine({ category, minutes, reason }: SortSuggestion): s
 
 export const sortWords = {
   ...flowWords,
-  name: "Sort a small area",
-  resume: { ...flowWords.resume, title: "You have a session open" },
+  resume: { ...flowWords.resume, title: "You started sorting" },
 
   area: {
     title: "Pick one small area",

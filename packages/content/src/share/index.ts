@@ -52,7 +52,7 @@ export const SHARE_TEMPLATES: Record<ShareId, ShareTemplate> = {
       `I took a few minutes ${day} to look back on my day. You don't need to do anything. I wanted someone to know.`,
   },
   sorted: {
-    title: "I did a sort session",
+    title: "I sorted a small area",
     message: (day) =>
       `I spent some time sorting ${day}. That isn't easy for me, and I did it. Ask me how it felt, if you like. Please don't ask how much went.`,
   },

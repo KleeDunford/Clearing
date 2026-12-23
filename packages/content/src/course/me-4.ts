@@ -5,7 +5,7 @@ export const me4: CourseDay = {
   audience: "me",
   number: 4,
   title: "Bringing less in",
-  summary: "Use Pause when something tempts you.",
+  summary: "Take a Pause when something tempts you.",
   minutes: 7,
   closing:
     "You have a few questions to ask the next thing that tempts you. Taking it is still allowed.",
@@ -48,7 +48,7 @@ export const me4: CourseDay = {
             { value: "gift", label: "People give them to me" },
             { value: "found", label: "I find them" },
           ],
-          reply: "Good to know. Pause works the same way for all four.",
+          reply: "Good to know. A Pause works the same way for all four.",
         },
       ],
       button: "Continue",
@@ -92,12 +92,12 @@ export const me4: CourseDay = {
     {
       id: "me-4-c4",
       kind: "howTo",
-      title: "What Pause asks",
+      title: "What a Pause asks",
       spot: "phone",
       blocks: [
         {
           type: "text",
-          text: "Pause is a few questions for the moment something tempts you, before it comes home.",
+          text: "A Pause is a few questions for the moment something tempts you, before it comes home.",
         },
         {
           type: "items",
@@ -147,7 +147,7 @@ export const me4: CourseDay = {
         },
         {
           type: "text",
-          text: "So give it some time. Walk around the block. Get a coffee. If you're not sure, Pause can keep the thing on a list and ask you again another day.",
+          text: "So give it some time. Walk around the block. Get a coffee. If you're not sure, choose to wait. Clearing keeps the thing on a list and asks you again another day.",
         },
       ],
       button: "Continue",
@@ -200,7 +200,7 @@ export const me4: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "On a day when you feel steady, go somewhere that tempts you a little. Look as long as you like. Come home with nothing. Feeling uncomfortable is part of the practice. Pause has a “Practice trip” to take along.",
+          text: "On a day when you feel steady, go somewhere that tempts you a little. Look as long as you like. Come home with nothing. Feeling uncomfortable is part of the practice. Start a Pause and pick “Practice trip” to take along.",
         },
         {
           type: "example",
@@ -219,13 +219,13 @@ export const me4: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Next time something tempts you, open Pause before it comes home with you.",
+          text: "Next time something tempts you, start a Pause before it comes home with you.",
         },
         {
           type: "text",
           text: "If nothing does today, try it on something you saw this week and are still thinking about.",
         },
-        { type: "tool", route: "/pause", label: "Open Pause" },
+        { type: "tool", route: "/pause", label: "Start a Pause" },
       ],
       button: "Finish",
       evidence: ["F16"],

@@ -32,6 +32,7 @@ export function PracticeSection({
       summary={[totalSaid ? "" : words.summary(total), more].filter(Boolean)}
     >
       <Chart
+        title={words.title}
         rows={weeks.map((w) => words.row(dayName(w.start, today), w.lookBacks, w.practice))}
         draw={(width) => (
           <>

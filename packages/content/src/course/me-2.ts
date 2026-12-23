@@ -4,7 +4,7 @@ export const me2: CourseDay = {
   id: "me-2",
   audience: "me",
   number: 2,
-  title: "Your why",
+  title: "What the room is for",
   summary: "Name what you want the room for, and pick the room to start with.",
   minutes: 6,
   closing: "You started with what you want the room for. The rest can lean on that.",
@@ -47,7 +47,7 @@ export const me2: CourseDay = {
           type: "write",
           id: "why",
           label: "What are you doing in there?",
-          help: "A few words is plenty. Clearing keeps this as your why, and you can come back and change it.",
+          help: "A few words is plenty. Clearing can show you this when you're stuck on a thing. You can come back and change it.",
           placeholder: "Coffee at the table with my sister",
           savesTo: "profile.why",
         },
@@ -107,7 +107,7 @@ export const me2: CourseDay = {
         {
           type: "pick",
           id: "loudest",
-          question: "Which is loudest for you at the moment?",
+          question: "Which is loudest for you right now?",
           options: [
             {
               value: "upsetting",
@@ -168,8 +168,8 @@ export const me2: CourseDay = {
             { value: "bedroom", label: "Bedroom" },
             { value: "bathroom", label: "Bathroom" },
             { value: "living", label: "Living room" },
-            { value: "hall", label: "Hall or entrance" },
-            { value: "other", label: "Somewhere else" },
+            { value: "hall", label: "Hall or entry" },
+            { value: "other", label: "Another room" },
             { value: "unsure", label: "I can't pick yet" },
           ],
         },

@@ -43,11 +43,11 @@ export const backup = {
     }): string[] =>
       [
         has.lookBacks && count(has.lookBacks, "evening look-back", "evening look-backs"),
-        has.practice && count(has.practice, "Pause or Sort session", "Pauses and Sort sessions"),
+        has.practice && count(has.practice, "Pause or sort", "Pauses and sorts"),
         has.rooms && count(has.rooms, "room", "rooms"),
         has.notes && count(has.notes, "notebook page", "notebook pages"),
         has.lessons && count(has.lessons, "lesson", "lessons"),
-        has.glade && "Your glade, as it was",
+        has.glade && "The clearing, as it was",
       ].filter((line) => typeof line === "string"),
     /** Shown when this device has entries of its own. */
     joins:

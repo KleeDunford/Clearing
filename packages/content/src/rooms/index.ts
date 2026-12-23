@@ -110,11 +110,11 @@ const kinds: Record<RoomKind, Kind> = {
     ],
   },
   office: {
-    name: "Office or desk",
+    name: "Office or spare room",
     purposes: [
       "Pay bills at the desk",
       "Find a paper when I need it",
-      "Use the computer with room around me",
+      "Have a guest stay the night",
     ],
     steps: [
       safe("Take papers off cords and outlets, and away from any heater."),
@@ -125,7 +125,7 @@ const kinds: Record<RoomKind, Kind> = {
     ],
   },
   garage: {
-    name: "Garage or storage",
+    name: "Garage or basement",
     purposes: ["Park the car inside", "Find a tool when I need it", "Use the workbench"],
     steps: [
       safe("Move paper, cloth and boxes 3 feet away from the water heater and furnace."),
@@ -207,12 +207,12 @@ export const roomWords = {
       label: "What do you call it?",
       help: "So you can tell it from the others. You can leave it empty.",
       field: "Its name",
-      placeholder: "The back room",
+      placeholder: "Such as the back room",
     },
     purpose: {
       title: "What do you want it for?",
       help: "Pick one, or write your own.",
-      label: "In your words",
+      label: "In your own words",
       placeholder: "I want to…",
     },
     steps: {

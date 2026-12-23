@@ -5,7 +5,7 @@ export const robin: VisitorWords = {
   character: "Small, loud, and sure that the whole wood is his.",
   title: "Forty places",
   story: [
-    "Good evening. This is my wood, from the gate to the far oak, but you may stay. I'm looking for a place to build a nest, and today I looked at forty.",
+    "Hello. This is my wood, from the gate to the far oak, but you may stay. I'm looking for a place to build a nest, and today I looked at forty.",
     "Thirty-nine were wrong. The fortieth was a boot, warm and dry, with a view of the road. Then a man put his foot in it and walked to town, and I had to start again.",
     "I've found it. An old kettle, hanging on the wall behind the shed, with its back to the rain. I've told nobody but you, the wren, the blackbird, and everyone on the fence.",
     "Moss first, then leaves, then some hair from the brown horse, who said to help myself. I went back for one more beakful, and when I sat down, it fit. There was a fine long feather on the path, too, and I left it for somebody who's still building.",

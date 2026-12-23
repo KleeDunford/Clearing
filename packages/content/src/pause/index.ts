@@ -92,13 +92,12 @@ export const outcomeOptions = (length: PauseLength) =>
 
 export const pauseWords = {
   ...flowWords,
-  name: "Pause",
   start: {
     title: "Something is tempting me",
     lede: "Take a minute before you decide. You can still take it.",
     lengthLabel: "What would help right now?",
   },
-  resume: { ...flowWords.resume, title: "You have a Pause open" },
+  resume: { ...flowWords.resume, title: "You started a Pause" },
 
   /** Always on screen, on every step before the choice. */
   toChoice: "I've decided",
@@ -109,7 +108,7 @@ export const pauseWords = {
     title: "What is it?",
     help: "A word or two is plenty. You can leave this blank.",
     itemLabel: "The thing",
-    itemPlaceholder: "For example, a lamp",
+    itemPlaceholder: "Such as a lamp",
     placeLabel: "Where are you?",
     routeLabel: "How would it come in?",
     priceLabel: "Price",
@@ -126,7 +125,7 @@ export const pauseWords = {
       unsure: { label: "I'm not sure" },
     } satisfies Labels<PauseAnswer>,
     spotLabel: "The spot",
-    spotPlaceholder: "For example, hall hook",
+    spotPlaceholder: "Such as the hall hook",
   },
   questions: {
     title: "A few quick questions",

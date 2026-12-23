@@ -78,7 +78,7 @@ export const me3: CourseDay = {
             { value: "responsibility", label: "It would be a waste" },
           ],
           reply:
-            "Clearing uses this to choose which thoughts to offer you first when you're stuck. It may be different for the next thing.",
+            "Clearing uses this to choose which thoughts to show you first when something tempts you. It may be different for the next thing.",
         },
       ],
       button: "Continue",
@@ -96,7 +96,7 @@ export const me3: CourseDay = {
         },
         {
           type: "text",
-          text: "For many people who find letting go hard, those questions take more effort than others can see, most of all when the thing is their own.",
+          text: "For many people who find letting go hard, those questions take more effort than others can see. It's hardest when the thing is their own.",
         },
         {
           type: "text",
@@ -140,7 +140,7 @@ export const me3: CourseDay = {
         },
         {
           type: "text",
-          text: "Clear-outs done without the person's say often go like that. In Clearing, nothing leaves until you decide it does.",
+          text: "Clean-outs done without the person's say often go like that. In Clearing, nothing leaves until you decide it does.",
         },
       ],
       button: "Continue",
@@ -173,13 +173,13 @@ export const me3: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Once today, when you can't decide about something, ask which of the four it is: it feels like part of me, it holds a memory, I want it to be my choice, or it would be a waste. Then put it back where it was, if you like.",
+          text: "Once today, when you can't decide about something, ask which of the four pulls it is. It feels like part of me. It holds a memory. I want it to be my choice. It would be a waste. Then put it back where it was, if you like.",
         },
         {
           type: "text",
           text: "Noticing is the whole exercise. You can add it to your look-back tonight.",
         },
-        { type: "tool", route: "/reflect/today", label: "Open today's look-back" },
+        { type: "tool", route: "/reflect/today", label: "Look back on today" },
       ],
       button: "Finish",
       evidence: ["F7"],

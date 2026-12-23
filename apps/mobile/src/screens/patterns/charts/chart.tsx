@@ -27,11 +27,14 @@ export function useWidth() {
  * A screen reader always gets the list, in the drawing's place.
  */
 export function Chart({
+  title,
   rows,
   draw,
   note,
   children,
 }: {
+  /** What the drawing is of. A page can have several, and their buttons look the same. */
+  title: string;
   /** One sentence for each thing drawn. */
   rows: string[];
   /** Draws it `width` wide. Decorative: `rows` says it all. */
@@ -44,6 +47,7 @@ export function Chart({
   const { color } = useTheme();
   const [asList, setAsList] = useState(false);
   const { width, onLayout } = useWidth();
+  const button = asList ? patternWords.showChart : patternWords.showList;
   return (
     <View style={styles.chart} onLayout={onLayout}>
       {asList ? (
@@ -74,10 +78,14 @@ export function Chart({
           {note}
         </T>
       ) : null}
-      <Tap onPress={() => setAsList(!asList)} style={styles.toggle}>
+      <Tap
+        accessibilityLabel={patternWords.showFor(button, title)}
+        onPress={() => setAsList(!asList)}
+        style={styles.toggle}
+      >
         <Icon name={asList ? "bar-chart-2" : "list"} size={20} color={color.brand} />
         <T as="label" tone="brand" style={styles.toggleLabel}>
-          {asList ? patternWords.showChart : patternWords.showList}
+          {button}
         </T>
       </Tap>
     </View>

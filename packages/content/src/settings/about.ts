@@ -6,7 +6,7 @@ export const about = {
       heading: "What it is",
       body: [
         "Clearing helps you bring less in, let go at your own pace, and get your rooms back for the life you want. It works in small steps, a few minutes at a time.",
-        "You make every decision. Clearing never tells you to throw something away, never scores how much went, and never takes back anything you've earned here.",
+        "You make every decision. Clearing never tells you to throw something away, and it never scores how much went. If you're away for a while, you lose nothing.",
       ],
     },
     {

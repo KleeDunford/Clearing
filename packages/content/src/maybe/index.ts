@@ -7,13 +7,13 @@ export const neededLabels: Labels<"no" | "yes"> = {
   no: { label: "No, nothing" },
   yes: { label: "Yes, I used something" },
 };
-/** A box they used something from has been opened, so there is no tape to talk about. */
+/** A box they used something from has been opened, so it can't be left closed. */
 export const nextLabels = (needed: boolean): Labels<MaybeAnswer["next"]> => ({
   letGo: {
     label: "Let it go",
     detail: needed
       ? undefined
-      : "You can leave it taped shut, unless there may be papers or medicine in it.",
+      : "You can leave it closed, unless there may be papers or medicine in it.",
   },
   keptSome: { label: "Keep what I want", detail: "Some of it or all of it." },
   waitMore: { label: "Wait a while longer", detail: "Pick another date." },

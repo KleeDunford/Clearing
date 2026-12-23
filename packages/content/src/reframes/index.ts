@@ -1,5 +1,5 @@
 /** The reframing library (S5): the cards, and every word around them. */
-import type { Belief, Evidence, Side, ThinkingStyle } from "@clearing/core";
+import type { Belief, Evidence, Side } from "@clearing/core";
 import type { Labels } from "../pause";
 
 export { REFRAME_CARDS } from "./cards";
@@ -10,12 +10,6 @@ export const beliefLabels: Labels<Belief> = {
   memory: { label: "It holds a memory", detail: "I'm afraid I'd forget" },
   control: { label: "I want it to be my choice", detail: "Nobody else gets to decide" },
   responsibility: { label: "It would be a waste", detail: "It's still good, or I might need it" },
-};
-export const styleLabels: Labels<ThinkingStyle> = {
-  allOrNothing: { label: "All or nothing" },
-  justInCase: { label: "What if I need it one day" },
-  overestimatingNeed: { label: "I'm sure I'll use it" },
-  perfectlyGood: { label: "It's still perfectly good" },
 };
 
 export const reframeWords = {
@@ -72,7 +66,7 @@ export function evidenceLine(e: Evidence): string {
     case "cameDown":
       return `${session(e.area)}, the hardest moment was ${e.peak} out of 10. By the end it had come down to ${e.end}.`;
     case "usuallyEasier":
-      return `Of the last ${e.sessions} sorting sessions you rated, ${e.easier} were easier than you guessed.`;
+      return `Of the last ${e.sessions} times you rated your sorting, ${e.easier} were easier than you guessed.`;
     case "boxNotNeeded":
       return `You closed a Maybe box${e.label ? `: ${e.label}` : ""}. After ${about(e.days)}, you hadn't needed anything from it.`;
     case "pullShrank":
