@@ -42,7 +42,7 @@ export const supporterSay = {
   say: "You could say",
   /** At the end of a moment, before the title of the next one. */
   next: "Next",
-  messagesLede: "Pick one, change it if you like, then choose who gets it.",
+  messagesLede: "Pick one, change it if you like, then send it.",
   /** Opens the same message box as sharing an update; its words are in content/share. */
   use: "Use this message",
 };

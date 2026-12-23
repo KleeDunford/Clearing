@@ -26,7 +26,7 @@ export const share = {
     copied: "Copied. You can paste it into any message.",
     empty: "Write a few words first.",
     /** Under the box, once. */
-    notKept: "Clearing doesn't send this for you, and doesn't keep a copy.",
+    notKept: "You send it yourself. Clearing doesn't keep a copy.",
     /** Browsers without a share menu: copying is the way out. */
     noShareMenu: "Copy it, then paste it where you like. Clearing doesn't keep a copy.",
     failed: "The share menu didn't open. You can copy the message instead.",
@@ -64,7 +64,7 @@ export const SHARE_TEMPLATES: Record<ShareId, ShareTemplate> = {
   cameIn: {
     title: "Something came in",
     message: (day) =>
-      `Something new came into my home ${day}. I wrote it down, and now I'm telling you. I don't need advice. It helps to say it out loud.`,
+      `Something new came into my home ${day}, and I wanted to tell you. I don't need advice. It helps to say it out loud.`,
   },
   company: {
     title: "I'd like company while I sort",

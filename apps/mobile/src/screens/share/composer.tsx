@@ -1,10 +1,11 @@
 import { share } from "@clearing/content/share";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import type { ScrollViewInstance } from "react-native";
 import { Button, Field, Notice, Screen, T } from "@/components";
 import { StepSwap } from "@/components/motion";
 import { canShare, copyText, shareText } from "@/services/share";
-import { space } from "@/theme";
+import { space, useTheme } from "@/theme";
 import { Sent } from "./sent";
 import { recall, remember } from "./unsent";
 
@@ -17,6 +18,16 @@ export function Composer({ say, start }: { say: string; start: string }) {
   const [sent, setSent] = useState(false);
   const words = share.edit;
   const menu = canShare();
+  const { calm } = useTheme();
+  const scroller = useRef<ScrollViewInstance>(null);
+
+  // What happened is said under the buttons, which a long message can push below the fold.
+  useEffect(() => {
+    if (outcome && outcome !== "empty") scroller.current?.scrollToEnd({ animated: !calm });
+  }, [outcome, calm]);
+
+  /** For a second, so that a shaky second tap doesn't ask for the menu again. */
+  const pressed = useRef(false);
 
   const change = (value: string) => {
     setText(value);
@@ -25,6 +36,9 @@ export function Composer({ say, start }: { say: string; start: string }) {
   };
   const send = async () => {
     if (!text.trim()) return setOutcome("empty");
+    if (pressed.current) return;
+    pressed.current = true;
+    setTimeout(() => (pressed.current = false), 1000);
     const result = await shareText(text);
     if (result === "shared") {
       setOutcome(null);
@@ -41,7 +55,7 @@ export function Composer({ say, start }: { say: string; start: string }) {
       {sent ? (
         <Sent onBack={() => setSent(false)} onDone={() => remember(say, "")} />
       ) : (
-        <Screen title={words.title} back backTo="/share">
+        <Screen title={words.title} back backTo="/share" scrollRef={scroller}>
           <Field
             label={words.field}
             help={words.help}

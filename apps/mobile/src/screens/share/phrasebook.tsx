@@ -3,7 +3,7 @@ import type { MomentId } from "@clearing/content/supporter";
 import { share } from "@clearing/content/share";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Icon, Screen, T, Tap } from "@/components";
 import { Spot } from "@/components/art";
 import type { SpotName } from "@/components/art";
@@ -45,6 +45,8 @@ export function Phrasebook() {
 
 function Moments() {
   const router = useRouter();
+  // On a narrow phone the words need the room more than the drawing does.
+  const artSize = useWindowDimensions().width < 360 ? 48 : 64;
   return (
     <>
       <T tone="inkSoft">{supporterSay.lede}</T>
@@ -53,7 +55,7 @@ function Moments() {
           <Line
             key={id}
             title={title}
-            art={<Spot name={art[id]} size={64} />}
+            art={<Spot name={art[id]} size={artSize} />}
             onPress={() => router.push({ pathname: "/share", params: { moment: id } })}
           />
         ))}

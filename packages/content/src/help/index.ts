@@ -348,7 +348,7 @@ const sections: HelpSection[] = [
   },
   {
     id: "person",
-    title: "I want a person to help me with this",
+    title: "I want a person to help me",
     intro:
       "Many people live with hoarding, and there are people whose work is to help with it. You don't have to get the home ready before you ask.",
     resources: [iocdf, supportGroups, taskForces, eldercare],
@@ -356,7 +356,7 @@ const sections: HelpSection[] = [
       {
         title: "How to look for a therapist",
         items: [
-          'Your doctor is a good first call. You can say, "I have trouble letting things go, and it\'s affecting my home. Who could I see?"',
+          "Your doctor is a good first call. You can say, “I have trouble letting things go, and it's affecting my home. Who could I see?”",
           "Look for someone who has worked with hoarding. The kind of therapy with the most research behind it is CBT, short for cognitive behavioral therapy.",
           "If nobody near you does this, ask about video visits. They can help too.",
           "It's normal to talk to more than one before you choose.",
