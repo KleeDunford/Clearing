@@ -194,9 +194,9 @@ export const roomWords = {
   order: {
     button: "Change the order",
     help: "Pick a room, then move it up or down.",
-    up: (name: string) => `Move ${name} up`,
-    down: (name: string) => `Move ${name} down`,
-    /** Read aloud after a move. */
+    up: "Move up",
+    down: "Move down",
+    /** Shown and read aloud after a move. */
     moved: (name: string, place: number, of: number) => `${name} is now ${place} of ${of}`,
     done: "Done",
   },
@@ -210,7 +210,7 @@ export const roomWords = {
       placeholder: "The back room",
     },
     purpose: {
-      title: "What do you want to do in it?",
+      title: "What do you want it for?",
       help: "Pick one, or write your own.",
       label: "In your words",
       placeholder: "I want to…",
@@ -269,11 +269,8 @@ export const roomWords = {
   },
 
   rate: {
-    /** Above the rooms, about once a week, for one room. People name their rooms, so the name stands alone. */
-    prompt: (name: string) => ({
-      title: `${name}: how is it working?`,
-      detail: "One question, whenever you like",
-    }),
+    /** Under one room on the list, about once a week. With its name when it is read aloud. */
+    ask: (name?: string) => (name ? `${name}: how is it working?` : "How is it working?"),
     question: "How well can you use this room for what it's for?",
     levels,
     /** Read after the question. */

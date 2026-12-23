@@ -33,7 +33,8 @@ export function SafetyQuestions({ which }: { which: "all" | "rest" | SafetyItem 
     { value: "unsure", label: safetyWords.answers.unsure },
     ...(words.none ? [{ value: "na" as const, label: words.none }] : []),
   ];
-  const label = !answer ? safetyWords.skip : last ? safetyWords.finish : safetyWords.next;
+  const end = items.length === 1 ? safetyWords.done : safetyWords.finish;
+  const label = !answer ? safetyWords.skip : last ? end : safetyWords.next;
 
   return (
     <Flow

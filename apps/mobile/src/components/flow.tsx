@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { BackHandler } from "react-native";
+import { BackHandler, Platform } from "react-native";
 import { StepSwap } from "./motion";
 import { Screen } from "./screen";
 import type { ScreenProps } from "./screen";
@@ -37,7 +37,7 @@ export function Flow({
 
   const goBack = onBack ?? onClose;
   useEffect(() => {
-    if (!goBack) return;
+    if (!goBack || Platform.OS === "web") return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       goBack();
       return true;

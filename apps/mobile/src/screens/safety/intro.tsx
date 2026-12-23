@@ -1,6 +1,5 @@
 import { safetyWords } from "@clearing/content/safety";
 import { useRouter } from "expo-router";
-import { View } from "react-native";
 import { Button, HelpLink, Screen, T } from "@/components";
 import { Spot } from "@/components/art";
 
@@ -20,9 +19,7 @@ export function SafetyIntro() {
       <T as="small" tone="inkSoft">
         {words.privacy}
       </T>
-      <View style={{ alignItems: "flex-start" }}>
-        <HelpLink />
-      </View>
+      <HelpLink />
     </Screen>
   );
 }

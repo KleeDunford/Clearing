@@ -177,12 +177,12 @@ export const safetyWords = {
   title: "Safety check",
   /** Under the title, where rooms are listed. */
   row: {
-    start: "Doors, paths, heaters and alarms",
+    start: "Doors, paths and alarms",
     fix: (first: string, more: number) =>
       more ? `To fix first: ${first}. Then ${more} more.` : `To fix: ${first}`,
     open: (open: number) =>
       open === 1 ? "One thing left to look at" : `${open} things left to look at`,
-    fine: "Nothing needs fixing right now",
+    fine: "Nothing to fix right now",
   },
   intro: {
     title: "Let's look at staying safe at home",
@@ -202,10 +202,14 @@ export const safetyWords = {
   noted: "This goes on your list, with first steps.",
   whyTitle: "Why it matters",
   fixesTitle: "First steps",
+  /** Over the same steps, once it is fixed or fine. */
+  keepTitle: "To keep it that way",
   callTitle: "When to call someone",
   skip: "Skip this one",
   next: "Next",
   finish: "See my list",
+  /** After one question asked on its own. */
+  done: "Done",
 
   /** Shown before any fix. The first line is always in view, the rest unfolds. */
   careful: {
@@ -260,14 +264,8 @@ export const safetyWords = {
     room: "Which room?",
     steps: "Which steps?",
     save: (room: string) => `Add to ${room}`,
-    added: (room: string) => `These are with the steps for ${room} now.`,
+    added: (room: string) => `Added to ${room}.`,
     open: (room: string) => `Open ${room}`,
-  },
-
-  empty: {
-    title: "Start with safe",
-    body: "Before anything else, it helps to know the doors open, the paths are clear and the alarms work.",
-    button: "Start the safety check",
   },
 
   /** Offered when `supportNeeded` gives a reason. The person can always carry on without it. */

@@ -2,14 +2,14 @@ import { roomWords } from "@clearing/content/rooms";
 import { applyChanges, archiveRoom, editRoom, removeStep, stepsInOrder } from "@clearing/core";
 import type { Change, Data, Room } from "@clearing/core";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
-import { BackHandler, StyleSheet, View } from "react-native";
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
 import { Button, Confirm, Field, Icon, More, Screen, T, Tap } from "@/components";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { space, useTheme } from "@/theme";
 import { KindPicker } from "./kind-picker";
-import { useLeave } from "./leave";
+import { useLeave, usePhoneBack } from "./leave";
 import { PurposePicker } from "./purpose-picker";
 
 /** Change a room's name, purpose or kind, take steps off its list, or put it away. */
@@ -27,14 +27,7 @@ export function EditRoom({ room }: { room: Room }) {
   const steps = stepsInOrder(room).filter((s) => s.doneAt === null);
 
   const back = () => (changed ? setAsking("leave") : leave());
-  useEffect(() => {
-    if (!changed) return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      setAsking("leave");
-      return true;
-    });
-    return () => sub.remove();
-  }, [changed]);
+  usePhoneBack(changed, back);
 
   const save = () => {
     const at = now();

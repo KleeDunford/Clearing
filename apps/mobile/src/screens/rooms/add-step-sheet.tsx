@@ -48,18 +48,6 @@ function AddStep({ room, onClose }: { room: Room; onClose: () => void }) {
   };
   return (
     <>
-      <View style={styles.own}>
-        <Field
-          label={words.label}
-          help={words.help}
-          value={own}
-          onChangeText={setOwn}
-          onSubmitEditing={addOwn}
-          returnKeyType="done"
-          maxLength={160}
-        />
-        {own.trim() ? <Button kind="secondary" label={words.button} onPress={addOwn} /> : null}
-      </View>
       <View>
         <T as="label">{words.ideas}</T>
         <CheckList label={words.ideas}>
@@ -80,6 +68,18 @@ function AddStep({ room, onClose }: { room: Room; onClose: () => void }) {
             );
           })}
         </CheckList>
+      </View>
+      <View style={styles.own}>
+        <Field
+          label={words.label}
+          help={words.help}
+          value={own}
+          onChangeText={setOwn}
+          onSubmitEditing={addOwn}
+          returnKeyType="done"
+          maxLength={160}
+        />
+        {own.trim() ? <Button kind="secondary" label={words.button} onPress={addOwn} /> : null}
       </View>
       <Button label={words.close} onPress={onClose} />
     </>

@@ -58,6 +58,6 @@ function Entry({ rating }: { rating: RoomRating }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: space.m, marginTop: space.l },
+  wrap: { gap: space.l, marginTop: space.l },
   entry: { gap: 2, borderLeftWidth: 2, paddingLeft: space.m },
 });

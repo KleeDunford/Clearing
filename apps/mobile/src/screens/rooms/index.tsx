@@ -3,7 +3,7 @@ import { activeRooms, archivedRooms, roomToRate } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { Button, Empty, RowCard, Screen } from "@/components";
+import { Button, Empty, Screen } from "@/components";
 import { useData, useToday } from "@/data";
 import { SafetyRow } from "../safety/safety-row";
 import { ArrangeRooms } from "./arrange-rooms";
@@ -23,27 +23,23 @@ export function RoomsScreen() {
     return <ArrangeRooms rooms={rooms} onDone={() => setArranging(false)} />;
 
   return (
-    <Screen title={roomWords.title} lede={rooms.length ? roomWords.intro : undefined}>
+    <Screen title={roomWords.title} lede={rooms.length === 1 ? roomWords.intro : undefined}>
       {rooms.length === 0 ? (
         <Empty art="window" title={roomWords.empty.title} body={roomWords.empty.body}>
           <Button label={roomWords.empty.button} onPress={() => router.push("/room/new")} />
         </Empty>
       ) : null}
       <SafetyRow />
-      {asking ? (
-        <RowCard
-          tone="brandWash"
-          icon="sun"
-          title={roomWords.rate.prompt(asking.name).title}
-          detail={roomWords.rate.prompt(asking.name).detail}
-          onPress={() => router.push(`/room/${asking.id}?rate=rooms`)}
-        />
-      ) : null}
       {rooms.length ? (
         <>
           <View>
             {rooms.map((room, i) => (
-              <RoomRow key={room.id} room={room} last={i === rooms.length - 1} />
+              <RoomRow
+                key={room.id}
+                room={room}
+                asking={room.id === asking?.id}
+                last={i === rooms.length - 1}
+              />
             ))}
           </View>
           <Button

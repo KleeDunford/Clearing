@@ -1,6 +1,7 @@
 import { roomWords } from "@clearing/content/rooms";
 import { stepsInOrder, toggleStep } from "@clearing/core";
 import type { Room, RoomStep } from "@clearing/core";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Icon, More, T } from "@/components";
@@ -14,6 +15,7 @@ import { CheckList, CheckRow } from "./check-row";
 export function Steps({ room }: { room: Room }) {
   const { color } = useTheme();
   const words = roomWords.room;
+  const router = useRouter();
   const [adding, setAdding] = useState(false);
   // What was finished before this visit is folded away. A step ticked now stays where it is, so a
   // second tap takes the tick back.
@@ -68,17 +70,23 @@ export function Steps({ room }: { room: Room }) {
           <T tone="brand">{ticked === here.length ? words.allDone : words.stepDone}</T>
         ) : null}
       </View>
+      {past.length ? (
+        <More label={words.done}>
+          <CheckList label={words.done}>{past.map(row)}</CheckList>
+        </More>
+      ) : null}
       <Button
         kind={here.length ? "secondary" : "primary"}
         icon="plus"
         label={words.addStep.open}
         onPress={() => setAdding(true)}
       />
-      {past.length ? (
-        <More label={words.done}>
-          <CheckList label={words.done}>{past.map(row)}</CheckList>
-        </More>
-      ) : null}
+      <Button
+        kind="quiet"
+        icon="layers"
+        label={words.sort}
+        onPress={() => router.push(`/sort?room=${room.id}`)}
+      />
       <AddStepSheet room={room} open={adding} onClose={() => setAdding(false)} />
     </View>
   );

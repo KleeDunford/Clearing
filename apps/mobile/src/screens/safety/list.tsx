@@ -4,6 +4,7 @@ import type { SafetyState, SafetyStep } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Button, Card, HelpLink, Icon, More, Notice, Screen, T, Tap } from "@/components";
+import { Spot } from "@/components/art";
 import { useData } from "@/data";
 import { space, useTheme } from "@/theme";
 
@@ -27,9 +28,14 @@ export function SafetyList() {
       title={words.title}
       lede={words.summary(having("problem").length, unsure.length + unasked.length)}
     >
+      {settled.length === steps.length ? (
+        <View style={styles.art}>
+          <Spot name="lamp" size={140} />
+        </View>
+      ) : null}
       {first ? (
         <Card>
-          <T as="label" tone="clay">
+          <T as="label" tone="gold">
             {words.state.problem}
           </T>
           <T as="heading">{safetyWords.items[first.item].name}</T>
@@ -110,6 +116,7 @@ function Group({ label, steps }: { label?: string; steps: readonly SafetyStep[] 
 }
 
 const styles = StyleSheet.create({
+  art: { alignItems: "center", paddingVertical: space.l },
   group: { gap: space.s },
   row: {
     flexDirection: "row",
