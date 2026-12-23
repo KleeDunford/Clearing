@@ -56,14 +56,18 @@ export function SwitchRow({
   detail,
   on,
   onChange,
+  alone,
 }: {
   title: string;
   detail?: string;
   on: boolean;
   onChange: (on: boolean) => void;
+  /** Not in a list: no line under it. */
+  alone?: boolean;
 }) {
+  const rule = useRule();
   return (
-    <View style={useRule()}>
+    <View style={!alone && rule}>
       <Tap
         onPress={() => onChange(!on)}
         accessibilityRole="switch"

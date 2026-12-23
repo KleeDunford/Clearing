@@ -6,7 +6,7 @@ import { radius, space, useTheme } from "@/theme";
 
 const { days: words } = reminders;
 
-/** Seven days and "Every day": two rows of four, each wide enough for an unsteady finger. */
+/** Seven days and "Every day", in rows of four or three, wide enough for an unsteady finger. */
 export function Weekdays({
   value,
   onChange,
@@ -55,7 +55,7 @@ function Day({
   on: boolean;
   onPress: () => void;
 }) {
-  const { color } = useTheme();
+  const { color, textScale } = useTheme();
   return (
     <Tap
       onPress={onPress}
@@ -66,6 +66,7 @@ function Day({
       style={[
         styles.day,
         {
+          minWidth: 60 * textScale,
           backgroundColor: on ? color.brand : color.card,
           borderColor: on ? color.brand : color.lineStrong,
         },
@@ -74,8 +75,9 @@ function Day({
       <T as="label" tone={on ? "onBrand" : "ink"} center>
         {label}
       </T>
-      {/* The tick keeps its room, so no day moves under the finger. */}
-      <View style={styles.tick}>{on && <Icon name="check" size={16} color={color.onBrand} />}</View>
+      <View style={[styles.tick, { borderColor: on ? "transparent" : color.lineStrong }]}>
+        {on && <Icon name="check" size={16} color={color.onBrand} />}
+      </View>
     </Tap>
   );
 }
@@ -93,6 +95,14 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
+    gap: space.xs,
   },
-  tick: { height: 18 },
+  tick: {
+    width: 18,
+    height: 18,
+    borderRadius: 5,
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 });

@@ -55,8 +55,8 @@ export function Reminder({
 
   const text = kind === "reminder" ? words.evening : words.nudge;
   return (
-    <View style={styles.wrap}>
-      <SwitchRow title={text.title} detail={text.detail} on={choice.on} onChange={turn} />
+    <View style={[styles.wrap, { borderBottomColor: color.line }]}>
+      <SwitchRow title={text.title} detail={text.detail} on={choice.on} onChange={turn} alone />
       {blocked && (
         <Notice kind="problem" title={words.permission.blockedTitle}>
           <T>{words.permission.blocked}</T>
@@ -98,7 +98,7 @@ export function Reminder({
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: space.m },
+  wrap: { gap: space.m, paddingBottom: space.m, borderBottomWidth: 1 },
   when: { flexDirection: "row", alignItems: "center", gap: space.s },
   fill: { flex: 1 },
 });

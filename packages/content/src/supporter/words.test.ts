@@ -133,11 +133,12 @@ test("times and days read the way people say them", () => {
     "Wednesdays",
     "Weekends",
     "Monday and Friday",
-    "Monday, Wednesday and Friday",
+    "Mon, Wed and Fri",
     "Weekdays",
   ]);
   expect(reminders.summary("20:00", [0, 1, 2, 3, 4, 5, 6])).toBe("8:00 PM, every day");
   expect(reminders.summary("10:00", [6])).toBe("10:00 AM, Saturdays");
+  expect(reminders.summary("10:00", [1, 3, 5])).toBe("10:00 AM, Mon, Wed and Fri");
   const { suggestion } = reminders.nudge;
   expect(suggestion(6, "morning")).toContain("on Saturdays and in the morning.");
   expect(suggestion(0, null)).toContain("most on Sundays.");

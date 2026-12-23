@@ -2,6 +2,7 @@
 import type { DayPart } from "@clearing/core";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 /** "20:00" becomes "8:00 PM". */
 export function clockLabel(time: string): string {
@@ -9,7 +10,10 @@ export function clockLabel(time: string): string {
   return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 }
 
-/** Weekday numbers (0 is Sunday) in words: "Every day", "Weekdays", "Monday and Friday". */
+/**
+ * Weekday numbers (0 is Sunday) in words: "Every day", "Weekdays", "Monday and Friday", "Mon, Tue
+ * and Sat".
+ */
 export function daysLabel(weekdays: readonly number[]): string {
   const on = [0, 1, 2, 3, 4, 5, 6].filter((d) => weekdays.includes(d));
   const set = on.join("");
@@ -17,7 +21,7 @@ export function daysLabel(weekdays: readonly number[]): string {
   if (set === "0123456") return "Every day";
   if (set === "12345") return "Weekdays";
   if (set === "06") return "Weekends";
-  const names = on.map((d) => DAYS[d]);
+  const names = on.map((d) => (on.length > 2 ? SHORT : DAYS)[d]);
   return names.length === 1
     ? `${names[0]}s`
     : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
@@ -70,7 +74,7 @@ export const reminders = {
   },
   days: {
     label: "Days",
-    short: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    short: SHORT,
     names: DAYS,
     every: "Every day",
   },
@@ -95,7 +99,7 @@ export const reminders = {
 
 function lowerFirst(text: string): string {
   // Day names keep their capital; "Every day" and the like join a sentence.
-  return DAYS.some((d) => text.startsWith(d)) ? text : text[0]!.toLowerCase() + text.slice(1);
+  return SHORT.some((d) => text.startsWith(d)) ? text : text[0]!.toLowerCase() + text.slice(1);
 }
 
 /**

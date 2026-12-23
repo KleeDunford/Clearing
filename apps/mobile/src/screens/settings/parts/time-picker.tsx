@@ -69,7 +69,7 @@ function Wheel({ shown, up, down }: { shown: string; up: Move; down: Move }) {
   return (
     <View style={styles.wheel}>
       <Step {...up} icon="chevron-up" />
-      {/* As wide as two digits, so the buttons stay put. The whole time is read out below. */}
+      {/* As wide as two digits, so the buttons stay put. The line above says the whole time. */}
       <T as="number" center aria-hidden style={{ minWidth: type.number.size * 1.15 * textScale }}>
         {shown}
       </T>
