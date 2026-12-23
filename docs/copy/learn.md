@@ -6,20 +6,20 @@ The words are in `packages/content/src/learn`. This page is made from them by `p
 
 - **title:** Learn
 - **now:**
-  - **open:** Today's lesson
+  - **open:** Today’s lesson
   - **in progress:** Where you stopped
 - **minutes:** About {n} minutes
 - **start:** Start the lesson
 - **resume:** Keep going
 - **tomorrow:**
-  - **title:** That's today's lesson done
+  - **title:** That’s today’s lesson done
   - **detail:** “{next}” opens tomorrow.
 - **finished:**
-  - **title:** You've done all {count} lessons
+  - **title:** You’ve done all {count} lessons
   - **detail:** They stay here. Go back to any of them when it helps.
 - **path:**
   - **title:** All {count} lessons
-  - **detail:** One opens each day, and it waits until you're ready for it.
+  - **detail:** One opens each day, and it waits until you’re ready for it.
   - **today:** Open now
   - **tomorrow:** Opens tomorrow
   - **done:** Done. Read it again.
@@ -30,14 +30,14 @@ The words are in `packages/content/src/learn`. This page is made from them by `p
       - **title:** Your roadmap
       - **detail:** The five habits, in the order you want them
     - **2:**
-      - **title:** I'm stuck on one thing
-      - **detail:** Thoughts for when it's hard to decide
+      - **title:** I’m stuck on one thing
+      - **detail:** Thoughts for when it’s hard to decide
     - **3:**
       - **title:** Your notebook
-      - **detail:** Thank-you notes, memories and your own words
+      - **detail:** Thank you notes, memories and your own words
     - **4:**
       - **title:** Your look-backs
-      - **detail:** The days you've written about
+      - **detail:** The days you’ve written about
   - **supporter:**
     - **1:**
       - **title:** What can I say?
@@ -62,7 +62,7 @@ The words are in `packages/content/src/learn`. This page is made from them by `p
 - **not yet:**
   - **tomorrow:**
     - **title:** “{lesson}” opens tomorrow
-    - **body:** One lesson a day leaves you time to try things out. The ones you've done are always open.
+    - **body:** One lesson a day leaves you time to try things out. The ones you’ve done are always open.
   - **later:**
     - **title:** “{lesson}” comes a little later
     - **body:** The next lesson for you is “{next}”.

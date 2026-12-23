@@ -99,10 +99,10 @@ export const thankYouNote = (visitorId: string, thingId: string): string =>
 
 const reached = (kind: MilestoneKind, at: number) =>
   kind === "journal"
-    ? `You've looked back on ${count(at, "evening", "evenings")}.`
+    ? `You’ve looked back on ${count(at, "evening", "evenings")}.`
     : at === 1
-      ? "That's your first practice."
-      : `You've practiced ${at} times.`;
+      ? "That’s your first practice."
+      : `You’ve practiced ${at} times.`;
 
 /** Two of a kind can arrive at once, and the higher one says it all. */
 const highest = (milestones: RewardSummary["milestones"]) =>
@@ -118,7 +118,7 @@ export function rewardLine(summary: RewardSummary): string {
   const came = parties && `${parties} ${visitors.length === 1 ? "has" : "have"} come to drink`;
   const water = [springFilled && "the spring is full", came].filter(Boolean).join(", and ");
   const path =
-    parts.length && `there's a path to ${listed(parts.map((p) => partWords(p).the))} now`;
+    parts.length && `there’s a path to ${listed(parts.map((p) => partWords(p).the))} now`;
   const [first, second] = [water, path].filter(Boolean) as string[];
   return [
     first && `In the clearing, ${first}.`,
@@ -137,7 +137,7 @@ export function milestoneLine(next: NextMilestone): string {
   if (next.at === 1) return `At your first practice: ${brings}.`;
   const [what, soFar] =
     next.kind === "journal" ? ["evenings", "looked back on"] : ["practices", "done"];
-  const have = next.have ? ` You've ${soFar} ${next.have} so far.` : "";
+  const have = next.have ? ` You’ve ${soFar} ${next.have} so far.` : "";
   return `At ${next.at} ${what} in all: ${brings}.${have}`;
 }
 
@@ -166,16 +166,16 @@ export const glade = {
   },
   stories: {
     title: "Stories so far",
-    line: "Every part you've heard is here to read again.",
-    empty: "When you've heard part of a story, you can read it again here.",
+    line: "Every part you’ve heard is here to read again.",
+    empty: "When you’ve heard part of a story, you can read it again here.",
     part: (n: number) => `Part ${n}`,
     /** The caption under a visitor's picture, as in a field guide: "Hedgehog". */
     caption: (id: string) => sentence(visitorWords(id).name.replace(/^The /, "")),
     /** Under the caption: how much of the story has been told. */
     far: (heard: number, over: boolean) =>
       over ? "Whole story" : count(heard, "part so far", "parts so far"),
-    going: "There's more to come.",
-    over: "That's the whole story. They still come by.",
+    going: "There’s more to come.",
+    over: "That’s the whole story. They still come by.",
   },
 
   spots: {
@@ -191,28 +191,28 @@ export const glade = {
   offers: {
     accept: "Yes, please",
     decline: "No, thank you",
-    passOn: "Yes, it's yours",
-    keep: "I'd like to keep it",
+    passOn: "Yes, it’s yours",
+    keep: "I’d like to keep it",
     needsSpot:
       "Every spot has something in it. You can pass something on first, or say no, thank you. Both are good answers.",
     /** A plain word after each answer, under what the visitor says. */
     accepted: (thingId: string) => `${sentence(thingWords(thingId).the)} is in the clearing now.`,
     declined: "You decided. The clearing stays as it is.",
     passedOn: (thingId: string) =>
-      `You passed on ${thingWords(thingId).the}. There's a thank-you note in your notebook.`,
+      `You passed on ${thingWords(thingId).the}. There’s a thank you note in your notebook.`,
     kept: (thingId: string) => `You decided. ${sentence(thingWords(thingId).the)} stays.`,
   },
   passOn: {
     start: "Pass something on",
     which: "What would you like to pass on?",
     title: (thingId: string) => `Pass on ${thingWords(thingId).the}`,
-    line: "It goes to somebody who's here now, and they'll write you a note. It's theirs after that.",
+    line: "It goes to somebody who’s here now, and they’ll write you a note. It’s theirs after that.",
     to: (visitorId: string) => `Give it to ${theVisitor(visitorId)}`,
-    nobody: "There's nobody here to give it to yet. It can wait.",
+    nobody: "There’s nobody here to give it to yet. It can wait.",
     cancel: "Leave it where it is",
   },
   thankYous: {
-    title: "Thank-you notes",
+    title: "Thank you notes",
     from: (visitorId: string, thingId: string) =>
       `From ${theVisitor(visitorId)}, for ${thingWords(thingId).the}`,
   },
@@ -228,32 +228,32 @@ export const glade = {
       "Seeds buy things for a while: flowers that bloom and finish, and a meal that gets eaten. A path is the one thing that stays.",
     price: (price: number) => `Takes ${seedCount(price)}`,
     /** Once, under the choices, when one of them takes more seeds than there are. */
-    wait: "There's no rush. It'll all still be here.",
+    wait: "There’s no rush. It’ll all still be here.",
   },
   flowers: {
     title: "Plant some flowers",
-    line: "They bloom for about two weeks, and then they're over. They don't do anything. They're flowers.",
+    line: "They bloom for about two weeks, and then they’re over. They don’t do anything. They’re flowers.",
     button: (id: string) => `Plant ${flowerWords(id).name.toLowerCase()}`,
     done: (id: string) =>
       id === "heather"
-        ? "The heather is in. It'll be here for about two weeks."
-        : `The ${flowerWords(id).name.toLowerCase()} are in. They'll be here for about two weeks.`,
+        ? "The heather is in. It’ll be here for about two weeks."
+        : `The ${flowerWords(id).name.toLowerCase()} are in. They’ll be here for about two weeks.`,
     until: (id: string, date: string) => `${flowerWords(id).name} until about ${date}.`,
-    full: "Three patches are in bloom. When one finishes, there's room for another.",
+    full: "Three patches are in bloom. When one finishes, there’s room for another.",
   },
   meal: {
     title: "Set out a meal",
-    line: "Choose a visitor. They'll come the next time the spring fills, eat it, and say what they have to say.",
+    line: "Choose a visitor. They’ll come the next time the spring fills, eat it, and say what they have to say.",
     button: (id: string) => `Set out a meal for ${theVisitor(id)}`,
     done: (id: string) =>
-      `There's a meal out for ${theVisitor(id)}, who'll come the next time the spring fills.`,
-    nobody: "Once you've heard from a visitor, you can set out a meal for them.",
+      `There’s a meal out for ${theVisitor(id)}, who’ll come the next time the spring fills.`,
+    nobody: "Once you’ve heard from a visitor, you can set out a meal for them.",
   },
   paths: {
     title: "Open a path",
     line: "A path leads to another part of the clearing, and it stays open for good. Paths also open by themselves, after some evenings, and when a room at home gets easier to use.",
     button: (id: string) => `Open the path to ${partWords(id).the}`,
-    done: (id: string) => `There's a path to ${partWords(id).the} now. It stays open.`,
+    done: (id: string) => `There’s a path to ${partWords(id).the} now. It stays open.`,
     all: "Every path is open.",
   },
 };

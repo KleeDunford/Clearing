@@ -17,8 +17,8 @@ export const reflect = {
     save: "Save my day",
     leave: {
       title: "Leave without saving?",
-      body: "What you've written here hasn't been saved yet.",
-      save: "Save what's here",
+      body: "What you’ve written here hasn’t been saved yet.",
+      save: "Save what’s here",
       leave: "Leave without saving",
       stay: "Keep writing",
     },
@@ -55,7 +55,7 @@ export const reflect = {
   wentOut: {
     title: (when: When) =>
       when === "today" ? "Did anything go out today?" : "Did anything go out yesterday?",
-    body: "If nothing did, that's fine too.",
+    body: "If nothing did, that’s fine too.",
     nothing: "Nothing went out",
     add: "Add something",
     what: { label: "What was it?", placeholder: "You can skip this" },
@@ -71,18 +71,18 @@ export const reflect = {
     fromSort: "from your sort",
     /** A sort or a Maybe box the app filled in goes by its place, and the place is still there. */
     piles: {
-      sort: (area: string) => (area ? `Things from ${area}` : "Things you sorted"),
-      maybeBox: (label: string) => (label ? `Maybe box: ${label}` : "A Maybe box"),
+      sort: (area: string) => (area ? `Things from “${area}”` : "Things you sorted"),
+      maybeBox: (label: string) => (label ? `The Maybe box “${label}”` : "A Maybe box"),
     },
     /** Next to a pile that was to leave that day (core's `isPlanned`). */
-    planned: "You planned for this to leave. Take it off the list if it's still at home.",
+    planned: "You planned for this to leave. Take it off the list if it’s still at home.",
   },
 
   /** For an entry they chose not to name. */
   unnamed: "Something",
   addAnother: "Add another",
   changeItem: "Opens it so you can change it",
-  removeItem: (what: string) => `Take ${what || "this"} off the list`,
+  removeItem: (what: string) => (what ? `Take off the list: ${what}` : "Take this off the list"),
   /** Stays where the line was, for a finger that slipped. */
   removed: (what: string) => `Off the list: ${what}`,
   putBack: "Put it back",
@@ -126,14 +126,14 @@ export const reflect = {
       "If something was hard to let go, what made it matter to you?",
       "What would you like to remember next time something tempts you?",
       "What did you decide that was yours to decide?",
-      "Is there a gentler way to say what you've been telling yourself?",
+      "Is there a gentler way to say what you’ve been telling yourself?",
       "What did your home let you do, however small?",
       "What is one thing that can wait?",
       "What went better than you thought it would?",
       "Who or what made the day a little easier?",
     ] satisfies Lines,
     label: "In your own words",
-    placeholder: "For example, I'm learning, and this day was part of it",
+    placeholder: "For example, I’m learning, and this day was part of it",
     /** Over something they wrote before. */
     past: (date: string) => `You wrote this on ${date}`,
     /** Folded away, for someone too tired to write. */
@@ -143,18 +143,18 @@ export const reflect = {
      * and in the evening that would be a telling-off. These are true of any day, a slip or not.
      */
     readings: [
-      "You'd be gentle with a friend who told you about this day. You can have some of that too.",
+      "You’d be gentle with a friend who told you about this day. You can have some of that too.",
       "Holding on often starts as caring: about people, about memories, about waste. The caring can stay, whatever happens to the things.",
       "You can want something and leave it. You can let something go and miss it. Both can be true at once.",
-      "Today is one day. It doesn't decide the next one.",
-      "Most homes fill up slowly, over years. It's fine for making room to take time too.",
-      "What you kept, you kept for a reason. You're allowed to have reasons.",
-      "Deciding takes effort, even about small things. If you're tired, that makes sense.",
-      "You don't have to explain today to anybody. You looked at it, and that's enough.",
+      "Today is one day. It doesn’t decide the next one.",
+      "Most homes fill up slowly, over years. It’s fine for making room to take time too.",
+      "What you kept, you kept for a reason. You’re allowed to have reasons.",
+      "Deciding takes effort, even about small things. If you’re tired, that makes sense.",
+      "You don’t have to explain today to anybody. You looked at it, and that’s enough.",
       "A full shelf says nothing about what kind of person you are.",
       "Some days are for practice, and some are for getting through. Both count.",
-      "If today was hard, it was hard. You don't have to find the good in it.",
-      "Your home doesn't have to look like anyone else's. It has to work for you.",
+      "If today was hard, it was hard. You don’t have to find the good in it.",
+      "Your home doesn’t have to look like anyone else’s. It has to work for you.",
       "Nothing more has to be decided tonight. The rest will keep until morning.",
     ] satisfies Lines,
   },
@@ -187,30 +187,30 @@ export const reflect = {
         "You were honest about a hard day. Be easy on yourself now.",
       ],
       cameIn: [
-        "Something came in. You wrote it down. That's the habit.",
-        "You noticed, and you were honest about it. That's the habit at work.",
-        "It's on the page now, and nothing is lost.",
+        "Something came in. You wrote it down. That’s the habit.",
+        "You noticed, and you were honest about it. That’s the habit at work.",
+        "It’s on the page now, and nothing is lost.",
         "Writing it down is the part that counts, and you did it.",
       ],
       practice: [
-        "You made some choices, and you wrote them down. That's the habit.",
+        "You made some choices, and you wrote them down. That’s the habit.",
         "You decided some things. Now the day can rest.",
         "The choices were yours, and so are these notes. That counts in full.",
         "Whatever you chose, it was your choice. Thank you for looking back.",
       ],
       quiet: [
-        "A quiet day, written down. That's the habit.",
+        "A quiet day, written down. That’s the habit.",
         "Nothing in, nothing out, and you still looked. That counts in full.",
         "Quiet days count as much as busy ones.",
         "All quiet. Thank you for looking back.",
       ],
       usual: [
-        "Your day is written down. That's the habit.",
+        "Your day is written down. That’s the habit.",
         "You took a moment for yourself. That counts in full.",
-        "You looked at your day, and that's enough.",
+        "You looked at your day, and that’s enough.",
       ],
     } satisfies Record<ReflectClosing, Lines>,
-    done: "That's all for now",
+    done: "That’s all for now",
   },
 
   followOn: {
@@ -221,7 +221,7 @@ export const reflect = {
   } satisfies Partial<Record<FollowOn["kind"], { title: string }>>,
 
   /** Opening a day that is already saved, or one too old to write. */
-  editing: "You've written about this day. You can change it until the end of the next day.",
+  editing: "You’ve written about this day. You can change it until the end of the next day.",
   tooOld: {
     title: "This day is closed",
     body: "You can write about today and yesterday. Nothing is lost by leaving a day blank.",

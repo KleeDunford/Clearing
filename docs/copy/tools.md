@@ -17,19 +17,19 @@ The words are in `packages/content/src/tools`. This page is made from them by `p
         - **title:** I want to sort a small area
         - **detail:** One spot, a few minutes, and you choose what stays
       - **3:**
-        - **title:** I'm stuck on one thing
-        - **detail:** Thoughts for when it's hard to decide
+        - **title:** I’m stuck on one thing
+        - **detail:** Thoughts for when it’s hard to decide
   - **2:**
     - **title:** Things not decided yet
     - **links:**
       - **1:**
-        - **title:** Things you're waiting on
+        - **title:** Things you’re waiting on
         - **detail:** What you left for later, and when to look again
       - **2:**
         - **title:** Your Maybe boxes
         - **detail:** Boxes for “not sure yet”, with a date
   - **3:**
-    - **title:** How it's going
+    - **title:** How it’s going
     - **links:**
       - **1:**
         - **title:** Your roadmap
@@ -39,12 +39,12 @@ The words are in `packages/content/src/tools`. This page is made from them by `p
         - **detail:** What came in, what went out, how it felt
       - **3:**
         - **title:** Your look-backs
-        - **detail:** The days you've written about
+        - **detail:** The days you’ve written about
       - **4:**
         - **title:** Your notebook
-        - **detail:** Thank-you notes, memories and your own words
+        - **detail:** Thank you notes, memories and your own words
       - **5:**
-        - **title:** Your patterns
+        - **title:** Patterns
         - **detail:** When things come in, and what makes letting go hard
       - **6:**
         - **title:** Your monthly check
@@ -53,7 +53,7 @@ The words are in `packages/content/src/tools`. This page is made from them by `p
     - **title:** Your home
     - **links:**
       - **1:**
-        - **title:** Your rooms
+        - **title:** Rooms
         - **detail:** What each room is for, and small steps to get there
       - **2:**
         - **title:** Your safety list

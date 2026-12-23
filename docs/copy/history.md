@@ -8,7 +8,7 @@ The words are in `packages/content/src/history`. This page is made from them by 
 - **body:** Tap a day to read it.
 - **empty:**
   - **title:** Nothing here yet
-  - **body:** Look back on a day, and you'll find it here.
+  - **body:** Look back on a day, and you’ll find it here.
   - **button:** Look back on today
 - **summary:**
   - Came in: {came in}
@@ -27,7 +27,7 @@ The words are in `packages/content/src/history`. This page is made from them by 
   - **thought:** Your kinder thought
   - **rating:** The day
 - **edit:** Change what you wrote
-- **closed:** You can change a look-back until the end of the next day. After that, it's here to read.
+- **closed:** You can change a look-back until the end of the next day. After that, it’s here to read.
 - **remove:**
   - **button:** Delete what you wrote
   - **title:** Delete what you wrote?

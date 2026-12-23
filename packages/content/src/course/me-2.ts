@@ -19,11 +19,11 @@ export const me2: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Most advice about things starts with the things. This starts with you, and what you'd like your home to let you do.",
+          text: "Most advice about things starts with the things. This starts with you, and what you’d like your home to let you do.",
         },
         {
           type: "text",
-          text: "It doesn't have to be grand. Making soup. Sleeping across the whole bed. Answering the door without a plan.",
+          text: "It doesn’t have to be grand. Making soup. Sleeping across the whole bed. Answering the door without a plan.",
         },
         {
           type: "text",
@@ -41,13 +41,13 @@ export const me2: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Picture a morning some way off. One room at home works the way you'd like. You're in it, and nothing special is going on.",
+          text: "Picture a morning some way off. One room at home works the way you’d like. You’re in it, and nothing special is going on.",
         },
         {
           type: "write",
           id: "why",
           label: "What are you doing in there?",
-          help: "A few words is plenty. Clearing can show you this when you're stuck on a thing. You can come back and change it.",
+          help: "A few words is plenty. Clearing can show you this when you’re stuck on a thing. You can come back and change it.",
           placeholder: "Coffee at the table with my sister",
           savesTo: "profile.why",
         },
@@ -63,12 +63,12 @@ export const me2: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "You can want the room and want to keep the things, and mean both. That's very common. It doesn't mean you aren't trying.",
+          text: "You can want the room and want to keep the things, and mean both. That’s very common. It doesn’t mean you aren’t trying.",
         },
         {
           type: "example",
           title: "Someone like Walter, 71",
-          text: "He'd like his grandson to stay over. The spare room is full of his late brother's tools. Some weeks the grandson wins. Some weeks the tools do. He hasn't settled it yet.",
+          text: "He’d like his grandson to stay over. The spare room is full of his late brother’s tools. Some weeks the grandson wins. Some weeks the tools do. He hasn’t settled it yet.",
         },
       ],
       button: "Continue",
@@ -117,7 +117,7 @@ export const me2: CourseDay = {
             },
             {
               value: "tired",
-              label: "I'm worn out",
+              label: "I’m worn out",
               reply:
                 "Then small is the right size. A look-back on a day when nothing got done still counts in full.",
             },
@@ -129,7 +129,7 @@ export const me2: CourseDay = {
             },
             {
               value: "told",
-              label: "I'm tired of being told",
+              label: "I’m tired of being told",
               reply:
                 "Fair enough. Nobody here is going to tell you. You decide what stays, today and later.",
             },
@@ -152,11 +152,11 @@ export const me2: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "You don't need a plan for the whole place. Think of the room where a little space would change your day the most.",
+          text: "You don’t need a plan for the whole place. Think of the room where a little space would change your day the most.",
         },
         {
           type: "text",
-          text: "If somewhere isn't safe, like a blocked door or a stove with things on it, that comes first.",
+          text: "If somewhere isn’t safe, like a blocked door or a stove with things on it, that comes first.",
         },
         {
           type: "pick",
@@ -170,7 +170,7 @@ export const me2: CourseDay = {
             { value: "living", label: "Living room" },
             { value: "hall", label: "Hall or entry" },
             { value: "other", label: "Another room" },
-            { value: "unsure", label: "I can't pick yet" },
+            { value: "unsure", label: "I can’t pick yet" },
           ],
         },
       ],
@@ -185,11 +185,11 @@ export const me2: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Clearing asks one thing about a room: how well can you use it for what it's for?",
+          text: "Clearing asks one thing about a room: how well can you use it for what it’s for?",
         },
         {
           type: "text",
-          text: "It doesn't ask how the room looks, or how much is in it. If you can cook dinner in the kitchen, the kitchen is working, and the number of saucepans is your own affair.",
+          text: "It doesn’t ask how the room looks, or how much is in it. If you can cook dinner in the kitchen, the kitchen is working, and the number of saucepans is your own affair.",
         },
       ],
       button: "Continue",
@@ -203,9 +203,9 @@ export const me2: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Open your rooms and say what your room is for, in plain words. “Sleep in the bed.” “Cook at the stove.” If the room isn't there yet, add it.",
+          text: "Open your rooms and say what your room is for, in plain words. “Sleep in the bed.” “Cook at the stove.” If the room isn’t there yet, add it.",
         },
-        { type: "text", text: "That's all for today. Nothing has to move." },
+        { type: "text", text: "That’s all for today. Nothing has to move." },
         { type: "tool", route: "/rooms", label: "Open my rooms" },
       ],
       button: "Finish",

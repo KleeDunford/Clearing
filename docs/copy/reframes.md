@@ -1,4 +1,4 @@
-# Thoughts for when you're stuck
+# Thoughts for when you’re stuck
 
 The words are in `packages/content/src/reframes`. This page is made from them by `pnpm copy`, so change them there.
 
@@ -9,37 +9,37 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **body:** Hold it for a moment and notice what you feel. That feeling came from you, and from what happened to you. If the thing left this room tonight, would the feeling leave too?
 - **what-do-you-need:**
   - **title:** What do you need right now?
-  - **body:** Some pulls are about the thing. Others are about being tired, or lonely, or the kind of day it's been, and those needs are real. Which is this one, and what would help?
+  - **body:** Some pulls are about the thing. Others are about being tired, or lonely, or the kind of day it’s been, and those needs are real. Which is this one, and what would help?
 - **love-it-and-let-go:**
   - **title:** You can love it and let it go
-  - **body:** Letting it go doesn't mean it never mattered. You can thank it, mean it, and still hand it over. People say goodbye to old cars and old houses that way.
+  - **body:** Letting it go doesn’t mean it never mattered. You can thank it, mean it, and still hand it over. People say goodbye to old cars and old houses that way.
 - **finding-was-the-good-part:**
   - **title:** Finding it was the good part
-  - **body:** You spotted it, you picked it up, and something lit up. You've already had that. It's yours even if you put this back.
+  - **body:** You spotted it, you picked it up, and something lit up. You’ve already had that. It’s yours even if you put this back.
 - **it-looks-lonely:**
   - **title:** It looks lonely, sitting there
-  - **body:** It's kind of you to feel for it. But it isn't waiting, or sad, or hoping it'll be you. You could give some of that kindness to the person who'd have to find room for it.
+  - **body:** It’s kind of you to feel for it. But it isn’t waiting, or sad, or hoping it’ll be you. You could give some of that kindness to the person who’d have to find room for it.
 - **a-plan-you-had:**
   - **title:** It belongs to a plan you had
-  - **body:** The guitar, the sewing box, the language books: you meant it when you got them. Letting the thing go doesn't mean you gave up. It makes room for what you like doing now.
+  - **body:** The guitar, the sewing box, the language books: you meant it when you got them. Letting the thing go doesn’t mean you gave up. It makes room for what you like doing now.
 - **if-you-miss-it:**
   - **title:** What if you miss it?
   - **body:** You might, for a while. Think of something you once chose to give away. How long did the missing last, and what helped?
 - **one-for-all:**
   - **title:** One can stand for all of them
-  - **body:** Say it's your mother's pans. Pick the one you can still see in her hand, and cook with it. One that gets used can hold more of her than ten in a box.
+  - **body:** Say it’s your mother’s pans. Pick the one you can still see in her hand, and cook with it. One that gets used can hold more of her than ten in a box.
 - **photo-and-sentence:**
   - **title:** Keep the story another way
   - **body:** Take a photo. Then write one sentence: who was there, and what the day was like. A year from now, which would you reach for, the sentence or the box?
 - **afraid-to-forget:**
-  - **title:** Are you afraid you'll forget?
-  - **body:** Say the memory out loud now, as if you're telling a friend. Listen to how much of it you have. All the years this sat in a closet, you were the one remembering.
+  - **title:** Are you afraid you’ll forget?
+  - **body:** Say the memory out loud now, as if you’re telling a friend. Listen to how much of it you have. All the years this sat in a closet, you were the one remembering.
 - **today-comes-too:**
   - **title:** Today comes home with you anyway
-  - **body:** If you want something to remember this by, stop for a minute. Find one thing to look at, one sound to listen to, and one person to notice. That's a souvenir, and it weighs nothing.
+  - **body:** If you want something to remember this by, stop for a minute. Find one thing to look at, one sound to listen to, and one person to notice. That’s a souvenir, and it weighs nothing.
 - **reminds-you-of-someone:**
   - **title:** It reminds you of someone
-  - **body:** Maybe your mother had one like it, or a friend, and for a second they were right here. That's the part you want to hold on to. This one was never theirs, and what you remember of them is already with you.
+  - **body:** Maybe your mother had one like it, or a friend, and for a second they were right here. That’s the part you want to hold on to. This one was never theirs, and what you remember of them is already with you.
 - **remember-without-storing:**
   - **title:** You can remember without storing
   - **body:** When a family clears a house, things drift to whoever finds it hard to say no. You can ask for the one piece that matters to you. You belong to the family with or without the china.
@@ -47,59 +47,59 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **title:** What if nobody was watching?
   - **body:** Other people may have opinions about this, so send them all out of the room for a minute. Yes is allowed, and so is no. Which would you choose?
 - **this-time-its-you:**
-  - **title:** This time it's up to you
-  - **body:** Maybe someone once threw your things out without asking. It makes sense to hold on tighter after that. Today it's your hands and your pace, so what do you want to happen to this one?
+  - **title:** This time it’s up to you
+  - **body:** Maybe someone once threw your things out without asking. It makes sense to hold on tighter after that. Today it’s your hands and your pace, so what do you want to happen to this one?
 - **you-choose-how:**
   - **title:** You choose how it goes
   - **body:** You can pick who gets it and which day, wash it first, wrap it up, write a note to go with it. Nobody has to take it from you. You can be the one who gives it.
 - **not-now:**
   - **title:** “Not now” is a real answer
-  - **body:** It doesn't have to be forever or never. Put it in a Maybe box, or give it a week and see if you still think about it. Choosing later, on purpose, is choosing.
+  - **body:** It doesn’t have to be forever or never. Put it in a Maybe box, or give it a week and see if you still think about it. Choosing later, on purpose, is choosing.
 - **now-or-never:**
   - **title:** It feels like now or never
-  - **body:** That feeling is strong, and sale signs and curbs are good at making it. But good things have turned up before, on ordinary days, and more will. What's hard to find is room.
+  - **body:** That feeling is strong, and sale signs and curbs are good at making it. But good things have turned up before, on ordinary days, and more will. What’s hard to find is room.
 - **this-pull-has-a-top:**
   - **title:** This pull has a top
-  - **body:** It feels as if it'll keep climbing until you give in. Many pulls rise, level off and ease, even when you do nothing about them. You can stand here and give this one time to pass.
+  - **body:** It feels as if it’ll keep climbing until you give in. Many pulls rise, level off and ease, even when you do nothing about them. You can stand here and give this one time to pass.
 - **leave-one-for-practice:**
   - **title:** Leave this one for practice
-  - **body:** You can want it and leave it, both at once. Try it with this one, to see what it's like. Then notice how much you mind by bedtime.
+  - **body:** You can want it and leave it, both at once. Try it with this one, to see what it’s like. Then notice how much you mind by bedtime.
 - **this-is-the-whole-job:**
   - **title:** This one thing is the whole job
-  - **body:** You don't have to do the room. You don't have to do the box. Decide about the thing in your hand, put it down, and you've done what you came to do.
+  - **body:** You don’t have to do the room. You don’t have to do the box. Decide about the thing in your hand, put it down, and you’ve done what you came to do.
 - **where-would-it-be-used:**
   - **title:** Where would it get used?
-  - **body:** Say it's a good lamp. At the back of a closet, it isn't lighting anything. The least wasteful place for it is next to somebody's chair.
+  - **body:** Say it’s a good lamp. At the back of a closet, it isn’t lighting anything. The least wasteful place for it is next to somebody’s chair.
 - **money-already-spent:**
   - **title:** The money is already spent
-  - **body:** It left your wallet the day you bought this, and keeping it won't bring it back. What it costs you now is space, and maybe a small bad feeling each time you see it. You're allowed to stop paying that.
+  - **body:** It left your wallet the day you bought this, and keeping it won’t bring it back. What it costs you now is space, and maybe a small bad feeling each time you see it. You’re allowed to stop paying that.
 - **good-and-not-yours:**
-  - **title:** It's perfectly good, and it can be someone else's
-  - **body:** There's nothing wrong with it. That tells you about the thing, not about whether you need it. The world is full of good things that live in other people's houses.
+  - **title:** It’s perfectly good, and it can be someone else’s
+  - **body:** There’s nothing wrong with it. That tells you about the thing, not about whether you need it. The world is full of good things that live in other people’s houses.
 - **you-dont-have-to-save-it:**
-  - **title:** You don't have to save it
-  - **body:** If you keep walking, someone who needs one may find it today. Or they may not, and that isn't on you. You didn't put it here.
+  - **title:** You don’t have to save it
+  - **body:** If you keep walking, someone who needs one may find it today. Or they may not, and that isn’t on you. You didn’t put it here.
 - **free-sends-a-bill:**
   - **title:** Free things send a bill later
-  - **body:** There's no price on it. What it'll ask for is a shelf, a wash, and one more decision on some other day. Would you pay that for it?
+  - **body:** There’s no price on it. What it’ll ask for is a shelf, a wash, and one more decision on some other day. Would you pay that for it?
 - **at-full-price:**
   - **title:** What if it were full price?
-  - **body:** A sale tag tells you how much you'd save. It doesn't tell you that you needed one. If this were full price today, would you have stopped to look?
+  - **body:** A sale tag tells you how much you’d save. It doesn’t tell you that you needed one. If this were full price today, would you have stopped to look?
 - **the-gift-is-given:**
   - **title:** The gift part is finished
-  - **body:** Someone thought of you, gave you this, and you thanked them. That was the gift, and nobody can take it back. What's left is an object, and it doesn't have to become a weight.
+  - **body:** Someone thought of you, gave you this, and you thanked them. That was the gift, and nobody can take it back. What’s left is an object, and it doesn’t have to become a weight.
 - **yes-to-them:**
   - **title:** Say yes to them and no to the thing
-  - **body:** They're offering because they thought of you, and you can take that part home. Try: “That's so kind. I'm making room at home, so I'll say no this time.”
+  - **body:** They’re offering because they thought of you, and you can take that part home. Try: “That’s so kind. I’m making room at home, so I’ll say no this time.”
 - **good-enough-home:**
   - **title:** A good enough home is enough
-  - **body:** You want it to go to the right person, and that's decent of you. But looking for the perfect home can take years, and it waits here all that time. The nearest thrift store could have it on a shelf this week.
+  - **body:** You want it to go to the right person, and that’s decent of you. But looking for the perfect home can take years, and it waits here all that time. The nearest thrift store could have it on a shelf this week.
 - **has-one-day-come:**
   - **title:** Has “one day” come yet?
   - **body:** Think of three things you saved for one day. How many of them have had their day so far? Which kind do you think this one is?
 - **and-then-what:**
   - **title:** And then what would you do?
-  - **body:** Say you don't have it, and next month you want one. You might borrow one, or buy one, or use something else. Is that a disaster, or a small nuisance?
+  - **body:** Say you don’t have it, and next month you want one. You might borrow one, or buy one, or use something else. Is that a disaster, or a small nuisance?
   - **fits:**
     - canGetLater
 - **the-one-at-home:**
@@ -109,7 +109,7 @@ The words are in `packages/content/src/reframes`. This page is made from them by
     - haveOne
 - **your-busiest-week:**
   - **title:** How many would you use in a week?
-  - **body:** Take mugs, or bags, or towels. Keep enough of your favorites for your busiest week. After that they aren't looking after you, you're looking after them.
+  - **body:** Take mugs, or bags, or towels. Keep enough of your favorites for your busiest week. After that they aren’t looking after you, you’re looking after them.
 - **how-many-afternoons:**
   - **title:** How many afternoons is it?
   - **body:** A stack of magazines is a stack of afternoons, and so is a chair to fix or a bag of yarn. Count the afternoons already waiting at home. Is this how you want to spend the next free one?
@@ -117,10 +117,10 @@ The words are in `packages/content/src/reframes`. This page is made from them by
     - notSoon
 - **saved-to-read:**
   - **title:** You saved it to read
-  - **body:** You're curious, and that's a good thing to be. This page will get older and you'll still be curious, with something new to read tomorrow. If one page matters today, keep the page.
+  - **body:** You’re curious, and that’s a good thing to be. This page will get older and you’ll still be curious, with something new to read tomorrow. If one page matters today, keep the page.
 - **through-the-front-door:**
   - **title:** Walk it through your front door
-  - **body:** You're home, standing in the hall with it in your hands. Where do you put it down? If every spot is taken, what does it sit on top of, tonight and every night after?
+  - **body:** You’re home, standing in the hall with it in your hands. Where do you put it down? If every spot is taken, what does it sit on top of, tonight and every night after?
   - **fits:**
     - noSpot
 - **what-is-the-spot-for:**
@@ -128,7 +128,7 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **body:** Look at where this is sitting. Under it there might be a chair for a friend, or a table with room for two plates. What would you be getting back?
 - **next-to-what-you-want:**
   - **title:** Put it next to what you want
-  - **body:** Think of what you're making room for: a bed to sleep in, a table to eat at, someone coming to stay. Put that on one side and this on the other. Which do you want more?
+  - **body:** Think of what you’re making room for: a bed to sleep in, a table to eat at, someone coming to stay. Put that on one side and this on the other. Which do you want more?
   - **fits:**
     - notGoal
 
@@ -139,17 +139,17 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **detail:** Comfort, company, who I am
 - **memory:**
   - **label:** It holds a memory
-  - **detail:** I'm afraid I'd forget
+  - **detail:** I’m afraid I’d forget
 - **control:**
   - **label:** I want it to be my choice
   - **detail:** Nobody else gets to decide
 - **responsibility:**
   - **label:** It would be a waste
-  - **detail:** It's still good, or I might need it
+  - **detail:** It’s still good, or I might need it
 
 ## Reframe words
 
-- **title:** Stuck on one thing
+- **title:** I’m stuck on one thing
 - **lede:** Here are other ways to look at it. None of them tells you what to choose.
 - **filter label:** What makes it hard?
 - **show all:** Show them all
@@ -164,15 +164,15 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **own help:** What you put in your notebook comes up first next time.
   - **done:** Done
 - **save:** Put this in my notebook
-- **saved:** It's in your notebook.
+- **saved:** It’s in your notebook.
 - **own title:** From your notebook
 - **own add:** Write your own
 - **evidence title:** What happened before
-- **why title:** What you're making room for
-- **none fit:** None of these fits today, and that's fine. A Maybe box can hold it until you know.
+- **why title:** What you’re making room for
+- **none fit:** None of these fits today, and that’s fine. A Maybe box can hold it until you know.
 - **end:**
   - **title:** None of these fits today
-  - **body:** That's fine. You don't have to know yet.
+  - **body:** That’s fine. You don’t have to know yet.
   - **maybe:** A Maybe box can hold it until you do.
 - **to maybe:** Start a Maybe box
 
@@ -181,7 +181,7 @@ The words are in `packages/content/src/reframes`. This page is made from them by
 - {area}, you guessed {predicted} out of 10. The hardest moment was {peak}.
 - {area}, the hardest moment was {peak} out of 10. By the end it had come down to {end}.
 - Of the last {sessions} times you rated your sorting, {easier} were easier than you guessed.
-- You closed a Maybe box{: {label}}. After {days}, you hadn't needed anything from it.
+- You closed a Maybe box{: {label}}. After {days}, you hadn’t needed anything from it.
 - The last time you gave a pull some time, it went from {from} to {to}.
 - You left something {days} ago: {item}. Has it been on your mind since?
 
@@ -196,19 +196,19 @@ The words are in `packages/content/src/reframes`. This page is made from them by
     - **starters:**
       - I use it
       - It reminds me of someone
-      - I'd have to buy another
+      - I’d have to buy another
   - **let go:**
     - **label:** Reasons to let it go
     - **starters:**
-      - I'd get the space back
+      - I’d get the space back
       - Someone else could use it
-      - I'd forgotten I had it
+      - I’d forgotten I had it
 - **reason label:** A reason
 - **add:** Add
 - **remove:** Take out: {reason}
-- **not kept:** This list isn't saved. It's gone when you close the app.
+- **not kept:** This list isn’t saved. It’s gone when you close the app.
 - **start over:** Clear the list
-- **close:** There's no score. One strong reason can outweigh five small ones. Read both sides back. Which feels true?
+- **close:** There’s no score. One strong reason can outweigh five small ones. Read both sides back. Which feels true?
 
 ## Pieces used inside the lines above
 

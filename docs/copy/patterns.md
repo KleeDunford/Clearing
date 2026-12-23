@@ -25,14 +25,14 @@ The words are in `packages/content/src/patterns`. This page is made from them by
 ## Pattern words
 
 - **title:** Patterns
-- **intro:** Everything here comes from what you've written down. It shows what has been, not what will be.
-- **source:** From what you've written down
+- **intro:** Everything here comes from what you’ve written down. It shows what has been, not what will be.
+- **source:** From what you’ve written down
 - **empty:**
   - **title:** Your patterns will show up here
-  - **body:** As you look back in the evening, pause, and practice letting go, this page fills in. There's nothing extra to do.
+  - **body:** As you look back in the evening, pause, and practice letting go, this page fills in. There’s nothing extra to do.
   - **button:** Look back on today
 - **early:**
-  - **title:** You've made a start
+  - **title:** You’ve made a start
   - **body:** A pattern needs a few days of notes behind it. These come first.
 - **waiting:**
   - **title:** More will show as you go
@@ -49,8 +49,8 @@ The words are in `packages/content/src/patterns`. This page is made from them by
   - {name}: this room works better for you than when you first rated it. It went from {from} to {to}, out of 5.
   - This thought has helped you {times time}: “{name}”
   - One thought has helped you {times time}.
-  - You've practiced in {weeks different week} so far.
-  - Things have tempted you or come in most often on {weekday}s, and that's today. A Pause is there if you want one.
+  - You’ve practiced in {weeks different week} so far.
+  - Things have tempted you or come in most often on {weekday}s, and that’s today. A Pause is there if you want one.
   - Things have tempted you or come in most often on {weekday}s.
   - Things have tempted you most often {phrase}.
   - Things have tempted you most often {phrase}.
@@ -107,7 +107,7 @@ The words are in `packages/content/src/patterns`. This page is made from them by
     - **summary:**
       - No one way stands out.
       - {top} {comes/come} up most often.
-    - **missing:** how it came to you wasn't written down
+    - **missing:** how it came to you wasn’t written down
   - **row:** {label}: {n day}
 - **pulls:**
   - **title:** What pulls at you
@@ -143,13 +143,13 @@ The words are in `packages/content/src/patterns`. This page is made from them by
   - **row:**
     - {feeling}: {n} of {days day}
     - {feeling}: {n} of {days day}, and {other} of {other days other day}
-  - **caution:** These happened on the same day. That doesn't mean one led to the other.
+  - **caution:** These happened on the same day. That doesn’t mean one led to the other.
 - **rooms:**
   - **title:** Your rooms
-  - **about:** How well you can use each room for what it's for, from 1 to 5.
+  - **about:** How well you can use each room for what it’s for, from 1 to 5.
   - **axis:**
     - **top:** 5: works the way you want
-    - **bottom:** 1: can't be used right now
+    - **bottom:** 1: can’t be used right now
   - **latest:**
     - Not rated yet
     - Now: {use} of 5
@@ -165,7 +165,7 @@ The words are in `packages/content/src/patterns`. This page is made from them by
   - **series:**
     - **look backs:** Look-backs
     - **practice:** Pausing and sorting
-  - **summary:** You've practiced in {total different week} so far.
+  - **summary:** You’ve practiced in {total different week} so far.
   - **row:** Week of {date}: {look backs look-back}, paused or sorted {practice time}
   - **shown:** This shows the latest {shown}.
 
@@ -175,7 +175,7 @@ The words are in `packages/content/src/patterns`. This page is made from them by
 - **offer:**
   - You looked back on {look backs evening} in the last four weeks.
   - Fewer reminders?
-  - {looked} It's becoming a habit. Clearing could remind you on {keep}, and leave the other evenings to you.
+  - {looked} It’s becoming a habit. Clearing could remind you on {keep}, and leave the other evenings to you.
   - Remind me less
   - Keep them as they are
   - Done. You can change this in Settings any time.
@@ -190,12 +190,12 @@ The words are in `packages/content/src/patterns`. This page is made from them by
   - Keep it as it is
   - Your look-back is shorter now. You can bring the rest back in Settings any time.
   - Ready for the next habit?
-  - From what you've written down, {settled} is becoming a habit. The next one on your roadmap is {next}.
+  - From what you’ve written down, {settled} is becoming a habit. The next one on your roadmap is {next}.
   - Move on to the next one
   - Stay with this one
   - Next: {next}. Everything else stays open to you.
   - You may not need Clearing every day
-  - From what you've written down, all five habits are becoming yours. That's what Clearing is for. Come when it helps, and leave it alone when it doesn't.
+  - From what you’ve written down, all five habits are becoming yours. That’s what Clearing is for. Come when it helps, and leave it alone when it doesn’t.
   - Good to know
   - Keep things as they are
   - Clearing is here whenever you want it.

@@ -94,7 +94,7 @@ test("numbers read as sentences", () => {
   expect(patternWords.when.place.missing(0)).toBe("");
   expect(patternWords.when.place.missing(1)).toBe("On 1 other day, no place was written down.");
   expect(patternWords.when.route.missing(2)).toBe(
-    "On 2 other days, how it came to you wasn't written down.",
+    "On 2 other days, how it came to you wasn’t written down.",
   );
   expect(patternWords.when.route.summary("bought")).toBe("Buying comes up most often.");
   expect(patternWords.when.route.summary("gift")).toBe("Gifts come up most often.");

@@ -18,15 +18,15 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
   - **done:** Done
 - **stories:**
   - **title:** Stories so far
-  - **line:** Every part you've heard is here to read again.
-  - **empty:** When you've heard part of a story, you can read it again here.
+  - **line:** Every part you’ve heard is here to read again.
+  - **empty:** When you’ve heard part of a story, you can read it again here.
   - **part:** Part {n}
   - **far:**
     - Whole story
     - part so far
     - parts so far
-  - **going:** There's more to come.
-  - **over:** That's the whole story. They still come by.
+  - **going:** There’s more to come.
+  - **over:** That’s the whole story. They still come by.
 - **spots:**
   - **title:** In the clearing
   - **open:** An open spot
@@ -38,23 +38,23 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
 - **offers:**
   - **accept:** Yes, please
   - **decline:** No, thank you
-  - **pass on:** Yes, it's yours
-  - **keep:** I'd like to keep it
+  - **pass on:** Yes, it’s yours
+  - **keep:** I’d like to keep it
   - **needs spot:** Every spot has something in it. You can pass something on first, or say no, thank you. Both are good answers.
   - **accepted:** {the thing} is in the clearing now.
   - **declined:** You decided. The clearing stays as it is.
-  - **passed on:** You passed on {the thing}. There's a thank-you note in your notebook.
+  - **passed on:** You passed on {the thing}. There’s a thank you note in your notebook.
   - **kept:** You decided. {the thing} stays.
 - **pass on:**
   - **start:** Pass something on
   - **which:** What would you like to pass on?
   - **title:** Pass on {the thing}
-  - **line:** It goes to somebody who's here now, and they'll write you a note. It's theirs after that.
+  - **line:** It goes to somebody who’s here now, and they’ll write you a note. It’s theirs after that.
   - **to:** Give it to {visitor id}
-  - **nobody:** There's nobody here to give it to yet. It can wait.
+  - **nobody:** There’s nobody here to give it to yet. It can wait.
   - **cancel:** Leave it where it is
 - **thank yous:**
-  - **title:** Thank-you notes
+  - **title:** Thank you notes
   - **from:** From {visitor id}, for {the thing}
 - **seeds:**
   - **title:** Seeds
@@ -66,27 +66,27 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
   - **next:** Coming up
   - **lasting:** Seeds buy things for a while: flowers that bloom and finish, and a meal that gets eaten. A path is the one thing that stays.
   - **price:** Takes {price}
-  - **wait:** There's no rush. It'll all still be here.
+  - **wait:** There’s no rush. It’ll all still be here.
 - **flowers:**
   - **title:** Plant some flowers
-  - **line:** They bloom for about two weeks, and then they're over. They don't do anything. They're flowers.
+  - **line:** They bloom for about two weeks, and then they’re over. They don’t do anything. They’re flowers.
   - **button:** Plant {name}
   - **done:**
-    - The heather is in. It'll be here for about two weeks.
-    - The {name} are in. They'll be here for about two weeks.
+    - The heather is in. It’ll be here for about two weeks.
+    - The {name} are in. They’ll be here for about two weeks.
   - **until:** {name} until about {date}.
-  - **full:** Three patches are in bloom. When one finishes, there's room for another.
+  - **full:** Three patches are in bloom. When one finishes, there’s room for another.
 - **meal:**
   - **title:** Set out a meal
-  - **line:** Choose a visitor. They'll come the next time the spring fills, eat it, and say what they have to say.
+  - **line:** Choose a visitor. They’ll come the next time the spring fills, eat it, and say what they have to say.
   - **button:** Set out a meal for {id}
-  - **done:** There's a meal out for {id}, who'll come the next time the spring fills.
-  - **nobody:** Once you've heard from a visitor, you can set out a meal for them.
+  - **done:** There’s a meal out for {id}, who’ll come the next time the spring fills.
+  - **nobody:** Once you’ve heard from a visitor, you can set out a meal for them.
 - **paths:**
   - **title:** Open a path
   - **line:** A path leads to another part of the clearing, and it stays open for good. Paths also open by themselves, after some evenings, and when a room at home gets easier to use.
   - **button:** Open the path to {the place}
-  - **done:** There's a path to {the place} now. It stays open.
+  - **done:** There’s a path to {the place} now. It stays open.
   - **all:** Every path is open.
 
 ## Flower words
@@ -144,7 +144,7 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
 - **wind chime:**
   - **a:** a wind chime
   - **the:** the wind chime
-  - **line:** It has four notes, and the wind hasn't settled on a tune.
+  - **line:** It has four notes, and the wind hasn’t settled on a tune.
 - **teapot:**
   - **a:** a teapot
   - **the:** the teapot
@@ -156,7 +156,7 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
 - **kite:**
   - **a:** a kite
   - **the:** the kite
-  - **line:** Four colors, and a tail with bows on. It's waiting for a windy day.
+  - **line:** Four colors, and a tail with bows on. It’s waiting for a windy day.
 
 ## Visitor words
 
@@ -165,394 +165,394 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
   - **character:** Small, loud, and sure that the whole wood is his.
   - **title:** Forty places
   - **story:**
-    - Hello. This is my wood, from the gate to the far oak, but you may stay. I'm looking for a place to build a nest, and today I looked at forty.
+    - Hello. This is my wood, from the gate to the far oak, but you may stay. I’m looking for a place to build a nest, and today I looked at forty.
     - Thirty-nine were wrong. The fortieth was a boot, warm and dry, with a view of the road. Then a man put his foot in it and walked to town, and I had to start again.
-    - I've found it. An old kettle, hanging on the wall behind the shed, with its back to the rain. I've told nobody but you, the wren, the blackbird, and everyone on the fence.
-    - Moss first, then leaves, then some hair from the brown horse, who said to help myself. I went back for one more beakful, and when I sat down, it fit. There was a fine long feather on the path, too, and I left it for somebody who's still building.
-    - Four eggs. We'd planned on three, so everybody moved over. I'm sitting on them this afternoon, and it's mostly sitting. I've had eleven thoughts, which is a lot for a robin.
-    - They've hatched. They're pink, they're loud, and they have mouths like front doors. I brought ninety-one worms today, and they asked what else there was.
+    - I’ve found it. An old kettle, hanging on the wall behind the shed, with its back to the rain. I’ve told nobody but you, the wren, the blackbird, and everyone on the fence.
+    - Moss first, then leaves, then some hair from the brown horse, who said to help myself. I went back for one more beakful, and when I sat down, it fit. There was a fine long feather on the path, too, and I left it for somebody who’s still building.
+    - Four eggs. We’d planned on three, so everybody moved over. I’m sitting on them this afternoon, and it’s mostly sitting. I’ve had eleven thoughts, which is a lot for a robin.
+    - They’ve hatched. They’re pink, they’re loud, and they have mouths like front doors. I brought ninety-one worms today, and they asked what else there was.
     - They flew this morning. One went up, one went sideways, and one went into the water barrel and came out cross. The last one sat on the spout for an hour, looked at me, and went.
-    - You'll want to know about the kettle. I've left it on the wall, moss and all, and a mouse was measuring the door before I'd reached the gate. Next spring I'll build a new one, and I'll look at forty places first, because I enjoy that part.
+    - You’ll want to know about the kettle. I’ve left it on the wall, moss and all, and a mouse was measuring the door before I’d reached the gate. Next spring I’ll build a new one, and I’ll look at forty places first, because I enjoy that part.
   - **company:**
-    - I can't stop. I've told the blackbird this branch is mine, and I have to be on it when he looks.
-    - I sang at four this morning. You're welcome.
+    - I can’t stop. I’ve told the blackbird this branch is mine, and I have to be on it when he looks.
+    - I sang at four this morning. You’re welcome.
     - There was another robin in the water. Handsome, but he copies everything I do.
-    - I've counted the wood today. It's all here.
-    - I've had a word with the rain. It's going to try to stop.
-    - That worm was mine. So was the other one. I'm telling everybody, to save time.
+    - I’ve counted the wood today. It’s all here.
+    - I’ve had a word with the rain. It’s going to try to stop.
+    - That worm was mine. So was the other one. I’m telling everybody, to save time.
     - A woman was digging her garden today, and I supervised. It took four hours, and there were six worms in it for me.
     - It was windy up on the gate. I held on and shouted. I think we both enjoyed it.
-    - The wren is half my size and twice as loud. We don't discuss it.
-    - I puffed myself up this morning, and a thrush called me 'sir.' I'm doing it again tomorrow.
+    - The wren is half my size and twice as loud. We don’t discuss it.
+    - I puffed myself up this morning, and a thrush called me “sir.” I’m doing it again tomorrow.
   - **after:**
     - I went past the kettle. The mouse has put in a back door. I said nothing, loudly.
     - One of the young ones was singing today, two fields over. Quite flat. I was so proud I fell off the gate.
-    - I've seen thirty-one places for next spring already. One was a hat, and I know better now.
+    - I’ve seen thirty-one places for next spring already. One was a hat, and I know better now.
     - Nothing to report. I came to say it in person.
-  - **offers:** I've found {a thing}. It's too big for a robin, and I won't hear any jokes about it. Would you like it?
+  - **offers:** I’ve found {a thing}. It’s too big for a robin, and I won’t hear any jokes about it. Would you like it?
   - **accepted:** Good. Put it where I can stand on it.
-  - **declined:** No? That was a good clear no. I couldn't have sung it better.
-  - **asks:** I've been looking at {the thing}, and I've had an idea I can't explain yet. Could you spare it?
-  - **given:** For me? I'll tell everyone it was my idea. Then I'll tell them it was yours, because that's the better story.
-  - **kept:** Quite right. If it's yours, it's yours. I say that to everyone, usually twice.
+  - **declined:** No? That was a good clear no. I couldn’t have sung it better.
+  - **asks:** I’ve been looking at {the thing}, and I’ve had an idea I can’t explain yet. Could you spare it?
+  - **given:** For me? I’ll tell everyone it was my idea. Then I’ll tell them it was yours, because that’s the better story.
+  - **kept:** Quite right. If it’s yours, it’s yours. I say that to everyone, usually twice.
   - **thanks:**
-    - **basket:** It's a fine basket. I've sat in it and I've sat on it, and on is better. You can see both gates.
-    - **lantern:** I've hung it where the blackbird can't miss it. He thinks I own the moon now, and I haven't corrected him.
+    - **basket:** It’s a fine basket. I’ve sat in it and I’ve sat on it, and on is better. You can see both gates.
+    - **lantern:** I’ve hung it where the blackbird can’t miss it. He thinks I own the moon now, and I haven’t corrected him.
     - **stool:** Three legs, one robin. I give all my speeches from it.
-    - **stone dish:** A bath of my own. I'm in it at six every morning. I've been asked to sing less and splash more.
-    - **wind chime:** It plays, and I sing over the top. We're being talked about.
-    - **teapot:** I've looked inside. Round, dry, one way in. I'm not saying anything yet, but I've measured it twice.
-    - **umbrella:** Open, it's a roof. Shut, it's a perch. I've never met anything so well thought out.
-    - **kite:** It's a bird on a string, and it does what I tell it. The others have been quiet all day.
+    - **stone dish:** A bath of my own. I’m in it at six every morning. I’ve been asked to sing less and splash more.
+    - **wind chime:** It plays, and I sing over the top. We’re being talked about.
+    - **teapot:** I’ve looked inside. Round, dry, one way in. I’m not saying anything yet, but I’ve measured it twice.
+    - **umbrella:** Open, it’s a roof. Shut, it’s a perch. I’ve never met anything so well thought out.
+    - **kite:** It’s a bird on a string, and it does what I tell it. The others have been quiet all day.
 - **hedgehog:**
   - **name:** The hedgehog
   - **character:** Slow, polite, and worried about most things in turn.
   - **title:** A bed for the winter
   - **story:**
-    - Excuse me. I walk at night, because there are fewer people to say good evening to. There's something stuck to my back, but don't tell me what it is. I like to guess.
-    - It was two leaves, a twig, and a bus ticket. I've never been on a bus. I don't pick things up, you see. Things pick me.
-    - Before bed I have a good shake, and most of it comes off. If something stays on, I look at it in the morning. It's nearly always smaller by then.
-    - I'm making a bed for the winter. It takes a great many leaves, and the trick is knowing when to stop and get in. I got in twice, to check.
+    - Excuse me. I walk at night, because there are fewer people to say good evening to. There’s something stuck to my back, but don’t tell me what it is. I like to guess.
+    - It was two leaves, a twig, and a bus ticket. I’ve never been on a bus. I don’t pick things up, you see. Things pick me.
+    - Before bed I have a good shake, and most of it comes off. If something stays on, I look at it in the morning. It’s nearly always smaller by then.
+    - I’m making a bed for the winter. It takes a great many leaves, and the trick is knowing when to stop and get in. I got in twice, to check.
     - An apple fell on me today and stayed on. I walked about under it until dark, a whole apple taller, and everyone was polite about it.
-    - I met a badger whose house has eleven rooms. Mine has one, and I'm in it. I asked how he ever finds his slippers, and he said it depends which slippers.
-    - There's a dark part of the path, by the big roots, and I've always gone around. Last night I went through. I rolled up twice, and I came out the other side with the same number of legs.
-    - There's a frost coming, the bed's ready, and I've had my shake. There's nothing stuck to me at all. If I'm quiet when I next come by, it's because I'm asleep, and walked here out of habit.
+    - I met a badger whose house has eleven rooms. Mine has one, and I’m in it. I asked how he ever finds his slippers, and he said it depends which slippers.
+    - There’s a dark part of the path, by the big roots, and I’ve always gone around. Last night I went through. I rolled up twice, and I came out the other side with the same number of legs.
+    - There’s a frost coming, the bed’s ready, and I’ve had my shake. There’s nothing stuck to me at all. If I’m quiet when I next come by, it’s because I’m asleep, and walked here out of habit.
   - **company:**
-    - Don't get up. I'm going to sit by the wet stone and think about beetles.
+    - Don’t get up. I’m going to sit by the wet stone and think about beetles.
     - I said good evening to a pinecone. It was some time before I found out.
-    - It's quiet here. I can hear my own feet. All four are doing well.
-    - I came the long way. There's a slug on the short way, and we've had words.
-    - I've been to the gate and back. That's all my news, and I've had a lovely evening.
+    - It’s quiet here. I can hear my own feet. All four are doing well.
+    - I came the long way. There’s a slug on the short way, and we’ve had words.
+    - I’ve been to the gate and back. That’s all my news, and I’ve had a lovely evening.
     - The moon was bright last night. I walked in the other parts.
     - I practiced saying hello on the way here. It was going to be better than this.
-    - A moth landed on my nose, and I didn't like to move. We were there for some time.
+    - A moth landed on my nose, and I didn’t like to move. We were there for some time.
     - I heard an owl, and I rolled up. Then I remembered that I know her. I said good evening from in there.
-    - I've been worrying about the moon. It was round last week, and now look at it. I've decided to wait and see.
+    - I’ve been worrying about the moon. It was round last week, and now look at it. I’ve decided to wait and see.
   - **after:**
-    - I'm asleep, officially. I got up for a drink.
+    - I’m asleep, officially. I got up for a drink.
     - I dreamed I was smooth. It was very drafty.
-    - There's something stuck to my back again. I've decided it's a hat.
-    - I came past the big roots on my way here. I didn't roll up. I did hum.
-  - **offers:** This came along with me, on my left side. I think it's {a thing}. Would you like it? You don't have to say yes to be kind.
+    - There’s something stuck to my back again. I’ve decided it’s a hat.
+    - I came past the big roots on my way here. I didn’t roll up. I did hum.
+  - **offers:** This came along with me, on my left side. I think it’s {a thing}. Would you like it? You don’t have to say yes to be kind.
   - **accepted:** Oh, good. I can lean on things again.
-  - **declined:** Oh, good, a real answer. I was worried you'd say yes to be polite, and then I'd have had to be polite about it too.
-  - **asks:** I don't like to ask. I've been not asking since Tuesday. Could I have {the thing}?
-  - **given:** Oh. Thank you. I'm going to walk home slowly, so that it lasts.
-  - **kept:** That's all right. I asked for something, and nothing terrible happened. I'm going to go and lie down.
+  - **declined:** Oh, good, a real answer. I was worried you’d say yes to be polite, and then I’d have had to be polite about it too.
+  - **asks:** I don’t like to ask. I’ve been not asking since Tuesday. Could I have {the thing}?
+  - **given:** Oh. Thank you. I’m going to walk home slowly, so that it lasts.
+  - **kept:** That’s all right. I asked for something, and nothing terrible happened. I’m going to go and lie down.
   - **thanks:**
-    - **basket:** I turned it on its side and got in. It goes all the way around me. I didn't know anything did.
-    - **lantern:** I've put it by the big roots, where the path is darkest. Other people use that path too, it turns out. We nod.
-    - **stool:** I've been sitting under it. It's the right height for under.
-    - **stone dish:** I fill it for the beetles. They don't say thank you, so I'm saying it for them.
-    - **wind chime:** Now I can hear that it's windy without going out. I've wanted that all my life.
-    - **teapot:** I keep it by my bed. If I wake up in January, there it'll be, and I'll think of you and go back to sleep.
-    - **umbrella:** I've never had a ceiling that came with me. I went out in the rain on purpose. I went around twice.
-    - **kite:** It pulled, and for a moment I was a very light hedgehog. I've tied it to a bush, so we can both have a rest.
+    - **basket:** I turned it on its side and got in. It goes all the way around me. I didn’t know anything did.
+    - **lantern:** I’ve put it by the big roots, where the path is darkest. Other people use that path too, it turns out. We nod.
+    - **stool:** I’ve been sitting under it. It’s the right height for under.
+    - **stone dish:** I fill it for the beetles. They don’t say thank you, so I’m saying it for them.
+    - **wind chime:** Now I can hear that it’s windy without going out. I’ve wanted that all my life.
+    - **teapot:** I keep it by my bed. If I wake up in January, there it’ll be, and I’ll think of you and go back to sleep.
+    - **umbrella:** I’ve never had a ceiling that came with me. I went out in the rain on purpose. I went around twice.
+    - **kite:** It pulled, and for a moment I was a very light hedgehog. I’ve tied it to a bush, so we can both have a rest.
 - **rabbit:**
   - **name:** The rabbit
   - **character:** Quick, friendly, and related to nearly everyone.
   - **title:** The round room
   - **story:**
-    - Hello, hello. I can't stay, I've got forty-six cousins waiting, but I can stay a bit. My great-aunt has written to say she's coming on Thursday, and nobody knows what she eats.
-    - We've dug her a room. It's round, with one good root across the ceiling. My brother wanted to keep the spare carrots in there until Thursday, so I stood in the doorway until he went away.
-    - Thursday came, and so did a lot of rain, and so did a duck. He'd heard there was a room. We told him it was for our aunt, and he said he'd keep it warm.
-    - She's here. We'd been told she was frightening, but she's about the size of a teacup, and deaf in the left ear. She had one small bag with her, and in it was a spoon.
-    - The duck hasn't left. He and my aunt play cards every evening, and he pays her in pondweed. She says it's the best offer she's had in years.
-    - Last night she told us a story, and all forty-six of us got into that little room to hear it. There were paws everywhere, and somebody's foot was asleep, and nobody knew whose. I kept thinking, so this is what it's for.
-    - She went home this morning. She gave me the spoon to remember her by, and then she asked for it back, because of the soup. I've never liked anyone more.
-    - We've left the room as it was, round, with nothing in it. The little ones ask who it's for, and I say I don't know yet. The duck says he does.
+    - Hello, hello. I can’t stay, I’ve got forty-six cousins waiting, but I can stay a bit. My great-aunt has written to say she’s coming on Thursday, and nobody knows what she eats.
+    - We’ve dug her a room. It’s round, with one good root across the ceiling. My brother wanted to keep the spare carrots in there until Thursday, so I stood in the doorway until he went away.
+    - Thursday came, and so did a lot of rain, and so did a duck. He’d heard there was a room. We told him it was for our aunt, and he said he’d keep it warm.
+    - She’s here. We’d been told she was frightening, but she’s about the size of a teacup, and deaf in the left ear. She had one small bag with her, and in it was a spoon.
+    - The duck hasn’t left. He and my aunt play cards every evening, and he pays her in pondweed. She says it’s the best offer she’s had in years.
+    - Last night she told us a story, and all forty-six of us got into that little room to hear it. There were paws everywhere, and somebody’s foot was asleep, and nobody knew whose. I kept thinking, so this is what it’s for.
+    - She went home this morning. She gave me the spoon to remember her by, and then she asked for it back, because of the soup. I’ve never liked anyone more.
+    - We’ve left the room as it was, round, with nothing in it. The little ones ask who it’s for, and I say I don’t know yet. The duck says he does.
   - **company:**
-    - I've been running. I don't think anyone was chasing me, but it's good to be sure.
-    - If anyone asks, I was here the whole time, and I've never met that lettuce.
-    - Listen. No, me neither. Lovely, isn't it?
+    - I’ve been running. I don’t think anyone was chasing me, but it’s good to be sure.
+    - If anyone asks, I was here the whole time, and I’ve never met that lettuce.
+    - Listen. No, me neither. Lovely, isn’t it?
     - I counted my cousins twice today and got two answers. Both were large.
     - Do you ever run in a circle because the grass is good? I can recommend it.
-    - My littlest cousin has learned to say no. It's all we've heard since Monday. We're so proud.
-    - My uncle says it'll rain. My other uncle says it won't. They're both standing outside to find out.
+    - My littlest cousin has learned to say no. It’s all we’ve heard since Monday. We’re so proud.
+    - My uncle says it’ll rain. My other uncle says it won’t. They’re both standing outside to find out.
     - I was bringing you some clover. It was a long walk, and I got hungry.
-    - There's a new baby, and she's called Pip. That makes four Pips. You call one, and you get them all.
+    - There’s a new baby, and she’s called Pip. That makes four Pips. You call one, and you get them all.
     - We had a race today. I came second, ninth, and fourteenth. It was a confusing race.
   - **after:**
-    - The duck sends his best wishes. He's sending them from the round room.
+    - The duck sends his best wishes. He’s sending them from the round room.
     - A shrew turned up last night, tired out, in the rain. We had a room, so that was easy.
-    - There was a letter from my great-aunt. It said, 'Soup went well.'
+    - There was a letter from my great-aunt. It said, “Soup went well.”
     - There are forty-nine of us now. I went out for water and came back an uncle.
   - **offers:** Do you want {a thing}? I had it from my cousin, who had it from his cousin, who had it from me.
-  - **accepted:** Oh, lovely. I'll tell them it stopped here.
-  - **declined:** No? Then there's more room for sitting. That's my favorite kind of room.
-  - **asks:** Could we have {the thing}? We've got a lot of people staying, and I said I'd ask.
-  - **given:** Oh, you're kind. Wait until I tell them. It'll take me a week, there are so many of them.
-  - **kept:** No trouble at all. I said I'd ask, and I've asked. We'll use my uncle. He's very good about it.
+  - **accepted:** Oh, lovely. I’ll tell them it stopped here.
+  - **declined:** No? Then there’s more room for sitting. That’s my favorite kind of room.
+  - **asks:** Could we have {the thing}? We’ve got a lot of people staying, and I said I’d ask.
+  - **given:** Oh, you’re kind. Wait until I tell them. It’ll take me a week, there are so many of them.
+  - **kept:** No trouble at all. I said I’d ask, and I’ve asked. We’ll use my uncle. He’s very good about it.
   - **thanks:**
-    - **basket:** Six of the little ones fit in it. We found that out because they won't get out.
-    - **lantern:** It's in the tunnel where everybody bumps heads. We've gone a whole week without a bump, and my brother misses it.
-    - **stool:** Everyone wanted a turn, so we made a list. You're on it, any time you like. You're after the duck.
-    - **stone dish:** It goes in the middle and we all sit around it. So far it's held soup, salad, and, by accident, a cousin.
-    - **wind chime:** The babies were asleep before it finished one tune. I've been trying to do that since March.
-    - **teapot:** It pours eleven cups if nobody's greedy, and nine if my uncle's here. Thank you from all of us, in order of size.
+    - **basket:** Six of the little ones fit in it. We found that out because they won’t get out.
+    - **lantern:** It’s in the tunnel where everybody bumps heads. We’ve gone a whole week without a bump, and my brother misses it.
+    - **stool:** Everyone wanted a turn, so we made a list. You’re on it, any time you like. You’re after the duck.
+    - **stone dish:** It goes in the middle and we all sit around it. So far it’s held soup, salad, and, by accident, a cousin.
+    - **wind chime:** The babies were asleep before it finished one tune. I’ve been trying to do that since March.
+    - **teapot:** It pours eleven cups if nobody’s greedy, and nine if my uncle’s here. Thank you from all of us, in order of size.
     - **umbrella:** Fourteen of us came home under it, and nobody got wet. We had to walk in a strange way. It was wonderful.
-    - **kite:** We tied a message to it for the cousins across the river. It said 'Hello.' They sent back a turnip.
+    - **kite:** We tied a message to it for the cousins across the river. It said “Hello.” They sent back a turnip.
 - **heron:**
   - **name:** The heron
   - **character:** Tall, gray, and in no hurry at all.
   - **title:** A certain fish
   - **story:**
-    - I stand here. That's most of it. I'm waiting for a certain fish, who is large, and who has been rude to me for nine years.
-    - Things come down the water. Today it was a leaf, a stick, a hat, and a smaller hat. I watched each of them until it was somebody else's.
-    - A duck went by, showing off, and made a wave. A wave goes up your legs, and then it goes down your legs, and then it's gone. I've never had one stay.
-    - The young herons ask me how it's done. I say, first, don't go anywhere. They wait for the second thing, and there isn't one.
-    - The fish came today. He went past my left foot, slowly, looking at me. I wasn't ready. I was thinking about the hats.
-    - There was fog this morning, and I couldn't see the water, or my feet. I stayed where I was. After a while there was a bank, and then a tree, and then all of it again.
-    - I caught him. After nine years, the whole length of him. We looked at each other. I'll tell you the rest when I've thought about it.
-    - I put him back. Nine years is a long time, and I'd have missed him. He swam off without a word, so I expect we'll go on as before.
+    - I stand here. That’s most of it. I’m waiting for a certain fish, who is large, and who has been rude to me for nine years.
+    - Things come down the water. Today it was a leaf, a stick, a hat, and a smaller hat. I watched each of them until it was somebody else’s.
+    - A duck went by, showing off, and made a wave. A wave goes up your legs, and then it goes down your legs, and then it’s gone. I’ve never had one stay.
+    - The young herons ask me how it’s done. I say, first, don’t go anywhere. They wait for the second thing, and there isn’t one.
+    - The fish came today. He went past my left foot, slowly, looking at me. I wasn’t ready. I was thinking about the hats.
+    - There was fog this morning, and I couldn’t see the water, or my feet. I stayed where I was. After a while there was a bank, and then a tree, and then all of it again.
+    - I caught him. After nine years, the whole length of him. We looked at each other. I’ll tell you the rest when I’ve thought about it.
+    - I put him back. Nine years is a long time, and I’d have missed him. He swam off without a word, so I expect we’ll go on as before.
   - **company:**
     - Nice weather. (A long wait.) Yes, I think so.
-    - I have two legs. I'm using one. The other is for when I need it.
-    - You're good at this. You haven't splashed once.
-    - It's going to rain. That won't change my plans.
-    - A frog asked me the time. I said, 'Now.'
+    - I have two legs. I’m using one. The other is for when I need it.
+    - You’re good at this. You haven’t splashed once.
+    - It’s going to rain. That won’t change my plans.
+    - A frog asked me the time. I said, “Now.”
     - The water is a little higher than it was yesterday. I noticed with my knees.
     - There were two moons last night, one up and one down. I stood on the edge of the lower one.
     - I closed my eyes for a moment. When I opened them, it was Wednesday.
-    - Somebody waved at me from the bridge this morning. I'm going to wave back. I haven't decided when.
+    - Somebody waved at me from the bridge this morning. I’m going to wave back. I haven’t decided when.
     - A snail went past me today. He said he was late.
   - **after:**
     - The fish went by and splashed me. All is well.
     - There was a red leaf today. I gave it my full attention, and then it went around the bend, and I had my attention back.
-    - I've moved. One step. I'll see how it goes.
+    - I’ve moved. One step. I’ll see how it goes.
     - Nothing came down the water today. I watched all of it.
-  - **offers:** This came down the water and stopped against my leg. I believe it's {a thing}. It can stay here, or it can go on.
-  - **accepted:** Then it stays. I'll stand a little to the left.
-  - **declined:** Then it goes on. That was well done, and I've watched a great many things go by.
-  - **asks:** I have been looking at {the thing} for some time. I would like it. There's no hurry. There never is.
-  - **given:** Thank you. I'll look at it properly when I get home. That may take me some days.
+  - **offers:** This came down the water and stopped against my leg. I believe it’s {a thing}. It can stay here, or it can go on.
+  - **accepted:** Then it stays. I’ll stand a little to the left.
+  - **declined:** Then it goes on. That was well done, and I’ve watched a great many things go by.
+  - **asks:** I have been looking at {the thing} for some time. I would like it. There’s no hurry. There never is.
+  - **given:** Thank you. I’ll look at it properly when I get home. That may take me some days.
   - **kept:** Good. I was enjoying looking at it, and I can go on doing that.
   - **thanks:**
-    - **basket:** I hold it in the water, and the water goes through. It's restful.
+    - **basket:** I hold it in the water, and the water goes through. It’s restful.
     - **lantern:** I stand beside it at night, and the fish come to look. We all look at it together.
-    - **stool:** I don't sit. The otter does, and while she's sitting, she's quiet. Thank you. Very much.
-    - **stone dish:** It holds a little still water. Some days that's as much river as anyone needs.
+    - **stool:** I don’t sit. The otter does, and while she’s sitting, she’s quiet. Thank you. Very much.
+    - **stone dish:** It holds a little still water. Some days that’s as much river as anyone needs.
     - **wind chime:** I thought I would mind it. It says one thing, and then it waits. I respect that.
-    - **teapot:** I've been looking into it for two days. It's a very small pond with a handle. No fish yet.
-    - **umbrella:** I've stood in the rain for eleven years. Today I stood near it.
-    - **kite:** It stands still, a long way up, facing the wind. I believe it's a heron.
+    - **teapot:** I’ve been looking into it for two days. It’s a very small pond with a handle. No fish yet.
+    - **umbrella:** I’ve stood in the rain for eleven years. Today I stood near it.
+    - **kite:** It stands still, a long way up, facing the wind. I believe it’s a heron.
 - **fox:**
   - **name:** The fox
-  - **character:** Vain, clever, and nicer than he'd like you to know.
+  - **character:** Vain, clever, and nicer than he’d like you to know.
   - **title:** The plan
   - **story:**
-    - Shh. You haven't seen me. I'm planning something, and it has to do with a goose at the farm over the hill, and I've already said too much.
+    - Shh. You haven’t seen me. I’m planning something, and it has to do with a goose at the farm over the hill, and I’ve already said too much.
     - I went to see the gate last night. I looked at it for two hours, and I came home without a goose, which was all part of the plan. I slept like a stone.
-    - The goose spoke to me. She said, 'Oh, it's you again,' which isn't how it goes in the stories. I said, 'Nice evening,' and ran.
-    - Her name is Margaret. She's been over the plan with me, and she says the weak part is where I carry a goose two miles uphill. I hadn't thought about afterward.
-    - I took her a plum, to win her trust. She ate it, and told me about her knees until the sun came up. I've had to move the plan to Friday.
+    - The goose spoke to me. She said, “Oh, it’s you again,” which isn’t how it goes in the stories. I said, “Nice evening,” and ran.
+    - Her name is Margaret. She’s been over the plan with me, and she says the weak part is where I carry a goose two miles uphill. I hadn’t thought about afterward.
+    - I took her a plum, to win her trust. She ate it, and told me about her knees until the sun came up. I’ve had to move the plan to Friday.
     - On Friday the gate was open. Wide open, with nobody about, and Margaret asleep with her head under her wing. I stood there a good while, and then I shut it, because of foxes.
-    - Margaret asked what I'd wanted a goose for in the first place. I said I'd always assumed I did. I thought about it all the way home, and the truth is, I'd have had nowhere to put her.
-    - So that's the plan, finished. Most evenings I walk over, we sit on either side of the gate, and I walk home with nothing in my paws. Please don't tell anyone. I have a name to think of.
+    - Margaret asked what I’d wanted a goose for in the first place. I said I’d always assumed I did. I thought about it all the way home, and the truth is, I’d have had nowhere to put her.
+    - So that’s the plan, finished. Most evenings I walk over, we sit on either side of the gate, and I walk home with nothing in my paws. Please don’t tell anyone. I have a name to think of.
   - **company:**
-    - I've brought you nothing. I went a long way to get it.
+    - I’ve brought you nothing. I went a long way to get it.
     - Do admire the tail. Take your time.
-    - The owl called me 'obvious.' From her, that's warm.
+    - The owl called me “obvious.” From her, that’s warm.
     - I came in the back way, so that nobody would know. Everybody said good evening.
-    - I was nearly seen on the way here, by a cow. I've asked her to keep it to herself.
-    - I've been practicing my walk by the water. It's a wonderful walk.
-    - There's a statue of a fox in the town. I went to see it. They've got the ears wrong.
+    - I was nearly seen on the way here, by a cow. I’ve asked her to keep it to herself.
+    - I’ve been practicing my walk by the water. It’s a wonderful walk.
+    - There’s a statue of a fox in the town. I went to see it. They’ve got the ears wrong.
     - I crossed the whole meadow without leaving one track. I was so pleased that I went back to admire it. Now there are tracks.
-    - I'm told I talk in my sleep. I've asked them to write it down.
-    - A badger called me 'sonny.' I've been under a bush about it.
+    - I’m told I talk in my sleep. I’ve asked them to write it down.
+    - A badger called me “sonny.” I’ve been under a bush about it.
   - **after:**
     - Margaret says good evening. She says it louder than that.
-    - There's a young fox at the gate now, all ears. Margaret has started on her knees.
+    - There’s a young fox at the gate now, all ears. Margaret has started on her knees.
     - I walked home under a big moon with nothing in my paws. You can swing them, you know.
-    - Somebody had left a pie on a wall. I walked past it twice, and I'd like that written down.
+    - Somebody had left a pie on a wall. I walked past it twice, and I’d like that written down.
   - **offers:** I have here {a thing}. I got it at a market. I paid and everything, it was most peculiar. Would you like it?
   - **accepted:** A pleasure. You may tell people it came from me. Quietly.
   - **declined:** No? It sounds positively elegant, the way you say it. I may borrow that.
-  - **asks:** I've taken a liking to {the thing}. I'm trying something new, where I ask. May I have it?
-  - **given:** You're giving it to me? From the front, with people watching? Nobody's ever done it that way around.
-  - **kept:** Understood. It's yours, and here it stays. Asking is hard work, isn't it? I had no idea.
+  - **asks:** I’ve taken a liking to {the thing}. I’m trying something new, where I ask. May I have it?
+  - **given:** You’re giving it to me? From the front, with people watching? Nobody’s ever done it that way around.
+  - **kept:** Understood. It’s yours, and here it stays. Asking is hard work, isn’t it? I had no idea.
   - **thanks:**
-    - **basket:** I carry it on my arm, so that people think I'm out picking blackberries. I've had to pick some, to be convincing. They were delicious.
-    - **lantern:** A fox with a lantern. There goes my whole career. I can see where I'm walking, though, and I'd often wondered.
-    - **stool:** I've put it by a certain gate. I'd been standing up all that time. My friend says thank you as well, at length.
-    - **stone dish:** I look magnificent in it. When I've finished looking, the small birds have a drink. We've agreed on hours.
-    - **wind chime:** Everyone hears me coming now. I've decided to call it an entrance.
-    - **teapot:** I've started having people over. Me. They hold out their cups and laugh at my stories, and I'd like it to go on.
-    - **umbrella:** You understand what rain does to a tail like this. You've saved a work of art.
-    - **kite:** I ran with it, and I forgot to be clever for a whole afternoon. Please don't repeat that.
+    - **basket:** I carry it on my arm, so that people think I’m out picking blackberries. I’ve had to pick some, to be convincing. They were delicious.
+    - **lantern:** A fox with a lantern. There goes my whole career. I can see where I’m walking, though, and I’d often wondered.
+    - **stool:** I’ve put it by a certain gate. I’d been standing up all that time. My friend says thank you as well, at length.
+    - **stone dish:** I look magnificent in it. When I’ve finished looking, the small birds have a drink. We’ve agreed on hours.
+    - **wind chime:** Everyone hears me coming now. I’ve decided to call it an entrance.
+    - **teapot:** I’ve started having people over. Me. They hold out their cups and laugh at my stories, and I’d like it to go on.
+    - **umbrella:** You understand what rain does to a tail like this. You’ve saved a work of art.
+    - **kite:** I ran with it, and I forgot to be clever for a whole afternoon. Please don’t repeat that.
 - **owl:**
   - **name:** The owl
-  - **character:** Very wise. She'll tell you so herself.
+  - **character:** Very wise. She’ll tell you so herself.
   - **title:** The book of everything
   - **story:**
-    - Who is it? I'm allowed to ask, it's most of what I say. I'm writing down everything that happens in the wood, so that nothing is forgotten. You're in it now, under 'Kind face, good water.'
-    - I read back over last month. It says, 'Dark, quiet, mouse. Dark, quiet, mouse. Dark, windy, no mouse.' It's all true, but it drags.
-    - There was a shooting star last night. I'm told it was green, and went the whole way over. I was looking down at the time, writing 'Clear night.'
-    - I looked up the day the squirrels were married, and I'd put, 'Squirrels. Noise.' So I asked the old squirrel, and she told me all of it, with the voices. Hers had cake in it.
-    - I've started giving the pages to the people in them. The badger had the one about the night he got stuck in the gate. He'd forgotten all about it, and he laughed until he had to lie down.
-    - The mouse came for her page. It said 'Mouse' forty times. We agreed that things had been difficult between us, and she stayed to supper, as a guest.
-    - Last night I didn't bring a pencil. There was a moon, and some mist, and a hedgehog saying good evening to a pinecone. I've told three people about it, and it gets better every time.
-    - There's one page left, and I'm keeping it, because I like it. It says, 'Dark, quiet, good company.' I was going to add the date, but that's most nights.
+    - Who is it? I’m allowed to ask, it’s most of what I say. I’m writing down everything that happens in the wood, so that nothing is forgotten. You’re in it now, under “Kind face, good water.”
+    - I read back over last month. It says, “Dark, quiet, mouse. Dark, quiet, mouse. Dark, windy, no mouse.” It’s all true, but it drags.
+    - There was a shooting star last night. I’m told it was green, and went the whole way over. I was looking down at the time, writing “Clear night.”
+    - I looked up the day the squirrels were married, and I’d put, “Squirrels. Noise.” So I asked the old squirrel, and she told me all of it, with the voices. Hers had cake in it.
+    - I’ve started giving the pages to the people in them. The badger had the one about the night he got stuck in the gate. He’d forgotten all about it, and he laughed until he had to lie down.
+    - The mouse came for her page. It said “Mouse” forty times. We agreed that things had been difficult between us, and she stayed to supper, as a guest.
+    - Last night I didn’t bring a pencil. There was a moon, and some mist, and a hedgehog saying good evening to a pinecone. I’ve told three people about it, and it gets better every time.
+    - There’s one page left, and I’m keeping it, because I like it. It says, “Dark, quiet, good company.” I was going to add the date, but that’s most nights.
   - **company:**
     - I can turn my head nearly all the way around. I try not to. It ends conversations.
-    - I've been thinking deeply. It looks a lot like sleeping, and people mix them up.
+    - I’ve been thinking deeply. It looks a lot like sleeping, and people mix them up.
     - Hoo. Excuse me. That one got away.
-    - A mouse waved at me. I waved back. It's a complicated wood.
+    - A mouse waved at me. I waved back. It’s a complicated wood.
     - Good morning. Or is it good night? One of us always has it wrong.
     - The bats came through at supper time. Lovely people. They never sit down.
-    - I met another owl, and we both said, 'Who?' at the same time. We were there all night.
-    - I had a thought on the way here, a good one, and it went off over the trees. I expect it'll be back.
-    - I was asked to judge the frogs' singing. It was one song, and they each believe they won.
-    - I looked long and hard at something in the grass last night. I'm famous for my eyes. It was a glove.
+    - I met another owl, and we both said, “Who?” at the same time. We were there all night.
+    - I had a thought on the way here, a good one, and it went off over the trees. I expect it’ll be back.
+    - I was asked to judge the frogs’ singing. It was one song, and they each believe they won.
+    - I looked long and hard at something in the grass last night. I’m famous for my eyes. It was a glove.
   - **after:**
     - The old squirrel told the wedding again. There are two cakes now.
-    - Somebody asked what happened in the year of the big snow. I said, sit down. That's most of the trick, sitting down.
-    - I saw a green star, and it went the whole way over. I said, 'Oh.'
-    - I'm often asked for wise words. Today's are: the water's nice.
-  - **offers:** I have come into possession of {a thing}. I've thought about it from every side, and I'm no wiser. Would you care for it?
-  - **accepted:** Then that's settled, and I can stop thinking about it.
-  - **declined:** That was a proper no, with nothing hanging off it. I don't hear many, and I hear everything.
-  - **asks:** I've thought about this for three nights, so I'll be brief. Might I have {the thing}?
-  - **given:** Thank you. I like to have wise words ready for any occasion, and I find I've got none for this one.
-  - **kept:** A fair answer. I'll go and think about something else. I have a list.
+    - Somebody asked what happened in the year of the big snow. I said, sit down. That’s most of the trick, sitting down.
+    - I saw a green star, and it went the whole way over. I said, “Oh.”
+    - I’m often asked for wise words. Today’s are: the water’s nice.
+  - **offers:** I have come into possession of {a thing}. I’ve thought about it from every side, and I’m no wiser. Would you care for it?
+  - **accepted:** Then that’s settled, and I can stop thinking about it.
+  - **declined:** That was a proper no, with nothing hanging off it. I don’t hear many, and I hear everything.
+  - **asks:** I’ve thought about this for three nights, so I’ll be brief. Might I have {the thing}?
+  - **given:** Thank you. I like to have wise words ready for any occasion, and I find I’ve got none for this one.
+  - **kept:** A fair answer. I’ll go and think about something else. I have a list.
   - **thanks:**
-    - **basket:** I put it by my door for letters. I never used to get letters. This week I've had three.
-    - **lantern:** I see perfectly well in the dark, as I've told everyone. It's for visitors. It's also rather nice.
-    - **stool:** It's for people who come to ask me things. Nobody thinks well while hovering.
-    - **stone dish:** I had my portrait done in it, by moonlight. It's a good likeness. The eyes follow you.
-    - **wind chime:** It makes remarks all night, and none of them are foolish. I've had worse company.
+    - **basket:** I put it by my door for letters. I never used to get letters. This week I’ve had three.
+    - **lantern:** I see perfectly well in the dark, as I’ve told everyone. It’s for visitors. It’s also rather nice.
+    - **stool:** It’s for people who come to ask me things. Nobody thinks well while hovering.
+    - **stone dish:** I had my portrait done in it, by moonlight. It’s a good likeness. The eyes follow you.
+    - **wind chime:** It makes remarks all night, and none of them are foolish. I’ve had worse company.
     - **teapot:** The squirrel came at midnight, which is my noon. We talked until it got light, and I forgot to be wise.
-    - **umbrella:** It opened by itself, indoors, and I said a word I won't write down. We've got along well since.
-    - **kite:** I flew beside it. It's the first time anyone has kept up with me and not talked.
+    - **umbrella:** It opened by itself, indoors, and I said a word I won’t write down. We’ve got along well since.
+    - **kite:** I flew beside it. It’s the first time anyone has kept up with me and not talked.
 - **deer:**
   - **name:** The deer
   - **character:** Young, shy, and ready to leave at any moment.
   - **title:** Antlers
   - **story:**
-    - I'm not here. If you move, I was never here. It's very good water, though.
-    - I've grown antlers. There are two points on each side. I saw them in the water first, and thought somebody was standing behind me.
-    - I go under low branches on purpose now, so that I have to duck. The others have stopped watching. I'm still doing it.
-    - One of them's loose. I haven't told anybody. I'm holding my head very level, and I've stopped nodding at people.
+    - I’m not here. If you move, I was never here. It’s very good water, though.
+    - I’ve grown antlers. There are two points on each side. I saw them in the water first, and thought somebody was standing behind me.
+    - I go under low branches on purpose now, so that I have to duck. The others have stopped watching. I’m still doing it.
+    - One of them’s loose. I haven’t told anybody. I’m holding my head very level, and I’ve stopped nodding at people.
     - It came off this morning, by the stone wall, with a very small noise for such a big thing. I stood next to it until noon, in case that helped.
-    - The other one went in the night. I thought I'd be less of a deer. I ran up the hill to find out, and I was at the top before I'd finished worrying.
-    - My grandfather came to see the place. He says he's left eleven pairs on this hill, and the mice have had every one, for their teeth. He says they send a card.
-    - There are two soft bumps on my head. My grandfather says they'll be bigger this time, and that they'll go as well. I asked if you get used to it, and he said these days he's back up the hill by breakfast.
+    - The other one went in the night. I thought I’d be less of a deer. I ran up the hill to find out, and I was at the top before I’d finished worrying.
+    - My grandfather came to see the place. He says he’s left eleven pairs on this hill, and the mice have had every one, for their teeth. He says they send a card.
+    - There are two soft bumps on my head. My grandfather says they’ll be bigger this time, and that they’ll go as well. I asked if you get used to it, and he said these days he’s back up the hill by breakfast.
   - **company:**
-    - Something snapped. It was me. I'd stood on a twig.
-    - Don't look yet. (A long pause.) All right.
-    - I heard a leaf land. It's fine. I've been over to check.
-    - There's a place up there where you can see the whole wood at once. It's smaller than it feels from inside.
+    - Something snapped. It was me. I’d stood on a twig.
+    - Don’t look yet. (A long pause.) All right.
+    - I heard a leaf land. It’s fine. I’ve been over to check.
+    - There’s a place up there where you can see the whole wood at once. It’s smaller than it feels from inside.
     - I practiced standing in the open today. I got to forty.
-    - The moths here are very gentle. Some moths aren't.
-    - I've found out what's behind the big oak. It's the other side of the big oak.
-    - A rabbit said hello to me, and I said it back. It's been a big day.
-    - I'm going to eat this bit of grass, and then I'll go. And then this bit.
+    - The moths here are very gentle. Some moths aren’t.
+    - I’ve found out what’s behind the big oak. It’s the other side of the big oak.
+    - A rabbit said hello to me, and I said it back. It’s been a big day.
+    - I’m going to eat this bit of grass, and then I’ll go. And then this bit.
     - There was thunder on the hill. I told it I was a tree.
   - **after:**
-    - Three points on each side now. I haven't said anything. I'm standing so that you can see them.
+    - Three points on each side now. I haven’t said anything. I’m standing so that you can see them.
     - I came straight down today. I stopped once, for a moth.
-    - The hill's all grass and sky this week. I lay down in the middle of it, and nothing happened, for hours.
-    - I had a card from the mice. It said, 'Crunchy. Thank you.'
-  - **offers:** I found this in the long grass. I think it's {a thing}. I've been very brave about it. Do you want it?
+    - The hill’s all grass and sky this week. I lay down in the middle of it, and nothing happened, for hours.
+    - I had a card from the mice. It said, “Crunchy. Thank you.”
+  - **offers:** I found this in the long grass. I think it’s {a thing}. I’ve been very brave about it. Do you want it?
   - **accepted:** Good. Could you hold it a little further away?
   - **declined:** You said no, and nothing happened. I was all ready to run, and nothing happened.
-  - **asks:** I've been behind that tree, working up to asking about {the thing}. Could I have it? You can say no. I'm already facing the other way.
-  - **given:** Really? Thank you. I'm going to run now, but it's the happy kind.
-  - **kept:** All right. That wasn't so bad. Look, I'm still here.
+  - **asks:** I’ve been behind that tree, working up to asking about {the thing}. Could I have it? You can say no. I’m already facing the other way.
+  - **given:** Really? Thank you. I’m going to run now, but it’s the happy kind.
+  - **kept:** All right. That wasn’t so bad. Look, I’m still here.
   - **thanks:**
     - **basket:** I left it on the hill. It filled up with leaves, and then snow, and then a wren. I look in every morning.
-    - **lantern:** I can see it from the top of the hill. I don't go to it. I like knowing where down is.
-    - **stool:** I don't know what it's for. I stand next to it. The field didn't have a middle before, and now it does.
+    - **lantern:** I can see it from the top of the hill. I don’t go to it. I like knowing where down is.
+    - **stool:** I don’t know what it’s for. I stand next to it. The field didn’t have a middle before, and now it does.
     - **stone dish:** The ice melts in it first. I knew it was spring a whole day before anybody.
     - **wind chime:** The first day, I ran. The second day, I ran less. Today I had breakfast under it.
     - **teapot:** I was a bit afraid of the lid, so I took it off. I left it in the long grass, and some violets have moved in.
-    - **umbrella:** It opened, and I was over the wall before I knew I'd left. I came back. It's nice under there.
-    - **kite:** I've never looked up for so long. My neck hurts. Thank you.
+    - **umbrella:** It opened, and I was over the wall before I knew I’d left. I came back. It’s nice under there.
+    - **kite:** I’ve never looked up for so long. My neck hurts. Thank you.
 - **otter:**
   - **name:** The otter
   - **character:** Cheerful, wet, and hard to keep up with.
   - **title:** The best stone there is
   - **story:**
-    - I came down the bank on my stomach. Did you see? I'll do it again. There. Did you see that one?
-    - I've got a stone. It lives under my arm, it's flat on one side, and it's the best stone there is. I checked it against all the others, which took a summer.
+    - I came down the bank on my stomach. Did you see? I’ll do it again. There. Did you see that one?
+    - I’ve got a stone. It lives under my arm, it’s flat on one side, and it’s the best stone there is. I checked it against all the others, which took a summer.
     - I threw my stone up, and it came down somewhere else. I looked for it until dark. Then I found it, under my other arm.
-    - There's a game where you put a leaf on the water and run along beside it, shouting. When it goes around the bend, you stop. My cousin never stops, so he's in the reeds a lot.
-    - My mother taught me that game. She used to float on her back with me on her front, like a boat with a very loud passenger. She isn't on the river now. I put in a big yellow leaf for her, and I didn't shout, and I watched it all the way.
+    - There’s a game where you put a leaf on the water and run along beside it, shouting. When it goes around the bend, you stop. My cousin never stops, so he’s in the reeds a lot.
+    - My mother taught me that game. She used to float on her back with me on her front, like a boat with a very loud passenger. She isn’t on the river now. I put in a big yellow leaf for her, and I didn’t shout, and I watched it all the way.
     - I had a swim and felt better. Then I felt worse, and then I had a fish. It comes and goes, like the water by the flat rock.
-    - A small otter has turned up from somewhere, and I'm teaching her to slide. She goes down backward with her eyes shut. Then she says, 'Did you see?' and I say I saw.
-    - She asked to hold my stone, so I let her. She turned it over twice, and said, 'It's warm,' and gave it back. Then we did a leaf each, and hers is still going, as far as anybody knows.
+    - A small otter has turned up from somewhere, and I’m teaching her to slide. She goes down backward with her eyes shut. Then she says, “Did you see?” and I say I saw.
+    - She asked to hold my stone, so I let her. She turned it over twice, and said, “It’s warm,” and gave it back. Then we did a leaf each, and hers is still going, as far as anybody knows.
   - **company:**
-    - I can't talk, I'm drying. There, I'm dry. Oh, I'm wet again.
-    - The heron says I'm loud. I said, 'What?' He said it again, and moved down a bit.
+    - I can’t talk, I’m drying. There, I’m dry. Oh, I’m wet again.
+    - The heron says I’m loud. I said, “What?” He said it again, and moved down a bit.
     - I held my breath for ages. I was thinking about breathing the whole time.
-    - Is that mud new? That's good mud.
+    - Is that mud new? That’s good mud.
     - I found the edge of the river today. It goes all the way along.
     - I had a nap in the reeds and woke up somewhere else. The river does that.
-    - I raced a stick today, and the stick won. It wasn't even trying.
-    - I know a song, but it's mostly bubbles.
-    - I'm going to sit still for a whole minute. Was that it? It felt like it.
+    - I raced a stick today, and the stick won. It wasn’t even trying.
+    - I know a song, but it’s mostly bubbles.
+    - I’m going to sit still for a whole minute. Was that it? It felt like it.
     - I came up under a lily leaf, and wore it all morning. Two people said good morning to the leaf.
   - **after:**
-    - She can do it frontward now. I've told everybody. I've told the heron twice.
+    - She can do it frontward now. I’ve told everybody. I’ve told the heron twice.
     - I saw a shiny stone today. I picked it up, said hello, and put it back where it lives.
     - We did leaves this morning. Mine went around the bend as if it had an appointment.
-    - Yes, I've still got my stone. It's under this arm. No. This one.
-  - **offers:** Look what was at the bottom. It's {a thing}. I had to go down three times, because I kept laughing. Do you want it?
-  - **accepted:** You do? Oh, good. I'll go and see what else is down there. No, I won't. I'll have a fish.
-  - **declined:** No? Then I'll put it back, and somebody else gets to find it. That's half the fun of a thing, being found.
-  - **asks:** Can I have {the thing}? I've thought of a game, and I've got everything for it except that.
-  - **given:** For me? To take in the water? Thank you. I'm going to show it to everybody, starting with the heron.
-  - **kept:** All right. I'll think of a different game. There, I've thought of one.
+    - Yes, I’ve still got my stone. It’s under this arm. No. This one.
+  - **offers:** Look what was at the bottom. It’s {a thing}. I had to go down three times, because I kept laughing. Do you want it?
+  - **accepted:** You do? Oh, good. I’ll go and see what else is down there. No, I won’t. I’ll have a fish.
+  - **declined:** No? Then I’ll put it back, and somebody else gets to find it. That’s half the fun of a thing, being found.
+  - **asks:** Can I have {the thing}? I’ve thought of a game, and I’ve got everything for it except that.
+  - **given:** For me? To take in the water? Thank you. I’m going to show it to everybody, starting with the heron.
+  - **kept:** All right. I’ll think of a different game. There, I’ve thought of one.
   - **thanks:**
-    - **basket:** It's a boat. I've explained that to it. It sinks slowly, with everybody in it, and that's the best part.
-    - **lantern:** We swim to where the light is, and then we're where the light is. We did it until bedtime.
+    - **basket:** It’s a boat. I’ve explained that to it. It sinks slowly, with everybody in it, and that’s the best part.
+    - **lantern:** We swim to where the light is, and then we’re where the light is. We did it until bedtime.
     - **stool:** It floats on its back with its legs in the air, exactly like me.
-    - **stone dish:** I went to look at it, and I got in. I don't fit. I'm writing this from the dish.
-    - **wind chime:** I shook it for an hour. The heron asked where I got it, and I said, from a friend. He said, 'I see.'
+    - **stone dish:** I went to look at it, and I got in. I don’t fit. I’m writing this from the dish.
+    - **wind chime:** I shook it for an hour. The heron asked where I got it, and I said, from a friend. He said, “I see.”
     - **teapot:** You fill it up, and it comes out of its nose. I laughed so hard I had to hold on to a root.
-    - **umbrella:** Upside down, it holds two otters, and it spins. You've changed the whole river.
-    - **kite:** I let go of the string by accident. It went up over the trees, and we all cheered. Is that what it's for? I think that's what it's for.
+    - **umbrella:** Upside down, it holds two otters, and it spins. You’ve changed the whole river.
+    - **kite:** I let go of the string by accident. It went up over the trees, and we all cheered. Is that what it’s for? I think that’s what it’s for.
 - **traveler:**
   - **name:** The traveler
   - **character:** Somebody from the road, with a small bag and good boots. Comes by now and then.
   - **title:** The road to the sea
   - **story:**
-    - Hello there. I saw the water from the road, and thought I'd sit for a while, if there's room. I'm walking to the sea. I'm told I can't miss it.
-    - When I set out, my bag was so big I had to sit down to put it on. I'd packed for snow, kings, and bears. So far I've met rain.
+    - Hello there. I saw the water from the road, and thought I’d sit for a while, if there’s room. I’m walking to the sea. I’m told I can’t miss it.
+    - When I set out, my bag was so big I had to sit down to put it on. I’d packed for snow, kings, and bears. So far I’ve met rain.
     - I gave the frying pan to an inn that let me sleep by the fire. The tent went to two brothers whose goat had eaten theirs. My shoulders have started speaking to me again.
-    - My wife was going to walk this road with me. I carried her coat for a long time, because I couldn't think how not to. Then there was a girl at a crossroads, in the rain, without one, and it fit her. I walked on a good way before I had to sit down.
-    - I met a man coming the other way, and we compared bags, as you do. His had one loaf in it, and he gave me half. I asked what he'd do tomorrow, and he said, 'Bread.'
-    - I got to the sea. They were right, you can't miss it. I stood in it up to my knees for a long time, and remembered I hadn't packed a towel. Then I turned around, because I'd like to see the road from the other side.
+    - My wife was going to walk this road with me. I carried her coat for a long time, because I couldn’t think how not to. Then there was a girl at a crossroads, in the rain, without one, and it fit her. I walked on a good way before I had to sit down.
+    - I met a man coming the other way, and we compared bags, as you do. His had one loaf in it, and he gave me half. I asked what he’d do tomorrow, and he said, “Bread.”
+    - I got to the sea. They were right, you can’t miss it. I stood in it up to my knees for a long time, and remembered I hadn’t packed a towel. Then I turned around, because I’d like to see the road from the other side.
   - **company:**
-    - May I sit? I've been standing up since breakfast.
+    - May I sit? I’ve been standing up since breakfast.
     - My boots say hello. The left one does, anyway. It squeaks.
-    - I heard singing by the water and thought, there's my evening. It was a frog. I stayed for all of it.
+    - I heard singing by the water and thought, there’s my evening. It was a frog. I stayed for all of it.
     - Nothing to tell you today. I walked, it was flat, and there was a cow.
-    - I asked a signpost the way, and it pointed in two directions. I've had worse advice from people.
-    - I slept in a barn last night, next to a donkey. In the morning we both said we'd slept well. One of us was being polite.
-    - A dog walked with me for two miles, as if we'd arranged it. Then he had somewhere to be.
-    - I took a shortcut today. I'd tell you about it, but it's a long story.
-    - I've had four cups of tea today, in four kitchens. I expect I'll see the stars.
+    - I asked a signpost the way, and it pointed in two directions. I’ve had worse advice from people.
+    - I slept in a barn last night, next to a donkey. In the morning we both said we’d slept well. One of us was being polite.
+    - A dog walked with me for two miles, as if we’d arranged it. Then he had somewhere to be.
+    - I took a shortcut today. I’d tell you about it, but it’s a long story.
+    - I’ve had four cups of tea today, in four kitchens. I expect I’ll see the stars.
   - **after:**
-    - I'm going the other way now. Somebody has changed all the downs to ups.
+    - I’m going the other way now. Somebody has changed all the downs to ups.
     - I came back through that crossroads, in the rain. I saw the coat go past, in a hurry, and I took my hat off to it.
-    - I've got bread, a cup, and a spare pair of socks. The socks are for special occasions.
-    - Somebody on the road asked me where I live. I said, 'This week?'
-  - **offers:** Somebody gave me {a thing} in the last town, and I've carried it about as far as I like to carry things. Would it suit you?
+    - I’ve got bread, a cup, and a spare pair of socks. The socks are for special occasions.
+    - Somebody on the road asked me where I live. I said, “This week?”
+  - **offers:** Somebody gave me {a thing} in the last town, and I’ve carried it about as far as I like to carry things. Would it suit you?
   - **accepted:** There. My bag sighed. Did you hear it?
-  - **declined:** Then it'll suit somebody further on. I like a person who knows. It saves us both the packing.
-  - **asks:** I know who could use {the thing}, a few miles on. I wouldn't keep it long, I never do. Could you spare it?
-  - **given:** Thank you. I know the very place for it. I'll write when it gets there.
-  - **kept:** Then it's home already. That's more than I can say.
+  - **declined:** Then it’ll suit somebody further on. I like a person who knows. It saves us both the packing.
+  - **asks:** I know who could use {the thing}, a few miles on. I wouldn’t keep it long, I never do. Could you spare it?
+  - **given:** Thank you. I know the very place for it. I’ll write when it gets there.
+  - **kept:** Then it’s home already. That’s more than I can say.
   - **thanks:**
-    - **basket:** It carried plums to the next town, and I left it there with a woman who bakes. She sent you a bun. I'm afraid I ate the bun.
-    - **lantern:** It got five of us along a bad piece of road. I've hung it at the bend, for whoever's next.
-    - **stool:** Nobody travels with a stool, so I took it as far as the old bridge. There's been somebody sitting on it every time I've passed.
-    - **stone dish:** Too heavy for the road, so I've set it by the milestone, for dogs. Word has got around among the dogs.
-    - **wind chime:** It hung on my bag for a week, and I never once walked alone. It's at the ferry now, so they can find the landing in fog.
-    - **teapot:** I've made tea beside nine roads with it, and never once for one. People can smell a teapot.
+    - **basket:** It carried plums to the next town, and I left it there with a woman who bakes. She sent you a bun. I’m afraid I ate the bun.
+    - **lantern:** It got five of us along a bad piece of road. I’ve hung it at the bend, for whoever’s next.
+    - **stool:** Nobody travels with a stool, so I took it as far as the old bridge. There’s been somebody sitting on it every time I’ve passed.
+    - **stone dish:** Too heavy for the road, so I’ve set it by the milestone, for dogs. Word has got around among the dogs.
+    - **wind chime:** It hung on my bag for a week, and I never once walked alone. It’s at the ferry now, so they can find the landing in fog.
+    - **teapot:** I’ve made tea beside nine roads with it, and never once for one. People can smell a teapot.
     - **umbrella:** It rained from Monday to Thursday. I shared it with a mail carrier, a bride, and a goat. The goat was the best dressed.
-    - **kite:** I flew it from the top of a pass. Then I gave it to a girl who'd been waiting for some wind, and she was running before I'd let go.
+    - **kite:** I flew it from the top of a pass. Then I gave it to a girl who’d been waiting for some wind, and she was running before I’d let go.
 
 ## Seed count
 
@@ -564,7 +564,7 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
 - {parties} {has/have} come to drink
 - the spring is full
 - , and
-- there's a path to {parts} now
+- there’s a path to {parts} now
 - In the clearing, {first}.
 - {second}.
 - You have {seeds new seed/new seeds}{for the clearing}.
@@ -577,7 +577,7 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
 - looked back on
 - practices
 - done
-- You've {so far} {have} so far.
+- You’ve {so far} {have} so far.
 - At {at} {what} in all: {brings}.{have}
 
 ## Describe glade
@@ -597,6 +597,6 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
 
 - {names}, and {names}
 - {n} {one/many}
-- You've looked back on {at evening/evenings}.
-- That's your first practice.
-- You've practiced {at} times.
+- You’ve looked back on {at evening/evenings}.
+- That’s your first practice.
+- You’ve practiced {at} times.

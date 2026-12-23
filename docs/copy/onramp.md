@@ -23,27 +23,27 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
     - **title:** What Clearing is
     - **points:**
       - **1:**
-        - **title:** It's self-help
-        - **text:** Short lessons and a little practice each day. It isn't treatment, and it doesn't replace a doctor or a therapist.
+        - **title:** It’s self-help
+        - **text:** Short lessons and a little practice each day. It isn’t treatment, and it doesn’t replace a doctor or a therapist.
       - **2:**
         - **title:** You decide, always
         - **text:** You can keep anything, skip anything and stop at any time. Nobody will tell you to throw something away.
       - **3:**
         - **title:** Your notes stay with you
-        - **text:** They're kept on this phone or computer. They go nowhere unless you back them up or share them yourself.
+        - **text:** They’re kept on this phone or computer. They go nowhere unless you back them up or share them yourself.
     - **button:** Continue
   - **supporter:**
     - **title:** How this can help
     - **points:**
       - **1:**
         - **title:** Four short lessons for you
-        - **text:** What tends to help, what tends to make things harder, and what to say. It's self-help, not treatment.
+        - **text:** What tends to help, what tends to make things harder, and what to say. It’s self-help, not treatment.
       - **2:**
         - **title:** Their things stay their choice
         - **text:** Nothing here asks you to sort, move or throw away what belongs to someone else.
       - **3:**
         - **title:** Your notes stay with you
-        - **text:** They're kept on this phone or computer. Clearing never sends them to the person you care about.
+        - **text:** They’re kept on this phone or computer. Clearing never sends them to the person you care about.
     - **button:** Start the first lesson
   - **help:** Need help right now?
 - **wishes:**
@@ -61,8 +61,8 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
     - Let a repair person in
   - **why:**
     - **label:** In your own words
-    - **help:** Clearing can show you this when you're stuck on a thing.
-    - **placeholder:** For example, I'd like my sister to come and stay
+    - **help:** Clearing can show you this when you’re stuck on a thing.
+    - **placeholder:** For example, I’d like my sister to come and stay
 - **room:**
   - **title:** Which room matters most to you?
   - **body:** One is enough for now. You can add more later.
@@ -133,17 +133,17 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
       - **label:** I buy them
       - **detail:** Stores, online, thrift shops, yard sales
     - **free:**
-      - **label:** They're free
+      - **label:** They’re free
       - **detail:** Giveaways, samples, free tables
     - **gift:**
       - **label:** People give them to me
-      - **detail:** Presents, hand-me-downs
+      - **detail:** Presents, things passed down
     - **found:**
       - **label:** I find them
       - **detail:** On the curb, on a walk
 - **sticking:**
   - **title:** What gets in the way?
-  - **body:** Six short questions. There's no score. Your answers decide what comes first.
+  - **body:** Six short questions. There’s no score. Your answers decide what comes first.
   - **progress:** Question {n} of {total}
   - **questions:**
     - **incoming:** Do things keep coming in?
@@ -172,7 +172,7 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
     - **ok:** Yes
     - **problem:** No
     - **unsure:** Not sure
-    - **na:** I don't have one
+    - **na:** I don’t have one
   - **note:** Thank you for saying so. Keeping the way clear will come first on your roadmap.
   - **help:** In danger now? Open Help
 - **try guess:**
@@ -183,7 +183,7 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
     - **placeholder:** Such as an old receipt
   - **unnamed:** One small thing
   - **question:** How uncomfortable do you think it will be to decide about it?
-  - **button:** I've picked one
+  - **button:** I’ve picked one
   - **skip:** Not today
 - **discomfort:**
   - **low:** not at all
@@ -212,24 +212,24 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
     - You guessed {guess}. It ended at {end}. When something feels hard later on, you can think back to this.
   - **same:**
     - About what you expected
-    - You guessed {guess}, and that's how it felt. You knew what was coming, and you decided.
+    - You guessed {guess}, and that’s how it felt. You knew what was coming, and you decided.
   - **harder:**
     - Harder than you guessed
-    - You guessed {guess}. It ended at {end}. That's good to know, and it's why we start small. You decided.
+    - You guessed {guess}. It ended at {end}. That’s good to know, and it’s why we start small. You decided.
   - **note:** That was your first practice: guess, decide, notice how it felt.
 - **roadmap:**
   - **title:** Your roadmap
   - **body:** Five habits, one at a time. This is the one to start with.
   - **again:**
-    - Five habits, one at a time. The big one is the one you're building now.
-    - Five habits, and from what you've written down, all of them are becoming yours.
+    - Five habits, one at a time. The big one is the one you’re building now.
+    - Five habits, and from what you’ve written down, all of them are becoming yours.
   - **settled:** This one is becoming a habit.
-  - **later title:** Later, when you're ready
+  - **later title:** Later, when you’re ready
   - **reasons:**
     - **incoming:** You said things keep coming in.
-    - **deciding:** You said it's hard to decide.
+    - **deciding:** You said it’s hard to decide.
     - **no place:** You said some things have no place of their own.
-    - **getting around:** You said it's hard to get around at home.
+    - **getting around:** You said it’s hard to get around at home.
     - **thread:** You said you start in one spot and end up in another.
     - **unaware:** You said things pile up before you notice.
     - **safety answer:** You said something at home may not be safe right now.
@@ -249,7 +249,7 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
     - **sort:**
       - **title:** Practice letting go
       - **what:** A few minutes in one small area. You choose what stays, and you notice how it feels.
-      - **tonight:** Tonight, think of one small spot, like a drawer or a bag, and write it down. There's nothing to sort yet.
+      - **tonight:** Tonight, think of one small spot, like a drawer or a bag, and write it down. There’s nothing to sort yet.
     - **place:**
       - **title:** Give what stays a home
       - **what:** Everything you keep gets a spot of its own, so you can find it and use the room.
@@ -275,7 +275,7 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
   - **earlier:** Earlier
   - **later:** Later
   - **permission:** Your phone may ask if Clearing can send you notifications.
-  - **blocked:** Your phone is blocking this, so there's no reminder for now. You can turn it on later in Clearing's Settings.
+  - **blocked:** Your phone is blocking this, so there’s no reminder for now. You can turn it on later in Clearing’s Settings.
   - **yes:** Remind me at {time}
   - **no:** No, thank you
 

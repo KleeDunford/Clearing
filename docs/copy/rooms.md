@@ -18,7 +18,7 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
       - Move paper, bags and towels 3 feet back from the stove.
       - Clear the floor in front of the stove, so you can stand there steadily.
       - Clear one piece of counter, the size of a cutting board.
-      - Wash what's in the sink for ten minutes, then stop.
+      - Wash what’s in the sink for ten minutes, then stop.
       - Check the dates on one shelf of the fridge.
   - **bedroom:**
     - **name:** Bedroom
@@ -30,7 +30,7 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
       - Clear the floor beside the bed, where your feet land.
       - Start a path from the bed to the door. Ten minutes, then stop.
       - Move bedding and clothes 3 feet away from any heater.
-      - Put what's on your side of the bed in one box. You can decide about it another day.
+      - Put what’s on your side of the bed in one box. You can decide about it another day.
       - Clear the nightstand, so it can hold a lamp, your glasses and a phone.
   - **bathroom:**
     - **name:** Bathroom
@@ -42,7 +42,7 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
       - Clear the floor around the toilet.
       - Pick up any mat that slides.
       - With dry hands, unplug anything electric near the sink or tub. Move it away.
-      - Take one bag's worth out of the tub or shower.
+      - Take one bag’s worth out of the tub or shower.
       - Clear the edge of the sink.
       - Put the empty bottles from one shelf in a bag.
   - **living:**
@@ -65,10 +65,10 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
       - Come home and hang up my coat
     - **steps:**
       - Open your front door. Move what stops it from opening all the way.
-      - Pick up what's on the floor by the door. Ten minutes, then stop.
+      - Pick up what’s on the floor by the door. Ten minutes, then stop.
       - If there are stairs, clear the bottom three steps.
       - Clear one coat hook.
-      - Choose one spot by the door for your keys and today's mail.
+      - Choose one spot by the door for your keys and today’s mail.
   - **dining:**
     - **name:** Dining room
     - **purposes:**
@@ -131,7 +131,7 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
       - Pick one corner and work there for ten minutes, then stop.
 - **empty:**
   - **title:** Which room would help most?
-  - **body:** Pick one room and what you'd like to do in it. One is plenty.
+  - **body:** Pick one room and what you’d like to do in it. One is plenty.
   - **button:** Add a room
 - **add:** Add another room
 - **card:**
@@ -163,7 +163,7 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
   - **save:** Save this room
   - **leave:**
     - **title:** Leave without saving?
-    - **body:** What you filled in isn't saved yet.
+    - **body:** What you filled in isn’t saved yet.
     - **confirm:** Leave
     - **cancel:** Stay here
 - **edit:**
@@ -173,12 +173,12 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
   - **keep step:** Keep this step: {text}
   - **save:** Save
 - **room:**
-  - **no purpose:** Choose what it's for
+  - **no purpose:** Choose what it’s for
   - **steps:** Small steps
   - **safety:** Safety first
   - **others:** Then
   - **careful:** Keep your feet on clear floor. Leave anything heavy, or higher than your shoulder, for when someone is with you.
-  - **done:** Steps you've done
+  - **done:** Steps you’ve done
   - **no steps:** No steps waiting. Add one you could do in ten minutes.
   - **add step:**
     - **open:** Add a step
@@ -190,20 +190,20 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
   - **step done:** Step done. Stop here or do another. Both are fine.
   - **all done:** Every step here is done. Try the room out.
   - **sort:** Sort a small area in here
-  - **history:** How it's working
+  - **history:** How it’s working
   - **earlier:** Earlier
   - **rate:** Say how it is now
   - **missing:**
-    - **title:** That room isn't here
-    - **body:** The link may be old. Your other rooms haven't changed.
+    - **title:** That room isn’t here
+    - **body:** The link may be old. Your other rooms haven’t changed.
     - **button:** See my rooms
 - **rate:**
   - **ask:**
     - {name}: how is it working?
     - How is it working?
-  - **question:** How well can you use this room for what it's for?
+  - **question:** How well can you use this room for what it’s for?
   - **levels:**
-    - **1:** I can't use it for that right now
+    - **1:** I can’t use it for that right now
     - **2:** I can use a small part of it
     - **3:** I can use it if I move things first
     - **4:** I can use it most days
@@ -216,10 +216,10 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
   - **saved:**
     - **first:**
       - **title:** Saved
-      - **body:** This is where you're starting from.
+      - **body:** This is where you’re starting from.
     - **better:**
       - **title:** This room works better for you than last time
-      - **body:** That's more room to live.
+      - **body:** That’s more room to live.
     - **same:**
       - **title:** About the same as last time
       - **body:** Keeping a room steady takes care too.
@@ -235,7 +235,7 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
   - **body:** It leaves your list. Its steps and history are kept, and you can bring it back.
   - **confirm:** Put it away
   - **cancel:** Keep it here
-  - **list:** Rooms you've put away
-  - **away:** You've put this room away. Its steps and history are kept.
+  - **list:** Rooms you’ve put away
+  - **away:** You’ve put this room away. Its steps and history are kept.
   - **restore:** Bring it back
   - **restore named:** Bring back {name}

@@ -19,15 +19,15 @@ export const categoryLabels: Labels<SortCategory> = {
   rubbish: { label: "Trash", detail: "Wrappers, broken bits, empty bottles" },
   packaging: { label: "Boxes and packaging", detail: "Cardboard, jars, bags, wrapping" },
   junkMail: { label: "Junk mail", detail: "Flyers, old catalogs, envelopes" },
-  expiredFood: { label: "Out-of-date food", detail: "Cans, spices, the back of the fridge" },
-  clothes: { label: "Clothes", detail: "Things that don't fit, spares, worn-out shoes" },
+  expiredFood: { label: "Expired food", detail: "Cans, spices, the back of the fridge" },
+  clothes: { label: "Clothes", detail: "Things that don’t fit, spares, old shoes" },
   kitchen: { label: "Kitchen things", detail: "Mugs, pans, lids, gadgets" },
-  books: { label: "Books", detail: "Read, half-read and one day" },
+  books: { label: "Books", detail: "Read, started, or saved for one day" },
   electronics: { label: "Cables and electronics", detail: "Chargers, old phones, remotes" },
   craft: { label: "Craft and hobby things", detail: "Yarn, fabric, tools, paint" },
   papers: { label: "Papers", detail: "Letters, bills, receipts, magazines" },
   gifts: { label: "Gifts", detail: "Things people gave you" },
-  keepsakes: { label: "Keepsakes", detail: "Photos, letters, things that were someone's" },
+  keepsakes: { label: "Keepsakes", detail: "Photos, letters, things that were someone’s" },
   mixed: { label: "A bit of everything", detail: "Whatever is in that spot" },
 };
 export const pileLabels: Labels<SortPile> = {
@@ -40,7 +40,7 @@ export const wayLabels: Labels<WayOut> = {
   giveTo: { label: "Give it to someone" },
   recycle: { label: "Recycle it" },
   bin: { label: "Put it in the trash" },
-  sell: { label: "Sell it", detail: "If it hasn't sold by that day, you can donate it." },
+  sell: { label: "Sell it", detail: "If it hasn’t sold by that day, you can donate it." },
   return: { label: "Take it back to the store" },
 };
 /** The same six, after "The let-go pile:". */
@@ -61,7 +61,7 @@ export function suggestionLine({ category, minutes, reason }: SortSuggestion): s
     case "first":
       return "Start tiny: two minutes, with things that carry the least feeling.";
     case "afterShort":
-      return "You've done the two-minute one. Ten minutes is a good next size.";
+      return "You’ve done two minutes. Ten is a good next size.";
     case "again":
       return "The same again is a good plan. Things tend to settle when you repeat them.";
     case "longer":
@@ -69,9 +69,9 @@ export function suggestionLine({ category, minutes, reason }: SortSuggestion): s
     case "harder":
       return `The last two like this ended fairly calm. If you like, the next kind to try is ${kind}.`;
     case "gentler":
-      return "Last time was a hard one, so here's something gentler. That isn't going backward.";
+      return "Last time was a hard one, so here’s something gentler. That isn’t going backward.";
     case "easeIn":
-      return "Here's a short one to ease back in.";
+      return "Here’s a short one to ease back in.";
   }
 }
 
@@ -109,8 +109,8 @@ export const sortWords = {
     tips: [
       "Take from the top of a pile. Leave anything heavy, or higher than your shoulder.",
       "For each thing you keep, ask where it will live.",
-      "If it's the same kind of thing as the last one, use the same answer.",
-      "If you go around in circles on something, it's a Maybe. Put it in the box and move on.",
+      "If it’s the same kind of thing as the last one, use the same answer.",
+      "If you go around in circles on something, it’s a Maybe. Put it in the box and move on.",
       "Feeling bad for a while is normal. It tends to rise, and then ease.",
     ],
     timeSpoken: (minutes: number) =>
@@ -122,11 +122,11 @@ export const sortWords = {
     pauseTime: "Pause",
     startTime: "Go on",
     /** Appears quietly once the planned time has gone by. No sound. */
-    timeReached: "You've done the time you picked. Stop here, or keep going if you want to.",
-    stuck: "I'm stuck on one thing",
-    done: "I'm done sorting",
+    timeReached: "You’ve done the time you picked. Stop here, or keep going if you want to.",
+    stuck: "I’m stuck on one thing",
+    done: "I’m done sorting",
     tooMuch: {
-      open: "It's too much right now",
+      open: "It’s too much right now",
       title: "You can stop here",
       body: "Put down whatever is in your hand. Nothing else has to be decided today. Stopping counts the same as finishing.",
       stop: "Stop for today",
@@ -144,7 +144,7 @@ export const sortWords = {
     pilesLabel: "Which piles do you have? Pick any that fit.",
     toEnd: "Finish here",
     /** Under the second rating while it is still high (`isStillHard`), with a link to Help. */
-    stillHard: "That's a lot to be feeling. Take your time. There's help here if you want it.",
+    stillHard: "That’s a lot to be feeling. Take your time. There’s help here if you want it.",
     helpLink: "See ways to get help",
   },
   /** The guess against what happened: over the drawing, and on it. */
@@ -157,7 +157,7 @@ export const sortWords = {
   notes: {
     title: "What did you notice?",
     /** Under the title, over the questions. */
-    intro: "A few words for later. Skip it if you're tired.",
+    intro: "A few words for later. Skip it if you’re tired.",
     hardestLabel: "What was hardest?",
     hardestPlaceholder: "Such as a blue cup",
     easierLabel: "What was easier than you expected?",
@@ -178,7 +178,7 @@ export const sortWords = {
   },
   maybe: {
     title: "The Maybe box",
-    help: "Close it and put it out of the way. You'll be asked about it on its day.",
+    help: "Close it and put it out of the way. You’ll be asked about it on its day.",
     next: "Save the box",
     skip: "No box this time",
   },
@@ -193,7 +193,7 @@ export function gapLine({ predicted, peak, end, easierBy, fellBy }: DiscomfortGa
     return `You guessed ${predicted}. The hardest moment was ${peak}, so it was easier than you expected.${landed}`;
   if (easierBy === 0)
     return `You guessed ${predicted}, and the hardest moment was ${peak}.${landed}`;
-  return `You guessed ${predicted}, and it got up to ${peak}. It was harder than you expected, and that's worth knowing.${landed}`;
+  return `You guessed ${predicted}, and it got up to ${peak}. It was harder than you expected, and that’s worth knowing.${landed}`;
 }
 
 type Finished = Pick<
@@ -211,8 +211,8 @@ export function sortFinish(
   const stillHard = isStillHard(session.end);
   const body = [
     session.stoppedEarly
-      ? "You picked one small area, you worked on it, and you stopped when you were ready. That's the practice."
-      : "You picked one small area, and you sorted. That's the practice.",
+      ? "You picked one small area, you worked on it, and you stopped when you were ready. That’s the practice."
+      : "You picked one small area, and you sorted. That’s the practice.",
   ];
   if (gap) body.push(gapLine(gap));
   body.push(...pileLines(session, piles, today));
@@ -221,7 +221,7 @@ export function sortFinish(
       "Be easy on yourself now: something warm to drink, or someone to call. Next time can be smaller.",
     );
   return {
-    title: stillHard ? "That was a hard one" : "That's enough for today",
+    title: stillHard ? "That was a hard one" : "That’s enough for today",
     body,
     offerHelp: stillHard,
   };
@@ -238,11 +238,11 @@ function pileLines(
     lines.push(`The let-go pile: ${wayPhrase[letGoPlan.way]}, ${onDay(letGoPlan.when, today)}.`);
   else if (piles.includes("letGo")) lines.push("The let-go pile can leave whenever suits you.");
   if (maybeBoxId)
-    lines.push("The Maybe box will come up on its day. You don't have to remember it.");
+    lines.push("The Maybe box will come up on its day. You don’t have to remember it.");
   else if (piles.includes("maybe"))
     lines.push("Some of it is still a maybe. Not knowing yet is an answer too.");
   if (!lines.length && piles.includes("keep"))
-    lines.push("What you kept, you kept on purpose. That's deciding too.");
+    lines.push("What you kept, you kept on purpose. That’s deciding too.");
   return lines;
 }
 export const sortFinishDone = "Done";

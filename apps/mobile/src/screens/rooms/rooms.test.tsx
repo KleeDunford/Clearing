@@ -79,7 +79,7 @@ it("says a better room opened a path, says a harder one kindly, and keeps the pa
   await press(roomWords.rate.levels[4], "radio");
   await press("Save");
   expect(screen.getByText(roomWords.rate.saved.better.title)).toBeTruthy();
-  expect(screen.getByText(/there's a path to the pond now/)).toBeTruthy();
+  expect(screen.getByText(/there’s a path to the pond now/)).toBeTruthy();
 
   await press("Back");
   await press(roomWords.rate.levels[1], "radio");

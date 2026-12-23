@@ -7,7 +7,7 @@ export const me7: CourseDay = {
   title: "A home for what stays",
   summary: "Give the things you use a place you can find again.",
   minutes: 6,
-  closing: "This one was for the things you're keeping. One group and one spot is plenty to try.",
+  closing: "This one was for the things you’re keeping. One group and one spot is plenty to try.",
   required: false,
   habit: "place",
   cards: [
@@ -23,7 +23,7 @@ export const me7: CourseDay = {
         },
         {
           type: "text",
-          text: "Grouping things and planning where they go is a skill. It's a tricky one for many people who struggle with letting go, and practice can help. It may also save you from buying a third pair of scissors because the other two are in hiding.",
+          text: "Grouping things and planning where they go is a skill. It’s a tricky one for many people who struggle with letting go, and practice can help. It may also save you from buying a third pair of scissors because the other two are in hiding.",
         },
       ],
       button: "Continue",
@@ -32,18 +32,18 @@ export const me7: CourseDay = {
     {
       id: "me-7-c2",
       kind: "practice",
-      title: "Another person's counter",
+      title: "Another person’s counter",
       spot: "kettle",
       blocks: [
         {
           type: "sortGame",
           id: "counter",
           prompt:
-            "This counter belongs to someone like Priya, 38, who works nights. For each thing, tap the group you'd put it with. If you'd do it differently from us, that's fine.",
+            "This counter belongs to someone like Priya, 38, who works nights. For each thing, tap the group you’d put it with. If you’d do it differently from us, that’s fine.",
           piles: ["Papers", "Kitchen", "Bathroom", "Out the door"],
           things: [
-            { name: "Electric bill", note: "We'd put it with the papers, near the top." },
-            { name: "Can opener", note: "We'd put it in the kitchen, near the cans." },
+            { name: "Electric bill", note: "We’d put it with the papers, near the top." },
+            { name: "Can opener", note: "We’d put it in the kitchen, near the cans." },
             { name: "Toothpaste", note: "It wandered off. Things do." },
             {
               name: "A library book",
@@ -55,10 +55,10 @@ export const me7: CourseDay = {
             },
             {
               name: "Phone charger",
-              note: "It doesn't fit a group. Put it wherever she charges the phone.",
+              note: "It doesn’t fit a group. Put it wherever she charges the phone.",
             },
           ],
-          done: "Four groups were enough. The charger didn't fit, so it goes where it gets used. You can do that with anything awkward.",
+          done: "Four groups were enough. The charger didn’t fit, so it goes where it gets used. You can do that with anything awkward.",
         },
       ],
       button: "Continue",
@@ -76,7 +76,7 @@ export const me7: CourseDay = {
         },
         {
           type: "text",
-          text: "A handful of groups is plenty for a room. Once there's a label for rubber bands and another for small rubber bands, it's time for a cup of tea.",
+          text: "A handful of groups is plenty for a room. Once there’s a label for rubber bands and another for small rubber bands, it’s time for a cup of tea.",
         },
       ],
       button: "Continue",
@@ -120,7 +120,7 @@ export const me7: CourseDay = {
         {
           type: "example",
           title: "Someone like Harold, 74",
-          text: "He gave his mugs one shelf. It holds eleven, and he has nineteen. The other eight are in a box with a date on it. He's already been back for one.",
+          text: "He gave his mugs one shelf. It holds eleven, and he has nineteen. The other eight are in a box with a date on it. He’s already been back for one.",
         },
       ],
       button: "Continue",
@@ -143,7 +143,7 @@ export const me7: CourseDay = {
         },
         {
           type: "text",
-          text: "On your day, go through the first tray and empty the last one. If you can't tell whether a paper matters, keep it until you can ask someone.",
+          text: "On your day, go through the first tray and empty the last one. If you can’t tell whether a paper matters, keep it until you can ask someone.",
         },
       ],
       button: "Continue",
@@ -157,15 +157,15 @@ export const me7: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Pick one small group you use every day: keys and wallet, coffee things, medicines. Choose one spot and put them there tonight. If they've wandered by the weekend, try a different spot.",
+          text: "Pick one small group you use every day: keys and wallet, coffee things, medicines. Choose one spot and put them there tonight. If they’ve wandered by the weekend, try a different spot.",
         },
         {
           type: "text",
-          text: "If children live with you or visit, medicines need a spot they can't reach or see.",
+          text: "If children live with you or visit, medicines need a spot they can’t reach or see.",
         },
         {
           type: "text",
-          text: "If it's in a room you're working on, you can write it there as a step.",
+          text: "If it’s in a room you’re working on, you can write it there as a step.",
         },
         { type: "tool", route: "/rooms", label: "Open my rooms" },
       ],

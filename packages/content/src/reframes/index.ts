@@ -7,13 +7,13 @@ export { REFRAME_CARDS } from "./cards";
 /** The four beliefs, the way a person would say them. Used wherever the app asks about them. */
 export const beliefLabels: Labels<Belief> = {
   emotional: { label: "It feels like part of me", detail: "Comfort, company, who I am" },
-  memory: { label: "It holds a memory", detail: "I'm afraid I'd forget" },
+  memory: { label: "It holds a memory", detail: "I’m afraid I’d forget" },
   control: { label: "I want it to be my choice", detail: "Nobody else gets to decide" },
-  responsibility: { label: "It would be a waste", detail: "It's still good, or I might need it" },
+  responsibility: { label: "It would be a waste", detail: "It’s still good, or I might need it" },
 };
 
 export const reframeWords = {
-  title: "Stuck on one thing",
+  title: "I’m stuck on one thing",
   lede: "Here are other ways to look at it. None of them tells you what to choose.",
   filterLabel: "What makes it hard?",
   showAll: "Show them all",
@@ -31,18 +31,18 @@ export const reframeWords = {
   },
   /** Copies the thought, or their version of it, into the notebook. */
   save: "Put this in my notebook",
-  saved: "It's in your notebook.",
+  saved: "It’s in your notebook.",
   /** Not "in your own words": it can be a card they kept as it was. */
   ownTitle: "From your notebook",
   ownAdd: "Write your own",
   evidenceTitle: "What happened before",
-  whyTitle: "What you're making room for",
+  whyTitle: "What you’re making room for",
   /** In a Sort, after the last thought. */
-  noneFit: "None of these fits today, and that's fine. A Maybe box can hold it until you know.",
+  noneFit: "None of these fits today, and that’s fine. A Maybe box can hold it until you know.",
   /** On its own page, after the last thought. */
   end: {
     title: "None of these fits today",
-    body: "That's fine. You don't have to know yet.",
+    body: "That’s fine. You don’t have to know yet.",
     maybe: "A Maybe box can hold it until you do.",
   },
   toMaybe: "Start a Maybe box",
@@ -68,7 +68,7 @@ export function evidenceLine(e: Evidence): string {
     case "usuallyEasier":
       return `Of the last ${e.sessions} times you rated your sorting, ${e.easier} were easier than you guessed.`;
     case "boxNotNeeded":
-      return `You closed a Maybe box${e.label ? `: ${e.label}` : ""}. After ${about(e.days)}, you hadn't needed anything from it.`;
+      return `You closed a Maybe box${e.label ? `: ${e.label}` : ""}. After ${about(e.days)}, you hadn’t needed anything from it.`;
     case "pullShrank":
       return `The last time you gave a pull some time, it went from ${e.from} to ${e.to}.`;
     case "leftBehind":
@@ -85,19 +85,19 @@ export const twoSidesWords = {
   sides: {
     keep: {
       label: "Reasons to keep it",
-      starters: ["I use it", "It reminds me of someone", "I'd have to buy another"],
+      starters: ["I use it", "It reminds me of someone", "I’d have to buy another"],
     },
     letGo: {
       label: "Reasons to let it go",
-      starters: ["I'd get the space back", "Someone else could use it", "I'd forgotten I had it"],
+      starters: ["I’d get the space back", "Someone else could use it", "I’d forgotten I had it"],
     },
   } satisfies Record<Side, { label: string; starters: string[] }>,
   reasonLabel: "A reason",
   add: "Add",
   remove: (reason: string) => `Take out: ${reason}`,
   /** Always shown: this list is for the moment, and nothing keeps it. */
-  notKept: "This list isn't saved. It's gone when you close the app.",
+  notKept: "This list isn’t saved. It’s gone when you close the app.",
   startOver: "Clear the list",
   close:
-    "There's no score. One strong reason can outweigh five small ones. Read both sides back. Which feels true?",
+    "There’s no score. One strong reason can outweigh five small ones. Read both sides back. Which feels true?",
 };

@@ -20,15 +20,15 @@ export const nextLabels = (needed: boolean): Labels<MaybeAnswer["next"]> => ({
 });
 
 export const maybeWords = {
-  title: "Maybe boxes",
-  lede: "For things you're not sure about. Close the box, write a date on it, and see if you need it before then.",
+  title: "Your Maybe boxes",
+  lede: "For things you’re not sure about. Close the box, write a date on it, and see if you need it before then.",
   add: "Start a Maybe box",
   change: "Change it",
   /** For a box made by mistake. */
   remove: "Remove from this app",
   confirmRemove: {
     title: "Remove this box from the app?",
-    body: "You won't be asked about it. The real box stays where you put it.",
+    body: "You won’t be asked about it. The real box stays where you put it.",
     yes: "Remove it",
     no: "Leave it here",
   },
@@ -44,7 +44,7 @@ export const maybeWords = {
   } satisfies Record<MaybeAnswer["next"], string>,
   empty: {
     title: "No boxes yet",
-    body: "When you can't decide about something, put it in a box, close it and write a date on it. By then you'll know more.",
+    body: "When you can’t decide about something, put it in a box, close it and write a date on it. By then you’ll know more.",
   },
 
   /** A new box. The Sort session uses the same fields. */
@@ -60,7 +60,7 @@ export const maybeWords = {
     tip: "Write this on the outside, big enough to read from the door. Keep medicine, keys and papers with a date on them out of the box.",
     save: "Save the box",
     savedTitle: "The box is saved",
-    saved: "You don't have to think about it until then.",
+    saved: "You don’t have to think about it until then.",
   },
 
   /** The day it comes up. */
@@ -79,7 +79,7 @@ export const maybeWords = {
   },
   /** For a link to a box that is not on this device. */
   missing: {
-    title: "This box isn't here",
+    title: "This box isn’t here",
     body: "It may have been removed, or saved on another device.",
     back: "See my Maybe boxes",
   },
@@ -109,7 +109,7 @@ export function maybeFinish(
   const { outcome, neededAnything, revisitOn } = box;
   const days = daysWaited(box);
   const without =
-    days > 1 ? `You went ${days} days without needing it` : "You haven't needed anything from it";
+    days > 1 ? `You went ${days} days without needing it` : "You haven’t needed anything from it";
   if (outcome === "waitMore")
     return {
       title: "It can wait",
@@ -122,7 +122,7 @@ export function maybeFinish(
       title: "You kept what you wanted",
       body: neededAnything
         ? "Some of it turned out to be useful, and now you know which. The next step is a place for it to live."
-        : `${without}, and you still want it around. That's a good enough reason. The next step is a place for it to live.`,
+        : `${without}, and you still want it around. That’s a good enough reason. The next step is a place for it to live.`,
     };
   return {
     title: "You decided",

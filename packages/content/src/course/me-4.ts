@@ -20,7 +20,7 @@ export const me4: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Shopping gets most of the blame, but a lot arrives with no price on it: a box on the curb, a giveaway table, a cousin who's moving.",
+          text: "Shopping gets most of the blame, but a lot arrives with no price on it: a box on the curb, a giveaway table, a cousin who’s moving.",
         },
         {
           type: "text",
@@ -44,7 +44,7 @@ export const me4: CourseDay = {
           savesTo: "profile.acquires",
           options: [
             { value: "bought", label: "I buy them" },
-            { value: "free", label: "They're free" },
+            { value: "free", label: "They’re free" },
             { value: "gift", label: "People give them to me" },
             { value: "found", label: "I find them" },
           ],
@@ -62,7 +62,7 @@ export const me4: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Think of the last thing that came home without being planned. You're not in trouble. You're looking for what was going on around it.",
+          text: "Think of the last thing that came home without being planned. You’re not in trouble. You’re looking for what was going on around it.",
         },
         {
           type: "write",
@@ -80,7 +80,7 @@ export const me4: CourseDay = {
             { value: "bored", label: "Bored" },
             { value: "lonely", label: "Lonely" },
             { value: "tired", label: "Tired" },
-            { value: "forgot", label: "I can't remember" },
+            { value: "forgot", label: "I can’t remember" },
           ],
           reply:
             "If the same place or feeling keeps turning up in what you write down, Patterns will show you.",
@@ -125,11 +125,11 @@ export const me4: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "With a free thing there's no price to think about, so this is the question to lean on.",
+          text: "With a free thing there’s no price to think about, so this is the question to lean on.",
         },
         {
           type: "text",
-          text: "“Somewhere” is easy to say in a parking lot. At home the closet may be full, and the chair may have a job already. If you can name the exact spot, good. If something else has to move first, it helps to know that before you're carrying it.",
+          text: "“Somewhere” is easy to say in a parking lot. At home the closet may be full, and the chair may have a job already. If you can name the exact spot, good. If something else has to move first, it helps to know that before you’re carrying it.",
         },
       ],
       button: "Continue",
@@ -143,11 +143,11 @@ export const me4: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Wanting a thing can feel as if it will go on until you have it. For many people it comes down by itself, even when they do nothing about it. Some of it may hang around, and that's all right.",
+          text: "Wanting a thing can feel as if it will go on until you have it. For many people it comes down by itself, even when they do nothing about it. Some of it may hang around, and that’s all right.",
         },
         {
           type: "text",
-          text: "So give it some time. Walk around the block. Get a coffee. If you're not sure, choose to wait. Clearing keeps the thing on a list and asks you again another day.",
+          text: "So give it some time. Walk around the block. Get a coffee. If you’re not sure, choose to wait. Clearing keeps the thing on a list and asks you again another day.",
         },
       ],
       button: "Continue",
@@ -161,7 +161,7 @@ export const me4: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "You're walking home. There's a lamp on the curb with a sign that says Free. The shade is torn. You like it.",
+          text: "You’re walking home. There’s a lamp on the curb with a sign that says Free. The shade is torn. You like it.",
         },
         {
           type: "pick",
@@ -178,13 +178,13 @@ export const me4: CourseDay = {
               value: "wait",
               label: "Go home and think about it",
               reply:
-                "That works. If it's still there tomorrow and you can name a spot for it, you can decide then. If it's gone, someone has a lamp.",
+                "That works. If it’s still there tomorrow and you can name a spot for it, you can decide then. If it’s gone, someone has a lamp.",
             },
             {
               value: "take",
               label: "Take it",
               reply:
-                "Then it's yours. Write it down tonight, and say where it lives now. That look-back counts the same as any other.",
+                "Then it’s yours. Write it down tonight, and say where it lives now. That look-back counts the same as any other.",
             },
           ],
         },
@@ -200,12 +200,12 @@ export const me4: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "On a day when you feel steady, go somewhere that tempts you a little. Look as long as you like. Come home with nothing. Feeling uncomfortable is part of the practice. Take Pause along, and pick “Practice trip”.",
+          text: "When you feel steady, go somewhere that tempts you a little. Look as long as you like. Come home with nothing. Feeling uncomfortable is part of the practice. Start a Pause before you go in, and pick “Practice trip”.",
         },
         {
           type: "example",
           title: "Someone like Denise, 52",
-          text: "She tried it at the thrift store on her lunch break. The first time, she lasted four minutes and came out with a jug. She's going back on Thursday.",
+          text: "She tried it at the thrift store on her lunch break. The first time, she lasted four minutes and came out with a jug. She’s going back on Thursday.",
         },
       ],
       button: "Continue",

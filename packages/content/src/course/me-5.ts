@@ -8,7 +8,7 @@ export const me5: CourseDay = {
   summary: "Sort one small area for a few minutes.",
   minutes: 7,
   closing:
-    "One small area, a short time, and you can stop whenever you like. That's the whole practice.",
+    "One small area, a short time, and you can stop whenever you like. That’s the whole practice.",
   required: false,
   habit: "sort",
   cards: [
@@ -20,7 +20,7 @@ export const me5: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "You know the one. The photos, the letters, the things from someone you miss. It can wait. It may be waiting a good while, and that's all right.",
+          text: "You know the one. The photos, the letters, the things from someone you miss. It can wait. It may be waiting a good while, and that’s all right.",
         },
         {
           type: "text",
@@ -33,14 +33,14 @@ export const me5: CourseDay = {
     {
       id: "me-5-c2",
       kind: "practice",
-      title: "Another person's drawer",
+      title: "Another person’s drawer",
       spot: "shelf",
       blocks: [
         {
           type: "sortGame",
           id: "drawer",
           prompt:
-            "This kitchen drawer belongs to someone like Marcus, 44, who'd like it to close. For each thing, tap the pile you'd put it in. There are no wrong piles.",
+            "This kitchen drawer belongs to someone like Marcus, 44, who’d like it to close. For each thing, tap the pile you’d put it in. There are no wrong piles.",
           piles: ["Keep", "Let go", "Maybe"],
           things: [
             {
@@ -49,10 +49,10 @@ export const me5: CourseDay = {
             },
             {
               name: "Nine soy sauce packets",
-              note: "He could keep two. It doesn't have to be all or none.",
+              note: "He could keep two. It doesn’t have to be all or none.",
             },
             {
-              name: "A key he doesn't recognize",
+              name: "A key he doesn’t recognize",
               note: "Keys are good at this. “Maybe” is a real answer.",
             },
             {
@@ -61,14 +61,14 @@ export const me5: CourseDay = {
             },
             {
               name: "A birthday candle shaped like a 4",
-              note: "Useful again if somebody turns four. He'd have to know where it was that day.",
+              note: "Useful again if somebody turns four. He’d have to know where it was that day.",
             },
             {
-              name: "His mother's thimble",
+              name: "His mother’s thimble",
               note: "Small things can be the heavy ones. This can wait for another day.",
             },
           ],
-          done: "That was six decisions. Some were quick, and one or two probably weren't. Sorting at home is the same thing with your own drawer.",
+          done: "That was six decisions. Some were quick, and one or two probably weren’t. Sorting at home is the same thing with your own drawer.",
         },
       ],
       button: "Continue",
@@ -90,7 +90,7 @@ export const me5: CourseDay = {
         },
         {
           type: "text",
-          text: "And if it's too much, stop. You haven't undone anything by stopping.",
+          text: "And if it’s too much, stop. You haven’t undone anything by stopping.",
         },
       ],
       button: "Continue",
@@ -104,7 +104,7 @@ export const me5: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Before you sort, Clearing asks how uncomfortable you think it will be. Afterward, it asks how it was. In time you'll have your own answers, which are worth more than ours.",
+          text: "Before you sort, Clearing asks how uncomfortable you think it will be. Afterward, it asks how it was. In time you’ll have your own answers, which are worth more than ours.",
         },
         {
           type: "rate",
@@ -136,7 +136,7 @@ export const me5: CourseDay = {
         },
         {
           type: "text",
-          text: "Stopping early counts the same. So does keeping every single thing. Clearing doesn't keep score of what goes.",
+          text: "Stopping early counts the same. So does keeping every single thing. Clearing doesn’t keep score of what goes.",
         },
         {
           type: "text",
@@ -154,11 +154,11 @@ export const me5: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "When you can't decide, put the thing in a real box. Write a date on it, and set it out of the way, clear of doors and heaters. We call that a Maybe box.",
+          text: "When you can’t decide, put the thing in a real box. Write a date on it, and set it out of the way, clear of doors and heaters. We call that a Maybe box.",
         },
         {
           type: "text",
-          text: "When the date comes, Clearing asks whether you needed anything from it. You might have. Either way you'll know something you were guessing at before.",
+          text: "When the date comes, Clearing asks whether you needed anything from it. You might have. Either way you’ll know something you were guessing at before.",
         },
       ],
       button: "Continue",
@@ -172,7 +172,7 @@ export const me5: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Before you stop, decide how the things you're letting go will leave, and when. The easy way is fine. Driving an hour to find a toaster the right home is a lot to ask of anyone, including the toaster.",
+          text: "Before you stop, decide how the things you’re letting go will leave, and when. The easy way is fine. Driving an hour to find a toaster the right home is a lot to ask of anyone, including the toaster.",
         },
         {
           type: "pick",
@@ -180,13 +180,13 @@ export const me5: CourseDay = {
           question: "Which way out is easiest for you this week?",
           options: [
             { value: "bin", label: "Trash or recycling at home" },
-            { value: "donate", label: "A donation drop-off" },
+            { value: "donate", label: "A place that takes donations" },
             { value: "giveTo", label: "Someone I know" },
             {
               value: "none",
-              label: "I don't have one yet",
+              label: "I don’t have one yet",
               reply:
-                "Then start with things that can go in the trash or recycling. The rest can wait until you've found somewhere.",
+                "Then start with things that can go in the trash or recycling. The rest can wait until you’ve found somewhere.",
             },
           ],
         },
@@ -206,7 +206,7 @@ export const me5: CourseDay = {
         },
         {
           type: "text",
-          text: "If you're not up to it, pick the area and leave it at that. You'll know where to start next time.",
+          text: "If you’re not up to it, pick the area and leave it at that. You’ll know where to start next time.",
         },
         { type: "tool", route: "/sort", label: "Sort a small area" },
       ],

@@ -6,7 +6,7 @@ export const helpScreen = {
   /** Beside the title: jumps down to the list, for someone who isn't in an emergency. */
   jump: "Other kinds of help",
   /** Under the title on a computer or tablet, where a Call button would do nothing. */
-  noPhone: "You'll need a phone for these numbers.",
+  noPhone: "You’ll need a phone for these numbers.",
   /** The other two that never close: someone frightening at home, and typing instead of talking. */
   alsoThere: "Also there, day and night",
   /** Opens the page for people outside the US. */
@@ -22,6 +22,6 @@ export const helpScreen = {
   copy: "Copy",
   copyThis: (what: string) => `Copy ${what}`,
   copied: "Copied",
-  copyFailed: "That didn't copy. Press and hold it to select it.",
+  copyFailed: "That didn’t copy. Press and hold it to select it.",
   opensOutside: "Opens in your browser",
 };

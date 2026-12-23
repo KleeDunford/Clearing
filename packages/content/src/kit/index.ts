@@ -13,21 +13,21 @@ export const kitWords = {
     glade: "Clearing",
   },
   notSaved: {
-    title: "Your last change isn't saved yet",
-    body: "It's still here while the app is open. This device may be out of space.",
+    title: "Your last change isn’t saved yet",
+    body: "It’s still here while the app is open. This device may be out of space.",
     button: "Try saving again",
     /** After another try, in place of `body`. */
     again:
-      "It still didn't save. Keep the app open and make some space on this device, then try again. You can also save a backup file, in Settings.",
+      "It still didn’t save. Keep the app open and make some space on this device, then try again. You can also save a backup file, in Settings.",
   },
   notDurable: {
-    title: "This browser won't keep what you write",
+    title: "This browser won’t keep what you write",
     body: "It may be a private window. You can look around, and what you write is gone when you close the page.",
   },
   /** Some records couldn't be read when the app opened. */
   unreadable: {
-    title: "Some of what you saved can't be opened",
-    body: "Nothing has been deleted. It's still on this device, and everything else works as before.",
+    title: "Some of what you saved can’t be opened",
+    body: "Nothing has been deleted. It’s still on this device, and everything else works as before.",
     /** On the first page of the welcome, which comes back when the first answers are what's lost. */
     welcome:
       "Nothing has been deleted. You may need to answer the first questions again. Everything the app can read will be there after that.",
@@ -40,7 +40,7 @@ export const kitWords = {
     button: "Try again",
   },
   notFound: {
-    title: "That page isn't here",
+    title: "That page isn’t here",
     body: "The link may be old. Nothing you saved is affected.",
     button: "Go to Today",
   },

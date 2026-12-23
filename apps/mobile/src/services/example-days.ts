@@ -79,7 +79,7 @@ const TEMPTED: Tempted[] = [
   {
     on: [4, 0],
     at: [15, 10],
-    item: "A neighbor's old plates",
+    item: "A neighbor’s old plates",
     place: "person",
     then: {
       outcome: "left",
@@ -181,7 +181,7 @@ const TEMPTED: Tempted[] = [
       urgeBefore: 7,
       urgeAfter: 3,
       reframeHelped: "a-plan-you-had",
-      messageToSelf: "I can look at it here. It doesn't have to be mine.",
+      messageToSelf: "I can look at it here. It doesn’t have to be mine.",
     },
   },
 ];
@@ -243,12 +243,12 @@ const SORTED: Sorted[] = [
     peak: 6,
     end: 3,
     piles: ["keep", "letGo"],
-    more: { beliefs: ["memory"], hardest: "The gray one was Mom's" },
+    more: { beliefs: ["memory"], hardest: "The gray one was Mom’s" },
   },
   {
     day: 14,
     room: "bedroom",
-    area: "Dad's letters",
+    area: "Dad’s letters",
     category: "keepsakes",
     minutes: 15,
     predicted: 6,
@@ -314,13 +314,13 @@ const EVENINGS: (
   { feelings: ["sad", "proud"], dayRating: 3, learned: "I can be sad and still do it" },
   { feelings: ["overwhelmed"], dayRating: 2 },
   { feelings: ["calm"], dayRating: 4 },
-  { feelings: ["sad"], dayRating: 2, reframe: "The letters stay. That's allowed." },
+  { feelings: ["sad"], dayRating: 2, reframe: "The letters stay. That’s allowed." },
   { feelings: ["calm", "hopeful"], dayRating: 4 },
   { feelings: ["proud"], dayRating: 5, learned: "The feeling goes down by itself" },
   null,
   { feelings: ["calm"], dayRating: 4 },
   { feelings: ["proud", "calm"], dayRating: 4 },
-  { feelings: ["hopeful"], dayRating: 4, reframe: "I liked looking. I didn't need to have it." },
+  { feelings: ["hopeful"], dayRating: 4, reframe: "I liked looking. I didn’t need to have it." },
 ];
 
 const NO_LESSON = [5, 9, 13];
@@ -366,7 +366,7 @@ export function exampleDays(now: Ms): Change[] {
         ...newOnramp(false),
         audience: "me",
         values: ["Have someone over for coffee", "Cook a real meal"],
-        why: "I'd like to have my sister to stay",
+        why: "I’d like to have my sister to stay",
         room: { kind: "kitchen", name: "Kitchen", purpose: "Cook a real meal" },
         acquires: ["free", "bought"],
         sticking: { incoming: "often", deciding: "sometimes", noPlace: "sometimes" },
@@ -521,7 +521,7 @@ function around(
       on(when, (d) => rateRoom(d, rooms[room], use, note, at(12, 5))),
     ),
     step("kitchen", "path", "Clear the way to the back door", 1, 4),
-    step("kitchen", "counter", "One arm's length of counter by the stove", 2, 8),
+    step("kitchen", "counter", "One arm’s length of counter by the stove", 2, 8),
     step("kitchen", "table", "Half of the table, for two plates", 9),
     step("living", "sofa", "Both seats of the sofa", 3, 18),
     step("living", "lamp", "Find the lamp a home, or let it go", 12),
@@ -546,7 +546,7 @@ function around(
         d,
         {
           id: "example-coat",
-          item: "Mom's gray coat",
+          item: "Mom’s gray coat",
           sentence: "She kept peppermints in the left pocket.",
         },
         at(17, 10),

@@ -28,10 +28,10 @@ The words are in `packages/content/src/today`. This page is made from them by `p
 - **line:**
   - **first:**
     - One thing today. The rest can wait.
-    - Start here. There's no hurry.
+    - Start here. There’s no hurry.
   - **day:**
     - One small thing is plenty for today.
-    - Here's one thing you could do today.
+    - Here’s one thing you could do today.
     - A little practice is enough. So is a rest.
     - Small is the right size.
   - **evening:**
@@ -49,7 +49,7 @@ The words are in `packages/content/src/today`. This page is made from them by `p
     - No hurry about anything.
   - **done:**
     - You looked at your day. Now it can rest.
-    - That's plenty. Put your feet up.
+    - That’s plenty. Put your feet up.
     - Your day has a place now, and you can leave it there.
     - You did what you came to do.
 - **action:**
@@ -59,7 +59,7 @@ The words are in `packages/content/src/today`. This page is made from them by `p
   - Keep going
   - Begin
   - Your next lesson
-  - You're part of the way through. Pick up where you stopped.
+  - You’re part of the way through. Pick up where you stopped.
   - A short lesson, about {minutes} minutes.
   - Keep going
   - Start the lesson
@@ -67,7 +67,7 @@ The words are in `packages/content/src/today`. This page is made from them by `p
   - What came in, what went out, how it felt. One tap on a quiet day.
   - Look back
   - Write about yesterday
-  - It's still open today, if you'd like to.
+  - It’s still open today, if you’d like to.
   - Open yesterday
   - Some things you were waiting on
   - Still thinking about it: {item}
@@ -83,24 +83,24 @@ The words are in `packages/content/src/today`. This page is made from them by `p
   - See the boxes
   - Open the question
   - Has your let-go pile left?
-  - {From: {item}.}{way}
+  - {Things from “{item}”.}{way}
   - Your monthly check
-  - Five short questions about how things are at home. There's no score.
+  - Five short questions about how things are at home. There’s no score.
   - Start the check
   - Nothing you need to do
   - Your look-back will be here tonight.
   - Done for today
-  - There's nothing else you need to do. Rest counts too.
+  - There’s nothing else you need to do. Rest counts too.
 - **let go:**
   - **left:** It has left
   - **tomorrow:** Ask me tomorrow
-  - **kept:** I'm keeping it
+  - **kept:** I’m keeping it
   - **said:**
     - **left:** Written down: it has left.
     - **tomorrow:** Clearing will ask again tomorrow.
     - **kept:** It stays. You decided.
   - **undo:** Undo
-- **more title:** If you'd like to do more
+- **more title:** If you’d like to do more
 - **help now:**
   - **title:** Right now
   - **items:**
@@ -111,7 +111,7 @@ The words are in `packages/content/src/today`. This page is made from them by `p
       - **title:** I want to sort a small area
       - **detail:** One spot, a few minutes
     - **stuck:**
-      - **title:** I'm stuck on one thing
+      - **title:** I’m stuck on one thing
       - **detail:** Find a thought that helps
 - **visitors:**
   - {first} and others
@@ -128,7 +128,7 @@ The words are in `packages/content/src/today`. This page is made from them by `p
 - **suggestion:**
   - Something on your safety list still needs a look.
   - Your look-backs show things coming in on several days lately.
-  - A few times lately, there wasn't a spot for something new.
+  - A few times lately, there wasn’t a spot for something new.
   - Your last two sorts felt hard. Smaller spots, more often, may feel easier.
   - Would you like to change your roadmap?
   - {reason} You could put this first: {habit}.
@@ -144,15 +144,15 @@ The words are in `packages/content/src/today`. This page is made from them by `p
 - It was going in the trash.
 - It was going to be sold.
 - It was going back.
-- Today's step: one Pause
+- Today’s step: one Pause
 - If something tempts you, start here before you decide. You can still take it.
 - Start a Pause
-- Today's step: one small area
+- Today’s step: one small area
 - A bag, a shelf or a corner. Ten minutes, and you can stop sooner.
 - Pick an area
-- Today's step: a spot for one thing
-- Pick one thing you're keeping and choose where it lives.
+- Today’s step: a spot for one thing
+- Pick one thing you’re keeping and choose where it lives.
 - Open your room
-- Today's step: a clear way
+- Today’s step: a clear way
 - Look at one door, path or heater. Moving things aside is enough.
 - Open the safety list

@@ -75,7 +75,7 @@ it("pages turn at the end of a sentence and lose no words", () => {
       for (const fits of [120, 200, 400]) {
         const pages = pagesOf(part, fits);
         expect(pages.join(" ")).toBe(part);
-        for (const page of pages) expect(page).toMatch(/[.?!]['"]?$/);
+        for (const page of pages) expect(page).toMatch(/[.?!]”?$/);
       }
 });
 

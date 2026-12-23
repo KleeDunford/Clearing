@@ -113,17 +113,17 @@ const notSaid = (n: number, what: string) =>
 export const patternWords = {
   title: "Patterns",
   intro:
-    "Everything here comes from what you've written down. It shows what has been, not what will be.",
+    "Everything here comes from what you’ve written down. It shows what has been, not what will be.",
   /** Above the headline sentences. */
-  source: "From what you've written down",
+  source: "From what you’ve written down",
   empty: {
     title: "Your patterns will show up here",
-    body: "As you look back in the evening, pause, and practice letting go, this page fills in. There's nothing extra to do.",
+    body: "As you look back in the evening, pause, and practice letting go, this page fills in. There’s nothing extra to do.",
     button: "Look back on today",
   },
   /** Some notes, but not enough yet for any picture. What each one needs is listed below it. */
   early: {
-    title: "You've made a start",
+    title: "You’ve made a start",
     body: "A pattern needs a few days of notes behind it. These come first.",
   },
   /** Above the pictures that need more notes, at the end of the page. */
@@ -161,10 +161,10 @@ export const patternWords = {
           ? `This thought has helped you ${count(h.times, "time")}: “${name}”`
           : `One thought has helped you ${count(h.times, "time")}.`;
       case "weeks":
-        return `You've practiced in ${count(h.weeks, "different week")} so far.`;
+        return `You’ve practiced in ${count(h.weeks, "different week")} so far.`;
       case "weekday":
         return h.isToday
-          ? `Things have tempted you or come in most often on ${WEEKDAYS[h.weekday]}s, and that's today. A Pause is there if you want one.`
+          ? `Things have tempted you or come in most often on ${WEEKDAYS[h.weekday]}s, and that’s today. A Pause is there if you want one.`
           : `Things have tempted you or come in most often on ${WEEKDAYS[h.weekday]}s.`;
       case "place":
         return `Things have tempted you most often ${PLACE[h.place].phrase}.`;
@@ -259,7 +259,7 @@ export const patternWords = {
         top === null
           ? "No one way stands out."
           : `${ROUTE[top]} ${top === "bought" ? "comes" : "come"} up most often.`,
-      missing: (n: number) => notSaid(n, "how it came to you wasn't written down"),
+      missing: (n: number) => notSaid(n, "how it came to you wasn’t written down"),
     },
     row: (label: string, n: number) => `${label}: ${count(n, "day")}`,
   },
@@ -307,13 +307,13 @@ export const patternWords = {
         ? `${FEELING[feeling]}: ${n} of ${count(days, "day")}`
         : `${FEELING[feeling]}: ${n} of ${count(days, "day")}, and ${other} of ${count(otherDays, "other day")}`,
     /** Always shown with this chart. */
-    caution: "These happened on the same day. That doesn't mean one led to the other.",
+    caution: "These happened on the same day. That doesn’t mean one led to the other.",
   },
 
   rooms: {
     title: "Your rooms",
-    about: "How well you can use each room for what it's for, from 1 to 5.",
-    axis: { top: "5: works the way you want", bottom: "1: can't be used right now" },
+    about: "How well you can use each room for what it’s for, from 1 to 5.",
+    axis: { top: "5: works the way you want", bottom: "1: can’t be used right now" },
     latest: (use: number | null) => (use === null ? "Not rated yet" : `Now: ${use} of 5`),
     summary: (from: number, to: number) =>
       to > from
@@ -329,7 +329,7 @@ export const patternWords = {
     title: "Weeks you practiced",
     about: "Looking back, pausing and sorting. Each one counts the same, whatever came of it.",
     series: { lookBacks: "Look-backs", practice: "Pausing and sorting" },
-    summary: (total: number) => `You've practiced in ${count(total, "different week")} so far.`,
+    summary: (total: number) => `You’ve practiced in ${count(total, "different week")} so far.`,
     row: (date: string, lookBacks: number, practice: number) =>
       `Week of ${date}: ${count(lookBacks, "look-back")}, paused or sorted ${count(practice, "time")}`,
     /** When there are more weeks than are shown. */
@@ -357,7 +357,7 @@ export const lessWords = {
         return offer.keep.length
           ? {
               title: "Fewer reminders?",
-              body: `${looked} It's becoming a habit. Clearing could remind you on ${listed(offer.keep.map((d) => `${WEEKDAYS[d]}s`))}, and leave the other evenings to you.`,
+              body: `${looked} It’s becoming a habit. Clearing could remind you on ${listed(offer.keep.map((d) => `${WEEKDAYS[d]}s`))}, and leave the other evenings to you.`,
               yes: "Remind me less",
               no: "Keep them as they are",
               done: "Done. You can change this in Settings any time.",
@@ -382,14 +382,14 @@ export const lessWords = {
         return offer.next
           ? {
               title: "Ready for the next habit?",
-              body: `From what you've written down, ${HABIT[offer.settled]} is becoming a habit. The next one on your roadmap is ${HABIT[offer.next]}.`,
+              body: `From what you’ve written down, ${HABIT[offer.settled]} is becoming a habit. The next one on your roadmap is ${HABIT[offer.next]}.`,
               yes: "Move on to the next one",
               no: "Stay with this one",
               done: `Next: ${HABIT[offer.next]}. Everything else stays open to you.`,
             }
           : {
               title: "You may not need Clearing every day",
-              body: "From what you've written down, all five habits are becoming yours. That's what Clearing is for. Come when it helps, and leave it alone when it doesn't.",
+              body: "From what you’ve written down, all five habits are becoming yours. That’s what Clearing is for. Come when it helps, and leave it alone when it doesn’t.",
               yes: "Good to know",
               no: "Keep things as they are",
               done: "Clearing is here whenever you want it.",

@@ -12,22 +12,22 @@ export const SUPPORTER_DAYS: CourseDay[] = [
     audience: "supporter",
     number: 1,
     title: "What is going on",
-    summary: "Why letting go is so hard for them, and what you can and can't change.",
+    summary: "Why letting go is so hard for them, and what you can and can’t change.",
     minutes: 5,
     closing:
-      "You know more now about why it's hard for them, and which half is yours to look after.",
+      "You know more now about why it’s hard for them, and which half is yours to look after.",
     required: true,
     habit: null,
     cards: [
       {
         id: "supporter-1-c1",
         kind: "insight",
-        title: "You're here because you care",
+        title: "You’re here because you care",
         spot: "hands",
         blocks: [
           {
             type: "text",
-            text: "It's hard to love someone whose home is filling up. You may be worried, angry and tired, all before breakfast. None of that makes you unkind.",
+            text: "It’s hard to love someone whose home is filling up. You may be worried, angry and tired, all before breakfast. None of that makes you unkind.",
           },
           {
             type: "text",
@@ -49,7 +49,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "text",
-            text: "So a full table isn't one job. It's a hundred hard decisions, waiting.",
+            text: "So a full table isn’t one job. It’s a hundred hard decisions, waiting.",
           },
           {
             type: "key",
@@ -67,11 +67,11 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         blocks: [
           {
             type: "text",
-            text: "When letting go is so hard that rooms can't be used, and it causes harm or distress, doctors may call it hoarding disorder. It's a recognized condition, and there is help for it.",
+            text: "When letting go is so hard that rooms can’t be used, and it causes harm or distress, doctors may call it hoarding disorder. It’s a recognized condition, and there is help for it.",
           },
           {
             type: "text",
-            text: "Whether it fits the person you care about is for a professional to say, not you or this app. The name can hurt, so it's best kept out of arguments. Use the words they use.",
+            text: "Whether it fits the person you care about is for a professional to say, not you or this app. The name can hurt, so it’s best kept out of arguments. Use the words they use.",
           },
         ],
         button: "Continue",
@@ -87,10 +87,10 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           {
             type: "items",
             items: [
-              "Feelings: it comforts me. It's part of who I am.",
-              "Memory: if it goes, I'll forget.",
-              "Control: it's mine, and I decide.",
-              "Not wasting: it's still good. Someone could use it.",
+              "Feelings: it comforts me. It’s part of who I am.",
+              "Memory: if it goes, I’ll forget.",
+              "Control: it’s mine, and I decide.",
+              "Not wasting: it’s still good. Someone could use it.",
             ],
           },
           {
@@ -114,7 +114,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             options: [
               {
                 value: "memory",
-                label: "“That was your grandmother's.”",
+                label: "“That was your grandmother’s.”",
                 reply:
                   "That sounds like memory. Asking about the person gets further than asking about the object.",
               },
@@ -126,19 +126,19 @@ export const SUPPORTER_DAYS: CourseDay[] = [
               },
               {
                 value: "control",
-                label: "“Don't touch my things.”",
+                label: "“Don’t touch my things.”",
                 reply:
-                  "That sounds like control. Keeping your hands off until you're asked is the best answer you can give.",
+                  "That sounds like control. Keeping your hands off until you’re asked is the best answer you can give.",
               },
               {
                 value: "emotional",
                 label: "“I love it. It makes me happy.”",
                 reply:
-                  "That sounds like feelings. You can agree that it's lovely and still talk about the path to the door.",
+                  "That sounds like feelings. You can agree that it’s lovely and still talk about the path to the door.",
               },
               {
                 value: "quiet",
-                label: "They don't talk about it",
+                label: "They don’t talk about it",
                 reply:
                   "Shame can make a person go quiet. Time together that has nothing to do with the house may help them talk.",
               },
@@ -174,7 +174,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         blocks: [
           {
             type: "text",
-            text: "You can't change how they feel about their things, how fast they go, or whether they start.",
+            text: "You can’t change how they feel about their things, how fast they go, or whether they start.",
           },
           { type: "text", text: "You can change:" },
           {
@@ -204,7 +204,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           {
             type: "write",
             id: "together",
-            label: "Something I'd like to do with them",
+            label: "Something I’d like to do with them",
             help: "A few words, or skip it.",
             placeholder: "Cards, a walk, a phone call about nothing",
           },
@@ -221,7 +221,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
     title: "What helps",
     summary: "How to help without deciding for them.",
     minutes: 5,
-    closing: "Ask first, think small, and let them decide. That's most of it.",
+    closing: "Ask first, think small, and let them decide. That’s most of it.",
     required: false,
     habit: null,
     cards: [
@@ -237,7 +237,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "text",
-            text: "It can feel slow to watch. But deciding is the skill they are practicing, and every decision you make for them is one they didn't get to try.",
+            text: "It can feel slow to watch. But deciding is the skill they are practicing, and every decision you make for them is one they didn’t get to try.",
           },
           { type: "key", text: "Nobody can do the practice for someone else." },
         ],
@@ -262,7 +262,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "text",
-            text: "This is often easier to agree on, too. You're asking to move things, not to lose them.",
+            text: "This is often easier to agree on, too. You’re asking to move things, not to lose them.",
           },
         ],
         button: "Continue",
@@ -276,7 +276,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         blocks: [
           {
             type: "text",
-            text: "Before you pick up, move or straighten anything, ask. Every time, even if you've known them for forty years.",
+            text: "Before you pick up, move or straighten anything, ask. Every time, even if you’ve known them for forty years.",
           },
           {
             type: "items",
@@ -306,7 +306,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "text",
-            text: "Ten minutes is plenty. Stop when they want to stop, even if it's going well. Ending while it still feels all right can make it easier to start again.",
+            text: "Ten minutes is plenty. Stop when they want to stop, even if it’s going well. Ending while it still feels all right can make it easier to start again.",
           },
         ],
         button: "Continue",
@@ -345,7 +345,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "text",
-            text: "If they get upset, you don't have to fix it. Strong feelings tend to rise and then ease. “I'm here. Take your time” is enough.",
+            text: "If they get upset, you don’t have to fix it. Strong feelings tend to rise and then ease. “I’m here. Take your time” is enough.",
           },
         ],
         button: "Continue",
@@ -360,7 +360,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           {
             type: "example",
             title: "An invented example",
-            text: "Picture helping someone like Sam, your brother. He's holding a blue jacket that stopped fitting years ago. “I'm not sure,” he says.",
+            text: "Picture helping someone like Sam, your brother. He’s holding a blue jacket that stopped fitting years ago. “I’m not sure,” he says.",
           },
           {
             type: "pick",
@@ -381,15 +381,15 @@ export const SUPPORTER_DAYS: CourseDay[] = [
               },
               {
                 value: "fact",
-                label: "“You haven't worn that in years.”",
+                label: "“You haven’t worn that in years.”",
                 reply:
                   "True, and Sam knows it. Now the talk is about who is right. A question keeps it about the jacket.",
               },
               {
                 value: "decide",
-                label: "“Let it go. You'll feel better.”",
+                label: "“Let it go. You’ll feel better.”",
                 reply:
-                  "You may be right. But now it's your decision, not his. A question hands it back.",
+                  "You may be right. But now it’s your decision, not his. A question hands it back.",
               },
             ],
           },
@@ -409,12 +409,12 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             question: "Which could you offer this week?",
             options: [
               { value: "company", label: "Keep them company while they sort" },
-              { value: "carry", label: "Drop off what they've decided to give away" },
+              { value: "carry", label: "Drop off what they’ve decided to give away" },
               { value: "alarms", label: "Check the smoke alarms together" },
-              { value: "fun", label: "Do something that isn't about the house" },
+              { value: "fun", label: "Do something that isn’t about the house" },
             ],
             reply:
-              "Say it once, lightly, and let them answer in their own time. If it's a no, the offer still did some good.",
+              "Say it once, lightly, and let them answer in their own time. If it’s a no, the offer still did some good.",
           },
           { type: "tool", route: "/share", label: "Find the words" },
         ],
@@ -447,7 +447,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "text",
-            text: "You may have done one or two. That doesn't make you the villain, and it isn't too late. There is a card for that near the end.",
+            text: "You may have done one or two. That doesn’t make you the villain, and it isn’t too late. There is a card for that near the end.",
           },
         ],
         button: "Continue",
@@ -456,17 +456,17 @@ export const SUPPORTER_DAYS: CourseDay[] = [
       {
         id: "supporter-3-c2",
         kind: "insight",
-        title: "The surprise clean-out",
+        title: "A home cleared as a surprise",
         spot: "door",
         blocks: [
           {
             type: "example",
             title: "An invented example",
-            text: "Someone like Rosa comes home from the hospital to a bare living room. Her daughter took two days off work to do it. Rosa doesn't see a gift. She sees that her things are gone, and who took them.",
+            text: "Someone like Rosa comes home from the hospital to a bare living room. Her daughter took two days off work to do it. Rosa doesn’t see a gift. She sees that her things are gone, and who took them.",
           },
           {
             type: "text",
-            text: "A clean-out nobody asked for can end their trust in you, and the rooms often fill up again. Deciding is still as hard as it was before.",
+            text: "Clearing a home when nobody asked can end their trust in you, and the rooms often fill up again. Deciding is still as hard as it was before.",
           },
         ],
         button: "Continue",
@@ -502,11 +502,11 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         blocks: [
           {
             type: "text",
-            text: "“Clear this by Sunday or I'm not coming back.” A threat may bring a rush of panic. It rarely brings trust, and the next offer of help is harder to accept.",
+            text: "“Clear this by Sunday or I’m not coming back.” A threat may bring a rush of panic. It rarely brings trust, and the next offer of help is harder to accept.",
           },
           {
             type: "text",
-            text: "A limit is different. It's about what you will do, and you can say it calmly: “I can't stay over while the hall is blocked. I'd love to take you to lunch.”",
+            text: "A limit is different. It’s about what you will do, and you can say it calmly: “I can’t stay over while the hall is blocked. I’d love to take you to lunch.”",
           },
         ],
         button: "Continue",
@@ -520,7 +520,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         blocks: [
           {
             type: "text",
-            text: "It's one broken toaster. They'd never know. But people often do know, and from then on, anything they can't find is something you might have taken.",
+            text: "It’s one broken toaster. They’d never know. But people often do know, and from then on, anything they can’t find is something you might have taken.",
           },
           {
             type: "text",
@@ -545,11 +545,11 @@ export const SUPPORTER_DAYS: CourseDay[] = [
               "Say what you did. “I threw out your magazines while you were away.”",
               "Say sorry, and leave out the reasons.",
               "If you still have any of it, offer it back.",
-              "Say what happens now. “I won't move or throw out anything unless you ask me to.”",
+              "Say what happens now. “I won’t move or throw out anything unless you ask me to.”",
               "Then keep to it.",
             ],
           },
-          { type: "text", text: "They may be angry for a while. That's allowed." },
+          { type: "text", text: "They may be angry for a while. That’s allowed." },
         ],
         button: "Continue",
         evidence: ["F17", "F18"],
@@ -563,7 +563,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           {
             type: "example",
             title: "An invented example",
-            text: "You're visiting someone like your mother. A paper bag full of old letters is leaning on the stove. She's in the other room.",
+            text: "You’re visiting someone like your mother. A paper bag full of old letters is leaning on the stove. She’s in the other room.",
           },
           {
             type: "pick",
@@ -580,13 +580,13 @@ export const SUPPORTER_DAYS: CourseDay[] = [
                 value: "take",
                 label: "Take the bag out with you when you leave",
                 reply:
-                  "The stove would be safe, and one day she'd look for those letters. Asking takes a minute and keeps her trust.",
+                  "The stove would be safe, and one day she’d look for those letters. Asking takes a minute and keeps her trust.",
               },
               {
                 value: "quiet",
                 label: "Say nothing and keep the peace",
                 reply:
-                  "Often that's wise. Paper on a stove is different, because it's about fire. A calm word is worth it.",
+                  "Often that’s wise. Paper on a stove is different, because it’s about fire. A calm word is worth it.",
               },
             ],
           },
@@ -603,7 +603,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           {
             type: "pick",
             id: "putDown",
-            question: "Is there one you'd like to put down this week?",
+            question: "Is there one you’d like to put down this week?",
             options: [
               { value: "argue", label: "Arguing over objects" },
               { value: "secret", label: "Taking things out without asking" },
@@ -643,7 +643,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "text",
-            text: "You're allowed to be tired of it. You're allowed a good day that has nothing to do with it. Resting isn't giving up on them.",
+            text: "You’re allowed to be tired of it. You’re allowed a good day that has nothing to do with it. Resting isn’t giving up on them.",
           },
         ],
         button: "Continue",
@@ -657,14 +657,14 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         blocks: [
           {
             type: "text",
-            text: "A limit says what you will do. It isn't a punishment, and it doesn't need a speech.",
+            text: "A limit says what you will do. It isn’t a punishment, and it doesn’t need a speech.",
           },
           {
             type: "items",
             items: [
               "“I can help for an hour on Saturdays.”",
-              "“I can't store any more boxes at my place.”",
-              "“I can't lend money for this.”",
+              "“I can’t store any more boxes at my place.”",
+              "“I can’t lend money for this.”",
             ],
           },
           {
@@ -684,8 +684,8 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           {
             type: "twoSides",
             id: "limits",
-            left: "I'm glad to",
-            right: "I can't",
+            left: "I’m glad to",
+            right: "I can’t",
             help: "A few words on each side. This is for you, not for them.",
           },
         ],
@@ -704,7 +704,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "text",
-            text: "Begin with one. If things land there again, ask where they'd like them to go, the way you would the first time.",
+            text: "Begin with one. If things land there again, ask where they’d like them to go, the way you would the first time.",
           },
         ],
         button: "Continue",
@@ -713,7 +713,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
       {
         id: "supporter-4-c5",
         kind: "insight",
-        title: "When it can't wait",
+        title: "When it can’t wait",
         spot: "phone",
         blocks: [
           {
@@ -722,15 +722,15 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "text",
-            text: "If they talk about not wanting to live, call or text 988 with them (in the US).",
+            text: "In the US, if they talk about not wanting to live, call or text 988 with them.",
           },
           { type: "text", text: "Going at their pace has limits. Get help if:" },
           {
             type: "items",
             items: [
-              "a child or a frail person isn't safe",
+              "a child or a frail person isn’t safe",
               "the way out is blocked, or something could burn",
-              "there's no working toilet, water or heat",
+              "there’s no working toilet, water or heat",
               "there are more animals than anyone can care for",
             ],
           },
@@ -747,12 +747,12 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         blocks: [
           {
             type: "text",
-            text: "Getting help when someone could be hurt isn't a betrayal. It lands better when it isn't a secret.",
+            text: "Getting help when someone could be hurt isn’t a betrayal. It lands better when it isn’t a secret.",
           },
           {
             type: "items",
             items: [
-              "If it's safe to, tell them first: “I'm worried about the stove, so I'm going to ask for advice.”",
+              "If it’s safe to, tell them first: “I’m worried about the stove, so I’m going to ask for advice.”",
               "Call the people whose job it is: a doctor, the fire department, or local services for children or older adults.",
               "Ask that they be part of every decision they can be.",
             ],
@@ -775,7 +775,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             type: "items",
             numbered: true,
             items: [
-              "Find the date, and what exactly they are asking for. Don't miss a court date.",
+              "Find the date, and what exactly they are asking for. Don’t miss a court date.",
               "Call legal aid or a housing advice line before that date. Ask if more time is possible.",
               "Start with the way out, the stove and the heaters.",
             ],
@@ -787,16 +787,16 @@ export const SUPPORTER_DAYS: CourseDay[] = [
       {
         id: "supporter-4-c8",
         kind: "insight",
-        title: "If it doesn't change",
+        title: "If it doesn’t change",
         spot: "path",
         blocks: [
           {
             type: "text",
-            text: "Some people aren't ready. Some go slowly, for years. You can be patient and kind and do all of this well, and the rooms may still be full.",
+            text: "Some people aren’t ready. Some go slowly, for years. You can be patient and kind and do all of this well, and the rooms may still be full.",
           },
           {
             type: "text",
-            text: "That isn't your fault, and it isn't yours to finish. A clear way to the door is real progress. So is a visit where nobody fought.",
+            text: "That isn’t your fault, and it isn’t yours to finish. A clear way to the door is real progress. So is a visit where nobody fought.",
           },
         ],
         button: "Continue",
