@@ -124,6 +124,8 @@ const category = word<SortCategory>({
   books: true,
   craft: true,
   electronics: true,
+  tools: true,
+  furniture: true,
   gifts: true,
   keepsakes: true,
   mixed: true,
@@ -286,6 +288,7 @@ const SHAPES: { [C in Checked]: Check } = {
     maybeBoxId: maybe(ref),
     stoppedEarly: flag,
     firstTry: flag,
+    unfinished: optional(flag),
   }),
   maybeBoxes: shape<Collections["maybeBoxes"]>({
     ...stamped,

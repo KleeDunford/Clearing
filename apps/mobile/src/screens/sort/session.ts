@@ -16,6 +16,7 @@ export interface StepProps {
   move: (to: (draft: SortDraft, at: Ms) => SortDraft) => void;
   /** What the session brought to the clearing. Empty until it is saved. */
   reward: string;
+  /** Closes it from the last page, with whatever was changed there. */
   leave: () => void;
 }
 
@@ -89,6 +90,12 @@ export function useSortSession(first: SortDraft, onLeave: () => void) {
     onLeave();
   }, [onLeave]);
 
+  /** Closes at any point. After the end, whatever they went back and changed is saved too. */
+  const close = () => {
+    if (latest.current.is === "changed") save(latest.current.draft);
+    leave();
+  };
+
   return {
     step: {
       draft,
@@ -98,15 +105,11 @@ export function useSortSession(first: SortDraft, onLeave: () => void) {
       },
       move,
       reward,
-      leave,
+      leave: close,
     } as StepProps,
     /** False when there is nothing to lose by closing. */
     asksBeforeClosing: () => !saved && hasBegun(draft, first),
-    /** Closes at any point. After the end, whatever they went back and changed is saved too. */
-    close: () => {
-      if (saved) save(draft);
-      leave();
-    },
+    close,
     keepAndLeave: () => {
       keep(stopped(draft));
       leave();

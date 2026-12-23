@@ -145,15 +145,20 @@ import {
 import { answerSafety, SAFETY_ITEMS, safetySteps, supportNeeded } from "../safety";
 import { shareIdeas } from "../share";
 import {
+  markPlace,
   newSortDraft,
+  putDownSort,
   SORT_LADDER,
   sortBack,
   sortNext,
+  sortOpen,
   sortResume,
   sortSkip,
   sortStep,
+  sortStop,
   sortToEnd,
   saveSort,
+  startedPlaces,
   suggestSession,
 } from "../sort";
 import type { SortDraft, SortPile } from "../sort";
@@ -482,8 +487,9 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
           ...d,
           peak: chance(0.8) ? rating() : null,
           end: chance(0.8) ? rating() : null,
-          piles: some<SortPile>(["keep", "letGo", "letGo", "maybe"]),
         };
+      if (step === "piles")
+        d = { ...d, piles: some<SortPile>(["keep", "letGo", "letGo", "maybe"]) };
       if (step === "notes") d = { ...d, hardest: text(), easier: text(), beliefs: some(BELIEFS) };
       if (step === "plan" && d.plan)
         d = { ...d, plan: { way: one(WAYS), when: addDays(today(), upTo(7)) } };
@@ -493,6 +499,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
           maybe: { ...d.maybe, label: text(), revisitOn: addDays(today(), 1 + upTo(9)) },
         };
       if (step === "after" && chance(0.2)) d = sortToEnd(d, now);
+      else if (step === "sorting" && chance(0.2)) d = sortStop(d, now);
       else if (step !== "guess" && chance(0.1)) d = sortBack(d, now);
       else if (step !== "guess" && chance(0.1)) d = sortSkip(d, now);
       else d = sortNext(d, now);
@@ -502,6 +509,12 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     if (sortStep(d) !== "done") return;
     const count = practiceCount(data);
     twice(() => [...saveSort(data, d, now), ...dropDraft(data, "sort")]);
+    if (chance(0.3)) {
+      const opened = sortOpen(d, chance(0.5) ? "after" : "notes", now);
+      must(sortStep(sortBack(opened, now)) === "done", "back from what was opened is the end");
+      d = { ...sortToEnd(opened, now), hardest: text() };
+      twice(() => saveSort(data, d, now));
+    }
     const began = d.predicted !== null || d.trail.includes("sorting");
     must(practiceCount(data) === count + (began ? 1 : 0), "one session, one record");
     if (chance(0.1)) {
@@ -509,6 +522,14 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
       const changed = { ...d, piles: some<SortPile>(["letGo", "maybe"]) };
       twice(() => saveSort(data, changed, now));
     }
+  };
+  const spotFinished = () => {
+    const [place] = startedPlaces(data);
+    if (!place) return;
+    if (!place.sortId) return void commit(putDownSort(data));
+    const id = place.sortId;
+    twice(() => markPlace(data, id, false, now));
+    if (chance(0.3)) twice(() => markPlace(data, id, true, now));
   };
   const pileLeft = () => {
     const planned = list(data, "sorts").filter((s) => s.letGoPlan && !s.letGoPlan.done);
@@ -666,6 +687,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     ["pause", 3, pause],
     ["decideWaiting", 1, decideWaiting],
     ["sort", 3, sort],
+    ["spotFinished", 0.5, spotFinished],
     ["pileLeft", 1, pileLeft],
     ["maybe", 1, maybe],
     ["rooms", 3, rooms],
@@ -846,6 +868,7 @@ export function check(data: Data, now: Ms, joined = false) {
     safetySteps(data),
     supportNeeded(data),
     suggestSession(data, now),
+    startedPlaces(data),
   ].forEach(freeze);
 }
 

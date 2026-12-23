@@ -1,22 +1,26 @@
-import { isDueBox } from "@clearing/core";
+import { isDueBox, maybeLookAt } from "@clearing/core";
 import type { MaybeBox } from "@clearing/core";
 import { maybeWords } from "@clearing/content/maybe";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Button, Empty, Screen } from "@/components";
 import { StepSwap } from "@/components/motion";
-import { useData, useToday } from "@/data";
+import { store, useData, useToday } from "@/data";
 import { BoxForm } from "./box-form";
 import { BoxPage } from "./box-page";
 import { Look } from "./look";
 import { Saved } from "./saved";
 
-/** /maybe/<id>, and /maybe/new to start one. A box whose day has come goes straight to the question. */
+/**
+ * /maybe/<id>, and /maybe/new to start one. A box whose day has come goes straight to the question,
+ * and so does one they had begun to answer.
+ */
 export function MaybeRevisitScreen({ id }: { id: string }) {
   const router = useRouter();
   const today = useToday();
   const box = useData().maybeBoxes[id];
-  const start = (b: MaybeBox | undefined) => (b && isDueBox(b, today) ? "look" : "page");
+  const start = (b: MaybeBox | undefined) =>
+    b && (isDueBox(b, today) || maybeLookAt(store.getData(), b.id)) ? "look" : "page";
   const [view, setView] = useState<"page" | "look" | "change">(() => start(box));
   const [made, setMade] = useState<MaybeBox | null>(null);
   const left = useRef(false);

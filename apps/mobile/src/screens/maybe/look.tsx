@@ -1,25 +1,33 @@
-import { addDays, applyChanges, maybeRevisitDate, put, revisitMaybeBox } from "@clearing/core";
-import type { DateKey, MaybeAnswer, MaybeBox } from "@clearing/core";
+import {
+  addDays,
+  applyChanges,
+  keepMaybeLook,
+  maybeRevisitDate,
+  put,
+  revisitMaybeBox,
+} from "@clearing/core";
+import type { MaybeBox } from "@clearing/core";
 import { maybeFinish, maybeWords, neededLabels, nextLabels } from "@clearing/content/maybe";
-import { flowWords, toOptions } from "@clearing/content/pause";
+import { toOptions } from "@clearing/content/pause";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, ChoiceList, Field, Flow, T } from "@/components";
+import { ChoiceList, Field, Flow, Group, Groups, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Enter, Settle } from "@/components/motion";
 import { commit, store, useToday } from "@/data";
+import { LeaveSheet } from "@/screens/sort/leave-sheet";
 import { now } from "@/services/clock";
-import { space } from "@/theme";
+import { size, space } from "@/theme";
 import { BoxLabel } from "./box-fields";
 import { DateChoice } from "./date-choice";
+import { useKeptLook } from "./kept-look";
 
 const words = maybeWords.revisit;
-type Step = "needed" | "next" | "finish";
 
 /**
  * The day a box comes up. First what they already know without opening it, then what happens to it.
- * Nothing is saved before the end, and leaving earlier leaves the box as it was. From the end they
- * can go back and answer differently: the new answer replaces the old one.
+ * The box itself changes only when they save, and what they have said so far is kept until then.
+ * From the end they can go back and answer differently: the new answer replaces the old one.
  */
 export function Look({
   box,
@@ -35,37 +43,55 @@ export function Look({
 }) {
   const today = useToday();
   const [unanswered] = useState(box);
-  const [step, setStep] = useState<Step>("needed");
-  const [asked, setAsked] = useState(false);
-  const [needed, setNeeded] = useState<"no" | "yes" | null>(null);
-  const [next, setNext] = useState<MaybeAnswer["next"] | null>(null);
-  const [until, setUntil] = useState<DateKey>(maybeRevisitDate(today));
-  const [note, setNote] = useState(box.note);
+  const { look, edit, stopKeeping, hasChanged } = useKeptLook(box, today);
+  const [saved, setSaved] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const { needed, next, until, note } = look;
 
-  const go = (to: Step) => {
-    setAsked(false);
-    setStep(to);
-  };
   const save = () => {
-    if (!needed || !next) return setAsked(true);
-    const answer = { needed: needed === "yes", next, revisitOn: until, note };
+    if (needed === null || !next) return;
     const before = applyChanges(store.getData(), [put("maybeBoxes", unanswered)]);
-    void commit(revisitMaybeBox(before, box.id, answer, now()));
-    go("finish");
+    void commit([
+      ...revisitMaybeBox(before, box.id, { needed, next, revisitOn: until, note }, now()),
+      ...keepMaybeLook(store.getData(), box.id, null, now()),
+    ]);
+    stopKeeping();
+    setSaved(true);
   };
-  const ask = (answer: unknown) =>
-    asked && !answer ? (
-      <T center accessibilityLiveRegion="polite">
-        {words.missing}
-      </T>
-    ) : null;
+  /** After the end, whatever they went back and changed is saved too. */
+  const go = (away: () => void) => {
+    if (saved && hasChanged()) save();
+    away();
+  };
 
-  if (step === "needed")
+  if (ended) {
+    const { title, body } = maybeFinish(box);
     return (
       <Flow
-        step={step}
-        progress={0}
-        onBack={onBack}
+        step="finish"
+        progress={{ at: 3, of: 3 }}
+        onBack={() => setEnded(false)}
+        onClose={onLeave}
+        above={
+          <Settle>
+            <Spot name="box" size={140} trim />
+          </Settle>
+        }
+        title={title}
+        next={{ label: maybeWords.done, onPress: onLeave }}
+      >
+        <T>{body}</T>
+      </Flow>
+    );
+  }
+
+  if (look.step === "needed")
+    return (
+      <Flow
+        step="needed"
+        progress={{ at: 1, of: 3 }}
+        onBack={() => go(onBack)}
         action={{ icon: "edit-2", label: maybeWords.change, onPress: onChange }}
         above={
           <View style={styles.label}>
@@ -79,82 +105,80 @@ export function Look({
         }
         title={words.neededLabel}
         help={words.neededHelp}
-        footer={
-          <>
-            {ask(needed)}
-            <Button label={flowWords.next} onPress={() => (needed ? go("next") : setAsked(true))} />
-            <Button kind="quiet" label={words.notNow} onPress={onBack} />
-          </>
-        }
+        next={{ needs: needed === null && words.missing, onPress: () => edit({ step: "next" }) }}
+        skip={{ label: words.notNow, onPress: () => go(onLeave) }}
       >
         <ChoiceList
           label={words.neededLabel}
           options={toOptions(neededLabels)}
-          value={needed}
-          onChange={setNeeded}
+          value={needed === null ? null : needed ? "yes" : "no"}
+          onChange={(said) => edit({ needed: said === "yes" })}
         />
       </Flow>
     );
 
-  if (step === "next")
-    return (
-      <Flow
-        step={step}
-        progress={0.5}
-        onBack={() => go("needed")}
-        onClose={onLeave}
-        title={words.nextLabel}
-        footer={
-          <>
-            {ask(next)}
-            <Button label={words.save} onPress={save} />
-          </>
-        }
-      >
-        <ChoiceList
-          label={words.nextLabel}
-          options={toOptions(nextLabels(needed === "yes"))}
-          value={next}
-          onChange={setNext}
-        />
-        {next === "waitMore" ? (
-          <Enter style={styles.date}>
-            <T as="label">{words.dateLabel}</T>
-            <DateChoice
-              label={words.dateLabel}
-              choices={[{ value: maybeRevisitDate(today), label: maybeWords.form.month }]}
-              ownLabel={maybeWords.form.ownDate}
-              min={addDays(today, 1)}
-              value={until}
-              onChange={setUntil}
-            />
-          </Enter>
-        ) : null}
-        <Field label={words.noteLabel} value={note} onChangeText={setNote} multiline />
-      </Flow>
-    );
-
-  const { title, body } = maybeFinish(box);
   return (
-    <Flow
-      step={step}
-      progress={1}
-      onBack={() => go("next")}
-      onClose={onLeave}
-      above={
-        <Settle>
-          <Spot name="box" size={140} />
-        </Settle>
-      }
-      title={title}
-      footer={<Button label={maybeWords.done} onPress={onLeave} />}
-    >
-      <T>{body}</T>
-    </Flow>
+    <>
+      <Flow
+        step="next"
+        progress={{ at: 2, of: 3 }}
+        onBack={() => edit({ step: "needed" })}
+        onClose={() => (saved ? go(onLeave) : setClosing(true))}
+        over={box.label || maybeWords.noName}
+        title={words.nextLabel}
+        next={{
+          label: words.save,
+          needs: !next && words.missing,
+          onPress: () => {
+            save();
+            setEnded(true);
+          },
+        }}
+      >
+        <Groups>
+          <ChoiceList
+            label={words.nextLabel}
+            options={toOptions(nextLabels(!!needed))}
+            value={next}
+            onChange={(picked) => edit({ next: picked })}
+          />
+          {next === "waitMore" ? (
+            <Enter>
+              <Group label={words.dateLabel}>
+                <DateChoice
+                  label={words.dateLabel}
+                  choices={[{ value: maybeRevisitDate(today), label: maybeWords.form.month }]}
+                  ownLabel={maybeWords.form.ownDate}
+                  min={addDays(today, 1)}
+                  value={until}
+                  onChange={(day) => edit({ until: day })}
+                />
+              </Group>
+            </Enter>
+          ) : null}
+          <Field
+            label={words.noteLabel}
+            value={note}
+            onChangeText={(text) => edit({ note: text })}
+            multiline
+          />
+        </Groups>
+      </Flow>
+      <LeaveSheet
+        open={closing}
+        onStay={() => setClosing(false)}
+        // It is kept as the page goes away.
+        onKeep={onLeave}
+        onDrop={() => {
+          stopKeeping();
+          void commit(keepMaybeLook(store.getData(), box.id, null, now()));
+          onLeave();
+        }}
+      />
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  label: { gap: space.m, paddingBottom: space.s },
-  date: { gap: space.m },
+  label: { gap: space.m, paddingBottom: space.s, maxWidth: size.control },
 });
