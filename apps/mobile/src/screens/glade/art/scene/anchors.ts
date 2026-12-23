@@ -10,6 +10,7 @@
  * the box is between 0.6 and 1.55 times as wide as it is tall. Below 0.6 the sides start to go.
  */
 import type { AreaId } from "@clearing/core";
+import { STANDS_AT } from "../visitors/art";
 
 export const VIEW = { width: 780, height: 560 } as const;
 export const SAFE = { left: 222, right: 558, top: 50, bottom: 530 } as const;
@@ -81,11 +82,11 @@ export function toScreen(point: { x: number; y: number }, width: number, height:
 }
 
 /**
- * The square to draw a thing or a visitor in, in screen points, ready for an absolute style: it
- * stands on the anchor with its bottom edge. `base` is THING_SIZE or VISITOR_SIZE.
+ * The square to draw a thing or a visitor in, in screen points, ready for an absolute style. Its
+ * feet, STANDS_AT of the way down, are on the anchor. `base` is THING_SIZE or VISITOR_SIZE.
  */
 export function boxAt(spot: Spot, base: number, width: number, height: number) {
   const size = base * spot.scale * fit(width, height).scale;
   const { x, y } = toScreen(spot, width, height);
-  return { left: x - size / 2, top: y - size, size };
+  return { left: x - size / 2, top: y - size * STANDS_AT, size };
 }

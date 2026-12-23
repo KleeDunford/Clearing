@@ -149,12 +149,16 @@ export const glade = {
   },
   nobodyYet:
     "Nobody has been by yet. When you look back on a day, the spring fills, and somebody comes to drink.",
+  /** In the evening, when the spring is low. */
+  lookBack: "Look back on today",
 
   visitors: {
     title: "Who's here",
     listen: (id: string) => `Listen to ${theVisitor(id)}`,
     /** Shown beside a visitor the person has not listened to yet. */
     unread: "Has something to say",
+    /** They have been listened to, and what they asked is still open. */
+    asking: "Has a question for you",
     next: "Next",
     done: "Done",
     reading: "Some visitors have the next part of a story. Others come for the company.",
@@ -164,6 +168,9 @@ export const glade = {
     line: "Every part you've heard is here to read again.",
     empty: "When you've heard part of a story, you can read it again here.",
     part: (n: number) => `Part ${n}`,
+    /** Under a visitor's picture: how much of the story has been told. */
+    far: (heard: number, over: boolean) =>
+      over ? "The whole story" : count(heard, "part so far", "parts so far"),
     going: "There's more to come.",
     over: "That's the whole story. They still come by.",
   },
@@ -193,6 +200,8 @@ export const glade = {
     kept: (thingId: string) => `You decided. ${sentence(thingWords(thingId).the)} stays.`,
   },
   passOn: {
+    start: "Pass something on",
+    which: "What would you like to pass on?",
     title: (thingId: string) => `Pass on ${thingWords(thingId).the}`,
     line: "It goes to somebody who's here now, and they'll write you a note. It's theirs after that.",
     to: (visitorId: string) => `Give it to ${theVisitor(visitorId)}`,
@@ -208,7 +217,8 @@ export const glade = {
 
   seeds: {
     title: "Seeds",
-    have: (n: number) => (n ? `You have ${seedCount(n)}.` : "No seeds yet."),
+    have: (n: number) => (n ? `You have ${seedCount(n)}.` : "No seeds at the moment."),
+    open: "What seeds are for",
     from: "Seeds come from looking back on your day, and from practice: pausing before something comes in, or sorting a small area. A hard day earns the same as an easy one. What you kept or brought home makes no difference.",
     /** Above the two lines from `milestoneLine`. */
     next: "Coming up",
