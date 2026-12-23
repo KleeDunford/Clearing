@@ -20,7 +20,7 @@ Use the Node version in `.nvmrc`, then `corepack enable && pnpm install --frozen
 | Command                                                         | What it does                                                                                                                              |
 | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm web`                                                      | Runs the app in a browser                                                                                                                 |
-| `pnpm verify`                                                   | Lint, types, tests and a web build: all that CI runs. 4 to 6 minutes. Run it before every push.                                           |
+| `pnpm verify`                                                   | Lint, types, tests and a web build: all that CI runs. About 4 minutes. Run it before every push.                                          |
 | `pnpm --filter @clearing/<core, content or mobile> test <file>` | The tests of one part, while you work                                                                                                     |
 | `pnpm --filter @clearing/supabase test:db`                      | The database rules. Needs PostgreSQL 16. Not in `verify`.                                                                                 |
 | `pnpm format`                                                   | Prettier on the code. For Markdown you wrote: `npx prettier --write <file>`.                                                              |
@@ -40,6 +40,16 @@ Use the Node version in `.nvmrc`, then `corepack enable && pnpm install --frozen
 - Kody approves words line by line. Say which lines you changed.
 - Never commit secrets, `.env` files, screenshots or build output.
 - Dashwood is a different repo. Copy ideas from it, never change it from here.
+
+## Known faults
+
+Seen on 2026-12-23 and not fixed. Take the line out when you fix it.
+
+- Settings, Backup says "Everything from the file is here" without waiting for the save, so it can be wrong on a full device (`screens/settings/backup/restore.tsx`).
+- `/room/constructor`, `/maybe/constructor` and `/reflect/constructor` open the "Something went wrong" screen, not "That page isn't here".
+- `/history?removed=<date>` says a look-back was deleted when there never was one.
+- Text fields leave the browser's own suggestions on (`components/field.tsx`), so a shared computer might offer earlier words again. Nobody has seen it happen.
+- `pnpm audit --prod` lists 15 results, in build tools or behind `react-native-svg`. None looked reachable from the web app. The phone builds weren't checked. Expo's own command still calls `cdp.expo.dev` during a build, even with telemetry off. The app never does.
 
 ## Kody decides
 
