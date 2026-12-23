@@ -1,6 +1,7 @@
 import { kitWords } from "@clearing/content/kit";
 import { profileOf } from "@clearing/core";
 import { Redirect, Tabs } from "expo-router";
+import { useWindowDimensions } from "react-native";
 import { Icon } from "@/components";
 import type { IconName } from "@/components";
 import { useData } from "@/data";
@@ -17,6 +18,8 @@ const TABS: { name: string; title: string; icon: IconName; supporter: boolean }[
 
 export default function TabsLayout() {
   const { color, textScale } = useTheme();
+  // On the narrowest phones five labels have room for ordinary letters and no more.
+  const labelScale = useWindowDimensions().width < 360 ? 1 : Math.min(textScale, 1.15);
   const profile = profileOf(useData());
   const supporter = profile.audience === "supporter";
   // Only the tabs wait for the welcome. Help and the tools open from any link, at any time.
@@ -27,7 +30,7 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: color.brand,
         tabBarInactiveTintColor: color.inkQuiet,
-        tabBarLabelStyle: { fontFamily: font.sansBold, fontSize: 13 * Math.min(textScale, 1.15) },
+        tabBarLabelStyle: { fontFamily: font.sansBold, fontSize: 13 * labelScale },
         tabBarStyle: { backgroundColor: color.card, borderTopColor: color.line, minHeight: 64 },
         tabBarItemStyle: { minHeight: 56 },
         sceneStyle: { backgroundColor: color.page },

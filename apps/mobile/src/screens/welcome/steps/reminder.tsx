@@ -4,8 +4,8 @@ import { clockLabel } from "@clearing/content/settings";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Chips, Icon, Notice, T, Tap } from "@/components";
-import { Spot } from "@/components/art";
 import { radius, space, useTheme } from "@/theme";
+import { Drawing } from "../drawing";
 import type { Onramp } from "../use-onramp";
 import type { ReminderOffer } from "../use-reminder-offer";
 import type { StepView } from "./view";
@@ -14,7 +14,7 @@ const words = onramp.reminder;
 
 export function reminder({ skip }: Onramp, offer: ReminderOffer): StepView {
   return {
-    above: <Spot name="lamp" size={112} />,
+    above: <Drawing name="lamp" />,
     title: words.title,
     help: words.body,
     body: offer.blocked ? (

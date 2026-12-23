@@ -26,16 +26,17 @@ const DIM: Record<GladePhase, GladePhase> = {
 export function GladePicture({
   areas = ["glade"],
   spring = "full",
-  share = 0.26,
+  others,
 }: Partial<Pick<GladeSceneProps, "areas" | "spring">> & {
-  /** The most of the screen's height it may take: on a small phone it gives way to the words. */
-  share?: number;
+  /** The height everything else on the screen needs. The picture gives way to it, down to a strip. */
+  others: number;
 }) {
-  const { isDark, calm } = useTheme();
+  const { isDark, calm, textScale } = useTheme();
   const window = useWindowDimensions();
   const [width, setWidth] = useState(Math.min(window.width - 44, size.page));
   const phase = LIGHT[dayPartFor(useNow())];
-  const height = Math.round(Math.min(width * 0.8, window.height * share));
+  const left = Math.max(window.height - others * textScale, 110);
+  const height = Math.round(Math.min(width * 0.8, left));
   return (
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={styles.frame}>
       <GladeScene

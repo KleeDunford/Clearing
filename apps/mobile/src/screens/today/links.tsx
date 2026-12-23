@@ -1,7 +1,7 @@
 import { today as words } from "@clearing/content/today";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Icon, T, Tap } from "@/components";
 import type { IconName } from "@/components";
 import { radius, space, useTheme } from "@/theme";
@@ -16,18 +16,20 @@ const LINKS: { label: string; icon: IconName; route: Href }[] = [
 /** The foot of the page: everything else there is. */
 export function Links() {
   const router = useRouter();
-  const { color } = useTheme();
+  const { color, textScale } = useTheme();
+  // Side by side while the words fit on a line, one under the other when they don't.
+  const across = useWindowDimensions().width / textScale >= 350;
   return (
-    <View style={[styles.links, { borderTopColor: color.line }]}>
+    <View style={[styles.links, across && styles.across, { borderTopColor: color.line }]}>
       {LINKS.map(({ label, icon, route }) => (
         <Tap
           key={label}
           onPress={() => router.push(route)}
           accessibilityLabel={label}
-          style={styles.link}
+          style={[styles.link, across && styles.linkAcross]}
         >
           <Icon name={icon} color={color.brand} />
-          <T as="label" tone="brand" center>
+          <T as="label" tone="brand">
             {label}
           </T>
         </Tap>
@@ -37,14 +39,20 @@ export function Links() {
 }
 
 const styles = StyleSheet.create({
-  links: { flexDirection: "row", borderTopWidth: 1, paddingTop: space.m },
-  // As wide as its words ask for, so none of them wraps before it has to.
+  links: { borderTopWidth: 1, paddingTop: space.m },
+  across: { flexDirection: "row" },
   link: {
-    flexGrow: 1,
-    flexShrink: 1,
+    flexDirection: "row",
     alignItems: "center",
-    gap: space.xs,
+    gap: space.m,
+    minHeight: 56,
     borderRadius: radius.field,
+  },
+  // As wide as its words ask for, so none of them wraps before it has to.
+  linkAcross: {
+    flexDirection: "column",
+    flexGrow: 1,
+    gap: space.xs,
     paddingVertical: space.m,
     paddingHorizontal: space.xs,
   },

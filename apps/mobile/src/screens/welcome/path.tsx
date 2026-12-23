@@ -2,7 +2,7 @@ import { onramp } from "@clearing/content/onramp";
 import type { HabitKey, RoadmapStep } from "@clearing/core";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import Svg, { Line } from "react-native-svg";
 import { Button, Card, Icon, T, Tap } from "@/components";
 import { Enter } from "@/components/motion";
@@ -73,7 +73,9 @@ export function Path({
 
 /** The habit to start with: why this one, what it is, and what to do tonight. */
 function First({ step }: { step: RoadmapStep }) {
-  const { color } = useTheme();
+  const { color, textScale } = useTheme();
+  // On a narrow page the words need the room the moon would take.
+  const roomy = useWindowDimensions().width / textScale >= 360;
   const habit = words.habits[step.habit];
   return (
     <Card style={styles.first}>
@@ -85,7 +87,7 @@ function First({ step }: { step: RoadmapStep }) {
       </View>
       <T>{habit.what}</T>
       <View style={[styles.tonight, { backgroundColor: color.goldWash }]}>
-        <Icon name="moon" size={22} color={color.gold} />
+        {roomy && <Icon name="moon" size={22} color={color.gold} />}
         <T style={styles.words}>{habit.tonight}</T>
       </View>
     </Card>

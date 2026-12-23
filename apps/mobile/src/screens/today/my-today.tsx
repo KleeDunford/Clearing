@@ -32,13 +32,16 @@ export function MyToday() {
   return (
     <Screen testID="today">
       <View style={styles.page}>
-        {done && <GladePicture areas={["glade", ...glade.parts]} spring={glade.spring} />}
+        {done && (
+          <GladePicture others={625} areas={["glade", ...glade.parts]} spring={glade.spring} />
+        )}
         <Greeting plan={plan} date={date} />
         <NotDurable />
         {!done && <MainAction action={plan.primary} onLetGo={letGo.answer} />}
         {letGo.said ? <LetGoSaid said={letGo.said} onUndo={letGo.undo} /> : null}
-        <Visitors visits={glade.unseen} />
+        {done && <Visitors visits={glade.unseen} />}
         <RightNow items={plan.helpNow} />
+        {!done && <Visitors visits={glade.unseen} />}
         <MoreToDo actions={plan.more} onLetGo={letGo.answer} />
         {settled && <Offer key={date} today={date} />}
         <Links />

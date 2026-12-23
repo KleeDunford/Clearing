@@ -10,7 +10,7 @@ import { space, useTheme } from "@/theme";
 import type { Step } from "./view";
 
 export const who: Step = ({ next }) => ({
-  above: <GladePicture share={0.33} />,
+  above: <GladePicture others={430} />,
   title: onramp.who.title,
   help: onramp.who.body,
   footer: (

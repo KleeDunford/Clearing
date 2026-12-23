@@ -52,7 +52,7 @@ function Jar({ level, label, seed }: { level: Rating10; label: string; seed: num
       <T as="label" tone="inkSoft" center>
         {label}
       </T>
-      <T as="number" center>
+      <T as="number" center style={styles.number}>
         {level}
       </T>
     </>
@@ -63,4 +63,5 @@ const styles = StyleSheet.create({
   pair: { flexDirection: "row", justifyContent: "center", gap: space.l },
   one: { flex: 1, maxWidth: 170, alignItems: "center" },
   glass: { width: "100%", aspectRatio: 1, marginBottom: space.s },
+  number: { marginTop: space.xs },
 });

@@ -34,8 +34,8 @@ export const onramp = {
   who: {
     title: "Hello. Who is this for?",
     body: "Clearing is for anyone who finds it hard to let things go and wants more room to live.",
-    me: "It's for me",
-    supporter: "It's for someone I care about",
+    me: "For me",
+    supporter: "For someone I care about",
   },
 
   about: {

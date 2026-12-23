@@ -29,22 +29,22 @@ const wayOut: Record<WayOut, string> = {
 
 const steps: Record<(TodayAction & { kind: "step" })["habit"], ActionWords> = {
   pause: {
-    title: "Today's small step: one Pause",
+    title: "Today's step: one Pause",
     detail: "If something tempts you, open this before you decide. You can still take it.",
     button: "Open the Pause",
   },
   sort: {
-    title: "Today's small step: one small area",
+    title: "Today's step: one small area",
     detail: "A bag, a shelf or a corner. Ten minutes, and you can stop sooner.",
     button: "Pick an area",
   },
   place: {
-    title: "Today's small step: a spot for one thing",
+    title: "Today's step: a spot for one thing",
     detail: "Pick one thing you're keeping and choose where it lives.",
     button: "Open your room",
   },
   safe: {
-    title: "Today's small step: a clear way",
+    title: "Today's step: a clear way",
     detail: "Look at one door, path or heater. Moving things aside is enough.",
     button: "Open the safety list",
   },
@@ -63,12 +63,12 @@ export const today = {
     first: ["One thing today. The rest can wait.", "Start here. There's no hurry."],
     day: [
       "One small thing is plenty for today.",
-      "Here's one thing you could do. You choose.",
+      "Here's one thing you could do today.",
       "A little practice is enough. So is a rest.",
       "Small is the right size.",
     ],
     evening: [
-      "Two minutes to look back, then the day is done.",
+      "Two minutes, then the day is done.",
       "Whatever today was like, it belongs here.",
       "Time to put the day down.",
       "A slip or a win, it all counts the same.",
@@ -160,8 +160,8 @@ export const today = {
       case "rest":
         return action.until === "evening"
           ? {
-              title: "Nothing needed right now",
-              detail: "Your look-back will be here this evening.",
+              title: "Nothing you need to do",
+              detail: "Your look-back will be here tonight.",
               button: "",
             }
           : {
@@ -176,7 +176,7 @@ export const today = {
   letGo: {
     left: "It has left",
     tomorrow: "Ask me tomorrow",
-    kept: "I'm keeping it after all",
+    kept: "I'm keeping it",
     /** Said once in place of the question, with a way back. */
     said: {
       left: "Written down: it has left.",

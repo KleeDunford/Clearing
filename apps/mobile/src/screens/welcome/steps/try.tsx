@@ -4,9 +4,9 @@ import { toOptions } from "@clearing/content/pause";
 import { canContinue, firstTryResult } from "@clearing/core";
 import type { FirstTry } from "@clearing/core";
 import { Button, ChoiceList, Field, RatingTen, T } from "@/components";
-import { Spot } from "@/components/art";
 import { Enter } from "@/components/motion";
 import { now } from "@/services/clock";
+import { Drawing } from "../drawing";
 import { GoOn } from "../go-on";
 import { Jars } from "../jars";
 import { Subject } from "../subject";
@@ -36,7 +36,7 @@ const pick: Step = ({ draft, change, next, skip }) => {
       },
     });
   return {
-    above: <Spot name="box" size={112} />,
+    above: <Drawing name="box" />,
     title: words.title,
     help: words.body,
     body: (

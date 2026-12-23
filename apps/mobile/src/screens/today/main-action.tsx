@@ -33,7 +33,7 @@ export function MainAction({ action, onLetGo }: { action: TodayAction; onLetGo: 
   return (
     <Enter key={action.kind === "letGo" ? action.sortId : action.kind}>
       <Card style={styles.card}>
-        <Spot name={drawingFor(action)} size={104} />
+        <Spot name={drawingFor(action)} size={action.kind === "letGo" ? 80 : 104} />
         <View style={styles.words}>
           <T as="heading">{words.title}</T>
           <T tone="inkSoft">{words.detail}</T>
