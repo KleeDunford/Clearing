@@ -1,0 +1,217 @@
+/**
+ * Words for the evening look-back (`/reflect/[date]`). Lists of lines change by date: pick one
+ * with `lineFor` from core. No day's words are warmer than another's.
+ */
+import type {
+  Belief,
+  Feeling,
+  FollowOn,
+  ReflectClosing,
+  Reflection,
+  Route,
+  WayOut,
+} from "@clearing/core";
+
+type Lines = [string, ...string[]];
+type When = "today" | "yesterday";
+
+export const reflect = {
+  title: (when: When) => (when === "today" ? "Look back on today" : "Look back on yesterday"),
+  progress: (step: number, total: number) => `Step ${step} of ${total}`,
+  nav: {
+    continue: "Continue",
+    skip: "Skip this",
+    back: "Back",
+    /** On every step: what is there so far is a full look-back. */
+    saveNow: "Save and stop here",
+    save: "Save my day",
+    leave: {
+      title: "Leave without saving?",
+      body: "Nothing you wrote here has been saved yet.",
+      save: "Save what's here",
+      leave: "Leave without saving",
+      stay: "Keep writing",
+    },
+  },
+
+  cameIn: {
+    title: (when: When) => (when === "today" ? "What came in today?" : "What came in yesterday?"),
+    body: "Bought, free, given or found. It all counts, and none of it is held against you.",
+    /** The one-tap day. Shown while both lists are empty. */
+    quiet: {
+      label: "Nothing came in, nothing went out",
+      detail: "A quiet day is a full look-back",
+    },
+    nothing: "Nothing came in",
+    add: "Add something",
+    what: { label: "What was it?", help: "You don't have to name it.", placeholder: "A lamp" },
+    how: "How did it come in?",
+    routes: {
+      bought: "Bought",
+      free: "Free",
+      gift: "Given to me",
+      found: "Found",
+    } satisfies Record<Route, string>,
+    fromPause: "From your Pause",
+    /** Things that tempted them and stayed where they were. */
+    left: {
+      label: "Did anything tempt you that you left behind?",
+      said: (n: number) =>
+        n === 0 ? "Not that I noticed" : n === 1 ? "Yes, once" : `Yes, ${n} times`,
+      more: "One more",
+      fewer: "One fewer",
+    },
+  },
+
+  wentOut: {
+    title: (when: When) =>
+      when === "today" ? "Did anything go out today?" : "Did anything go out yesterday?",
+    body: "Big or small. If nothing did, that's fine too.",
+    nothing: "Nothing went out",
+    add: "Add something",
+    what: { label: "What was it?", help: "You don't have to name it.", placeholder: "Old papers" },
+    how: "Where did it go?",
+    ways: {
+      donate: "Donated",
+      giveTo: "Given to someone",
+      recycle: "Recycled",
+      bin: "Trash",
+      sell: "Sold",
+      return: "Returned",
+    } satisfies Record<WayOut, string>,
+    fromSort: "From your sort",
+  },
+
+  /** For an entry they chose not to name. */
+  unnamed: "Something",
+  removeItem: (what: string) => `Remove ${what || "this"}`,
+
+  felt: {
+    title: (when: When) => (when === "today" ? "How did today feel?" : "How did yesterday feel?"),
+    body: "Pick any that fit, or none.",
+    feelings: {
+      calm: "Calm",
+      hopeful: "Hopeful",
+      proud: "Proud",
+      tired: "Tired",
+      lonely: "Lonely",
+      anxious: "Anxious",
+      sad: "Sad",
+      bored: "Bored",
+      overwhelmed: "Overwhelmed",
+      irritated: "Irritated",
+    } satisfies Record<Feeling, string>,
+    /** The four kinds of reason. Hidden until `beliefsIntroduced` says so. */
+    reasons: {
+      title: "Did any of these make something hard to pass up or let go?",
+      options: {
+        emotional: "It feels like part of me",
+        memory: "It holds a memory",
+        control: "I want it to be my choice",
+        responsibility: "It would be a waste",
+      } satisfies Record<Belief, string>,
+    },
+    /** When that day's practice has both a guess and an end rating. */
+    guess: (guess: number, end: number) =>
+      `When you sorted, you guessed ${guess} for how uncomfortable it would be. It ended at ${end}.`,
+    learned: {
+      label: "Did you notice anything?",
+      help: "You can leave this blank.",
+      placeholder: "The first few minutes were the hardest",
+    },
+  },
+
+  thought: {
+    title: "One kinder thought",
+    body: "Answer the question, or write whatever comes. You can leave this blank.",
+    prompts: [
+      "What would you say to a friend who had this day?",
+      "What is one thing you handled today, even a small one?",
+      "If something was hard to let go, what made it matter to you?",
+      "What would you like to remember next time something tempts you?",
+      "What did you decide today that was yours to decide?",
+      "Is there a gentler way to say what you told yourself today?",
+      "What was a good use of your home today, however small?",
+      "What can wait until tomorrow?",
+      "What do you have enough of already?",
+      "Who or what made today a little easier?",
+    ] satisfies Lines,
+    label: "In your own words",
+    placeholder: "I'm learning, and today was part of it",
+  },
+
+  day: {
+    title: (when: When) =>
+      when === "today" ? "How was the day overall?" : "How was yesterday overall?",
+    body: "This is about the day, not about you.",
+    ratings: {
+      1: "Hard",
+      2: "A bit hard",
+      3: "In between",
+      4: "Fairly good",
+      5: "Good",
+    } satisfies Record<NonNullable<Reflection["dayRating"]>, string>,
+  },
+
+  closing: {
+    title: "Your day is saved",
+    lines: {
+      hard: [
+        "That was a hard day. You looked at it anyway, and that counts.",
+        "Hard days belong here too. Thank you for writing it down.",
+        "Some days are heavy. This one is on the page now, so you can put it down.",
+        "You were honest about a hard day. That takes courage.",
+      ],
+      cameIn: [
+        "Something came in. You wrote it down. That's the habit.",
+        "You noticed, and you were honest about it. That's the habit at work.",
+        "It's on the page now, and nothing is lost. Tomorrow is open.",
+        "Writing it down is the part that counts, and you did it.",
+      ],
+      practice: [
+        "You practiced today, and the choices were yours. That's the habit.",
+        "You decided some things today. Now you can rest.",
+        "You practiced, and you wrote it down. That's a full day.",
+        "Whatever you chose today, it was your choice. Thank you for looking back.",
+      ],
+      quiet: [
+        "A quiet day, written down. That's the habit.",
+        "Nothing in, nothing out, and you still looked. That counts in full.",
+        "Quiet days count as much as busy ones.",
+        "All quiet. Thank you for looking back.",
+      ],
+      usual: [
+        "Your day is written down. That's the habit.",
+        "You took a moment for yourself. That counts in full.",
+        "You looked at your day, and that's enough for tonight.",
+      ],
+    } satisfies Record<ReflectClosing, Lines>,
+    done: "That's all for now",
+  },
+
+  followOn: {
+    help: {
+      title: "Would it help to talk to someone?",
+      detail: "Help has phone numbers and people who understand.",
+      button: "Open Help",
+    },
+    reframes: {
+      title: "A thought for next time",
+      detail: "Short thoughts for when something is hard to pass up or let go.",
+      button: "See a few",
+    },
+    glade: {
+      title: "Your clearing",
+      detail: "There's fresh water in the spring. See who comes by.",
+      button: "Go to the clearing",
+    },
+  } satisfies Record<FollowOn["kind"], { title: string; detail: string; button: string }>,
+
+  /** Opening a day that is already saved, or one too old to write. */
+  editing: "You've written about this day. You can change it until the end of the next day.",
+  tooOld: {
+    title: "This day is closed",
+    body: "You can write about today and yesterday. Nothing is lost by leaving a day blank.",
+    button: "Look back on today",
+  },
+};
