@@ -28,7 +28,6 @@ import { goBack, goNext, goTo, stepOf } from "./trail";
 import type { Trail } from "./trail";
 
 export * from "./decided";
-export * from "./ended-up";
 export * from "./help";
 
 /**

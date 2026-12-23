@@ -174,7 +174,8 @@ export function PauseFlow({
     const needs = step === "item" && priceUnclear(draft) && pauseWords.item.priceNeeds;
     return {
       next: {
-        label: step === "trip" ? tripWords.trip.next : step === "ride" ? words.ride.ready : undefined,
+        label:
+          step === "trip" ? tripWords.trip.next : step === "ride" ? words.ride.ready : undefined,
         onPress: () => onDraft(pauseNext(draft)),
         busy: adding,
         needs,

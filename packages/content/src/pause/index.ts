@@ -1,8 +1,7 @@
-/** Every word in the Pause (S3), the practice trip, the waiting list, and the question a week later. */
+/** Every word in the Pause (S3), the practice trip and the waiting list. */
 import { addDays, formatDate, lineFor } from "@clearing/core";
 import type {
   DateKey,
-  EndedUp,
   Feeling,
   PauseAnswer,
   PauseHelp,
@@ -411,31 +410,4 @@ export const waitingWords = {
     body: "When you’re not sure about something, choose Wait in a Pause. It will be here on the day you pick.",
     start: "Start a Pause",
   },
-};
-
-/* ------------------------------------------------------- a week later, on Today */
-
-/**
- * For a thing that came home when there was no empty spot for it. Asked once, about a week after
- * (core's `thingToAskAbout`), and answered with `answerEndedUp`. Every answer is as good as the
- * others, and "skip" is too.
- */
-export const endedUpWords = {
-  /** `item` is empty when they gave it no name, or keep names off Today. */
-  ask: (item: string) => (item ? `Where did “${item}” end up?` : "Where did it end up?"),
-  detail: "There was no empty spot for it when it came home.",
-  answers: {
-    hasPlace: { label: "It has a place now" },
-    notYet: { label: "Not yet" },
-    leftAgain: { label: "It left again" },
-  } satisfies Labels<EndedUp>,
-  skip: "Don’t ask about this",
-  /** Said once in place of the question. */
-  said: {
-    hasPlace: "Good to know. A thing with a place is easier to find, and to use.",
-    notYet: "That’s all right. When you feel like it, pick the spot first and make room there.",
-    leftAgain: "So it came, and it went. It was up to you both times.",
-  } satisfies Record<EndedUp, string>,
-  /** Under the answer "Not yet", for someone who feels like it now. */
-  makeRoom: { label: "Sort a small area", route: "/sort" },
 };

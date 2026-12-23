@@ -36,7 +36,6 @@ const said: unknown[] = [
     pause.pauseHelpWords({ kind: "spot", answer, spot: answer === "yes" ? "hall hook" : "" }),
   ),
   pause.pauseHelpWords({ kind: "rule", id: "r", text: "Sleep on it" }),
-  ["", "table saw"].map(pause.endedUpWords.ask),
   pause.waitingWords.comesUp(LATER, TODAY),
   [TODAY, "2026-12-04"].map((d) => pause.waitingWords.chosen(d, TODAY)),
   pause.waitingWords.done.longer("2027-01-06", TODAY),

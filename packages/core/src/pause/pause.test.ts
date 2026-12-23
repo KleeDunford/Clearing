@@ -1,9 +1,9 @@
 import { applyChanges, DEFAULT_PROFILE, emptyData, list, put } from "../data";
 import type { Data, PauseAnswer, PauseQuestionId, PauseRecord } from "../types";
 import {
-  answerEndedUp,
   asksRoute,
   canContinuePause,
+  decidedOn,
   newPauseDraft,
   parsePrice,
   pauseBack,
@@ -19,7 +19,6 @@ import {
   routeOf,
   savePause,
   suggestVerdict,
-  thingToAskAbout,
   waitDates,
   waitingAt,
   waitingList,
@@ -28,7 +27,7 @@ import {
 import type { PauseDraft } from ".";
 import { draftReflection } from "../reflect";
 import { addOwnWords } from "../reframes";
-import { addDays, DAY_MS } from "../time";
+import { DAY_MS } from "../time";
 
 const NOW = new Date("2027-01-05T15:00:00").getTime();
 const LATER = NOW + 60_000;
@@ -348,56 +347,26 @@ test("the waiting list puts due things first and lets go of them once decided", 
   expect(resolveWaiting(data, lamp, "left", LATER + 1)).toHaveLength(1);
 });
 
-test("a week later it asks once where a thing without a spot ended up", () => {
-  const took = (patch: Partial<PauseDraft> = {}): Data => {
-    const draft: PauseDraft = {
-      ...newPauseDraft(NOW, "saw"),
-      item: "table saw",
-      answers: { whereLive: "no" },
-      outcome: "took",
-      ...patch,
-    };
-    return applyChanges(emptyData(), savePause(emptyData(), draft, NOW));
-  };
-  const asked = (data: Data, days: number) => thingToAskAbout(data, addDays(TODAY, days))?.item;
-  const data = took();
-  expect([0, 6, 7, 28, 29].map((n) => asked(data, n))).toEqual([
-    undefined,
-    undefined,
-    "table saw",
-    "table saw",
-    undefined,
-  ]);
-  expect(asked(took({ answers: { whereLive: "yes" } }), 7)).toBeUndefined();
-  expect(asked(took({ answers: {} }), 7)).toBeUndefined();
-  expect(asked(took({ outcome: "left" }), 7)).toBeUndefined();
-
-  const [id = ""] = Object.keys(data.pauses);
-  for (const answer of ["hasPlace", "notYet", "leftAgain", "skipped"] as const) {
-    const after = applyChanges(data, answerEndedUp(data, id, answer, NOW + 7 * DAY_MS));
-    expect(asked(after, 8)).toBeUndefined();
-    expect(after.pauses[id]).toMatchObject({ endedUp: answer, outcome: "took" });
-  }
-});
-
-test("answering it doesn't bring the thing in a second time", () => {
+test("a note made on it later doesn't bring the thing in a second time", () => {
   const draft: PauseDraft = {
     ...newPauseDraft(NOW, "saw"),
     item: "table saw",
-    answers: { whereLive: "no" },
     outcome: "waiting",
     waitUntil: "2027-01-06",
   };
   let data = applyChanges(emptyData(), savePause(emptyData(), draft, NOW));
   data = applyChanges(data, resolveWaiting(data, draft.id, "took", NOW + DAY_MS));
-  expect(thingToAskAbout(data, "2027-01-12")).toBeNull();
-  expect(thingToAskAbout(data, "2027-01-13")?.id).toBe(draft.id);
+  const saved = () => data.pauses[draft.id] as PauseRecord;
+  expect(decidedOn(saved())).toBe("2027-01-06");
   const later = NOW + 8 * DAY_MS;
-  data = applyChanges(data, answerEndedUp(data, draft.id, "notYet", later));
+  // What Today writes when it asks where the thing ended up.
+  const note = { endedUp: "notYet", decidedOn: "2027-01-06", updatedAt: later } as const;
+  data = applyChanges(data, [put("pauses", { ...saved(), ...note })]);
+  expect(decidedOn(saved())).toBe("2027-01-06");
   expect(draftReflection(data, "2027-01-13", later).cameIn).toEqual([]);
   // A change of mind about taking it is a new day again.
   data = applyChanges(data, resolveWaiting(data, draft.id, "left", later));
-  expect((data.pauses[draft.id] as PauseRecord).decidedOn).toBeUndefined();
+  expect(saved().decidedOn).toBeUndefined();
 });
 
 test("prices are read the way people type them", () => {
