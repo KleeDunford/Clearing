@@ -28,7 +28,9 @@ test("every number on a button is the number it dials", () => {
         expect(href).toMatch(/^https:\/\//);
         continue;
       }
-      expect(href).toMatch(kind === "call" ? /^tel:\+?\d+$/ : /^sms:\d+$/);
+      expect(href).toMatch(kind === "call" ? /^tel:\+?\d+$/ : /^sms:\d+(\?&body=[A-Z]+)?$/);
+      // The word filled in for them is the word the button names.
+      expect(/body=(\w+)/.exec(href)?.[1]).toBe(/^Text ([A-Z]+) to/.exec(label)?.[1]);
       const dialled = href.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
       const digits = (text = "") => text.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
       expect({ id, shown: digits(label), said: digits(spoken) }).toEqual({

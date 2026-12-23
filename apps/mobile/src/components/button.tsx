@@ -16,6 +16,8 @@ export interface ButtonProps {
   busy?: boolean;
   /** Says more than the label to a screen reader, when the label alone is unclear. */
   hint?: string;
+  /** Read out instead of the label, for a number a screen reader would garble ("9 8 8"). */
+  spoken?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -28,6 +30,7 @@ export function Button({
   disabled,
   busy,
   hint,
+  spoken = label,
   style,
   testID,
 }: ButtonProps) {
@@ -49,7 +52,7 @@ export function Button({
     <Tap
       onPress={onPress}
       disabled={disabled || busy}
-      accessibilityLabel={label}
+      accessibilityLabel={spoken}
       accessibilityHint={hint}
       accessibilityState={{ disabled: !!(disabled || busy), busy: !!busy }}
       testID={testID}
