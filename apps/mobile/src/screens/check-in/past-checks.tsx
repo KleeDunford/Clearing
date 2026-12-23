@@ -41,6 +41,7 @@ export function PastChecks({
                 key={check.id}
                 title={dayName(check.journalDate, today)}
                 finding={check.note}
+                lines={2}
                 first={i === 0}
               >
                 <Answers check={check} />

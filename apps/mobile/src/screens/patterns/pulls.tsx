@@ -3,29 +3,38 @@ import { whatPulls } from "@clearing/core";
 import type { Data, DateKey } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
-import { Button, T, Tap } from "@/components";
-import { radius, space, useTheme } from "@/theme";
+import { Button, Chips, T } from "@/components";
 import { Bars } from "./charts/bars";
 import { Section } from "./section";
 
 const words = patternWords.pulls;
-const RANGES = [30, 90] as const;
+const RANGES = ([30, 90] as const).map((value) => ({ value, label: words.range[value] }));
 
 /** Which kinds of thought come up most, in the last month or the last three. */
 export function PullsSection({ data, today }: { data: Data; today: DateKey }) {
   const router = useRouter();
-  const found = { 30: whatPulls(data, today, 30), 90: whatPulls(data, today, 90) };
-  const [range, setRange] = useState<30 | 90>(found[30].ready ? 30 : 90);
-  const pulls = found[range].ready ? found[range] : found[90];
-  if (!pulls.ready) return null;
+  const [picked, setPicked] = useState<30 | 90>(30);
+  const month = whatPulls(data, today, 30);
+  const all = whatPulls(data, today, 90);
+  if (!all.ready) return null;
+  const range = month.ready ? picked : 90;
+  const pulls = month.ready && range === 30 ? month : all;
+  // In the first month both hold the same days, and a switch that changes nothing only puzzles.
+  const differ = month.ready && month.days !== all.days;
   return (
     <Section title={words.title} summary={words.summary(pulls)}>
-      {found[30].ready ? (
-        <Ranges value={range} onChange={setRange} />
+      {differ ? (
+        <Chips
+          single
+          label={words.rangeLabel}
+          options={RANGES}
+          value={[range]}
+          // Tapping the one that is on would clear it, and there is always one on.
+          onChange={([next = range]) => setPicked(next)}
+        />
       ) : (
         <T as="small" tone="inkSoft">
-          {words.range[90]}
+          {words.range[range]}
         </T>
       )}
       <Bars
@@ -50,45 +59,3 @@ export function PullsSection({ data, today }: { data: Data; today: DateKey }) {
     </Section>
   );
 }
-
-function Ranges({ value, onChange }: { value: 30 | 90; onChange: (value: 30 | 90) => void }) {
-  const { color } = useTheme();
-  return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={words.rangeLabel} style={styles.row}>
-      {RANGES.map((range) => {
-        const on = range === value;
-        return (
-          <Tap
-            key={range}
-            onPress={() => onChange(range)}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: on }}
-            aria-checked={on}
-            style={[
-              styles.range,
-              {
-                backgroundColor: on ? color.brandWash : "transparent",
-                borderColor: on ? color.brand : color.line,
-              },
-            ]}
-          >
-            <T as="label" tone={on ? "ink" : "inkSoft"}>
-              {words.range[range]}
-            </T>
-          </Tap>
-        );
-      })}
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  row: { flexDirection: "row", flexWrap: "wrap", gap: space.s },
-  range: {
-    justifyContent: "center",
-    borderWidth: 1.5,
-    borderRadius: radius.pill,
-    paddingHorizontal: space.l,
-    paddingVertical: space.s,
-  },
-});

@@ -34,6 +34,8 @@ interface FindingProps {
   quoted?: boolean;
   /** The first in a list has no line above it. */
   first?: boolean;
+  /** Cuts a long finding short after this many lines. For a note of their own, until it is open. */
+  lines?: number;
 }
 
 /** One finding of several, in words alone. */
@@ -65,7 +67,7 @@ export function Fold({
         }
         style={styles.finding}
       >
-        <Words {...finding} />
+        <Words {...finding} lines={open ? undefined : finding.lines} />
         <Icon name={open ? "chevron-up" : "chevron-down"} color={color.brand} />
       </Tap>
       {open ? <View style={styles.inside}>{children}</View> : null}
@@ -73,11 +75,15 @@ export function Fold({
   );
 }
 
-function Words({ title, finding, quoted }: FindingProps) {
+function Words({ title, finding, quoted, lines }: FindingProps) {
   return (
     <View style={styles.findingWords}>
       {quoted ? <T style={styles.quote}>{title}</T> : <T as="strong">{title}</T>}
-      {finding ? <T tone="inkSoft">{finding}</T> : null}
+      {finding ? (
+        <T tone="inkSoft" numberOfLines={lines}>
+          {finding}
+        </T>
+      ) : null}
     </View>
   );
 }
