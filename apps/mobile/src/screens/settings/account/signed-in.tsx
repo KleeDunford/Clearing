@@ -17,6 +17,7 @@ import {
 import type { SyncStatus } from "@/services/sync";
 import { space, useTheme } from "@/theme";
 import { Section } from "../parts/section";
+import { useSteady } from "../parts/use-steady";
 import { Problem } from "./problem";
 
 const { signedIn } = words;
@@ -33,6 +34,7 @@ export function SignedIn({
   const [asking, setAsking] = useState<Asking | null>(null);
   const [deleting, setDeleting] = useState<Asking | null>(null);
   const [notDeleted, setNotDeleted] = useState(false);
+  const steady = useSteady(asking !== null);
 
   async function confirm() {
     const what = asking;
@@ -97,7 +99,7 @@ export function SignedIn({
         confirmLabel={ask?.confirm ?? ""}
         cancelLabel={ask?.cancel}
         danger={asking !== "signOut"}
-        onConfirm={() => void confirm()}
+        onConfirm={() => steady(() => void confirm())}
       />
     </>
   );

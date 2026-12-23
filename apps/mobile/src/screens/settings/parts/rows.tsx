@@ -1,6 +1,7 @@
 import { settings } from "@clearing/content/settings";
 import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
+import type { PressableProps } from "react-native";
 import Animated from "react-native-reanimated";
 import { T, Tap } from "@/components";
 import { motion, space, useTheme } from "@/theme";
@@ -27,10 +28,17 @@ export function SwitchRow({
   alone?: boolean;
 }) {
   const { color } = useTheme();
+  // In a browser the space bar presses only buttons, and for a switch it is the usual key.
+  const spaceBar: PressableProps["onKeyDown"] = (e) => {
+    if (e.nativeEvent.key !== " ") return;
+    e.preventDefault();
+    onChange(!on);
+  };
   return (
     <View style={!alone && { borderBottomWidth: 1, borderBottomColor: color.line }}>
       <Tap
         onPress={() => onChange(!on)}
+        {...(Platform.OS === "web" && { onKeyDown: spaceBar })}
         accessibilityRole="switch"
         accessibilityState={{ checked: on }}
         aria-checked={on}

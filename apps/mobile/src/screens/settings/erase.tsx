@@ -11,6 +11,7 @@ import { space } from "@/theme";
 import { hasEntries } from "./backup/contents";
 import { HERE, useSaveFile } from "./parts/save-file";
 import { Section } from "./parts/section";
+import { useSteady } from "./parts/use-steady";
 
 const { erase } = words;
 
@@ -21,6 +22,7 @@ export function Erase({ onErased }: { onErased: () => void }) {
   const file = useSaveFile();
   const [open, setOpen] = useState(false);
   const [progress, setProgress] = useState<"idle" | "busy" | "failed">("idle");
+  const steady = useSteady(open);
   const signedIn = state !== "signedOut" && state !== "codeSent";
 
   async function eraseNow() {
@@ -64,7 +66,7 @@ export function Erase({ onErased }: { onErased: () => void }) {
           kind="danger"
           label={erase.confirm}
           busy={progress === "busy"}
-          onPress={() => void eraseNow()}
+          onPress={() => steady(() => void eraseNow())}
         />
         <Button kind="secondary" label={erase.cancel} onPress={close} />
       </Sheet>

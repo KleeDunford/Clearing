@@ -94,6 +94,7 @@ it("deletes the account only after a yes, and then says so", async () => {
   await screen.findByText(words.signedIn.upToDate);
   await press(words.remove.button);
   expect(mockSync.asked).not.toHaveBeenCalled();
+  await act(() => new Promise((done) => setTimeout(done, 500)));
   await press(words.remove.confirm);
   expect(mockSync.asked).toHaveBeenCalledWith("deleteAccount");
   expect(await screen.findByText(words.remove.done)).toBeTruthy();

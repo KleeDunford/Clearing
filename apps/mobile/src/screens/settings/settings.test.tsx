@@ -23,6 +23,8 @@ jest.mock("expo-notifications", () => ({
 }));
 
 const press = (name: string) => fireEvent.press(screen.getAllByRole("button", { name }).at(-1)!);
+/** Longer than a shaky second tap, which is let go. */
+const pause = () => act(() => new Promise((done) => setTimeout(done, 500)));
 const why = () => profileOf(store.getData()).why;
 const write = (patch: object) =>
   act(() => store.commit([patchMain(store.getData(), "profile", patch, 1000)]));
@@ -43,6 +45,7 @@ it("saves a file, erases everything, and brings it all back", async () => {
   await press(words.erase.button);
   await press(words.erase.backupFirst);
   expect(await screen.findByText(backup.save.done.phone)).toBeTruthy();
+  await pause();
   await press(words.erase.confirm);
   expect(await screen.findByText(words.erase.done)).toBeTruthy();
   expect(why()).toBe("");
