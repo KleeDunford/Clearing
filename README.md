@@ -26,20 +26,20 @@ It needs the Node version in `.nvmrc`.
 
 ## Documents
 
-| Doc | What it is |
-|---|---|
-| [docs/release/checklist.md](docs/release/checklist.md) | From here to the app stores, step by step |
-| [docs/release/phone-test.md](docs/release/phone-test.md), [readers.md](docs/release/readers.md) | What to try on a real phone, and who should read the app before launch |
-| [docs/release/store-readiness.md](docs/release/store-readiness.md), [app-config.md](docs/release/app-config.md), [name-check.md](docs/release/name-check.md) | Store rules and answers, build settings, and the name |
-| [docs/decisions](docs/decisions/0001-build-choices.md) | Every choice nobody has confirmed, and the ones that need an answer |
-| [docs/build/BRIEF.md](docs/build/BRIEF.md) | The principles, the word rules and how the code fits together |
-| [docs/copy](docs/copy) | Every word in the app, for reading and marking up. `pnpm copy` writes it |
-| [docs/design/course-outline.md](docs/design/course-outline.md) | The course, day by day |
-| [docs/design/glade-rules.md](docs/design/glade-rules.md) | How the glade and its visitors work, with the numbers |
-| [docs/design/system.md](docs/design/system.md) | The first design: why each part exists. Where it differs from the app, the app is right |
-| [docs/research](docs/research/evidence.md) | What the research says (F1 and on), how it was checked, and where the safety facts come from |
-| [docs/reference/dashwood-carryover.md](docs/reference/dashwood-carryover.md) | What came from Dashwood, and what was changed or left out |
-| [docs/backend](docs/backend/README.md) | Backup files, and the online copy: how it works, how to turn it on, what it costs |
+| Doc                                                                                                                                                          | What it is                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| [docs/release/checklist.md](docs/release/checklist.md)                                                                                                       | From here to the app stores, step by step                                                                 |
+| [docs/release/phone-test.md](docs/release/phone-test.md), [readers.md](docs/release/readers.md), [store-forms.md](docs/release/store-forms.md)               | What to try on a real phone, who should read the app before launch, and what to answer in the store forms |
+| [docs/release/store-readiness.md](docs/release/store-readiness.md), [app-config.md](docs/release/app-config.md), [name-check.md](docs/release/name-check.md) | Store rules and answers, build settings, and the name                                                     |
+| [docs/decisions](docs/decisions/0001-build-choices.md)                                                                                                       | Every choice nobody has confirmed, and the ones that need an answer                                       |
+| [docs/build/BRIEF.md](docs/build/BRIEF.md)                                                                                                                   | The principles, the word rules and how the code fits together                                             |
+| [docs/copy](docs/copy)                                                                                                                                       | Every word in the app, for reading and marking up. `pnpm copy` writes it                                  |
+| [docs/design/course-outline.md](docs/design/course-outline.md)                                                                                               | The course, day by day                                                                                    |
+| [docs/design/glade-rules.md](docs/design/glade-rules.md)                                                                                                     | How the glade and its visitors work, with the numbers                                                     |
+| [docs/design/system.md](docs/design/system.md)                                                                                                               | The first design: why each part exists. Where it differs from the app, the app is right                   |
+| [docs/research](docs/research/evidence.md)                                                                                                                   | What the research says (F1 and on), how it was checked, and where the safety facts come from              |
+| [docs/reference/dashwood-carryover.md](docs/reference/dashwood-carryover.md)                                                                                 | What came from Dashwood, and what was changed or left out                                                 |
+| [docs/backend](docs/backend/README.md)                                                                                                                       | Backup files, and the online copy: how it works, how to turn it on, what it costs                         |
 
 ## Why the name
 

@@ -11,6 +11,13 @@ What `apps/mobile/app.json` and `apps/mobile/eas.json` say, why, and what the ow
 | **Apple's encryption question**, asked at the first upload.              | It is your statement to Apple. Clearing has no encryption of its own: it uses HTTPS and the phone's own keychain. To answer it once, add `"config": { "usesNonExemptEncryption": false }` under `ios`.                                                   |
 | **Privacy answers in both store consoles.**                              | They have to match the app and the Privacy page. See below.                                                                                                                                                                                              |
 
+**For the agent, when the answers from step A6 of the checklist arrive:**
+
+1. The app id goes in `app.json`, as `ios.bundleIdentifier` and `android.package`. With the owner's yes, add the encryption line above. Set `version` to `1.0.0`.
+2. Who runs Clearing, how to reach them and the youngest age go in `packages/content/src/settings/privacy.ts`, and in the public pages.
+3. Write the answers and the date beside D3 to D7 and D10 in `docs/decisions/0001-build-choices.md`.
+4. For step F2, make two plain HTML pages with no tracking and no cookies. The privacy page repeats `privacy.ts`, so the app and the web say the same. The support page has the contact email, how to erase everything, how to save a backup, and 911 and 988.
+
 ## Permissions
 
 Each is asked for at the moment it is used, never at the start.

@@ -1,6 +1,6 @@
 # Phone test
 
-- **About an hour on each phone.** Do it once on an iPhone and once on an Android phone, with the preview build (C1 and C2 in [checklist.md](checklist.md)).
+- **About an hour on each phone.** Do it once on an iPhone and once on an Android phone, with the preview build (steps C1 and C2 in [checklist.md](checklist.md)).
 - **Nobody has done this before**, so expect to find things. Write the code and what happened: "T7, Android: nothing." That is enough for an agent to work from.
 - **Never dial 911 to test.** For that button, read the label and leave it.
 
@@ -74,32 +74,34 @@ Do the lines in order, because some need what an earlier one made. Skip what you
 
 ## The glade and the days
 
-| Code    | Do this                                                                                 | It should                                                                                              | iPhone | Android |
-| ------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------ | ------- |
-| **T32** | In the preview tools, **Go to tonight, 8 PM**. Do the look-back, and open the Clearing. | Move smoothly, also on an old phone. Now and then a visitor has come.                                  |        |         |
-| **T33** | **Go to tomorrow morning**, then open Today and Learn.                                  | Show a new day and the next lesson. If you skipped last night, nothing scolds you and nothing is lost. |        |         |
-| **T34** | **Go back to the real time.**                                                           | Keep everything.                                                                                       |        |         |
+| Code    | Do this                                                                                 | It should                                                                                                                                  | iPhone | Android |
+| ------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------- |
+| **T32** | In the preview tools, **Go to tonight, 8 PM**. Do the look-back, and open the Clearing. | Move smoothly, also on an old phone. Now and then a visitor has come.                                                                      |        |         |
+| **T33** | **Go to tomorrow morning**, then open Today and Learn.                                  | Show a new day and the next lesson. If you skipped last night, nothing scolds you and nothing is lost.                                     |        |         |
+| **T34** | **Go back to the real time.**                                                           | Keep everything.                                                                                                                           |        |         |
+| **T35** | Write something in the look-back, then open the phone's list of open apps.              | Show the page you were on. **Would you mind if someone at home saw it?** That is D11 in the [choices](../decisions/0001-build-choices.md). |        |         |
 
 **On a tablet,** if you have one: T2, T4 and T28, held both ways.
 
 ## Help numbers
 
-C4 in the checklist: call or text each one once, from any phone. The point is that the right service answers. **The first three are for people in danger, so be quick:** hang up when the recorded greeting names the service. If a person answers, say: "I'm sorry, I was checking the number for a help page. I'm all right."
+Step C3 in the checklist. Call or text each one once, from any phone, to hear that the right service answers. **N1 to N5 are for people in danger, so be quick:** hang up when the recorded greeting names the service. If a person answers, say: "I'm sorry, I was checking the number for a help page. I'm all right."
 
-| Code    | Number                                                                         | Who should answer                                        | Yes or no |
-| ------- | ------------------------------------------------------------------------------ | -------------------------------------------------------- | --------- |
-| **N1**  | Call **988**                                                                   | 988 Suicide & Crisis Lifeline                            |           |
-| **N2**  | Call **1-800-799-7233**                                                        | National Domestic Violence Hotline                       |           |
-| **N3**  | Text **HOME** to **741741**, then text **STOP**                                | Crisis Text Line                                         |           |
-| **N4**  | Text **START** to **88788**, then text **STOP**                                | National Domestic Violence Hotline                       |           |
-| **N5**  | Call **211**                                                                   | Your local 211                                           |           |
-| **N6**  | Call **1-800-569-4287**                                                        | A list of HUD housing counselors                         |           |
-| **N7**  | Call **1-800-677-1116**, on a weekday                                          | Eldercare Locator                                        |           |
-| **N8**  | Call **1-800-950-6264**, on a weekday                                          | NAMI HelpLine, after you press 4                         |           |
-| **N9**  | Text **FAMILY** to **62640**, on a weekday                                     | NAMI HelpLine                                            |           |
-| **N10** | Open [the chat](https://chat.988lifeline.org/) and close it without starting   | 988                                                      |           |
-| **N11** | Open [iocdf.org/find-help](https://iocdf.org/find-help/) and look for hoarding | A search with "Hoarding Disorder (HD)" among the choices |           |
+| Code    | Number                                                                                                                                         | Who should answer                                                                  | Yes or no |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------- |
+| **N1**  | Call **988**                                                                                                                                   | 988 Suicide & Crisis Lifeline                                                      |           |
+| **N2**  | Call **1-800-799-7233**                                                                                                                        | National Domestic Violence Hotline                                                 |           |
+| **N3**  | Text **START** to **88788**, then text **STOP**                                                                                                | National Domestic Violence Hotline                                                 |           |
+| **N4**  | Text **HOME** to **741741**, then text **STOP**                                                                                                | Crisis Text Line                                                                   |           |
+| **N5**  | Call **1-800-422-4453**                                                                                                                        | Childhelp National Child Abuse Hotline                                             |           |
+| **N6**  | Call **1-800-222-1222**                                                                                                                        | Poison Help                                                                        |           |
+| **N7**  | Call **1-800-677-1116**, on a weekday. **Ask for their hours.**                                                                                | Eldercare Locator. We say 8 am to 9 pm Eastern. Another US page says 9 am to 8 pm. |           |
+| **N8**  | Call **1-800-950-6264**, on a weekday, and press 4                                                                                             | NAMI HelpLine                                                                      |           |
+| **N9**  | Text **FAMILY** to **62640**, on a weekday                                                                                                     | NAMI HelpLine                                                                      |           |
+| **N10** | Call **211**                                                                                                                                   | Your local 211                                                                     |           |
+| **N11** | Call **1-800-569-4287**                                                                                                                        | HUD's line for finding a housing counselor                                         |           |
+| **N12** | In Help, open every website button. In the ones that search (housing counselors, the OCD Foundation, the Red Cross), search for your own town. | The page it promises, with results. Close the two chats without starting one.      |           |
 
-**Start with N7 to N9.** The page behind N7 had no date, and those behind N8 and N9 were the hardest to confirm. For N6, HUD's own search page shows another number, 1-855-411-2372. If N6 doesn't answer, tell an agent.
+**Start with N7 to N9:** their pages carry no date. If N11 doesn't answer, tell an agent. HUD's search page shows another number, 1-855-411-2372.
 
 **Don't test 911, by call or by text.**

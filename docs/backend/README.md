@@ -2,12 +2,12 @@
 
 Clearing works fully without a server. There are two ways to keep a copy, and both are the person's choice.
 
-| | A file | Sync |
-|---|---|---|
-| What it is | One file they save or send themselves | An online copy that every signed-in device shares |
-| Needs | Nothing | An email address, a connection, and a Supabase project (not set up yet) |
-| Code | `packages/core/src/backup` | `packages/core/src/sync`, `apps/mobile/src/services/sync`, `supabase/` |
-| Left out | Photos, device settings, half-finished entries | The same |
+|            | A file                                         | Sync                                                                    |
+| ---------- | ---------------------------------------------- | ----------------------------------------------------------------------- |
+| What it is | One file they save or send themselves          | An online copy that every signed-in device shares                       |
+| Needs      | Nothing                                        | An email address, a connection, and a Supabase project (not set up yet) |
+| Code       | `packages/core/src/backup`                     | `packages/core/src/sync`, `apps/mobile/src/services/sync`, `supabase/`  |
+| Left out   | Photos, device settings, half-finished entries | The same                                                                |
 
 **Sync is off.** No Supabase project exists. Until a build has the two values in step 6, the Account screen has nothing to offer (`isSyncConfigured` is false) and the Supabase library is not even in the app.
 
@@ -52,7 +52,7 @@ Steps 1, 3 and 6 may cost money: see below.
    EXPO_PUBLIC_SUPABASE_ANON_KEY=<the publishable key>
    ```
    On your own computer they go in `apps/mobile/.env` (see `.env.example`). A build made by EAS never sees that file, so put them in the Expo project too: expo.dev → the project → Project settings → Environment variables, for `production` and `preview`, as plain text. They are not secrets: anyone can read them in the app, and the access rules are what protect people. **Never put the secret or `service_role` key here.**
-7. **Try it** with two devices and an address you own: sign in on both, write on one, open the other. Then delete the account in the app, and check that the user and the rows are gone in the dashboard. Nothing here has run on a real project yet, so this is its first real test. If every copy fails, look at the database logs: `push_records` reads `auth.sessions`, which the tests could only imitate.
+7. **Try it** with two devices and an address you own: sign in on both, write on one, open the other. Then delete the account in the app, and check that the user and the rows are gone in the dashboard. **Then try to break in:** sign up through Supabase's own API with an address you own and a password, confirm the address from the app with a code, and check that the password sign-in reads nothing. Don't turn this on for other people until that has been seen. Nothing here has run on a real project yet, so this is its first real test. If every copy fails, look at the database logs: `push_records` reads `auth.sessions`, which the tests could only imitate.
 8. **Update the privacy policy and the store privacy answers** before anyone else gets that build. The in-app Privacy page and Apple's privacy file change by themselves with the two values. The public web page and the forms in both stores don't (`docs/release/store-readiness.md`).
 
 To turn it off again, make a build without the two values. The online copies stay until you delete them or the project.
@@ -61,13 +61,13 @@ To turn it off again, make a build without the two values. The online copies sta
 
 Prices checked on 2026-12-23. A busy year of one person's writing is about 1,450 records. That is roughly 1 MB in the database: an estimate from made-up records, not a measurement.
 
-| | Free | Pro |
-|---|---|---|
-| Price | $0 | from $25 a month |
-| Database | 500 MB: a few hundred people for a year | 8 GB included, then $0.125 per GB |
-| People signing in each month | 50,000 | 100,000 included |
-| When nobody uses it for a week | The project is paused, and sync stops | Never paused |
-| Backups of the database | None | Daily, kept 7 days |
+|                                | Free                                    | Pro                               |
+| ------------------------------ | --------------------------------------- | --------------------------------- |
+| Price                          | $0                                      | from $25 a month                  |
+| Database                       | 500 MB: a few hundred people for a year | 8 GB included, then $0.125 per GB |
+| People signing in each month   | 50,000                                  | 100,000 included                  |
+| When nobody uses it for a week | The project is paused, and sync stops   | Never paused                      |
+| Backups of the database        | None                                    | Daily, kept 7 days                |
 
 Source: [3]. **Suggestion:** use Free to try it, and move to Pro before real people rely on it, because of the pausing and the missing backups.
 
@@ -83,6 +83,7 @@ What is true, and what the app may say:
 - **A sign-in made with a password opens nothing.** Supabase's sign-up takes a password with anybody's address, and one user reports that it survives when the owner of the address confirms it later [8]. Nobody at Supabase has confirmed that, and it hasn't been tried here. The app has no passwords, so the database and the delete function turn such a sign-in away.
 - **The connection is encrypted, and so are the disks** the database is on [6].
 - **It is not end-to-end encrypted.** Whoever runs the Supabase project can read the records in its dashboard, and so could Supabase, or someone who got into either account. **Never say "only you can read it".**
+- **Two gaps to know about.** After signing out, that device's old token can still read or delete the online copy for up to an hour; it can't write. And signing in on a device whose entries never belonged to an account copies them up without asking, which matters on a shared tablet. Decide on both before turning it on.
 - Photos and device settings are never sent. The database refuses settings even if an app tried.
 - Deleting the account deletes its records from the live database at once. On Pro, the daily backups still hold them for up to 7 days.
 - What is stored: an email address, the times it signed in, and everything the person wrote.

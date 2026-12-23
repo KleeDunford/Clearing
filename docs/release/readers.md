@@ -8,7 +8,7 @@ This is step E2 in [checklist.md](checklist.md). Codes that start with D are in 
 
 ## What to send
 
-1. **A way to try it.** The preview file is best (`node tooling/preview.mjs clearing.html`, an agent makes it): one file, opened in any browser, with buttons to jump between days. Or a phone build from C1 or C2.
+1. **A way to try it.** The preview file is best (`node tooling/preview.mjs clearing.html`, an agent makes it): one file, opened in any browser, with buttons to jump between days. Or a phone build from step C1.
 2. **The words they should read,** from [docs/copy](../copy). An agent runs `pnpm copy` first. A printed copy is fine.
 3. **Their questions,** from below.
 
@@ -39,25 +39,29 @@ Ask for notes in writing, and ask if you may name them. **Don't put "reviewed by
 
 A psychologist, a social worker or an occupational therapist who sees people with hoarding now.
 
-**Where to find them:** [the foundation's search](https://iocdf.org/find-help/), with "Hoarding Disorder (HD)" chosen. Ask the ones who also teach.
+**Where to find them:** [the foundation's search](https://iocdf.org/find-help/), looking for someone who treats hoarding. Ask the ones who also teach.
 
 **What to send:** the lessons (`course-me`, `course-supporter`), `sort`, `pause`, `check-in`, `safety` and `help`, and [what the research says](../research/evidence.md).
 
 1. Could any lesson or tool make someone worse? Think of someone who is also depressed, or who is grieving.
 2. When sorting feels bad, the app says the feeling tends to rise and then ease. Stopping is always one tap away and counts the same (D28). Is that right without a therapist there? Should it end the session at some point?
 3. When does it offer Help by itself, and is that early enough (D27)? **It never asks about suicide.** In one study, about 1 in 6 adults with hoarding disorder had wished in the past month to be dead or not wake up. Should it ask?
-4. The five monthly questions are our own, with no total and no label (D19). Do they do any harm?
-5. Does anything read as treatment or a diagnosis?
-6. Who should not use it? Should the first screen say so?
-7. Is the advice for families right?
+4. Day 9 now says: "The same goes if you're letting things go because you don't plan to live." 988 comes next. Is that safe and clear for someone at risk tonight? We would keep it, because giving things away can be a warning sign.
+5. May we add this to "I'm having a very hard time" in Help? "If you can, put some distance between you and anything you could use to hurt yourself." And under "A gun or ammunition": "If you're thinking about hurting yourself, leave the room and call or text 988." We would add both, once you agree with the words.
+6. Is the Maybe box sound? We found no study of one. Putting a box back again and again could become a way of not deciding. Does "Wait a while longer" need a limit?
+7. One reframe is for people who are afraid they will forget. Is it right for someone with real memory problems? And should families read: "If this began suddenly, or came with confusion or forgetting, ask a doctor"? We would add that line.
+8. The five monthly questions are our own, with no total and no label (D19). Do they do any harm?
+9. Does anything read as treatment or a diagnosis?
+10. Who should not use it? Should the first screen say so?
+11. Is the advice for families right?
 
 ## A fire-safety person
 
-A fire inspector, or someone from a fire department's home visit program.
+A fire inspector, or someone from a fire department's home visit program. An occupational therapist is a good second reader for the same pages.
 
 **Where to find them:** call your local fire department on its everyday number and ask for **community risk reduction** or **fire prevention**. It is what they do every day, so ask if they would read it.
 
-**What to send:** `safety`, the first steps in `rooms`, the home and danger parts of `help`, and [where the facts come from](../research/safety-sources.md).
+**What to send:** `safety`, with its list "Things to be careful with", the first steps in `rooms`, the home and danger parts of `help`, and [where the facts come from](../research/safety-sources.md).
 
 1. Is anything here unsafe for an older person who lives alone?
 2. This advice is our own judgment, with no source (D29). Right or wrong?
@@ -69,10 +73,13 @@ A fire inspector, or someone from a fire department's home visit program.
    - Unplug things near water with dry hands.
    - Replace a smoke alarm that stays silent after a new battery.
    - Clear the toilet before the sink, and the sink before the tub.
+   - A gun: leave it where it is, keep other people away, and call the police on their everyday number.
+   - A needle: don't touch the point.
 3. Is the order right: ways out first, then paths, heat, the stove, alarms?
 4. We couldn't read [NFPA's own tip sheets](https://nfpa.org/safetytips). Does anything here disagree with them?
 5. We say to ask the fire department to look at the ways out, and that you can ask first what happens if they find a problem. Is that honest where you work?
-6. What have you seen in these homes that we left out? We say nothing about needles, chemicals, asbestos or pests (D32).
+6. We ask about medical oxygen only together with heaters. Should it be a question of its own (D47)?
+7. What have you seen in these homes that we left out? We say nothing about asbestos, lead paint, insects, or human and pet waste (D32).
 
 ## A housing lawyer or a tenants' group
 
@@ -80,7 +87,7 @@ A fire inspector, or someone from a fire department's home visit program.
 
 **What to send:** the part "I might lose my home" in `help`, and "Your place to live" in `safety`.
 
-1. Is this sentence true and safe in every state? "You can ask for more time. In the US, hoarding can count as a disability, and a landlord may have to give more time to someone who has one." (D30)
+1. Is this sentence true and safe in every state? "You can ask for more time. In the US, hoarding can count as a disability, and a landlord may have to give more time to someone who has one." (D30) HUD withdrew 21 fair housing documents in 2026. We found none that contradicts this, but couldn't tell whether the 2004 statement by HUD and the Justice Department still stands.
 2. And this one? "If a health condition makes this hard, fair housing law in the US may give you the right to ask, even after an eviction has started."
 3. Could asking hurt someone, for example by telling a landlord about a condition they didn't know of? Should we say so?
 4. "Look for a date in the letter. If it's from a court, answer by that date." Is there anything more urgent to say?
@@ -90,7 +97,7 @@ A fire inspector, or someone from a fire department's home visit program.
 
 Step E3. A lawyer who knows health apps or privacy. Ask for a fixed price for reading and answering these.
 
-1. The Privacy page, and the public page made from it (F1): what is missing?
+1. The Privacy page, and the public page made from it (F2): what is missing?
 2. Are we outside the FDA's rules for medical devices, with these words for the stores? The reasons are in [store-readiness.md](store-readiness.md#fda-a-wellness-app-not-a-medical-device).
 3. In Google's health form, is it right to say **Mental and Behavioral Health** as well as **Stress Management**?
 4. May we use the word "hoarding" as a search word in the stores?

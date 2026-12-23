@@ -4,7 +4,7 @@
 - **The closest US trademark is no longer registered.** THE CLEARING, for mental health services, was [cancelled on January 22, 2025](https://tsdr.uspto.gov/statusview/sn85713932). That removes the biggest worry, though a name can keep some protection while it is still in use.
 - **Suggestion:** use **"Clearing: Letting Things Go"** in the stores, and pay a trademark attorney for a search before spending money on the name. If that search goes badly, **"Room Again"** is the best spare found.
 
-Checked on 2026-12-23 by an AI agent for B1, using web search and public pages. **This is information, not legal advice.** The store name and the trademark are the owner's decisions.
+Checked on 2026-12-23 by an AI agent, for D3 in the [choices](../decisions/0001-build-choices.md), using web search and public pages. **This is information, not legal advice.** The store name and the trademark are the owner's decisions.
 
 ## What could not be checked
 
@@ -76,4 +76,4 @@ Also looked at and set aside: **Room to Live**, which is the name of a [declutte
 
 ## What the owner does next
 
-The steps are A2 and A3 in [checklist.md](checklist.md): a free look at the trademark search, then the decision. **Changing the name is cheap now and expensive after launch**, because [app ids are permanent](store-readiness.md#what-cant-be-changed-later). If the name does change, choose app ids that don't contain the old one.
+That is step A2 in [checklist.md](checklist.md): a free look at the trademark search, then the decision. **Changing the name is cheap now and expensive after launch**, because [app ids are permanent](store-readiness.md#what-cant-be-changed-later). If the name does change, choose app ids that don't contain the old one.
