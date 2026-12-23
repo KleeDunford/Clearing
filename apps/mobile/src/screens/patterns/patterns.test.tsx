@@ -11,7 +11,10 @@ jest.mock("react-native-safe-area-context", () => ({
 }));
 jest.mock("expo-router", () => ({ useRouter: () => ({ push: mockPush }) }));
 const mockNow = new Date("2027-06-19T20:00:00").getTime();
-jest.mock("@/services/clock", () => ({ now: () => mockNow }));
+jest.mock("@/services/clock", () => ({
+  ...jest.requireActual<object>("@/services/clock"),
+  now: () => mockNow,
+}));
 
 function sorted(ratings: [guess: Rating10, peak: Rating10, end: Rating10][]): Data {
   return ratings.reduce((data, [predicted, peak, end], i) => {

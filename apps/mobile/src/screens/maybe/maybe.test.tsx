@@ -21,7 +21,10 @@ jest.mock("expo-router", () => ({
 }));
 const DAY = 86_400_000;
 let mockNow = 0;
-jest.mock("@/services/clock", () => ({ now: () => mockNow }));
+jest.mock("@/services/clock", () => ({
+  ...jest.requireActual<object>("@/services/clock"),
+  now: () => mockNow,
+}));
 
 const press = (label: string) => fireEvent.press(screen.getByText(label));
 

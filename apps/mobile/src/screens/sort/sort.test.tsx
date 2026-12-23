@@ -23,7 +23,10 @@ jest.mock("expo-router", () => ({
   Stack: { Screen: () => null },
 }));
 let mockNow = 0;
-jest.mock("@/services/clock", () => ({ now: () => mockNow }));
+jest.mock("@/services/clock", () => ({
+  ...jest.requireActual<object>("@/services/clock"),
+  now: () => mockNow,
+}));
 const mockAwake = { on: jest.fn(async () => {}), off: jest.fn(async () => {}) };
 jest.mock("expo-keep-awake", () => ({
   activateKeepAwakeAsync: () => mockAwake.on(),

@@ -10,6 +10,7 @@ const mockNavigation = { setOptions: jest.fn() };
 let mockParams: Record<string, string> = {};
 jest.mock("expo-router", () => ({
   useRouter: () => mockRouter,
+  useFocusEffect: () => {},
   useNavigation: () => mockNavigation,
   useLocalSearchParams: () => mockParams,
 }));
@@ -20,7 +21,10 @@ jest.mock(
 
 // Every look at the clock is a second later, so no two taps here are a double tap.
 let mockNow = new Date("2027-01-20T10:30:00").getTime();
-jest.mock("@/services/clock", () => ({ now: () => (mockNow += 1000) }));
+jest.mock("@/services/clock", () => ({
+  ...jest.requireActual<object>("@/services/clock"),
+  now: () => (mockNow += 1000),
+}));
 
 const DAY = 86_400_000;
 const press = (name: string | RegExp, role = "button") =>

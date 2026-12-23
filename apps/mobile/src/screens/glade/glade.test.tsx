@@ -19,7 +19,10 @@ jest.mock("react-native-safe-area-context", () => ({
 }));
 // Every look at the clock is a second later, so no two taps here are a double tap, unless it stops.
 const mockClock = { time: new Date(2027, 0, 5, 20, 0).getTime(), step: 1000 };
-jest.mock("@/services/clock", () => ({ now: () => (mockClock.time += mockClock.step) }));
+jest.mock("@/services/clock", () => ({
+  ...jest.requireActual<object>("@/services/clock"),
+  now: () => (mockClock.time += mockClock.step),
+}));
 
 const DATE = "2027-01-05";
 const EVERY_PART = ["glade", "pond", "stream", "orchard", "hilltop"];

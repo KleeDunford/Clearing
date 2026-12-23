@@ -15,7 +15,10 @@ jest.mock("expo-router", () => ({
   useFocusEffect: (effect: () => void) => jest.requireActual("react").useEffect(effect, [effect]),
 }));
 let mockNow = 0;
-jest.mock("@/services/clock", () => ({ now: () => mockNow }));
+jest.mock("@/services/clock", () => ({
+  ...jest.requireActual<object>("@/services/clock"),
+  now: () => mockNow,
+}));
 
 const words = pauseWords;
 const press = (label: string) => fireEvent.press(screen.getByText(label));

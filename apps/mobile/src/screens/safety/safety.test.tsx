@@ -8,6 +8,7 @@ const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGo
 let mockParams: Record<string, string> = {};
 jest.mock("expo-router", () => ({
   useRouter: () => mockRouter,
+  useFocusEffect: () => {},
   useLocalSearchParams: () => mockParams,
 }));
 jest.mock(

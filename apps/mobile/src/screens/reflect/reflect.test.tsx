@@ -21,7 +21,10 @@ jest.mock("react-native-safe-area-context", () => ({
 // Every look at the clock is a second later, so no two taps here are a double tap.
 let mockTime = new Date("2027-01-05T20:00:00").getTime();
 let mockStep = 1000;
-jest.mock("@/services/clock", () => ({ now: () => (mockTime += mockStep) }));
+jest.mock("@/services/clock", () => ({
+  ...jest.requireActual<object>("@/services/clock"),
+  now: () => (mockTime += mockStep),
+}));
 
 const today = journalDateFor(now());
 const saved = () => store.getData().reflections[today];
