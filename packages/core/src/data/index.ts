@@ -112,7 +112,8 @@ export const DEFAULT_SAFETY: Safety = { ...stamp, answers: {}, fixedAt: {} };
 export const GLADE_SPOTS = 5;
 export const DEFAULT_GLADE: Glade = {
   ...stamp,
-  spots: Array.from({ length: GLADE_SPOTS }, () => null),
+  // The basket is there from the start, so there is something to pass on (B14).
+  spots: Array.from({ length: GLADE_SPOTS }, (_, i) => (i === 0 ? "basket" : null)),
   springUntil: null,
   areas: ["glade"],
   flowers: [],
