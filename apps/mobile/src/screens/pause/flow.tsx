@@ -55,6 +55,8 @@ export function PauseFlow({ first }: { first: PauseDraft }) {
   const [draft, setDraft] = useState(first);
   const [stopping, setStopping] = useState(false);
   const [problem, setProblem] = useState(false);
+  /** A photo is on its way in. The buttons onward wait the few seconds it takes. */
+  const [adding, setAdding] = useState(false);
   /** Null until it is saved. Then what it brought to the clearing, which may be nothing. */
   const [earned, setEarned] = useState<string | null>(null);
   const endDraft = useKeptDraft(draft);
@@ -104,7 +106,7 @@ export function PauseFlow({ first }: { first: PauseDraft }) {
       case "trip":
         return { ...tripWords.trip, body: <TripStep {...at} /> };
       case "item":
-        return { ...words.item, body: <ItemStep {...at} /> };
+        return { ...words.item, body: <ItemStep {...at} onAdding={setAdding} /> };
       case "spot":
         return { ...words.spot, body: <SpotStep {...at} /> };
       case "questions":
@@ -167,12 +169,14 @@ export function PauseFlow({ first }: { first: PauseDraft }) {
         <Button
           kind={skipping ? "secondary" : "primary"}
           label={skipping ? words.skip : next}
+          busy={adding}
           onPress={onNext}
         />
         {canDecide ? (
           <Button
             kind="quiet"
             label={words.toChoice}
+            disabled={adding}
             onPress={() => setDraft(pauseToChoice(draft))}
           />
         ) : null}

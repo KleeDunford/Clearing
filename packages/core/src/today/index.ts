@@ -9,7 +9,7 @@ import type { Lesson } from "../course";
 import { applyChanges, list, patchMain, profileOf, put, safetyOf, settingsOf } from "../data";
 import { dueMaybeBoxes } from "../maybe";
 import { onrampStarted, openSafetyProblems, practiceDates } from "../roadmap";
-import { roomToRate } from "../rooms";
+import { roomInFocus, roomToRate } from "../rooms";
 import {
   addDays,
   DAY_CUTOFF_HOUR,
@@ -288,11 +288,11 @@ function habitStep(data: Data, today: DateKey): TodayAction[] {
     const checked = Object.keys(safetyOf(data).answers).length > 0;
     if (checked && !openSafetyProblems(data).length) return [];
   }
-  const room = data.rooms[profile.firstRoomId ?? ""];
+  const room = roomInFocus(data);
   const route = {
     pause: "/pause",
     sort: "/sort",
-    place: room && !room.archived ? `/room/${room.id}` : "/rooms",
+    place: room ? `/room/${room.id}` : "/rooms",
     safe: "/safety",
   }[habit];
   return [{ kind: "step", route, habit }];

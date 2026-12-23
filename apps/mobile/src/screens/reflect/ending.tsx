@@ -4,6 +4,7 @@ import { closingFor, followOn, lineFor, rewardSummary } from "@clearing/core";
 import type { Data, DateKey, ReflectionDraft, Visit } from "@clearing/core";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Icon, T, Tap } from "@/components";
 import type { IconName } from "@/components";
@@ -11,8 +12,11 @@ import { Spot } from "@/components/art";
 import { Settle } from "@/components/motion";
 import { useData } from "@/data";
 import { isVisitor, VisitorPortrait } from "@/screens/glade/art/characters";
+import { ListenPage } from "@/screens/glade/listen-page";
+import { useGlade } from "@/screens/glade/use-glade";
 import { radius, space, useTheme } from "@/theme";
 import { Later } from "./later";
+import { opening } from "./opening";
 import { Quote } from "./quote";
 import { Spring } from "./spring";
 
@@ -103,22 +107,18 @@ function Guest({ visit }: { visit: Visit }) {
   );
 }
 
-/** The first sentence of what they say, or two when the first is as short as "Good evening." */
-function opening(text: string): string {
-  const [first = text, second = ""] = text.split(/(?<=[.?!]['’”]?) /);
-  return first.length < 30 && second ? `${first} ${second}` : first;
-}
-
+/** Listening opens their story right here. The end of it is the end of the evening too. */
 export function Goodnight({ visit, onDone }: { visit: Visit | null; onDone: () => void }) {
-  const router = useRouter();
+  const { view, waiting } = useGlade();
+  const [listening, setListening] = useState(false);
   if (!visit) return <Button label={reflect.closing.done} onPress={onDone} />;
   return (
     <>
-      <Button
-        label={glade.visitors.listen(visit.visitorId)}
-        onPress={() => router.dismissTo({ pathname: "/glade", params: { listen: visit.id } })}
-      />
+      <Button label={glade.visitors.listen(visit.visitorId)} onPress={() => setListening(true)} />
       <Button label={reflect.closing.done} kind="quiet" onPress={onDone} />
+      {listening && (
+        <ListenPage open first={visit.id} here={view.here} waiting={waiting} onClose={onDone} />
+      )}
     </>
   );
 }

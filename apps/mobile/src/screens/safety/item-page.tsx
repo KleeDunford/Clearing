@@ -1,3 +1,4 @@
+import type { HelpAction } from "@clearing/content/help";
 import { safetyWords } from "@clearing/content/safety";
 import { activeRooms, answerSafety, safetySteps } from "@clearing/core";
 import type { SafetyItem } from "@clearing/core";
@@ -10,10 +11,11 @@ import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 import { tap } from "@/services/haptics";
 import { space, useTheme } from "@/theme";
+import { Actions } from "../help/actions";
+import { canCall } from "../help/device";
 import { useLeave } from "../rooms/leave";
 import { AddToRoomSheet } from "./add-to-room";
 import { CarefulWith } from "./careful-with";
-import { PhoneButton } from "./phone-button";
 
 /** These are about a letter or an alarm. There is no pile to be careful with. */
 const NOTHING_TO_MOVE: readonly SafetyItem[] = ["housing", "alarms"];
@@ -126,7 +128,8 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
           <View style={styles.section}>
             <T as="heading">{safetyWords.callTitle}</T>
             <T>{words.call}</T>
-            {words.phone ? <PhoneButton {...words.phone} /> : null}
+            {/* The number is in the words above, for a device that can't call. */}
+            {words.phone && canCall() ? <Actions actions={[call(words.phone)]} /> : null}
           </View>
         </>
       )}
@@ -146,6 +149,14 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
     </Screen>
   );
 }
+
+/** The same button as in Help: it shows the number to use on any phone if nothing opens. */
+const call = ({ label, number }: { label: string; number: string }): HelpAction => ({
+  kind: "call",
+  label,
+  spoken: label.includes(number) ? label : `${label}, ${number}`,
+  href: `tel:${number}`,
+});
 
 const styles = StyleSheet.create({
   head: { gap: space.xs },

@@ -1,6 +1,6 @@
 import { answerLabels, pauseWords, toOptions } from "@clearing/content/pause";
-import { activeRooms, PAUSE_QUESTIONS, profileOf } from "@clearing/core";
-import type { Data, PauseQuestionId, Room } from "@clearing/core";
+import { PAUSE_QUESTIONS, roomInFocus } from "@clearing/core";
+import type { PauseQuestionId } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { Chips } from "@/components";
 import { useData } from "@/data";
@@ -9,12 +9,6 @@ import { Ask } from "../ask";
 import type { StepProps } from "../flow";
 
 const words = pauseWords.questions;
-
-/** The room they are working on: the one from the start, or the first on their list. */
-function roomInFocus(data: Data): Room | undefined {
-  const first = data.rooms[profileOf(data).firstRoomId ?? ""];
-  return first && !first.archived ? first : activeRooms(data)[0];
-}
 
 export function QuestionsStep({ draft, set }: StepProps) {
   const { color } = useTheme();

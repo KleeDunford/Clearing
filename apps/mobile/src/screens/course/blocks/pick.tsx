@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import { ChoiceList, Chips, T } from "@/components";
+import { ChoiceList, Chips, T, useReveal } from "@/components";
 import { Enter } from "@/components/motion";
 import { space } from "@/theme";
 import { asList, asText } from "../answers";
@@ -66,9 +66,12 @@ function Rows({ block, value, onChange }: PickProps) {
     label: o.label,
     detail: o.value === one ? (o.reply ?? block.reply) : undefined,
   }));
-  useAnnounce(options.find((o) => o.detail)?.detail);
+  const reply = options.find((o) => o.detail)?.detail;
+  useAnnounce(reply);
+  // The whole list, so that a reply under the last line is in sight too.
+  const list = useReveal(!!reply);
   return (
-    <View accessibilityLiveRegion="polite">
+    <View ref={list} accessibilityLiveRegion="polite">
       <ChoiceList options={options} value={one} onChange={onChange} label={block.question} />
     </View>
   );
@@ -76,8 +79,9 @@ function Rows({ block, value, onChange }: PickProps) {
 
 function Reply({ text }: { text?: string }) {
   useAnnounce(text);
+  const reply = useReveal(!!text);
   return (
-    <View accessibilityLiveRegion="polite">
+    <View ref={reply} accessibilityLiveRegion="polite">
       {text ? (
         <Enter>
           <T>{text}</T>

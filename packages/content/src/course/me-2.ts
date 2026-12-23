@@ -162,6 +162,7 @@ export const me2: CourseDay = {
           type: "pick",
           id: "room",
           startsWith: "firstRoom",
+          savesTo: "profile.firstRoom",
           question: "Which room is it?",
           options: [
             { value: "kitchen", label: "Kitchen" },

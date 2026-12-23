@@ -62,7 +62,14 @@ export type CardBlock =
       options: { value: string; label: string; reply?: string; alone?: boolean }[];
       many?: boolean;
       reply?: string;
-      savesTo?: "profile.values" | "profile.acquires" | "beliefs";
+      savesTo?:
+        | "profile.values"
+        | "profile.acquires"
+        | "beliefs"
+        /** A kind of room: theirs of that kind becomes the one they start with. */
+        | "profile.firstRoom"
+        /** A part of the evening: Reminders then starts from a time that fits it. */
+        | "reminder.time";
       /** Comes filled in with the room they chose in the welcome. The values are kinds of room. */
       startsWith?: "firstRoom";
     }

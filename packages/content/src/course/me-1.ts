@@ -158,6 +158,7 @@ export const me1: CourseDay = {
         {
           type: "pick",
           id: "when",
+          savesTo: "reminder.time",
           question: "When could you look back tonight?",
           options: [
             { value: "dinner", label: "After dinner" },

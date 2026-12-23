@@ -2,7 +2,7 @@
  * Rooms and what they are for (S9). The one number is how well the person can use a room, never how
  * much is in it.
  */
-import { applyChanges, list, makeId, put } from "../data";
+import { applyChanges, list, makeId, profileOf, put } from "../data";
 import { rewardRoomBetter } from "../glade";
 import { daysBetween, journalDateFor } from "../time";
 import type {
@@ -39,6 +39,12 @@ export function activeRooms(data: Data): Room[] {
   return list(data, "rooms")
     .filter((r) => !r.archived)
     .sort((a, b) => a.order - b.order);
+}
+
+/** The room they are starting with: the one they chose, or the first on their list. */
+export function roomInFocus(data: Data): Room | null {
+  const chosen = data.rooms[profileOf(data).firstRoomId ?? ""];
+  return chosen && !chosen.archived ? chosen : (activeRooms(data)[0] ?? null);
 }
 
 export function archivedRooms(data: Data): Room[] {

@@ -5,7 +5,8 @@
  * the next lesson waits where it was. Core never imports the course itself, so callers pass the
  * days in; `CourseDay` from the content package fits `Lesson` as it is.
  */
-import { applyChanges, patchMain, profileOf, put, remove } from "../data";
+import { applyChanges, patchMain, profileOf, put, remove, settingsOf } from "../data";
+import { activeRooms, roomInFocus } from "../rooms";
 import { journalDateFor } from "../time";
 import type {
   Audience,
@@ -159,11 +160,18 @@ export function chosenBeliefs(data: Data): Belief[] {
   return Array.isArray(saved) ? (saved.filter((b) => BELIEFS.includes(b)) as Belief[]) : [];
 }
 
+/** "When could you look back?" as a time on the clock. Guesses: they can change it in Reminders. */
+const LOOK_BACK_AT: Readonly<Record<string, string>> = {
+  dinner: "19:00",
+  tv: "21:00",
+  bed: "22:00",
+};
+
 /** Copies the answers in this save. Going through an old day again changes nothing by itself. */
 function copyAnswers(data: Data, day: Lesson, answers: LessonAnswers, now: Ms): Change[] {
   const profile = profileOf(data);
   const patch: Partial<Profile> = {};
-  const words: Change[] = [];
+  const others: Change[] = [];
   for (const block of day.cards.flatMap((c) => c.blocks)) {
     const answer = block.id === undefined ? undefined : answers[block.id];
     if (block.id === undefined || answer === undefined) continue;
@@ -173,11 +181,11 @@ function copyAnswers(data: Data, day: Lesson, answers: LessonAnswers, now: Ms): 
       case "profile.values": {
         // Values are kept as the words the person saw. What they wrote or picked elsewhere stays.
         const offered = block.options ?? [];
-        const others = (patch.values ?? profile.values).filter(
+        const own = (patch.values ?? profile.values).filter(
           (v) => !offered.some((o) => o.label === v),
         );
         const chosen = offered.filter((o) => picked.includes(o.value)).map((o) => o.label);
-        patch.values = [...others, ...chosen];
+        patch.values = [...own, ...chosen];
         break;
       }
       case "profile.acquires":
@@ -192,13 +200,27 @@ function copyAnswers(data: Data, day: Lesson, answers: LessonAnswers, now: Ms): 
       case "profile.why":
         patch.why = text;
         break;
+      case "profile.firstRoom": {
+        // A kind of room. With none like it on their list, the one they started with stays.
+        const room = activeRooms(data).find((r) => r.kind === text);
+        if (room && roomInFocus(data)?.kind !== text) patch.firstRoomId = room.id;
+        break;
+      }
+      case "reminder.time": {
+        // The time the reminder is offered at. One that is on already keeps the time they gave it.
+        const { reminder } = settingsOf(data);
+        const time = LOOK_BACK_AT[text];
+        if (time && !reminder.on)
+          others.push(patchMain(data, "settings", { reminder: { ...reminder, time } }, now));
+        break;
+      }
       case "ownWords.rule":
       case "ownWords.reframe":
-        words.push(...ownWords(data, block.id, block.savesTo, text, now));
+        others.push(...ownWords(data, block.id, block.savesTo, text, now));
         break;
     }
   }
-  return Object.keys(patch).length ? [patchMain(data, "profile", patch, now), ...words] : words;
+  return Object.keys(patch).length ? [patchMain(data, "profile", patch, now), ...others] : others;
 }
 
 /** One record per question, so writing again edits it and clearing the box takes it away. */
