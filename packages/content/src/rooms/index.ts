@@ -180,13 +180,13 @@ export const roomWords = {
   intro: "Start with what you want to do in a room. The things in it come second.",
   kinds,
   empty: {
-    title: "Which room would help you most?",
+    title: "Which room would help most?",
     body: "Pick one room and what you'd like to do in it. One is plenty.",
     button: "Add a room",
   },
   add: "Add another room",
   card: {
-    use: (use: RoomUse | null) => (use === null ? "Not rated yet" : levels[use]),
+    use: (use: RoomUse) => levels[use],
     /** The first open step, on the list of rooms. */
     next: (step: string) => `Next: ${step}`,
   },
@@ -205,7 +205,7 @@ export const roomWords = {
     kind: "What kind of room is it?",
     name: {
       label: "What do you call it?",
-      help: "Optional. The kind of room is used if you leave this empty.",
+      help: "So you can tell it from the others. You can leave it empty.",
       field: "Its name",
       placeholder: "The back room",
     },
@@ -220,6 +220,8 @@ export const roomWords = {
       help: "Each takes ten minutes or less. Pick one or two. You can add more later.",
     },
     next: "Next",
+    /** Instead of Next, while there is no answer. */
+    skip: "Skip this",
     save: "Save this room",
     leave: {
       title: "Leave without saving?",
@@ -241,7 +243,9 @@ export const roomWords = {
     /** When a room has no purpose yet. */
     noPurpose: "Choose what it's for",
     steps: "Small steps",
-    safety: "Safer first",
+    safety: "Safety first",
+    /** Over the other steps, when there are safety steps above them. */
+    others: "Then",
     /** Shown with the steps. The full list is `careful` in content/safety. */
     careful:
       "Keep your feet on clear floor. Leave anything heavy, or higher than your shoulder, for when someone is with you.",
@@ -255,12 +259,12 @@ export const roomWords = {
       button: "Add it",
       close: "Done",
     },
-    stepDone: "One step done. Stop here or do another. Both are fine.",
+    stepDone: "Step done. Stop here or do another. Both are fine.",
     allDone: "Every step here is done. Try the room out.",
     sort: "Sort a small area in here",
     history: "How it's working",
-    earlier: "Earlier ratings",
-    rate: "Rate this room",
+    earlier: "Earlier",
+    rate: "Say how it is now",
     missing: {
       title: "That room isn't here",
       body: "The link may be old. Your other rooms haven't changed.",
@@ -297,12 +301,12 @@ export const roomWords = {
   archive: {
     button: "Put this room away",
     title: "Put this room away?",
-    body: "It leaves your list. Its steps and ratings are kept, and you can bring it back.",
+    body: "It leaves your list. Its steps and history are kept, and you can bring it back.",
     confirm: "Put it away",
     cancel: "Keep it here",
     list: "Rooms you've put away",
     /** On the room itself, when it has been put away. */
-    away: "You've put this room away. Its steps and ratings are kept.",
+    away: "You've put this room away. Its steps and history are kept.",
     restore: "Bring it back",
     restoreNamed: (name: string) => `Bring back ${name}`,
   },

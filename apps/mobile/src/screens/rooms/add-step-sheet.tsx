@@ -10,58 +10,76 @@ import { now } from "@/services/clock";
 import { space } from "@/theme";
 import { CheckList, CheckRow } from "./check-row";
 
-/** Ideas for this kind of room to tick, and a place to write a step of one's own. */
-export function AddStepSheet({
-  room,
-  open,
-  onClose,
-}: {
+interface Props {
   room: Room;
   open: boolean;
   onClose: () => void;
-}) {
-  const words = roomWords.room.addStep;
+}
+
+/** Ideas for this kind of room to tick, and a place to write a step of one's own. */
+export function AddStepSheet(props: Props) {
   // Kept here, so half a sentence is still there when the sheet is opened again.
   const [own, setOwn] = useState("");
-  const waiting = (text: string) => room.steps.find((s) => s.doneAt === null && s.text === text);
+  return (
+    <Sheet open={props.open} onClose={props.onClose} title={roomWords.room.addStep.open}>
+      <AddStep {...props} own={own} setOwn={setOwn} />
+    </Sheet>
+  );
+}
+
+function AddStep({
+  room,
+  onClose,
+  own,
+  setOwn,
+}: Props & { own: string; setOwn: (own: string) => void }) {
+  const words = roomWords.room.addStep;
+  const waiting = room.steps.filter((s) => s.doneAt === null);
+  // On the room's page a tick means done. Here it means added, so steps that were on the list
+  // before the sheet opened stay out of it: ticked, they would look finished.
+  const [already] = useState(() => new Set(waiting.map((s) => s.text)));
+  const suggested = roomWords.kinds[room.kind].steps.filter((s) => !already.has(s.text));
+  // What they write shows under the ideas, ticked, so it is plain that it went in.
+  const written = waiting.filter(
+    (s) => !already.has(s.text) && !suggested.some((idea) => idea.text === s.text),
+  );
+  const ideas = [...suggested, ...written];
+
   const add = (text: string, safety: boolean) => {
     const at = now();
     const id = makeId(at, randomUUID());
     void commit(addStep(store.getData(), room.id, { id, text, safety }, at));
   };
-  const suggested = roomWords.kinds[room.kind].steps;
-  // Steps they wrote show here too, ticked, so it is plain that they went in.
-  const written = room.steps.filter(
-    (s) => s.doneAt === null && !suggested.some((idea) => idea.text === s.text),
-  );
-  const ideas = [...suggested, ...written];
   const addOwn = () => {
     if (own.trim()) add(own, false);
     setOwn("");
   };
+
   return (
-    <Sheet open={open} onClose={onClose} title={words.open}>
-      <View>
-        <T as="label">{words.ideas}</T>
-        <CheckList label={words.ideas}>
-          {ideas.map(({ text, safety }, i) => {
-            const step = waiting(text);
-            return (
-              <CheckRow
-                key={text}
-                on={!!step}
-                label={text}
-                last={i === ideas.length - 1}
-                onChange={() =>
-                  step
-                    ? commit(removeStep(store.getData(), room.id, step.id, now()))
-                    : add(text, safety)
-                }
-              />
-            );
-          })}
-        </CheckList>
-      </View>
+    <>
+      {ideas.length ? (
+        <View>
+          <T as="label">{words.ideas}</T>
+          <CheckList label={words.ideas}>
+            {ideas.map(({ text, safety }, i) => {
+              const step = waiting.find((s) => s.text === text);
+              return (
+                <CheckRow
+                  key={text}
+                  on={!!step}
+                  label={text}
+                  last={i === ideas.length - 1}
+                  onChange={(on) => {
+                    if (on) add(text, safety);
+                    else if (step)
+                      void commit(removeStep(store.getData(), room.id, step.id, now()));
+                  }}
+                />
+              );
+            })}
+          </CheckList>
+        </View>
+      ) : null}
       <View style={styles.own}>
         <Field
           label={words.label}
@@ -81,7 +99,7 @@ export function AddStepSheet({
           onClose();
         }}
       />
-    </Sheet>
+    </>
   );
 }
 

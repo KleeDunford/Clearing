@@ -9,7 +9,7 @@ import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { space, useTheme } from "@/theme";
 import { KindPicker } from "./kind-picker";
-import { useLeave, usePhoneBack } from "./leave";
+import { useLeave, useNoSwipeBack, usePhoneBack } from "./leave";
 import { PurposePicker } from "./purpose-picker";
 
 /** Change a room's name, purpose or kind, take steps off its list, or put it away. */
@@ -28,6 +28,7 @@ export function EditRoom({ room }: { room: Room }) {
 
   const back = () => (changed ? setAsking("leave") : leave());
   usePhoneBack(changed, back);
+  useNoSwipeBack(changed);
 
   const save = () => {
     const at = now();

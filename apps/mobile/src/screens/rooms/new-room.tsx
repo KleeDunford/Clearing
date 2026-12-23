@@ -10,7 +10,7 @@ import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { CheckList, CheckRow } from "./check-row";
 import { KindPicker } from "./kind-picker";
-import { useLeave } from "./leave";
+import { useLeave, useNoSwipeBack } from "./leave";
 import { PurposePicker } from "./purpose-picker";
 import { useSteadyTap } from "./steady-tap";
 
@@ -30,6 +30,7 @@ export function NewRoom() {
   const [purpose, setPurpose] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const [leaving, setLeaving] = useState(false);
+  useNoSwipeBack(kind !== null);
 
   // A name is asked for only when the kind of room doesn't tell this one apart.
   const usual = kind ? roomWords.kinds[kind].name : "";
@@ -64,7 +65,13 @@ export function NewRoom() {
     onBack: at > 0 ? () => goTo(-1) : undefined,
     onClose: () => (kind ? setLeaving(true) : leave()),
   };
-  const next = <Button label={words.next} disabled={!kind} onPress={() => steady(() => goTo(1))} />;
+  const next = (answered: boolean) => (
+    <Button
+      kind={answered ? "primary" : "secondary"}
+      label={answered ? words.next : words.skip}
+      onPress={() => steady(() => goTo(1))}
+    />
+  );
   const confirm = (
     <Confirm
       open={leaving}
@@ -82,14 +89,25 @@ export function NewRoom() {
 
   if (!kind || step === "kind")
     return (
-      <Flow {...shared} title={words.kind} footer={next}>
+      <Flow
+        {...shared}
+        title={words.kind}
+        footer={
+          <Button label={words.next} disabled={!kind} onPress={() => steady(() => goTo(1))} />
+        }
+      >
         <KindPicker value={kind} onChange={pickKind} />
         {confirm}
       </Flow>
     );
   if (step === "name")
     return (
-      <Flow {...shared} title={words.name.label} help={words.name.help} footer={next}>
+      <Flow
+        {...shared}
+        title={words.name.label}
+        help={words.name.help}
+        footer={next(!!name.trim())}
+      >
         <Field
           label={words.name.field}
           value={name}
@@ -103,7 +121,12 @@ export function NewRoom() {
     );
   if (step === "purpose")
     return (
-      <Flow {...shared} title={words.purpose.title} help={words.purpose.help} footer={next}>
+      <Flow
+        {...shared}
+        title={words.purpose.title}
+        help={words.purpose.help}
+        footer={next(!!purpose.trim())}
+      >
         <PurposePicker kind={kind} value={purpose} onChange={setPurpose} />
         {confirm}
       </Flow>

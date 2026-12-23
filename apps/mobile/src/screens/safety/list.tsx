@@ -100,14 +100,14 @@ function Group({ label, steps }: { label?: string; steps: readonly SafetyStep[] 
           accessibilityLabel={`${safetyWords.items[item].name}. ${words.state[state]}`}
           style={[styles.row, { borderBottomColor: color.line }]}
         >
-          <T as="strong" style={styles.name}>
-            {safetyWords.items[item].name}
-          </T>
-          {label ? null : (
-            <T as="small" tone="inkSoft">
-              {words.state[state]}
-            </T>
-          )}
+          <View style={styles.words}>
+            <T as="strong">{safetyWords.items[item].name}</T>
+            {label ? null : (
+              <T as="small" tone="inkSoft">
+                {words.state[state]}
+              </T>
+            )}
+          </View>
           <Icon name="chevron-right" color={color.inkQuiet} />
         </Tap>
       ))}
@@ -120,13 +120,19 @@ const styles = StyleSheet.create({
   group: { gap: space.s },
   row: {
     flexDirection: "row",
-    flexWrap: "wrap",
     alignItems: "center",
-    alignContent: "center",
     gap: space.s,
     minHeight: 60,
     paddingVertical: space.s,
     borderBottomWidth: 1,
   },
-  name: { flex: 1 },
+  /** The name, and where it stands beside it or, when that doesn't fit, under it. */
+  words: {
+    flex: 1,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    columnGap: space.m,
+  },
 });

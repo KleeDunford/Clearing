@@ -28,7 +28,7 @@ const items: Record<SafetyItem, Item> = {
   exits: {
     name: "Ways out",
     question: "Are there two ways out of your home that open all the way?",
-    help: "A window can be one, if you could get out of it safely. If you live upstairs or have one door, choose “I'm not sure” and ask your fire department.",
+    help: "A window counts, if you could get out of it safely. If you live upstairs or have one door, choose “I'm not sure”.",
     why: "In a fire there can be very little time. A clear way out helps you leave, and helps firefighters reach you.",
     fixes: [
       "Open your front door. Move what stops it from opening all the way.",
@@ -180,8 +180,10 @@ export const safetyWords = {
     start: "Doors, paths and alarms",
     fix: (first: string, more: number) =>
       more ? `To fix first: ${first}. Then ${more} more.` : `To fix: ${first}`,
-    open: (open: number) =>
-      open === 1 ? "One thing left to look at" : `${open} things left to look at`,
+    unsure: (things: number) =>
+      things === 1 ? "One thing worth a look" : `${things} things worth a look`,
+    /** Some questions haven't been asked. They don't have to be, so this doesn't count them. */
+    soFar: "Nothing to fix so far",
     fine: "Nothing to fix right now",
   },
   intro: {
@@ -211,16 +213,17 @@ export const safetyWords = {
   /** After one question asked on its own. */
   done: "Done",
 
-  /** Shown before any fix. The first line is always in view, the rest unfolds. */
+  /** Shown before any fix. The first two lines are always in view, the rest unfolds. */
   careful: {
     title: "Before you move anything",
     first: "Keep your feet on clear floor. Never climb or lean on a pile.",
+    stop: "If you feel faint or your chest hurts, stop and call 911.",
     more: "More ways to stay steady",
     items: [
       "Take things from the top of a pile.",
       "Leave anything heavy, or higher than your shoulder, for when someone is with you.",
       "Keep a phone in your pocket.",
-      "Stop when you're tired. If you feel faint or your chest hurts, stop and call 911.",
+      "Stop when you're tired.",
     ],
   },
 
@@ -239,9 +242,7 @@ export const safetyWords = {
       if (problems === 1) return "One thing to fix. Start with its first step.";
       if (problems > 1)
         return `${problems} things to fix. Start with the first one. The rest can wait their turn.`;
-      return open === 0
-        ? "Nothing needs fixing right now."
-        : `Nothing to fix so far, with ${open} still to look at.`;
+      return open ? "Nothing to fix so far." : "Nothing needs fixing right now.";
     },
     /** The button on the first problem. */
     start: "See the first steps",

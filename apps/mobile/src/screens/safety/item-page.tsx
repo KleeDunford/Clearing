@@ -3,7 +3,7 @@ import { activeRooms, answerSafety, safetySteps } from "@clearing/core";
 import type { SafetyItem } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Linking, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Button, HelpLink, Icon, More, Notice, Screen, T } from "@/components";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
@@ -12,6 +12,7 @@ import { space, useTheme } from "@/theme";
 import { useLeave } from "../rooms/leave";
 import { useSteadyTap } from "../rooms/steady-tap";
 import { AddToRoomSheet } from "./add-to-room";
+import { PhoneButton } from "./phone-button";
 
 /** These are about a letter or an alarm. There is no pile to be careful with. */
 const NOTHING_TO_MOVE: readonly SafetyItem[] = ["housing", "alarms"];
@@ -87,6 +88,7 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
       {open && !NOTHING_TO_MOVE.includes(item) ? (
         <Notice title={safetyWords.careful.title}>
           <T>{safetyWords.careful.first}</T>
+          <T>{safetyWords.careful.stop}</T>
           <More label={safetyWords.careful.more}>
             {safetyWords.careful.items.map((line) => (
               <T key={line}>{line}</T>
@@ -152,22 +154,6 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
         onAdded={setAddedTo}
       />
     </Screen>
-  );
-}
-
-/** Opens the phone with the number in it. The phone still asks, or waits for the call button. */
-function PhoneButton({ label, number }: { label: string; number: string }) {
-  return (
-    <Button
-      kind="secondary"
-      icon="phone"
-      label={label}
-      hint={number}
-      onPress={() => {
-        // A tablet or a computer may have nothing to call with. The number is in the text above.
-        Linking.openURL(`tel:${number.replaceAll("-", "")}`).catch(() => {});
-      }}
-    />
   );
 }
 

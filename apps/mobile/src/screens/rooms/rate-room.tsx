@@ -18,7 +18,7 @@ import { Settle } from "@/components/motion";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { ROOM_ART } from "./drawings";
-import { useLeave } from "./leave";
+import { useLeave, useNoSwipeBack } from "./leave";
 import { useSteadyTap } from "./steady-tap";
 
 interface Saved {
@@ -41,6 +41,8 @@ export function RateRoom({ room, fromRooms }: { room: Room; fromRooms: boolean }
   const [use, setUse] = useState<RoomUse | null>(today?.use ?? null);
   const [note, setNote] = useState(today?.note ?? "");
   const [saved, setSaved] = useState<Saved | null>(null);
+  // The note is kept by the buttons here.
+  useNoSwipeBack(saved !== null);
 
   const save = () => {
     if (!use) return;
@@ -104,7 +106,7 @@ export function RateRoom({ room, fromRooms }: { room: Room; fromRooms: boolean }
       }
     >
       <Settle>
-        <Spot name={ROOM_ART[room.kind]} size={140} />
+        <Spot name={ROOM_ART[room.kind]} size={112} />
       </Settle>
       {saved.reward ? (
         <>

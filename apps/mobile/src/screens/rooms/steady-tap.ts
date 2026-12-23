@@ -16,7 +16,9 @@ export function useSteadyTap() {
     changedAt.current = now();
   };
   const steady = (go: () => void) => {
-    if (now() - changedAt.current <= DOUBLE_TAP_MS) return;
+    // Below 0, the device's clock was set back. That must not leave the button dead.
+    const since = now() - changedAt.current;
+    if (since >= 0 && since <= DOUBLE_TAP_MS) return;
     hold();
     go();
   };

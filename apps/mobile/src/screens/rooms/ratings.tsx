@@ -19,7 +19,6 @@ export function Ratings({ room }: { room: Room }) {
   return (
     <View style={styles.wrap}>
       <T as="heading">{words.history}</T>
-      {ratings.length ? null : <T tone="inkSoft">{roomWords.card.use(null)}</T>}
       {ratings.slice(0, SHOWN).map((r) => (
         <Entry key={r.id} rating={r} />
       ))}

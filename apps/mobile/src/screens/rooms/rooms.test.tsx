@@ -6,9 +6,11 @@ import { now } from "@/services/clock";
 import { RoomScreen } from "./room";
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
+const mockNavigation = { setOptions: jest.fn() };
 let mockParams: Record<string, string> = {};
 jest.mock("expo-router", () => ({
   useRouter: () => mockRouter,
+  useNavigation: () => mockNavigation,
   useLocalSearchParams: () => mockParams,
 }));
 jest.mock(

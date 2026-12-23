@@ -64,7 +64,16 @@ export function Steps({ room }: { room: Room }) {
           <CheckList label={words.safety}>{safer.map(row)}</CheckList>
         </View>
       ) : null}
-      {others.length ? <CheckList label={words.steps}>{others.map(row)}</CheckList> : null}
+      {others.length ? (
+        <View>
+          {safer.length ? (
+            <T as="label" tone="inkSoft">
+              {words.others}
+            </T>
+          ) : null}
+          <CheckList label={words.steps}>{others.map(row)}</CheckList>
+        </View>
+      ) : null}
       <View accessibilityLiveRegion="polite">
         {ticked ? (
           <T tone="brand">{ticked === here.length ? words.allDone : words.stepDone}</T>

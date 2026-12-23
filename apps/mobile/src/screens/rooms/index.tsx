@@ -24,14 +24,16 @@ export function RoomsScreen() {
 
   return (
     <Screen title={roomWords.title} lede={rooms.length === 1 ? roomWords.intro : undefined}>
-      <SafetyRow />
       {rooms.length === 0 ? (
-        <Empty art="window" title={roomWords.empty.title} body={roomWords.empty.body}>
-          <Button label={roomWords.empty.button} onPress={() => router.push("/room/new")} />
-        </Empty>
-      ) : null}
-      {rooms.length ? (
         <>
+          <Empty art="window" title={roomWords.empty.title} body={roomWords.empty.body}>
+            <Button label={roomWords.empty.button} onPress={() => router.push("/room/new")} />
+          </Empty>
+          <SafetyRow />
+        </>
+      ) : (
+        <>
+          <SafetyRow />
           <View>
             {rooms.map((room, i) => (
               <RoomRow
@@ -56,7 +58,7 @@ export function RoomsScreen() {
             />
           ) : null}
         </>
-      ) : null}
+      )}
       <PutAway rooms={archivedRooms(data)} />
     </Screen>
   );
