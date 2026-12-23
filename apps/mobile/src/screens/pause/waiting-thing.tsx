@@ -46,6 +46,16 @@ export function LaterThing({
   const { pause, before, today } = thing;
   const answered = isAnswered(pause, before);
   const node = useReveal(open);
+  // Answered, the answer stays in sight, so there is nothing left to open or fold.
+  if (answered)
+    return (
+      <View style={styles.later}>
+        <T as="strong" style={styles.answered}>
+          {nameOf(pause)}
+        </T>
+        <Deciding {...thing} />
+      </View>
+    );
   return (
     <View ref={node} style={styles.later}>
       <Tap
@@ -56,7 +66,7 @@ export function LaterThing({
       >
         <View style={styles.words}>
           <T as="strong">{nameOf(pause)}</T>
-          {before.waitUntil && !answered ? (
+          {before.waitUntil ? (
             <T as="small" tone="inkSoft">
               {words.comesUp(before.waitUntil, today)}
             </T>
@@ -64,7 +74,7 @@ export function LaterThing({
         </View>
         <Icon name={open ? "chevron-up" : "chevron-down"} color={color.inkQuiet} />
       </Tap>
-      {open || answered ? <Deciding {...thing} /> : null}
+      {open ? <Deciding {...thing} /> : null}
     </View>
   );
 }
@@ -135,6 +145,7 @@ function Deciding({ pause, before, today }: ThingProps) {
 const styles = StyleSheet.create({
   name: { gap: space.xs },
   later: { gap: space.xs },
+  answered: { paddingTop: space.m },
   row: { flexDirection: "row", alignItems: "center", gap: space.m, paddingVertical: space.m },
   words: { flex: 1, gap: 2 },
   answers: { gap: space.m },

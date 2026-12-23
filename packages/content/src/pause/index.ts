@@ -227,10 +227,10 @@ export const tripWords = {
     title: "A practice trip",
     help: "This is practice at wanting something and letting it be.",
     steps: [
-      "Pick a place that pulls at you a little. Leave the hardest one for another day.",
+      "Pick a place that pulls at you a little, not the hardest one.",
       "Leave your cards and big bags at home, if that helps.",
       "Look at whatever you like. Pick things up. Notice the pull.",
-      "Walk out with what you walked in with.",
+      "Leave with what you came with.",
     ],
     placeLabel: "Where will you go?",
     next: "I'm there",

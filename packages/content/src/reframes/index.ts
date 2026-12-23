@@ -30,7 +30,7 @@ export const reframeWords = {
   /** After "This one helps". */
   helped: {
     title: "Take that with you",
-    body: "Keep the thing, let it go, or give it more time. You choose.",
+    body: "What happens to the thing is up to you.",
     ownLabel: "Say it your way, if you like",
     ownHelp: "What you put in your notebook comes up first next time.",
     done: "Done",
@@ -49,7 +49,7 @@ export const reframeWords = {
   end: {
     title: "None of these fits today",
     body: "That's fine. You don't have to know yet.",
-    maybe: "At home, a Maybe box can hold the thing until you do.",
+    maybe: "A Maybe box can hold it until you do.",
   },
   toMaybe: "Start a Maybe box",
 };

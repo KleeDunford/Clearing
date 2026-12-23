@@ -52,6 +52,19 @@ it("goes from the first tap to a saved answer, and lets them change it", async (
   expect(mockRouter.back).toHaveBeenCalled();
 });
 
+it("saves what is on screen when they come back to it and close", async () => {
+  await render(<PauseScreen />);
+  await press("Quick pause");
+  await press(words.toChoice);
+  await press(outcomeLabels.left.label);
+  await press(words.choice.save);
+  await fireEvent.press(screen.getByLabelText("Back"));
+  await press(outcomeLabels.took.label);
+  await fireEvent.press(screen.getByLabelText("Close"));
+  expect(pauses()).toMatchObject([{ outcome: "took" }]);
+  expect(mockRouter.back).toHaveBeenCalled();
+});
+
 it("keeps their place when the screen goes away", async () => {
   const first = await render(<PauseScreen />);
   await press("Think it through");

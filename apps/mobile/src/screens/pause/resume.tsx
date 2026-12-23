@@ -1,6 +1,6 @@
 import { lengthLabels, pauseWords } from "@clearing/content/pause";
 import type { PauseDraft } from "@clearing/core";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Button, Photo, Screen, T } from "@/components";
 import { Spot } from "@/components/art";
 import { space } from "@/theme";
@@ -18,6 +18,8 @@ export function Resume({
 }) {
   const { title, body, carryOn, startOver } = pauseWords.resume;
   const item = draft.item.trim();
+  // On a short screen the drawing would push the name of the thing out of sight.
+  const short = useWindowDimensions().height < 700;
   return (
     <Screen
       title={title}
@@ -32,8 +34,8 @@ export function Resume({
     >
       <View style={styles.what}>
         {draft.photoId ? (
-          <Photo id={draft.photoId} item={item} />
-        ) : (
+          <Photo id={draft.photoId} item={item} height={short ? 130 : 220} />
+        ) : short ? null : (
           <Spot name={lengthArt[draft.length]} size={150} />
         )}
         <T as="heading" accessibilityRole={undefined} center>
