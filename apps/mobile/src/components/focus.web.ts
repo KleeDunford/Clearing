@@ -47,8 +47,17 @@ if (typeof document !== "undefined") {
 }
 export const hasActed = () => acted;
 
-export const setRing = (color: string) =>
+/** The tabs are drawn by expo-router, so theirs comes from here as well. */
+const TAB_RING =
+  "[role=tab]:focus-visible { outline: 3px solid var(--ring); outline-offset: -3px }";
+let tabs: HTMLStyleElement | undefined;
+export function setRing(color: string) {
   document.documentElement.style.setProperty("--ring", color);
+  if (tabs) return;
+  tabs = document.createElement("style");
+  tabs.textContent = TAB_RING;
+  document.head.append(tabs);
+}
 
 /** Words on their own can't have focus until they are told so. Nobody can tab to them. */
 export function focusOn(spot: Spot | null) {

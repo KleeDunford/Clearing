@@ -1,7 +1,8 @@
 import { kitWords } from "@clearing/content/kit";
 import { BottomTabBar } from "expo-router/js-tabs";
 import type { ComponentProps } from "react";
-import { Platform, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
+import type { ViewStyle } from "react-native";
 import { useGroupKeys } from "./roving";
 
 /**
@@ -13,8 +14,18 @@ export function TabBar(props: ComponentProps<typeof BottomTabBar>) {
   const bar = <BottomTabBar {...props} />;
   if (Platform.OS !== "web") return bar;
   return (
-    <View ref={group} role="navigation" accessibilityLabel={kitWords.mainPages}>
+    <View
+      ref={group}
+      role="navigation"
+      accessibilityLabel={kitWords.mainPages}
+      style={styles.round}
+    >
       {bar}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  // The bar fills this both ways, across the bottom of a phone or down the side of a wide screen.
+  round: { display: "grid", alignContent: "stretch" } as object as ViewStyle,
+});
