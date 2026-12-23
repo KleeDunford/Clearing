@@ -44,7 +44,6 @@ export function MaybeBoxesScreen() {
             <RowCard
               key={box.id}
               tone="brandWash"
-              icon="package"
               title={box.label || maybeWords.noName}
               detail={box.where}
               onPress={() => show(box)}

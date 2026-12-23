@@ -21,7 +21,7 @@ export const photoWords = {
 /** Asked when a page they were writing on is closed before it is saved: here, and for a Maybe box. */
 export const unsavedWords = {
   title: "Leave without saving?",
-  body: "What you wrote on this page will be gone.",
+  body: "What you changed on this page won't be kept.",
   leave: "Leave without saving",
   stay: "Keep writing",
 };
@@ -64,7 +64,7 @@ export const notebookWords = {
   reframe: {
     title: "In your own words",
     help: "Thoughts that have helped you. They'll come up first when you're stuck.",
-    add: "Write one",
+    add: "Write a thought down",
     textLabel: "The thought",
     textPlaceholder: "For example, she'd laugh at me for keeping the lid",
     beliefLabel: "When does it help? Pick one, or none.",

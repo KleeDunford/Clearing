@@ -9,7 +9,7 @@ export const neededLabels: Labels<"no" | "yes"> = {
 };
 export const nextLabels: Labels<MaybeAnswer["next"]> = {
   letGo: { label: "Let it go", detail: "You can leave it taped shut." },
-  keptSome: { label: "Keep what I want", detail: "Some of it or all of it. The rest can go." },
+  keptSome: { label: "Keep what I want", detail: "Some of it or all of it." },
   waitMore: { label: "Wait a while longer", detail: "Pick another date." },
 };
 
@@ -45,9 +45,9 @@ export const maybeWords = {
   form: {
     title: "A new Maybe box",
     labelLabel: "What do you want to call it?",
-    labelPlaceholder: "For example, spare cables",
+    labelPlaceholder: "Such as spare cables",
     whereLabel: "Where are you putting it?",
-    wherePlaceholder: "For example, top of the hall closet",
+    wherePlaceholder: "Such as the hall closet",
     dateLabel: "When do you want to be asked about it?",
     month: "In 30 days",
     ownDate: "Pick a day",
@@ -59,7 +59,7 @@ export const maybeWords = {
 
   /** The day it comes up. */
   revisit: {
-    title: (label: string) => (label ? `Your Maybe box: ${label}` : "Your Maybe box"),
+    title: (label: string) => label || "Your Maybe box",
     where: (where: string) => `You put it here: ${where}`,
     /** On a box whose day hasn't come. */
     early: "Look at it now",

@@ -2,8 +2,9 @@ import { sortNext, sortToEnd } from "@clearing/core";
 import { toOptions } from "@clearing/content/pause";
 import { isStillHard, pileLabels, sortWords } from "@clearing/content/sort";
 import { StyleSheet, View } from "react-native";
-import { Button, Chips, HelpLink, Notice, RatingTen, T } from "@/components";
+import { Button, Chips, RatingTen } from "@/components";
 import { space } from "@/theme";
+import { HelpNotice } from "./help-notice";
 import { Question } from "./question";
 import type { StepProps } from "./session";
 
@@ -29,12 +30,7 @@ export function AfterStep({ draft, edit }: StepProps) {
           value={draft.end}
           onChange={(end) => edit({ end })}
         />
-        {isStillHard(draft.end) ? (
-          <Notice kind="help">
-            <T>{words.stillHard}</T>
-            <HelpLink label={words.helpLink} />
-          </Notice>
-        ) : null}
+        {isStillHard(draft.end) ? <HelpNotice>{words.stillHard}</HelpNotice> : null}
       </Question>
       <Question label={words.pilesLabel}>
         <Chips

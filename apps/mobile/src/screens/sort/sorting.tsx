@@ -72,17 +72,17 @@ export function SortingStep({ draft, move }: StepProps) {
           <T accessibilityLiveRegion="polite">{words.timeReached}</T>
         </Enter>
       ) : null}
-      <More label={words.tipsTitle}>
-        {words.tips.map((tip) => (
-          <T key={tip}>{tip}</T>
-        ))}
-      </More>
       <Button
         kind="quiet"
         label={words.tooMuch.open}
         onPress={() => setTooMuch(true)}
         style={styles.start}
       />
+      <More label={words.tipsTitle}>
+        {words.tips.map((tip) => (
+          <T key={tip}>{tip}</T>
+        ))}
+      </More>
       <TooMuchSheet
         open={tooMuch}
         onClose={() => setTooMuch(false)}

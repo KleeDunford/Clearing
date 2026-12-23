@@ -2,7 +2,7 @@ import { unsavedWords } from "@clearing/content/notebook";
 import { Stack } from "expo-router";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { BackHandler } from "react-native";
+import { BackHandler, Platform } from "react-native";
 import { Button, Confirm, Screen, T } from "@/components";
 
 /**
@@ -34,7 +34,7 @@ export function FormPage({
   const back = () => (changed ? setAsking(true) : onLeave());
 
   useEffect(() => {
-    if (!changed) return;
+    if (!changed || Platform.OS === "web") return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       setAsking(true);
       return true;

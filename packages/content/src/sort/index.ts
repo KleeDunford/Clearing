@@ -86,7 +86,7 @@ export const sortWords = {
     title: "Pick one small area",
     help: "One bag, one shelf, one corner of a table. Small is the right size.",
     areaLabel: "Where?",
-    areaPlaceholder: "For example, the kitchen drawer",
+    areaPlaceholder: "Such as a kitchen drawer",
     roomLabel: "Which room is it in?",
     categoryLabel: "What kind of things?",
     change: "Change",
@@ -120,7 +120,7 @@ export const sortWords = {
     pausedAt: (minutes: number) =>
       minutes < 1 ? "Paused" : `Paused at ${minutes} ${minutes === 1 ? "minute" : "minutes"}`,
     pauseTime: "Pause",
-    startTime: "Start again",
+    startTime: "Go on",
     /** Appears quietly once the planned time has gone by. No sound. */
     timeReached: "You've done the time you picked. Stop here, or keep going if you want to.",
     stuck: "I'm stuck on one thing",
@@ -157,9 +157,9 @@ export const sortWords = {
     /** Under the drawing, over the questions. */
     intro: "A few words for later. Skip it if you're tired.",
     hardestLabel: "What was hardest?",
-    hardestPlaceholder: "For example, the blue bowl",
+    hardestPlaceholder: "Such as the blue bowl",
     easierLabel: "What was easier than you expected?",
-    easierPlaceholder: "For example, the odd socks",
+    easierPlaceholder: "Such as the odd socks",
     beliefsLabel: "What made it hard? Pick any that fit.",
   },
   plan: {
@@ -219,7 +219,7 @@ export function sortFinish(
       "Be easy on yourself now: something warm to drink, or someone to call. Next time can be smaller.",
     );
   return {
-    title: stillHard ? "That was hard, and you did it" : "That's enough for today",
+    title: stillHard ? "That was a hard one" : "That's enough for today",
     body,
     offerHelp: stillHard,
   };

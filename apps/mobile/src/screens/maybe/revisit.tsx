@@ -3,6 +3,7 @@ import { maybeWords } from "@clearing/content/maybe";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, Empty, Screen } from "@/components";
+import { StepSwap } from "@/components/motion";
 import { useData, useToday } from "@/data";
 import { BoxForm } from "./box-form";
 import { BoxPage, isOpen } from "./box-page";
@@ -15,35 +16,50 @@ export function MaybeRevisitScreen({ id }: { id: string }) {
   const today = useToday();
   const box = useData().maybeBoxes[id];
   const due = (b: MaybeBox | undefined) => !!b && isOpen(b) && b.revisitOn <= today;
-  const [view, setView] = useState<"page" | "look" | "change">(() => (due(box) ? "look" : "page"));
+  const start = (b: MaybeBox | undefined) => (due(b) ? "look" : "page");
+  const [view, setView] = useState<"page" | "look" | "change">(() => start(box));
   const [made, setMade] = useState<MaybeBox | null>(null);
   const leave = () => (router.canGoBack() ? router.back() : router.replace("/maybe"));
 
-  if (made) return <Saved box={made} onDone={leave} />;
-  if (id === "new") return <BoxForm onSaved={setMade} onLeave={leave} />;
-  if (!box)
+  if (made)
     return (
-      <Screen back backTo="/maybe" title={maybeWords.missing.title}>
-        <Empty art="box" body={maybeWords.missing.body}>
-          <Button label={maybeWords.missing.back} onPress={() => router.replace("/maybe")} />
-        </Empty>
-      </Screen>
+      <StepSwap stepKey="saved">
+        <Saved box={made} onDone={leave} />
+      </StepSwap>
     );
-  if (view === "change")
+  if (id === "new")
     return (
-      <BoxForm
-        box={box}
-        onSaved={(b) => setView(due(b) ? "look" : "page")}
-        onLeave={() => setView(due(box) ? "look" : "page")}
-      />
+      <StepSwap stepKey="new">
+        <BoxForm onSaved={setMade} onLeave={leave} />
+      </StepSwap>
     );
-  if (view === "look") return <Look box={box} onChange={() => setView("change")} onLeave={leave} />;
+  if (!box) return <Missing />;
   return (
-    <BoxPage
-      box={box}
-      onLook={() => setView("look")}
-      onChange={() => setView("change")}
-      onRemoved={leave}
-    />
+    <StepSwap stepKey={view} direction={view === "page" ? "back" : "forward"}>
+      {view === "change" ? (
+        <BoxForm box={box} onSaved={(b) => setView(start(b))} onLeave={() => setView(start(box))} />
+      ) : view === "look" ? (
+        <Look box={box} onChange={() => setView("change")} onLeave={leave} />
+      ) : (
+        <BoxPage
+          box={box}
+          onLook={() => setView("look")}
+          onChange={() => setView("change")}
+          onRemoved={leave}
+        />
+      )}
+    </StepSwap>
+  );
+}
+
+function Missing() {
+  const router = useRouter();
+  const { title, body, back } = maybeWords.missing;
+  return (
+    <Screen back backTo="/maybe" title={title}>
+      <Empty art="box" body={body}>
+        <Button label={back} onPress={() => router.replace("/maybe")} />
+      </Empty>
+    </Screen>
   );
 }

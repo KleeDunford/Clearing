@@ -1,11 +1,12 @@
-import type { Memory, OwnWords, ThankYou } from "@clearing/core";
+import type { Id, Memory, OwnWords, ThankYou } from "@clearing/core";
 import { glade } from "@clearing/content/glade";
-import { notebookWords } from "@clearing/content/notebook";
+import { notebookWords, photoWords } from "@clearing/content/notebook";
 import { beliefLabels } from "@clearing/content/reframes";
 import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import { Icon, Photo, T, Tap } from "@/components";
 import { isVisitor, VisitorPortrait } from "@/screens/glade/art/characters";
+import { usePhoto } from "@/services/photos";
 import { font, space, type, useTheme } from "@/theme";
 import { Taped } from "./taped";
 
@@ -26,17 +27,18 @@ export function Written({ children }: { children: string }) {
   );
 }
 
-/** An entry that opens to be changed, with a pencil to say so. */
+/** With `onPress`, an entry opens to be changed, and a pencil says so. Without it, it is words on a page. */
 function Entry({
   label,
   onPress,
   children,
 }: {
   label: string;
-  onPress: () => void;
+  onPress?: () => void;
   children: ReactNode;
 }) {
   const { color } = useTheme();
+  if (!onPress) return <View style={styles.words}>{children}</View>;
   return (
     <Tap
       onPress={onPress}
@@ -50,6 +52,21 @@ function Entry({
   );
 }
 
+/** The photo with square corners, as a print has. */
+function Print({ id, item }: { id: Id; item: string }) {
+  const uri = usePhoto(id);
+  // The shared Photo says so when it isn't on this device.
+  if (!uri) return <Photo id={id} item={item} />;
+  return (
+    <Image
+      source={{ uri }}
+      accessibilityLabel={photoWords.label(item)}
+      resizeMode="cover"
+      style={styles.print}
+    />
+  );
+}
+
 /** A photo stuck to the page with the sentence under it, or the sentence by itself. */
 export function MemoryEntry({
   memory,
@@ -58,18 +75,18 @@ export function MemoryEntry({
 }: {
   memory: Memory;
   tilt: number;
-  onPress: () => void;
+  onPress?: () => void;
 }) {
   const { item, sentence, photoId } = memory;
   return (
     <View style={styles.memory}>
       {photoId ? (
         <Taped tilt={tilt}>
-          <Photo id={photoId} item={item} height={240} />
+          <Print id={photoId} item={item} />
         </Taped>
       ) : null}
       <Entry
-        label={[item, sentence].filter(Boolean).join(". ") || notebookWords.edit}
+        label={[item, sentence].filter(Boolean).join(". ") || photoWords.label("")}
         onPress={onPress}
       >
         {item ? <T as="strong">{item}</T> : null}
@@ -79,7 +96,7 @@ export function MemoryEntry({
   );
 }
 
-export function WordsEntry({ words, onPress }: { words: OwnWords; onPress: () => void }) {
+export function WordsEntry({ words, onPress }: { words: OwnWords; onPress?: () => void }) {
   return (
     <Entry label={words.text} onPress={onPress}>
       <Written>{words.text}</Written>
@@ -112,5 +129,6 @@ const styles = StyleSheet.create({
   entry: { flexDirection: "row", alignItems: "flex-start", gap: space.m, paddingVertical: space.s },
   words: { flex: 1, gap: space.xs },
   memory: { gap: space.m },
+  print: { width: "100%", aspectRatio: 4 / 3 },
   note: { flexDirection: "row", alignItems: "flex-start", gap: space.l, paddingVertical: space.s },
 });

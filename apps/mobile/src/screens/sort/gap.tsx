@@ -76,8 +76,8 @@ const styles = StyleSheet.create({
   lines: { gap: space.m },
   // Beside its line when there is room, above it when there isn't.
   line: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space.m },
-  label: { flexGrow: 1, flexShrink: 1, flexBasis: 128, maxWidth: 200 },
-  track: { height: MARK + 4, flexGrow: 4, flexBasis: 190, justifyContent: "center" },
+  label: { flexGrow: 1, flexShrink: 1, flexBasis: 136, maxWidth: 200 },
+  track: { height: MARK + 4, flexGrow: 4, flexBasis: 180, justifyContent: "center" },
   rule: { height: 1.5, borderRadius: 1 },
   end: { position: "absolute", width: 1.5, height: 10, top: (MARK + 4) / 2 - 5 },
   start: { left: 0 },

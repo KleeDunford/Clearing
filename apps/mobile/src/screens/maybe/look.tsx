@@ -3,6 +3,7 @@ import type { DateKey, MaybeAnswer, MaybeBox } from "@clearing/core";
 import { maybeFinish, maybeWords, neededLabels, nextLabels } from "@clearing/content/maybe";
 import { flowWords, toOptions } from "@clearing/content/pause";
 import { useState } from "react";
+import { View } from "react-native";
 import { Button, ChoiceList, Field, Flow, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Enter, Settle } from "@/components/motion";
@@ -44,11 +45,12 @@ export function Look({
     void commit(revisitMaybeBox(store.getData(), box.id, answer, now()));
     go("finish");
   };
-  const missing = asked ? (
-    <T center accessibilityLiveRegion="polite">
-      {words.missing}
-    </T>
-  ) : null;
+  const ask = (answer: unknown) =>
+    asked && !answer ? (
+      <T center accessibilityLiveRegion="polite">
+        {words.missing}
+      </T>
+    ) : null;
 
   if (step === "needed")
     return (
@@ -61,15 +63,17 @@ export function Look({
         help={box.where ? words.where(box.where) : undefined}
         footer={
           <>
-            {missing}
+            {ask(needed)}
             <Button label={flowWords.next} onPress={() => (needed ? go("next") : setAsked(true))} />
             <Button kind="quiet" label={words.notNow} onPress={onLeave} />
           </>
         }
       >
         <Spot name="box" size={120} />
-        <T as="heading">{words.neededLabel}</T>
-        <T tone="inkSoft">{words.neededHelp}</T>
+        <View>
+          <T as="strong">{words.neededLabel}</T>
+          <T tone="inkSoft">{words.neededHelp}</T>
+        </View>
         <ChoiceList
           label={words.neededLabel}
           options={toOptions(neededLabels)}
@@ -89,7 +93,7 @@ export function Look({
         title={words.nextLabel}
         footer={
           <>
-            {missing}
+            {ask(next)}
             <Button label={words.save} onPress={save} />
           </>
         }

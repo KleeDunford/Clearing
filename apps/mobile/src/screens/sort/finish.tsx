@@ -1,12 +1,13 @@
 import type { DateKey, SortDraft } from "@clearing/core";
-import { gapLine, sortFinish, sortFinishDone, sortWords } from "@clearing/content/sort";
+import { gapLine, sortFinish, sortFinishDone } from "@clearing/content/sort";
 import { StyleSheet, View } from "react-native";
-import { Button, HelpLink, Notice, T } from "@/components";
+import { Button, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Settle } from "@/components/motion";
 import { store, useToday } from "@/data";
 import { space, useTheme } from "@/theme";
 import { Gap } from "./gap";
+import { HelpNotice } from "./help-notice";
 import { gapOf } from "./notes";
 import type { StepProps } from "./session";
 
@@ -33,12 +34,7 @@ export function FinishStep({ draft, reward }: StepProps) {
       {rest.map((line) => (
         <T key={line}>{line}</T>
       ))}
-      {care ? (
-        <Notice kind="help">
-          <T>{care}</T>
-          <HelpLink label={sortWords.after.helpLink} />
-        </Notice>
-      ) : null}
+      {care ? <HelpNotice>{care}</HelpNotice> : null}
       {reward ? (
         <View style={[styles.reward, { borderTopColor: color.line }]}>
           <Spot name="spring" size={72} />

@@ -25,56 +25,56 @@ export function FrontPage() {
         </Empty>
       ) : null}
       {PARTS.filter((part) => !empty || part !== "memories").map((part) => (
-        <PartOfPage key={part} part={part}>
-          <Newest notebook={notebook} part={part} />
-        </PartOfPage>
+        <PartOfPage key={part} part={part} notebook={notebook} />
       ))}
     </Screen>
   );
 }
 
-function PartOfPage({ part, children }: { part: Part; children: ReactNode }) {
+/** One part, with the newest thing in it. All of it opens that part. */
+function PartOfPage({ part, notebook }: { part: Part; notebook: Notebook }) {
   const router = useRouter();
   const { color } = useTheme();
+  const { title, help } = notebookWords[part];
+  const newest = newestOf(part, notebook);
   return (
-    <View style={[styles.part, { borderTopColor: color.line }]}>
-      <Tap
-        onPress={() => router.push(pageOf(part))}
-        accessibilityLabel={notebookWords[part].title}
-        style={styles.heading}
-      >
+    <Tap
+      onPress={() => router.push(pageOf(part))}
+      accessibilityLabel={`${title}. ${newest?.said || help}`}
+      style={[styles.part, { borderTopColor: color.line }]}
+    >
+      <View style={styles.heading}>
         <T as="heading" style={styles.title}>
-          {notebookWords[part].title}
+          {title}
         </T>
         <Icon name="chevron-right" color={color.inkQuiet} />
-      </Tap>
-      {children}
-    </View>
+      </View>
+      {newest?.shown ?? <T tone="inkSoft">{help}</T>}
+    </Tap>
   );
 }
 
-function Newest({ notebook, part }: { notebook: Notebook; part: Part }) {
-  const router = useRouter();
-  const [memory] = notebook.memories;
-  const [note] = notebook.thankYous;
-  if (part === "memories" && memory)
-    return (
-      <MemoryEntry
-        memory={memory}
-        tilt={-1}
-        onPress={() => router.push(entryOf("memories", memory.id))}
-      />
-    );
-  if (part === "thankYous" && note) return <NoteEntry note={note} />;
-  if ((part === "reframe" || part === "rule") && notebook[part][0]) {
-    const [words] = notebook[part];
-    return <WordsEntry words={words} onPress={() => router.push(entryOf(part, words.id))} />;
+/** The newest entry of a part, to see and to hear. */
+function newestOf(part: Part, notebook: Notebook): { shown: ReactNode; said: string } | null {
+  if (part === "memories") {
+    const [memory] = notebook.memories;
+    return memory
+      ? {
+          shown: <MemoryEntry memory={memory} tilt={-1} />,
+          said: [memory.item, memory.sentence].filter(Boolean).join(". "),
+        }
+      : null;
   }
-  return <T tone="inkSoft">{notebookWords[part].help}</T>;
+  if (part === "thankYous") {
+    const [note] = notebook.thankYous;
+    return note ? { shown: <NoteEntry note={note} />, said: note.text } : null;
+  }
+  const [words] = notebook[part];
+  return words ? { shown: <WordsEntry words={words} />, said: words.text } : null;
 }
 
 const styles = StyleSheet.create({
-  part: { borderTopWidth: 1, paddingTop: space.s, gap: space.xs },
+  part: { borderTopWidth: 1, paddingTop: space.l, paddingBottom: space.s, gap: space.m },
   heading: { flexDirection: "row", alignItems: "center", gap: space.s },
   title: { flex: 1 },
 });

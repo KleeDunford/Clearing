@@ -6,6 +6,7 @@ import { StyleSheet, View } from "react-native";
 import { Button, Confirm, Screen, T } from "@/components";
 import { Spot } from "@/components/art";
 import { commit, store } from "@/data";
+import { Written } from "@/screens/notebook/entries";
 import { BoxLabel } from "./box-fields";
 
 export const isOpen = (box: MaybeBox) => box.outcome === null || box.outcome === "waitMore";
@@ -46,14 +47,25 @@ export function BoxPage({
           <Spot name="box" size={120} />
           <T as="heading">{box.label || maybeWords.noName}</T>
           <T>{found.body}</T>
-          {box.note ? <T tone="inkSoft">{box.note}</T> : null}
+          {box.note ? <Written>{box.note}</Written> : null}
         </>
       )}
       <View style={styles.actions}>
         {isOpen(box) ? (
-          <Button kind="quiet" icon="edit-2" label={maybeWords.change} onPress={onChange} />
+          <Button
+            kind="quiet"
+            icon="edit-2"
+            label={maybeWords.change}
+            onPress={onChange}
+            style={styles.action}
+          />
         ) : null}
-        <Button kind="quiet" label={maybeWords.remove} onPress={() => setAsking(true)} />
+        <Button
+          kind="quiet"
+          label={maybeWords.remove}
+          onPress={() => setAsking(true)}
+          style={styles.action}
+        />
       </View>
       <Confirm
         open={asking}
@@ -73,4 +85,7 @@ export function BoxPage({
   );
 }
 
-const styles = StyleSheet.create({ actions: { alignItems: "flex-start" } });
+const styles = StyleSheet.create({
+  actions: { alignItems: "flex-start" },
+  action: { paddingHorizontal: 0 },
+});
