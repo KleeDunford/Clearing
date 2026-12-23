@@ -25,7 +25,7 @@ const path = (d, fill) => `<path d="${d}" fill="${fill}"/>`;
 const mark = ({ near, far, sun }) =>
   path(farTrees, far) + path(nearTrees, near) + path(sunlight, sun);
 const plain = (color) => mark({ near: color, far: color, sun: color });
-/** Drawn smaller or larger about the middle of the mark, which sits a little above its square. */
+/** Drawn smaller or larger about the middle of the square. */
 const scaled = (by, body) =>
   `<g transform="translate(${M / 2} ${M / 2}) scale(${by}) translate(${-M / 2} ${-M / 2})">${body}</g>`;
 const wood = path(`M0 0H${M}V${M}H0Z`, onWood.wood);

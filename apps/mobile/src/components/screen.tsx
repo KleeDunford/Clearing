@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useCallback, useImperativeHandle, useRef } from "react";
 import type { ReactNode, Ref } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from "react-native";
 import type { ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { radius, size, space, useTheme } from "@/theme";
@@ -76,7 +76,7 @@ export function Screen({
   );
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior="padding"
       style={[styles.page, { backgroundColor: color.page, paddingTop: insets.top }]}
       testID={testID}
     >

@@ -43,6 +43,7 @@ describe.each([
       expect([surface, contrast(color[word], color[surface]) >= 4.5]).toEqual([surface, true]);
   });
 
+  // `line` is not here: it only tidies the edge of a card, and nothing depends on seeing it.
   it("borders that carry meaning show on every surface", () => {
     for (const surface of surfaces)
       expect([surface, contrast(color.lineStrong, color[surface]) >= 3]).toEqual([surface, true]);
