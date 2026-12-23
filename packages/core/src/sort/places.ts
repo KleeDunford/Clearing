@@ -106,10 +106,6 @@ export function markPlace(data: Data, sortId: Id, unfinished: boolean, now: Ms):
   return [put("sorts", { ...s, unfinished, updatedAt })];
 }
 
-/** Every sort in a room, the latest first, with what they wrote afterward. */
-export const sortsInRoom = (data: Data, roomId: Id): SortSession[] =>
-  sessions(data).filter((s) => s.roomId === roomId);
-
 /** The sorts of one day, in the order they were done, for its look-back. */
 export const sortsOn = (data: Data, date: DateKey): SortSession[] =>
   sessions(data)

@@ -2,6 +2,7 @@ import { list, sortedFor, startedPlaces } from "@clearing/core";
 import type { SortDraft } from "@clearing/core";
 import { kitWords } from "@clearing/content/kit";
 import { reframeWords } from "@clearing/content/reframes";
+import { roomWords } from "@clearing/content/rooms";
 import { safetyWords } from "@clearing/content/safety";
 import { sortWords, startedWords } from "@clearing/content/sort";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
@@ -195,15 +196,12 @@ it("lets the end of the time be noticed once, and only as it goes by", async () 
 
 it("adds a room that isn't on the list yet, without leaving the page", async () => {
   await render(<SortScreen />);
-  await press(words.addRoom.open);
+  await press(roomWords.picker.first);
   await fireEvent.press(screen.getByRole("radio", { name: "Garage or basement" }));
+  await press(roomWords.picker.add);
   const [room] = list(store.getData(), "rooms");
   expect(room).toMatchObject({ name: "Garage or basement", kind: "garage" });
   expect(screen.getByRole("radio", { name: "Garage or basement" })).toBeChecked();
-  // The same one again picks the room that is there.
-  await press(words.addRoom.open);
-  await fireEvent.press(screen.getAllByRole("radio", { name: "Garage or basement" }).at(-1)!);
-  expect(list(store.getData(), "rooms")).toHaveLength(1);
 });
 
 it("keeps their place when the screen goes away, and doesn't count the time they were gone", async () => {

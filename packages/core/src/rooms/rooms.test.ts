@@ -16,7 +16,6 @@ import {
   reorderRooms,
   roomChange,
   roomToRate,
-  startedIn,
   stepsInOrder,
   toggleStep,
 } from ".";
@@ -152,10 +151,6 @@ test("a room knows what was begun in it, and what was written about it", () => {
     (d) => rateRoom(d, "a", 2, "I can reach the light", day(6)),
     (d) => rateRoom(d, "a", 3, " ", day(7)),
   );
-  expect(startedIn(d, "a")).toEqual([
-    { area: "workbench", seconds: 240, lastOn: on(3) },
-    { area: "Top drawer", seconds: 60, lastOn: on(2) },
-  ]);
   expect(notesIn(d, "a").map((n) => [n.text, n.area, n.on])).toEqual([
     ["I can reach the light", null, on(6)],
     ["The jars", "workbench", on(3)],

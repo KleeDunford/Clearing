@@ -10,6 +10,7 @@ import {
 } from "@clearing/core";
 import type { Id, StartedPlace } from "@clearing/core";
 import { toOptions } from "@clearing/content/pause";
+import { roomWords } from "@clearing/content/rooms";
 import {
   categoryLabels,
   minutesLabel,
@@ -39,7 +40,7 @@ import { ShowCurrent } from "@/components/current";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 import { radius, space, useTheme } from "@/theme";
-import { AddRoom } from "./add-room";
+import { AddRoomSheet } from "../rooms/room-picker";
 import type { StepProps } from "./session";
 
 const words = sortWords.area;
@@ -80,19 +81,16 @@ export function AreaStep(step: StepProps) {
         <Button
           kind="quiet"
           icon="plus"
-          label={sortWords.addRoom.open}
+          label={roomWords.picker.first}
           onPress={() => setAdding(true)}
           style={styles.add}
         />
       </Group>
       <Size {...step} />
-      <AddRoom
+      <AddRoomSheet
         open={adding}
         onClose={() => setAdding(false)}
-        onPicked={(roomId) => {
-          edit({ roomId });
-          setAdding(false);
-        }}
+        onAdded={(roomId) => edit({ roomId })}
       />
     </Groups>
   );

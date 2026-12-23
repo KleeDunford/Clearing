@@ -154,15 +154,6 @@ export const sortWords = {
     sizeDone: "Done",
   },
   /** For a room that isn't on their list yet. */
-  addRoom: {
-    open: "Add a room",
-    title: "Which room is it?",
-    help: "It goes on your list of rooms.",
-    nameLabel: "What do you call it?",
-    namePlaceholder: "Such as the sewing room",
-    add: "Add this room",
-    added: (name: string) => `“${name}” added.`,
-  },
   guess: {
     /** Over the title: "Workbench, 10 minutes". */
     over: (name: string, minutes: number) =>

@@ -147,7 +147,6 @@ import {
   reorderRooms,
   ROOM_KINDS,
   roomToRate,
-  startedIn,
   stepsInOrder,
   toggleStep,
 } from "../rooms";
@@ -900,7 +899,7 @@ export function check(data: Data, now: Ms, joined = false) {
     checkInTrend(data),
     checkInWorry(data),
     checkInChanges(data),
-    ...activeRooms(data).flatMap((room) => [startedIn(data, room.id), notesIn(data, room.id)]),
+    ...activeRooms(data).flatMap((room) => [startedPlaces(data, room.id), notesIn(data, room.id)]),
     ownEvidence(data, today),
     roomToRate(data, today),
     shareIdeas(data, today),

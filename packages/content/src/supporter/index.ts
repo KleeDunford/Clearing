@@ -23,7 +23,8 @@ export const supporterToday = {
     resume: "Keep going",
     minutes: (n: number) => `About ${n} minutes`,
     /** After today's lesson, over the page for the next visit, which then leads. */
-    tomorrow: (next: string) => `That’s today’s lesson done. Next is “${next}”, tomorrow or whenever you like.`,
+    tomorrow: (next: string) =>
+      `That’s today’s lesson done. Next is “${next}”, tomorrow or whenever you like.`,
   },
   /** The page for the next visit, when it leads. */
   visit: {

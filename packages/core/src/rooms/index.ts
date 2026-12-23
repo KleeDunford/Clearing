@@ -73,29 +73,6 @@ export function stepsInOrder(room: Room): RoomStep[] {
   ];
 }
 
-/** One small area they have begun to sort. */
-export interface StartedArea {
-  /** In their words. Empty when they didn't say. */
-  area: string;
-  /** All the time they gave it so far, over every session. */
-  seconds: number;
-  lastOn: DateKey;
-}
-
-/** What they have begun to sort in a room, latest first. The same area is there once. */
-export function startedIn(data: Data, roomId: Id): StartedArea[] {
-  const areas = new Map<string, StartedArea>();
-  for (const s of list(data, "sorts").reverse()) {
-    if (s.roomId !== roomId || s.firstTry) continue;
-    const area = s.area.trim();
-    const key = area.toLowerCase();
-    const known = areas.get(key);
-    if (known) known.seconds += s.actualSeconds;
-    else areas.set(key, { area, seconds: s.actualSeconds, lastOn: s.journalDate });
-  }
-  return [...areas.values()];
-}
-
 /** Something they wrote about a room: with a rating, or after sorting there. */
 export interface RoomNote {
   id: string;

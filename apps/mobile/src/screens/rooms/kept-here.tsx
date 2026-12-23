@@ -1,5 +1,6 @@
 import { roomWords } from "@clearing/content/rooms";
-import { notesIn, startedIn } from "@clearing/core";
+import { startedWords } from "@clearing/content/sort";
+import { notesIn, startedPlaces } from "@clearing/core";
 import type { Room, RoomNote } from "@clearing/core";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
@@ -11,27 +12,28 @@ import { useDay } from "./dates";
 
 const SHOWN = 3;
 
-/** The small areas they have started on in this room, each a way to go on, and a way to start one. */
+/** The small areas they started in this room and left, each a way to go on, and a way to start one. */
 export function SortingHere({ room }: { room: Room }) {
   const router = useRouter();
   const words = roomWords.room.sorting;
-  const started = startedIn(useData(), room.id).slice(0, SHOWN);
-  const sort = (area = "") => {
-    const where = area ? `&area=${encodeURIComponent(area)}` : "";
-    router.push(`/sort?room=${encodeURIComponent(room.id)}${where}` as Href);
-  };
+  const started = startedPlaces(useData(), room.id).slice(0, SHOWN);
   return (
     <Section title={words.title}>
       <Lines label={words.title}>
-        {started.map(({ area, seconds }) => (
+        {started.map((place) => (
           <Line
-            key={area.toLowerCase()}
-            title={area || words.noName}
-            detail={words.soFar(Math.round(seconds / 60))}
-            onPress={() => sort(area)}
+            key={place.route}
+            title={place.area || words.noName}
+            detail={startedWords.ask(place)}
+            onPress={() => router.push(place.route as Href)}
           />
         ))}
-        <Line quiet title={words.start} right="plus" onPress={() => sort()} />
+        <Line
+          quiet
+          title={words.start}
+          right="plus"
+          onPress={() => router.push(`/sort?room=${encodeURIComponent(room.id)}` as Href)}
+        />
       </Lines>
     </Section>
   );

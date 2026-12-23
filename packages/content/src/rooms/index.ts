@@ -304,11 +304,6 @@ export const roomWords = {
 
     sorting: {
       title: "Sorting in here",
-      /** A place where they started. Pressing it goes on there. */
-      soFar: (minutes: number) =>
-        minutes < 1
-          ? "You made a start. Go again?"
-          : `${minutes === 1 ? "1 minute" : `${minutes} minutes`} so far. Go again?`,
       /** When they gave the place no name. */
       noName: "A small area",
       start: "Sort a small area in here",

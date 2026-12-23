@@ -18,7 +18,6 @@ import {
   sortOpen,
   sortProgress,
   sortResume,
-  sortsInRoom,
   sortSkip,
   sortsOn,
   sortStep,
@@ -332,13 +331,12 @@ test("going to another spot keeps what was done in the first", () => {
   expect(list(applyChanges(early, putDownSort(early)), "sorts")).toEqual([]);
 });
 
-test("the sorts of a day in order, and of a room the latest first", () => {
+test("the sorts of a day in order", () => {
   let data = sorted(ROOMS, "a", 0, { roomId: "hall" });
   data = sorted(data, "b", 0.1, { roomId: "hall" });
   data = sorted(data, "c", 1, { roomId: "garage" });
   data = applyChanges(data, [put("sorts", { ...data.sorts["a"]!, id: "try", firstTry: true })]);
   expect(sortsOn(data, TODAY).map((s) => s.id)).toEqual(["a", "b"]);
-  expect(sortsInRoom(data, "hall").map((s) => s.id)).toEqual(["b", "a"]);
 });
 
 /* ------------------------------------------------------------------- the timer */
