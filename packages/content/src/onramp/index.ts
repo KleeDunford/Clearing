@@ -189,7 +189,7 @@ export const onramp = {
   tryGuess: {
     title: "Try one small thing",
     body: "Pick one thing within reach. Something easy, like a receipt or an empty box. This takes about two minutes.",
-    thing: { label: "What is it? You can leave this blank.", placeholder: "An old receipt" },
+    thing: { label: "What is it? You can skip this.", placeholder: "An old receipt" },
     /** Saved as the thing's name when they leave the box blank. */
     unnamed: "One small thing",
     question: "How uncomfortable do you think it will be to decide about it?",

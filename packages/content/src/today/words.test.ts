@@ -41,7 +41,7 @@ function words(value: unknown): string[] {
 
 const { roadmap, ...onrampRest } = onramp;
 const { why, ...roadmapRest } = roadmap;
-const { action, suggestion, ...todayRest } = today;
+const { action, suggestion, visitors, ...todayRest } = today;
 const { title, cameIn, wentOut, felt, day, ...reflectRest } = reflect;
 const whens = ["today", "yesterday"] as const;
 const { summary, ...historyRest } = history;
@@ -65,6 +65,7 @@ const all = [
   (["wayNotClear", "cameIn", "noSpot", "hardToDecide"] as const).map((r) =>
     suggestion(r, "Practice letting go"),
   ),
+  [1, 2].map((count) => visitors("the robin", count)),
   summary({ cameIn: ["a lamp", "", "two mugs", "a coat"], wentOut: ["papers"] }),
   summary({ cameIn: [], wentOut: [] }),
 ].flatMap(words);

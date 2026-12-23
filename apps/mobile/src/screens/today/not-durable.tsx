@@ -6,7 +6,7 @@ import { useStoreState } from "@/data";
 export function NotDurable() {
   const { durable } = useStoreState();
   return durable ? null : (
-    <Notice kind="problem" title={kitWords.notDurable.title}>
+    <Notice title={kitWords.notDurable.title}>
       {kitWords.notDurable.body}
     </Notice>
   );
