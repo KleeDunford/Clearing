@@ -69,7 +69,7 @@ it("saves what they said, with the plan and the box, in one record", async () =>
   await press(words.next);
   await press(words.plan.next);
   await press(words.maybe.next);
-  screen.getByText("That's enough for today");
+  screen.getByText("That’s enough for today");
 
   const data = store.getData();
   const [saved] = list(data, "sorts");

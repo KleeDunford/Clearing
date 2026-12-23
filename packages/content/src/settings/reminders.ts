@@ -53,7 +53,7 @@ export const reminders = {
     suggestion: (weekday: number | null, part: DayPart | null) => {
       const day = weekday === null ? "" : `on ${DAYS[weekday]}s`;
       const when = [day, part ? PARTS[part] : ""].filter(Boolean).join(" and ");
-      return `From what you've written down, things tempt you most ${when}. Would a nudge help then?`;
+      return `From what you’ve written down, things tempt you most ${when}. Would a nudge help then?`;
     },
     accept: "Yes, remind me then",
     decline: "No, thank you",
@@ -90,7 +90,7 @@ export const reminders = {
     /** Shown until the phone has asked its own question. */
     ask: "The first time you turn one on, your phone will ask about notifications. Choose Allow.",
     blockedTitle: "Notifications are off for Clearing",
-    blocked: "Your phone won't show a reminder until you turn them on in its settings.",
+    blocked: "Your phone won’t show a reminder until you turn them on in its settings.",
     open: "Open phone settings",
   },
   browser:
@@ -109,11 +109,11 @@ function lowerFirst(text: string): string {
 export const notifications = {
   title: "Clearing",
   evening: [
-    "A few quiet minutes, if you'd like them.",
+    "A few quiet minutes, if you’d like them.",
     "How was today? Two minutes is plenty.",
     "Kettle on, feet up, a look back at the day.",
     "Any kind of day is worth a line.",
-    "There's a light on, if you'd like to look in.",
+    "There’s a light on, if you’d like to look in.",
     "One small moment from today. Any moment will do.",
     "Time to put today to bed.",
     "What will you remember from today?",
@@ -121,7 +121,7 @@ export const notifications = {
     "Good day, hard day, plain day. All welcome here.",
   ],
   daytime: [
-    "A minute to breathe, if you'd like one.",
+    "A minute to breathe, if you’d like one.",
     "Your pause is one tap away.",
     "How are you feeling right now?",
     "Slow is a fine speed today.",

@@ -14,17 +14,17 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
   - **label:** Junk mail
   - **detail:** Flyers, old catalogs, envelopes
 - **expired food:**
-  - **label:** Out-of-date food
+  - **label:** Expired food
   - **detail:** Cans, spices, the back of the fridge
 - **clothes:**
   - **label:** Clothes
-  - **detail:** Things that don't fit, spares, worn-out shoes
+  - **detail:** Things that don’t fit, spares, old shoes
 - **kitchen:**
   - **label:** Kitchen things
   - **detail:** Mugs, pans, lids, gadgets
 - **books:**
   - **label:** Books
-  - **detail:** Read, half-read and one day
+  - **detail:** Read, started, or saved for one day
 - **electronics:**
   - **label:** Cables and electronics
   - **detail:** Chargers, old phones, remotes
@@ -39,7 +39,7 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
   - **detail:** Things people gave you
 - **keepsakes:**
   - **label:** Keepsakes
-  - **detail:** Photos, letters, things that were someone's
+  - **detail:** Photos, letters, things that were someone’s
 - **mixed:**
   - **label:** A bit of everything
   - **detail:** Whatever is in that spot
@@ -68,7 +68,7 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
   - **label:** Put it in the trash
 - **sell:**
   - **label:** Sell it
-  - **detail:** If it hasn't sold by that day, you can donate it.
+  - **detail:** If it hasn’t sold by that day, you can donate it.
 - **return:**
   - **label:** Take it back to the store
 
@@ -79,12 +79,12 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
 ## Suggestion line
 
 - Start tiny: two minutes, with things that carry the least feeling.
-- You've done the two-minute one. Ten minutes is a good next size.
+- You’ve done two minutes. Ten is a good next size.
 - The same again is a good plan. Things tend to settle when you repeat them.
 - The last two like this ended fairly calm. If you like, try {minutes} this time.
 - The last two like this ended fairly calm. If you like, the next kind to try is {kind}.
-- Last time was a hard one, so here's something gentler. That isn't going backward.
-- Here's a short one to ease back in.
+- Last time was a hard one, so here’s something gentler. That isn’t going backward.
+- Here’s a short one to ease back in.
 
 ## Sort words
 
@@ -125,8 +125,8 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
   - **tips:**
     - Take from the top of a pile. Leave anything heavy, or higher than your shoulder.
     - For each thing you keep, ask where it will live.
-    - If it's the same kind of thing as the last one, use the same answer.
-    - If you go around in circles on something, it's a Maybe. Put it in the box and move on.
+    - If it’s the same kind of thing as the last one, use the same answer.
+    - If you go around in circles on something, it’s a Maybe. Put it in the box and move on.
     - Feeling bad for a while is normal. It tends to rise, and then ease.
   - **time spoken:**
     - Less than a minute so far
@@ -136,11 +136,11 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
     - Paused at {minutes} {minute/minutes}
   - **pause time:** Pause
   - **start time:** Go on
-  - **time reached:** You've done the time you picked. Stop here, or keep going if you want to.
-  - **stuck:** I'm stuck on one thing
-  - **done:** I'm done sorting
+  - **time reached:** You’ve done the time you picked. Stop here, or keep going if you want to.
+  - **stuck:** I’m stuck on one thing
+  - **done:** I’m done sorting
   - **too much:**
-    - **open:** It's too much right now
+    - **open:** It’s too much right now
     - **title:** You can stop here
     - **body:** Put down whatever is in your hand. Nothing else has to be decided today. Stopping counts the same as finishing.
     - **stop:** Stop for today
@@ -154,7 +154,7 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
   - **high:** the most I can imagine
   - **piles label:** Which piles do you have? Pick any that fit.
   - **to end:** Finish here
-  - **still hard:** That's a lot to be feeling. Take your time. There's help here if you want it.
+  - **still hard:** That’s a lot to be feeling. Take your time. There’s help here if you want it.
   - **help link:** See ways to get help
 - **gap:**
   - **title:** How it went
@@ -163,7 +163,7 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
   - **now:** Right now
 - **notes:**
   - **title:** What did you notice?
-  - **intro:** A few words for later. Skip it if you're tired.
+  - **intro:** A few words for later. Skip it if you’re tired.
   - **hardest label:** What was hardest?
   - **hardest placeholder:** Such as a blue cup
   - **easier label:** What was easier than you expected?
@@ -182,7 +182,7 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
   - **skip:** No plan for now
 - **maybe:**
   - **title:** The Maybe box
-  - **help:** Close it and put it out of the way. You'll be asked about it on its day.
+  - **help:** Close it and put it out of the way. You’ll be asked about it on its day.
   - **next:** Save the box
   - **skip:** No box this time
 
@@ -191,15 +191,15 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
 - By the end it had come down to {end}.
 - You guessed {predicted}. The hardest moment was {peak}, so it was easier than you expected.{landed}
 - You guessed {predicted}, and the hardest moment was {peak}.{landed}
-- You guessed {predicted}, and it got up to {peak}. It was harder than you expected, and that's worth knowing.{landed}
+- You guessed {predicted}, and it got up to {peak}. It was harder than you expected, and that’s worth knowing.{landed}
 
 ## Sort finish
 
-- You picked one small area, you worked on it, and you stopped when you were ready. That's the practice.
-- You picked one small area, and you sorted. That's the practice.
+- You picked one small area, you worked on it, and you stopped when you were ready. That’s the practice.
+- You picked one small area, and you sorted. That’s the practice.
 - Be easy on yourself now: something warm to drink, or someone to call. Next time can be smaller.
 - That was a hard one
-- That's enough for today
+- That’s enough for today
 
 ## Sort finish done
 
@@ -215,6 +215,6 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
 - to take back to the store
 - The let-go pile: {way}, {when}.
 - The let-go pile can leave whenever suits you.
-- The Maybe box will come up on its day. You don't have to remember it.
+- The Maybe box will come up on its day. You don’t have to remember it.
 - Some of it is still a maybe. Not knowing yet is an answer too.
-- What you kept, you kept on purpose. That's deciding too.
+- What you kept, you kept on purpose. That’s deciding too.

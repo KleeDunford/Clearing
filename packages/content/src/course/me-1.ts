@@ -19,7 +19,7 @@ export const me1: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Clearing is for getting room back, a little at a time, for the life you want at home. An empty house is not the goal. You'd have nowhere to sit.",
+          text: "Clearing is for getting room back, a little at a time, for the life you want at home. An empty house is not the goal. You’d have nowhere to sit.",
         },
         {
           type: "text",
@@ -41,11 +41,11 @@ export const me1: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Nothing here gets decided for you. You say what stays, what goes, and what you'd rather not think about today.",
+          text: "Nothing here gets decided for you. You say what stays, what goes, and what you’d rather not think about today.",
         },
         {
           type: "text",
-          text: "You can keep anything. You can skip any question. If other people have made these decisions for you before, you'll know why we're putting this near the front.",
+          text: "You can keep anything. You can skip any question. If other people have made these decisions for you before, you’ll know why we’re putting this near the front.",
         },
       ],
       button: "Continue",
@@ -63,9 +63,9 @@ export const me1: CourseDay = {
         },
         {
           type: "text",
-          text: "A slip is information about your day. All it needs is writing down. You don't have to explain it, or make up for it tomorrow.",
+          text: "A slip is information about your day. All it needs is writing down. You don’t have to explain it, or make up for it tomorrow.",
         },
-        { type: "key", text: "Something came in. You wrote it down. That's the habit." },
+        { type: "key", text: "Something came in. You wrote it down. That’s the habit." },
       ],
       button: "Continue",
       evidence: ["F9", "F10"],
@@ -86,7 +86,7 @@ export const me1: CourseDay = {
         },
         {
           type: "text",
-          text: "Often the answer is “nothing”. That takes one tap, and it's a full look-back. Groceries and other things that get used up can be left out.",
+          text: "Often the answer is “nothing”. That takes one tap, and it’s a full look-back. Groceries and other things that get used up can be left out.",
         },
         {
           type: "text",
@@ -102,7 +102,7 @@ export const me1: CourseDay = {
       title: "Try it on yesterday",
       spot: "calendar",
       blocks: [
-        { type: "text", text: "This is for practice. It won't go in your look-backs." },
+        { type: "text", text: "This is for practice. It won’t go in your look-backs." },
         {
           type: "pick",
           id: "yesterday-in",
@@ -114,7 +114,7 @@ export const me1: CourseDay = {
             { value: "gift", label: "A gift" },
             { value: "found", label: "Found" },
             { value: "nothing", label: "Nothing", alone: true },
-            { value: "forgot", label: "I can't remember", alone: true },
+            { value: "forgot", label: "I can’t remember", alone: true },
           ],
         },
         {
@@ -126,7 +126,7 @@ export const me1: CourseDay = {
             { value: "mixed", label: "Some of each" },
             { value: "good", label: "Good" },
           ],
-          reply: "That's most of a look-back. Whatever you picked was a fine answer.",
+          reply: "That’s most of a look-back. Whatever you picked was a fine answer.",
         },
       ],
       button: "Continue",
@@ -139,11 +139,11 @@ export const me1: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "The app has its own small clearing in the woods, with a spring of water. When you look back on your day, the spring fills, and a visitor comes by to drink. It's there to be pleasant. You can leave it alone if you'd rather.",
+          text: "The app has its own small clearing in the woods, with a spring of water. When you look back on your day, the spring fills, and a visitor comes by to drink. It’s there to be pleasant. You can leave it alone if you’d rather.",
         },
         {
           type: "text",
-          text: "A hard day fills it the same as an easy one. If you're away for a while, nothing is lost. Your next look-back fills it again.",
+          text: "A hard day fills it the same as an easy one. If you’re away for a while, nothing is lost. Your next look-back fills it again.",
         },
       ],
       button: "Continue",
@@ -163,13 +163,13 @@ export const me1: CourseDay = {
             { value: "dinner", label: "After dinner" },
             { value: "tv", label: "When the TV goes off" },
             { value: "bed", label: "In bed" },
-            { value: "see", label: "I'll see how it goes" },
+            { value: "see", label: "I’ll see how it goes" },
           ],
           reply: "Good. If tonight gets away from you, you can still fill it in tomorrow.",
         },
         {
           type: "text",
-          text: "If it's already evening, you can do it now. Two minutes is plenty, and you can leave out whatever you like.",
+          text: "If it’s already evening, you can do it now. Two minutes is plenty, and you can leave out whatever you like.",
         },
         { type: "tool", route: "/reflect/today", label: "Look back on today" },
       ],

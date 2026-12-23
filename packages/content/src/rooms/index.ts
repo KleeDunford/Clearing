@@ -29,7 +29,7 @@ const kinds: Record<RoomKind, Kind> = {
       safe("Move paper, bags and towels 3 feet back from the stove."),
       safe("Clear the floor in front of the stove, so you can stand there steadily."),
       step("Clear one piece of counter, the size of a cutting board."),
-      step("Wash what's in the sink for ten minutes, then stop."),
+      step("Wash what’s in the sink for ten minutes, then stop."),
       step("Check the dates on one shelf of the fridge."),
     ],
   },
@@ -44,7 +44,7 @@ const kinds: Record<RoomKind, Kind> = {
       safe("Clear the floor beside the bed, where your feet land."),
       safe("Start a path from the bed to the door. Ten minutes, then stop."),
       safe("Move bedding and clothes 3 feet away from any heater."),
-      step("Put what's on your side of the bed in one box. You can decide about it another day."),
+      step("Put what’s on your side of the bed in one box. You can decide about it another day."),
       step("Clear the nightstand, so it can hold a lamp, your glasses and a phone."),
     ],
   },
@@ -59,7 +59,7 @@ const kinds: Record<RoomKind, Kind> = {
       safe("Clear the floor around the toilet."),
       safe("Pick up any mat that slides."),
       safe("With dry hands, unplug anything electric near the sink or tub. Move it away."),
-      step("Take one bag's worth out of the tub or shower."),
+      step("Take one bag’s worth out of the tub or shower."),
       step("Clear the edge of the sink."),
       step("Put the empty bottles from one shelf in a bag."),
     ],
@@ -88,10 +88,10 @@ const kinds: Record<RoomKind, Kind> = {
     ],
     steps: [
       safe("Open your front door. Move what stops it from opening all the way."),
-      safe("Pick up what's on the floor by the door. Ten minutes, then stop."),
+      safe("Pick up what’s on the floor by the door. Ten minutes, then stop."),
       safe("If there are stairs, clear the bottom three steps."),
       step("Clear one coat hook."),
-      step("Choose one spot by the door for your keys and today's mail."),
+      step("Choose one spot by the door for your keys and today’s mail."),
     ],
   },
   dining: {
@@ -168,7 +168,7 @@ const kinds: Record<RoomKind, Kind> = {
 };
 
 const levels: Record<RoomUse, string> = {
-  1: "I can't use it for that right now",
+  1: "I can’t use it for that right now",
   2: "I can use a small part of it",
   3: "I can use it if I move things first",
   4: "I can use it most days",
@@ -181,7 +181,7 @@ export const roomWords = {
   kinds,
   empty: {
     title: "Which room would help most?",
-    body: "Pick one room and what you'd like to do in it. One is plenty.",
+    body: "Pick one room and what you’d like to do in it. One is plenty.",
     button: "Add a room",
   },
   add: "Add another room",
@@ -225,7 +225,7 @@ export const roomWords = {
     save: "Save this room",
     leave: {
       title: "Leave without saving?",
-      body: "What you filled in isn't saved yet.",
+      body: "What you filled in isn’t saved yet.",
       confirm: "Leave",
       cancel: "Stay here",
     },
@@ -241,7 +241,7 @@ export const roomWords = {
 
   room: {
     /** When a room has no purpose yet. */
-    noPurpose: "Choose what it's for",
+    noPurpose: "Choose what it’s for",
     steps: "Small steps",
     safety: "Safety first",
     /** Over the other steps, when there are safety steps above them. */
@@ -249,7 +249,7 @@ export const roomWords = {
     /** Shown with the steps. The full list is `careful` in content/safety. */
     careful:
       "Keep your feet on clear floor. Leave anything heavy, or higher than your shoulder, for when someone is with you.",
-    done: "Steps you've done",
+    done: "Steps you’ve done",
     noSteps: "No steps waiting. Add one you could do in ten minutes.",
     addStep: {
       open: "Add a step",
@@ -262,12 +262,12 @@ export const roomWords = {
     stepDone: "Step done. Stop here or do another. Both are fine.",
     allDone: "Every step here is done. Try the room out.",
     sort: "Sort a small area in here",
-    history: "How it's working",
+    history: "How it’s working",
     earlier: "Earlier",
     rate: "Say how it is now",
     missing: {
-      title: "That room isn't here",
-      body: "The link may be old. Your other rooms haven't changed.",
+      title: "That room isn’t here",
+      body: "The link may be old. Your other rooms haven’t changed.",
       button: "See my rooms",
     },
   },
@@ -275,17 +275,17 @@ export const roomWords = {
   rate: {
     /** Under one room on the list, about once a week. With its name when it is read aloud. */
     ask: (name?: string) => (name ? `${name}: how is it working?` : "How is it working?"),
-    question: "How well can you use this room for what it's for?",
+    question: "How well can you use this room for what it’s for?",
     levels,
     /** Read after the question. */
     about: (name: string, purpose: string) => (purpose ? `${name}: ${purpose}` : name),
     note: { label: "What made the difference?", help: "Optional." },
     button: "Save",
     saved: {
-      first: { title: "Saved", body: "This is where you're starting from." },
+      first: { title: "Saved", body: "This is where you’re starting from." },
       better: {
         title: "This room works better for you than last time",
-        body: "That's more room to live.",
+        body: "That’s more room to live.",
       },
       same: { title: "About the same as last time", body: "Keeping a room steady takes care too." },
       harder: {
@@ -304,9 +304,9 @@ export const roomWords = {
     body: "It leaves your list. Its steps and history are kept, and you can bring it back.",
     confirm: "Put it away",
     cancel: "Keep it here",
-    list: "Rooms you've put away",
+    list: "Rooms you’ve put away",
     /** On the room itself, when it has been put away. */
-    away: "You've put this room away. Its steps and history are kept.",
+    away: "You’ve put this room away. Its steps and history are kept.",
     restore: "Bring it back",
     restoreNamed: (name: string) => `Bring back ${name}`,
   },

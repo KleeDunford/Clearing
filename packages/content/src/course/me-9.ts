@@ -5,9 +5,9 @@ export const me9: CourseDay = {
   audience: "me",
   number: 9,
   title: "Getting support",
-  summary: "Ask for the kind of help you'd welcome, and turn down the other kind.",
+  summary: "Ask for the kind of help you’d welcome, and turn down the other kind.",
   minutes: 6,
-  closing: "You get to say what kind of help you'd welcome. None of it has to happen today.",
+  closing: "You get to say what kind of help you’d welcome. None of it has to happen today.",
   required: false,
   habit: null,
   cards: [
@@ -23,7 +23,7 @@ export const me9: CourseDay = {
         },
         {
           type: "text",
-          text: "Help from other people can make a real difference with this, when it's the right sort. Today is about working out what sort you'd want, and from whom.",
+          text: "Help from other people can make a real difference with this, when it’s the right sort. Today is about working out what sort you’d want, and from whom.",
         },
       ],
       button: "Continue",
@@ -32,7 +32,7 @@ export const me9: CourseDay = {
     {
       id: "me-9-c2",
       kind: "practice",
-      title: "Help that isn't sorting",
+      title: "Help that isn’t sorting",
       spot: "cup",
       blocks: [
         {
@@ -49,7 +49,7 @@ export const me9: CourseDay = {
         {
           type: "write",
           id: "what",
-          label: "What's one small thing you'd let them do?",
+          label: "What’s one small thing you’d let them do?",
           placeholder: "Take a bag to the donation place",
         },
         { type: "tool", route: "/help", label: "Open Help" },
@@ -71,8 +71,8 @@ export const me9: CourseDay = {
           type: "items",
           items: [
             "Ask before you pick anything up.",
-            "Show me one thing at a time. I'll decide.",
-            "Don't argue for letting it go. Ask me what I want.",
+            "Show me one thing at a time. I’ll decide.",
+            "Don’t argue for letting it go. Ask me what I want.",
             "When I say stop, we stop, and we have lunch.",
           ],
         },
@@ -83,28 +83,28 @@ export const me9: CourseDay = {
     {
       id: "me-9-c4",
       kind: "practice",
-      title: "“Why don't you throw it all out?”",
+      title: "“Why don’t you throw it all out?”",
       spot: "door",
       blocks: [
         {
           type: "text",
-          text: "You may have heard this one. It helps to have an answer ready, so you don't have to find one while you're upset.",
+          text: "You may have heard this one. It helps to have an answer ready, so you don’t have to find one while you’re upset.",
         },
         {
           type: "pick",
           id: "answer",
           question: "Which of these could you say out loud?",
           options: [
-            { value: "shelf", label: "“I'm doing the kitchen, one shelf at a time.”" },
-            { value: "setback", label: "“When it's done without me, it sets me back.”" },
+            { value: "shelf", label: "“I’m doing the kitchen, one shelf at a time.”" },
+            { value: "setback", label: "“When it’s done without me, it sets me back.”" },
             {
               value: "lift",
               label:
-                "“I'd love a ride to the donation place. I don't need an opinion on the lamp.”",
+                "“I’d love a ride to the donation place. I don’t need an opinion on the lamp.”",
             },
-            { value: "later", label: "“I don't want to talk about it today.”" },
+            { value: "later", label: "“I don’t want to talk about it today.”" },
           ],
-          reply: "Try it once in an empty room. You don't owe anyone a longer answer than that.",
+          reply: "Try it once in an empty room. You don’t owe anyone a longer answer than that.",
         },
       ],
       button: "Continue",
@@ -113,16 +113,16 @@ export const me9: CourseDay = {
     {
       id: "me-9-c5",
       kind: "howTo",
-      title: "Showing someone how it's going",
+      title: "Showing someone how it’s going",
       spot: "phone",
       blocks: [
         {
           type: "text",
-          text: "If you'd like someone to know what you're doing, Clearing can start a short update for you. You read it, change what you want, and send it yourself.",
+          text: "If you’d like someone to know what you’re doing, Clearing can start a short update for you. You read it, change what you want, and send it yourself.",
         },
         {
           type: "text",
-          text: "Nobody can look inside your app. They see what you send them, and that's all they see.",
+          text: "Nobody can look inside your app. They see what you send them, and that’s all they see.",
         },
       ],
       button: "Continue",
@@ -136,11 +136,11 @@ export const me9: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Some therapists work with exactly this. They'll talk with you, and practice deciding and letting go alongside you. It helps many people, more often part of the way than all of it.",
+          text: "Some therapists work with exactly this. They’ll talk with you, and practice deciding and letting go alongside you. It helps many people, more often part of the way than all of it.",
         },
         {
           type: "text",
-          text: "There are also groups where people meet each week and work through it together. Some are run by people who've had the same trouble themselves, and those have helped too.",
+          text: "There are also groups where people meet each week and work through it together. Some are run by people who’ve had the same trouble themselves, and those have helped too.",
         },
         { type: "tool", route: "/help", label: "See where to look" },
       ],
@@ -150,16 +150,16 @@ export const me9: CourseDay = {
     {
       id: "me-9-c7",
       kind: "insight",
-      title: "If you're low as well",
+      title: "If you’re low as well",
       spot: "window",
       blocks: [
         {
           type: "text",
-          text: "Many people who struggle with their things also have low mood or worry. You don't have to fix the house first. A doctor is a good place to start.",
+          text: "Many people who struggle with their things also have low mood or worry. You don’t have to fix the house first. A doctor is a good place to start.",
         },
         {
           type: "text",
-          text: "If you're thinking about ending your life or hurting yourself, please talk to someone now. The same goes if you're letting things go because you don't plan to live.",
+          text: "If you’re thinking about ending your life or hurting yourself, please talk to someone now. The same goes if you’re letting things go because you don’t plan to live.",
         },
         {
           type: "text",
@@ -178,15 +178,15 @@ export const me9: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Send one message to one person. It doesn't have to mention any of this. “Are you around this weekend?” will do.",
+          text: "Send one message to one person. It doesn’t have to mention any of this. “Are you around this weekend?” will do.",
         },
         {
           type: "text",
-          text: "If you'd like them to know how it's going, start with an update. You'll see it before anyone else does.",
+          text: "If you’d like them to know how it’s going, start with an update. You’ll see it before anyone else does.",
         },
         {
           type: "text",
-          text: "If there's nobody to send it to, that's all right. Help has people you can talk to today.",
+          text: "If there’s nobody to send it to, that’s all right. Help has people you can talk to today.",
         },
         { type: "tool", route: "/help", label: "Open Help" },
         { type: "tool", route: "/share", label: "Write an update" },

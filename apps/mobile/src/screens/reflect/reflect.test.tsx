@@ -56,10 +56,10 @@ test("the second half of a double tap doesn't skip the ending", async () => {
   await press("Bought");
   setDoubleTap(450);
   await press("Save and stop here");
-  await press("That's all for now");
+  await press("That’s all for now");
   expect(mockRouter.dismissTo).not.toHaveBeenCalled();
   setDoubleTap(0);
-  await press("That's all for now");
+  await press("That’s all for now");
   expect(mockRouter.dismissTo).toHaveBeenCalledWith("/");
 });
 
@@ -73,7 +73,7 @@ test("a line taken off by a slip of the finger can be put back where it was", as
     await fireEvent.changeText(screen.getByLabelText("What was it?"), what);
     await press("Add another");
   }
-  await press("Take Yarn off the list");
+  await press("Take off the list: Yarn");
   expect(screen.queryByLabelText("Yarn. Bought")).toBeNull();
   await fireEvent.press(screen.getByText("Put it back"));
   await press("Save and stop here");

@@ -4,13 +4,13 @@ The words are in `packages/content/src/check-in`. This page is made from them by
 
 ## Check in words
 
-- **title:** Monthly check
+- **title:** Your monthly check
 - **due:**
   - **title:** Your monthly check
   - **detail:** Five questions, about two minutes
 - **intro:**
-  - **title:** How has this month been?
-  - **body:** Five questions about the last month. There are no right answers and there is no score. Over time, you can see what is changing.
+  - **title:** Your monthly check
+  - **body:** How has this month been? Here are five questions about it. There are no right answers and there is no score. Over time, you can see what is changing.
   - **privacy:** Your answers stay on this device unless you back them up.
   - **stop:** You can stop at any time and come back to it.
   - **button:** Start
@@ -98,7 +98,7 @@ The words are in `packages/content/src/check-in`. This page is made from them by
   - **see all:** See it month by month
   - **button:** Done
 - **help:**
-  - **title:** You don't have to carry this alone
+  - **title:** You don’t have to carry this alone
   - **distress:** Your answers say this has been heavy lately. Talking to someone can help.
   - **life:** Your answers say daily life has been hard. There are people who help with this at home.
   - **both:** Your answers say this has been heavy, and it gets in the way of daily life. There are people to talk to, and people who help with this at home.
@@ -116,4 +116,4 @@ The words are in `packages/content/src/check-in`. This page is made from them by
   - **title:** Your checks
   - **next:** The next one is offered around {on}.
   - **again:** Do a check now
-  - **change today:** Change today's answers
+  - **change today:** Change today’s answers

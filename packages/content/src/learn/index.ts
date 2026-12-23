@@ -18,23 +18,23 @@ const inWords = (count: number) => numbers[count] ?? String(count);
 export const learnWords = {
   title: "Learn",
   /** Above the lesson that is open now. */
-  now: { open: "Today's lesson", inProgress: "Where you stopped" },
+  now: { open: "Today’s lesson", inProgress: "Where you stopped" },
   minutes: (n: number) => `About ${n} minutes`,
   start: "Start the lesson",
   resume: "Keep going",
   /** After today's lesson, when the next one opens tomorrow. */
   tomorrow: {
-    title: "That's today's lesson done",
+    title: "That’s today’s lesson done",
     detail: (next: string) => `“${next}” opens tomorrow.`,
   },
   finished: {
-    title: (count: number) => `You've done all ${inWords(count)} lessons`,
+    title: (count: number) => `You’ve done all ${inWords(count)} lessons`,
     detail: "They stay here. Go back to any of them when it helps.",
   },
 
   path: {
     title: (count: number) => `All ${inWords(count)} lessons`,
-    detail: "One opens each day, and it waits until you're ready for it.",
+    detail: "One opens each day, and it waits until you’re ready for it.",
     today: "Open now",
     tomorrow: "Opens tomorrow",
     /** For a screen reader, after the title of a lesson with a check mark. */
@@ -75,7 +75,7 @@ export const lessonWords = {
   notYet: {
     tomorrow: {
       title: (lesson: string) => `“${lesson}” opens tomorrow`,
-      body: "One lesson a day leaves you time to try things out. The ones you've done are always open.",
+      body: "One lesson a day leaves you time to try things out. The ones you’ve done are always open.",
     },
     later: {
       title: (lesson: string) => `“${lesson}” comes a little later`,

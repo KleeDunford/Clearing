@@ -35,7 +35,7 @@ export const settings = {
     backup: { title: "Backup", never: "Keep a copy of your words" },
     account: {
       title: "Account",
-      signedOut: "Optional. You don't need one.",
+      signedOut: "Optional. You don’t need one.",
       /** Signed in, and something stops the online copy. */
       attention: "Needs a look",
     },
@@ -62,30 +62,30 @@ export const settings = {
     discreet: {
       title: "Hide details on Today",
       detail:
-        "Today won't show names of things or your notes, in case other people see your screen.",
+        "Today won’t show names of things or your notes, in case other people see your screen.",
     },
   },
   /** Profile.audience, so a wrong choice in the first run can be undone. */
   who: {
     heading: "Who Clearing is for",
     now: {
-      me: "It's set up for you.",
-      supporter: "It's set up for helping someone you care about.",
+      me: "It’s set up for you.",
+      supporter: "It’s set up for helping someone you care about.",
     } satisfies Record<Audience, string>,
     /** The button that changes to the other one. */
     change: {
-      me: "I'm here to help someone else",
+      me: "I’m here to help someone else",
       supporter: "I want to use it for myself",
     } satisfies Record<Audience, string>,
     /** Asked before changing, named after what it changes to. */
     ask: {
       supporter: {
         title: "Change to helping someone else?",
-        body: "You'll see short lessons on how to help them. Your own tools are put away and your reminders stop. Everything you've written stays, and you can change back any time.",
+        body: "You’ll see short lessons on how to help them. Your own tools are put away and your reminders stop. Everything you’ve written stays, and you can change back any time.",
       },
       me: {
         title: "Change to using it for yourself?",
-        body: "Your own tools and lessons come back, with everything you've written. You can change back any time.",
+        body: "Your own tools and lessons come back, with everything you’ve written. You can change back any time.",
         /** The first time, there is no plan yet. */
         first:
           "There are a few questions first, so it fits you. Your lessons on helping someone stay, and you can change back any time.",
@@ -95,22 +95,22 @@ export const settings = {
   },
   erase: {
     heading: "Start over",
-    detail: "This deletes everything Clearing keeps on this device. You'll be asked first.",
+    detail: "This deletes everything Clearing keeps on this device. You’ll be asked first.",
     button: "Erase everything",
     title: "Erase everything on this device?",
     body: {
-      me: "This deletes all you've written, your photos, your rooms, the clearing and your settings. It can't be undone. Backup files you saved stay where they are.",
+      me: "This deletes all you’ve written, your photos, your rooms, the clearing and your settings. It can’t be undone. Backup files you saved stay where they are.",
       supporter:
-        "This deletes your place in the lessons, all you've written and your settings. It can't be undone. Backup files you saved stay where they are.",
+        "This deletes your place in the lessons, all you’ve written and your settings. It can’t be undone. Backup files you saved stay where they are.",
     } satisfies Record<Audience, string>,
     /** Added when they are signed in. Erasing signs them out, or the copy would come back. */
     signedIn:
-      "You'll be signed out here. Your online copy stays, and signing in again brings it back. To delete that too, go to Account first.",
+      "You’ll be signed out here. Your online copy stays, and signing in again brings it back. To delete that too, go to Account first.",
     backupFirst: "Save a backup file first",
     confirm: "Erase everything",
     cancel: "Keep it all",
     done: "Everything on this device is erased",
     doneButton: "Go to the start",
-    failed: "That didn't work, so some of it may still be here. Please try again.",
+    failed: "That didn’t work, so some of it may still be here. Please try again.",
   },
 };

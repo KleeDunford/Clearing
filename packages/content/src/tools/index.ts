@@ -29,8 +29,8 @@ export const tools: {
         },
         {
           route: "/reframes",
-          title: "I'm stuck on one thing",
-          detail: "Thoughts for when it's hard to decide",
+          title: "I’m stuck on one thing",
+          detail: "Thoughts for when it’s hard to decide",
         },
       ],
     },
@@ -39,7 +39,7 @@ export const tools: {
       links: [
         {
           route: "/pause/waiting",
-          title: "Things you're waiting on",
+          title: "Things you’re waiting on",
           detail: "What you left for later, and when to look again",
         },
         {
@@ -50,7 +50,7 @@ export const tools: {
       ],
     },
     {
-      title: "How it's going",
+      title: "How it’s going",
       links: [
         {
           route: "/roadmap",
@@ -65,16 +65,16 @@ export const tools: {
         {
           route: "/history",
           title: "Your look-backs",
-          detail: "The days you've written about",
+          detail: "The days you’ve written about",
         },
         {
           route: "/notebook",
           title: "Your notebook",
-          detail: "Thank-you notes, memories and your own words",
+          detail: "Thank you notes, memories and your own words",
         },
         {
           route: "/patterns",
-          title: "Your patterns",
+          title: "Patterns",
           detail: "When things come in, and what makes letting go hard",
         },
         {
@@ -89,7 +89,7 @@ export const tools: {
       links: [
         {
           route: "/rooms",
-          title: "Your rooms",
+          title: "Rooms",
           detail: "What each room is for, and small steps to get there",
         },
         {

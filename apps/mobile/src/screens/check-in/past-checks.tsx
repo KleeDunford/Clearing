@@ -27,8 +27,8 @@ export function PastChecks({
   const next = checkInDueOn(data);
   return (
     <Screen
-      title={words.title}
-      lede={trend.ready ? words.about : words.waiting(trend.need - trend.have)}
+      title={checkInWords.title}
+      lede={trend.ready ? undefined : words.waiting(trend.need - trend.have)}
       back
     >
       <View style={styles.page}>
@@ -68,7 +68,7 @@ function Questions({ trend, today }: { trend: CheckInTrend; today: DateKey }) {
   const { points, since } = trend;
   const open = (trend.questions.find((q) => q.change !== "same") ?? trend.questions[0]!).id;
   return (
-    <View style={styles.questions}>
+    <Section title={words.title} summary={words.about}>
       <View>
         {trend.questions.map(({ id, change }, i) => (
           <Fold
@@ -101,7 +101,7 @@ function Questions({ trend, today }: { trend: CheckInTrend; today: DateKey }) {
       <T as="small" tone="inkSoft">
         {words.small}
       </T>
-    </View>
+    </Section>
   );
 }
 
@@ -123,6 +123,5 @@ function Answers({ check }: { check: CheckIn }) {
 
 const styles = StyleSheet.create({
   page: { gap: space.xxl, paddingTop: space.s },
-  questions: { gap: space.l },
   answers: { gap: space.m },
 });

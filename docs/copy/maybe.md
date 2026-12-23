@@ -20,14 +20,14 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
 
 ## Maybe words
 
-- **title:** Maybe boxes
-- **lede:** For things you're not sure about. Close the box, write a date on it, and see if you need it before then.
+- **title:** Your Maybe boxes
+- **lede:** For things you’re not sure about. Close the box, write a date on it, and see if you need it before then.
 - **add:** Start a Maybe box
 - **change:** Change it
 - **remove:** Remove from this app
 - **confirm remove:**
   - **title:** Remove this box from the app?
-  - **body:** You won't be asked about it. The real box stays where you put it.
+  - **body:** You won’t be asked about it. The real box stays where you put it.
   - **yes:** Remove it
   - **no:** Leave it here
 - **due title:** Ready to look at
@@ -41,7 +41,7 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
   - **wait more:** Waiting a while longer
 - **empty:**
   - **title:** No boxes yet
-  - **body:** When you can't decide about something, put it in a box, close it and write a date on it. By then you'll know more.
+  - **body:** When you can’t decide about something, put it in a box, close it and write a date on it. By then you’ll know more.
 - **form:**
   - **title:** A new Maybe box
   - **label label:** What do you want to call it?
@@ -54,7 +54,7 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
   - **tip:** Write this on the outside, big enough to read from the door. Keep medicine, keys and papers with a date on them out of the box.
   - **save:** Save the box
   - **saved title:** The box is saved
-  - **saved:** You don't have to think about it until then.
+  - **saved:** You don’t have to think about it until then.
 - **revisit:**
   - **where:** You put it here: {where}
   - **early:** Look at it now
@@ -67,7 +67,7 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
   - **missing:** Pick whichever is closest.
   - **not now:** Not today
 - **missing:**
-  - **title:** This box isn't here
+  - **title:** This box isn’t here
   - **body:** It may have been removed, or saved on another device.
   - **back:** See my Maybe boxes
 - **done:** Done
@@ -81,13 +81,13 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
 ## Maybe finish
 
 - You went {days} days without needing it
-- You haven't needed anything from it
+- You haven’t needed anything from it
 - It can wait
 - You used something from it, and you want more time. It will come up again on {revisit on}.
 - {without}, and you want more time. It will come up again on {revisit on}.
 - You kept what you wanted
 - Some of it turned out to be useful, and now you know which. The next step is a place for it to live.
-- {without}, and you still want it around. That's a good enough reason. The next step is a place for it to live.
+- {without}, and you still want it around. That’s a good enough reason. The next step is a place for it to live.
 - You decided
 - You used something from it, and the rest can go. It can leave whenever suits you.
 - {without}. Nobody told you that. You found it out for yourself.

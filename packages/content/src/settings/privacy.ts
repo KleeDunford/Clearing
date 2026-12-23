@@ -30,23 +30,23 @@ export const privacy: {
       heading: "What Clearing keeps",
       items: [
         "What you said when you started, and your answers in the lessons",
-        "Your evening look-backs: what came in, what went out, and how the day felt",
+        "Your look-backs: what came in, what went out, and how the day felt",
         "Your Pauses, your sorting and your Maybe boxes",
         "Your rooms and how well you can use them",
         "Your safety list and monthly checks",
-        "Your notebook: memories, your own words, and thank-you notes",
+        "Your notebook: memories, your own words, and thank you notes",
         "The thoughts you said help you",
         "Photos you add",
         "The clearing, its seeds and its visitors",
-        "Anything you started and left half-way, until you finish it",
+        "Anything you started and left halfway, until you finish it",
         "Your settings",
       ],
     },
     {
       heading: "Where it is kept",
       body: [
-        "On this device, in Clearing's own storage. In a browser, it's in that browser. It goes if you delete the browser's data. Some browsers do that themselves when you haven't opened a site for a week or so.",
-        "Clearing has no lock of its own. Anyone who can unlock this device and open the app can read what's in it. The page you had open last can also show in a phone's list of open apps.",
+        "On this device, in Clearing’s own storage. In a browser, it’s in that browser. It goes if you delete the browser’s data. Some browsers do that themselves when you haven’t opened a site for a week or so.",
+        "Clearing has no lock of its own. Anyone who can unlock this device and open the app can read what’s in it. The page you had open last can also show in a phone’s list of open apps.",
       ],
     },
     {
@@ -55,41 +55,41 @@ export const privacy: {
       items: [
         "You share a message. The words in the box go to the person you pick, and nothing else does.",
         "You save a backup file. It goes where you put it.",
-        "You call, text or open a website from Help. That can show in your phone's own history.",
+        "You call, text or open a website from Help. That can show in your phone’s own history.",
       ],
       accountItem: "You sign in to an account. Your entries are then copied online.",
       after: [
         "Your photos are never part of any of these.",
         "Reminders are set on the phone itself. Nothing is sent to make them appear.",
-        "If someone you know uses Clearing too, your app and theirs aren't connected. Nobody can look in.",
+        "If someone you know uses Clearing too, your app and theirs aren’t connected. Nobody can look in.",
       ],
     },
     {
-      heading: "Your phone's own backups",
+      heading: "Your phone’s own backups",
       body: [
         "What you write is left out of the backups your phone makes by itself, so a new phone starts empty. A backup file brings your words over.",
-        "On an iPhone, photos you add here can be in its iCloud backup. You can turn that off in the phone's settings.",
+        "On an iPhone, photos you add here can be in its iCloud backup. You can turn that off in the phone’s settings.",
       ],
     },
     {
       heading: "If you use a browser",
       body: [
-        "As with any website, the company that hosts the page can see that a device opened it. It can't see what you write.",
+        "As with any website, the company that hosts the page can see that a device opened it. It can’t see what you write.",
       ],
     },
     {
       heading: "If you make an account",
       account: true,
       body: [
-        "We keep your email address, to send you sign-in codes, and a copy of your entries. They are stored by Supabase, the company that runs our database.",
-        "Your copy is protected on its way there and while it's stored, and other people who use Clearing can't open it. It isn't locked with a key of your own, so the people who run Clearing could open it. We don't read it, sell it or share it.",
+        "We keep your email address, to send you the codes you sign in with, and a copy of your entries. They are stored by Supabase, the company that runs our database.",
+        "Your copy is protected on its way there and while it’s stored, and other people who use Clearing can’t open it. It isn’t locked with a key of your own, so the people who run Clearing could open it. We don’t read it, sell it or share it.",
       ],
     },
     {
       heading: "How to delete everything",
       items: [
         "On this device: go to Settings and choose Erase everything. Deleting the app from a phone does it too.",
-        "Backup files, messages you sent, and any backup your phone made are out of Clearing's reach. You'd need to delete those yourself.",
+        "Backup files, messages you sent, and any backup your phone made are out of Clearing’s reach. You’d need to delete those yourself.",
       ],
       accountItem:
         "Online: go to Settings, then Account. You can delete the online copy, or the whole account with your email address.",

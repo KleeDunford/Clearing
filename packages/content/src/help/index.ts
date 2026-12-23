@@ -67,7 +67,7 @@ const emergency: HelpResource = {
   id: "911",
   name: "911",
   what: "Fire, ambulance or police, at any time.",
-  note: "Call if you can, or text if you can't speak. Texts don't work everywhere. If yours fails, a message comes back.",
+  note: "Call if you can, or text if you can’t speak. Texts don’t work everywhere. If yours fails, a message comes back.",
   actions: [
     { kind: "call", label: "Call 911", spoken: "Call 9 1 1", href: "tel:911" },
     { kind: "text", label: "Text 911", spoken: "Text 9 1 1", href: "sms:911" },
@@ -80,7 +80,7 @@ const lifeline: HelpResource = {
   id: "988",
   name: "988 Lifeline",
   what: "Someone to talk to about suicide, or any time it all feels like too much.",
-  note: "You don't have to be sure it's serious enough, and you can call about someone else. The 988 Lifeline is free and private, day and night, in English and Spanish.",
+  note: "You don’t have to be sure it’s serious enough, and you can call about someone else. The 988 Lifeline is free and private, day and night, in English and Spanish.",
   actions: [
     { kind: "call", label: "Call 988", spoken: "Call 9 8 8", href: "tel:988" },
     { kind: "text", label: "Text 988", spoken: "Text 9 8 8", href: "sms:988" },
@@ -160,7 +160,7 @@ const poisonHelp: HelpResource = {
   id: "poison-help",
   name: "Poison Help",
   what: "For when someone swallows, breathes in or touches something that could hurt them.",
-  note: "Free and private, day and night. If they collapse, have a seizure, have trouble breathing or won't wake up, call 911.",
+  note: "Free and private, day and night. If they collapse, have a seizure, have trouble breathing or won’t wake up, call 911.",
   actions: [
     {
       kind: "call",
@@ -177,7 +177,7 @@ const twoOneOne: HelpResource = {
   id: "211",
   name: "211",
   what: "Finds help near you with housing, heat, power, food and more.",
-  note: "Private, day and night. You don't have to give your name.",
+  note: "Private, day and night. You don’t have to give your name.",
   actions: [
     { kind: "call", label: "Call 211", spoken: "Call 2 1 1", href: "tel:211" },
     web("Find your local 211", "https://211.org/"),
@@ -241,7 +241,7 @@ const taskForces: HelpResource = {
   id: "task-forces",
   name: "Hoarding task forces",
   what: "Local groups of services that work on hoarding together. Some places have one.",
-  note: "Some work with housing inspectors, so you can ask how they work before you give your name. If your area isn't listed, call your local health department.",
+  note: "Some work with housing inspectors, so you can ask how they work before you give your name. If your area isn’t listed, call your local health department.",
   actions: [web("See the list by state", "https://hoarding.iocdf.org/hoarding-task-forces/")],
   source: "https://hoarding.iocdf.org/hoarding-task-forces/",
   checkedOn: CHECKED,
@@ -251,7 +251,7 @@ const eldercare: HelpResource = {
   id: "eldercare",
   name: "Eldercare Locator",
   what: "Finds services near you for older adults and the people who help them.",
-  note: "Monday to Friday, 8 am to 9 pm Eastern time. Help in many languages. They can help you find who to call if an older adult isn't safe or cared for.",
+  note: "Monday to Friday, 8 am to 9 pm Eastern time. Help in many languages. They can help you find who to call if an older adult isn’t safe or cared for.",
   actions: [
     {
       kind: "call",
@@ -269,8 +269,8 @@ const eldercare: HelpResource = {
 const childhelp: HelpResource = {
   id: "childhelp",
   name: "Childhelp National Child Abuse Hotline",
-  what: "For when you're worried that a child isn't safe or cared for.",
-  note: "Private, day and night, in many languages. They don't ask for your name.",
+  what: "For when you’re worried that a child isn’t safe or cared for.",
+  note: "Private, day and night, in many languages. They don’t ask for your name.",
   actions: [
     {
       kind: "call",
@@ -333,7 +333,7 @@ const findAHelpline: HelpResource = {
 const animalHelp: HelpResource = {
   id: "aspca",
   name: "ASPCA: when there are too many animals",
-  what: "For when you're worried about someone else's animals: what to look for, and who to call.",
+  what: "For when you’re worried about someone else’s animals: what to look for, and who to call.",
   actions: [web("Read the guide", "https://www.aspca.org/helping-people-pets/animal-hoarding")],
   source: "https://www.aspca.org/helping-people-pets/animal-hoarding",
   checkedOn: CHECKED,
@@ -344,25 +344,25 @@ const animalHelp: HelpResource = {
 const sections: HelpSection[] = [
   {
     id: "danger",
-    title: "I'm in danger now",
-    intro: "Call too if someone is hurt, or hurting you, or if you can't get out.",
+    title: "I’m in danger now",
+    intro: "Call too if someone is hurt, or hurting you, or if you can’t get out.",
     tips: [
-      "If there's fire, smoke or gas, get out now and call from outside. Everything else can wait.",
+      "If there’s fire, smoke or gas, get out now and call from outside. Everything else can wait.",
       "Say where you are first, then which doors and paths are blocked.",
     ],
     resources: [emergency, domesticViolence],
   },
   {
     id: "hardTime",
-    title: "I'm having a very hard time",
+    title: "I’m having a very hard time",
     intro:
-      "If you're thinking about ending your life, or it all feels like too much, talk to someone now.",
+      "If you’re thinking about ending your life, or it all feels like too much, talk to someone now.",
     resources: [lifeline, crisisTextLine],
   },
   {
     id: "home",
-    title: "My home isn't safe",
-    intro: "Safe comes first. Your home doesn't have to look any particular way.",
+    title: "My home isn’t safe",
+    intro: "Safe comes first. Your home doesn’t have to look any particular way.",
     tips: [
       "Clear one path from where you sleep to a door that opens.",
       "Keep things at least 3 feet from the stove and from heaters.",
@@ -374,9 +374,9 @@ const sections: HelpSection[] = [
     id: "housing",
     title: "I might lose my home",
     intro:
-      "A letter from a landlord, a court or the city is a good reason to call someone, and it's easier early. You don't have to fix the home before you call.",
+      "A letter from a landlord, a court or the city is a good reason to call someone, and it’s easier early. You don’t have to fix the home before you call.",
     tips: [
-      "Look for a date in the letter. If it's from a court, answer by that date, even if the home isn't ready.",
+      "Look for a date in the letter. If it’s from a court, answer by that date, even if the home isn’t ready.",
       "You can ask for more time. In the US, hoarding can count as a disability, and a landlord may have to give more time to someone who has one.",
       "Ask in writing, and keep a copy or a photo of what you send.",
     ],
@@ -386,16 +386,16 @@ const sections: HelpSection[] = [
     id: "person",
     title: "I want a person to help me",
     intro:
-      "Many people live with hoarding, and there are people whose work is to help with it. You don't have to get the home ready before you ask.",
+      "Many people live with hoarding, and there are people whose work is to help with it. You don’t have to get the home ready before you ask.",
     resources: [iocdf, supportGroups, taskForces, eldercare],
     more: [
       {
         title: "How to look for a therapist",
         items: [
-          "Your doctor is a good first call. You can say, “I have trouble letting things go, and it's affecting my home. Who could I see?”",
+          "Your doctor is a good first call. You can say, “I have trouble letting things go, and it’s affecting my home. Who could I see?”",
           "Look for someone who has worked with hoarding. The kind of therapy with the most research behind it is CBT, short for cognitive behavioral therapy.",
           "If nobody near you does this, ask about video visits. They can help too.",
-          "It's normal to talk to more than one before you choose.",
+          "It’s normal to talk to more than one before you choose.",
         ],
       },
       {
@@ -413,9 +413,9 @@ const sections: HelpSection[] = [
       {
         title: "What a good answer sounds like",
         items: [
-          "They're glad you asked, and they answer plainly.",
+          "They’re glad you asked, and they answer plainly.",
           "They say the decisions about your things are yours.",
-          "If they seem annoyed, or won't answer, you can look for someone else.",
+          "If they seem annoyed, or won’t answer, you can look for someone else.",
         ],
       },
     ],
@@ -423,13 +423,13 @@ const sections: HelpSection[] = [
   {
     id: "family",
     title: "For family and friends",
-    intro: "Living close to this is hard, and you may be worn out. There's help for you too.",
+    intro: "Living close to this is hard, and you may be worn out. There’s help for you too.",
     tips: [
       "If they talk about not wanting to live, or suddenly give away what they love most, call or text 988 with them.",
-      "Start with what's dangerous: a blocked door, a covered heater, a fall. The rest can wait.",
-      "Ask before you touch anything. Clearing things out behind someone's back hurts, and the things often come back.",
-      "Say what you're afraid of, not what's wrong with them.",
-      "Expect it to be slow and uneven. A step back isn't the end of it.",
+      "Start with what’s dangerous: a blocked door, a covered heater, a fall. The rest can wait.",
+      "Ask before you touch anything. Clearing things out behind someone’s back hurts, and the things often come back.",
+      "Say what you’re afraid of, not what’s wrong with them.",
+      "Expect it to be slow and uneven. A step back isn’t the end of it.",
     ],
     resources: [familyGuide, namiFamily, childhelp, eldercare],
   },
@@ -439,26 +439,26 @@ export const help = {
   title: "Help",
   /** True because the screen saves nothing. Keep it that way. */
   privacy:
-    "Clearing doesn't keep a record of what you open here. Calls, texts and websites can still show in your phone's own history.",
+    "Clearing doesn’t keep a record of what you open here. Calls, texts and websites can still show in your phone’s own history.",
   jumpTitle: "What do you need?",
   sections,
   outsideUS: {
     title: "Outside the United States",
     intro:
-      "The numbers in Help work in the US. If you're in danger somewhere else, call your local emergency number.",
+      "The numbers in Help work in the US. If you’re in danger somewhere else, call your local emergency number.",
     /** The foundation's directory covers other countries too. */
     resources: [findAHelpline, iocdf, supportGroups],
   },
   animals: {
-    title: "If it's animals",
+    title: "If it’s animals",
     intro:
-      "If you have more animals than you can look after, Clearing isn't made for that, but people can help. Call your vet or a local animal shelter. Asking early is kind to them and to you.",
+      "If you have more animals than you can look after, Clearing isn’t made for that, but people can help. Call your vet or a local animal shelter. Asking early is kind to them and to you.",
     resources: [animalHelp],
   },
   notCare:
-    "Clearing is self-help. It isn't medical care and doesn't replace it. For decisions about your health, talk to a doctor or therapist.",
+    "Clearing is self-help. It isn’t medical care and doesn’t replace it. For decisions about your health, talk to a doctor or therapist.",
   checked:
     "We looked up these numbers and links on December 23, 2026. If one has changed, call 211 and ask.",
   /** When the device has no phone, or nothing opens. */
-  cantOpen: "That didn't open here. You can use this on another phone or computer.",
+  cantOpen: "That didn’t open here. You can use this on another phone or computer.",
 };

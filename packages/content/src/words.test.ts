@@ -74,3 +74,23 @@ test.each(files)("%s uses none of the words we never use", (file) => {
   });
   expect(problems).toEqual([]);
 });
+
+test.each(files)("%s has curly quotes, and double ones around speech", (file) => {
+  const straight = strings(file).filter(({ text }) => /['"‘]/.test(text));
+  expect(straight.map(({ text, line }) => `line ${line}: ${text}`)).toEqual([]);
+});
+
+/**
+ * A line can break after a hyphen, and the app's fonts have no hyphen that stops it. So the words
+ * use few of them: "halfway", "thank you note", "old shoes". These may stay.
+ */
+const HYPHENATED = /^(look-backs?|let-go|self-help|non-emergency|great-aunt|\w+ty-\w+)$/i;
+
+test.each(files)("%s has no new words with a hyphen", (file) => {
+  // Ids and addresses have hyphens too. They have no spaces and no capital at the start.
+  const found = strings(file)
+    .filter(({ text }) => /\s|^\p{Lu}/u.test(text))
+    .flatMap(({ text }) => text.match(/\p{L}+(-\p{L}+)+/gu) ?? [])
+    .filter((word) => !HYPHENATED.test(word) && word !== "clearing-backup");
+  expect(found).toEqual([]);
+});

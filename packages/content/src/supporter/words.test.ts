@@ -87,7 +87,7 @@ test("reminders give nothing away on a lock screen, and fit on one", () => {
   const { evening, daytime, actions } = settings.notifications;
   const lines = [...evening, ...daytime, ...Object.values(actions)];
   const telling =
-    /\bthings?\b|stuff|sort|let(ting)? go|tidy|clean|\bclear|room|home|bag|box|donat|throw|keep|bought|buy|shop|miss|forg[eo]t|still|haven't|waiting/i;
+    /\bthings?\b|stuff|sort|let(ting)? go|tidy|clean|\bclear|room|home|bag|box|donat|throw|keep|bought|buy|shop|miss|forg[eo]t|still|haven’t|waiting/i;
   expect(lines.filter((s) => telling.test(s))).toEqual([]);
   expect(lines.filter((s) => s.length > 60)).toEqual([]);
   expect(evening.length).toBeGreaterThanOrEqual(8);
@@ -109,11 +109,11 @@ test("the privacy page names everything the app stores", () => {
     checkIns: "monthly checks",
     memories: "memories",
     ownWords: "your own words",
-    thankYous: "thank-you notes",
+    thankYous: "thank you notes",
     glade: "The clearing",
     ledger: "seeds",
     visits: "visitors",
-    drafts: "left half-way",
+    drafts: "left halfway",
     settings: "Your settings",
   };
   expect(Object.keys(says).sort()).toEqual([...COLLECTIONS].sort());

@@ -20,7 +20,7 @@ export const me10: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Slowly. Better for a while, then worse, then better. Things that took years to come in don't go out in a month.",
+          text: "Slowly. Better for a while, then worse, then better. Things that took years to come in don’t go out in a month.",
         },
         {
           type: "text",
@@ -52,7 +52,7 @@ export const me10: CourseDay = {
         },
         {
           type: "text",
-          text: "Patterns is made from what you've written down. As you look back, pause and sort, it can show where things tempt you, how you were feeling, and what helped. If it's still empty, that's fine. It fills as you go.",
+          text: "Patterns is made from what you’ve written down. As you look back, pause and sort, it can show where things tempt you, how you were feeling, and what helped. If it’s still empty, that’s fine. It fills as you go.",
         },
         { type: "tool", route: "/patterns", label: "Open Patterns" },
       ],
@@ -67,7 +67,7 @@ export const me10: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "One will. It may be a birthday, a bad back, or a very good yard sale. The bags in the hall afterward are bags. They don't prove anything about you.",
+          text: "One will. It may be a birthday, a bad back, or a very good yard sale. The bags in the hall afterward are bags. They don’t prove anything about you.",
         },
         {
           type: "items",
@@ -75,7 +75,7 @@ export const me10: CourseDay = {
           items: [
             "Write down what came in, as well as you can remember.",
             "Do one small thing you know how to do.",
-            "Leave the rest. You don't have to catch up.",
+            "Leave the rest. You don’t have to catch up.",
           ],
         },
       ],
@@ -91,7 +91,7 @@ export const me10: CourseDay = {
         {
           type: "example",
           title: "Someone like Anita, 57",
-          text: "Spring went well. Then her mother went into the hospital, and for a month Anita came home with bags most days. In June she opened her look-back, wrote “a lot”, and went to bed. She didn't do anything else that week.",
+          text: "Spring went well. Then her mother went into the hospital, and for a month Anita came home with bags most days. In June she opened her look-back, wrote “a lot”, and went to bed. She didn’t do anything else that week.",
         },
         {
           type: "text",
@@ -121,7 +121,7 @@ export const me10: CourseDay = {
             { value: "other", label: "Something else" },
           ],
           reply:
-            "When you notice it, that's a good day for one small thing. You don't have to wait until it's bad. If it's your mood or your sleep, tell your doctor too.",
+            "When you notice it, that’s a good day for one small thing. You don’t have to wait until it’s bad. If it’s your mood or your sleep, tell your doctor too.",
         },
         { type: "tool", route: "/help", label: "Open Help" },
       ],
@@ -141,16 +141,16 @@ export const me10: CourseDay = {
         {
           type: "items",
           items: [
-            "If I can't say where it will live, it waits a day.",
+            "If I can’t say where it will live, it waits a day.",
             "The let-go pile leaves on Fridays.",
-            "No yard sales when I'm hungry.",
+            "No yard sales when I’m hungry.",
           ],
         },
         {
           type: "write",
           id: "rule",
           label: "My rule",
-          help: "Clearing keeps it in your notebook. It's yours, so you can bend it.",
+          help: "Clearing keeps it in your notebook. It’s yours, so you can bend it.",
           savesTo: "ownWords.rule",
         },
       ],
@@ -165,7 +165,7 @@ export const me10: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "As your evenings settle into a habit, Clearing will offer to remind you less. One day you may notice you haven't opened it in weeks, and the table is still clear. That's what it's for.",
+          text: "As your evenings settle into a habit, Clearing will offer to remind you less. One day you may notice you haven’t opened it in weeks, and the table is still clear. That’s what it’s for.",
         },
         {
           type: "text",
@@ -183,7 +183,7 @@ export const me10: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Do the monthly check. It's five short questions about how things have been. It isn't a test, and it won't put a label on you.",
+          text: "Do the monthly check. It’s five short questions about how things have been. It isn’t a test, and it won’t put a label on you.",
         },
         {
           type: "text",

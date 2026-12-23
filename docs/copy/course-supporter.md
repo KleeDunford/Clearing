@@ -4,13 +4,13 @@ The words are in `packages/content/src/course`. This page is made from them by `
 
 ## Day 1 · What is going on
 
-Why letting go is so hard for them, and what you can and can't change. About 5 minutes, 8 cards.
+Why letting go is so hard for them, and what you can and can’t change. About 5 minutes, 8 cards.
 
-### 1. You're here because you care
+### 1. You’re here because you care
 
 *Idea · supporter-1-c1 · rests on F18*
 
-It's hard to love someone whose home is filling up. You may be worried, angry and tired, all before breakfast. None of that makes you unkind.
+It’s hard to love someone whose home is filling up. You may be worried, angry and tired, all before breakfast. None of that makes you unkind.
 
 These four short lessons are for you. Today is about what is going on, because the rest makes more sense after that.
 
@@ -22,7 +22,7 @@ Button: **Start**
 
 Most of us decide about an old magazine in a second. For some people, each one is a hard decision, and letting go of it hurts.
 
-So a full table isn't one job. It's a hundred hard decisions, waiting.
+So a full table isn’t one job. It’s a hundred hard decisions, waiting.
 
 > **What looks like not caring may be someone worn out by deciding.**
 
@@ -32,9 +32,9 @@ Button: **Continue**
 
 *Idea · supporter-1-c3 · rests on F1, F5, F9*
 
-When letting go is so hard that rooms can't be used, and it causes harm or distress, doctors may call it hoarding disorder. It's a recognized condition, and there is help for it.
+When letting go is so hard that rooms can’t be used, and it causes harm or distress, doctors may call it hoarding disorder. It’s a recognized condition, and there is help for it.
 
-Whether it fits the person you care about is for a professional to say, not you or this app. The name can hurt, so it's best kept out of arguments. Use the words they use.
+Whether it fits the person you care about is for a professional to say, not you or this app. The name can hurt, so it’s best kept out of arguments. Use the words they use.
 
 Button: **Continue**
 
@@ -44,10 +44,10 @@ Button: **Continue**
 
 Behind most things that stay, there is a reason like these:
 
-- Feelings: it comforts me. It's part of who I am.
-- Memory: if it goes, I'll forget.
-- Control: it's mine, and I decide.
-- Not wasting: it's still good. Someone could use it.
+- Feelings: it comforts me. It’s part of who I am.
+- Memory: if it goes, I’ll forget.
+- Control: it’s mine, and I decide.
+- Not wasting: it’s still good. Someone could use it.
 
 They are good reasons, held very tightly. You may know one or two of them yourself.
 
@@ -59,15 +59,15 @@ Button: **Continue**
 
 **What do you hear most from them?** (pick one)
 
-- [ ] “That was your grandmother's.”  
+- [ ] “That was your grandmother’s.”  
   → That sounds like memory. Asking about the person gets further than asking about the object.
 - [ ] “I might need it one day.”  
   → That sounds like being ready and not wasting. Arguing about the odds rarely helps. “Where would it live?” is easier to answer.
-- [ ] “Don't touch my things.”  
-  → That sounds like control. Keeping your hands off until you're asked is the best answer you can give.
+- [ ] “Don’t touch my things.”  
+  → That sounds like control. Keeping your hands off until you’re asked is the best answer you can give.
 - [ ] “I love it. It makes me happy.”  
-  → That sounds like feelings. You can agree that it's lovely and still talk about the path to the door.
-- [ ] They don't talk about it  
+  → That sounds like feelings. You can agree that it’s lovely and still talk about the path to the door.
+- [ ] They don’t talk about it  
   → Shame can make a person go quiet. Time together that has nothing to do with the house may help them talk.
 
 Button: **Continue**
@@ -86,7 +86,7 @@ Button: **Continue**
 
 *Idea · supporter-1-c7 · rests on F5, F18*
 
-You can't change how they feel about their things, how fast they go, or whether they start.
+You can’t change how they feel about their things, how fast they go, or whether they start.
 
 You can change:
 
@@ -105,7 +105,7 @@ Button: **Continue**
 
 When every visit is about the house, the two of you can get lost behind it. This week, do one ordinary thing together and leave the house out of it.
 
-**Something I'd like to do with them** (a few words)  
+**Something I’d like to do with them** (a few words)  
 A few words, or skip it.  
 Shown in the empty box: Cards, a walk, a phone call about nothing
 
@@ -121,7 +121,7 @@ How to help without deciding for them. About 5 minutes, 8 cards.
 
 Their things, their home, their decision. Even about something small. Even when the answer is keep.
 
-It can feel slow to watch. But deciding is the skill they are practicing, and every decision you make for them is one they didn't get to try.
+It can feel slow to watch. But deciding is the skill they are practicing, and every decision you make for them is one they didn’t get to try.
 
 > **Nobody can do the practice for someone else.**
 
@@ -138,7 +138,7 @@ If you can help with one thing, make it one of these:
 - smoke alarms that work
 - a toilet, a sink and a bed they can use
 
-This is often easier to agree on, too. You're asking to move things, not to lose them.
+This is often easier to agree on, too. You’re asking to move things, not to lose them.
 
 Button: **Continue**
 
@@ -146,7 +146,7 @@ Button: **Continue**
 
 *How to · supporter-2-c3 · rests on F7, F17*
 
-Before you pick up, move or straighten anything, ask. Every time, even if you've known them for forty years.
+Before you pick up, move or straighten anything, ask. Every time, even if you’ve known them for forty years.
 
 - “Is it OK if I move this?”
 - “Where would you like it?”
@@ -162,7 +162,7 @@ Button: **Continue**
 
 A room is too much for one day. So is a closet. Offer something with an edge: one bag, one shelf, one corner of the table.
 
-Ten minutes is plenty. Stop when they want to stop, even if it's going well. Ending while it still feels all right can make it easier to start again.
+Ten minutes is plenty. Stop when they want to stop, even if it’s going well. Ending while it still feels all right can make it easier to start again.
 
 Button: **Continue**
 
@@ -184,7 +184,7 @@ Button: **Continue**
 
 The hardest part of helping can be saying nothing. They may hold a cup for two minutes and tell you its whole story. Let them. The deciding is happening in there.
 
-If they get upset, you don't have to fix it. Strong feelings tend to rise and then ease. “I'm here. Take your time” is enough.
+If they get upset, you don’t have to fix it. Strong feelings tend to rise and then ease. “I’m here. Take your time” is enough.
 
 Button: **Continue**
 
@@ -193,7 +193,7 @@ Button: **Continue**
 *Try it · supporter-2-c7 · rests on F5, F17*
 
 > **An invented example**  
-> Picture helping someone like Sam, your brother. He's holding a blue jacket that stopped fitting years ago. “I'm not sure,” he says.
+> Picture helping someone like Sam, your brother. He’s holding a blue jacket that stopped fitting years ago. “I’m not sure,” he says.
 
 **What could you say?** (pick one)
 
@@ -201,10 +201,10 @@ Button: **Continue**
   → This leaves the decision with Sam, and “not sure yet” is still a fine answer.
 - [ ] “Where did you get it?”  
   → Good, if you both have time. Sometimes the story has to come out before the decision can.
-- [ ] “You haven't worn that in years.”  
+- [ ] “You haven’t worn that in years.”  
   → True, and Sam knows it. Now the talk is about who is right. A question keeps it about the jacket.
-- [ ] “Let it go. You'll feel better.”  
-  → You may be right. But now it's your decision, not his. A question hands it back.
+- [ ] “Let it go. You’ll feel better.”  
+  → You may be right. But now it’s your decision, not his. A question hands it back.
 
 Button: **Continue**
 
@@ -215,11 +215,11 @@ Button: **Continue**
 **Which could you offer this week?** (pick one)
 
 - [ ] Keep them company while they sort
-- [ ] Drop off what they've decided to give away
+- [ ] Drop off what they’ve decided to give away
 - [ ] Check the smoke alarms together
-- [ ] Do something that isn't about the house
+- [ ] Do something that isn’t about the house
 
-After answering: Say it once, lightly, and let them answer in their own time. If it's a no, the offer still did some good.
+After answering: Say it once, lightly, and let them answer in their own time. If it’s a no, the offer still did some good.
 
 Second button: **Find the words** (opens `/share`)
 
@@ -235,18 +235,18 @@ Four things that feel like help and make it harder. About 5 minutes, 8 cards.
 
 This lesson is about four things that tend to make it worse. Most people who do them are frightened, worn out, or trying to be kind.
 
-You may have done one or two. That doesn't make you the villain, and it isn't too late. There is a card for that near the end.
+You may have done one or two. That doesn’t make you the villain, and it isn’t too late. There is a card for that near the end.
 
 Button: **Continue**
 
-### 2. The surprise clean-out
+### 2. A home cleared as a surprise
 
 *Idea · supporter-3-c2 · rests on F17*
 
 > **An invented example**  
-> Someone like Rosa comes home from the hospital to a bare living room. Her daughter took two days off work to do it. Rosa doesn't see a gift. She sees that her things are gone, and who took them.
+> Someone like Rosa comes home from the hospital to a bare living room. Her daughter took two days off work to do it. Rosa doesn’t see a gift. She sees that her things are gone, and who took them.
 
-A clean-out nobody asked for can end their trust in you, and the rooms often fill up again. Deciding is still as hard as it was before.
+Clearing a home when nobody asked can end their trust in you, and the rooms often fill up again. Deciding is still as hard as it was before.
 
 Button: **Continue**
 
@@ -266,9 +266,9 @@ Button: **Continue**
 
 *Idea · supporter-3-c4 · rests on F17, F18*
 
-“Clear this by Sunday or I'm not coming back.” A threat may bring a rush of panic. It rarely brings trust, and the next offer of help is harder to accept.
+“Clear this by Sunday or I’m not coming back.” A threat may bring a rush of panic. It rarely brings trust, and the next offer of help is harder to accept.
 
-A limit is different. It's about what you will do, and you can say it calmly: “I can't stay over while the hall is blocked. I'd love to take you to lunch.”
+A limit is different. It’s about what you will do, and you can say it calmly: “I can’t stay over while the hall is blocked. I’d love to take you to lunch.”
 
 Button: **Continue**
 
@@ -276,7 +276,7 @@ Button: **Continue**
 
 *Idea · supporter-3-c5 · rests on F7, F17*
 
-It's one broken toaster. They'd never know. But people often do know, and from then on, anything they can't find is something you might have taken.
+It’s one broken toaster. They’d never know. But people often do know, and from then on, anything they can’t find is something you might have taken.
 
 They may start to guard everything, even what they were nearly ready to let go.
 
@@ -293,10 +293,10 @@ Trust can be mended, slowly.
 1. Say what you did. “I threw out your magazines while you were away.”
 2. Say sorry, and leave out the reasons.
 3. If you still have any of it, offer it back.
-4. Say what happens now. “I won't move or throw out anything unless you ask me to.”
+4. Say what happens now. “I won’t move or throw out anything unless you ask me to.”
 5. Then keep to it.
 
-They may be angry for a while. That's allowed.
+They may be angry for a while. That’s allowed.
 
 Button: **Continue**
 
@@ -305,16 +305,16 @@ Button: **Continue**
 *Try it · supporter-3-c7 · rests on F15, F17*
 
 > **An invented example**  
-> You're visiting someone like your mother. A paper bag full of old letters is leaning on the stove. She's in the other room.
+> You’re visiting someone like your mother. A paper bag full of old letters is leaning on the stove. She’s in the other room.
 
 **What could you do?** (pick one)
 
 - [ ] Tell her, and ask where to put it  
   → This keeps her safe and keeps her in charge. You asked to move it, not to lose it. If a burner is on, move the bag first, then tell her.
 - [ ] Take the bag out with you when you leave  
-  → The stove would be safe, and one day she'd look for those letters. Asking takes a minute and keeps her trust.
+  → The stove would be safe, and one day she’d look for those letters. Asking takes a minute and keeps her trust.
 - [ ] Say nothing and keep the peace  
-  → Often that's wise. Paper on a stove is different, because it's about fire. A calm word is worth it.
+  → Often that’s wise. Paper on a stove is different, because it’s about fire. A calm word is worth it.
 
 Button: **Continue**
 
@@ -322,7 +322,7 @@ Button: **Continue**
 
 *Try it · supporter-3-c8 · rests on F17, F18*
 
-**Is there one you'd like to put down this week?** (pick one)
+**Is there one you’d like to put down this week?** (pick one)
 
 - [ ] Arguing over objects
 - [ ] Taking things out without asking
@@ -346,7 +346,7 @@ Your own limits, and when to bring in more help. About 6 minutes, 9 cards.
 
 This kind of worry wears people out. You may lie awake, dread the next visit, or feel like the one person who can see the problem.
 
-You're allowed to be tired of it. You're allowed a good day that has nothing to do with it. Resting isn't giving up on them.
+You’re allowed to be tired of it. You’re allowed a good day that has nothing to do with it. Resting isn’t giving up on them.
 
 Button: **Continue**
 
@@ -354,11 +354,11 @@ Button: **Continue**
 
 *How to · supporter-4-c2 · rests on F18*
 
-A limit says what you will do. It isn't a punishment, and it doesn't need a speech.
+A limit says what you will do. It isn’t a punishment, and it doesn’t need a speech.
 
 - “I can help for an hour on Saturdays.”
-- “I can't store any more boxes at my place.”
-- “I can't lend money for this.”
+- “I can’t store any more boxes at my place.”
+- “I can’t lend money for this.”
 
 Say it once, kindly, and keep to it. A limit you keep is easier on both of you than one you shout about.
 
@@ -368,7 +368,7 @@ Button: **Continue**
 
 *Try it · supporter-4-c3 · rests on F18*
 
-**I'm glad to** | **I can't** (two lists)  
+**I’m glad to** | **I can’t** (two lists)  
 A few words on each side. This is for you, not for them.
 
 Button: **Continue**
@@ -379,23 +379,23 @@ Button: **Continue**
 
 Sharing the home is harder than visiting it. Try agreeing on one place that stays clear for both of you: the bed, the table, or the way to the door.
 
-Begin with one. If things land there again, ask where they'd like them to go, the way you would the first time.
+Begin with one. If things land there again, ask where they’d like them to go, the way you would the first time.
 
 Button: **Continue**
 
-### 5. When it can't wait
+### 5. When it can’t wait
 
 *Idea · supporter-4-c5 · rests on F15, F24*
 
 If someone is in danger now, call 911, or your local emergency number.
 
-If they talk about not wanting to live, call or text 988 with them (in the US).
+In the US, if they talk about not wanting to live, call or text 988 with them.
 
 Going at their pace has limits. Get help if:
 
-- a child or a frail person isn't safe
+- a child or a frail person isn’t safe
 - the way out is blocked, or something could burn
-- there's no working toilet, water or heat
+- there’s no working toilet, water or heat
 - there are more animals than anyone can care for
 
 Second button: **Open Help** (opens `/help`)
@@ -406,9 +406,9 @@ Button: **Continue**
 
 *How to · supporter-4-c6 · rests on F15, F17*
 
-Getting help when someone could be hurt isn't a betrayal. It lands better when it isn't a secret.
+Getting help when someone could be hurt isn’t a betrayal. It lands better when it isn’t a secret.
 
-- If it's safe to, tell them first: “I'm worried about the stove, so I'm going to ask for advice.”
+- If it’s safe to, tell them first: “I’m worried about the stove, so I’m going to ask for advice.”
 - Call the people whose job it is: a doctor, the fire department, or local services for children or older adults.
 - Ask that they be part of every decision they can be.
 
@@ -420,19 +420,19 @@ Button: **Continue**
 
 A letter from a landlord or the city can be too frightening to open. Offer to read it together.
 
-1. Find the date, and what exactly they are asking for. Don't miss a court date.
+1. Find the date, and what exactly they are asking for. Don’t miss a court date.
 2. Call legal aid or a housing advice line before that date. Ask if more time is possible.
 3. Start with the way out, the stove and the heaters.
 
 Button: **Continue**
 
-### 8. If it doesn't change
+### 8. If it doesn’t change
 
 *Idea · supporter-4-c8 · rests on F9, F15, F18*
 
-Some people aren't ready. Some go slowly, for years. You can be patient and kind and do all of this well, and the rooms may still be full.
+Some people aren’t ready. Some go slowly, for years. You can be patient and kind and do all of this well, and the rooms may still be full.
 
-That isn't your fault, and it isn't yours to finish. A clear way to the door is real progress. So is a visit where nobody fought.
+That isn’t your fault, and it isn’t yours to finish. A clear way to the door is real progress. So is a visit where nobody fought.
 
 Button: **Continue**
 

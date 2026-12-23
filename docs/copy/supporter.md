@@ -7,15 +7,15 @@ The words are in `packages/content/src/supporter`. This page is made from them b
 - **title:** Today
 - **lede:** A few minutes for you, and for someone you care about.
 - **lesson:**
-  - **heading:** Today's lesson
+  - **heading:** Today’s lesson
   - **start:** Start
   - **resume:** Keep going
   - **minutes:** About {n} minutes
   - **tomorrow:**
-    - **title:** That's today's lesson done
+    - **title:** That’s today’s lesson done
     - **detail:** “{next title}” opens tomorrow.
   - **finished:**
-    - **title:** You've done all four lessons
+    - **title:** You’ve done all four lessons
     - **detail:** They stay here. Go back to any of them when it helps.
     - **button:** See the lessons
 - **say:**
@@ -23,8 +23,8 @@ The words are in `packages/content/src/supporter`. This page is made from them b
   - **detail:** Words for the hard moments
 - **help:**
   - **title:** Help
-  - **detail:** If someone isn't safe, or it's too much for you
-- **apart:** Clearing doesn't connect you to anyone. Neither of you can see the other's app.
+  - **detail:** If someone isn’t safe, or it’s too much for you
+- **apart:** Clearing doesn’t connect you to anyone. Neither of you can see the other’s app.
 
 ## Supporter say
 
@@ -47,38 +47,38 @@ The words are in `packages/content/src/supporter`. This page is made from them b
   - **pairs:**
     - **1:**
       - **instead:** How can you live like this?
-      - **say:** Hi, Mom. It's good to see you. How's your week been?
+      - **say:** Hi, Mom. It’s good to see you. How’s your week been?
     - **2:**
-      - **instead:** It's even worse than last time.
+      - **instead:** It’s even worse than last time.
       - **say:** I brought coffee. Want to sit outside for a bit?
     - **3:**
       - **instead:** What happened in here?
-      - **say:** I've been thinking about you. How are you doing?
+      - **say:** I’ve been thinking about you. How are you doing?
     - **4:**
-      - **instead:** I can't bring the kids here.
+      - **instead:** I can’t bring the kids here.
       - **say:** The kids are asking about you. Could you come to us on Sunday?
 - **sorting:**
-  - **title:** While they're sorting
+  - **title:** While they’re sorting
   - **tip:** One thing at a time, and leave long gaps. The quiet is where the deciding happens.
   - **pairs:**
     - **1:**
-      - **instead:** You don't need that.
+      - **instead:** You don’t need that.
       - **say:** Keep, let go, or not sure yet?
     - **2:**
-      - **instead:** You've already got six of these.
+      - **instead:** You’ve already got six of these.
       - **say:** Would it help to see them all side by side?
     - **3:**
-      - **instead:** Come on, it's a pen.
-      - **say:** Take your time. I'm not in a rush.
+      - **instead:** Come on, it’s a pen.
+      - **say:** Take your time. I’m not in a rush.
     - **4:**
-      - **instead:** You do that pile and I'll do this one.
-      - **say:** You choose, I'll carry.
+      - **instead:** You do that pile and I’ll do this one.
+      - **say:** You choose, I’ll carry.
     - **5:**
-      - **instead:** Don't stop now, we're finally getting somewhere.
-      - **say:** OK, let's stop there. Thanks for letting me help. Want some tea?
+      - **instead:** Don’t stop now, we’re finally getting somewhere.
+      - **say:** OK, let’s stop there. Thanks for letting me help. Want some tea?
 - **new thing:**
   - **title:** When something new comes in
-  - **tip:** It's already here, so there's nothing to win. Be curious instead.
+  - **tip:** It’s already here, so there’s nothing to win. Be curious instead.
   - **pairs:**
     - **1:**
       - **instead:** What did you buy now?
@@ -87,7 +87,7 @@ The words are in `packages/content/src/supporter`. This page is made from them b
       - **instead:** And where is that going to go?
       - **say:** Do you have a spot in mind for it?
     - **3:**
-      - **instead:** You promised you'd stop.
+      - **instead:** You promised you’d stop.
       - **say:** Rough day? Come and sit down. Tell me about it.
     - **4:**
       - **instead:** I saw this and got it for you.
@@ -98,70 +98,70 @@ The words are in `packages/content/src/supporter`. This page is made from them b
   - **pairs:**
     - **1:**
       - **instead:** And you were doing so well.
-      - **say:** One rough day doesn't undo anything. Want some company?
+      - **say:** One rough day doesn’t undo anything. Want some company?
     - **2:**
       - **instead:** See, this is why we need to clear this place.
-      - **say:** Let's leave the house alone tonight. What do you want to watch?
+      - **say:** Let’s leave the house alone tonight. What do you want to watch?
     - **3:**
       - **instead:** Well, whose fault is that?
-      - **say:** That sounds hard. I'm glad you told me.
+      - **say:** That sounds hard. I’m glad you told me.
 - **safety:**
-  - **title:** When it isn't safe
+  - **title:** When it isn’t safe
   - **tip:** Name one danger, and ask to move things, not to lose them.
   - **pairs:**
     - **1:**
       - **instead:** This place is a death trap.
-      - **say:** I'd sleep better if you could get to the door in the dark. Can we clear that part of the hall together?
+      - **say:** I’d sleep better if you could get to the door in the dark. Can we clear that part of the hall together?
     - **2:**
-      - **instead:** You're going to burn the house down.
+      - **instead:** You’re going to burn the house down.
       - **say:** Can we move the papers off the stove? You tell me where they go.
     - **3:**
-      - **instead:** You'll break your neck on those stairs.
+      - **instead:** You’ll break your neck on those stairs.
       - **say:** I worry about you on the stairs, honey. Where would you like these to live?
     - **4:**
-      - **instead:** They're going to throw you out, you know.
+      - **instead:** They’re going to throw you out, you know.
       - **say:** That letter looks scary. Want to open it together and see what they need first?
 - **no:**
   - **title:** When they say no
-  - **tip:** A no today isn't a no forever. Taking it well keeps the door open.
+  - **tip:** A no today isn’t a no forever. Taking it well keeps the door open.
   - **pairs:**
     - **1:**
-      - **instead:** Fine. I won't ask again.
-      - **say:** OK. The offer's still there if you ever want it.
+      - **instead:** Fine. I won’t ask again.
+      - **say:** OK. The offer’s still there if you ever want it.
     - **2:**
       - **instead:** But I drove all this way.
-      - **say:** No problem. Let's go get some lunch.
+      - **say:** No problem. Let’s go get some lunch.
     - **3:**
-      - **instead:** I'm trying to help you here.
-      - **say:** Got it, I'll leave it alone. Is there something that would help?
+      - **instead:** I’m trying to help you here.
+      - **say:** Got it, I’ll leave it alone. Is there something that would help?
     - **4:**
-      - **instead:** You obviously don't want to change.
-      - **say:** It's your call. I'm on your side either way.
+      - **instead:** You obviously don’t want to change.
+      - **say:** It’s your call. I’m on your side either way.
 
 ## Encouragement
 
 - **sorted:**
   - **title:** After they sorted
   - **messages:**
-    - I know today's sorting took some nerve. I'm proud of you for doing it.
+    - I know today’s sorting took some nerve. I’m proud of you for doing it.
     - Thanks for letting me sit with you while you sorted. I liked hearing the stories.
 - **told:**
   - **title:** After they told you about something new
   - **messages:**
     - Thanks for telling me about today. It means a lot that you can.
-    - You noticed it and you said it out loud. That's the hard part.
+    - You noticed it and you said it out loud. That’s the hard part.
 - **left:**
   - **title:** After they left something behind
   - **messages:**
-    - I know how much you wanted that one today. That can't have been easy. How are you feeling?
+    - I know how much you wanted that one today. That can’t have been easy. How are you feeling?
 - **hard day:**
   - **title:** On a hard day
   - **messages:**
-    - Sounds like today was rough. Nothing needs fixing tonight. I'm around if you want to talk.
+    - Sounds like today was rough. Nothing needs fixing tonight. I’m around if you want to talk.
     - Thinking of you. No need to write back.
 - **any day:**
   - **title:** Any day
   - **messages:**
-    - I'm free Saturday morning if you'd like company while you sort. No is a fine answer too.
+    - I’m free Saturday morning if you’d like company while you sort. No is a fine answer too.
     - Coffee this week? I promise not to ask about the house.
-    - If there's anything you've decided to give away, I can drop it off for you. Tell me what day works.
+    - If there’s anything you’ve decided to give away, I can drop it off for you. Tell me what day works.

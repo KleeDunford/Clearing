@@ -50,8 +50,8 @@ export const onramp = {
       title: "What Clearing is",
       points: [
         {
-          title: "It's self-help",
-          text: "Short lessons and a little practice each day. It isn't treatment, and it doesn't replace a doctor or a therapist.",
+          title: "It’s self-help",
+          text: "Short lessons and a little practice each day. It isn’t treatment, and it doesn’t replace a doctor or a therapist.",
         },
         {
           title: "You decide, always",
@@ -59,7 +59,7 @@ export const onramp = {
         },
         {
           title: "Your notes stay with you",
-          text: "They're kept on this phone or computer. They go nowhere unless you back them up or share them yourself.",
+          text: "They’re kept on this phone or computer. They go nowhere unless you back them up or share them yourself.",
         },
       ],
       button: "Continue",
@@ -69,7 +69,7 @@ export const onramp = {
       points: [
         {
           title: "Four short lessons for you",
-          text: "What tends to help, what tends to make things harder, and what to say. It's self-help, not treatment.",
+          text: "What tends to help, what tends to make things harder, and what to say. It’s self-help, not treatment.",
         },
         {
           title: "Their things stay their choice",
@@ -77,7 +77,7 @@ export const onramp = {
         },
         {
           title: "Your notes stay with you",
-          text: "They're kept on this phone or computer. Clearing never sends them to the person you care about.",
+          text: "They’re kept on this phone or computer. Clearing never sends them to the person you care about.",
         },
       ],
       button: "Start the first lesson",
@@ -102,8 +102,8 @@ export const onramp = {
     ],
     why: {
       label: "In your own words",
-      help: "Clearing can show you this when you're stuck on a thing.",
-      placeholder: "For example, I'd like my sister to come and stay",
+      help: "Clearing can show you this when you’re stuck on a thing.",
+      placeholder: "For example, I’d like my sister to come and stay",
     },
   },
 
@@ -122,15 +122,15 @@ export const onramp = {
     body: "Pick as many as fit. Free things count as much as bought ones.",
     options: {
       bought: { label: "I buy them", detail: "Stores, online, thrift shops, yard sales" },
-      free: { label: "They're free", detail: "Giveaways, samples, free tables" },
-      gift: { label: "People give them to me", detail: "Presents, hand-me-downs" },
+      free: { label: "They’re free", detail: "Giveaways, samples, free tables" },
+      gift: { label: "People give them to me", detail: "Presents, things passed down" },
       found: { label: "I find them", detail: "On the curb, on a walk" },
     } satisfies Record<Route, Choice>,
   },
 
   sticking: {
     title: "What gets in the way?",
-    body: "Six short questions. There's no score. Your answers decide what comes first.",
+    body: "Six short questions. There’s no score. Your answers decide what comes first.",
     progress: (n: number, total: number) => `Question ${n} of ${total}`,
     questions: {
       incoming: "Do things keep coming in?",
@@ -164,7 +164,7 @@ export const onramp = {
       ok: "Yes",
       problem: "No",
       unsure: "Not sure",
-      na: "I don't have one",
+      na: "I don’t have one",
     } satisfies Record<SafetyAnswer, string>,
     /** Shown once any answer is "No". Core then puts that habit first. */
     note: "Thank you for saying so. Keeping the way clear will come first on your roadmap.",
@@ -178,7 +178,7 @@ export const onramp = {
     /** Saved as the thing's name when they leave the box blank. */
     unnamed: "One small thing",
     question: "How uncomfortable do you think it will be to decide about it?",
-    button: "I've picked one",
+    button: "I’ve picked one",
     skip: "Not today",
   },
   discomfort: { low: "not at all", high: "the most I can imagine" },
@@ -205,11 +205,11 @@ export const onramp = {
     }),
     same: (guess: number, _end: number) => ({
       title: "About what you expected",
-      text: `You guessed ${guess}, and that's how it felt. You knew what was coming, and you decided.`,
+      text: `You guessed ${guess}, and that’s how it felt. You knew what was coming, and you decided.`,
     }),
     harder: (guess: number, end: number) => ({
       title: "Harder than you guessed",
-      text: `You guessed ${guess}. It ended at ${end}. That's good to know, and it's why we start small. You decided.`,
+      text: `You guessed ${guess}. It ended at ${end}. That’s good to know, and it’s why we start small. You decided.`,
     }),
     note: "That was your first practice: guess, decide, notice how it felt.",
   },
@@ -220,16 +220,16 @@ export const onramp = {
     /** When it is opened again later. `building` is false once all five have become habits. */
     again: (building: boolean) =>
       building
-        ? "Five habits, one at a time. The big one is the one you're building now."
-        : "Five habits, and from what you've written down, all of them are becoming yours.",
+        ? "Five habits, one at a time. The big one is the one you’re building now."
+        : "Five habits, and from what you’ve written down, all of them are becoming yours.",
     /** Under a habit they have moved on from. */
     settled: "This one is becoming a habit.",
-    laterTitle: "Later, when you're ready",
+    laterTitle: "Later, when you’re ready",
     reasons: {
       incoming: "You said things keep coming in.",
-      deciding: "You said it's hard to decide.",
+      deciding: "You said it’s hard to decide.",
       noPlace: "You said some things have no place of their own.",
-      gettingAround: "You said it's hard to get around at home.",
+      gettingAround: "You said it’s hard to get around at home.",
       thread: "You said you start in one spot and end up in another.",
       unaware: "You said things pile up before you notice.",
       safetyAnswer: "You said something at home may not be safe right now.",
@@ -257,7 +257,7 @@ export const onramp = {
         title: "Practice letting go",
         what: "A few minutes in one small area. You choose what stays, and you notice how it feels.",
         tonight:
-          "Tonight, think of one small spot, like a drawer or a bag, and write it down. There's nothing to sort yet.",
+          "Tonight, think of one small spot, like a drawer or a bag, and write it down. There’s nothing to sort yet.",
       },
       place: {
         title: "Give what stays a home",
@@ -294,7 +294,7 @@ export const onramp = {
     /** Next to the button. If the phone says no, keep `reminder` null and say so. */
     permission: "Your phone may ask if Clearing can send you notifications.",
     blocked:
-      "Your phone is blocking this, so there's no reminder for now. You can turn it on later in Clearing's Settings.",
+      "Your phone is blocking this, so there’s no reminder for now. You can turn it on later in Clearing’s Settings.",
     /** `time` is like "8:00 PM". On a small screen the times can be out of sight. */
     yes: (time: string) => `Remind me at ${time}`,
     no: "No, thank you",

@@ -21,7 +21,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "what-do-you-need",
     title: "What do you need right now?",
-    body: "Some pulls are about the thing. Others are about being tired, or lonely, or the kind of day it's been, and those needs are real. Which is this one, and what would help?",
+    body: "Some pulls are about the thing. Others are about being tired, or lonely, or the kind of day it’s been, and those needs are real. Which is this one, and what would help?",
     beliefs: ["emotional"],
     style: null,
     moment: "pause",
@@ -30,7 +30,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "love-it-and-let-go",
     title: "You can love it and let it go",
-    body: "Letting it go doesn't mean it never mattered. You can thank it, mean it, and still hand it over. People say goodbye to old cars and old houses that way.",
+    body: "Letting it go doesn’t mean it never mattered. You can thank it, mean it, and still hand it over. People say goodbye to old cars and old houses that way.",
     beliefs: ["emotional"],
     style: "allOrNothing",
     moment: "sort",
@@ -39,7 +39,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "finding-was-the-good-part",
     title: "Finding it was the good part",
-    body: "You spotted it, you picked it up, and something lit up. You've already had that. It's yours even if you put this back.",
+    body: "You spotted it, you picked it up, and something lit up. You’ve already had that. It’s yours even if you put this back.",
     beliefs: ["emotional"],
     style: null,
     moment: "pause",
@@ -48,7 +48,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "it-looks-lonely",
     title: "It looks lonely, sitting there",
-    body: "It's kind of you to feel for it. But it isn't waiting, or sad, or hoping it'll be you. You could give some of that kindness to the person who'd have to find room for it.",
+    body: "It’s kind of you to feel for it. But it isn’t waiting, or sad, or hoping it’ll be you. You could give some of that kindness to the person who’d have to find room for it.",
     beliefs: ["emotional", "responsibility"],
     style: null,
     moment: "pause",
@@ -57,7 +57,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "a-plan-you-had",
     title: "It belongs to a plan you had",
-    body: "The guitar, the sewing box, the language books: you meant it when you got them. Letting the thing go doesn't mean you gave up. It makes room for what you like doing now.",
+    body: "The guitar, the sewing box, the language books: you meant it when you got them. Letting the thing go doesn’t mean you gave up. It makes room for what you like doing now.",
     beliefs: ["emotional"],
     style: null,
     moment: "sort",
@@ -77,7 +77,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "one-for-all",
     title: "One can stand for all of them",
-    body: "Say it's your mother's pans. Pick the one you can still see in her hand, and cook with it. One that gets used can hold more of her than ten in a box.",
+    body: "Say it’s your mother’s pans. Pick the one you can still see in her hand, and cook with it. One that gets used can hold more of her than ten in a box.",
     beliefs: ["memory", "emotional"],
     style: "allOrNothing",
     moment: "sort",
@@ -94,8 +94,8 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   },
   {
     id: "afraid-to-forget",
-    title: "Are you afraid you'll forget?",
-    body: "Say the memory out loud now, as if you're telling a friend. Listen to how much of it you have. All the years this sat in a closet, you were the one remembering.",
+    title: "Are you afraid you’ll forget?",
+    body: "Say the memory out loud now, as if you’re telling a friend. Listen to how much of it you have. All the years this sat in a closet, you were the one remembering.",
     beliefs: ["memory"],
     style: null,
     moment: "sort",
@@ -104,7 +104,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "today-comes-too",
     title: "Today comes home with you anyway",
-    body: "If you want something to remember this by, stop for a minute. Find one thing to look at, one sound to listen to, and one person to notice. That's a souvenir, and it weighs nothing.",
+    body: "If you want something to remember this by, stop for a minute. Find one thing to look at, one sound to listen to, and one person to notice. That’s a souvenir, and it weighs nothing.",
     beliefs: ["memory"],
     style: null,
     moment: "pause",
@@ -113,7 +113,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "reminds-you-of-someone",
     title: "It reminds you of someone",
-    body: "Maybe your mother had one like it, or a friend, and for a second they were right here. That's the part you want to hold on to. This one was never theirs, and what you remember of them is already with you.",
+    body: "Maybe your mother had one like it, or a friend, and for a second they were right here. That’s the part you want to hold on to. This one was never theirs, and what you remember of them is already with you.",
     beliefs: ["memory", "emotional"],
     style: null,
     moment: "pause",
@@ -141,8 +141,8 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   },
   {
     id: "this-time-its-you",
-    title: "This time it's up to you",
-    body: "Maybe someone once threw your things out without asking. It makes sense to hold on tighter after that. Today it's your hands and your pace, so what do you want to happen to this one?",
+    title: "This time it’s up to you",
+    body: "Maybe someone once threw your things out without asking. It makes sense to hold on tighter after that. Today it’s your hands and your pace, so what do you want to happen to this one?",
     beliefs: ["control"],
     style: null,
     moment: "sort",
@@ -160,7 +160,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "not-now",
     title: "“Not now” is a real answer",
-    body: "It doesn't have to be forever or never. Put it in a Maybe box, or give it a week and see if you still think about it. Choosing later, on purpose, is choosing.",
+    body: "It doesn’t have to be forever or never. Put it in a Maybe box, or give it a week and see if you still think about it. Choosing later, on purpose, is choosing.",
     beliefs: ["control"],
     style: "allOrNothing",
     moment: "any",
@@ -169,7 +169,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "now-or-never",
     title: "It feels like now or never",
-    body: "That feeling is strong, and sale signs and curbs are good at making it. But good things have turned up before, on ordinary days, and more will. What's hard to find is room.",
+    body: "That feeling is strong, and sale signs and curbs are good at making it. But good things have turned up before, on ordinary days, and more will. What’s hard to find is room.",
     beliefs: ["control", "responsibility"],
     style: "overestimatingNeed",
     moment: "pause",
@@ -178,7 +178,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "this-pull-has-a-top",
     title: "This pull has a top",
-    body: "It feels as if it'll keep climbing until you give in. Many pulls rise, level off and ease, even when you do nothing about them. You can stand here and give this one time to pass.",
+    body: "It feels as if it’ll keep climbing until you give in. Many pulls rise, level off and ease, even when you do nothing about them. You can stand here and give this one time to pass.",
     beliefs: ["control", "emotional"],
     style: null,
     moment: "pause",
@@ -187,7 +187,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "leave-one-for-practice",
     title: "Leave this one for practice",
-    body: "You can want it and leave it, both at once. Try it with this one, to see what it's like. Then notice how much you mind by bedtime.",
+    body: "You can want it and leave it, both at once. Try it with this one, to see what it’s like. Then notice how much you mind by bedtime.",
     beliefs: ["control", "emotional"],
     style: null,
     moment: "pause",
@@ -196,7 +196,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "this-is-the-whole-job",
     title: "This one thing is the whole job",
-    body: "You don't have to do the room. You don't have to do the box. Decide about the thing in your hand, put it down, and you've done what you came to do.",
+    body: "You don’t have to do the room. You don’t have to do the box. Decide about the thing in your hand, put it down, and you’ve done what you came to do.",
     beliefs: ["control", "emotional"],
     style: "allOrNothing",
     moment: "sort",
@@ -207,7 +207,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "where-would-it-be-used",
     title: "Where would it get used?",
-    body: "Say it's a good lamp. At the back of a closet, it isn't lighting anything. The least wasteful place for it is next to somebody's chair.",
+    body: "Say it’s a good lamp. At the back of a closet, it isn’t lighting anything. The least wasteful place for it is next to somebody’s chair.",
     beliefs: ["responsibility"],
     style: "perfectlyGood",
     moment: "sort",
@@ -216,7 +216,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "money-already-spent",
     title: "The money is already spent",
-    body: "It left your wallet the day you bought this, and keeping it won't bring it back. What it costs you now is space, and maybe a small bad feeling each time you see it. You're allowed to stop paying that.",
+    body: "It left your wallet the day you bought this, and keeping it won’t bring it back. What it costs you now is space, and maybe a small bad feeling each time you see it. You’re allowed to stop paying that.",
     beliefs: ["responsibility"],
     style: null,
     moment: "sort",
@@ -224,8 +224,8 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   },
   {
     id: "good-and-not-yours",
-    title: "It's perfectly good, and it can be someone else's",
-    body: "There's nothing wrong with it. That tells you about the thing, not about whether you need it. The world is full of good things that live in other people's houses.",
+    title: "It’s perfectly good, and it can be someone else’s",
+    body: "There’s nothing wrong with it. That tells you about the thing, not about whether you need it. The world is full of good things that live in other people’s houses.",
     beliefs: ["responsibility"],
     style: "perfectlyGood",
     moment: "any",
@@ -233,8 +233,8 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   },
   {
     id: "you-dont-have-to-save-it",
-    title: "You don't have to save it",
-    body: "If you keep walking, someone who needs one may find it today. Or they may not, and that isn't on you. You didn't put it here.",
+    title: "You don’t have to save it",
+    body: "If you keep walking, someone who needs one may find it today. Or they may not, and that isn’t on you. You didn’t put it here.",
     beliefs: ["responsibility"],
     style: "perfectlyGood",
     moment: "pause",
@@ -243,7 +243,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "free-sends-a-bill",
     title: "Free things send a bill later",
-    body: "There's no price on it. What it'll ask for is a shelf, a wash, and one more decision on some other day. Would you pay that for it?",
+    body: "There’s no price on it. What it’ll ask for is a shelf, a wash, and one more decision on some other day. Would you pay that for it?",
     beliefs: ["responsibility"],
     style: null,
     moment: "pause",
@@ -252,7 +252,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "at-full-price",
     title: "What if it were full price?",
-    body: "A sale tag tells you how much you'd save. It doesn't tell you that you needed one. If this were full price today, would you have stopped to look?",
+    body: "A sale tag tells you how much you’d save. It doesn’t tell you that you needed one. If this were full price today, would you have stopped to look?",
     beliefs: ["responsibility"],
     style: null,
     moment: "pause",
@@ -261,7 +261,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "the-gift-is-given",
     title: "The gift part is finished",
-    body: "Someone thought of you, gave you this, and you thanked them. That was the gift, and nobody can take it back. What's left is an object, and it doesn't have to become a weight.",
+    body: "Someone thought of you, gave you this, and you thanked them. That was the gift, and nobody can take it back. What’s left is an object, and it doesn’t have to become a weight.",
     beliefs: ["responsibility", "emotional", "memory"],
     style: null,
     moment: "sort",
@@ -270,7 +270,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "yes-to-them",
     title: "Say yes to them and no to the thing",
-    body: "They're offering because they thought of you, and you can take that part home. Try: “That's so kind. I'm making room at home, so I'll say no this time.”",
+    body: "They’re offering because they thought of you, and you can take that part home. Try: “That’s so kind. I’m making room at home, so I’ll say no this time.”",
     beliefs: ["responsibility", "control", "emotional"],
     style: null,
     moment: "pause",
@@ -279,7 +279,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "good-enough-home",
     title: "A good enough home is enough",
-    body: "You want it to go to the right person, and that's decent of you. But looking for the perfect home can take years, and it waits here all that time. The nearest thrift store could have it on a shelf this week.",
+    body: "You want it to go to the right person, and that’s decent of you. But looking for the perfect home can take years, and it waits here all that time. The nearest thrift store could have it on a shelf this week.",
     beliefs: ["responsibility"],
     style: "allOrNothing",
     moment: "sort",
@@ -297,7 +297,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "and-then-what",
     title: "And then what would you do?",
-    body: "Say you don't have it, and next month you want one. You might borrow one, or buy one, or use something else. Is that a disaster, or a small nuisance?",
+    body: "Say you don’t have it, and next month you want one. You might borrow one, or buy one, or use something else. Is that a disaster, or a small nuisance?",
     beliefs: ["responsibility", "control"],
     style: "justInCase",
     moment: "any",
@@ -317,7 +317,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "your-busiest-week",
     title: "How many would you use in a week?",
-    body: "Take mugs, or bags, or towels. Keep enough of your favorites for your busiest week. After that they aren't looking after you, you're looking after them.",
+    body: "Take mugs, or bags, or towels. Keep enough of your favorites for your busiest week. After that they aren’t looking after you, you’re looking after them.",
     beliefs: ["responsibility"],
     style: "overestimatingNeed",
     moment: "sort",
@@ -336,7 +336,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "saved-to-read",
     title: "You saved it to read",
-    body: "You're curious, and that's a good thing to be. This page will get older and you'll still be curious, with something new to read tomorrow. If one page matters today, keep the page.",
+    body: "You’re curious, and that’s a good thing to be. This page will get older and you’ll still be curious, with something new to read tomorrow. If one page matters today, keep the page.",
     beliefs: ["responsibility", "memory"],
     style: "justInCase",
     moment: "sort",
@@ -347,7 +347,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "through-the-front-door",
     title: "Walk it through your front door",
-    body: "You're home, standing in the hall with it in your hands. Where do you put it down? If every spot is taken, what does it sit on top of, tonight and every night after?",
+    body: "You’re home, standing in the hall with it in your hands. Where do you put it down? If every spot is taken, what does it sit on top of, tonight and every night after?",
     beliefs: ["emotional", "responsibility"],
     style: null,
     moment: "pause",
@@ -366,7 +366,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "next-to-what-you-want",
     title: "Put it next to what you want",
-    body: "Think of what you're making room for: a bed to sleep in, a table to eat at, someone coming to stay. Put that on one side and this on the other. Which do you want more?",
+    body: "Think of what you’re making room for: a bed to sleep in, a table to eat at, someone coming to stay. Put that on one side and this on the other. Which do you want more?",
     beliefs: ["emotional", "control"],
     style: null,
     moment: "any",

@@ -36,7 +36,7 @@ const PAGES = {
   glade: "The clearing",
   learn: "Learn",
   pause: "The Pause",
-  reframes: "Thoughts for when you're stuck",
+  reframes: "Thoughts for when you’re stuck",
   sort: "Sorting a small area",
   maybe: "Maybe boxes",
   rooms: "Rooms",

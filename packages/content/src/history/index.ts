@@ -5,7 +5,7 @@ export const history = {
   body: "Tap a day to read it.",
   empty: {
     title: "Nothing here yet",
-    body: "Look back on a day, and you'll find it here.",
+    body: "Look back on a day, and you’ll find it here.",
     button: "Look back on today",
   },
 
@@ -35,7 +35,7 @@ export const history = {
 
   edit: "Change what you wrote",
   closed:
-    "You can change a look-back until the end of the next day. After that, it's here to read.",
+    "You can change what you wrote until the end of the next day. After that, it’s here to read.",
   remove: {
     button: "Delete what you wrote",
     title: "Delete what you wrote?",
