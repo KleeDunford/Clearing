@@ -1,9 +1,10 @@
 import { glade, visitorWords } from "@clearing/content/glade";
 import type { Visit } from "@clearing/core";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Icon, T, Tap } from "@/components";
 import { radius, space, useTheme } from "@/theme";
 import { isVisitor, VisitorPortrait } from "./art/characters";
+import { usePlates } from "./parts/plates";
 
 /**
  * Tonight's visitors by name. The first with something to say comes on a warmer piece of paper, as
@@ -44,9 +45,8 @@ function Row({
   leads: boolean;
   onPress: () => void;
 }) {
-  const { color, textScale } = useTheme();
-  // Large words on a narrow phone need the arrow's room more than the arrow does.
-  const narrow = useWindowDimensions().width / textScale < 300;
+  const { color } = useTheme();
+  const { narrow } = usePlates();
   if (!isVisitor(visitorId)) return null;
   const { name, character } = visitorWords(visitorId);
   const listen = glade.visitors.listen(visitorId);

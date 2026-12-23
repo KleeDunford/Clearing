@@ -21,7 +21,7 @@ import { isVisitor, VisitorPortrait } from "./art/characters";
 import { BookPage } from "./parts/book-page";
 import { PictureChoice } from "./parts/picture-choice";
 import type { PictureOption } from "./parts/picture-choice";
-import { Bit, FlowerBit } from "./picture/bits";
+import { Bit, FlowerBit, PartBit } from "./picture/bits";
 
 type Kind = "flowers" | "meal" | "paths";
 
@@ -153,8 +153,10 @@ export function SeedsPage({
 }
 
 function Picture({ kind, id, size }: { kind: Kind; id?: string; size: number }) {
-  const phase = useTheme().isDark ? "night" : "day";
+  // The night's paints are for the night's grass. On a dark page they would hardly be seen.
+  const phase = useTheme().isDark ? "dusk" : "day";
   if (kind === "flowers") return <FlowerBit kind={id ?? "poppies"} size={size} phase={phase} />;
+  if (kind === "paths" && id) return <PartBit part={id as PartName} size={size} phase={phase} />;
   if (kind === "paths") return <Bit name="path" size={size} phase={phase} />;
   if (id && isVisitor(id)) return <VisitorPortrait id={id} size={size} />;
   // It is drawn standing on the floor of its square, so lift it to the middle.

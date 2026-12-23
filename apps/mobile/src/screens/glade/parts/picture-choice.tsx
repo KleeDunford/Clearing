@@ -70,7 +70,7 @@ export function PictureChoice({
               },
             ]}
           >
-            {picture(o.value, rows ? 68 : plates.wide - 2 * space.m)}
+            {picture(o.value, !rows ? plates.wide - 2 * space.m : plates.narrow ? 44 : 68)}
             <View style={rows && styles.words}>
               <T as={rows ? "strong" : "label"} center={!rows}>
                 {o.label}

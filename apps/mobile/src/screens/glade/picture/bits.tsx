@@ -3,9 +3,11 @@
  * a guest, the meal that is set out, and the sign that somebody has something to say. Made with the
  * scene's own brush and paints, so they change with the light like everything round them.
  */
+import type { PartName } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { FLOWER_PATCHES } from "../art/scene";
 import type { GladePhase } from "../art/scene";
+import { hilltop, orchard, pond, stream } from "../art/scene/areas";
 import {
   between,
   blade,
@@ -25,6 +27,7 @@ import {
 import type { Mark, Point } from "../art/scene/brush";
 import { flowers } from "../art/scene/flowers";
 import { Painting } from "../art/scene/painting";
+import type { Box } from "../art/scene/painting";
 import { PALETTES } from "../art/scene/palette";
 
 /** Every drawing is made in this square, and stands on its floor at 110, as the things do. */
@@ -210,33 +213,78 @@ export function Bit({
   );
 }
 
+/* ----------------------------------------- pieces of the picture, looked at closely */
+
+interface Look {
+  marks: Mark[];
+  box: Box;
+}
+/** Worked out the first time each is looked at. */
+const views = new Map<string, Look>();
+const view = (key: string, look: () => Look): Look => {
+  let found = views.get(key);
+  if (!found) views.set(key, (found = look()));
+  return found;
+};
+
 const BED = FLOWER_PATCHES[1]!;
-const beds = new Map<string, Mark[]>();
+const flowerView = (kind: string): Look => ({
+  marks: flowers([{ kind, patch: 1 }]),
+  box: { x: BED.x - 50, y: BED.y - 68, width: 100, height: 100 },
+});
+
+/** Where to look for each part, and how far down the picture the grass begins. */
+const HORIZON = 236;
+const PART: Record<PartName, { draw: () => Mark[]; x: number; y: number; side: number }> = {
+  pond: { draw: pond, x: 474, y: 298, side: 148 },
+  orchard: { draw: orchard, x: 194, y: 160, side: 120 },
+  hilltop: { draw: hilltop, x: 446, y: 121, side: 150 },
+  stream: { draw: stream, x: 196, y: 306, side: 150 },
+};
+const partView = (part: PartName): Look => {
+  const { draw, x, y, side } = PART[part];
+  const land = Math.max(HORIZON, y);
+  return {
+    marks: [
+      {
+        d: `M${x} ${y}h${side}v${side}h${-side}z`,
+        fill: {
+          down: [y, HORIZON],
+          stops: [
+            [0, "sky", 1],
+            [1, "skyLow", 1],
+          ],
+        },
+      },
+      { d: `M${x} ${land}h${side}v${side}h${-side}z`, fill: "grass" },
+      ...draw(),
+    ],
+    box: { x, y, width: side, height: side },
+  };
+};
 
 /** A few flowers of one kind, as they will look in the grass. */
-export function FlowerBit({
-  kind,
-  size,
-  phase,
-}: {
-  kind: string;
+export const FlowerBit = ({ kind, ...how }: { kind: string } & How) => (
+  <Piece {...view(kind, () => flowerView(kind))} {...how} />
+);
+/** A small view of a part of the clearing, with its corners rounded like a print. */
+export const PartBit = ({ part, ...how }: { part: PartName } & How) => (
+  <Piece {...view(part, () => partView(part))} {...how} round />
+);
+
+interface How {
   size: number;
   phase: GladePhase;
-}) {
-  let marks = beds.get(kind);
-  if (!marks) beds.set(kind, (marks = flowers([{ kind, patch: 1 }])));
+}
+function Piece({ marks, box, size, phase, round }: Look & How & { round?: boolean }) {
   return (
-    <View style={[styles.bit, { width: size, height: size }]} aria-hidden>
-      <Painting
-        marks={marks}
-        palette={PALETTES[phase]}
-        box={FLOWER_BOX}
-        width={size}
-        height={size}
-      />
+    <View style={[styles.bit, round && styles.round, { width: size, height: size }]} aria-hidden>
+      <Painting marks={marks} palette={PALETTES[phase]} box={box} width={size} height={size} />
     </View>
   );
 }
-const FLOWER_BOX = { x: BED.x - 50, y: BED.y - 68, width: 100, height: 100 };
 
-const styles = StyleSheet.create({ bit: { pointerEvents: "none" } });
+const styles = StyleSheet.create({
+  bit: { pointerEvents: "none" },
+  round: { borderRadius: 10, overflow: "hidden" },
+});

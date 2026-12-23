@@ -51,21 +51,23 @@ export interface Standing {
  */
 export function whereTheyStand(here: readonly Visit[], areas: readonly AreaId[]): Standing[] {
   const places = placesFor(areas);
-  const taken = new Set<string>();
   const known = here.flatMap((visit) =>
     isVisitor(visit.visitorId) ? [{ visit, id: visit.visitorId }] : [],
   );
-  return known
-    .sort((a, b) => VISITOR_SCALE[a.id] - VISITOR_SCALE[b.id])
-    .flatMap(({ visit, id }) => {
-      const wanted = [...(LIKES[id] ?? []), ...placesOrder(known.length)];
-      const place = wanted
-        .map((name) => places.find((p) => p.id === name))
-        .find((p) => p && !taken.has(p.id));
-      if (!place) return [];
-      taken.add(place.id);
-      return [{ visit, id, place }];
-    });
+  const taken = new Map<string, VisitorPlace>();
+  for (const { visit, id } of [...known].sort(
+    (a, b) => VISITOR_SCALE[a.id] - VISITOR_SCALE[b.id],
+  )) {
+    const place = [...(LIKES[id] ?? []), ...placesOrder(known.length)]
+      .map((name) => places.find((p) => p.id === name))
+      .find((p) => p && ![...taken.values()].includes(p));
+    if (place) taken.set(visit.id, place);
+  }
+  // In the order they came in, the one with a story first, because it is read out that way.
+  return known.flatMap(({ visit, id }) => {
+    const place = taken.get(visit.id);
+    return place ? [{ visit, id, place }] : [];
+  });
 }
 
 /**

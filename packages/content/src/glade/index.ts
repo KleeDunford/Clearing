@@ -233,7 +233,10 @@ export const glade = {
     title: "Plant some flowers",
     line: "They bloom for about two weeks, and then they're over. They don't do anything. They're flowers.",
     button: (id: string) => `Plant ${flowerWords(id).name.toLowerCase()}`,
-    done: (id: string) => `${flowerWords(id).name} are in. They'll be here for about two weeks.`,
+    done: (id: string) =>
+      id === "heather"
+        ? "The heather is in. It'll be here for about two weeks."
+        : `The ${flowerWords(id).name.toLowerCase()} are in. They'll be here for about two weeks.`,
     until: (id: string, date: string) => `${flowerWords(id).name}, in bloom until about ${date}.`,
     none: "Nothing's planted at the moment. The grass is doing well.",
     full: "Three patches are in bloom, and that's all there's room for. When one finishes, you can plant another.",

@@ -7,5 +7,7 @@ export function usePlates() {
   const { width } = useWindowDimensions();
   const room = Math.min(width - 2 * (space.xl - 2), size.page);
   const columns = Math.max(2, Math.floor((room + space.s) / (108 * textScale + space.s)));
-  return { columns, wide: Math.floor((room - (columns - 1) * space.s) / columns) };
+  /** Large words on a small phone: anything beside them has to give way. */
+  const narrow = width / textScale < 300;
+  return { narrow, wide: Math.floor((room - (columns - 1) * space.s) / columns) };
 }
