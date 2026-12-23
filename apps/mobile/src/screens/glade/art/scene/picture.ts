@@ -29,7 +29,7 @@ import {
 import { farWood, ground, mainPath } from "./land";
 import { spring } from "./spring";
 import type { Tone } from "./palette";
-import { bush, fern, foliage, trunk, tufts, type Trunk } from "./wood";
+import { bush, fern, foliage, trunks, tufts, type Trunk } from "./wood";
 
 const inBox =
   (x0: number, x1: number, y0: number, y1: number) =>
@@ -39,10 +39,8 @@ const inBox =
 
 const FRAME: Trunk[] = [
   {
-    key: "beech",
     spine: points("206 354, 211 290, 207 210, 214 140, 222 60, 224 -30"),
     width: 34,
-    depth: "middle",
     limbs: [
       {
         spine: points("212 158, 232 126, 250 92, 276 74, 304 58, 336 50"),
@@ -63,10 +61,8 @@ const FRAME: Trunk[] = [
     ],
   },
   {
-    key: "ash",
     spine: points("576 340, 571 276, 574 200, 565 116, 562 -30"),
     width: 21,
-    depth: "middle",
     limbs: [
       {
         spine: points("570 160, 554 126, 536 96, 514 74, 482 60"),
@@ -84,22 +80,18 @@ const FRAME: Trunk[] = [
   },
 ];
 const CROWN: Oval[] = ovals(
-  "180 70 34 28, 212 34 40 30, 252 12 48 24, 290 34 36 20, 332 46 30 13, 226 84 32 18, 268 58 30 14, 320 12 36 16, 196 108 24 12, 336 82 14 7, 364 18 22 9, 606 70 32 28, 576 34 36 28, 540 14 40 22, 502 42 32 15, 474 58 22 9, 566 82 28 14, 528 62 26 12, 494 10 32 14, 452 14 18 8",
+  "180 70 34 28, 212 34 40 30, 252 12 48 24, 290 34 36 20, 332 46 30 13, 226 84 32 18, 268 58 30 14, 320 12 36 16, 196 108 24 12, 336 82 14 7, 360 2 22 10, 606 70 32 28, 576 34 36 28, 540 14 40 22, 502 42 32 15, 474 58 22 9, 566 82 28 14, 528 62 26 12, 494 10 32 14, 456 1 20 9",
 );
 
 /** The wings: seen on a tablet, never on a phone. */
 const WINGS: Trunk[] = [
   {
-    key: "wing1",
     spine: points("128 318, 132 220, 126 120, 130 -30"),
     width: 17,
-    depth: "middle",
   },
   {
-    key: "wing2",
     spine: points("58 382, 50 280, 56 160, 46 -30"),
     width: 30,
-    depth: "middle",
     limbs: [
       {
         spine: points("54 170, 84 120, 112 96"),
@@ -108,16 +100,12 @@ const WINGS: Trunk[] = [
     ],
   },
   {
-    key: "wing3",
     spine: points("654 324, 650 220, 656 120, 652 -30"),
     width: 16,
-    depth: "middle",
   },
   {
-    key: "wing4",
     spine: points("728 390, 734 280, 726 150, 732 -30"),
     width: 31,
-    depth: "middle",
     limbs: [
       {
         spine: points("728 190, 700 130, 670 104"),
@@ -139,7 +127,7 @@ function wings(): Mark[] {
       "far",
       "wing hedge",
     ),
-    ...WINGS.flatMap(trunk),
+    ...trunks(WINGS, "middle", "wings"),
     ...foliage(WING_CROWN, "middle", "wing crown"),
   ];
 }
@@ -231,8 +219,8 @@ export function picture(areas: readonly AreaId[], full: boolean, wide: boolean):
       ...(open("hilltop") ? [] : hilltopClosed()),
       ...(wide ? wings() : []),
       ...(open("stream") ? stream() : []),
-      ...spring(full),
-      ...FRAME.flatMap(trunk),
+      ...spring(full, open("stream")),
+      ...trunks(FRAME, "middle", "frame"),
       ...foliage(CROWN, "middle", "crown"),
       ...(open("stream") ? [] : streamClosed()),
       ...(open("pond") ? pond() : pondClosed()),
