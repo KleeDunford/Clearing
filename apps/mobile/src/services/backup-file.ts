@@ -6,6 +6,7 @@ import * as DocumentPicker from "expo-document-picker";
 import { Directory, File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { Platform } from "react-native";
+import { dropPickedCopy } from "./photo-files";
 
 /** "ready": handed to the share menu or downloaded. No phone says where it went from there. */
 export type SaveBackupResult = "ready" | "failed";
@@ -63,8 +64,7 @@ export async function pickBackupFile(): Promise<PickBackupResult> {
     try {
       return { status: "picked", text: file.size > TOO_BIG ? "" : await file.text() };
     } finally {
-      // The picker made a copy in the app's cache.
-      if (file instanceof File) file.delete();
+      dropPickedCopy(asset.uri);
     }
   } catch {
     return { status: "failed" };

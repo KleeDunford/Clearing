@@ -8,6 +8,7 @@ import { deleteAllPhotos } from "./photos";
 import { clearReminders } from "./reminders";
 
 const mockDisk = new Map<string, string>();
+let mockLocked = false;
 jest.mock("expo-file-system", () => {
   class Entry {
     uri: string;
@@ -22,6 +23,7 @@ jest.mock("expo-file-system", () => {
     }
     create() {}
     delete() {
+      if (mockLocked) throw new Error("locked");
       for (const k of [...mockDisk.keys()]) if (k.startsWith(this.uri)) mockDisk.delete(k);
     }
     write = async (text: string) => void mockDisk.set(this.uri, text);
@@ -55,6 +57,12 @@ test("picking a backup gives its text and leaves no copy behind", async () => {
   pick.mockResolvedValue({ canceled: false, assets: [file] });
   expect(await pickBackupFile()).toEqual({ status: "picked", text: '{"a":1}' });
   expect(mockDisk.size).toBe(0);
+
+  // A copy that won't go is no reason to say the backup couldn't be read.
+  mockDisk.set(file.uri, "{}");
+  mockLocked = true;
+  expect(await pickBackupFile()).toEqual({ status: "picked", text: "{}" });
+  mockLocked = false;
 
   pick.mockResolvedValue({ canceled: true, assets: null });
   expect(await pickBackupFile()).toEqual({ status: "cancelled" });

@@ -56,6 +56,6 @@ export function deleteAllPhotos() {
   photoIds().forEach(deletePhoto);
 }
 
-export function dropOriginal(uri: string) {
+export function dropPickedCopy(uri: string) {
   URL.revokeObjectURL(uri);
 }

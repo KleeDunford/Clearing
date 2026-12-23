@@ -32,6 +32,7 @@ In Android's own list these are `POST_NOTIFICATIONS`, `CAMERA` and `WRITE_EXTERN
 ## Other choices in `app.json`
 
 - `expo-notifications` has `enableRemoteNotifications: false`. Reminders are set on the phone. There is no push server, and iOS gets no push entitlement.
+- On Android a reminder can come some minutes late. Being exact needs a permission meant for alarm clocks, and an evening reminder doesn't.
 - No background modes on iOS.
 - `expo-secure-store` has `configureAndroidBackup: false`. Its default rules would leave everything but preferences out of Android's own backups, so a new phone would start empty. The one thing in secure storage is the sign-in. A new phone can't read that, so they sign in again.
 - Android draws the small notification icon from the white shape in `assets/images/notification-icon.png`, in the app's green.

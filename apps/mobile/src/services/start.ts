@@ -14,8 +14,7 @@ export function startServices() {
 function tidyFiles() {
   try {
     clearBackupCopies();
-    // With nothing loaded, every photo would look forgotten.
-    if (store.getState().durable) removeOrphans(store.getData());
+    removeOrphans(store.getState());
   } catch {
     // Tidying can wait for the next start.
   }

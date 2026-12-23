@@ -30,8 +30,8 @@ const CATEGORY = "reminder";
 const TURN_OFF = "off";
 
 let words: ReminderWords | undefined;
-/** What they asked for before going to the phone's settings to allow it. */
-let afterSettings: { kind: ReminderKind; choice: ReminderChoice } | undefined;
+/** What to turn on if they allow it in the phone's settings. */
+let afterSettings: ReminderKind | undefined;
 
 /**
  * Changes a reminder and saves it in Settings. Turning one on is the only thing in Clearing that
@@ -42,25 +42,34 @@ export async function setReminder(
   change: Partial<ReminderChoice>,
 ): Promise<SetReminderResult> {
   afterSettings = undefined;
-  const choice = { ...settingsOf(store.getData())[kind], ...change };
-  const allowed = !choice.on || (await askPermission());
-  save(kind, { ...choice, on: choice.on && allowed });
-  if (allowed) return { status: choice.on ? "on" : "off" };
+  const { on: wasOn } = settingsOf(store.getData())[kind];
+  const wanted = change.on ?? wasOn;
+  // Saved before asking the phone, so quick taps on the days add up. "On" waits for its yes.
+  save(kind, { ...change, on: wanted && wasOn });
+  if (!wanted) return { status: "off" };
+  const allowed = await askPermission().catch(() => false);
+  if (allowed !== wasOn) save(kind, { on: allowed });
+  if (allowed) return { status: "on" };
   return {
     status: "denied",
     openSettings: () => {
-      afterSettings = { kind, choice };
+      afterSettings = kind;
       return Linking.openSettings();
     },
   };
 }
 
-/** For Settings, to say so when the phone is blocking a reminder that was allowed before. */
+/**
+ * For Settings, which shows the choice as saved. While a reminder is on, anything but "allowed"
+ * means it can't ring, so say so. "canAsk" is not the same as never asked: Android still says it
+ * after notifications were switched off in the phone's settings. Look again when the app comes back
+ * to the front.
+ */
 export async function reminderPermission(): Promise<
-  "allowed" | "blocked" | "notAsked" | "notSupported"
+  "allowed" | "canAsk" | "blocked" | "notSupported"
 > {
   const { granted, canAskAgain } = await Notifications.getPermissionsAsync();
-  return granted ? "allowed" : canAskAgain ? "notAsked" : "blocked";
+  return granted ? "allowed" : canAskAgain ? "canAsk" : "blocked";
 }
 
 /** Call once, after data has loaded. */
@@ -106,12 +115,14 @@ async function opened() {
   void Notifications.dismissAllNotificationsAsync().catch(() => {});
   const asked = afterSettings;
   afterSettings = undefined;
-  if (asked && (await reminderPermission()) === "allowed") save(asked.kind, asked.choice);
+  if (asked && (await reminderPermission()) === "allowed") save(asked, { on: true });
   await refresh();
 }
 
-function save(kind: ReminderKind, choice: ReminderChoice) {
-  void store.commit([patchMain(store.getData(), "settings", { [kind]: choice }, now())]);
+function save(kind: ReminderKind, change: Partial<ReminderChoice>) {
+  const data = store.getData();
+  const choice = { ...settingsOf(data)[kind], ...change };
+  void store.commit([patchMain(data, "settings", { [kind]: choice }, now())]);
 }
 
 async function askPermission(): Promise<boolean> {

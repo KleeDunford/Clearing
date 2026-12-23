@@ -9,6 +9,9 @@ const mockPhone = {
   /** What the person answers when the phone asks. */
   answer: true,
   asked: 0,
+  /** Android keeps saying it could ask, even after notifications were switched off in its settings. */
+  canAskAgain: undefined as boolean | undefined,
+  requestFails: false,
   tap: (_response: unknown) => {},
   openedBy: null as unknown,
 };
@@ -22,8 +25,12 @@ jest.mock("expo-notifications", () => ({
   clearLastNotificationResponse: jest.fn(),
   getLastNotificationResponse: () => mockPhone.openedBy,
   addNotificationResponseReceivedListener: (listener: () => void) => (mockPhone.tap = listener),
-  getPermissionsAsync: async () => ({ granted: mockPhone.granted, canAskAgain: !mockPhone.asked }),
+  getPermissionsAsync: async () => ({
+    granted: mockPhone.granted,
+    canAskAgain: mockPhone.canAskAgain ?? !mockPhone.asked,
+  }),
   requestPermissionsAsync: async () => {
+    if (mockPhone.requestFails) throw new Error("ERR_PERMISSIONS_REQUEST_NOTIFICATIONS");
     mockPhone.asked++;
     mockPhone.granted = mockPhone.answer;
     return { granted: mockPhone.granted };
@@ -82,7 +89,14 @@ const tapOn = (identifier: string, actionIdentifier = "open") => ({
 beforeEach(() => {
   jest.useFakeTimers({ doNotFake: ["queueMicrotask", "nextTick"] });
   jest.setSystemTime(new Date(2027, 0, 5, 9));
-  Object.assign(mockPhone, { granted: false, answer: true, asked: 0, openedBy: null });
+  Object.assign(mockPhone, {
+    granted: false,
+    answer: true,
+    asked: 0,
+    canAskAgain: undefined,
+    requestFails: false,
+    openedBy: null,
+  });
   mockPhone.held.clear();
   mockNavigate.mockClear();
 });
@@ -130,6 +144,31 @@ test("a no from the phone leaves it off, and allowing it in the phone's settings
   await settle();
   expect(settingsOf(store.getData()).nudge.on).toBe(true);
   expect(held()).toHaveLength(4);
+});
+
+test("two quick changes both count, and neither undoes turning it off", async () => {
+  const { setReminder, store } = await openApp();
+  await setReminder("reminder", { on: true });
+  void setReminder("reminder", { weekdays: [1, 2] });
+  void setReminder("reminder", { time: "19:15" });
+  // At once, so a screen drawn between two taps already knows about the first.
+  const choice = { on: true, time: "19:15", weekdays: [1, 2] };
+  expect(settingsOf(store.getData()).reminder).toEqual(choice);
+  await settle();
+  expect(settingsOf(store.getData()).reminder).toEqual(choice);
+
+  void setReminder("reminder", { time: "20:00" });
+  void setReminder("reminder", { on: false });
+  await settle();
+  expect(settingsOf(store.getData()).reminder.on).toBe(false);
+  expect(held()).toEqual([]);
+});
+
+test("a phone that can't even ask counts as a no", async () => {
+  mockPhone.requestFails = true;
+  const { setReminder, store } = await openApp();
+  expect((await setReminder("reminder", { on: true })).status).toBe("denied");
+  expect(settingsOf(store.getData()).reminder.on).toBe(false);
 });
 
 test("saving the look-back takes back tonight's only, and touches nothing else", async () => {
@@ -228,6 +267,16 @@ test("a reminder that was on, on a phone that now blocks it, sets nothing and sa
   await settle();
   expect(held()).toEqual([]);
   expect(await reminderPermission()).toBe("blocked");
+
+  mockPhone.canAskAgain = true;
+  expect(await reminderPermission()).toBe("canAsk");
+  expect(held()).toEqual([]);
+
+  // They allow it in the phone's own settings, without going through Clearing.
+  mockPhone.granted = true;
+  bringToFront();
+  await settle();
+  expect(held()).toHaveLength(WINDOW_DAYS);
 });
 
 test("a browser says plainly that it can't", async () => {

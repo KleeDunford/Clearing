@@ -41,8 +41,11 @@ export function deleteAllPhotos() {
   if (folder().exists) folder().delete();
 }
 
-/** The camera and the picker leave a full-size copy, with its location, in the app's cache. */
-export function dropOriginal(uri: string) {
+/**
+ * The camera and the phone's pickers leave a copy in the app's cache: a full-size photo with its
+ * location, or a whole backup file.
+ */
+export function dropPickedCopy(uri: string) {
   try {
     if (uri.startsWith(Paths.cache.uri)) new File(uri).delete();
   } catch {

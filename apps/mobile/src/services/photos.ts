@@ -2,15 +2,16 @@
  * Photos of things. They are made small, lose their location, and stay on this device: never
  * uploaded, never in a backup file (X4). A record holds only the photo's id.
  */
-import { COLLECTIONS, DAY_MS, makeId } from "@clearing/core";
-import type { Data, Id } from "@clearing/core";
+import { DAY_MS, makeId } from "@clearing/core";
+import type { Id } from "@clearing/core";
 import { randomUUID } from "expo-crypto";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { useMemo } from "react";
 import { Linking, Platform } from "react-native";
+import type { StoreState } from "@/data/store";
 import { now } from "./clock";
-import { deletePhoto, dropOriginal, keepPhoto, photoIds, photoUri } from "./photo-files";
+import { deletePhoto, dropPickedCopy, keepPhoto, photoIds, photoUri } from "./photo-files";
 
 /** `deletePhoto(id)`: call it with the commit that takes the id out of its record. */
 export { deleteAllPhotos, deletePhoto } from "./photo-files";
@@ -50,7 +51,7 @@ export async function addPhoto(from: "camera" | "library"): Promise<AddPhotoResu
     if ((error as { code?: string }).code === "ERR_USER_REJECTED_PERMISSIONS") return denied();
     return { status: "failed", reason: "unreadable" };
   } finally {
-    if (original) dropOriginal(original);
+    if (original) dropPickedCopy(original);
   }
 }
 
@@ -83,12 +84,14 @@ export function usePhoto(id: Id | null): string | null {
 
 /**
  * Deletes photos that nothing points at, left behind when a pause or a memory was started and never
- * saved. Looks for the id anywhere in the data, so an unfinished draft keeps its photo too.
+ * saved. Looks for the id anywhere in the data, so an unfinished draft keeps its photo too. Does
+ * nothing if any record didn't load, because that record's photo would look forgotten.
  */
-export function removeOrphans(data: Data) {
+export function removeOrphans({ data, durable, unreadable }: StoreState) {
+  if (!durable || unreadable) return;
   const old = photoIds().filter((id) => now() - madeAt(id) > DAY_MS);
   if (!old.length) return;
-  const everything = JSON.stringify(COLLECTIONS.map((c) => data[c]));
+  const everything = JSON.stringify(data);
   old.filter((id) => !everything.includes(id)).forEach(deletePhoto);
 }
 
