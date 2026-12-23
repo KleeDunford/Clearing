@@ -83,7 +83,6 @@ const said: unknown[] = [
   reframes.evidenceLine({ kind: "boxNotNeeded", id: "b", label: "Cables", days: 35 }),
   reframes.evidenceLine({ kind: "pullShrank", id: "p", from: 8, to: 3 }),
   reframes.evidenceLine({ kind: "leftBehind", id: "p", item: "a blue lamp", days: 21 }),
-  reframes.reframeWords.why("Have my sister to stay"),
 ];
 
 function strings(value: unknown): string[] {

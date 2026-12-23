@@ -27,7 +27,7 @@ export const reframeWords = {
   helpedTitle: "These have helped you before",
   allTitle: "All of them",
   helps: "This one helps",
-  /** After "This one helps". Three ways to go on, and none of them is better. */
+  /** After "This one helps". */
   helped: {
     title: "Take that with you",
     body: "Keep the thing, let it go, or give it more time. You choose.",
@@ -42,9 +42,10 @@ export const reframeWords = {
   ownAdd: "Write your own",
   evidenceTitle: "From your own notes",
   whyTitle: "What you're making room for",
-  why: (why: string) => `You wrote: “${why}”`,
-  /** After the last thought. */
-  noneFit: {
+  /** In a Sort, after the last thought. */
+  noneFit: "None of these fits today, and that's fine. A Maybe box can hold it until you know.",
+  /** On its own page, after the last thought. */
+  end: {
     title: "None of these fits today",
     body: "That's fine. You don't have to know yet.",
     maybe: "At home, a Maybe box can hold the thing until you do.",
@@ -99,7 +100,6 @@ export const twoSidesWords = {
   reasonLabel: "A reason",
   add: "Add",
   remove: (reason: string) => `Take out: ${reason}`,
-  empty: "Nothing here yet",
   /** Always shown: this list is for the moment, and nothing keeps it. */
   notKept: "This list isn't saved. It's gone when you close the app.",
   startOver: "Clear the list",

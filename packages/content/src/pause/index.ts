@@ -178,8 +178,6 @@ export const pauseWords = {
     another: "Show me another",
     noMore: "Those are all the ones that fit this.",
     more: "See the rest of them",
-    ownWords: "In your own words",
-    evidence: "From your own notes",
   },
   ride: {
     title: "Ride it out, if you like",
@@ -214,7 +212,6 @@ export const pauseWords = {
     week: "In a week",
     ownDate: "Pick a day",
     dateLabel: "The day",
-    dateError: "Pick a day after today.",
     noteLabel: "A note to yourself for that day",
     notePlaceholder: "For example, measure the shelf first",
     save: "Save",

@@ -100,7 +100,7 @@ export function ReframesScreen() {
       case "helped":
         return { body: <Helped {...page} onDone={leave} /> };
       case "end": {
-        const { title, body, maybe } = reframeWords.noneFit;
+        const { title, body, maybe } = reframeWords.end;
         const atHome = moment === "sort";
         return {
           body: <Empty art="box" title={title} body={atHome ? `${body} ${maybe}` : body} />,
