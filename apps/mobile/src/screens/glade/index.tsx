@@ -6,7 +6,7 @@ import { useCallback, useRef, useState } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import type { ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, T } from "@/components";
+import { Button, HelpCorner, T } from "@/components";
 import { size, space, useTheme } from "@/theme";
 import { ListenPage } from "./listen-page";
 import { GladePicture } from "./picture/glade-picture";
@@ -87,7 +87,10 @@ export function GladeScreen() {
         />
         <View style={styles.words}>
           <View style={styles.top}>
-            <T as="title">{glade.title}</T>
+            <View style={styles.titleLine}>
+              <T as="title">{glade.title}</T>
+              <HelpCorner />
+            </View>
             <T tone="inkSoft" accessibilityLiveRegion="polite">
               {news ?? says}
             </T>
@@ -148,5 +151,6 @@ const styles = StyleSheet.create({
     gap: space.xl,
   },
   top: { gap: space.xs, paddingTop: space.s },
+  titleLine: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   part: { gap: space.m, paddingTop: space.m },
 });

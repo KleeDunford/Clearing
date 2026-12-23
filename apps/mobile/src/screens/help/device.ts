@@ -9,8 +9,20 @@ import { Linking, Platform } from "react-native";
  */
 export function canCall(): boolean {
   if (Platform.OS === "ios") return !Platform.isPad;
-  if (Platform.OS === "web") return /iPhone|iPod|Android.+Mobile/.test(navigator.userAgent);
+  if (Platform.OS === "web") return isPhoneBrowser();
   return true;
+}
+
+/** Wider than any phone and narrower than any tablet, on the short side. */
+const PHONE = 540;
+
+/**
+ * A browser asked for "the desktop site" says it is a computer. A small screen to be touched is a
+ * phone all the same.
+ */
+function isPhoneBrowser(): boolean {
+  if (/iPhone|iPod|Android.+Mobile/.test(navigator.userAgent)) return true;
+  return navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < PHONE;
 }
 
 /** False when nothing opened. Call it straight from a press. */

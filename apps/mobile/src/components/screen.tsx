@@ -29,6 +29,8 @@ export interface ScreenProps {
   title?: string;
   /** One quiet line under the title. */
   lede?: string;
+  /** Something small at the end of the title's line: <HelpCorner /> on every tab. */
+  end?: ReactNode;
   /** True shows a back arrow. A function replaces what back does (for example the previous step). */
   back?: boolean | (() => void);
   /** Where back goes when this screen was opened from a link or a refresh. Default Today. */
@@ -75,6 +77,7 @@ function Frame({
   over,
   title,
   lede,
+  end,
   back,
   backTo = "/",
   onClose,
@@ -107,7 +110,7 @@ function Frame({
   const hasBar = !!back || !!onClose || !!action || progress !== undefined;
   const body = (
     <View style={[styles.body, across]}>
-      <Heading over={over} title={title} lede={lede} progress={progress} />
+      <Heading over={over} title={title} lede={lede} end={end} progress={progress} />
       <ScrollToTop value={scrollToTop}>
         <Reveal value={reveal}>{children}</Reveal>
       </ScrollToTop>
@@ -200,16 +203,27 @@ export function Heading({
   over,
   title,
   lede,
+  end,
   progress,
 }: {
   over?: string;
   title?: string;
   lede?: string;
+  end?: ReactNode;
   progress?: Progress;
 }) {
   if (!over && !title && !lede) return null;
   // A phone goes to the title, past the line over it and the bar at the top. (Browsers: readWith.)
   const heard = spoken(title, over, progress !== undefined && progressWords(progress));
+  const name = title ? (
+    <T
+      as="title"
+      accessibilityLabel={Platform.OS === "web" || heard === title ? undefined : heard}
+      style={end ? styles.title : undefined}
+    >
+      {title}
+    </T>
+  ) : null;
   return (
     <View style={styles.heading}>
       {over ? (
@@ -217,14 +231,14 @@ export function Heading({
           {over}
         </T>
       ) : null}
-      {title ? (
-        <T
-          as="title"
-          accessibilityLabel={Platform.OS === "web" || heard === title ? undefined : heard}
-        >
-          {title}
-        </T>
-      ) : null}
+      {end ? (
+        <View style={styles.titleLine}>
+          {name}
+          {end}
+        </View>
+      ) : (
+        name
+      )}
       {lede ? <T tone="inkSoft">{lede}</T> : null}
     </View>
   );
@@ -283,6 +297,8 @@ const styles = StyleSheet.create({
   hero: { marginHorizontal: -size.margin, marginBottom: space.l },
   heading: { gap: gap.under, marginBottom: gap.group - BETWEEN },
   over: { marginBottom: gap.overTitle - gap.under },
+  titleLine: { flexDirection: "row", alignItems: "center", gap: space.m },
+  title: { flex: 1 },
   body: { width: "100%", alignSelf: "center", gap: BETWEEN, flexGrow: 1 },
   footer: {
     borderTopWidth: StyleSheet.hairlineWidth,

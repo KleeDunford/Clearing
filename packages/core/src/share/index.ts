@@ -8,6 +8,8 @@
 import { addDays, journalDateFor } from "../time";
 import type { Data, DateKey } from "../types";
 
+export * from "./visit";
+
 export const SHARE_IDS = [
   "lookBack",
   "sorted",

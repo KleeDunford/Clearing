@@ -44,7 +44,10 @@ export const learnWords = {
   more: {
     title: "More to read",
     me: [place("/roadmap"), place("/reframes"), place("/notebook"), place("/history")],
-    supporter: [{ route: "/share", ...supporterToday.say }],
+    supporter: [
+      { route: "/share", ...supporterToday.say },
+      { route: "/share/home", ...supporterToday.home },
+    ],
   },
 };
 

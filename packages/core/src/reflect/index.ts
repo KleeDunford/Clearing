@@ -278,7 +278,7 @@ export type FollowOn = { kind: "help" | "reframes" | "glade"; route: string };
 
 export function followOn(r: ReflectionDraft): FollowOn {
   if (r.dayRating === 1 || (heavyFeelings(r) > 1 && (r.dayRating ?? 1) <= 3))
-    return { kind: "help", route: "/help" };
+    return { kind: "help", route: "/help?need=talk" };
   // With one reason marked, the page of thoughts has nothing left to ask.
   const [belief, another] = r.beliefs;
   if (belief && !another) return { kind: "reframes", route: `/reframes?belief=${belief}` };

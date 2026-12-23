@@ -280,7 +280,8 @@ test("closing words fit the day, and a hard day leads to help", () => {
     followOn({ ...slip, beliefs });
   expect(reasons(["control"])).toEqual({ kind: "reframes", route: "/reframes?belief=control" });
   expect(reasons(["control", "memory"])).toEqual({ kind: "reframes", route: "/reframes" });
-  expect(followOn({ ...slip, dayRating: 1 }).kind).toBe("help");
+  // To people to talk to, not to 911.
+  expect(followOn({ ...slip, dayRating: 1 })).toEqual({ kind: "help", route: "/help?need=talk" });
   expect(followOn({ ...quiet, feelings: ["sad", "lonely"] }).kind).toBe("help");
   expect(followOn({ ...quiet, feelings: ["sad", "lonely"], dayRating: 3 }).kind).toBe("help");
   expect(followOn({ ...quiet, feelings: ["sad", "lonely"], dayRating: 4 }).kind).toBe("glade");

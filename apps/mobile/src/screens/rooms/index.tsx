@@ -3,7 +3,7 @@ import { activeRooms, archivedRooms, roomToRate } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { Button, Empty, Screen } from "@/components";
+import { Button, Empty, HelpCorner, Screen } from "@/components";
 import { useData, useToday } from "@/data";
 import { SafetyRow } from "../safety/safety-row";
 import { ArrangeRooms } from "./arrange-rooms";
@@ -23,7 +23,11 @@ export function RoomsScreen() {
     return <ArrangeRooms rooms={rooms} onDone={() => setArranging(false)} />;
 
   return (
-    <Screen title={roomWords.title} lede={rooms.length === 1 ? roomWords.intro : undefined}>
+    <Screen
+      title={roomWords.title}
+      lede={rooms.length === 1 ? roomWords.intro : undefined}
+      end={<HelpCorner />}
+    >
       {rooms.length === 0 ? (
         <>
           <Empty art="window" title={roomWords.empty.title} body={roomWords.empty.body}>

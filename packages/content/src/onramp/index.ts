@@ -82,7 +82,8 @@ export const onramp = {
       ],
       button: "Start the first lesson",
     },
-    help: "Need help right now?",
+    /** It opens numbers to call. "Need help right now?" was read as help with a decision. */
+    help: "Need someone to call?",
   },
 
   wishes: {

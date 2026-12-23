@@ -10,6 +10,8 @@ export interface PrivacySection {
   /** Shown in the order body, items, after. */
   body?: string[];
   items?: string[];
+  /** In place of `items`, for someone who is here to help another person. */
+  supporter?: string[];
   after?: string[];
   /** About accounts: left out of a version that has none. */
   account?: true;
@@ -40,6 +42,12 @@ export const privacy: {
         "The clearing, its seeds and its visitors",
         "Anything you started and left halfway, until you finish it",
         "Your settings",
+      ],
+      supporter: [
+        "Your place in the lessons, and your answers",
+        "Your page for a visit: what you’d like to do, what you’ll offer and what you can’t do",
+        "Your settings",
+        "What you wrote for yourself, if you ever used Clearing that way on this device",
       ],
     },
     {

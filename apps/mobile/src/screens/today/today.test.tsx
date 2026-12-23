@@ -1,3 +1,4 @@
+import { supporterToday } from "@clearing/content/supporter";
 import { today as words } from "@clearing/content/today";
 import { DAY_MS, patchMain, put } from "@clearing/core";
 import type { SortSession } from "@clearing/core";
@@ -89,4 +90,16 @@ it("keeps the three doors for right now, whatever else is going on", async () =>
     await act(async () => jest.advanceTimersByTime(500));
     expect(mockRouter.push).toHaveBeenLastCalledWith(route);
   }
+});
+
+it("offers a supporter help after a fight in the evening, and not in the afternoon", async () => {
+  await store.commit([patchMain(store.getData(), "profile", { audience: "supporter" }, NOW)]);
+  const fight = () => screen.queryByText(supporterToday.fight.title);
+  const afternoon = await render(<TodayScreen />);
+  expect(screen.getByText(supporterToday.say.title)).toBeTruthy();
+  expect(fight()).toBeNull();
+  await afternoon.unmount();
+  jest.setSystemTime(new Date("2027-01-08T20:30:00"));
+  await render(<TodayScreen />);
+  expect(fight()).toBeTruthy();
 });

@@ -36,7 +36,7 @@ export function Sent({ onBack, onDone }: { onBack: () => void; onDone: () => voi
     <Screen back={onBack} footer={<Button label={share.after.done} onPress={done} />}>
       <View style={styles.middle}>
         <Settle>
-          <Spot name="cup" size={160} />
+          <Spot name="letter" size={160} />
         </Settle>
         <View style={styles.words}>
           <T as="heading" center>

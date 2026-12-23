@@ -1,84 +1,101 @@
 import { help, helpScreen } from "@clearing/content/help";
 import { useRouter } from "expo-router";
-import { useCallback, useRef } from "react";
+import { useRef } from "react";
 import { StyleSheet, View } from "react-native";
-import type { ScrollViewInstance, TextInstance } from "react-native";
-import { Icon, Line, Lines, Screen, T, Tap } from "@/components";
-import { focusOn, StepTitle } from "@/components/step";
-import { space, useTheme } from "@/theme";
+import type { ScrollViewInstance, TextInstance, ViewInstance } from "react-native";
+import {
+  Columns,
+  Icon,
+  Line,
+  Lines,
+  moveFocus,
+  Screen,
+  Section,
+  Sections,
+  T,
+  Tap,
+} from "@/components";
+import { gap, space, useTheme, useWide } from "@/theme";
 import { canCall } from "./device";
-import { OPEN, PAGES } from "./pages";
-import type { PageId } from "./pages";
+import type { HelpPages, PageId } from "./pages";
 import { Resource } from "./resource";
 import { Urgent } from "./urgent";
 
 /**
- * The two numbers for the worst moment come first and are never folded. Everything else is one
- * line that opens its own page, so nobody scrolls through six lists to find a therapist.
+ * The two numbers for the worst moment come first, whole on the first screen of a phone. Everything
+ * else is one line that opens its own page, so nobody scrolls through six lists to find a therapist.
  */
-export function HelpHome() {
+export function HelpHome({ pages: { supporter, urgent, list } }: { pages: HelpPages }) {
   const { calm, color } = useTheme();
+  const { wide } = useWide();
   const router = useRouter();
   const open = (need: PageId) => router.push({ pathname: "/help", params: { need } });
   const scroller = useRef<ScrollViewInstance>(null);
   const listTitle = useRef<TextInstance>(null);
-  const takeListTitle = useCallback((title: TextInstance | null) => {
-    listTitle.current = title;
-  }, []);
-  const listTop = useRef(0);
+  const head = useRef<ViewInstance>(null);
   const jump = () => {
-    scroller.current?.scrollTo({ y: listTop.current, animated: !calm });
-    focusOn(listTitle.current);
+    // How far the list is under the title, however far down the page already is.
+    head.current?.measureInWindow((_x, from) =>
+      listTitle.current?.measureInWindow((_tx, to) =>
+        scroller.current?.scrollTo({ y: to - from, animated: !calm }),
+      ),
+    );
+    moveFocus(listTitle);
   };
-  const urgent = help.sections.filter((s) => OPEN.includes(s.id));
-  return (
-    <Screen back scrollRef={scroller}>
-      <View>
-        <View style={styles.head}>
-          <T as="title">{help.title}</T>
-          <Tap onPress={jump} style={styles.link}>
-            <T as="label" tone="brand" style={styles.shrink}>
-              {helpScreen.jump}
-            </T>
-            <Icon name="arrow-down" size={20} color={color.brand} />
-          </Tap>
-        </View>
-        {canCall() ? null : <T tone="inkSoft">{helpScreen.noPhone}</T>}
-      </View>
-      {urgent.map((s) => (
-        <Urgent key={s.id} section={s} />
-      ))}
-      <Tap onPress={() => open("elsewhere")} style={styles.link}>
-        <T as="label" tone="brand" style={styles.shrink}>
-          {helpScreen.usOnly}
-        </T>
-        <Icon name="chevron-right" size={20} color={color.brand} />
-      </Tap>
 
-      <View style={styles.group}>
-        <T as="heading">{helpScreen.alsoThere}</T>
+  const needs = (
+    <View key="needs" style={styles.group}>
+      <T as="heading" ref={listTitle}>
+        {help.jumpTitle}
+      </T>
+      <Lines>
+        {list.map(({ id, title, detail }) => (
+          <Line key={id} title={title} detail={detail} onPress={() => open(id)} />
+        ))}
+      </Lines>
+    </View>
+  );
+  const alsoThere = (
+    <Section key="also" title={helpScreen.alsoThere}>
+      <View style={styles.also}>
         {urgent.flatMap((s) =>
           s.resources.slice(1).map((r) => <Resource key={r.id} resource={r} />),
         )}
       </View>
+    </Section>
+  );
 
-      <View style={styles.group} onLayout={(e) => (listTop.current = e.nativeEvent.layout.y)}>
-        <StepTitle value={takeListTitle}>
-          <T as="heading">{help.jumpTitle}</T>
-        </StepTitle>
-        <Lines>
-          {(Object.keys(PAGES) as PageId[])
-            .filter((id) => id !== "elsewhere")
-            .map((id) => (
-              <Line
-                key={id}
-                title={PAGES[id].title}
-                detail={helpScreen.rows[id as keyof typeof helpScreen.rows]}
-                onPress={() => open(id)}
-              />
-            ))}
-        </Lines>
+  return (
+    <Screen back scrollRef={scroller} wide>
+      <View ref={head}>
+        <View style={styles.head}>
+          <T as="title">{help.title}</T>
+          {wide ? null : (
+            <Tap onPress={jump} style={styles.link}>
+              <T as="label" tone="brand" style={styles.shrink}>
+                {helpScreen.jump}
+              </T>
+              <Icon name="arrow-down" size={20} color={color.brand} />
+            </Tap>
+          )}
+        </View>
+        {canCall() ? null : <T tone="inkSoft">{helpScreen.noPhone}</T>}
       </View>
+      <Columns>
+        <View style={styles.urgent}>
+          {urgent.map((s) => (
+            <Urgent key={s.id} section={s} />
+          ))}
+          <Tap onPress={() => open("elsewhere")} style={styles.link}>
+            <T as="label" tone="brand" style={styles.shrink}>
+              {helpScreen.usOnly}
+            </T>
+            <Icon name="chevron-right" size={20} color={color.brand} />
+          </Tap>
+        </View>
+        {/* Someone here for another person comes for their own pages more than for a hotline. */}
+        <Sections>{supporter || wide ? [needs, alsoThere] : [alsoThere, needs]}</Sections>
+      </Columns>
 
       <View style={styles.small}>
         {[help.privacy, help.notCare, help.checked].map((text) => (
@@ -99,8 +116,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     columnGap: space.l,
   },
-  link: { flexDirection: "row", alignItems: "center", gap: space.xs },
+  link: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: space.xs },
   shrink: { flexShrink: 1 },
-  group: { gap: space.l, marginTop: space.l },
-  small: { gap: space.m, marginTop: space.l },
+  urgent: { gap: space.m },
+  group: { gap: gap.under },
+  also: { gap: gap.group },
+  small: { gap: space.m, marginTop: gap.section },
 });

@@ -55,6 +55,5 @@ test("the same goes for the rows outside All tools", () => {
   expect(checkInWords.due.title).toBe(checkInWords.title);
   expect(today.action({ kind: "checkIn", route: "/check-in" }).title).toBe(checkInWords.title);
   expect(today.help).toBe(help.title);
-  expect(supporterToday.help.title).toBe(help.title);
   expect(supporterToday.say.title).toBe(supporterSay.title);
 });

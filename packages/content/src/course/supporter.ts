@@ -4,7 +4,19 @@
  *
  * "Hoarding disorder" appears once, in supporter-1, which explains it. Nowhere else.
  */
+import { CANT_WAIT } from "../help/cant-wait";
+import { fightWords } from "../supporter/fight";
+import { OFFERS, PUT_DOWN } from "../supporter/visit";
+import type { Choice } from "../supporter/visit";
 import type { CourseDay } from "./types";
+
+/** What to say for the one they picked, so they don't have to leave the lesson to find it. */
+const withWords = (choices: Choice[]) =>
+  choices.map(({ value, label, say }) => ({
+    value,
+    label,
+    reply: say ? `You could say, “${say}”` : undefined,
+  }));
 
 export const SUPPORTER_DAYS: CourseDay[] = [
   {
@@ -23,7 +35,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-1-c1",
         kind: "insight",
         title: "You’re here because you care",
-        spot: "hands",
+        spot: "shoulder",
         blocks: [
           {
             type: "text",
@@ -41,7 +53,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-1-c2",
         kind: "insight",
         title: "They are trying",
-        spot: "scales",
+        spot: "hands",
         blocks: [
           {
             type: "text",
@@ -81,7 +93,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-1-c4",
         kind: "insight",
         title: "Four reasons to keep",
-        spot: "box",
+        spot: "quilt",
         blocks: [
           { type: "text", text: "Behind most things that stay, there is a reason like these:" },
           {
@@ -105,7 +117,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-1-c5",
         kind: "practice",
         title: "Listen for the reason",
-        spot: "window",
+        spot: "chairs",
         blocks: [
           {
             type: "pick",
@@ -128,7 +140,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
                 value: "control",
                 label: "“Don’t touch my things.”",
                 reply:
-                  "That sounds like control. Keeping your hands off until you’re asked is the best answer you can give.",
+                  "They may be saying: it’s mine, and I decide. Keeping your hands off until you’re asked is the best answer you can give.",
               },
               {
                 value: "emotional",
@@ -152,7 +164,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-1-c6",
         kind: "insight",
         title: "Of two minds",
-        spot: "wave",
+        spot: "scales",
         blocks: [
           {
             type: "text",
@@ -170,7 +182,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-1-c7",
         kind: "insight",
         title: "Your half",
-        spot: "door",
+        spot: "path",
         blocks: [
           {
             type: "text",
@@ -205,7 +217,8 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             type: "write",
             id: "together",
             label: "Something I’d like to do with them",
-            help: "A few words, or skip it.",
+            help: "A few words, or skip it. It goes on your page for the next visit.",
+            savesTo: "visit",
             placeholder: "Cards, a walk, a phone call about nothing",
           },
         ],
@@ -248,7 +261,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-2-c2",
         kind: "insight",
         title: "Safe first",
-        spot: "path",
+        spot: "hall",
         blocks: [
           { type: "text", text: "If you can help with one thing, make it one of these:" },
           {
@@ -272,7 +285,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-2-c3",
         kind: "howTo",
         title: "Ask before you touch",
-        spot: "cup",
+        spot: "chairs",
         blocks: [
           {
             type: "text",
@@ -298,7 +311,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-2-c4",
         kind: "howTo",
         title: "Think smaller",
-        spot: "bag",
+        spot: "drawer",
         blocks: [
           {
             type: "text",
@@ -316,7 +329,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-2-c5",
         kind: "howTo",
         title: "Helping while they sort",
-        spot: "box",
+        spot: "table",
         blocks: [
           {
             type: "items",
@@ -337,7 +350,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-2-c6",
         kind: "insight",
         title: "Let it be quiet",
-        spot: "kettle",
+        spot: "cup",
         blocks: [
           {
             type: "text",
@@ -355,7 +368,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-2-c7",
         kind: "practice",
         title: "Try it: the blue jacket",
-        spot: "shelf",
+        spot: "coat",
         blocks: [
           {
             type: "example",
@@ -407,16 +420,13 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             type: "pick",
             id: "offer",
             question: "Which could you offer this week?",
-            options: [
-              { value: "company", label: "Keep them company while they sort" },
-              { value: "carry", label: "Drop off what they’ve decided to give away" },
-              { value: "alarms", label: "Check the smoke alarms together" },
-              { value: "fun", label: "Do something that isn’t about the house" },
-            ],
-            reply:
-              "Say it once, lightly, and let them answer in their own time. If it’s a no, the offer still did some good.",
+            savesTo: "visit",
+            options: withWords(OFFERS),
           },
-          { type: "tool", route: "/share", label: "Find the words" },
+          {
+            type: "text",
+            text: "Say it once, lightly. If it’s a no, the offer still did some good. Your page for the next visit has it, on Today.",
+          },
         ],
         button: "Finish",
         evidence: ["F18"],
@@ -439,7 +449,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-3-c1",
         kind: "insight",
         title: "When patience runs out",
-        spot: "hands",
+        spot: "shoulder",
         blocks: [
           {
             type: "text",
@@ -516,7 +526,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-3-c5",
         kind: "insight",
         title: "Throwing things away in secret",
-        spot: "bag",
+        spot: "hands",
         blocks: [
           {
             type: "text",
@@ -541,13 +551,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           {
             type: "items",
             numbered: true,
-            items: [
-              "Say what you did. “I threw out your magazines while you were away.”",
-              "Say sorry, and leave out the reasons.",
-              "If you still have any of it, offer it back.",
-              "Say what happens now. “I won’t move or throw out anything unless you ask me to.”",
-              "Then keep to it.",
-            ],
+            items: fightWords.mend.steps,
           },
           { type: "text", text: "They may be angry for a while. That’s allowed." },
         ],
@@ -558,7 +562,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-3-c7",
         kind: "practice",
         title: "Try it: the bag by the stove",
-        spot: "kettle",
+        spot: "alarm",
         blocks: [
           {
             type: "example",
@@ -598,22 +602,20 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-3-c8",
         kind: "practice",
         title: "Put one down",
-        spot: "wave",
+        spot: "path",
         blocks: [
           {
             type: "pick",
             id: "putDown",
             question: "Is there one you’d like to put down this week?",
-            options: [
-              { value: "argue", label: "Arguing over objects" },
-              { value: "secret", label: "Taking things out without asking" },
-              { value: "ultimatum", label: "Deadlines and threats" },
-              { value: "everyTime", label: "Bringing it up on every visit" },
-              { value: "none", label: "None of these" },
-            ],
-            reply: "One is enough, and none is fine. It helps to have something else ready to say.",
+            savesTo: "visit",
+            options: withWords(PUT_DOWN),
+            reply: "That’s fine too.",
           },
-          { type: "tool", route: "/share", label: "Find the words" },
+          {
+            type: "text",
+            text: "One is enough, and none is fine. It helps to have something else ready to say.",
+          },
         ],
         button: "Finish",
         evidence: ["F17", "F18"],
@@ -635,7 +637,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-4-c1",
         kind: "insight",
         title: "You count too",
-        spot: "cup",
+        spot: "shoulder",
         blocks: [
           {
             type: "text",
@@ -687,6 +689,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             left: "I’m glad to",
             right: "I can’t",
             help: "A few words on each side. This is for you, not for them.",
+            savesTo: "visit",
           },
         ],
         button: "Continue",
@@ -714,25 +717,13 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-4-c5",
         kind: "insight",
         title: "When it can’t wait",
-        spot: "phone",
+        spot: "call",
         blocks: [
-          {
-            type: "text",
-            text: "If someone is in danger now, call 911, or your local emergency number.",
-          },
-          {
-            type: "text",
-            text: "In the US, if they talk about not wanting to live, call or text 988 with them.",
-          },
           { type: "text", text: "Going at their pace has limits. Get help if:" },
+          { type: "items", items: CANT_WAIT },
           {
-            type: "items",
-            items: [
-              "a child or a frail person isn’t safe",
-              "the way out is blocked, or something could burn",
-              "there’s no working toilet, water or heat",
-              "there are more animals than anyone can care for",
-            ],
+            type: "text",
+            text: "If someone is in danger now, call 911, or your local emergency number. In the US, if they talk about not wanting to live, call or text 988 with them.",
           },
           { type: "tool", route: "/help", label: "Open Help" },
         ],
@@ -743,7 +734,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-4-c6",
         kind: "howTo",
         title: "Ask for help out loud",
-        spot: "window",
+        spot: "chairs",
         blocks: [
           {
             type: "text",
@@ -765,7 +756,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-4-c7",
         kind: "howTo",
         title: "If their home is at risk",
-        spot: "notebook",
+        spot: "letter",
         blocks: [
           {
             type: "text",
@@ -806,7 +797,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         id: "supporter-4-c9",
         kind: "practice",
         title: "Someone for you",
-        spot: "lamp",
+        spot: "cup",
         blocks: [
           {
             type: "text",

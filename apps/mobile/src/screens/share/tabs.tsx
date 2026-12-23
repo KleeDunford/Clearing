@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import { T, Tap } from "@/components";
+import { T, Tap, useGroupKeys } from "@/components";
 import { size, space, useTheme } from "@/theme";
 
 /** Two or three parts of one screen, side by side. The open one is underlined and darker. */
@@ -15,8 +15,10 @@ export function Tabs<V extends string>({
   label: string;
 }) {
   const { color } = useTheme();
+  const group = useGroupKeys();
   return (
     <View
+      ref={group}
       accessibilityRole="tablist"
       accessibilityLabel={label}
       style={[styles.tabs, { borderBottomColor: color.line }]}
