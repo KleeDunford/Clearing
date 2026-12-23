@@ -11,12 +11,20 @@ export interface StoreState {
   data: Data;
   ready: boolean;
   durable: boolean;
+  /** Something saved here couldn't be read. It is left where it is, and so are the photos. */
+  unreadable: boolean;
   saveFailed: boolean;
 }
 export type CommitListener = (changes: readonly Change[]) => void;
 
 export function createStore() {
-  let state: StoreState = { data: emptyData(), ready: false, durable: true, saveFailed: false };
+  let state: StoreState = {
+    data: emptyData(),
+    ready: false,
+    durable: true,
+    unreadable: false,
+    saveFailed: false,
+  };
   let unsaved: Change[] = [];
   let saving: Promise<void> = Promise.resolve();
   const listeners = new Set<() => void>();
@@ -56,8 +64,8 @@ export function createStore() {
       return () => void commitListeners.delete(listener);
     },
     async load() {
-      const { data, durable } = await loadAll();
-      set({ data, durable, ready: true });
+      const { data, durable, unreadable } = await loadAll();
+      set({ data, durable, unreadable: unreadable.length > 0, ready: true });
     },
     /** Applies and saves. Resolves once saved, or once the save has failed and is queued. */
     commit(changes: readonly Change[], options: { remote?: boolean } = {}): Promise<void> {
@@ -72,7 +80,7 @@ export function createStore() {
       await saving;
       unsaved = [];
       if (state.durable) await eraseEverything();
-      set({ data: emptyData(), saveFailed: false });
+      set({ data: emptyData(), unreadable: false, saveFailed: false });
     },
   };
 }

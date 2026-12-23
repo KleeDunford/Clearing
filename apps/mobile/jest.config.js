@@ -1,3 +1,6 @@
+// A place where the clocks change, so tests about days and evenings mean something everywhere.
+process.env.TZ = "America/New_York";
+
 /** @type {import('jest').Config} */
 module.exports = {
   preset: "jest-expo",
