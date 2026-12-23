@@ -1,12 +1,12 @@
-import { deleteMaybeBox, isOpenBox } from "@clearing/core";
+import { deleteMaybeBox, isOpenBox, keepMaybeLook } from "@clearing/core";
 import type { MaybeBox } from "@clearing/core";
 import { maybeFinish, maybeWords } from "@clearing/content/maybe";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Confirm, Screen, T } from "@/components";
+import { Button, Confirm, Screen, T, Written } from "@/components";
 import { Spot } from "@/components/art";
 import { commit, store } from "@/data";
-import { Written } from "@/screens/notebook/entries";
+import { now } from "@/services/clock";
 import { BoxLabel } from "./box-fields";
 
 /** A box whose day hasn't come, or one that has been decided. Nothing is asked here. */
@@ -42,7 +42,7 @@ export function BoxPage({
         </>
       ) : (
         <>
-          <Spot name="box" size={120} />
+          <Spot name="box" size={132} trim />
           <T as="heading">{maybeWords.outcome[box.outcome ?? "letGo"]}</T>
           <T>{maybeFinish(box).body}</T>
           {box.note ? <Written>{box.note}</Written> : null}
@@ -75,7 +75,11 @@ export function BoxPage({
         danger
         onConfirm={() => {
           setAsking(false);
-          void commit(deleteMaybeBox(store.getData(), box.id));
+          const data = store.getData();
+          void commit([
+            ...deleteMaybeBox(data, box.id),
+            ...keepMaybeLook(data, box.id, null, now()),
+          ]);
           onRemoved();
         }}
       />

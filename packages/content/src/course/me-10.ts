@@ -33,26 +33,33 @@ export const me10: CourseDay = {
     {
       id: "me-10-c2",
       kind: "practice",
-      title: "Guess your own pattern",
-      spot: "window",
+      title: "What you’ve written down",
+      spot: "notebook",
       blocks: [
         {
+          type: "text",
+          text: "Patterns is made from what you’ve written down. It can show where things tempt you, how you were feeling, and what helped.",
+        },
+        {
           type: "pick",
+          when: "places",
           id: "pattern-guess",
           question: "Where do you think things tempt you most?",
+          tells: "places",
           options: [
             { value: "shop", label: "In stores" },
             { value: "online", label: "Online" },
-            { value: "secondhand", label: "At thrift stores and yard sales" },
+            { value: "thrift", label: "At thrift stores and yard sales" },
             { value: "curbside", label: "At the curb, or a free table" },
             { value: "person", label: "When someone offers me something" },
             { value: "unsure", label: "No idea" },
           ],
-          reply: "Hold on to that, and then take a look.",
         },
+        { type: "told", when: "patterns", what: "patterns" },
         {
           type: "text",
-          text: "Patterns is made from what you’ve written down. As you look back, pause and sort, it can show where things tempt you, how you were feeling, and what helped. If it’s still empty, that’s fine. It fills as you go.",
+          unless: ["places", "patterns"],
+          text: "There isn’t enough there yet to say much, and that’s fine. It fills as you go.",
         },
         { type: "tool", route: "/patterns", label: "Open Patterns" },
       ],
@@ -90,12 +97,12 @@ export const me10: CourseDay = {
       blocks: [
         {
           type: "example",
-          title: "Someone like Anita, 57",
-          text: "Spring went well. Then her mother went into the hospital, and for a month Anita came home with bags most days. In June she opened her look-back, wrote “a lot”, and went to bed. She didn’t do anything else that week.",
+          title: "Someone in his fifties",
+          text: "Spring went well. Then his hours were cut, and for a month he came home with something in the truck most days. In June he opened his look-back, wrote “a lot”, and went to bed. He didn’t do anything else that week.",
         },
         {
           type: "text",
-          text: "That was her starting again. It was two words long.",
+          text: "That was him starting again. It was two words long.",
         },
       ],
       button: "Continue",
@@ -132,7 +139,7 @@ export const me10: CourseDay = {
       id: "me-10-c6",
       kind: "practice",
       title: "A rule of your own",
-      spot: "notebook",
+      spot: "page",
       blocks: [
         {
           type: "text",
@@ -150,6 +157,7 @@ export const me10: CourseDay = {
           type: "write",
           id: "rule",
           label: "My rule",
+          again: "This is your rule so far. Still this one?",
           help: "Clearing keeps it in your notebook. It’s yours, so you can bend it.",
           savesTo: "ownWords.rule",
         },
@@ -183,13 +191,26 @@ export const me10: CourseDay = {
       blocks: [
         {
           type: "text",
+          when: "checkDue",
           text: "Do the monthly check. It’s five short questions about how things have been. It isn’t a test, and it won’t put a label on you.",
         },
         {
           type: "text",
+          when: "checkDue",
           text: "Clearing offers it about once a month, so you can see for yourself which way things are going.",
         },
-        { type: "tool", route: "/check-in", label: "Start the monthly check" },
+        {
+          type: "text",
+          unless: "checkDue",
+          text: "Look at your roadmap, and pick the habit you want to go on with. You can change the order, or leave it as it is.",
+        },
+        {
+          type: "text",
+          unless: "checkDue",
+          text: "About once a month, Clearing offers five short questions, so you can see for yourself which way things are going.",
+        },
+        { type: "tool", when: "checkDue", route: "/check-in", label: "Start the monthly check" },
+        { type: "tool", unless: "checkDue", route: "/roadmap", label: "Open my roadmap" },
       ],
       button: "Finish",
       evidence: ["F20"],

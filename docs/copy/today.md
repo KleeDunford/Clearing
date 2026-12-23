@@ -63,9 +63,15 @@ The words are in `packages/content/src/today`. This page is made from them by `p
   - A short lesson, about {minutes} minutes.
   - Keep going
   - Start the lesson
+  - You started looking back on today
+  - What you wrote is here. Pick up where you stopped.
+  - Keep going
   - Look back on today
   - What came in, what went out, how it felt. One tap on a quiet day.
   - Look back
+  - You started writing about {date}
+  - What you wrote is here, and it’s still open today.
+  - Keep going
   - Write about yesterday
   - It’s still open today, if you’d like to.
   - Open yesterday

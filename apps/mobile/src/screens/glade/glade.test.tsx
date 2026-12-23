@@ -109,16 +109,31 @@ describe("the screen", () => {
     expect(mockPush).toHaveBeenCalledWith(`/reflect/${DATE}`);
   });
 
-  it("marks a visit as heard once it has been read, and not before", async () => {
+  it("counts a visit as heard once it is opened, so the same part never waits again", async () => {
     await fill((data) => rewardReflection(data, DATE, now()));
     await render(<GladeScreen />);
     const id = `${DATE}:robin`;
-    await press(/^Listen to the robin/);
     expect(store.getData().visits[id]!.seenAt).toBeNull();
-    while (screen.queryByRole("button", { name: glade.visitors.next }))
-      await press(glade.visitors.next);
-    await press(glade.visitors.done);
+    await press(/^Listen to the robin/);
     expect(store.getData().visits[id]!.seenAt).not.toBeNull();
+    await press("Close");
+    // It can still be opened tonight, and it is kept with the stories.
+    await press(/^Listen to the robin/);
+    expect(screen.getByText(/^Forty places, part 1$/)).toBeTruthy();
+  });
+
+  it("plants something once there are seeds enough, and says how many more otherwise", async () => {
+    await fill((data) => rewardReflection(data, DATE, now()));
+    await render(<GladeScreen />);
+    await press(new RegExp(`^${glade.seeds.open}`));
+    await press(new RegExp(`^${glade.flowers.title}`));
+    await press(glade.flowers.title);
+    expect(screen.getByText(glade.seeds.few(2))).toBeTruthy();
+    await press("Back");
+    await press(new RegExp(`^${glade.birds.title}`));
+    await press(glade.birds.title);
+    expect(gladeOf(store.getData()).birdsUntil).toBeTruthy();
+    expect(screen.getByText(glade.birds.done)).toBeTruthy();
   });
 
   it("gives a thing away once somebody is chosen, and not on a double tap", async () => {

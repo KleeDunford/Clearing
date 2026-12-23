@@ -4,13 +4,13 @@ import { COURSE_DAYS } from "@clearing/content/course";
 import { patternWords } from "@clearing/content/patterns";
 import { safetyWords } from "@clearing/content/safety";
 import { today as words } from "@clearing/content/today";
-import { nextSafetyStep } from "@clearing/core";
+import { safetyStepsLeft } from "@clearing/core";
 import type { Data, SafetyItem, TodayAction } from "@clearing/core";
 import type { IconName } from "@/components";
 
 /** The step Today shows for something unsafe: the first of its fixes that they haven't done. */
 export const stepFor = (data: Data, item: SafetyItem): string | null =>
-  nextSafetyStep(data, item, safetyWords.items[item].fixes);
+  safetyStepsLeft(data, item, safetyWords.items[item].fixes)[0] ?? null;
 
 export function wordsFor(action: TodayAction, data: Data) {
   switch (action.kind) {

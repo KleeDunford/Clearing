@@ -2,6 +2,9 @@
  * The words around the lessons: the Learn page, and what is the same in every lesson.
  * The lessons themselves are in course/.
  */
+import type { LessonReason, LessonStatus, Place } from "@clearing/core";
+import { onramp } from "../onramp";
+import { patternWords } from "../patterns";
 import { supporterToday } from "../supporter";
 import { tools } from "../tools";
 
@@ -17,46 +20,76 @@ const inWords = (count: number) => numbers[count] ?? String(count);
 
 export const learnWords = {
   title: "Learn",
-  /** Above the lesson that is open now. */
-  now: { open: "Today’s lesson", inProgress: "Where you stopped" },
-  minutes: (n: number) => `About ${n} minutes`,
+  /** Over the title of the lesson that is suggested now. */
+  now: {
+    open: (minutes: number) => `Today’s lesson, about ${minutes} minutes`,
+    inProgress: "Where you stopped",
+  },
   start: "Start the lesson",
   resume: "Keep going",
-  /** After today's lesson, when the next one opens tomorrow. */
+  /** Under the lesson that is suggested: why this one. Nothing for one they are in already. */
+  why(reason: LessonReason): string {
+    switch (reason.kind) {
+      case "started":
+        return "";
+      case "first":
+        return "Why this one? Everyone starts here.";
+      case "comesIn":
+        return "Why this one? You said things come in free, or found.";
+      case "next":
+        return "Why this one? It’s the next one in order.";
+      case "habit":
+        return reason.said === "next"
+          ? `Why this one? It goes with the habit you’re on: “${onramp.roadmap.habits[reason.habit].title}”.`
+          : `Why this one? ${onramp.roadmap.reasons[reason.said]}`;
+    }
+  },
+  /** After today's lesson. The next one is suggested tomorrow, and can be read now. */
   tomorrow: {
     title: "That’s today’s lesson done",
-    detail: (next: string) => `“${next}” opens tomorrow.`,
+    detail: (next: string) => `Next is “${next}”, tomorrow or whenever you like.`,
   },
   finished: {
     title: (count: number) => `You’ve done all ${inWords(count)} lessons`,
     detail: "They stay here. Go back to any of them when it helps.",
   },
 
-  path: {
+  list: {
     title: (count: number) => `All ${inWords(count)} lessons`,
-    detail: "One opens each day, and it waits until you’re ready for it.",
-    today: "Open now",
-    tomorrow: "Opens tomorrow",
-    /** For a screen reader, after the title of a lesson with a check mark. */
-    done: "Done. Read it again.",
+    detail: "One a day is plenty. They’re all open, so read any of them whenever you like.",
+    /** At the end of a lesson's row. One that hasn't been read has nothing there. */
+    status: {
+      done: "Read",
+      inProgress: "Started",
+      open: "Today",
+      tomorrow: "Tomorrow",
+      later: "",
+    } satisfies Record<LessonStatus, string>,
   },
 
   more: {
     title: "More to read",
     me: [place("/roadmap"), place("/reframes"), place("/notebook"), place("/history")],
-    supporter: [{ route: "/share", ...supporterToday.say }],
+    supporter: [
+      { route: "/share", ...supporterToday.say },
+      { route: "/share/home", ...supporterToday.home },
+    ],
   },
 };
 
 export const lessonWords = {
   /** Before the example in an empty box, so nobody takes it for something they wrote. */
   example: (text: string) => `For example: ${text}`,
+  /** The way out of an address that has no lesson. */
+  all: "See the lessons",
 
   /** The sorting practice. */
   game: {
     progress: (n: number, total: number) => `${n} of ${total}`,
     piles: "Where does it go?",
     next: "Next thing",
+    /** When the main button is pressed before a pile. */
+    needs: "Pick a pile first. Any of them is fine.",
     last: "Look at the piles",
     skip: "Skip the practice",
     again: "Do it again",
@@ -71,16 +104,35 @@ export const lessonWords = {
     stay: "All the lessons stay on the Learn page. Go back to any of them when it helps.",
   },
 
-  /** A lesson opened from a link before its day. */
-  notYet: {
-    tomorrow: {
-      title: (lesson: string) => `“${lesson}” opens tomorrow`,
-      body: "One lesson a day leaves you time to try things out. The ones you’ve done are always open.",
+  /** What the app knew before the lesson asked. */
+  known: {
+    /** Under something they wrote: opens the box again, with their words in it. */
+    change: "Change it",
+    /** Under the room they are starting with. */
+    anotherRoom: "Pick another room",
+    /** Over the rules or thoughts they have written in other places. */
+    rules: "Rules you’ve written already:",
+    thoughts: "Thoughts you’ve written already:",
+  },
+
+  /** From what they've written down in the app. */
+  told: {
+    /** The last time they rated a sort: their guess, and the hardest moment. */
+    guess: ({ guess, was }: { guess: number; was: number }) =>
+      was < guess
+        ? `You have one already. Last time you guessed ${guess}, and it was ${was}.`
+        : was > guess
+          ? `You have one already. Last time you guessed ${guess}, and it was ${was}. It can go that way too.`
+          : `You have one already. Last time you guessed ${guess}, and that’s what it was.`,
+    /** After they guess where things tempt them most. `guess` is null for "no idea". */
+    places(guess: Place | null, top: Place | null): string {
+      if (top === null) return "In what you’ve written down so far, no one place stands out.";
+      const said = patternWords.headline({ code: "place", place: top, counts: [] });
+      if (guess === null) return said;
+      const same = guess === top || (guess === "curbside" && top === "freeTable");
+      return same
+        ? `That’s what you’ve written down too. ${said}`
+        : `What you’ve written down says something else. ${said}`;
     },
-    later: {
-      title: (lesson: string) => `“${lesson}” comes a little later`,
-      body: (next: string) => `The next lesson for you is “${next}”.`,
-    },
-    button: "See the lessons",
   },
 };

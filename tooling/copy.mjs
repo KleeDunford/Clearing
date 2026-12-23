@@ -247,7 +247,27 @@ const page = (title, feature, sections) =>
 const KINDS = { insight: "Idea", howTo: "How to", practice: "Try it" };
 const COURSES = ["me", "supporter"].map((audience) => [audience, PAGES[`course-${audience}`]]);
 
-function block(b) {
+/** What a block waits for, or makes way for. */
+const FACTS = {
+  room: "they have a room to start with",
+  reminder: "the evening reminder is on",
+  guess: "they have rated a sort they guessed about",
+  safetyDone: "the safety list is filled in",
+  checkDue: "the monthly check is due",
+  places: "Patterns can say where things tempt them",
+  patterns: "Patterns has something else to say",
+};
+const facts = (all) => [all].flat().map((fact) => FACTS[fact] ?? fact);
+
+function block({ when, unless, ...b }) {
+  const only = [
+    ...(when ? [`*Only when ${facts(when).join(" or ")}:*`] : []),
+    ...(unless ? [`*Left out when ${facts(unless).join(" or ")}:*`] : []),
+  ];
+  return [...only, words(b)].join("\n\n");
+}
+
+function words(b) {
   switch (b.type) {
     case "text":
       return b.text;
@@ -260,15 +280,24 @@ function block(b) {
     case "pick":
       return [
         `**${b.question}** (${b.many ? "pick any" : "pick one"})\n`,
+        ...(b.again ? [`When the app knows already: **${b.again}**\n`] : []),
         ...b.options.map((o) => `- [ ] ${o.label}${o.reply ? `  \n  → ${o.reply}` : ""}`),
         ...(b.reply ? [`\nAfter answering: ${b.reply}`] : []),
+        ...(b.tells ? ["\nAfter answering: what Patterns says about it (see Learn)"] : []),
       ].join("\n");
     case "write":
       return [
         `**${b.label}** (a few words)`,
+        ...(b.again ? [`When the app knows already: **${b.again}**`] : []),
         ...(b.help ? [b.help] : []),
         ...(b.placeholder ? [`Shown in the empty box: ${b.placeholder}`] : []),
       ].join("  \n");
+    case "wrote":
+      return `${b.before} (what they wrote earlier in the lesson)${b.after ? `  \n${b.after}` : ""}`;
+    case "told":
+      return b.what === "guess"
+        ? "(Their last guess about a sort, and how it was. The words are in Learn.)"
+        : "(What Patterns says. The words are in Patterns.)";
     case "rate":
       return `**${b.question}**  \n0 is “${b.low}”, 10 is “${b.high}”`;
     case "twoSides":

@@ -32,16 +32,20 @@ export interface PatternCount<K> {
   count: number;
 }
 
+const MIN_TOP = 4;
+
 /**
- * The one that clearly stands out, or null. A tie or a near tie has no leader, because saying "it's
- * Saturdays" on a difference of one would be reading tea leaves. A guess: three or more, at least
- * two ahead of the next, and at least half as many again.
+ * The one that clearly stands out, or null. Saying "it's Saturdays" on three against one would be
+ * reading tea leaves, so it needs four days, and a lead over the next that chance seldom gives: four
+ * against one, seven against three, twelve against six. `insights.test.ts` holds it against notes
+ * with no pattern in them, and it named a weekday in about 1 of 40.
  */
 export function standsOut<K>(counts: readonly PatternCount<K>[]): K | null {
   const [first, second] = [...counts].sort((a, b) => b.count - a.count);
-  if (!first || first.count < 3) return null;
+  if (!first || first.count < MIN_TOP) return null;
   const next = second?.count ?? 0;
-  return first.count - next >= 2 && first.count >= next * 1.5 ? first.key : null;
+  const lead = first.count - next;
+  return lead > 0 && lead ** 2 >= 1.5 * (first.count + next) ? first.key : null;
 }
 
 /** To one decimal place. */

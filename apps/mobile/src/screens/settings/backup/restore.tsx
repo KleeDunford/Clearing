@@ -3,16 +3,15 @@ import { importChanges } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Icon, Notice, T } from "@/components";
+import { Button, Heading, Notice, Section, T, Tick, useSay } from "@/components";
 import { Spot } from "@/components/art";
 import { commit, store, useStoreState } from "@/data";
 import { NotDurable } from "@/screens/today/not-durable";
 import { pickBackupFile } from "@/services/backup-file";
 import { now } from "@/services/clock";
 import { tap } from "@/services/haptics";
-import { space, useTheme } from "@/theme";
+import { gap, space } from "@/theme";
 import { calendarDay } from "../parts/save-file";
-import { Section } from "../parts/section";
 import { openBackup } from "./contents";
 import type { Opened } from "./contents";
 
@@ -30,6 +29,8 @@ export function Choose({
   onFile: (file: ChosenFile) => void;
 }) {
   const [note, setNote] = useState<{ kind: "note" | "problem"; text: string } | null>(null);
+  // A notice about a problem says itself.
+  useSay(note?.kind === "note" ? note.text : null);
 
   async function choose() {
     setNote(null);
@@ -44,14 +45,9 @@ export function Choose({
   }
 
   return (
-    <Section heading={words.heading}>
-      <T>{words.body}</T>
+    <Section title={words.heading} note={words.body}>
       {/* Over the button, because under it is often below the edge of the screen. */}
-      {note && (
-        <View accessibilityLiveRegion="polite">
-          <Notice kind={note.kind}>{note.text}</Notice>
-        </View>
-      )}
+      {note && <Notice kind={note.kind}>{note.text}</Notice>}
       <Button
         kind={first ? "primary" : "secondary"}
         icon="folder"
@@ -72,7 +68,6 @@ export function BringIn({
   onDone: () => void;
   onCancel: () => void;
 }) {
-  const { color } = useTheme();
   const [busy, setBusy] = useState(false);
   async function bringIn() {
     setBusy(true);
@@ -82,19 +77,20 @@ export function BringIn({
   }
   return (
     <>
-      <T as="title">{words.confirmTitle}</T>
+      <Heading title={words.confirmTitle} lede={words.from(calendarDay(file.backup.exportedAt))} />
       <View style={styles.contents}>
-        <T>{words.from(calendarDay(file.backup.exportedAt))}</T>
         {words.holds(file.has).map((line) => (
           <View key={line} style={styles.line}>
-            <Icon name="check" size={20} color={color.brand} />
+            <Tick size={22} />
             <T style={styles.words}>{line}</T>
           </View>
         ))}
       </View>
-      {file.joins && <T>{words.joins}</T>}
-      <Button label={words.confirmButton} busy={busy} onPress={() => void bringIn()} />
-      <Button kind="secondary" label={words.cancel} disabled={busy} onPress={onCancel} />
+      {file.into === "empty" ? null : <T>{words.into[file.into]}</T>}
+      <View style={styles.buttons}>
+        <Button label={words.confirmButton} busy={busy} onPress={() => void bringIn()} />
+        <Button kind="quiet" label={words.cancel} disabled={busy} onPress={onCancel} />
+      </View>
     </>
   );
 }
@@ -105,13 +101,15 @@ export function BroughtIn({ file, welcome }: { file: ChosenFile; welcome: boolea
   const { saveFailed } = useStoreState();
   return (
     <>
-      <View style={[styles.picture, saveFailed && styles.underNote]}>
-        <Spot name="notebook" size={160} />
+      <View style={saveFailed && styles.underNote}>
+        <Spot name="notebook" size={140} trim />
       </View>
       <T as="title">{saveFailed ? words.notSavedTitle : words.doneTitle}</T>
       <T>{saveFailed ? words.notSaved : file.dropped ? words.donePartly : words.done}</T>
       <NotDurable />
-      {!file.joins && <T>{words.settings}</T>}
+      {file.into === "lived" ? null : (
+        <T>{file.has.settings ? words.settings : words.noSettings}</T>
+      )}
       {/* The welcome sees that it is over and leads on to Today, so it isn't left behind it. */}
       <Button label={words.today} onPress={() => router.dismissTo(welcome ? "/welcome" : "/")} />
     </>
@@ -120,9 +118,9 @@ export function BroughtIn({ file, welcome }: { file: ChosenFile; welcome: boolea
 
 const styles = StyleSheet.create({
   contents: { gap: space.s },
-  line: { flexDirection: "row", alignItems: "center", gap: space.s },
+  line: { flexDirection: "row", alignItems: "flex-start", gap: space.s },
   words: { flex: 1 },
-  picture: { alignItems: "center" },
+  buttons: { gap: gap.under },
   /** Room for the note, so that it covers the picture and not the words. */
   underNote: { paddingBottom: 180 },
 });

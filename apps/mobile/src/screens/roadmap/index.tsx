@@ -1,4 +1,5 @@
 import { onramp } from "@clearing/content/onramp";
+import { roomWords } from "@clearing/content/rooms";
 import {
   habitInFocus,
   moveHabit,
@@ -24,7 +25,7 @@ function move(habit: HabitKey, by: -1 | 1) {
   const data = store.getData();
   const order = moveHabit(profileOf(data).roadmap, habit, by);
   void commit(reorderRoadmap(data, order, now()));
-  say(words.reorder.moved(words.habits[habit].title, order.indexOf(habit) + 1, order.length));
+  say(roomWords.order.moved(words.habits[habit].title, order.indexOf(habit) + 1, order.length));
 }
 
 /**

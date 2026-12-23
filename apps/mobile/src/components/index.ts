@@ -12,6 +12,7 @@ export * from "./layout";
 export * from "./lines";
 export * from "./list";
 export * from "./more";
+export { Mover } from "./mover";
 export * from "./notice";
 export * from "./paper";
 export * from "./photo";

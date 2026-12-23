@@ -1,4 +1,3 @@
-import { today as words } from "@clearing/content/today";
 import type { TodayAction } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { Button, Card, T } from "@/components";
@@ -25,7 +24,7 @@ export function MainAction({
 }) {
   const data = useData();
   const { width, height } = useRoom();
-  const { title, detail, button } = wordsFor(action, data);
+  const { label, title, detail, button } = wordsFor(action, data);
   if (action.kind === "rest")
     return (
       <View style={styles.rest}>
@@ -51,9 +50,9 @@ export function MainAction({
       <Card style={[styles.card, tight && styles.tight]}>
         <View style={styles.top}>
           <View style={[styles.words, styles.beside]}>
-            {action.kind === "safety" ? (
+            {label ? (
               <T as="label" tone="brand">
-                {words.safety.first}
+                {label}
               </T>
             ) : null}
             <T as="heading">{title}</T>
@@ -61,7 +60,7 @@ export function MainAction({
           {drawn && <Spot name={drawingFor(action)} size={84} />}
         </View>
         {/* A safety step is never cut short. With no room for all of it, it's read on its own page. */}
-        {tight && action.kind === "safety" ? null : <T tone="inkSoft">{detail}</T>}
+        {tight && label ? null : <T tone="inkSoft">{detail}</T>}
         {asked ? (
           <Answers
             main={tight ? "tight" : true}

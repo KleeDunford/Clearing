@@ -2,7 +2,7 @@
  * The course's card model. A day is a short deck; every card shows its blocks top to bottom and
  * one button. Answers are saved under the block's `id` in CourseProgress.answers.
  */
-import type { Audience, HabitKey } from "@clearing/core";
+import type { Audience, HabitKey, LessonFact } from "@clearing/core";
 
 /**
  * Drawings in apps/mobile/src/components/art. One drawing, one meaning: pick by what it stands
@@ -114,7 +114,10 @@ export type ToolRoute =
   | "/reframes"
   | "/reflect/today"
   | "/rooms"
+  /** The page of the room they are starting with. Only `when: "room"`. */
+  | "/room/mine"
   | "/room/new"
+  | "/roadmap"
   | "/safety"
   | "/patterns"
   | "/check-in"
@@ -123,14 +126,31 @@ export type ToolRoute =
   | "/notebook"
   | "/settings/reminders";
 
-export type CardBlock =
+/**
+ * `when` keeps a block back until the app knows something, and `unless` leaves it out once it does:
+ * a lesson never asks for what it has been told, or teaches past it.
+ */
+export type CardBlock = { when?: LessonFact; unless?: LessonFact | LessonFact[] } & (
   | { type: "text"; text: string }
   /** A short list. `numbered` for steps that go in order. */
   | { type: "items"; items: string[]; numbered?: boolean }
   /** One sentence worth remembering, set apart. */
   | { type: "key"; text: string }
-  /** A small story about an invented person. Always "someone like", never a testimonial. */
+  /**
+   * A small story about an invented person. Always "someone", never a testimonial. A story with
+   * something sad in it has no name on it: it could be the reader's.
+   */
   | { type: "example"; title: string; text: string }
+  /** What they wrote or picked earlier in the same lesson, given back. Nothing when they didn't. */
+  | {
+      type: "wrote";
+      /** The `id` of the question. Of two sides, the second one is given back. */
+      answer: string;
+      before: string;
+      after?: string;
+    }
+  /** A sentence from what they've written down in the app. The words are in learn/. */
+  | { type: "told"; what: "guess" | "patterns" }
   /**
    * Pick one or several. No answer is wrong unless `reply` says why another fits better, and
    * then it explains rather than marks. `savesTo` copies the answer where the app uses it.
@@ -139,34 +159,59 @@ export type CardBlock =
       type: "pick";
       id: string;
       question: string;
+      /** The question when the app knows the answer already, which is then filled in. */
+      again?: string;
       /** `alone`: picking it clears the others, such as "Nothing". */
       options: { value: string; label: string; reply?: string; alone?: boolean }[];
       many?: boolean;
       reply?: string;
+      /** The reply comes from Patterns: where things do tempt them. Only `when: "places"`. */
+      tells?: "places";
       savesTo?:
         | "profile.values"
         | "profile.acquires"
         | "beliefs"
-        /** A kind of room: theirs of that kind becomes the one they start with. */
+        /**
+         * The room to start with: one of theirs, which are offered by name, or one of the kinds of
+         * room in `options`, which is then added to Rooms.
+         */
         | "profile.firstRoom"
         /** A part of the evening: Reminders then starts from a time that fits it. */
-        | "reminder.time";
-      /** Comes filled in with the room they chose in the welcome. The values are kinds of room. */
-      startsWith?: "firstRoom";
+        | "reminder.time"
+        /** The safety list. The values are the ones in core/course. */
+        | "safety.paths"
+        | "safety.alarms"
+        /** The page someone opens before a visit (core/share). */
+        | "visit";
     }
   /** A few words of their own. Always optional. */
   | {
       type: "write";
       id: string;
       label: string;
+      /** In place of the label, over what they wrote before. */
+      again?: string;
       help?: string;
       placeholder?: string;
-      savesTo?: "profile.why" | "ownWords.rule" | "ownWords.reframe";
+      savesTo?:
+        | "profile.why"
+        /** What the room they are starting with is for. Only `when: "room"`. */
+        | "room.purpose"
+        | "ownWords.rule"
+        | "ownWords.reframe"
+        | "visit";
     }
   /** 0 to 10. */
   | { type: "rate"; id: string; question: string; low: string; high: string }
   /** Two short lists side by side: reasons for each side of a choice. */
-  | { type: "twoSides"; id: string; left: string; right: string; help?: string }
+  | {
+      type: "twoSides";
+      id: string;
+      left: string;
+      right: string;
+      help?: string;
+      savesTo?: "visit";
+    }
   /** Sorting practice with named things, not real ones (F14). Any pile is accepted. */
   | {
       type: "sortGame";
@@ -177,7 +222,8 @@ export type CardBlock =
       done: string;
     }
   /** A second button that opens the tool this card is about. */
-  | { type: "tool"; route: ToolRoute; label: string };
+  | { type: "tool"; route: ToolRoute; label: string }
+);
 
 export type CardKind = "insight" | "howTo" | "practice";
 

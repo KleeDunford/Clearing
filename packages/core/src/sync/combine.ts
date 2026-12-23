@@ -29,11 +29,11 @@ export const sameContent = (a: object, b: object) => content(a) === content(b);
 export const fingerprint = (record: object | null) => hash(content(record));
 
 /** Lists where the order or the position is the meaning: one version is taken whole. */
-const WHOLE = new Set(["roadmap", "spots"]);
+const WHOLE = new Set(["roadmap", "settled", "spots"]);
 /** Numbers and dates that only ever move forward. */
-const FURTHEST = new Set(["furthest", "urgesRidden", "springUntil"]);
+const FURTHEST = new Set(["furthest", "urgesRidden", "springUntil", "birdsUntil"]);
 /** Answers kept by question: joined, the newer answer first. */
-const BY_KEY = new Set(["answers", "fixedAt"]);
+const BY_KEY = new Set(["answers", "asked", "fixedAt", "stepsDone"]);
 /** Free text worth keeping both versions of. */
 const JOINED = new Set(["reframe", "learned", "note"]);
 

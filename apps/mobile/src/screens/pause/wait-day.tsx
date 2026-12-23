@@ -1,52 +1,52 @@
 import { pauseWords } from "@clearing/content/pause";
-import { waitDates } from "@clearing/core";
-import type { DateKey } from "@clearing/core";
+import { addDays, waitDates } from "@clearing/core";
+import type { DateKey, WaitDay as Day } from "@clearing/core";
 import { useState } from "react";
 import { View } from "react-native";
-import { Chips, DayPicker, useReveal } from "@/components";
-import { Ask } from "./ask";
+import { Chips, DayPicker, Group, useReveal } from "@/components";
 
 const words = pauseWords.choice;
-type When = "tomorrow" | "week" | "own";
-const OPTIONS: { value: When; label: string }[] = [
-  { value: "tomorrow", label: words.tomorrow },
-  { value: "week", label: words.week },
-  { value: "own", label: words.ownDate },
-];
+type When = Day | "own";
 
-/** Which day to be asked again: tomorrow, in a week, or any day after today. */
+/** Which day to be asked again: one of the days that fit this place, or any other after today. */
 export function WaitDay({
+  days,
   value,
   onChange,
   today,
 }: {
+  days: readonly Day[];
   value: DateKey | null;
   onChange: (date: DateKey | null) => void;
   today: DateKey;
 }) {
-  const { tomorrow, week } = waitDates(today);
-  const [picking, setPicking] = useState(value !== null && value !== tomorrow && value !== week);
-  const shown: When[] = picking
-    ? ["own"]
-    : value === tomorrow
-      ? ["tomorrow"]
-      : value === week
-        ? ["week"]
-        : [];
+  const dates = waitDates(today);
+  const near = days.find((day) => dates[day] === value);
+  const [picking, setPicking] = useState(value !== null && !near);
+  const shown: When[] = picking ? ["own"] : near ? [near] : [];
   const month = useReveal(picking);
   const pick = ([when]: When[]) => {
     if (!when) return;
     setPicking(when === "own");
-    if (when !== "own") onChange(when === "week" ? week : tomorrow);
+    if (when !== "own") onChange(dates[when]);
   };
+  const options: { value: When; label: string }[] = [
+    ...days.map((day) => ({ value: day, label: words.days[day] })),
+    { value: "own", label: words.ownDate },
+  ];
   return (
-    <Ask label={words.waitLabel}>
-      <Chips single label={words.waitLabel} options={OPTIONS} value={shown} onChange={pick} />
+    <Group label={words.waitLabel}>
+      <Chips single label={words.waitLabel} options={options} value={shown} onChange={pick} />
       {picking ? (
         <View ref={month}>
-          <DayPicker label={words.dateLabel} value={value} min={tomorrow} onChange={onChange} />
+          <DayPicker
+            label={words.dateLabel}
+            value={value}
+            min={addDays(today, 1)}
+            onChange={onChange}
+          />
         </View>
       ) : null}
-    </Ask>
+    </Group>
   );
 }

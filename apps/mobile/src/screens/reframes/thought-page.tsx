@@ -1,90 +1,104 @@
-import { reframeWords } from "@clearing/content/reframes";
-import type { Belief } from "@clearing/core";
+import type { Belief, ReframeCard } from "@clearing/core";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { T } from "@/components";
+import { T, Taped, Written } from "@/components";
 import { Spot } from "@/components/art";
 import type { SpotName } from "@/components/art";
 import { font, radius, space, useTheme } from "@/theme";
+import { FROM } from "./thoughts";
 import type { Thought } from "./thoughts";
 
 /** One drawing for each thing that makes it hard. */
 export const beliefArt: Record<Belief, SpotName> = {
-  emotional: "hands",
-  memory: "window",
-  control: "door",
-  responsibility: "seedling",
+  emotional: "quilt",
+  memory: "photo",
+  control: "hands",
+  responsibility: "thread",
 };
 
-const art = (thought: Thought, about: readonly Belief[]): SpotName =>
-  thought.kind === "card"
-    ? beliefArt[thought.card.beliefs.find((b) => about.includes(b)) ?? thought.card.beliefs[0]!]
-    : ({ own: "notebook", why: "lamp", evidence: "calendar" } as const)[thought.kind];
+const cardArt = (card: ReframeCard, about: readonly Belief[]): SpotName =>
+  card.first
+    ? "keep"
+    : beliefArt[card.beliefs.find((b) => about.includes(b)) ?? card.beliefs[0] ?? "control"];
 
 /**
- * One thought on one sheet of paper, large and quiet. `about` is what they said makes it hard, and
- * picks the drawing. `tall` fills the screen it has to itself. Without it the page has a title over
- * it, so its own is smaller.
+ * One thought, and as much paper as it has words. A card of the app's is a white card. Something
+ * of theirs is a note in their own writing, taped to the page, so nobody mistakes one for the
+ * other. `about` is what they said makes it hard, and picks the drawing. `alone` when the thought
+ * is the page, and its first line is the page's title.
  */
 export function ThoughtPage({
   thought,
   about,
-  tall,
+  alone,
   children,
 }: {
   thought: Thought;
   about: readonly Belief[];
-  tall?: boolean;
-  /** At the foot of the page. */
+  alone?: boolean;
+  /** At the foot of the paper. */
+  children?: ReactNode;
+}) {
+  if (thought.kind === "card")
+    return (
+      <AppThought
+        title={thought.card.title}
+        body={thought.card.body}
+        art={cardArt(thought.card, about)}
+        alone={alone}
+      >
+        {children}
+      </AppThought>
+    );
+  const level = alone ? 1 : undefined;
+  return (
+    <Taped style={styles.note}>
+      <T as="label" tone="inkSoft">
+        {FROM[thought.kind]}
+      </T>
+      {thought.kind === "evidence" ? (
+        <T as="heading" level={level}>
+          {thought.text}
+        </T>
+      ) : (
+        <Written level={level}>{`“${thought.text}”`}</Written>
+      )}
+      {children}
+    </Taped>
+  );
+}
+
+/** A thought of the app's: about a thing, or about the day. */
+export function AppThought({
+  title,
+  body,
+  art,
+  alone,
+  children,
+}: {
+  title: string;
+  body: string;
+  art: SpotName;
+  alone?: boolean;
   children?: ReactNode;
 }) {
   const { color, textScale } = useTheme();
-  const title = tall ? "title" : "heading";
   const reading = {
     fontFamily: font.serif,
-    fontSize: (tall ? 22 : 20) * textScale,
-    lineHeight: (tall ? 34 : 30) * textScale,
+    fontSize: (alone ? 21 : 20) * textScale,
+    lineHeight: (alone ? 32 : 30) * textScale,
   };
   return (
-    <View
-      style={[
-        styles.page,
-        tall && styles.tall,
-        { backgroundColor: color.card, borderColor: color.line },
-      ]}
-    >
-      <Spot name={art(thought, about)} size={tall ? 112 : 84} />
-      {thought.kind === "card" ? (
-        <>
-          <T as={title}>{thought.card.title}</T>
-          <T style={reading}>{thought.card.body}</T>
-        </>
-      ) : (
-        <>
-          <T as="label" tone="inkSoft">
-            {
-              {
-                own: reframeWords.ownTitle,
-                why: reframeWords.whyTitle,
-                evidence: reframeWords.evidenceTitle,
-              }[thought.kind]
-            }
-          </T>
-          <T as={title}>{thought.kind === "evidence" ? thought.text : `“${thought.text}”`}</T>
-        </>
-      )}
+    <View style={[styles.card, { backgroundColor: color.card, borderColor: color.line }]}>
+      <Spot name={art} size={alone ? 104 : 84} trim />
+      <T as={alone ? "title" : "heading"}>{title}</T>
+      <T style={reading}>{body}</T>
       {children}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  tall: { flexGrow: 1, gap: space.l },
-  page: {
-    borderRadius: radius.card,
-    borderWidth: 1,
-    padding: space.xl,
-    paddingBottom: space.xl + 4,
-    gap: space.m,
-  },
+  card: { borderRadius: radius.card, borderWidth: 1, padding: space.xl, gap: space.m },
+  note: { padding: space.xl, gap: space.m },
 });

@@ -1,4 +1,5 @@
 /** The word rules in docs/build/BRIEF.md §3, checked on every string in the practice tools. */
+import { howItWent, SORT_LADDER } from "@clearing/core";
 import type { SortPile, SortSession } from "@clearing/core";
 import * as maybe from "../maybe";
 import * as notebook from "../notebook";
@@ -31,17 +32,28 @@ const said: unknown[] = [
     ),
   ),
   pause.outcomeOptions("trip"),
+  pause.outcomeOptions("quick", true),
+  (["yes", "no", "unsure"] as const).map((answer) =>
+    pause.pauseHelpWords({ kind: "spot", answer, spot: answer === "yes" ? "hall hook" : "" }),
+  ),
+  pause.pauseHelpWords({ kind: "rule", id: "r", text: "Sleep on it" }),
   pause.waitingWords.comesUp(LATER, TODAY),
   [TODAY, "2026-12-04"].map((d) => pause.waitingWords.chosen(d, TODAY)),
   pause.waitingWords.done.longer("2027-01-06", TODAY),
-  (["first", "afterShort", "again", "longer", "harder", "gentler", "easeIn"] as const).map(
-    (reason) => sort.suggestionLine({ category: "junkMail", minutes: 15, reason }),
-  ),
+  (
+    ["first", "afterShort", "again", "longer", "harder", "shorter", "gentler", "easeIn"] as const
+  ).map((reason) => sort.suggestionLine({ minutes: 15, reason, idea: "junkMail" })),
   (
     [
       [7, 4, 1],
+      [9, 9, 6],
       [5, 5, 5],
+      [5, 6, 4],
       [3, 9, 8],
+      [2, 2, 2],
+      [2, 1, 3],
+      [2, 4, 6],
+      [null, 4, null],
       [3, null, null],
     ] as const
   ).flatMap(([predicted, peak, end]) =>
@@ -58,11 +70,17 @@ const said: unknown[] = [
           },
           piles,
           TODAY,
+          early,
         ),
       ),
     ),
   ),
   [0, 1, 12].map(sort.sortWords.sorting.timeSpoken),
+  [1, 12].map(sort.sortWords.sorting.timeReached.title),
+  sort.sortWords.area.size(10, "mixed"),
+  ["Workbench", ""].map((name) => sort.sortWords.guess.over(name, 2)),
+  [0, 1, 12].map((minutes) => sort.startedWords.ask({ minutes })),
+  [sort.startedWords.finished("Workbench"), sort.startedWords.gone("Workbench")],
   [0, 1, 12].map(sort.sortWords.sorting.pausedAt),
   [true, false].map(maybe.nextLabels),
   (["letGo", "keptSome", "waitMore"] as const).flatMap((outcome) =>
@@ -143,6 +161,24 @@ test("every finish says the same thing was done well, whatever was chosen", () =
   expect(waiting[1]).toContain("come up tomorrow");
 });
 
+test("what stands over the choices says back what they said, and leans no way", () => {
+  const spot = (answer: "yes" | "no" | "unsure") =>
+    pause.pauseHelpWords({ kind: "spot", answer, spot: "" });
+  for (const answer of ["yes", "no", "unsure"] as const)
+    expect(JSON.stringify(spot(answer))).toMatch(/You (said|weren’t sure)/);
+  expect(pause.pauseHelpWords({ kind: "rule", id: "r", text: "Sleep on it" })).toEqual({
+    label: "Your rule",
+    own: "Sleep on it",
+  });
+});
+
+test("waiting says so where a thing may be gone", () => {
+  const waiting = (mayBeGone: boolean) =>
+    pause.outcomeOptions("quick", mayBeGone).find((o) => o.value === "waiting")?.detail;
+  expect(waiting(true)).toContain("may be gone");
+  expect(waiting(false)).not.toContain("gone");
+});
+
 test("a session ends the same way whatever was kept, and claims only what was set up", () => {
   const session = { predicted: 5, peak: 4, end: 2, stoppedEarly: false } as const;
   const plan = { way: "donate", when: "2027-01-06", done: false } as const;
@@ -160,4 +196,19 @@ test("a session ends the same way whatever was kept, and claims only what was se
   // They said there was a Maybe pile and finished there: no box was saved, so none is promised.
   expect(finish(["maybe"], null, null).body.join(" ")).not.toContain("Maybe box");
   expect(finish(["maybe"], null, "b").body.join(" ")).toContain("Maybe box");
+});
+
+test("a small step down from a very hard one is not called calm, and a rise is not hidden", () => {
+  const line = (went: Pick<SortSession, "predicted" | "peak" | "end">) =>
+    sort.howItWentLine(howItWent(went)!);
+  expect(line({ predicted: 6, peak: 9, end: 2 })).toContain("it had come down to 2");
+  const little = line({ predicted: 6, peak: 9, end: 8 });
+  expect(little).toContain("It eased a little, to 8. That’s still a lot to feel.");
+  expect(line({ predicted: null, peak: 6, end: 6 })).toContain("you stayed with it");
+  expect(line({ predicted: null, peak: 5, end: 7 })).toContain("at its hardest at the end");
+  expect(line({ predicted: null, peak: 5, end: null })).toBe("The hardest moment was 5.");
+});
+
+test("a bit of everything is first, and the other kinds are in the order of the ladder", () => {
+  expect(Object.keys(sort.categoryLabels)).toEqual(["mixed", ...SORT_LADDER]);
 });

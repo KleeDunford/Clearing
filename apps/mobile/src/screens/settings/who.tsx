@@ -2,10 +2,9 @@ import { settings as words } from "@clearing/content/settings";
 import { patchMain, profileOf } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Button, Confirm, T } from "@/components";
+import { Button, Confirm, Section } from "@/components";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
-import { Section } from "./parts/section";
 
 const { who } = words;
 
@@ -26,8 +25,7 @@ export function Who() {
   }
 
   return (
-    <Section heading={who.heading}>
-      <T>{who.now[profile.audience]}</T>
+    <Section title={who.heading} note={who.now[profile.audience]}>
       <Button
         kind="secondary"
         label={who.change[profile.audience]}

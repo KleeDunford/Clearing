@@ -69,7 +69,10 @@ interface Tempted extends PausePrefill {
   then: Partial<PauseDraft> & Pick<PauseDraft, "outcome">;
 }
 
-/** Saturdays, and mornings, come up more than the rest: that is what Patterns should find. */
+/**
+ * Saturdays, and mornings, come up more than the rest. Three weeks are too few for Patterns to name
+ * them, which is as it would be for anybody.
+ */
 const TEMPTED: Tempted[] = [
   {
     on: [1, 0],
@@ -299,7 +302,7 @@ const RATED: { day: number; room: RoomName; use: RoomUse; note: string }[] = [
 /** What each evening was like. Null: no look-back that day. */
 const EVENINGS: (
   | (Pick<ReflectionDraft, "feelings" | "dayRating"> &
-      Partial<Pick<ReflectionDraft, "reframe" | "learned">>)
+      Partial<Pick<ReflectionDraft, "reframe" | "learned" | "keepThought">>)
   | null
 )[] = [
   { feelings: ["hopeful"], dayRating: 4 },
@@ -316,13 +319,23 @@ const EVENINGS: (
   { feelings: ["sad", "proud"], dayRating: 3, learned: "I can be sad and still do it" },
   { feelings: ["overwhelmed"], dayRating: 2 },
   { feelings: ["calm"], dayRating: 4 },
-  { feelings: ["sad"], dayRating: 2, reframe: "The letters stay. That’s allowed." },
+  {
+    feelings: ["sad"],
+    dayRating: 2,
+    reframe: "The letters stay. That’s allowed.",
+    keepThought: true,
+  },
   { feelings: ["calm", "hopeful"], dayRating: 4 },
   { feelings: ["proud"], dayRating: 5, learned: "The feeling goes down by itself" },
   null,
   { feelings: ["calm"], dayRating: 4 },
   { feelings: ["proud", "calm"], dayRating: 4 },
-  { feelings: ["hopeful"], dayRating: 4, reframe: "I liked looking. I didn’t need to have it." },
+  {
+    feelings: ["hopeful"],
+    dayRating: 4,
+    reframe: "I liked looking. I didn’t need to have it.",
+    keepThought: true,
+  },
 ];
 
 const NO_LESSON = [5, 9, 13];

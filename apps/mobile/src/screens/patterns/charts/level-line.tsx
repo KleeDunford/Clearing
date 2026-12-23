@@ -30,8 +30,8 @@ export function LevelLine({
   topWords: string;
   bottomWords: string;
   /** Dates, for the first and the latest point. */
-  from: string;
-  to: string;
+  from?: string;
+  to?: string;
   width: number;
   height?: number;
 }) {
@@ -76,7 +76,7 @@ export function LevelLine({
       <T as="small" tone="inkQuiet">
         {bottomWords}
       </T>
-      <Dates from={from} to={to} />
+      {from !== undefined && to !== undefined && <Dates from={from} to={to} />}
     </View>
   );
 }

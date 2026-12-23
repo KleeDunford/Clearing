@@ -31,7 +31,7 @@ export function Items({ block }: { block: Block<"items"> }) {
 }
 
 /** The one idea worth keeping from a card, under a stroke of the pen. */
-export function KeyIdea({ block }: { block: Block<"key"> }) {
+export function KeyIdea({ children }: { children: string }) {
   const { color } = useTheme();
   return (
     <View style={styles.key}>
@@ -45,7 +45,7 @@ export function KeyIdea({ block }: { block: Block<"key"> }) {
         />
       </Svg>
       <T as="heading" accessibilityRole="text">
-        {block.text}
+        {children}
       </T>
     </View>
   );

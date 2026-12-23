@@ -3,7 +3,7 @@ import { REFRAME_CARDS } from "@clearing/content/reframes";
 import { pauseReframes } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 import { Button, Chips } from "@/components";
 import { StepSwap } from "@/components/motion";
 import { store, useToday } from "@/data";
@@ -40,43 +40,32 @@ export function ThoughtsStep({ draft, set }: StepProps) {
     if (isNew) set({ reframesSeen: [...seen, page.id] });
   });
 
+  const more = at === pages.length - 1;
   return (
     <StepSwap stepKey={at} style={styles.step}>
       <ThoughtPage thought={page} about={draft.beliefs}>
         {page.kind === "own" || page.kind === "card" ? (
-          <View style={styles.helps}>
-            <Chips
-              single
-              label={page.kind === "card" ? page.card.title : page.text}
-              options={[{ value: page.id, label: words.helps }]}
-              value={draft.reframeHelped ? [draft.reframeHelped] : []}
-              onChange={([id = null]) => set({ reframeHelped: id })}
-            />
-          </View>
-        ) : null}
-      </ThoughtPage>
-      <View>
-        <Button
-          kind="quiet"
-          label={words.another}
-          onPress={() => setAt((at + 1) % pages.length)}
-          style={styles.link}
-        />
-        {at === pages.length - 1 ? (
-          <Button
-            kind="quiet"
-            label={words.more}
-            onPress={() => router.push("/reframes?from=pause")}
-            style={styles.link}
+          <Chips
+            single
+            label={page.kind === "card" ? page.card.title : page.text}
+            options={[{ value: page.id, label: words.helps }]}
+            value={draft.reframeHelped ? [draft.reframeHelped] : []}
+            onChange={([id = null]) => set({ reframeHelped: id })}
           />
         ) : null}
-      </View>
+      </ThoughtPage>
+      {/* After the last one the same button goes on to where the rest are. */}
+      <Button
+        kind="quiet"
+        label={more ? words.more : words.another}
+        onPress={() => (more ? router.push("/reframes?from=pause") : setAt(at + 1))}
+        style={styles.link}
+      />
     </StepSwap>
   );
 }
 
 const styles = StyleSheet.create({
   step: { gap: space.m },
-  helps: { marginTop: space.s },
   link: { alignSelf: "flex-start", paddingHorizontal: 0 },
 });

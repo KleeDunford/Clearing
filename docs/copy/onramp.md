@@ -45,7 +45,7 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
         - **title:** Your notes stay with you
         - **text:** They’re kept on this phone or computer. Clearing never sends them to the person you care about.
     - **button:** Start the first lesson
-  - **help:** Need help right now?
+  - **help:** Need someone to call?
 - **wishes:**
   - **title:** What would you do with a clear room?
   - **body:** Pick any you like, or write your own.

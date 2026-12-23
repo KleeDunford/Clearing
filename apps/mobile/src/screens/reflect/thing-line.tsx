@@ -1,6 +1,6 @@
 import { reflect } from "@clearing/content/reflect";
 import { StyleSheet, View } from "react-native";
-import { Icon, T, Tap } from "@/components";
+import { Icon, spoken, T, Tap, useSay } from "@/components";
 import { radius, space, useTheme } from "@/theme";
 
 /** One thing, written down. Tapping the words opens it. */
@@ -22,14 +22,16 @@ export function ThingLine({
     <View style={[styles.line, { borderBottomColor: color.line }]}>
       <Tap
         onPress={onOpen}
-        accessibilityLabel={[what, how, note].filter(Boolean).join(". ")}
+        accessibilityLabel={spoken(what, how, note)}
         accessibilityHint={reflect.changeItem}
         style={styles.words}
       >
         <T as="strong">{what}</T>
-        <T as="small" tone="inkSoft">
-          {how}
-        </T>
+        {how ? (
+          <T as="small" tone="inkSoft">
+            {how}
+          </T>
+        ) : null}
         {note ? (
           <T as="small" tone="gold" style={styles.note}>
             {note}
@@ -47,10 +49,11 @@ export function ThingLine({
  */
 export function TakenOff({ what, onPutBack }: { what: string; onPutBack: () => void }) {
   const { color } = useTheme();
+  useSay(reflect.removed(what));
   return (
     <View style={[styles.line, { borderBottomColor: color.line }]}>
       <View style={styles.words}>
-        <T as="small" tone="inkSoft" accessibilityLiveRegion="polite">
+        <T as="small" tone="inkSoft">
           {reflect.removed(what)}
         </T>
         <Tap onPress={onPutBack} style={styles.putBack}>

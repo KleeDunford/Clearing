@@ -8,12 +8,13 @@
  */
 import { checkInDueOn } from "../check-in";
 import { currentLesson } from "../course";
-import type { Lesson } from "../course";
+import type { Lesson, LessonReason } from "../course";
 import { applyChanges, list, patchMain, profileOf, put, settingsOf } from "../data";
 import { dueMaybeBoxes } from "../maybe";
-import { closingFor } from "../reflect";
+import { closingFor, unfinishedDay } from "../reflect";
 import { laterQuestions, onrampStarted, practiceDates } from "../roadmap";
 import { roomToRate } from "../rooms";
+import { safetyForToday } from "../safety";
 import { addDays, DAY_CUTOFF_HOUR, dayPartFor, daysBetween, journalDateFor } from "../time";
 import type {
   Change,
@@ -28,21 +29,19 @@ import type {
   SortSession,
   WayOut,
 } from "../types";
-import { lookBackBegun, nameFor, placeLeft, withoutASpot } from "./half-done";
+import { nameFor, placeLeft, withoutASpot } from "./half-done";
 import type { PlaceLeft } from "./half-done";
-import { safetyOnToday } from "./safe-way";
 import { theirNext } from "./theirs";
 import type { TheirAction } from "./theirs";
 
 export { sayWhereItIs, unsayWhereItIs } from "./half-done";
 export { lineFor } from "./lines";
-export { leaveSafetyToday, markSafetyStep, nextSafetyStep, safetyOnToday } from "./safe-way";
 
 export type TodayAction =
   | { kind: "welcome"; route: "/welcome"; started: boolean }
   /** Something unsafe at home, until it is fixed. It is answered in place, or on its own page. */
   | { kind: "safety"; route: string; item: SafetyItem }
-  | { kind: "lesson"; route: string; dayId: Id; started: boolean }
+  | { kind: "lesson"; route: string; dayId: Id; started: boolean; reason: LessonReason }
   /** `started`: some of it is written and not saved yet. */
   | { kind: "lookBack"; route: string; date: DateKey; started?: boolean }
   /** Yesterday can still be written until tonight's turnover. */
@@ -137,6 +136,7 @@ export function todayPlan(data: Data, now: Ms, days: readonly Lesson[]): TodayPl
           route: `/course/${next.day.id}`,
           dayId: next.day.id,
           started: next.status === "inProgress",
+          reason: next.reason,
         },
       ]
     : [];
@@ -148,14 +148,14 @@ export function todayPlan(data: Data, now: Ms, days: readonly Lesson[]): TodayPl
     kind: "lookBack",
     route: `/reflect/${today}`,
     date: today,
-    started: !lookedBack && lookBackBegun(data, today),
+    started: !lookedBack && begun(data, today),
   };
   if (hardDay(data, today))
     return lookedBack
       ? plan("hard", rest("tomorrow"))
       : plan("hard", rest(evening ? "tomorrow" : "evening"), [lookBack]);
 
-  const item = safetyOnToday(data, today);
+  const item = safetyForToday(data, today);
   const safety: TodayAction[] = item
     ? [{ kind: "safety", route: `/safety?item=${item}`, item }]
     : [];
@@ -176,7 +176,8 @@ export function todayPlan(data: Data, now: Ms, days: readonly Lesson[]): TodayPl
       : plan("quiet", rest("evening"), [...quiet, lookBack]);
   }
 
-  const left = [...yesterday(data, today), ...placeAction(data, today)];
+  const lastNight = yesterday(data, today);
+  const left = [...lastNight, ...placeAction(data, today)];
   const check = checkIn(data, today);
   const waiting = actions([...due, ...check].filter((d) => !isFresh(d)));
 
@@ -193,7 +194,7 @@ export function todayPlan(data: Data, now: Ms, days: readonly Lesson[]): TodayPl
   const fresh = actions(due.filter(isFresh));
   if (evening)
     return lookedBack
-      ? plan("done", rest("tomorrow"), [...safety, ...yesterday(data, today)])
+      ? plan("done", rest("tomorrow"), [...safety, ...lastNight])
       : plan("evening", lookBack, [
           ...safety,
           ...left,
@@ -217,12 +218,14 @@ export function todayPlan(data: Data, now: Ms, days: readonly Lesson[]): TodayPl
   if (lookedBack)
     return plan("done", rest("tomorrow"), [...safety, ...left, ...ask, ...open, ...waiting]);
 
-  // With nothing else to lead, the safety step does.
-  const [first = safety[0], ...others] = open;
-  const begun = lookBack.started ? [lookBack] : [];
+  // Words they left behind come before anything new: their page is open until tonight. With nothing
+  // else to lead, the safety step does.
+  const unfinished = lastNight.filter((a) => a.kind === "yesterday" && a.started);
+  const [first = safety[0], ...others] = [...unfinished, ...open];
+  const half = lookBack.started ? [lookBack] : [];
   const rows = [
     ...safety,
-    ...begun,
+    ...half,
     ...left,
     ...others.filter((a) => fresh.includes(a)),
     ...ask,
@@ -416,11 +419,14 @@ function checkIn(data: Data, today: DateKey): Due[] {
 function yesterday(data: Data, today: DateKey): TodayAction[] {
   const date = addDays(today, -1);
   const used = datesUsed(data);
-  const started = lookBackBegun(data, date);
+  const started = begun(data, date);
   return !data.reflections[date] && (started || used.has(date) || used.has(addDays(date, -1)))
     ? [{ kind: "yesterday", route: `/reflect/${date}`, date, started }]
     : [];
 }
+
+/** Whether a look-back for this day was started and not saved. */
+const begun = (data: Data, date: DateKey) => unfinishedDay(data, date) !== null;
 
 function datesUsed(data: Data): Set<DateKey> {
   return new Set([

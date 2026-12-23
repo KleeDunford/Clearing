@@ -149,7 +149,7 @@ For the owner to change and approve. Nothing here has been published.
 - **Short description, Google:** Small, kind steps for bringing less in and letting go, at your own pace. (72)
 - **Category:** Health & Fitness is the plain answer, and it brings the medical device question above. The nearest app, Unburied (`name-check.md`), is in Lifestyle.
 - **Closing lines, both stores:** Clearing is self-help. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. For decisions about your health, talk to a doctor or another health professional.
-- **Note to reviewers:** No sign-in is needed, and every tool opens from the start. One lesson opens each day, and visitors come to the glade after an evening look-back, so the first day shows part of the app. Entries stay on the device.
+- **Note to reviewers:** No sign-in is needed, and every tool and lesson opens from the start. Visitors come to the glade after an evening look-back, so the first day shows part of the app. Entries stay on the device.
 
 **Long description, both stores** (a first draft, under the limit of 4,000):
 

@@ -1,8 +1,8 @@
 /** Every word in the Sort session (S4). */
-import { discomfortGap, VERY_HARD_END } from "@clearing/core";
+import { howItWent, VERY_HARD_END } from "@clearing/core";
 import type {
   DateKey,
-  DiscomfortGap,
+  HowItWent,
   Rating10,
   SortCategory,
   SortPile,
@@ -15,20 +15,23 @@ import type { Labels } from "../pause";
 
 /* ------------------------------------------------------------- lists of choices */
 
+/** "A bit of everything" is first and chosen. The rest are in the order of core's ladder. */
 export const categoryLabels: Labels<SortCategory> = {
+  mixed: { label: "A bit of everything", detail: "Whatever is in that spot" },
   rubbish: { label: "Trash", detail: "Wrappers, broken bits, empty bottles" },
-  packaging: { label: "Boxes and packaging", detail: "Cardboard, jars, bags, wrapping" },
   junkMail: { label: "Junk mail", detail: "Flyers, old catalogs, envelopes" },
+  packaging: { label: "Boxes and packaging", detail: "Cardboard, jars, bags, wrapping" },
   expiredFood: { label: "Expired food", detail: "Cans, spices, the back of the fridge" },
   clothes: { label: "Clothes", detail: "Things that don’t fit, spares, old shoes" },
   kitchen: { label: "Kitchen things", detail: "Mugs, pans, lids, gadgets" },
+  papers: { label: "Papers", detail: "Letters, bills, receipts, magazines" },
   books: { label: "Books", detail: "Read, started, or saved for one day" },
   electronics: { label: "Cables and electronics", detail: "Chargers, old phones, remotes" },
-  craft: { label: "Craft and hobby things", detail: "Yarn, fabric, tools, paint" },
-  papers: { label: "Papers", detail: "Letters, bills, receipts, magazines" },
+  tools: { label: "Tools and hardware", detail: "Screws, spare parts, hand tools" },
+  craft: { label: "Craft and hobby things", detail: "Yarn, fabric, kits, fishing gear" },
+  furniture: { label: "Furniture", detail: "A chair to fix, a spare table, lamps" },
   gifts: { label: "Gifts", detail: "Things people gave you" },
   keepsakes: { label: "Keepsakes", detail: "Photos, letters, things that were someone’s" },
-  mixed: { label: "A bit of everything", detail: "Whatever is in that spot" },
 };
 export const pileLabels: Labels<SortPile> = {
   keep: { label: "Keep", detail: "It stays, and gets a place." },
@@ -52,14 +55,14 @@ const wayPhrase: Record<WayOut, string> = {
   sell: "to sell",
   return: "to take back to the store",
 };
-export const minutesLabel = (minutes: number) => `${minutes} minutes`;
+export const minutesLabel = (minutes: number) =>
+  `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
 
-/** Why this session is on offer. It is an offer: once they pick something else, it goes away. */
-export function suggestionLine({ category, minutes, reason }: SortSuggestion): string {
-  const kind = categoryLabels[category].label.toLowerCase();
+/** Why this length is on offer. It is an offer: once they pick another, it goes away. */
+export function suggestionLine({ minutes, reason, idea }: SortSuggestion): string {
   switch (reason) {
     case "first":
-      return "Start tiny: two minutes, with things that carry the least feeling.";
+      return "Start tiny. Two minutes counts the same as a long one.";
     case "afterShort":
       return "You’ve done two minutes. Ten is a good next size.";
     case "again":
@@ -67,19 +70,64 @@ export function suggestionLine({ category, minutes, reason }: SortSuggestion): s
     case "longer":
       return `The last two like this ended fairly calm. If you like, try ${minutesLabel(minutes)} this time.`;
     case "harder":
-      return `The last two like this ended fairly calm. If you like, the next kind to try is ${kind}.`;
+      return `The last two like this ended fairly calm. If you like, the next kind to try is ${kindInside(idea ?? "mixed")}.`;
+    case "shorter":
+      return "A shorter one this time, if you like.";
     case "gentler":
-      return "Last time was a hard one, so here’s something gentler. That isn’t going backward.";
+      return "Last time was a hard one, so here’s a shorter one. That isn’t going backward.";
     case "easeIn":
       return "Here’s a short one to ease back in.";
   }
 }
+const kindInside = (category: SortCategory) => categoryLabels[category].label.toLowerCase();
+
+/* ---------------------------------------------------------------------- places */
+
+/** What a spot is called: their words for it, or the room it is in. Blank when they gave neither. */
+export const placeName = (place: { area: string }, roomName?: string) =>
+  place.area.trim() || roomName?.trim() || "";
+
+/** "3 minutes so far". */
+const soFar = (minutes: number) =>
+  minutes < 1 ? "Under a minute so far" : `${minutesLabel(minutes)} so far`;
+
+/** A spot they began and left (`startedPlaces` in core), wherever it is offered. The name is its title. */
+export const startedWords = {
+  /** Over the list in the next sort. */
+  title: "Go again?",
+  line: ({ minutes }: { minutes: number }) => soFar(minutes),
+  /** Under the name, where no title over it asks. */
+  ask: ({ minutes }: { minutes: number }) => `${soFar(minutes)}. Go again?`,
+  finished: (name: string) => `“${name}” is finished`,
+  /** Once it is off the list. */
+  gone: (name: string) => `“${name}” is off this list.`,
+  putBack: "Put it back",
+};
+
+/** What they wrote after a sort, each under the question it answers. */
+export const sortNotes = ({ hardest, easier }: Pick<SortSession, "hardest" | "easier">) =>
+  [
+    { label: sortWords.notes.hardestLabel, text: hardest.trim() },
+    { label: sortWords.notes.easierLabel, text: easier.trim() },
+  ].filter((note) => note.text);
 
 /* --------------------------------------------------------------------- the steps */
 
 export const sortWords = {
   ...flowWords,
-  resume: { ...flowWords.resume, title: "You started sorting" },
+  resume: {
+    title: "You started sorting",
+    /** What they did there is kept either way, and the spot is offered again. */
+    body: "Go on from there, or pick another spot. This one will wait for you.",
+    carryOn: "Go on from there",
+    startOver: "Pick another spot",
+  },
+  /** For one that never got as far as sorting. */
+  resumeEarly: {
+    ...flowWords.resume,
+    title: "You started sorting",
+    body: "You can go on from there, or start over.",
+  },
 
   area: {
     title: "Pick one small area",
@@ -87,43 +135,58 @@ export const sortWords = {
     areaLabel: "Where?",
     areaPlaceholder: "Such as a drawer",
     roomLabel: "Which room is it in?",
-    categoryLabel: "What kind of things?",
+    /** "10 minutes, a bit of everything": one row, with the way to change both. */
+    size: (minutes: number, category: SortCategory) =>
+      `${minutesLabel(minutes)}, ${kindInside(category)}`,
     change: "Change",
+    sizeTitle: "How long, and what kind?",
     minutesLabel: "About how long?",
+    categoryLabel: "What kind of things?",
+    sizeDone: "Done",
   },
+  /** For a room that isn't on their list yet. */
   guess: {
+    /** Over the title: "Workbench, 10 minutes". */
+    over: (name: string, minutes: number) =>
+      [name, minutesLabel(minutes)].filter(Boolean).join(", "),
     title: "Guess how it will feel",
     help: "How uncomfortable will it be? Afterward, you can see how close you were.",
     ratingLabel: "Your guess",
     low: "not at all",
     high: "the most I can imagine",
-    /** In place of the button, until there is a guess. */
-    skip: "Start without a guess",
     next: "Start sorting",
+    skip: "Start without a guess",
   },
   /** Up for ten minutes or more, and read from a step away. */
   sorting: {
     title: "Put each thing in a pile",
-    help: "Start with the easiest one you can see.",
-    tipsTitle: "A few tips",
+    help: "Make three piles in the room. Start with the easiest thing you can see.",
+    /** The drawing of the three piles, for whoever can't see it. */
+    pilesLabel: "The three piles",
+    timeSpoken: soFar,
+    pausedAt: (minutes: number) => (minutes < 1 ? "Paused" : `Paused at ${minutesLabel(minutes)}`),
+    pauseTime: "Pause",
+    startTime: "Go on",
+    /** Takes the place of the title once the time they picked has gone by. Said aloud as well. */
+    timeReached: {
+      title: (minutes: number) => `That’s your ${minutesLabel(minutes)}`,
+      help: "Stop here, or keep going if you want to.",
+    },
+    /** One row for all of it. */
+    helpWith: {
+      open: "Help with this",
+      detail: "One thing you’re stuck on, a few tips, and what to be careful with",
+      tipsTitle: "A few tips",
+    },
     tips: [
       "Take from the top of a pile. Leave anything heavy, or higher than your shoulder.",
       "For each thing you keep, ask where it will live.",
       "If it’s the same kind of thing as the last one, use the same answer.",
-      "If you go around in circles on something, it’s a Maybe. Put it in the box and move on.",
+      "If you go around in circles on something, it’s a Maybe. Put it in that pile and move on.",
       "Feeling bad for a while is normal. It tends to rise, and then ease.",
     ],
-    timeSpoken: (minutes: number) =>
-      minutes < 1
-        ? "Less than a minute so far"
-        : `${minutes} ${minutes === 1 ? "minute" : "minutes"} so far`,
-    pausedAt: (minutes: number) =>
-      minutes < 1 ? "Paused" : `Paused at ${minutes} ${minutes === 1 ? "minute" : "minutes"}`,
-    pauseTime: "Pause",
-    startTime: "Go on",
-    /** Appears quietly once the planned time has gone by. No sound. */
-    timeReached: "You’ve done the time you picked. Stop here, or keep going if you want to.",
     stuck: "I’m stuck on one thing",
+    stuckDetail: "Some ways to look at it",
     done: "I’m done sorting",
     tooMuch: {
       open: "It’s too much right now",
@@ -134,35 +197,42 @@ export const sortWords = {
       rest: "Take a break",
     },
   },
+  /** One thing they can't decide about, in the middle of a sort. */
+  stuck: {
+    ask: "What makes it hard?",
+    askHelp: "Pick what fits best, or skip it.",
+    /** Always the first thought. */
+    keep: {
+      title: "You can keep this",
+      body: "Put it with the things that stay, and go on to the next one. Keeping it is a decision too.",
+    },
+  },
   after: {
     title: "How was it?",
     help: "How uncomfortable did it get, and how is it now?",
-    peakLabel: "The hardest moment",
+    peakLabel: "Hardest moment",
     endLabel: "Right now",
     low: "not at all",
     high: "the most I can imagine",
-    pilesLabel: "Which piles do you have? Pick any that fit.",
     toEnd: "Finish here",
-    /** Under the second rating while it is still high (`isStillHard`), with a link to Help. */
+    /** Under the glasses while the second is still high (`isStillHard`), with a link to Help. */
     stillHard: "That’s a lot to be feeling. Take your time. There’s help here if you want it.",
     helpLink: "See ways to get help",
   },
-  /** The guess against what happened: over the drawing, and on it. */
-  gap: {
-    title: "How it went",
-    guess: "Your guess",
-    hardest: "Hardest moment",
-    now: "Right now",
+  piles: {
+    title: "Which piles do you have?",
+    help: "Pick any that fit.",
   },
   notes: {
     title: "What did you notice?",
-    /** Under the title, over the questions. */
-    intro: "A few words for later. Skip it if you’re tired.",
+    /** Where it goes is said, because that is where they will look for it. */
+    help: "A few words for later. They’re kept with this day and with the room.",
     hardestLabel: "What was hardest?",
     hardestPlaceholder: "Such as a blue cup",
     easierLabel: "What was easier than you expected?",
     easierPlaceholder: "Such as odd socks",
     beliefsLabel: "What made it hard? Pick any that fit.",
+    save: "Save",
   },
   plan: {
     title: "The let-go pile",
@@ -174,6 +244,8 @@ export const sortWords = {
     week: "In a week",
     ownDate: "Pick a day",
     next: "Save the plan",
+    /** On a press of the button above before there is a way out. */
+    missing: "Pick how it leaves first.",
     skip: "No plan for now",
   },
   maybe: {
@@ -182,18 +254,66 @@ export const sortWords = {
     next: "Save the box",
     skip: "No box this time",
   },
+  /** The last page. What they were not asked is offered there, one thing at a time. */
+  done: {
+    /** The guess and what happened, as glasses of water. */
+    guess: "Your guess",
+    hardest: "Hardest moment",
+    now: "Right now",
+    offer: {
+      after: { title: "Say how it was", detail: "How it felt, and which piles you have" },
+      notes: { title: "Write a few words about it", detail: "What was hardest, what was easier" },
+    },
+    /** A box to tick. Ticked for them when they stop in the middle. */
+    unfinished: "There’s more to do here",
+    unfinishedDetail: "This spot will be offered again when you sort.",
+    button: "Done",
+  },
 };
 
 /* ------------------------------------------------------------------- the finish */
 
-/** The guess against what happened, said plainly whichever way it went. */
-export function gapLine({ predicted, peak, end, easierBy, fellBy }: DiscomfortGap): string {
-  const landed = fellBy && end !== null ? ` By the end it had come down to ${end}.` : "";
+/** What happened, said plainly whichever way it went: the guess first, then where it got to. */
+export function howItWentLine({ predicted, peak, end, easierBy, eased }: HowItWent): string {
+  return [felt(predicted, peak, easierBy), end === null || !eased ? "" : landed(eased, end)]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function felt(predicted: Rating10 | null, peak: Rating10, easierBy: number | null) {
+  if (predicted === null || easierBy === null) return `The hardest moment was ${peak}.`;
   if (easierBy > 0)
-    return `You guessed ${predicted}. The hardest moment was ${peak}, so it was easier than you expected.${landed}`;
-  if (easierBy === 0)
-    return `You guessed ${predicted}, and the hardest moment was ${peak}.${landed}`;
-  return `You guessed ${predicted}, and it got up to ${peak}. It was harder than you expected, and that’s worth knowing.${landed}`;
+    return `You guessed ${predicted}. The hardest moment was ${peak}, so it was easier than you expected.`;
+  if (easierBy === 0) return `You guessed ${predicted}, and that’s what the hardest moment was.`;
+  return `You guessed ${predicted}, and it got up to ${peak}. It was harder than you expected, and that’s worth knowing.`;
+}
+
+/** From here up, a number at the end is still a lot to feel, and the words don't call it easy. */
+const STILL_A_LOT = 5;
+
+/** Nothing here makes a small step sound like a big one, or a high number sound like calm. */
+function landed(eased: NonNullable<HowItWent["eased"]>, end: Rating10): string {
+  const high = end >= STILL_A_LOT;
+  switch (eased) {
+    case "lot":
+      return high
+        ? `It had come down to ${end} by the end. It often goes on easing after you stop.`
+        : `By the end it had come down to ${end}.`;
+    case "little":
+      return high
+        ? `It eased a little, to ${end}. That’s still a lot to feel. It often goes on easing after you stop.`
+        : `It eased a little, to ${end}.`;
+    case "stayed":
+      return high
+        ? "It was still there at the end. Sometimes it takes longer than one sort to ease, and you stayed with it."
+        : end
+          ? "It stayed about there."
+          : "";
+    case "rose":
+      return high
+        ? "It was at its hardest at the end. That can happen when you’re tired, and stopping was a good choice."
+        : "It was at its hardest at the end.";
+  }
 }
 
 type Finished = Pick<
@@ -201,20 +321,30 @@ type Finished = Pick<
   "predicted" | "peak" | "end" | "stoppedEarly" | "letGoPlan" | "maybeBoxId"
 >;
 
-/** The last screen. It opens the same way whatever was kept or let go, then says what comes next. */
+/**
+ * The last screen. It opens the same way whatever was kept or let go, then says what comes next.
+ * `rest`: they stopped because it was too much, so there is only the kind part.
+ */
 export function sortFinish(
   session: Finished,
   piles: readonly SortPile[],
   today: DateKey,
+  rest = false,
 ): { title: string; body: string[]; offerHelp: boolean } {
-  const gap = discomfortGap(session);
+  const went = howItWent(session);
   const stillHard = isStillHard(session.end);
   const body = [
-    session.stoppedEarly
-      ? "You picked one small area, you worked on it, and you stopped when you were ready. That’s the practice."
-      : "You picked one small area, and you sorted. That’s the practice.",
+    rest
+      ? "You picked one small area, you worked on it, and you stopped when you needed to. That counts the same."
+      : session.stoppedEarly
+        ? "You picked one small area, you worked on it, and you stopped when you were ready. That’s the practice."
+        : "You picked one small area, and you sorted. That’s the practice.",
   ];
-  if (gap) body.push(gapLine(gap));
+  if (rest && !went)
+    body.push(
+      "Now something warm to drink, if you like. The piles can wait. If one is where someone could trip on it, move that first.",
+    );
+  if (went) body.push(howItWentLine(went));
   body.push(...pileLines(session, piles, today));
   if (stillHard)
     body.push(
@@ -245,4 +375,3 @@ function pileLines(
     lines.push("What you kept, you kept on purpose. That’s deciding too.");
   return lines;
 }
-export const sortFinishDone = "Done";

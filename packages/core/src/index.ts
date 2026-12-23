@@ -13,18 +13,21 @@ export * from "./rooms";
 export * from "./safety";
 export * from "./check-in";
 export * from "./course";
+export * from "./course/facts";
 export * from "./roadmap";
 export * from "./today";
 export * from "./reflect";
 export {
   exportData,
   importChanges,
+  importInto,
   MIGRATIONS,
   parseBackup,
   PORTABLE,
   readRecord,
   type Backup,
   type BackupProblem,
+  type BackupStart,
   type ParsedBackup,
 } from "./backup";
 export {

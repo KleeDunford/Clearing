@@ -6,8 +6,8 @@
  * Every rule can be called twice and pays once. Nothing is ever taken away for being away (I3).
  */
 import { gladeOf, list, patchMain, profileOf, put } from "../data";
-import { hash } from "../random";
-import { addDays, journalDateFor } from "../time";
+import { draw, hash } from "../random";
+import { addDays, daysBetween, journalDateFor } from "../time";
 import type {
   AreaId,
   Change,
@@ -21,25 +21,24 @@ import type {
   VisitorId,
 } from "../types";
 import {
+  earnJournalDay,
+  earnPracticeDays,
+  giftGiven,
+  giftOf,
+  giftsDue,
   journalDays,
-  milestoneOf,
-  payJournalDay,
-  payStep,
-  practiceCount,
   seedBalance,
   spend,
-  stepAfter,
-  unpaidSteps,
-  type MilestoneKind,
 } from "./seeds";
 import {
+  BIRD_DAYS,
   BLOOM_DAYS,
   FLOWERS,
-  MAX_PATCHES,
   MOST_HERE,
   NOT_FOR_DINNER,
   PARTS,
   PRICES,
+  SELF_SOWN_REST_DAYS,
   VISITOR_NAMES,
   VISITORS,
   type FlowerName,
@@ -49,72 +48,126 @@ import {
 import { chaptersHeard, drawVisits, latestArrivals } from "./visits";
 
 export {
+  BIRD_DAYS,
   BLOOM_DAYS,
   FLOWERS,
-  MAX_PATCHES,
   PARTS,
   PRICES,
   THINGS,
+  TIN,
   VISITOR_NAMES,
   VISITORS,
 } from "./tables";
 export type { FlowerName, PartName, ThingName, VisitorName } from "./tables";
-export { journalDays, practiceCount, seedBalance } from "./seeds";
-export type { MilestoneKind } from "./seeds";
+export { journalDays, seedBalance } from "./seeds";
 export { chaptersHeard } from "./visits";
 
-/* ----------------------------------------------------------------- earning */
+/* ------------------------------------------------------- what comes by itself */
+
+/** Planted tomorrow happens too: someone flew west after planting them. */
+function inBloom(glade: Glade, today: DateKey): Glade["flowers"] {
+  const out = glade.flowers.filter((f) => f.plantedOn <= addDays(today, 1) && f.until >= today);
+  // Two devices can have planted the same kind. It is one patch, and the later date holds.
+  return out.filter(
+    (f, i) =>
+      !out.some(
+        (o, j) => o.kind === f.kind && (o.until > f.until || (o.until === f.until && j < i)),
+      ),
+  );
+}
+
+const planted = (glade: Glade, kind: string, today: DateKey): Glade => ({
+  ...glade,
+  flowers: [
+    ...inBloom(glade, today).filter((f) => f.kind !== kind),
+    { kind, plantedOn: today, until: addDays(today, BLOOM_DAYS) },
+  ],
+});
+
+/** Flowers nobody planted: a kind that isn't out, or two more weeks for the patch nearest its end. */
+function sow(glade: Glade, today: DateKey): Glade {
+  const out = inBloom(glade, today);
+  const free = FLOWERS.filter((kind) => !out.some((f) => f.kind === kind));
+  const kind =
+    free[Math.floor(draw(glade.salt, today, "flowers") * free.length)] ??
+    [...out].sort((a, b) => (a.until < b.until ? -1 : 1))[0]!.kind;
+  return planted(glade, kind, today);
+}
+
+/** Seeds with no room in the tin: flowers, while there is a kind that isn't out, a patch at a time. */
+function sowWhatIsOver(glade: Glade, today: DateKey): Glade {
+  const out = inBloom(glade, today);
+  const resting = out.some((f) => daysBetween(f.plantedOn, today) < SELF_SOWN_REST_DAYS);
+  return resting || out.length === FLOWERS.length ? glade : sow(glade, today);
+}
 
 const nextClosedPart = (areas: readonly AreaId[]) => PARTS.find((p) => !areas.includes(p));
 
-/** Pays a journal date once, refills the spring, and draws the night's visitors. */
-export function rewardReflection(data: Data, date: DateKey, now: Ms): Change[] {
+/**
+ * What the clearing gives without being asked: the next path, and flowers once every path is open.
+ * So whatever has opened a path before, a better room and a promised evening always bring something.
+ */
+function gift(glade: Glade, today: DateKey): Glade {
+  const part = nextClosedPart(glade.areas);
+  return part ? { ...glade, areas: [...glade.areas, part] } : sow(glade, today);
+}
+
+/* ----------------------------------------------------------------- earning */
+
+/**
+ * Pays a journal date once, refills the spring, and draws the night's visitors. `writtenAt` is for a
+ * look-back that was left unfinished, and saved by itself when its day had closed.
+ */
+export function rewardReflection(data: Data, date: DateKey, now: Ms, writtenAt = now): Change[] {
   const today = journalDateFor(now);
-  if (date !== today && date !== addDays(today, -1)) return [];
+  const written = journalDateFor(writtenAt);
+  if (date !== written && date !== addDays(written, -1)) return [];
   if (data.ledger[`jg:${date}`]) return [];
 
-  const steps = unpaidSteps(data, "journal", journalDays(data) + 1);
   const old = gladeOf(data);
-  const areas = [...old.areas];
-  for (const step of steps) {
-    const part = step.opensPart && nextClosedPart(areas);
-    if (part) areas.push(part);
-  }
   // Filling in yesterday after today keeps the later date. So does an evening written before a
   // flight west, where the same date comes round again. Nothing later than that is kept: it would
   // come from a clock that was once set ahead.
   const full = addDays(date, 1);
   const kept = old.springUntil !== null && old.springUntil <= addDays(today, 2);
-  const glade: Glade = {
+  let glade: Glade = {
     ...old,
-    areas,
     springUntil: kept && old.springUntil! > full ? old.springUntil : full,
     // From records that are already saved, so trying again after a failed save gives the same wood.
     salt:
       old.salt ||
       hash(date, profileOf(data).createdAt, data.reflections[date]?.createdAt ?? now).toString(36),
   };
+  const gifts = giftsDue(data, journalDays(data) + 1);
+  for (let i = 0; i < gifts.length; i++) glade = gift(glade, today);
+  const { changes, over } = earnJournalDay(data, date, now);
+  if (over) glade = sowWhatIsOver(glade, today);
   return [
-    ...payJournalDay(data, date, now),
-    ...steps.map((s) => payStep("journal", s, now)),
+    ...changes,
+    ...gifts.map((at) => giftGiven(at, now)),
     ...drawVisits(data, glade, date, now).map((v) => put("visits", v)),
     patchMain(data, "glade", { ...glade, meal: null }, now),
   ];
 }
 
-/** Pays any practice milestone reached by the finished Pauses and Sort sessions in `data`. */
+/** One seed for a day with a Pause or a Sort session in it. Call it after each is saved. */
 export function rewardPractice(data: Data, now: Ms): Change[] {
-  return unpaidSteps(data, "practice", practiceCount(data)).map((s) => payStep("practice", s, now));
+  const { changes, over } = earnPracticeDays(data, now);
+  const { flowers } = gladeOf(data);
+  const glade = over ? sowWhatIsOver(gladeOf(data), journalDateFor(now)) : null;
+  return glade && glade.flowers !== flowers
+    ? [...changes, patchMain(data, "glade", { flowers: glade.flowers }, now)]
+    : changes;
 }
 
 /**
- * Opens the next part of the clearing after a room is rated better than its earlier best (I6).
- * A day's last rating is the one that counts, so correcting a slip of the finger opens nothing.
+ * A gift each time a room is rated better than its earlier best (I6). A day's last rating is the
+ * one that counts, so correcting a slip of the finger opens nothing.
  */
 export function rewardRoomBetter(data: Data, now: Ms): Change[] {
-  const glade = gladeOf(data);
-  const areas = [...glade.areas];
-  const rewarded = [...(glade.roomsRewarded ?? [])];
+  let glade = gladeOf(data);
+  const before = glade.roomsRewarded ?? [];
+  const rewarded = [...before];
   const byRoom = new Map<string, Map<DateKey, number>>();
   for (const r of list(data, "roomRatings")) {
     const days = byRoom.get(r.roomId) ?? new Map<DateKey, number>();
@@ -124,32 +177,16 @@ export function rewardRoomBetter(data: Data, now: Ms): Change[] {
     let best: number | null = null;
     for (const [date, use] of [...days].sort(([a], [b]) => (a < b ? -1 : 1))) {
       const key = `${roomId}:${date}`;
-      const part = nextClosedPart(areas);
-      if (best !== null && use > best && part && !rewarded.includes(key)) {
-        areas.push(part);
+      if (best !== null && use > best && !rewarded.includes(key)) {
+        glade = gift(glade, journalDateFor(now));
         rewarded.push(key);
       }
       best = Math.max(best ?? 0, use);
     }
   }
-  if (areas.length === glade.areas.length) return [];
-  return [patchMain(data, "glade", { areas, roomsRewarded: rewarded }, now)];
-}
-
-export interface NextMilestone {
-  kind: MilestoneKind;
-  /** The count it comes at, and the count now. */
-  at: number;
-  have: number;
-  seeds: number;
-  opensPart: boolean;
-}
-/** There is always a next one, for both kinds. */
-export function nextMilestone(data: Data, kind: MilestoneKind): NextMilestone {
-  const have = kind === "journal" ? journalDays(data) : practiceCount(data);
-  const step = stepAfter(kind, have);
-  const opensPart = Boolean(step.opensPart && nextClosedPart(gladeOf(data).areas));
-  return { kind, at: step.at, have, seeds: step.seeds, opensPart };
+  if (rewarded.length === before.length) return [];
+  const { areas, flowers } = glade;
+  return [patchMain(data, "glade", { areas, flowers, roomsRewarded: rewarded }, now)];
 }
 
 export interface RewardSummary {
@@ -157,21 +194,28 @@ export interface RewardSummary {
   springFilled: boolean;
   /** Who came, the one with a story first. */
   visitors: VisitorId[];
-  milestones: { kind: MilestoneKind; at: number }[];
+  /** How many evenings that makes in all, when it is one that brings a gift. */
+  evenings: number | null;
+  /** Paths that opened, and flowers that came up, by themselves. */
   parts: AreaId[];
+  flowers: string[];
 }
 /** What a reward changed, for the one line at the end of a flow. Words: content/glade. */
 export function rewardSummary(before: Data, after: Data): RewardSummary {
-  const earned = list(after, "ledger").filter((e) => !before.ledger[e.id] && e.amount > 0);
+  const earned = list(after, "ledger").filter((e) => !before.ledger[e.id] && e.amount >= 0);
   const [was, is] = [gladeOf(before), gladeOf(after)];
+  const evenings = earned.flatMap((e) => giftOf(e) ?? []);
   return {
     seeds: earned.reduce((sum, e) => sum + e.amount, 0),
     springFilled: is.springUntil !== was.springUntil,
     visitors: storyFirst(list(after, "visits").filter((v) => !before.visits[v.id])).map(
       (v) => v.visitorId,
     ),
-    milestones: earned.flatMap((e) => milestoneOf(e) ?? []),
+    evenings: evenings.length ? Math.max(...evenings) : null,
     parts: is.areas.filter((a) => !was.areas.includes(a)),
+    flowers: is.flowers
+      .filter((f) => !was.flowers.some((old) => old.kind === f.kind && old.until === f.until))
+      .map((f) => f.kind),
   };
 }
 
@@ -266,11 +310,13 @@ export function passOnThing(
   ];
 }
 
-/* ------------------------------------------------ what seeds buy: it passes */
+/* ------------------------------------------------ what seeds become: it passes */
 
 export interface SeedChoices {
-  /** Flowers that can be planted: not in bloom now, and a patch is free. */
+  /** Flowers that can be planted: the kinds that aren't in bloom. */
   flowers: FlowerName[];
+  /** The small birds aren't here already. */
+  birds: boolean;
   /** Visitors who can be cooked for: met before, and no meal is out. */
   guests: VisitorName[];
   /** Parts still closed. */
@@ -281,8 +327,8 @@ export function seedChoices(data: Data, today: DateKey): SeedChoices {
   const glade = gladeOf(data);
   const bloom = inBloom(glade, today);
   return {
-    flowers:
-      bloom.length < MAX_PATCHES ? FLOWERS.filter((f) => !bloom.some((b) => b.kind === f)) : [],
+    flowers: FLOWERS.filter((f) => !bloom.some((b) => b.kind === f)),
+    birds: birdsHere(glade, today) === null,
     guests: glade.meal
       ? []
       : VISITOR_NAMES.filter((n) => !NOT_FOR_DINNER.includes(n) && chaptersHeard(data, n) > 0),
@@ -290,20 +336,28 @@ export function seedChoices(data: Data, today: DateKey): SeedChoices {
   };
 }
 
-/** Planted tomorrow happens too: someone flew west after planting them. */
-const inBloom = (glade: Glade, today: DateKey) =>
-  glade.flowers.filter((f) => f.plantedOn <= addDays(today, 1) && f.until >= today);
+/** Through which date the small birds come by, or null when they don't. */
+const birdsHere = ({ birdsUntil = null }: Glade, today: DateKey) =>
+  // Not a date that no scattering today could give: it would come from a clock once set ahead.
+  birdsUntil !== null && birdsUntil >= today && daysBetween(today, birdsUntil) <= BIRD_DAYS + 1
+    ? birdsUntil
+    : null;
 
 /** Plants a patch that blooms for about two weeks and is then over. */
 export function plantFlowers(data: Data, kind: FlowerName, now: Ms): Change[] {
   const today = journalDateFor(now);
   const paid = spend(data, "flowers", PRICES.flowers, now);
   if (!paid || !seedChoices(data, today).flowers.includes(kind)) return [];
-  const flowers = [
-    ...inBloom(gladeOf(data), today),
-    { kind, plantedOn: today, until: addDays(today, BLOOM_DAYS) },
-  ];
+  const { flowers } = planted(gladeOf(data), kind, today);
   return [paid, patchMain(data, "glade", { flowers }, now)];
+}
+
+/** Scatters some for the small birds, who come by for about a week. */
+export function feedBirds(data: Data, now: Ms): Change[] {
+  const today = journalDateFor(now);
+  const paid = spend(data, "birds", PRICES.birds, now);
+  if (!paid || !seedChoices(data, today).birds) return [];
+  return [paid, patchMain(data, "glade", { birdsUntil: addDays(today, BIRD_DAYS) }, now)];
 }
 
 /** Sets out a meal. That visitor is sure to come on the next visit night, and eats it. */
@@ -314,7 +368,7 @@ export function setOutMeal(data: Data, visitorId: VisitorName, now: Ms): Change[
   return [paid, patchMain(data, "glade", { meal: { visitorId, setOn: today } }, now)];
 }
 
-/** Opens a path to a part of the clearing. The one thing seeds buy that stays. */
+/** Opens a path to a part of the clearing. The one thing seeds become that stays. */
 export function openPart(data: Data, part: PartName, now: Ms): Change[] {
   const paid = spend(data, part, PRICES.part, now);
   const { areas } = gladeOf(data);
@@ -347,6 +401,8 @@ export interface GladeView {
   unseen: Visit[];
   spring: "full" | "low";
   flowers: Glade["flowers"];
+  /** The small birds are here, through this date. */
+  birds: DateKey | null;
   /** Parts that are open besides the glade itself. */
   parts: PartName[];
   /** Who a meal is waiting for. */
@@ -363,6 +419,7 @@ export function gladeView(data: Data, today: DateKey): GladeView {
     unseen: here.filter((v) => v.seenAt === null),
     spring: glade.springUntil !== null && glade.springUntil >= today ? "full" : "low",
     flowers: inBloom(glade, today),
+    birds: birdsHere(glade, today),
     parts: PARTS.filter((p) => glade.areas.includes(p)),
     meal: glade.meal?.visitorId ?? null,
     seeds: seedBalance(data),

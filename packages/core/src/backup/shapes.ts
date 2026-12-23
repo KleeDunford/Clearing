@@ -127,6 +127,8 @@ const category = word<SortCategory>({
   books: true,
   craft: true,
   electronics: true,
+  tools: true,
+  furniture: true,
   gifts: true,
   keepsakes: true,
   mixed: true,
@@ -177,6 +179,7 @@ const safetyAnswer = word<SafetyAnswer>({ ok: true, problem: true, unsure: true,
 const ledgerKind = word<LedgerKind>({
   welcome: true,
   journal: true,
+  practice: true,
   stamp: true,
   journalMilestone: true,
   practiceMilestone: true,
@@ -197,6 +200,8 @@ const reminder = shape<Settings["reminder"]>({
 
 /** All but drafts, which hold whatever a half-done flow holds and say so with their own `shape`. */
 type Checked = Exclude<CollectionName, "drafts">;
+const theme = word<Settings["theme"]>({ system: true, light: true, dark: true });
+const textSize = word<Settings["textSize"]>({ normal: true, large: true, larger: true });
 const SHAPES: { [C in Checked]: Check } = {
   profile: shape<Collections["profile"]>({
     ...single,
@@ -217,8 +222,8 @@ const SHAPES: { [C in Checked]: Check } = {
   // Never in a file and never sent: this check is for the app's own storage.
   settings: shape<Settings>({
     ...single,
-    theme: word({ system: true, light: true, dark: true }),
-    textSize: word({ normal: true, large: true, larger: true }),
+    theme,
+    textSize,
     reduceMotion: flag,
     haptics: flag,
     reminder,
@@ -316,18 +321,22 @@ const SHAPES: { [C in Checked]: Check } = {
     kind: word({ reframe: true, rule: true }),
     text,
     belief: maybe(belief),
+    notAgain: optional(flag),
   }),
   reflections: shape<Collections["reflections"]>({
     ...stamped,
     id: day,
-    cameIn: list(shape<CameIn>({ id: ref, what: text, route, pauseId: maybe(ref) })),
-    wentOut: list(shape<WentOut>({ id: ref, what: text, way, sortId: maybe(ref) })),
+    cameIn: list(shape<CameIn>({ id: ref, what: text, route: maybe(route), pauseId: maybe(ref) })),
+    wentOut: list(shape<WentOut>({ id: ref, what: text, way: maybe(way), sortId: maybe(ref) })),
     pauseIds: list(ref),
     sortIds: list(ref),
+    boxIds: optional(list(ref)),
     urgesRidden: number,
     feelings: list(feeling),
     beliefs: list(belief),
     reframe: text,
+    keepThought: optional(flag),
+    thingsTakenOut: optional(flag),
     learned: text,
     dayRating: maybe(between(1, 5)),
   }),
@@ -395,6 +404,7 @@ const SHAPES: { [C in Checked]: Check } = {
     roomsRewarded: optional(list(ref)),
     flowers: list(shape<Glade["flowers"][number]>({ kind: ref, plantedOn: day, until: day })),
     meal: maybe(shape<NonNullable<Glade["meal"]>>({ visitorId: ref, setOn: day })),
+    birdsUntil: optional(maybe(day)),
     salt: text,
   }),
   thankYous: shape<Collections["thankYous"]>({
@@ -405,6 +415,21 @@ const SHAPES: { [C in Checked]: Check } = {
     text,
   }),
 };
+
+/** The settings that go along in a backup file, because they are about the person and not the phone. */
+export type OwnSettings = Pick<
+  Settings,
+  "textSize" | "theme" | "reduceMotion" | "discreet" | "shortLookBack"
+>;
+const OWN_SETTINGS: Fields<OwnSettings> = {
+  textSize,
+  theme,
+  reduceMotion: flag,
+  discreet: flag,
+  shortLookBack: optional(flag),
+};
+export const OWN_SETTING_NAMES = Object.keys(OWN_SETTINGS) as (keyof OwnSettings)[];
+export const areOwnSettings = shape<OwnSettings>(OWN_SETTINGS) as (v: unknown) => v is OwnSettings;
 
 /**
  * Records are looked up by id in plain objects, so "constructor" and friends can't be ids. Nor can

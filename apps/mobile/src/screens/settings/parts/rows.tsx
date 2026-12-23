@@ -69,14 +69,14 @@ function Track({ on }: { on: boolean }) {
           width,
           height,
           borderRadius: height / 2,
-          backgroundColor: on ? color.brand : "transparent",
+          backgroundColor: on ? color.brandWash : color.card,
           borderColor: on ? color.brand : color.lineStrong,
         },
       ]}
     >
       <T
         as="label"
-        tone={on ? "onBrand" : "inkSoft"}
+        tone={on ? "brand" : "inkSoft"}
         maxFontSizeMultiplier={1}
         center
         style={{ [on ? "marginRight" : "marginLeft"]: knob }}
@@ -90,7 +90,7 @@ function Track({ on }: { on: boolean }) {
             width: knob,
             height: knob,
             borderRadius: knob / 2,
-            backgroundColor: on ? color.onBrand : color.lineStrong,
+            backgroundColor: on ? color.brand : color.lineStrong,
             transform: [{ translateX: on ? width - knob - 2 * EDGE - 3 : 0 }],
             transitionProperty: "transform",
             transitionDuration: calm ? 0 : motion.quick,

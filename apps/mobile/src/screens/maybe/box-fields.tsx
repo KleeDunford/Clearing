@@ -1,8 +1,8 @@
 import { addDays, formatDate, maybeRevisitDate } from "@clearing/core";
 import type { MaybeBox } from "@clearing/core";
 import { maybeWords } from "@clearing/content/maybe";
-import { StyleSheet, View } from "react-native";
-import { Field, T, Taped } from "@/components";
+import { StyleSheet } from "react-native";
+import { Field, Group, Groups, T, Taped } from "@/components";
 import { useToday } from "@/data";
 import { space } from "@/theme";
 import { DateChoice } from "./date-choice";
@@ -11,7 +11,10 @@ const words = maybeWords.form;
 
 export type BoxDetails = Pick<MaybeBox, "label" | "where" | "revisitOn">;
 
-/** What's in it, where it goes and when to ask, for a box made by hand or after sorting. */
+/**
+ * What's in it, where it goes and when to ask, for a box made by hand or after sorting. The label is
+ * filled in as they write.
+ */
 export function BoxFields({
   box,
   onChange,
@@ -21,12 +24,14 @@ export function BoxFields({
 }) {
   const today = useToday();
   return (
-    <View style={styles.fields}>
+    <Groups>
+      <BoxLabel label={box.label} revisitOn={box.revisitOn} />
       <Field
         label={words.labelLabel}
         placeholder={words.labelPlaceholder}
         value={box.label}
         onChangeText={(label) => onChange({ ...box, label })}
+        maxLength={60}
       />
       <Field
         label={words.whereLabel}
@@ -34,8 +39,7 @@ export function BoxFields({
         value={box.where}
         onChangeText={(where) => onChange({ ...box, where })}
       />
-      <View style={styles.date}>
-        <T as="label">{words.dateLabel}</T>
+      <Group label={words.dateLabel}>
         <DateChoice
           label={words.dateLabel}
           choices={[{ value: maybeRevisitDate(today), label: words.month }]}
@@ -44,12 +48,9 @@ export function BoxFields({
           value={box.revisitOn}
           onChange={(revisitOn) => onChange({ ...box, revisitOn })}
         />
-      </View>
-      <View style={styles.date}>
-        <T tone="inkSoft">{words.tip}</T>
-        <BoxLabel label={box.label} revisitOn={box.revisitOn} />
-      </View>
-    </View>
+      </Group>
+      <T tone="inkSoft">{words.tip}</T>
+    </Groups>
   );
 }
 
@@ -72,8 +73,6 @@ export function BoxLabel({
 }
 
 const styles = StyleSheet.create({
-  fields: { gap: space.xl },
-  date: { gap: space.m },
   label: { paddingVertical: space.xl, paddingHorizontal: space.l, gap: space.xs },
   small: { paddingVertical: space.l, gap: 0 },
 });

@@ -1,24 +1,28 @@
-import { ENCOURAGEMENT, PHRASEBOOK, supporterSay } from "@clearing/content/supporter";
+import {
+  ENCOURAGEMENT,
+  PHRASEBOOK,
+  supporterSay,
+  supporterToday,
+} from "@clearing/content/supporter";
 import type { MomentId } from "@clearing/content/supporter";
 import { share } from "@clearing/content/share";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { Icon, Line, Lines, Screen, T, Tap } from "@/components";
-import { Spot } from "@/components/art";
+import { Columns, Line, Lines, Screen, Section, Sections, T } from "@/components";
 import type { SpotName } from "@/components/art";
-import { radius, space, useTheme } from "@/theme";
+import { canShare } from "@/services/share";
 import { messageId, OWN } from "./messages";
 import { Tabs } from "./tabs";
 import { useUnsent } from "./unsent";
 
 const art: Record<MomentId, SpotName> = {
   seeing: "door",
-  sorting: "box",
-  newThing: "bag",
-  badDay: "cup",
-  safety: "lamp",
+  safety: "alarm",
+  danger: "hall",
   no: "hands",
+  sorting: "drawer",
+  newThing: "bag",
+  badDay: "shoulder",
 };
 
 /** For a supporter: what to say when they are there, and messages for when they are not. */
@@ -27,7 +31,7 @@ export function Phrasebook() {
   const { title, tabs } = supporterSay;
   useUnsent();
   return (
-    <Screen title={title} back>
+    <Screen title={title} back wide>
       <Tabs
         label={title}
         value={tab}
@@ -44,71 +48,69 @@ export function Phrasebook() {
 
 function Moments() {
   const router = useRouter();
-  // On a narrow phone the words need the room more than the drawing does.
-  const artSize = useWindowDimensions().width < 360 ? 48 : 64;
   return (
     <>
       <T tone="inkSoft">{supporterSay.lede}</T>
-      <Lines>
-        {PHRASEBOOK.map(({ id, title }) => (
+      <Columns flow>
+        {[
+          ...PHRASEBOOK.map(({ id, title }) => (
+            <Line
+              key={id}
+              title={title}
+              spot={art[id]}
+              onPress={() => router.push({ pathname: "/share", params: { moment: id } })}
+            />
+          )),
           <Line
-            key={id}
-            title={title}
-            art={<Spot name={art[id]} size={artSize} />}
-            onPress={() => router.push({ pathname: "/share", params: { moment: id } })}
-          />
-        ))}
-      </Lines>
+            key="fight"
+            title={supporterToday.fight.title}
+            spot="wave"
+            onPress={() => router.push("/share/fight")}
+          />,
+        ]}
+      </Columns>
     </>
   );
 }
 
 function Messages() {
-  const { color } = useTheme();
   const router = useRouter();
   const write = (say: string) => router.push({ pathname: "/share", params: { say } });
   return (
     <>
-      <T tone="inkSoft">{supporterSay.messagesLede}</T>
-      {ENCOURAGEMENT.map(({ id, title, messages }) => (
-        <View key={id} style={styles.group}>
-          <T as="heading">{title}</T>
-          {messages.map((message, i) => (
-            <Tap
-              key={message}
-              onPress={() => write(messageId(id, i))}
-              accessibilityLabel={message}
-              accessibilityHint={supporterSay.use}
-              style={[styles.note, { backgroundColor: color.card, borderColor: color.line }]}
-            >
-              <T style={styles.words}>{message}</T>
-              <Icon name="chevron-right" color={color.inkQuiet} />
-            </Tap>
-          ))}
-        </View>
-      ))}
-      <Lines>
-        <Line
-          title={share.pick.own.title}
-          detail={share.pick.own.detail}
-          onPress={() => write(OWN)}
-        />
-      </Lines>
+      <T tone="inkSoft">{canShare() ? supporterSay.messagesLede : supporterSay.messagesCopy}</T>
+      <Sections>
+        {ENCOURAGEMENT.map(({ id, title }) => (
+          <Section key={id} title={title}>
+            <MessageRows group={id} />
+          </Section>
+        ))}
+        <Lines>
+          <Line
+            title={share.pick.own.title}
+            detail={share.pick.own.detail}
+            onPress={() => write(OWN)}
+          />
+        </Lines>
+      </Sections>
     </>
   );
 }
 
-const styles = StyleSheet.create({
-  group: { gap: space.m, marginTop: space.s },
-  note: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.m,
-    borderWidth: 1,
-    borderRadius: radius.card,
-    // Square at one corner, like a message on its way out.
-    borderBottomRightRadius: 4,
-    padding: space.l,
-  },
-  words: { flex: 1 },
-});
+/** The messages of one group, each a line that opens the message box with those words in it. */
+export function MessageRows({ group }: { group: string }) {
+  const router = useRouter();
+  const messages = ENCOURAGEMENT.find((g) => g.id === group)?.messages ?? [];
+  return (
+    <Lines>
+      {messages.map((message, i) => (
+        <Line
+          key={message}
+          quiet
+          title={message}
+          onPress={() => router.push({ pathname: "/share", params: { say: messageId(group, i) } })}
+        />
+      ))}
+    </Lines>
+  );
+}

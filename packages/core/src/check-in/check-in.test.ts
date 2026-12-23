@@ -1,4 +1,4 @@
-import { checkInDue, checkInTrend, checkInWorry, saveCheckIn } from ".";
+import { checkInChanges, checkInDue, checkInTrend, checkInWorry, saveCheckIn } from ".";
 import type { CheckInAnswer } from ".";
 import { applyChanges, emptyData, patchMain } from "../data";
 import { addDays, DAY_MS, journalDateFor } from "../time";
@@ -31,6 +31,31 @@ test("small ups and downs are no change; two steps are", () => {
   ]);
 });
 
+test("from the second check on, it shows what they said then and now", () => {
+  expect(checkInChanges(months([3, 3, 3, 1, 1]))).toBeNull();
+  const change = checkInChanges(months([0, 0, 0, 0, 0], [3, 3, 3, 1, 1], [2, 3, 4, 1, 1]))!;
+  expect(change).toMatchObject({ since: "2027-02-01", latest: "2027-03-01" });
+  expect(change.questions.map((q) => [q.from, q.to, q.change])).toEqual([
+    [3, 2, "easier"],
+    [3, 3, "same"],
+    [3, 4, "harder"],
+    [1, 1, "same"],
+    [1, 1, "same"],
+  ]);
+});
+
+test("two checks in one week aren't set side by side", () => {
+  const save = (d: Data, day: number, space: CheckInAnswer) => {
+    const answers = { space, lettingGo: 1, bringingIn: 1, distress: 1, life: 1 } as const;
+    return applyChanges(d, saveCheckIn(d, { answers, note: "" }, START + day * DAY_MS));
+  };
+  let d = save(save(emptyData(), 0, 4), 3, 2);
+  expect(checkInChanges(d)).toBeNull();
+  // A month on, the later of the two is the one to look back at.
+  d = save(d, 31, 1);
+  expect(checkInChanges(d)!.questions[0]).toMatchObject({ from: 2, to: 1 });
+});
+
 test("three checks in one week are not months", () => {
   const answers = { space: 4, lettingGo: 4, bringingIn: 4, distress: 4, life: 4 } as const;
   const d = [0, 1, 2].reduce(
@@ -51,13 +76,12 @@ test("Help is pointed to when it is hard now, or clearly harder than before", ()
   expect(checkInWorry(months([0, 0, 0, 3, 4], [0, 0, 0, 1, 1]))).toEqual([]);
 });
 
-test("offered four weeks after the start, then every four weeks; a second go replaces the day", () => {
+test("offered four weeks after the start and every four weeks; a second go replaces the day", () => {
   const today = journalDateFor(START);
   expect(checkInDue(emptyData(), today)).toBe(false);
   let d = applyChanges(emptyData(), [
     patchMain(emptyData(), "profile", { onrampDoneAt: START }, START),
   ]);
-  expect(checkInDue(d, addDays(today, 6))).toBe(false);
   expect(checkInDue(d, addDays(today, 27))).toBe(false);
   expect(checkInDue(d, addDays(today, 28))).toBe(true);
 

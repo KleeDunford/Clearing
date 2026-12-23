@@ -15,7 +15,6 @@ export function Stroke({
   w,
   h,
   strong = false,
-  hollow = false,
   seed = 1,
 }: {
   x: number;
@@ -23,8 +22,6 @@ export function Stroke({
   w: number;
   h: number;
   strong?: boolean;
-  /** Outline alone, for "the others" in a pair. */
-  hollow?: boolean;
   seed?: number;
 }) {
   const { color } = useTheme();
@@ -34,10 +31,10 @@ export function Stroke({
       <Path
         d={brush(box(x, y, w, h), 0.45, seed)}
         fill={color.brand}
-        fillOpacity={hollow ? 0 : strong ? 0.92 : 0.34}
+        fillOpacity={strong ? 0.92 : 0.34}
         stroke={color.brand}
         strokeWidth={1.25}
-        strokeOpacity={hollow ? 0.75 : 0.85}
+        strokeOpacity={0.85}
       />
     </G>
   );

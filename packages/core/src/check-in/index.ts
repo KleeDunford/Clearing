@@ -5,7 +5,7 @@
 import { list, profileOf, put } from "../data";
 import { whenEnough } from "../insights/pattern";
 import type { Pattern } from "../insights/pattern";
-import { addDays, journalDateFor } from "../time";
+import { addDays, daysBetween, journalDateFor } from "../time";
 import type { Change, CheckIn, CheckInQuestionId, Data, DateKey, Ms } from "../types";
 
 export const CHECK_IN_QUESTIONS: readonly CheckInQuestionId[] = [
@@ -19,7 +19,9 @@ export type CheckInAnswer = 0 | 1 | 2 | 3 | 4;
 
 /** Four weeks, so it falls on the same weekday each time. The first one waits as long: it asks about a month. */
 const EVERY_DAYS = 28;
-const MIN_MONTHS = 3;
+/** Checks closer together than this say nothing about months. A guess (P11). */
+const APART_DAYS = 14;
+const MIN_CHECKS = 3;
 /** One step on a five-step scale is ordinary up and down. Two is a change. A guess (P11). */
 const REAL_CHANGE = 2;
 const HIGH = 3;
@@ -65,27 +67,59 @@ export function checkInDue(data: Data, today: DateKey): boolean {
 
 export type CheckInChange = "easier" | "same" | "harder";
 
+/** One question, as they answered it then and now. */
+export interface CheckInAnswerChange {
+  id: CheckInQuestionId;
+  from: CheckInAnswer;
+  to: CheckInAnswer;
+  change: CheckInChange;
+}
+
+/**
+ * The latest check next to the one before it, from the second one on. Every answer that is another
+ * one counts, also by one step: it is shown as what they said, not as a verdict. Null while there is
+ * only one, or while they lie too close together.
+ */
+export function checkInChanges(
+  data: Data,
+): { since: DateKey; latest: DateKey; questions: CheckInAnswerChange[] } | null {
+  const all = checkInsOf(data);
+  const last = all.at(-1);
+  const before =
+    last && all.filter((c) => daysBetween(c.journalDate, last.journalDate) >= APART_DAYS).at(-1);
+  if (!last || !before) return null;
+  return {
+    since: before.journalDate,
+    latest: last.journalDate,
+    questions: CHECK_IN_QUESTIONS.map((id) => {
+      const from = before.answers[id];
+      const to = last.answers[id];
+      return { id, from, to, change: to < from ? "easier" : to > from ? "harder" : "same" };
+    }),
+  };
+}
+
 export interface CheckInTrend {
   since: DateKey;
   latest: DateKey;
   /** Oldest first, for a chart of one question at a time. Never added together. */
   points: { journalDate: DateKey; answers: CheckIn["answers"] }[];
-  questions: {
-    id: CheckInQuestionId;
-    from: CheckInAnswer;
-    to: CheckInAnswer;
-    change: CheckInChange;
-  }[];
+  questions: CheckInAnswerChange[];
 }
 
 /**
- * The latest check-in against the first. Small changes count as no change. It needs checks in three
- * different months, because three in one hard week say nothing about months.
+ * The latest check-in against the first. Small changes count as no change. It needs three checks that
+ * lie apart, because three in one hard week say nothing about months.
  */
 export function checkInTrend(data: Data): Pattern<CheckInTrend> {
   const all = checkInsOf(data);
-  const months = new Set(all.map((c) => c.journalDate.slice(0, 7))).size;
-  return whenEnough("checks", months, MIN_MONTHS, () => {
+  let latest: DateKey | null = null;
+  const apart = all.filter(({ journalDate }) => {
+    if (latest && daysBetween(latest, journalDate) < APART_DAYS) return false;
+    latest = journalDate;
+    return true;
+  }).length;
+  return whenEnough("checks", apart, MIN_CHECKS, () => {
     const first = all[0]!;
     const last = all[all.length - 1]!;
     return {

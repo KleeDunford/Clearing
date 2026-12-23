@@ -2,6 +2,7 @@ import type { Lesson } from "../course";
 import { applyChanges, emptyData, keepDraft, patchMain, put } from "../data";
 import { closeLater, finishOnramp, keepOnramp, newOnramp, stopOnramp } from "../roadmap";
 import { addRoom, rateRoom } from "../rooms";
+import { safetyNotToday } from "../safety";
 import type {
   Change,
   Collections,
@@ -15,9 +16,7 @@ import type {
 import {
   answerLetGo,
   isEvening,
-  leaveSafetyToday,
   lineFor,
-  nextSafetyStep,
   reminderToOffer,
   roomToAskAbout,
   sayWhereItIs,
@@ -151,7 +150,7 @@ test("a way that isn't clear leads the first evening, and keeps its place until 
     route: "/safety?item=paths",
   });
   // Not today: the lesson is next, and tomorrow it is back under what leads, evenings too.
-  d = with_(d, ...leaveSafetyToday(d, at("2027-01-05T18:10:00")));
+  d = with_(d, ...safetyNotToday(d, at("2027-01-05T18:10:00")));
   expect(kinds(d, "2027-01-05T18:15:00")).toEqual(["first", "lesson"]);
   expect(kinds(d, "2027-01-06T10:00:00").slice(0, 3)).toEqual(["first", "lesson", "safety"]);
   d = unsafe(settled(), "exits");
@@ -165,18 +164,6 @@ test("a way that isn't clear leads the first evening, and keeps its place until 
   ]);
   // Not everything on the list is urgent.
   expect(kinds(unsafe(settled(), "bed"), "2027-01-08T10:00:00")).not.toContain("safety");
-});
-
-test("the next step for something unsafe is the first they haven't done", () => {
-  const steps = ["Clear the floor.", "Tuck the cord away."];
-  let d = unsafe(settled(), "paths");
-  expect(nextSafetyStep(d, "paths", steps)).toBe(steps[0]);
-  d = with_(
-    d,
-    patchMain(d, "safety", { stepsDone: { paths: [{ text: steps[0]!, doneAt: 1 }] } }, 2),
-  );
-  expect(nextSafetyStep(d, "paths", steps)).toBe(steps[1]);
-  expect(nextSafetyStep(d, "paths", steps.slice(0, 1))).toBeNull();
 });
 
 test("someone who left after the first run still starts with the first lesson", () => {
@@ -277,6 +264,9 @@ test("what they left half-done is held out by name", () => {
   };
   // Begun this afternoon, still open tomorrow, also after tomorrow's own look-back.
   expect(row("2027-01-08T15:00:00", "lookBack")).toMatchObject({ started: true });
+  // It leads that day, once, and stays in sight in the evening.
+  expect(kinds(d, "2027-01-09T09:00:00")).toEqual(["day", "yesterday", "lookBack"]);
+  expect(kinds(d, "2027-01-09T20:00:00")).toEqual(["evening", "lookBack", "yesterday"]);
   expect(row("2027-01-09T09:00:00", "yesterday")).toMatchObject({ started: true });
   d = with_(d, lookBack("2027-01-09"));
   expect(kinds(d, "2027-01-09T21:00:00")).toEqual(["done", "rest", "yesterday"]);
@@ -287,10 +277,11 @@ test("what they left half-done is held out by name", () => {
     trail: ["area", "guess", "sorting"],
     timer: { startedAt: null, counted: 200_000 },
   };
-  d = with_(settled(), ...keepDraft(settled(), "sort", open, 1));
+  d = with_(settled(), ...keepDraft(settled(), "sort", open, at("2027-01-07T20:00:00")));
   expect(row("2027-01-08T09:00:00", "place")).toEqual({
     kind: "place",
     area: "Workbench",
+    room: null,
     minutes: 3,
     route: "/sort",
     open: true,

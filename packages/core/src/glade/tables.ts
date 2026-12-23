@@ -52,51 +52,24 @@ export type FlowerName = (typeof FLOWERS)[number];
 
 /* ------------------------------------------------------------------- seeds */
 
-export const SEEDS = { welcome: 2, journalDay: 1, stamp: 1 } as const;
-/** Every this many journal days brings the small extra. */
-export const STAMP_EVERY = 5;
+/** One for each day looked back on, and one for each day with a Pause or a Sort in it. */
+export const SEEDS = { welcome: 2, journalDay: 1, practiceDay: 1 } as const;
+/**
+ * The most that are ever kept. Hosting, not hoarding (I5): past this, seeds go straight into the
+ * ground and flowers come up by themselves, so nothing piles up and nothing is taken away.
+ */
+export const TIN = 20;
+/** Flowers come up by themselves one patch at a time, this many days apart. */
+export const SELF_SOWN_REST_DAYS = 3;
 
-export interface MilestoneStep {
-  at: number;
-  seeds: number;
-  /** Also opens the next closed part, so the glade grows for someone who never spends a seed. */
-  opensPart?: true;
-}
-/** After the last step, the same reward comes again every `every`. There is always a next one. */
-export const MILESTONES: Record<"journal" | "practice", { steps: MilestoneStep[]; every: number }> =
-  {
-    journal: {
-      steps: [
-        { at: 3, seeds: 2 },
-        { at: 7, seeds: 3 },
-        { at: 14, seeds: 3, opensPart: true },
-        { at: 30, seeds: 5, opensPart: true },
-        { at: 45, seeds: 5, opensPart: true },
-        { at: 60, seeds: 5, opensPart: true },
-        { at: 100, seeds: 10 },
-      ],
-      every: 50,
-    },
-    practice: {
-      steps: [
-        { at: 1, seeds: 2 },
-        { at: 3, seeds: 2 },
-        { at: 6, seeds: 2 },
-        { at: 10, seeds: 3 },
-        { at: 20, seeds: 3 },
-        { at: 35, seeds: 5 },
-        { at: 50, seeds: 5 },
-        { at: 75, seeds: 5 },
-        { at: 100, seeds: 10 },
-      ],
-      every: 50,
-    },
-  };
+/** After this many evenings in all, the clearing gives something by itself (see `gift`). */
+export const GIFTS = { at: [14, 30, 45, 60], every: 15 } as const;
 
-export const PRICES = { meal: 3, flowers: 5, part: 15 } as const;
+export const PRICES = { birds: 3, meal: 3, flowers: 5, part: 10 } as const;
 /** Flowers bloom this long, then they are over. */
 export const BLOOM_DAYS = 14;
-export const MAX_PATCHES = 3;
+/** The small birds come by for this long. */
+export const BIRD_DAYS = 7;
 
 /* ---------------------------------------------------------------- the night */
 

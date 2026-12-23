@@ -21,6 +21,7 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
   - **line:** Every part you’ve heard is here to read again.
   - **empty:** When you’ve heard part of a story, you can read it again here.
   - **part:** Part {n}
+  - **next:** {title}, part {n}
   - **far:**
     - Whole story
     - part so far
@@ -29,12 +30,9 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
   - **over:** That’s the whole story. They still come by.
 - **spots:**
   - **title:** In the clearing
-  - **open:** An open spot
-  - **open line:** Room for somebody to sit.
   - **count:**
     - Every spot has something in it.
     - {open open spot/open spots}. The more room there is, the more visitors sit down.
-  - **fixed:** There are five spots, and there will always be five.
 - **offers:**
   - **accept:** Yes, please
   - **decline:** No, thank you
@@ -60,34 +58,38 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
   - **title:** Seeds
   - **have:**
     - You have {n}.
-    - No seeds right now.
-  - **open:** What seeds are for
-  - **from:** Seeds come from looking back on your day, and from practice: pausing before something comes in, or sorting a small area. A hard day earns the same as an easy one. What you kept or brought home makes no difference.
-  - **next:** Coming up
-  - **lasting:** Seeds buy things for a while: flowers that bloom and finish, and a meal that gets eaten. A path is the one thing that stays.
-  - **price:** Takes {price}
-  - **wait:** There’s no rush. It’ll all still be here.
+    - The tin is empty right now.
+  - **open:** Plant something
+  - **choose:** What would you like to grow?
+  - **takes:** It takes {n}.
+  - **few:** {more} more and you can. There’s no rush.
+  - **from:**
+    - **title:** Where seeds come from
+    - **line:** One for each day you look back on, and one for a day when you pause before something comes in or sort a small area. A hard day brings the same as an easy one. What you kept or brought home makes no difference.
+    - **full:** The tin holds {tin}. After that they fall on the ground, and flowers come up by themselves.
 - **flowers:**
   - **title:** Plant some flowers
-  - **line:** They bloom for about two weeks, and then they’re over. They don’t do anything. They’re flowers.
+  - **line:** They bloom for about two weeks, and then they’re over.
   - **button:** Plant {name}
   - **done:**
     - The heather is in. It’ll be here for about two weeks.
     - The {name} are in. They’ll be here for about two weeks.
   - **until:** {name} until about {date}.
-  - **full:** Three patches are in bloom. When one finishes, there’s room for another.
+- **birds:**
+  - **title:** Scatter some for the birds
+  - **line:** Small birds come to the clearing for about a week.
+  - **done:** Small birds are here now. They’ll come by for about a week.
+  - **until:** They’re here until about {date}.
 - **meal:**
   - **title:** Set out a meal
-  - **line:** Choose a visitor. They’ll come the next time the spring fills, eat it, and say what they have to say.
+  - **line:** Seeds make good bread. Somebody you’ve met will come for it.
   - **button:** Set out a meal for {id}
   - **done:** There’s a meal out for {id}, who’ll come the next time the spring fills.
-  - **nobody:** Once you’ve heard from a visitor, you can set out a meal for them.
 - **paths:**
   - **title:** Open a path
-  - **line:** A path leads to another part of the clearing, and it stays open for good. Paths also open by themselves, after some evenings, and when a room at home gets easier to use.
+  - **line:** It leads to another part of the clearing, and it stays.
   - **button:** Open the path to {the place}
   - **done:** There’s a path to {the place} now. It stays open.
-  - **all:** Every path is open.
 
 ## Flower words
 
@@ -565,20 +567,14 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
 - the spring is full
 - , and
 - there’s a path to {parts} now
-- In the clearing, {first}.
-- {second}.
+- {kinds} {has/have} come up
+- , and
+- You’ve looked back on {evenings evening/evenings}
+- In the clearing, {water}.
+- {looked}, and {gifts}.
+- {looked}.
+- {in the clearing,}{gifts}.
 - You have {seeds new seed/new seeds}{for the clearing}.
-
-## Milestone line
-
-- {seeds}{and a new path}
-- At your first practice: {brings}.
-- evenings
-- looked back on
-- practices
-- done
-- You’ve {so far} {have} so far.
-- At {at} {what} in all: {brings}.{have}
 
 ## Describe glade
 
@@ -590,6 +586,7 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
 - In the clearing: {things}.
 - {open spots open spot/open spots}.
 - In bloom: {flowers}.
+- Small birds are looking for seeds in the grass.
 - A meal is set out for {meal}.
 - Paths lead to {parts}.
 
@@ -597,6 +594,3 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
 
 - {names}, and {names}
 - {n} {one/many}
-- You’ve looked back on {at evening/evenings}.
-- That’s your first practice.
-- You’ve practiced {at} times.

@@ -1,21 +1,27 @@
 import { applyChanges, emptyData, put } from "../data";
 import { rewardReflection } from "../glade";
+import { addDays } from "../time";
 import type { Change, Collections, Data, MaybeBox, PauseRecord, SortSession } from "../types";
 import {
   beliefsIntroduced,
   canReflectOn,
   closingFor,
   deleteReflection,
+  dontShowAgain,
   draftReflection,
   followOn,
   guessAndEnd,
   isPlanned,
   isQuiet,
+  lineInTurn,
   pastThought,
   pileOf,
+  putLineBack,
   reflectionsByMonth,
   reflectSteps,
   saveReflection,
+  saysQuiet,
+  takeOutLine,
 } from ".";
 
 jest.mock("../glade", () => ({ rewardReflection: jest.fn(() => []) }));
@@ -81,14 +87,30 @@ test("a day fills itself in from Pauses, Sorts and Maybe boxes", () => {
   );
   const draft = draftReflection(d, DAY, EVENING);
   expect(draft.cameIn.map((c) => c.what)).toEqual(["lamp", "mug"]);
+  // Where it went is open until somebody says so.
   expect(draft.wentOut.map((w) => [w.what, w.way])).toEqual([
-    ["drawer", "recycle"],
+    ["drawer", null],
     ["shelf", "donate"],
-    ["Hall box", "donate"],
+    ["Hall box", null],
   ]);
   expect(draft.urgesRidden).toBe(1);
   expect(draft.sortIds).toHaveLength(3);
   expect(guessAndEnd(d, draft)).toEqual({ guess: 7, end: 3 });
+});
+
+test("how something came in is left open when they never said", () => {
+  const took = { outcome: "took" as const };
+  const d = data(
+    pause("saw", { ...took, route: "bought", placeSkipped: true }),
+    pause("lamp", { ...took, route: "bought" }),
+    pause("mug", { ...took, route: "gift", placeSkipped: true }),
+  );
+  const { cameIn } = draftReflection(d, DAY, EVENING);
+  expect(Object.fromEntries(cameIn.map((c) => [c.what, c.route]))).toEqual({
+    saw: null,
+    lamp: "bought",
+    mug: "gift",
+  });
 });
 
 test("editing keeps their changes and adds what happened since", () => {
@@ -122,7 +144,8 @@ test("a quiet day is one tap and a full look-back", () => {
   const draft = draftReflection(emptyData(), DAY, EVENING);
   expect(isQuiet(draft)).toBe(true);
   expect(reflectSteps(draft, { quiet: true })).toEqual(["cameIn", "day"]);
-  expect(reflectSteps(draft)).toHaveLength(5);
+  // The plain place to write is on every path, and comes before the kinder thought.
+  expect(reflectSteps(draft)).toEqual(["cameIn", "wentOut", "day", "felt", "thought"]);
   expect(reflectSteps(draft, { short: true })).toEqual(["cameIn", "wentOut", "day"]);
   const d = save(emptyData(), draft);
   expect(d.reflections[DAY]).toMatchObject({ id: DAY, createdAt: EVENING, dayRating: null });
@@ -183,20 +206,61 @@ test("a later pile shows up on the day it left, once", () => {
   expect(guessAndEnd(d, next)).toBeNull();
 });
 
-test("a pile that was only planned is not called gone by someone who never saw the list", () => {
+test("what the app filled in is not saved by someone who never saw it, and comes again", () => {
   const plan = { way: "donate" as const, when: DAY, done: false };
+  const box = put("maybeBoxes", {
+    id: "b",
+    ...stamps,
+    label: "Hall box",
+    outcome: "letGo",
+    revisitedAt: EVENING,
+  } as MaybeBox);
+  const lesson = put("course", { id: "me-3", ...stamps, completedAt: 5 } as Collections["course"]);
   const d = data(
-    sort("shelf", { letGoPlan: plan }),
+    lesson,
+    box,
+    sort("shelf", { letGoPlan: plan, beliefs: ["memory"] }),
     sort("bag", { letGoPlan: { ...plan, done: true }, updatedAt: EVENING }),
   );
   const draft = draftReflection(d, DAY, EVENING);
+  expect(draft.beliefs).toEqual(["memory"]);
   expect(draft.wentOut.map((w) => [w.what, isPlanned(d, w)])).toEqual([
     ["bag", false],
     ["shelf", true],
+    ["Hall box", true],
   ]);
-  const early = applyChanges(d, saveReflection(d, draft, EVENING, "cameIn"));
-  expect(early.reflections[DAY]!.wentOut.map((w) => w.what)).toEqual(["bag"]);
+  const early = applyChanges(d, saveReflection(d, draft, EVENING, { seen: ["cameIn"] }));
+  expect(early.reflections[DAY]).toMatchObject({ wentOut: [], beliefs: [], sortIds: [] });
   expect(early.sorts.shelf!.letGoPlan!.done).toBe(false);
+  const again = draftReflection(early, DAY, EVENING + 1000);
+  expect(again.wentOut.map((w) => w.what)).toEqual(["bag", "shelf", "Hall box"]);
+
+  const seen = applyChanges(d, saveReflection(d, draft, EVENING, { seen: ["cameIn", "wentOut"] }));
+  expect(seen.reflections[DAY]!.wentOut).toHaveLength(3);
+  expect(seen.reflections[DAY]!.wentOut.map((w) => isPlanned(seen, w))).not.toContain(true);
+});
+
+test("a reason belongs to the day it was given", () => {
+  const taught = put("course", { id: "me-3", ...stamps, completedAt: 5 } as Collections["course"]);
+  const d = data(
+    taught,
+    pause("rug", {
+      journalDate: "2026-12-30",
+      outcome: "waiting",
+      waitResult: "left",
+      updatedAt: EVENING,
+      beliefs: ["control"],
+    }),
+    sort("closet", {
+      journalDate: "2027-01-02",
+      letGoPlan: { way: "donate", when: DAY, done: true },
+      updatedAt: EVENING,
+      beliefs: ["emotional"],
+    }),
+  );
+  const draft = draftReflection(d, DAY, EVENING);
+  expect(draft.wentOut.map((w) => w.what)).toEqual(["closet"]);
+  expect(draft.beliefs).toEqual([]);
 });
 
 test("a pile goes by its place until the person says what it was", () => {
@@ -223,8 +287,39 @@ test("a pile goes by its place until the person says what it was", () => {
 
 test("deleting a day removes that day and touches nothing else", () => {
   const d = save(emptyData());
-  expect(deleteReflection(d, DAY)).toEqual([{ collection: "reflections", id: DAY, value: null }]);
-  expect(deleteReflection(d, "2027-01-01")).toEqual([]);
+  const gone = { collection: "reflections", id: DAY, value: null };
+  expect(deleteReflection(d, DAY, EVENING)).toEqual([gone]);
+  expect(deleteReflection(d, "2027-01-01", EVENING)).toEqual([]);
+});
+
+test("one line of their own can be taken out of a closed day, and the rest stays", () => {
+  const thing = (id: string) => ({ id, what: id, route: "free" as const, pauseId: null });
+  let d = save(data(sort("drawer", { hardest: "Her letters", updatedAt: EVENING })), {
+    ...draftReflection(emptyData(), DAY, EVENING),
+    cameIn: [thing("lamp"), thing("mug")],
+    learned: "Carol called",
+    reframe: "I am a silly old woman",
+    keepThought: true,
+  });
+  const later = EVENING + 30 * 86_400_000;
+  const out = (line: Parameters<typeof takeOutLine>[2]) => {
+    d = applyChanges(d, takeOutLine(d, DAY, line, later));
+  };
+  out({ in: "reframe" });
+  expect(d.reflections[DAY]).toMatchObject({ reframe: "", learned: "Carol called" });
+  expect(pastThought(d, "2027-02-04")).toBeNull();
+  out({ in: "cameIn", id: "lamp" });
+  expect(d.reflections[DAY]!.cameIn.map((c) => c.id)).toEqual(["mug"]);
+  // The last one can be put back, and an empty list doesn't claim that nothing came in.
+  const before = d.reflections[DAY]!;
+  out({ in: "cameIn", id: "mug" });
+  expect(saysQuiet(d.reflections[DAY]!)).toBe(false);
+  d = applyChanges(d, putLineBack(d, before, later));
+  expect(d.reflections[DAY]!.cameIn.map((c) => c.id)).toEqual(["mug"]);
+  out({ in: "hardest", id: "drawer" });
+  expect(d.sorts.drawer!.hardest).toBe("");
+  // The day a pile left is read from its last change, so that stays the same day.
+  expect(new Date(d.sorts.drawer!.updatedAt).getDate()).toBe(new Date(EVENING).getDate());
 });
 
 test("kinds of reason stay hidden until they have been explained", () => {
@@ -242,14 +337,15 @@ test("kinds of reason stay hidden until they have been explained", () => {
   expect(beliefsIntroduced(data(...week))).toBe(true);
 });
 
-test("their own words from other days come back, a different one each evening", () => {
+test("only what they chose to keep comes back, a different one each evening", () => {
   expect(pastThought(emptyData(), DAY)).toBeNull();
-  const wrote = (id: string, reframe: string) =>
-    put("reflections", { id, ...stamps, reframe } as Collections["reflections"]);
+  const wrote = (id: string, reframe: string, keepThought?: boolean) =>
+    put("reflections", { id, ...stamps, reframe, keepThought } as Collections["reflections"]);
   const d = data(
-    wrote("2027-01-02", "I can wait a day"),
-    wrote("2027-01-03", ""),
-    wrote(DAY, "Tonight's own words"),
+    wrote("2027-01-01", "I am a silly old woman"),
+    wrote("2027-01-02", "I can wait a day", true),
+    wrote("2027-01-03", "", true),
+    wrote(DAY, "Tonight's own words", true),
     put("ownWords", {
       id: "w",
       kind: "reframe",
@@ -257,13 +353,40 @@ test("their own words from other days come back, a different one each evening", 
       createdAt: new Date("2027-01-04T01:00:00").getTime(),
     } as Collections["ownWords"]),
   );
-  const others = ["I can wait a day", "Enough is plenty"];
-  expect(others).toContain(pastThought(d, DAY)!.text);
+  const nights = ["2027-01-06", "2027-01-07", "2027-01-08"].map((date) => pastThought(d, date)!);
+  expect(new Set(nights.map((n) => n.text))).toEqual(
+    new Set(["I can wait a day", "Enough is plenty", "Tonight's own words"]),
+  );
+  expect(pastThought(d, DAY)!.text).not.toBe("Tonight's own words");
   // Written at 1 am, so it belongs to the evening before.
-  expect(["2027-01-02", "2027-01-03"]).toContain(pastThought(d, DAY)!.on);
-  const nights = ["2027-01-06", "2027-01-07"].map((date) => pastThought(d, date));
-  expect(nights[0]).not.toEqual(nights[1]);
-  expect(pastThought(data(wrote(DAY, "Tonight's own words")), DAY)).toBeNull();
+  expect(nights.map((n) => n.on)).toContain("2027-01-03");
+
+  // "Don't show me this again" holds, and the words stay where they were written.
+  const never = nights.reduce((x, n) => applyChanges(x, dontShowAgain(x, n, NEXT_DAY)), d);
+  expect(pastThought(never, "2027-01-08")).toBeNull();
+  expect(never.reflections["2027-01-02"]!.reframe).toBe("I can wait a day");
+  expect(never.ownWords.w!.text).toBe("Enough is plenty");
+});
+
+test("a line isn't used again before every other line that fits has been", () => {
+  const lines = (kind: string, n: number) => Array.from({ length: n }, (_, i) => `${kind} ${i}`);
+  const pool = (kind: string) => [...lines(kind, 6), ...lines("any", 24)];
+  const evenings = Array.from({ length: 90 }, (_, i) => addDays("2027-01-01", i));
+  const said: string[] = [];
+  let d = emptyData();
+  evenings.forEach((date, i) => {
+    const day = {
+      ...draftReflection(emptyData(), date, EVENING),
+      // Quiet, hard, and with something in, in no regular order.
+      dayRating: i % 7 === 3 ? (1 as const) : null,
+      cameIn: i % 5 === 1 ? [{ id: "a", what: "", route: null, pauseId: null }] : [],
+    };
+    said.push(lineInTurn(d, day, pool));
+    d = applyChanges(d, [put("reflections", { ...day, ...stamps })]);
+  });
+  said.forEach((line, i) => expect(said.slice(Math.max(0, i - 29), i)).not.toContain(line));
+  // Opened again, a day has the line it had.
+  expect(lineInTurn(d, d.reflections[evenings[40]!]!, pool)).toBe(said[40]);
 });
 
 test("closing words fit the day, and a hard day leads to help", () => {
@@ -275,12 +398,13 @@ test("closing words fit the day, and a hard day leads to help", () => {
   expect(closingFor(slip)).toBe("cameIn");
   expect(followOn(slip).kind).toBe("reframes");
   expect(closingFor({ ...slip, dayRating: 1 })).toBe("hard");
-  // One reason marked: straight to the thoughts for it. More than one: they choose.
-  const reasons = (beliefs: Collections["reflections"]["beliefs"]) =>
-    followOn({ ...slip, beliefs });
-  expect(reasons(["control"])).toEqual({ kind: "reframes", route: "/reframes?belief=control" });
-  expect(reasons(["control", "memory"])).toEqual({ kind: "reframes", route: "/reframes" });
-  expect(followOn({ ...slip, dayRating: 1 }).kind).toBe("help");
+  // One kind thought about the day, with nothing to pick first.
+  expect(followOn({ ...quiet, dayRating: 2 })).toEqual({
+    kind: "reframes",
+    route: "/reframes?from=reflect",
+  });
+  // To people to talk to, not to 911.
+  expect(followOn({ ...slip, dayRating: 1 })).toEqual({ kind: "help", route: "/help?need=talk" });
   expect(followOn({ ...quiet, feelings: ["sad", "lonely"] }).kind).toBe("help");
   expect(followOn({ ...quiet, feelings: ["sad", "lonely"], dayRating: 3 }).kind).toBe("help");
   expect(followOn({ ...quiet, feelings: ["sad", "lonely"], dayRating: 4 }).kind).toBe("glade");

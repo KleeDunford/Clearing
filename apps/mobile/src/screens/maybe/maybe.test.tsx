@@ -1,6 +1,8 @@
 import { createMaybeBox, list } from "@clearing/core";
+import { kitWords } from "@clearing/content/kit";
 import { maybeWords } from "@clearing/content/maybe";
 import { unsavedWords } from "@clearing/content/notebook";
+import { flowWords } from "@clearing/content/pause";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { store } from "@/data";
 import { MaybeRevisitScreen } from "./revisit";
@@ -33,10 +35,10 @@ beforeEach(async () => {
 it("asks what they needed on the day, and says back what they found out", async () => {
   mockNow += 30 * DAY;
   await render(<MaybeRevisitScreen id="cables" />);
-  await press("Next");
+  await press(kitWords.next);
   screen.getByText(maybeWords.revisit.missing);
   await press("No, nothing");
-  await press("Next");
+  await press(kitWords.next);
   await press("Let it go");
   await press(maybeWords.revisit.save);
   screen.getByText(/You went 30 days without needing it/);
@@ -50,7 +52,7 @@ it("asks what they needed on the day, and says back what they found out", async 
   await fireEvent.press(screen.getByLabelText("Back"));
   await fireEvent.press(screen.getByLabelText("Back"));
   await press("Yes, I used something");
-  await press("Next");
+  await press(kitWords.next);
   await press("Wait a while longer");
   await press(maybeWords.revisit.save);
   expect(store.getData().maybeBoxes.cables).toMatchObject({
@@ -60,7 +62,7 @@ it("asks what they needed on the day, and says back what they found out", async 
   await fireEvent.press(screen.getByLabelText("Back"));
   await fireEvent.press(screen.getByLabelText("Back"));
   await press("No, nothing");
-  await press("Next");
+  await press(kitWords.next);
   await press("Keep what I want");
   await press(maybeWords.revisit.save);
   expect(store.getData().maybeBoxes.cables).toMatchObject({
@@ -86,4 +88,31 @@ it("lets a waiting box be changed or taken out, and asks nothing before its day"
   await press(maybeWords.confirmRemove.yes);
   expect(store.getData().maybeBoxes).toEqual({});
   expect(mockRouter.back).toHaveBeenCalled();
+});
+
+it("keeps every answer and word of a look that was not finished, and asks before closing", async () => {
+  mockNow += 30 * DAY;
+  const { revisit } = maybeWords;
+  const first = await render(<MaybeRevisitScreen id="cables" />);
+  await press("Yes, I used something");
+  await press(kitWords.next);
+  await fireEvent.changeText(screen.getByLabelText(revisit.noteLabel), "The long one");
+  await first.unmount();
+  expect(store.getData().maybeBoxes.cables).toMatchObject({ outcome: null, note: "" });
+
+  // The same step, and the same words.
+  const second = await render(<MaybeRevisitScreen id="cables" />);
+  expect(screen.getByLabelText(revisit.noteLabel).props.value).toBe("The long one");
+  await fireEvent.press(screen.getByLabelText(kitWords.close));
+  await press(flowWords.close.keep);
+  expect(mockRouter.back).toHaveBeenCalledTimes(1);
+  await second.unmount();
+
+  const third = await render(<MaybeRevisitScreen id="cables" />);
+  await fireEvent.press(screen.getByLabelText(kitWords.close));
+  await press(flowWords.close.leave);
+  await third.unmount();
+  expect(store.getData().drafts).toEqual({});
+  await render(<MaybeRevisitScreen id="cables" />);
+  screen.getByText(revisit.neededLabel);
 });

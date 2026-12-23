@@ -10,14 +10,21 @@ import { today } from ".";
 const actions: TodayAction[] = [
   { kind: "welcome", route: "/welcome", started: false },
   { kind: "welcome", route: "/welcome", started: true },
-  { kind: "lesson", route: "", dayId: "me-2", started: false },
-  { kind: "lesson", route: "", dayId: "me-2", started: true },
+  { kind: "lesson", route: "", dayId: "me-2", started: false, reason: { kind: "next" } },
+  { kind: "lesson", route: "", dayId: "me-2", started: true, reason: { kind: "started" } },
   ...[true, false].flatMap((started): TodayAction[] => [
     { kind: "lookBack", route: "", date: "2027-01-05", started },
     { kind: "yesterday", route: "", date: "2027-01-04", started },
-    { kind: "place", route: "", area: started ? "Workbench" : null, minutes: 3, open: started },
+    {
+      kind: "place",
+      route: "",
+      area: started ? "Workbench" : null,
+      room: null,
+      minutes: 3,
+      open: started,
+    },
   ]),
-  { kind: "place", route: "", area: "Desk", minutes: 0, open: true },
+  { kind: "place", route: "", area: null, room: "Den", minutes: 0, open: true },
   ...URGENT.map((item): TodayAction => ({ kind: "safety", route: "", item })),
   { kind: "endedUp", route: null, pauseId: "p", item: "table saw" },
   { kind: "endedUp", route: null, pauseId: "p", item: null },
@@ -48,9 +55,10 @@ const { roadmap, about, ...onrampRest } = onramp;
 const { lede: _none, ...forSupporter } = about.supporter;
 const { why, ...roadmapRest } = roadmap;
 const { action, suggestion, visitors, ...todayRest } = today;
-const { cameIn, wentOut, felt, day, ...reflectRest } = reflect;
+const { cameIn, wentOut, felt, day, nav, thought, closing, ...reflectRest } = reflect;
 const whens = ["today", "yesterday"] as const;
-const { summary, ...historyRest } = history;
+const kinds = ["hard", "cameIn", "practice", "quiet", "usual"] as const;
+const { cameIn: inLine, wentOut: outLine, sorted, day: page, ...historyRest } = history;
 const all = [
   onrampRest,
   { ...about, supporter: forSupporter },
@@ -65,16 +73,25 @@ const all = [
   { ...cameIn, title: whens.map(cameIn.title) },
   { ...wentOut, title: whens.map(wentOut.title) },
   { ...felt, title: whens.map(felt.title) },
-  { ...day, title: whens.map(day.title) },
+  { ...day, title: whens.map(day.title), note: whens.map(day.note) },
+  whens.map(nav.leave.body),
+  { ...thought, questions: kinds.map(thought.questions) },
+  { ...closing, lines: kinds.map(closing.lines) },
   actions.map((a) => action(a, { lesson: "Your why" })),
   action(
-    { kind: "pattern", route: "/patterns", show: { code: "weeks", weeks: 3 } },
+    {
+      kind: "pattern",
+      route: "/patterns",
+      show: { code: "weekday", weekday: 6, isToday: true, counts: [] },
+    },
     { shows: "S" },
   ),
   (["cameIn", "noSpot", "hardToDecide"] as const).map((r) => suggestion(r, "Practice letting go")),
   [1, 2, 3].map((n) => visitors(["the robin", "the fox", "the owl"].slice(0, n))),
-  summary({ cameIn: ["a lamp", "", "two mugs", "a coat"], wentOut: ["papers"] }),
-  summary({ cameIn: [], wentOut: [] }),
+  inLine(["a lamp", "", "two mugs", "a coat"]),
+  outLine(["papers"]),
+  [0, 1, 10, 25].flatMap((n) => [sorted(n, ""), sorted(n, "the yarn basket")]),
+  { ...page, how: page.how("Bought"), felt: page.felt(["Tired", "Proud"]) },
 ].flatMap(words);
 
 test("every line says something, whatever goes into it", () => {
@@ -91,14 +108,23 @@ test("sentences are short enough to read when tired", () => {
 });
 
 test("a listed day names things without counting them", () => {
-  expect(summary({ cameIn: ["a lamp", ""], wentOut: [] })).toBe("Came in: a lamp, something");
-  expect(summary({ cameIn: ["a", "b", "c", "d"], wentOut: ["e"] })).toBe(
-    "Came in: a, b, c and more. Went out: e",
+  expect(inLine(["A lamp", ""])).toBe("In: a lamp, something");
+  expect(outLine(["Mom’s pan", "The blue chair", "Things from “The hall”", "d"])).toBe(
+    "Out: Mom’s pan, the blue chair, things from “The hall” and more",
   );
+});
+
+test("a sort says how long it was, and what it was of when they named it", () => {
+  expect(sorted(10, "the yarn basket")).toBe("You sorted for ten minutes: “the yarn basket”");
+  expect(sorted(1, "")).toBe("You sorted for a minute");
+  expect(sorted(0, "a shelf")).toBe("You sorted: “a shelf”");
+});
+
+test("feelings read as a sentence", () => {
+  expect(page.felt(["Calm"])).toBe("You felt calm.");
+  expect(page.felt(["Tired", "Proud", "Sad"])).toBe("You felt tired, proud and sad.");
 });
 
 test("lists of lines can be picked by date", () => {
   expect(lineFor(today.line.done, "2027-01-05")).toEqual(expect.any(String));
-  expect(lineFor(reflect.thought.prompts, "2027-01-05")).toEqual(expect.any(String));
-  expect(lineFor(reflect.closing.lines.hard, "2027-01-05")).toEqual(expect.any(String));
 });

@@ -18,6 +18,7 @@ import { Page } from "@/components/page";
 import { SaveProblem } from "@/components/save-problem";
 import { useChanged } from "@/components/steady";
 import { store, useStoreState } from "@/data";
+import { CloseDays } from "@/screens/reflect/close-days";
 import { startServices } from "@/services/start";
 import { useTheme } from "@/theme";
 
@@ -48,6 +49,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <Navigator />
+        <CloseDays />
         <SaveProblem />
         <Announcer />
       </SafeAreaProvider>

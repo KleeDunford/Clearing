@@ -64,7 +64,7 @@ Button: **Continue**
 - [ ] “I might need it one day.”  
   → That sounds like being ready and not wasting. Arguing about the odds rarely helps. “Where would it live?” is easier to answer.
 - [ ] “Don’t touch my things.”  
-  → That sounds like control. Keeping your hands off until you’re asked is the best answer you can give.
+  → They may be saying: it’s mine, and I decide. Keeping your hands off until you’re asked is the best answer you can give.
 - [ ] “I love it. It makes me happy.”  
   → That sounds like feelings. You can agree that it’s lovely and still talk about the path to the door.
 - [ ] They don’t talk about it  
@@ -106,7 +106,7 @@ Button: **Continue**
 When every visit is about the house, the two of you can get lost behind it. This week, do one ordinary thing together and leave the house out of it.
 
 **Something I’d like to do with them** (a few words)  
-A few words, or skip it.  
+A few words, or skip it. It goes on your page for the next visit.  
 Shown in the empty box: Cards, a walk, a phone call about nothing
 
 Button: **Finish**
@@ -214,14 +214,16 @@ Button: **Continue**
 
 **Which could you offer this week?** (pick one)
 
-- [ ] Keep them company while they sort
-- [ ] Drop off what they’ve decided to give away
-- [ ] Check the smoke alarms together
-- [ ] Do something that isn’t about the house
+- [ ] Keep them company while they sort  
+  → You could say, “If you ever want company while you sort, I’ll bring the coffee. You’d do the deciding.”
+- [ ] Drop off what they’ve decided to give away  
+  → You could say, “If there’s anything you’ve decided to give away, I can drop it off on my way home.”
+- [ ] Check the smoke alarms together  
+  → You could say, “Can I check your smoke alarm while I’m here?”
+- [ ] Do something that isn’t about the house  
+  → You could say, “Want to get out for a bit? The house can wait.”
 
-After answering: Say it once, lightly, and let them answer in their own time. If it’s a no, the offer still did some good.
-
-Second button: **Find the words** (opens `/share`)
+Say it once, lightly. If it’s a no, the offer still did some good. Your page for the next visit has it, on Today.
 
 Button: **Finish**
 
@@ -324,15 +326,19 @@ Button: **Continue**
 
 **Is there one you’d like to put down this week?** (pick one)
 
-- [ ] Arguing over objects
-- [ ] Taking things out without asking
-- [ ] Deadlines and threats
-- [ ] Bringing it up on every visit
+- [ ] Arguing over objects  
+  → You could say, “You know it better than I do. Where would you like it to live?”
+- [ ] Taking things out without asking  
+  → You could say, “Is it OK if I take this one out, or would you like it to stay?”
+- [ ] Deadlines and threats  
+  → You could say, “I can’t stay over while the hall is blocked. I’d love to take you to lunch.”
+- [ ] Bringing it up on every visit  
+  → You could say, “I’m not here about the house today. How’s your week been?”
 - [ ] None of these
 
-After answering: One is enough, and none is fine. It helps to have something else ready to say.
+After answering: That’s fine too.
 
-Second button: **Find the words** (opens `/share`)
+One is enough, and none is fine. It helps to have something else ready to say.
 
 Button: **Finish**
 
@@ -387,16 +393,14 @@ Button: **Continue**
 
 *Idea · supporter-4-c5 · rests on F15, F24*
 
-If someone is in danger now, call 911, or your local emergency number.
-
-In the US, if they talk about not wanting to live, call or text 988 with them.
-
 Going at their pace has limits. Get help if:
 
-- a child or a frail person isn’t safe
-- the way out is blocked, or something could burn
+- the way out is blocked, or something could catch fire
+- a child or frail person isn’t safe
 - there’s no working toilet, water or heat
 - there are more animals than anyone can care for
+
+If someone is in danger now, call 911, or your local emergency number. In the US, if they talk about not wanting to live, call or text 988 with them.
 
 Second button: **Open Help** (opens `/help`)
 

@@ -21,6 +21,11 @@ export interface FlowProps extends Pick<
    * so the step slides in from the other side.
    */
   progress: Progress;
+  /**
+   * False leaves out the bar and its "Step 2 of 3", for a flow so short that it would be in the
+   * way. `progress` still says which side a step slides in from.
+   */
+  bar?: boolean;
   /** The step before this one. Leave out on the first step: back then closes the flow. */
   onBack?: () => void;
   /** A drawing over the title. For a line of words, use `over`. */
@@ -52,6 +57,7 @@ export interface FlowProps extends Pick<
 export function Flow({
   step,
   progress,
+  bar = true,
   onBack,
   onClose,
   above,
@@ -111,13 +117,13 @@ export function Flow({
       {...screen}
       back={onBack}
       onClose={onClose}
-      progress={progress}
+      progress={bar ? progress : undefined}
       footer={buttons}
       step={step}
     >
       <StepSwap stepKey={step} direction={shown.back ? "back" : "forward"} question>
         {aboveHeight ? <View style={[styles.above, { height: aboveHeight }]}>{above}</View> : above}
-        <Heading over={over} title={title} lede={help} progress={progress} />
+        <Heading over={over} title={title} lede={help} progress={bar ? progress : undefined} />
         {children}
       </StepSwap>
     </Screen>

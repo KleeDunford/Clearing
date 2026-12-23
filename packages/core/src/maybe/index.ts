@@ -6,6 +6,8 @@ import { list, put, remove } from "../data";
 import { addDays, isDateKey, journalDateFor } from "../time";
 import type { Change, Data, DateKey, Id, MaybeBox, Ms } from "../types";
 
+export * from "./look";
+
 /** Long enough to find out, short enough to remember. A guess, and always adjustable. */
 export const MAYBE_DAYS = 30;
 export const maybeRevisitDate = (today: DateKey, days = MAYBE_DAYS): DateKey =>

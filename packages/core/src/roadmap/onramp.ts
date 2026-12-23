@@ -11,6 +11,7 @@ import type {
   Change,
   Data,
   Ms,
+  Profile,
   Rating10,
   Room,
   SafetyAnswer,
@@ -173,6 +174,9 @@ export function keepOnramp(data: Data, draft: OnrampDraft, now: Ms): Change[] {
   const answers = { ...profileOf(data).answers, [DRAFT_KEY]: JSON.stringify(draft) };
   return [patchMain(data, "profile", { answers }, now)];
 }
+
+/** The answers of a welcome that is over: without the draft of one. */
+export const withoutOnramp = ({ [DRAFT_KEY]: _draft, ...answers }: Profile["answers"]) => answers;
 
 /** Whether it was begun and never finished. */
 export const onrampStarted = (data: Data) => DRAFT_KEY in profileOf(data).answers;

@@ -24,8 +24,10 @@ export function Rows({
   return (
     <View role="list">
       {actions.map((action, i) => {
-        const { title, detail } = wordsFor(action, data);
-        const row = { title, detail, icon: ICONS[action.kind], first: true };
+        const { title, detail, label } = wordsFor(action, data);
+        // How long it takes is enough here. Why this one is on the card.
+        const about = action.kind === "lesson" && label ? label : detail;
+        const row = { title, detail: about, icon: ICONS[action.kind], first: true };
         return (
           <View
             key={`${action.kind} ${action.kind === "letGo" ? action.sortId : ""}`}

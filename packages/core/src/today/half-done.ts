@@ -1,61 +1,45 @@
 /**
- * What somebody began and left, read from the records of the look-back, the sort and the Pause, so
- * that Today can hold it out to them by name. None of it is ever pressed: it is one quiet row.
+ * What somebody began and left, read from the records of the sort and the Pause, so that Today can hold it out to them by name. None of it is ever pressed: it is one quiet row.
  */
-import { draftOf, list, put, settingsOf } from "../data";
-import { sortedFor } from "../sort/timer";
-import type { SortTimer } from "../sort/timer";
-import { daysBetween, journalDateFor, MINUTE_MS } from "../time";
-import type { Change, Data, DateKey, EndedUp, Id, Ms, PauseRecord, SortSession } from "../types";
+import { list, put, settingsOf } from "../data";
+import { decidedOn } from "../pause/decided";
+import { startedPlaces } from "../sort/places";
+import { daysBetween } from "../time";
+import type { Change, Data, DateKey, EndedUp, Id, Ms, PauseRecord } from "../types";
 
 /** In a shared home, names can stay off the first screen anyone sees. */
 export const nameFor = (data: Data, text: string): string | null =>
   settingsOf(data).discreet ? null : text.trim() || null;
 
-/** Whether a look-back for this day was begun and not saved. */
-export const lookBackBegun = (data: Data, date: DateKey): boolean =>
-  !!draftOf<Record<DateKey, unknown>>(data, "lookBack")?.[date];
-
 /** A spot they were sorting and left with more to do. */
 export interface PlaceLeft {
+  /** Where to go on: the open sort, or a new one there. */
+  route: string;
   /** In their words. Null when they gave none, or when names stay off this screen. */
   area: string | null;
-  /** Whole minutes in the last sort there. 0 is less than one. */
+  /** The name of the room it is in. */
+  room: string | null;
+  /** Whole minutes there so far. 0 is less than one. */
   minutes: number;
-  route: string;
   /** Still open, so "sort a small area" leads to the same page. */
   open: boolean;
 }
 
-type OpenSort = Pick<SortSession, "area" | "roomId"> & {
-  trail: readonly string[];
-  timer: SortTimer;
-};
 /** After this the spot is on the sort page, where it can wait as long as it likes. A guess (P11). */
 const LEFT_FOR_DAYS = 7;
 
 export function placeLeft(data: Data, today: DateKey): PlaceLeft | null {
-  const open = draftOf<OpenSort>(data, "sort");
-  if (open?.trail.includes("sorting"))
-    return {
-      area: nameFor(data, open.area) ?? roomName(data, open.roomId),
-      minutes: Math.floor(sortedFor(open.timer, data.drafts.sort!.updatedAt) / MINUTE_MS),
-      route: "/sort",
-      open: true,
-    };
-  const last = list(data, "sorts")
-    .filter((s) => !s.firstTry)
-    .at(-1);
-  if (!last?.unfinished || daysBetween(last.journalDate, today) > LEFT_FOR_DAYS) return null;
+  const [place] = startedPlaces(data);
+  if (!place || daysBetween(place.lastOn, today) > LEFT_FOR_DAYS) return null;
+  const { sortId, area, roomId, minutes, route } = place;
   return {
-    area: nameFor(data, last.area) ?? roomName(data, last.roomId),
-    minutes: Math.floor(last.actualSeconds / 60),
-    route: `/sort?again=${last.id}`,
-    open: false,
+    route,
+    area: nameFor(data, area),
+    room: nameFor(data, data.rooms[roomId ?? ""]?.name ?? ""),
+    minutes,
+    open: sortId === null,
   };
 }
-const roomName = (data: Data, id: Id | null) =>
-  id && data.rooms[id] ? nameFor(data, data.rooms[id].name) : null;
 
 /* ------------------------------------------------- what came home without a spot */
 
@@ -64,11 +48,7 @@ const ASK_FROM_DAYS = 7;
 const ASK_UNTIL_DAYS = 28;
 
 const cameHomeOn = (p: PauseRecord): DateKey | null =>
-  p.outcome === "took"
-    ? p.journalDate
-    : p.waitResult === "took"
-      ? (p.decidedOn ?? journalDateFor(p.updatedAt))
-      : null;
+  p.outcome === "took" || p.waitResult === "took" ? decidedOn(p) : null;
 
 /** Something that came home a week ago with no empty spot for it. Asked about once. */
 export function withoutASpot(data: Data, today: DateKey): PauseRecord | null {

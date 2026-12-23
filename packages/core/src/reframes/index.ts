@@ -8,10 +8,12 @@ import { list, patchMain, profileOf } from "../data";
 import type { VerdictReason } from "../pause";
 import { draw } from "../random";
 import { journalDateFor } from "../time";
-import type { Belief, Change, Data, DateKey, Id, Ms, Route } from "../types";
+import type { Belief, Change, Data, DateKey, Id, Ms, Route, SortCategory } from "../types";
 
+export * from "./day";
 export * from "./evidence";
 export * from "./notebook";
+export * from "./rules";
 export * from "./two-sides";
 
 export type ThinkingStyle = "allOrNothing" | "justInCase" | "overestimatingNeed" | "perfectlyGood";
@@ -24,7 +26,17 @@ export interface ReframeCard {
   title: string;
   /** Two or three sentences. */
   body: string;
+  /**
+   * What makes it hard, for the people this card speaks to. All four for one that fits anyone. When
+   * somebody has said what it is, they are shown no card about something else.
+   */
   beliefs: Belief[];
+  /** Which way it leans. Left out when it leans neither way. */
+  leans?: "keep" | "letGo";
+  /** About things of these kinds and no others: shown when the app knows it is one of them. */
+  about?: SortCategory[];
+  /** Read before the others by someone who is stuck: they can keep it. */
+  first?: true;
   style: ThinkingStyle | null;
   moment: ReframeMoment;
   /** Which ways of coming in it fits. Null fits all: a price means nothing for a free thing (F4). */
@@ -40,6 +52,8 @@ export interface ReframeWish {
   route?: Route;
   /** From `suggestVerdict`, in a Pause. */
   reasons?: readonly VerdictReason[];
+  /** What is being sorted, when that is known. */
+  category?: SortCategory;
   /** Cards already on screen, for "show me another". */
   exclude?: readonly Id[];
 }
@@ -47,12 +61,16 @@ export interface ReframeWish {
 /**
  * Every card that fits, best first. The same input always gives the same order; a new Pause or
  * Sort session reshuffles the ties, so it is not the same three each time. The weights are guesses.
+ *
+ * For a thing at home ("sort") keeping has the first word, and then the two sides take turns: a
+ * card that leans to keeping after each one that doesn't.
  */
 export function rankReframes(
   cards: readonly ReframeCard[],
   data: Data,
-  { moment, beliefs = [], route, reasons = [], exclude = [] }: ReframeWish,
+  { moment, beliefs = [], route, reasons = [], category, exclude = [] }: ReframeWish,
 ): ReframeCard[] {
+  const answered = (card: ReframeCard) => !!card.fits?.some((r) => reasons.includes(r));
   const helped = helpedCounts(data);
   const pauses = list(data, "pauses");
   const [last, beforeLast] = pauses.map((p) => p.reframesSeen).reverse();
@@ -62,28 +80,46 @@ export function rankReframes(
   const score = (card: ReframeCard) => {
     let n = 3 * draw(card.id, shuffle);
     if (card.beliefs.some((b) => beliefs.includes(b))) n += 6;
+    // Nobody has said what it is about, so a card for anyone is the safest.
+    if (!beliefs.length && isForAnyone(card)) n += 2;
     if (usual && card.beliefs.includes(usual)) n += 3;
     // A card about the one at home makes no sense to someone who said they don't have one.
-    if (card.fits && reasons.length) n += card.fits.some((r) => reasons.includes(r)) ? 5 : -5;
-    // Written for one way of coming in: better when that is known, a guess when it is not.
-    if (card.routes) n += route ? 2 : -2;
+    if (card.fits && reasons.length) n += answered(card) ? 8 : -5;
+    // Written for one way of coming in: a guess when that is not known. When it is all that is
+    // known about the thing, nothing fits better.
+    if (card.routes) n += !route ? -2 : beliefs.length ? 2 : 6;
     n += 3 * Math.min(3, helped[card.id] ?? 0);
-    // More than a matching belief is worth, or the one card that fits would come up every time.
-    if (last?.includes(card.id)) n -= 7;
-    else if (beforeLast?.includes(card.id)) n -= 4;
+    // More than a card that fits is worth, or that one would come up every time.
+    if (last?.includes(card.id)) n -= 12;
+    else if (beforeLast?.includes(card.id)) n -= 6;
     return n;
   };
 
-  return cards
+  const ranked = cards
     .filter(
       (c) =>
         (moment === "any" || c.moment === "any" || c.moment === moment) &&
         (!route || !c.routes || c.routes.includes(route)) &&
+        (!beliefs.length || c.beliefs.some((b) => beliefs.includes(b)) || answered(c)) &&
+        (!c.about || (category && c.about.includes(category)) || answered(c)) &&
         !exclude.includes(c.id),
     )
     .map((card) => ({ card, n: score(card) }))
     .sort((a, b) => b.n - a.n || (a.card.id < b.card.id ? -1 : 1))
     .map((x) => x.card);
+  return moment === "sort" ? inTurns(ranked) : ranked;
+}
+
+export const isForAnyone = (card: ReframeCard): boolean => card.beliefs.length === BELIEFS.length;
+
+function inTurns(ranked: readonly ReframeCard[]): ReframeCard[] {
+  const keep = ranked.filter((c) => !c.first && c.leans === "keep");
+  const others = ranked.filter((c) => !c.first && c.leans !== "keep");
+  const turns = Array.from({ length: Math.max(keep.length, others.length) }, (_, i) => i);
+  return [
+    ...ranked.filter((c) => c.first),
+    ...turns.flatMap((i) => [others[i], keep[i]].filter((c) => c !== undefined)),
+  ];
 }
 
 /** Years of evenings, and a small record still. The oldest go first. */

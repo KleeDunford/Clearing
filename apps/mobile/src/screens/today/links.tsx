@@ -1,4 +1,3 @@
-import { kitWords } from "@clearing/content/kit";
 import { today as words } from "@clearing/content/today";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
@@ -6,23 +5,8 @@ import { Icon, T, Tap } from "@/components";
 import type { IconName } from "@/components";
 import { radius, space, useRoom, useTheme } from "@/theme";
 
-/** At the top of the page on every day, so nobody in trouble has to look for it. */
-export function HelpCorner() {
-  const router = useRouter();
-  const { color } = useTheme();
-  return (
-    <Tap
-      onPress={() => router.push("/help")}
-      accessibilityLabel={kitWords.help}
-      style={[styles.link, styles.corner]}
-    >
-      <Icon name="life-buoy" size={22} color={color.brand} />
-      <T as="label" tone="brand">
-        {words.help}
-      </T>
-    </Tap>
-  );
-}
+/** The same small way to Help as on every other tab. */
+export { HelpCorner } from "@/components";
 
 const LINKS = [
   { label: words.links.tools, icon: "grid", route: "/tools" },
@@ -64,6 +48,4 @@ const styles = StyleSheet.create({
     minHeight: 56,
     borderRadius: radius.field,
   },
-  // Its words line up with the edge of the page. The room to press goes a little past them.
-  corner: { minHeight: 48, marginVertical: -space.m, paddingLeft: space.m },
 });

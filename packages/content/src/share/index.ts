@@ -21,6 +21,8 @@ export const share = {
     title: "Write it your way",
     field: "Your message",
     help: "What you see in this box is all that gets sent.",
+    /** In a browser that can't send. */
+    helpCopy: "Change anything you like, then copy it.",
     send: "Choose who gets it",
     copy: "Copy the message",
     copied: "Copied. You can paste it into any message.",

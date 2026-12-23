@@ -45,11 +45,17 @@ The words are in `packages/content/src/settings`. This page is made from them by
 - **sections:**
   - **1:**
     - **heading:** What it is
+    - **supporter:**
+      - Clearing helps people let go of things at their own pace. You have the part for someone who cares about them: four short lessons, words for the hard moments, what to look at in their home, and a page to read before a visit.
+      - Their things stay their choice. If they want to use Clearing too, theirs is separate from yours. Neither of you can see the other’s.
     - **body:**
       - Clearing helps you bring less in, let go at your own pace, and get your rooms back for the life you want. It works in small steps, a few minutes at a time.
       - You make every decision. Clearing never tells you to throw something away, and it never scores how much went. If you’re away for a while, you lose nothing.
   - **2:**
     - **heading:** What it isn’t
+    - **supporter:**
+      - Clearing is self-help. It isn’t medical care or a medical device. It can’t tell you whether someone has a condition, and it doesn’t replace a doctor or a therapist, for them or for you.
+      - If their home isn’t safe, or it’s too much for you, Help has people you can call.
     - **body:**
       - Clearing is self-help. It isn’t medical care or a medical device. It can’t tell you whether you have a condition, and it doesn’t replace a doctor or a therapist. If you’re worried about your health, please talk to one.
       - If your home isn’t safe, or things feel too heavy to carry, Help has people you can call.
@@ -166,18 +172,26 @@ The words are in `packages/content/src/settings`. This page is made from them by
   - **confirm title:** Bring this backup in?
   - **from:** This file was made on {date}. In it:
   - **holds:**
+    - Your hopes, and your habits in the order you gave them
     - evening look-back
     - evening look-backs
     - Pause or sort
     - Pauses and sorts
-    - room
-    - rooms
+    - Maybe box
+    - Maybe boxes
+    - {rooms room/rooms}, with the steps and what you said about {it/them}
+    - Your safety list
+    - monthly check
+    - monthly checks
     - notebook page
     - notebook pages
     - lesson
     - lessons
     - The clearing, as it was
-  - **joins:** It will be added to what’s on this device. Where both have the same entry, the newer one stays.
+    - Your text size, and how you like Clearing to look
+  - **into:**
+    - **new:** What’s in the file comes back the way it was. What you’ve written here since stays too. If your answers differ, the ones in the file lead, and yours from here are kept in your notebook.
+    - **lived:** It will be added to what’s on this device. Where both have the same entry, the newer one stays. A room that is in both is there once.
   - **confirm button:** Bring it in
   - **cancel:** Go back
   - **done title:** Your backup is in
@@ -185,7 +199,8 @@ The words are in `packages/content/src/settings`. This page is made from them by
   - **done partly:** Part of the file couldn’t be read, so that part was left out. The rest is here.
   - **not saved title:** Your backup isn’t saved here yet
   - **not saved:** You can see what’s in it, but this device hasn’t kept it. Make some space, then try saving again. Hold on to the file until then.
-  - **settings:** Text size, colors and reminders don’t come with a backup. You can choose them again in Settings.
+  - **settings:** Reminders don’t come with a backup. You can turn them on again in Settings.
+  - **no settings:** Text size, colors and reminders weren’t in this file. You can choose them again in Settings.
   - **today:** Go to Today
   - **nothing new:** Everything in that file was already here.
   - **problems:**
@@ -213,7 +228,7 @@ The words are in `packages/content/src/settings`. This page is made from them by
     - **heading:** What Clearing keeps
     - **items:**
       - What you said when you started, and your answers in the lessons
-      - Your look-backs: what came in, what went out, and how the day felt
+      - Your look-backs: what came in, what went out, how the day felt, and what you wrote about it
       - Your Pauses, your sorting and your Maybe boxes
       - Your rooms and how well you can use them
       - Your safety list and monthly checks
@@ -223,6 +238,11 @@ The words are in `packages/content/src/settings`. This page is made from them by
       - The clearing, its seeds and its visitors
       - Anything you started and left halfway, until you finish it
       - Your settings
+    - **supporter:**
+      - Your place in the lessons, and your answers
+      - Your page for a visit: what you’d like to do, what you’ll offer and what you can’t do
+      - Your settings
+      - What you wrote for yourself, if you ever used Clearing that way on this device
   - **2:**
     - **heading:** Where it is kept
     - **body:**
@@ -334,7 +354,7 @@ The words are in `packages/content/src/settings`. This page is made from them by
   - **reminders:**
     - **title:** Reminders
     - **off:** Off
-    - **browser:** These need a phone
+    - **browser:** These work in the phone app
   - **backup:**
     - **title:** Backup
     - **never:** Keep a copy of your words

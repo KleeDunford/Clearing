@@ -12,7 +12,7 @@ The words are in `packages/content/src/tools`. This page is made from them by `p
     - **links:**
       - **1:**
         - **title:** Something is tempting me
-        - **detail:** A Pause: a few questions before you bring it in
+        - **detail:** One question before you decide, or a few more if you have time
       - **2:**
         - **title:** I want to sort a small area
         - **detail:** One spot, a few minutes, and you choose what stays
@@ -29,6 +29,15 @@ The words are in `packages/content/src/tools`. This page is made from them by `p
         - **title:** Your Maybe boxes
         - **detail:** Boxes for “not sure yet”, with a date
   - **3:**
+    - **title:** Your home
+    - **links:**
+      - **1:**
+        - **title:** Rooms
+        - **detail:** What each room is for, and small steps to get there
+      - **2:**
+        - **title:** Your safety list
+        - **detail:** Doors, paths, stove, heaters and alarms
+  - **4:**
     - **title:** How it’s going
     - **links:**
       - **1:**
@@ -49,15 +58,6 @@ The words are in `packages/content/src/tools`. This page is made from them by `p
       - **6:**
         - **title:** Your monthly check
         - **detail:** Five short questions about how things are at home
-  - **4:**
-    - **title:** Your home
-    - **links:**
-      - **1:**
-        - **title:** Rooms
-        - **detail:** What each room is for, and small steps to get there
-      - **2:**
-        - **title:** Your safety list
-        - **detail:** Doors, paths, stove, heaters and alarms
   - **5:**
     - **title:** Other people
     - **links:**

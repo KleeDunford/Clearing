@@ -1,3 +1,4 @@
+import { roomWords } from "../rooms";
 import type { CourseDay } from "./types";
 
 export const me2: CourseDay = {
@@ -23,7 +24,7 @@ export const me2: CourseDay = {
         },
         {
           type: "text",
-          text: "It doesn’t have to be grand. Making soup. Sleeping across the whole bed. Answering the door without a plan.",
+          text: "It doesn’t have to be grand. Making soup. Fixing a chair at your own bench. Answering the door without a plan.",
         },
         {
           type: "text",
@@ -47,8 +48,9 @@ export const me2: CourseDay = {
           type: "write",
           id: "why",
           label: "What are you doing in there?",
+          again: "You’ve said what you’d like. Still this one?",
           help: "A few words is plenty. Clearing can show you this when you’re stuck on a thing. You can come back and change it.",
-          placeholder: "Coffee at the table with my sister",
+          placeholder: "Coffee at the table, with the radio on",
           savesTo: "profile.why",
         },
       ],
@@ -67,8 +69,8 @@ export const me2: CourseDay = {
         },
         {
           type: "example",
-          title: "Someone like Walter, 71",
-          text: "He’d like his grandson to stay over. The spare room is full of his late brother’s tools. Some weeks the grandson wins. Some weeks the tools do. He hasn’t settled it yet.",
+          title: "Someone like Dale, 49",
+          text: "He’d like to work at his own bench again. It’s under parts for things he means to fix. Some weeks the bench wins. Some weeks the parts do. He hasn’t settled it yet.",
         },
       ],
       button: "Continue",
@@ -104,6 +106,7 @@ export const me2: CourseDay = {
           type: "text",
           text: "Your reasons for leaving things as they are show you what to look after as you go.",
         },
+        { type: "wrote", answer: "both-sides", before: "You wrote:" },
         {
           type: "pick",
           id: "loudest",
@@ -148,7 +151,6 @@ export const me2: CourseDay = {
       id: "me-2-c6",
       kind: "practice",
       title: "The room that matters most",
-      spot: "door",
       blocks: [
         {
           type: "text",
@@ -161,16 +163,11 @@ export const me2: CourseDay = {
         {
           type: "pick",
           id: "room",
-          startsWith: "firstRoom",
           savesTo: "profile.firstRoom",
           question: "Which room is it?",
+          again: "You’ve picked a room to start with. Still this one?",
           options: [
-            { value: "kitchen", label: "Kitchen" },
-            { value: "bedroom", label: "Bedroom" },
-            { value: "bathroom", label: "Bathroom" },
-            { value: "living", label: "Living room" },
-            { value: "hall", label: "Hall or entry" },
-            { value: "other", label: "Another room" },
+            ...Object.entries(roomWords.kinds).map(([value, { name }]) => ({ value, label: name })),
             { value: "unsure", label: "I can’t pick yet" },
           ],
         },
@@ -199,15 +196,26 @@ export const me2: CourseDay = {
     {
       id: "me-2-c8",
       kind: "practice",
-      title: "Today",
-      spot: "door",
+      title: "What yours is for",
+      spot: "seedling",
       blocks: [
         {
+          type: "write",
+          when: "room",
+          id: "purpose",
+          label: "What would you like to do in there?",
+          again: "You’ve said what it’s for. Still this one?",
+          help: "Plain words are best. “Sleep in the bed.” “Cook at the stove.”",
+          savesTo: "room.purpose",
+        },
+        {
           type: "text",
-          text: "Open your rooms and say what your room is for, in plain words. “Sleep in the bed.” “Cook at the stove.” If the room isn’t there yet, add it.",
+          unless: "room",
+          text: "When you know which room it is, add it and say what it’s for, in plain words. “Sleep in the bed.” “Cook at the stove.”",
         },
         { type: "text", text: "That’s all for today. Nothing has to move." },
-        { type: "tool", route: "/rooms", label: "Open my rooms" },
+        { type: "tool", when: "room", route: "/room/mine", label: "Open my room" },
+        { type: "tool", unless: "room", route: "/room/new", label: "Add a room" },
       ],
       button: "Finish",
       evidence: ["F5"],

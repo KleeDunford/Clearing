@@ -3,27 +3,23 @@ import { photoWords } from "@clearing/content/notebook";
 import { asksRoute, parsePrice, routeOf } from "@clearing/core";
 import type { PauseDraft } from "@clearing/core";
 import { useState } from "react";
-import { Chips, Field, More, PhotoField } from "@/components";
+import { Chips, Field, Group, Groups, More, PhotoField } from "@/components";
 import { useData } from "@/data";
-import { Ask } from "../ask";
 import type { StepProps } from "../flow";
 
 const words = pauseWords.item;
 
-/** What it is and where they are. Thinking it through also asks how it comes in, its price and a photo. */
+/** Only when they think it through: what it is, where they are, its price and a photo. */
 export function ItemStep({
   draft,
   set,
   onAdding,
 }: StepProps & { onAdding: (adding: boolean) => void }) {
-  const full = draft.length === "full";
-  const [price, setPrice] = useState(draft.price === null ? "" : String(draft.price));
+  const typed = draft.priceTyped || (draft.price === null ? "" : String(draft.price));
+  const priceIt = (text: string) => ({ priceTyped: text, price: parsePrice(text) });
   /** A free thing has no price, so nothing asks for one and nothing typed before stays behind. */
   const change = (patch: Partial<Pick<PauseDraft, "place" | "route">>) =>
-    set({
-      ...patch,
-      price: routeOf({ ...draft, ...patch }) === "bought" ? parsePrice(price) : null,
-    });
+    set({ ...patch, ...priceIt(routeOf({ ...draft, ...patch }) === "bought" ? typed : "") });
   // Folded away until it is wanted, but never when there is a photo in it.
   const [showPhoto] = useState(draft.photoId !== null);
   const savedId = useData().pauses[draft.id]?.photoId;
@@ -36,9 +32,8 @@ export function ItemStep({
       onBusy={onAdding}
     />
   );
-  const priceWrong = price.trim() !== "" && parsePrice(price) === null;
   return (
-    <>
+    <Groups>
       <Field
         label={words.itemLabel}
         placeholder={words.itemPlaceholder}
@@ -47,7 +42,7 @@ export function ItemStep({
         maxLength={80}
         returnKeyType="done"
       />
-      <Ask label={words.placeLabel}>
+      <Group label={words.placeLabel}>
         <Chips
           single
           label={words.placeLabel}
@@ -55,9 +50,9 @@ export function ItemStep({
           value={draft.place ? [draft.place] : []}
           onChange={([place = null]) => change({ place })}
         />
-      </Ask>
-      {full && asksRoute(draft) ? (
-        <Ask label={words.routeLabel}>
+      </Group>
+      {asksRoute(draft) ? (
+        <Group label={words.routeLabel}>
           <Chips
             single
             label={words.routeLabel}
@@ -65,23 +60,19 @@ export function ItemStep({
             value={draft.route ? [draft.route] : []}
             onChange={([route = null]) => change({ route })}
           />
-        </Ask>
+        </Group>
       ) : null}
-      {full && routeOf(draft) === "bought" ? (
+      {routeOf(draft) === "bought" ? (
         <Field
           label={words.priceLabel}
           help={words.priceHelp}
-          error={priceWrong ? words.priceError : undefined}
-          value={price}
-          onChangeText={(text) => {
-            setPrice(text);
-            set({ price: parsePrice(text) });
-          }}
+          value={typed}
+          onChangeText={(text) => set(priceIt(text))}
           keyboardType="decimal-pad"
-          maxLength={12}
+          maxLength={20}
         />
       ) : null}
-      {full ? showPhoto ? photo : <More label={photoWords.add}>{photo}</More> : null}
-    </>
+      {showPhoto ? photo : <More label={photoWords.add}>{photo}</More>}
+    </Groups>
   );
 }

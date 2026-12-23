@@ -3,12 +3,14 @@ import {
   answerLetGo,
   answerSafety,
   closeLater,
+  doSafetyStep,
   dropOnramp,
-  leaveSafetyToday,
-  markSafetyStep,
+  notFixedYet,
+  safetyNotToday,
   safetyOf,
   sayWhereItIs,
   undoLetGo,
+  undoSafetyStep,
   unsayWhereItIs,
   patchMain,
   profileOf,
@@ -95,29 +97,24 @@ function answersTo(action: Asked, data: Data): Answer[] {
     case "safety": {
       const { item } = action;
       const step = stepFor(data, item);
-      const { fixedAt, notToday } = safetyOf(data);
+      const { notToday } = safetyOf(data);
       const did: Answer = step
         ? {
             label: words.safety.did,
             said: words.safety.said.did,
-            rule: (d, at) => markSafetyStep(d, item, step, true, at),
-            undo: (d, at) => markSafetyStep(d, item, step, false, at),
+            rule: (d, at) => doSafetyStep(d, item, step, at),
+            undo: (d, at) => undoSafetyStep(d, item, step, at),
           }
         : {
             label: words.safety.fixed,
             said: words.safety.said.fixed,
             rule: (d, at) => answerSafety(d, item, "ok", at),
-            undo: (d, at) => {
-              const { answers } = safetyOf(d);
-              return [
-                patchMain(d, "safety", { answers: { ...answers, [item]: "problem" }, fixedAt }, at),
-              ];
-            },
+            undo: (d, at) => notFixedYet(d, item, at),
           };
       const later: Answer = {
         label: words.safety.later,
         said: words.safety.said.later,
-        rule: leaveSafetyToday,
+        rule: safetyNotToday,
         undo: (d, at) => [patchMain(d, "safety", { notToday }, at)],
       };
       return [did, later];

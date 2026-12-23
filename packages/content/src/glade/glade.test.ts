@@ -2,12 +2,11 @@ import {
   applyChanges,
   emptyData,
   FLOWERS,
-  GLADE_SPOTS,
   gladeView,
   BLOOM_DAYS,
   journalDateFor,
-  MAX_PATCHES,
-  nextMilestone,
+  BIRD_DAYS,
+  feedBirds,
   PARTS,
   rewardPractice,
   rewardReflection,
@@ -20,7 +19,6 @@ import {
   answerText,
   describeGlade,
   glade,
-  milestoneLine,
   offerText,
   rewardLine,
   thankYouNote,
@@ -110,41 +108,44 @@ test("the end of the look-back says what happened in a line", () => {
   expect(rewardLine(rewardSummary(before, applyChanges(before, rewardPractice(before, now))))).toBe(
     "",
   );
+  const nothing = {
+    seeds: 0,
+    springFilled: false,
+    visitors: [],
+    evenings: null,
+    parts: [],
+    flowers: [],
+  };
   expect(
     rewardLine({
-      seeds: 4,
+      seeds: 1,
       springFilled: true,
       visitors: ["heron", "robin", "fox"],
-      milestones: [{ kind: "journal", at: 14 }],
+      evenings: 14,
       parts: ["pond"],
+      flowers: ["poppies", "heather"],
     }),
   ).toBe(
     "In the clearing, the spring is full, and the heron, the robin, and the fox have come to drink. " +
-      "There’s a path to the pond now. You’ve looked back on 14 evenings. You have 4 new seeds.",
+      "You’ve looked back on 14 evenings, and there’s a path to the pond now, and poppies and heather have come up. " +
+      "You have 1 new seed.",
   );
-  const nothing = { seeds: 0, springFilled: false, visitors: [], milestones: [], parts: [] };
   expect(rewardLine({ ...nothing, parts: ["orchard"] })).toBe(
     "In the clearing, there’s a path to the orchard now.",
   );
-  expect(rewardLine({ ...nothing, seeds: 2, milestones: [{ kind: "practice", at: 3 }] })).toBe(
-    "You’ve practiced 3 times. You have 2 new seeds for the clearing.",
+  expect(rewardLine({ ...nothing, seeds: 1 })).toBe("You have 1 new seed for the clearing.");
+  expect(rewardLine({ ...nothing, evenings: 30, flowers: ["heather"] })).toBe(
+    "You’ve looked back on 30 evenings. In the clearing, heather has come up.",
   );
-  const two = [3, 7].map((at) => ({ kind: "journal" as const, at }));
-  expect(rewardLine({ ...nothing, milestones: [...two, { kind: "practice", at: 1 }] })).toBe(
-    "You’ve looked back on 7 evenings. That’s your first practice.",
-  );
-  expect(milestoneLine(nextMilestone(after, "journal"))).toBe(
-    "At 3 evenings in all: 2 seeds. You’ve looked back on 1 so far.",
-  );
-  expect(milestoneLine(nextMilestone(after, "practice"))).toBe("At your first practice: 2 seeds.");
   expect(describeGlade(gladeView(after, journalDateFor(now)))).toBe(
     "A clearing in the woods. The spring is full. The robin is here. In the clearing: a basket. 4 open spots.",
   );
+  const fed = applyChanges(after, feedBirds(after, now));
+  expect(describeGlade(gladeView(fed, journalDateFor(now)))).toContain("Small birds");
 });
 
 test("the numbers in the words match the rules", () => {
   expect(BLOOM_DAYS).toBe(14); // "about two weeks"
-  expect(GLADE_SPOTS).toBe(5); // "There are five spots"
-  expect(MAX_PATCHES).toBe(3); // "Three patches are in bloom"
+  expect(BIRD_DAYS).toBe(7); // "about a week"
   expect([THINGS, PARTS, FLOWERS].map((x) => x.length)).toEqual([8, 4, 4]);
 });

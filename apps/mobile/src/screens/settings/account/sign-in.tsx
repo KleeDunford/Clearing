@@ -1,8 +1,7 @@
 import { account as words } from "@clearing/content/settings";
 import { useState } from "react";
-import { Button, Field, Notice, T } from "@/components";
+import { Button, Field, Notice, Section, T } from "@/components";
 import { cancelCode, sendCode, useSync, verifyCode } from "@/services/sync";
-import { Section } from "../parts/section";
 import { Problem, PROBLEM } from "./problem";
 
 /** An email address, and nothing to remember. */
@@ -38,7 +37,7 @@ export function EmailStep({ note }: { note: string | null }) {
         onSubmitEditing={() => void send()}
       />
       <Button label={words.email.send} busy={busy} onPress={() => void send()} />
-      <Section heading={words.copied.heading}>
+      <Section title={words.copied.heading}>
         <T>{words.copied.body}</T>
         <T>{words.copied.never}</T>
       </Section>

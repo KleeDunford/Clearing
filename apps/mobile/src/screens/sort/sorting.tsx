@@ -1,108 +1,111 @@
-import { MINUTE_MS, sortNext, startTimer, stopTimer } from "@clearing/core";
-import type { SortPile } from "@clearing/core";
-import type { SpotName } from "@clearing/content";
+import { MINUTE_MS, sortNext, sortStop, startTimer, stopTimer } from "@clearing/core";
 import { kitWords } from "@clearing/content/kit";
-import { pileLabels, sortWords } from "@clearing/content/sort";
+import { sortWords } from "@clearing/content/sort";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Icon, More, Sheet, T } from "@/components";
-import { Spot } from "@/components/art";
-import { Enter } from "@/components/motion";
-import { space, useTheme } from "@/theme";
-import { CarefulWith } from "../safety/careful-with";
+import { Button, Icon, LinkRow, Sheet, T } from "@/components";
+import { gap, space, useRoom, useTheme } from "@/theme";
+import { HelpSheet } from "./help-sheet";
+import { PilesPicture } from "./piles-picture";
 import type { StepProps } from "./session";
-import { StuckSheet } from "./stuck-sheet";
-import { useScreenOn, useSorted } from "./use-timer";
+import { useSorted } from "./use-timer";
 
 const words = sortWords.sorting;
-const PILES: { pile: SortPile; art: SpotName }[] = [
-  { pile: "keep", art: "shelf" },
-  { pile: "letGo", art: "door" },
-  { pile: "maybe", art: "box" },
-];
 
-/** Stays up while they sort. The three piles are big enough to read with the phone propped up. */
-export function SortingStep({ draft, move }: StepProps) {
+/** Stays up while they sort: the piles, the time, and one row for when it gets hard to decide. */
+export function SortingStep({ draft, edit, move }: StepProps) {
   const { color } = useTheme();
-  const [tooMuch, setTooMuch] = useState(false);
+  const [helping, setHelping] = useState(false);
+  const { apart } = useButtons();
   const running = draft.timer.startedAt !== null;
-  const pause = () => move((d, at) => ({ ...d, timer: stopTimer(d.timer, at) }));
-  const goOn = () => move((d, at) => ({ ...d, timer: startTimer(d.timer, at) }));
-  const sorted = useSorted(draft.timer);
-  useScreenOn(running);
+  const minutes = Math.floor(useSorted(draft.timer) / MINUTE_MS);
 
   return (
-    <>
+    <View style={styles.step}>
+      <PilesPicture />
       <View>
-        {PILES.map(({ pile, art }, i) => (
-          <View
-            key={pile}
-            style={[styles.pile, i > 0 && styles.ruled, { borderTopColor: color.line }]}
-          >
-            <Spot name={art} size={64} />
-            <View style={styles.pileText}>
-              <T as="display" accessibilityRole="text">
-                {pileLabels[pile].label}
-              </T>
-              <T as="small" tone="inkSoft">
-                {pileLabels[pile].detail}
-              </T>
-            </View>
+        <View style={styles.time}>
+          <View style={styles.timeText}>
+            <Icon name="clock" color={color.brand} />
+            <T style={styles.shrink}>{(running ? words.timeSpoken : words.pausedAt)(minutes)}</T>
           </View>
-        ))}
-      </View>
-      <View style={styles.time}>
-        <View style={styles.timeText}>
-          <Icon name="clock" size={20} color={color.inkSoft} />
-          <T tone="inkSoft" style={styles.shrink}>
-            {(running ? words.timeSpoken : words.pausedAt)(Math.floor(sorted / MINUTE_MS))}
-          </T>
+          <Button
+            kind="quiet"
+            icon={running ? "pause" : "play"}
+            label={running ? words.pauseTime : words.startTime}
+            onPress={() =>
+              move((d, at) => ({ ...d, timer: (running ? stopTimer : startTimer)(d.timer, at) }))
+            }
+            style={styles.timeButton}
+          />
         </View>
-        <Button
-          kind="quiet"
-          icon={running ? "pause" : "play"}
-          label={running ? words.pauseTime : words.startTime}
-          onPress={running ? pause : goOn}
-          style={styles.timeButton}
+        <LinkRow
+          boxed
+          icon="help-circle"
+          title={words.helpWith.open}
+          detail={words.helpWith.detail}
+          onPress={() => setHelping(true)}
         />
       </View>
-      {sorted >= draft.minutes * MINUTE_MS ? (
-        <Enter>
-          <T accessibilityLiveRegion="polite">{words.timeReached}</T>
-        </Enter>
-      ) : null}
-      <View>
-        <Button
-          kind="quiet"
-          label={words.tooMuch.open}
-          onPress={() => setTooMuch(true)}
-          style={styles.start}
-        />
-        <More label={words.tipsTitle}>
-          {words.tips.map((tip) => (
-            <T key={tip}>{tip}</T>
-          ))}
-        </More>
-        <CarefulWith />
-      </View>
-      <TooMuchSheet
+      {apart ? <Button label={words.done} onPress={() => move(sortNext)} /> : null}
+      <HelpSheet
+        open={helping}
+        draft={draft}
+        onClose={() => setHelping(false)}
+        onHelped={(reframeHelped) => {
+          if (reframeHelped) edit({ reframeHelped });
+          setHelping(false);
+        }}
+      />
+    </View>
+  );
+}
+
+/**
+ * "It's too much right now" is on screen the whole time, whatever the phone. On its side the two
+ * buttons are next to each other. With large words on a small phone, the other one gives way and
+ * comes after the page.
+ */
+function useButtons() {
+  const { width, height } = useRoom();
+  const beside = height < 460 && width >= 560;
+  return { beside, apart: height < 520 && !beside };
+}
+
+export const sortingButtons = (step: StepProps) => ({ footer: <SortingButtons {...step} /> });
+
+function SortingButtons({ move }: StepProps) {
+  const [tooMuch, setTooMuch] = useState(false);
+  const { beside, apart } = useButtons();
+  const fill = beside && styles.fill;
+  return (
+    <View style={[styles.buttons, beside && styles.beside]}>
+      {apart ? null : <Button label={words.done} onPress={() => move(sortNext)} style={fill} />}
+      <Button
+        kind="secondary"
+        label={words.tooMuch.open}
+        onPress={() => setTooMuch(true)}
+        style={fill}
+      />
+      <TooMuch
         open={tooMuch}
         onClose={() => setTooMuch(false)}
         onRest={() => {
           setTooMuch(false);
-          pause();
+          move((d, at) => ({ ...d, timer: stopTimer(d.timer, at) }));
         }}
         onStop={() => {
           setTooMuch(false);
-          move(sortNext);
+          move(sortStop);
         }}
       />
-    </>
+    </View>
   );
 }
 
-function TooMuchSheet({
+/** Stopping is the solid button here. It leads to the last page and asks nothing on the way. */
+function TooMuch({
   open,
   onClose,
   onRest,
@@ -116,46 +119,33 @@ function TooMuchSheet({
   const router = useRouter();
   const { tooMuch } = words;
   return (
-    <Sheet open={open} onClose={onClose} title={tooMuch.title}>
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={tooMuch.title}
+      buttons={
+        <>
+          <Button label={tooMuch.stop} onPress={onStop} />
+          <Button label={tooMuch.rest} kind="secondary" onPress={onRest} />
+          <Button
+            kind="quiet"
+            icon="life-buoy"
+            label={kitWords.help}
+            onPress={() => {
+              onRest();
+              router.push("/help");
+            }}
+          />
+        </>
+      }
+    >
       <T>{tooMuch.body}</T>
-      <Button label={tooMuch.stop} onPress={onStop} />
-      <Button label={tooMuch.rest} kind="secondary" onPress={onRest} />
-      <Button
-        kind="quiet"
-        icon="life-buoy"
-        label={kitWords.help}
-        onPress={() => {
-          onRest();
-          router.push("/help");
-        }}
-      />
     </Sheet>
   );
 }
 
-export function SortingFooter({ draft, edit, move }: StepProps) {
-  const [stuck, setStuck] = useState(false);
-  return (
-    <>
-      <Button label={words.done} onPress={() => move(sortNext)} />
-      <Button kind="secondary" label={words.stuck} onPress={() => setStuck(true)} />
-      <StuckSheet
-        open={stuck}
-        draft={draft}
-        onClose={() => setStuck(false)}
-        onHelped={(reframeHelped) => {
-          if (reframeHelped) edit({ reframeHelped });
-          setStuck(false);
-        }}
-      />
-    </>
-  );
-}
-
 const styles = StyleSheet.create({
-  pile: { flexDirection: "row", alignItems: "center", gap: space.l, paddingVertical: space.m },
-  ruled: { borderTopWidth: 1 },
-  pileText: { flex: 1 },
+  step: { gap: gap.group },
   time: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -163,8 +153,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     columnGap: space.m,
   },
-  timeText: { flexDirection: "row", alignItems: "center", gap: space.s, flexShrink: 1 },
+  timeText: { flexDirection: "row", alignItems: "center", gap: space.m, flexShrink: 1 },
   timeButton: { paddingHorizontal: 0 },
   shrink: { flexShrink: 1 },
-  start: { alignSelf: "flex-start", paddingHorizontal: 0 },
+  buttons: { gap: space.s },
+  beside: { flexDirection: "row" },
+  fill: { flex: 1 },
 });

@@ -45,6 +45,8 @@ export const maybeWords = {
   empty: {
     title: "No boxes yet",
     body: "When you can’t decide about something, put it in a box, close it and write a date on it. By then you’ll know more.",
+    /** On a pale label, marked as an example. */
+    example: "Spare cables",
   },
 
   /** A new box. The Sort session uses the same fields. */
@@ -57,7 +59,7 @@ export const maybeWords = {
     dateLabel: "When do you want to be asked about it?",
     month: "In 30 days",
     ownDate: "Pick a day",
-    tip: "Write this on the outside, big enough to read from the door. Keep medicine, keys and papers with a date on them out of the box.",
+    tip: "Write the name and the date on the outside, big enough to read from the door. Keep medicine, keys and papers with a date on them out of the box.",
     save: "Save the box",
     savedTitle: "The box is saved",
     saved: "You don’t have to think about it until then.",

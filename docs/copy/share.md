@@ -18,6 +18,7 @@ The words are in `packages/content/src/share`. This page is made from them by `p
   - **title:** Write it your way
   - **field:** Your message
   - **help:** What you see in this box is all that gets sent.
+  - **help copy:** Change anything you like, then copy it.
   - **send:** Choose who gets it
   - **copy:** Copy the message
   - **copied:** Copied. You can paste it into any message.

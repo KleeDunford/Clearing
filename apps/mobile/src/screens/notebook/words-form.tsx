@@ -2,11 +2,12 @@ import { addOwnWords, deleteOwnWords, makeId } from "@clearing/core";
 import type { Belief, Id, OwnWords } from "@clearing/core";
 import { notebookWords } from "@clearing/content/notebook";
 import { toOptions } from "@clearing/content/pause";
+import { ruleIdeas } from "@clearing/content/patterns";
 import { beliefLabels } from "@clearing/content/reframes";
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Chips, Field, Icon, T, Tap } from "@/components";
+import { Chips, Field, Group, Icon, say, Tap, T } from "@/components";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { space, useTheme } from "@/theme";
@@ -15,7 +16,16 @@ import { TakeOut } from "./take-out";
 import { useLeave } from "./use-leave";
 
 /** A thought in their own words, or a rule they make for themselves. */
-export function WordsForm({ id, kind }: { id: Id; kind: OwnWords["kind"] }) {
+export function WordsForm({
+  id,
+  kind,
+  about,
+}: {
+  id: Id;
+  kind: OwnWords["kind"];
+  /** What a new rule is about, when Patterns sent them here. */
+  about?: string;
+}) {
   const leave = useLeave(kind);
   const [before] = useState(() => store.getData().ownWords[id]);
   const [text, setText] = useState(before?.text ?? "");
@@ -25,6 +35,7 @@ export function WordsForm({ id, kind }: { id: Id; kind: OwnWords["kind"] }) {
   const save = () => {
     const input = { id: before?.id ?? makeId(now(), randomUUID()), kind, text, belief };
     void commit(addOwnWords(store.getData(), input, now()));
+    say(notebookWords.saved);
     leave();
   };
 
@@ -39,15 +50,14 @@ export function WordsForm({ id, kind }: { id: Id; kind: OwnWords["kind"] }) {
       onLeave={leave}
     >
       <Field
+        ruled
         label={words.textLabel}
         placeholder={words.textPlaceholder}
         value={text}
         onChangeText={setText}
-        multiline
       />
       {kind === "reframe" ? (
-        <View style={styles.question}>
-          <T as="label">{notebookWords.reframe.beliefLabel}</T>
+        <Group label={notebookWords.reframe.beliefLabel}>
           <Chips
             single
             label={notebookWords.reframe.beliefLabel}
@@ -55,9 +65,9 @@ export function WordsForm({ id, kind }: { id: Id; kind: OwnWords["kind"] }) {
             value={belief ? [belief] : []}
             onChange={([picked = null]) => setBelief(picked)}
           />
-        </View>
+        </Group>
       ) : null}
-      {kind === "rule" && !before ? <Ideas text={text} onPick={setText} /> : null}
+      {kind === "rule" && !before ? <Ideas text={text} about={about} onPick={setText} /> : null}
       {before ? (
         <TakeOut
           onTakeOut={() => {
@@ -74,12 +84,20 @@ export function WordsForm({ id, kind }: { id: Id; kind: OwnWords["kind"] }) {
  * The ones they haven't made theirs yet. Tapping one writes it in the box, to keep or to change.
  * They go away once the box holds words of their own, so that a stray tap can't write over them.
  */
-function Ideas({ text, onPick }: { text: string; onPick: (text: string) => void }) {
+function Ideas({
+  text,
+  about,
+  onPick,
+}: {
+  text: string;
+  about?: string;
+  onPick: (text: string) => void;
+}) {
   const { color } = useTheme();
   const { ideas, ideasLabel } = notebookWords.rule;
   const [left] = useState(() => {
     const made = Object.values(store.getData().ownWords).map((rule) => rule.text);
-    return ideas.filter((idea) => !made.includes(idea));
+    return [...new Set([...ruleIdeas(about), ...ideas])].filter((idea) => !made.includes(idea));
   });
   if (!left.length || (text.trim() && !left.includes(text))) return null;
   return (
@@ -102,7 +120,6 @@ function Ideas({ text, onPick }: { text: string; onPick: (text: string) => void 
 }
 
 const styles = StyleSheet.create({
-  question: { gap: space.m },
   idea: {
     flexDirection: "row",
     alignItems: "center",

@@ -4,9 +4,10 @@ The course as written, one line a day. The lessons themselves are in `packages/c
 
 ## How it works
 
-- **One new lesson a day, four to seven minutes.** The next one opens the following day, and a day ends at 4 AM. Nothing expires, and a lesson can be read again.
+- **One lesson a day is suggested, four to seven minutes.** Learn says why it is that one. All of them are open from the first day, and can be read again. A day ends at 4 AM.
 - **Only Day 1 is asked for.** It teaches one habit: the evening look-back. Everything after it can be left.
-- **Days 1 and 2 are the same for everyone.** Then comes the lesson for the person's biggest difficulty, from the welcome's questions, and then the rest in order. Lessons already started keep their place.
+- **Day 1 is the same for everyone.** Then comes the lesson for the habit they are on, then "Bringing less in" if they said things come in free or found, and then the rest in order. A lesson they stopped in goes first.
+- **A lesson doesn't ask what the app knows.** It shows their room, hope, rule or safety answer, asks if it's still so, and saves a change in the one place that holds it. The words for that are in `again`, and a block can wait for a fact with `when` or make way for one with `unless`.
 - **No lesson locks a tool.** Every tool works from the first minute. A lesson shows a tool and ends by offering to open it.
 - **No answer is wrong.** Most cards ask something. A reply explains, and never marks.
 - **Some answers are used later:** their "why", how things come in, the kinds of pull, a thought in their own words, and a rule of their own.
@@ -16,7 +17,7 @@ The course as written, one line a day. The lessons themselves are in `packages/c
 | Day | Title                     | What they can do after it                                                                    | Habit                              | Opens                   |
 | --- | ------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------- | ----------------------- |
 | 1   | Looking back each evening | Look back on a day in about two minutes. A slip counts the same as a good day.               | Look back each evening             | Look-back               |
-| 2   | Your why                  | Name what they want the room for, and pick a room to start with. Mixed feelings are allowed. |                                    | Rooms                   |
+| 2   | What the room is for      | Name what they want the room for, and pick a room to start with. Mixed feelings are allowed. |                                    | Rooms                   |
 | 3   | Why letting go is hard    | Tell which of four pulls a thing has: a feeling, a memory, control, or not wanting waste.    |                                    | Look-back               |
 | 4   | Bringing less in          | Stop for a moment when something tempts them. Taking it stays allowed.                       | Pause before bringing something in | Pause                   |
 | 5   | Practicing letting go     | Sort one small area for a short time, with a guess before and a check after.                 | Practice letting go                | Sort                    |
@@ -43,7 +44,7 @@ Day 3 is the one lesson that says "hoarding", and says it kindly.
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------- |
 | Day 1 taught the five steps, the reflection and the glade. | Day 1 teaches the look-back.                                                   | D15 in [the decisions](../decisions/0001-build-choices.md) |
 | Tools unlocked on Days 1, 4, 5, 6 and 10.                  | Everything is open from the start.                                             | D16                                                        |
-| One order for everyone.                                    | The biggest difficulty comes third.                                            | D17                                                        |
+| One order for everyone.                                    | The habit they are on comes second.                                            | D17                                                        |
 | Modeled on _Buried in Treasures_.                          | Our own course. The order of ideas is close, because the research is the same. | D2                                                         |
 | Inviting a support person was for later.                   | Four lessons for them, and messages to send.                                   | D1                                                         |
 

@@ -1,24 +1,24 @@
 import { lessonWords } from "@clearing/content/learn";
 import { StyleSheet, View } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
-import { Button, Icon, T, Tap, useReveal } from "@/components";
+import { Button, chosenLook, T, Tap, Tick, useGroupKeys, useReveal, useSay } from "@/components";
 import { Enter, StepSwap } from "@/components/motion";
 import { ScrollToTop } from "@/components/step";
-import { radius, space, useTheme } from "@/theme";
-import { useAnnounce } from "../use-announce";
-import { useShort } from "../use-short";
+import { radius, space, useRoom, useTheme } from "@/theme";
 import type { SortGame } from "../use-sort-game";
 
 const words = lessonWords.game;
+/** A small phone, or large text: everything lower, so that what is said about a thing is in sight. */
+const SMALL = 640;
 
 /** One thing at a time on the table, and piles to put it in. Every pile is a fine answer. */
 export function SortGameTable({ game }: { game: SortGame }) {
   const { block, at, pile } = game;
-  const short = useShort();
+  const short = useRoom().height < SMALL;
+  const group = useGroupKeys();
   const four = block.piles.length > 3;
-  // Lower on a small phone, so that what is said about a thing stays in sight.
   const minHeight = four || short ? 76 : 104;
-  useAnnounce(pile ? block.things[at]?.note : undefined);
+  useSay(pile ? block.things[at]?.note : undefined);
   const note = useReveal(!!pile);
   if (game.over) return <Piles game={game} />;
   const thing = block.things[at]!;
@@ -35,7 +35,12 @@ export function SortGameTable({ game }: { game: SortGame }) {
           />
         </StepSwap>
       </ScrollToTop>
-      <View accessibilityRole="radiogroup" accessibilityLabel={words.piles} style={styles.trays}>
+      <View
+        ref={group}
+        accessibilityRole="radiogroup"
+        accessibilityLabel={words.piles}
+        style={styles.trays}
+      >
         {block.piles.map((name) => (
           <Tray
             key={name}
@@ -47,7 +52,7 @@ export function SortGameTable({ game }: { game: SortGame }) {
           />
         ))}
       </View>
-      <View ref={note} accessibilityLiveRegion="polite">
+      <View ref={note}>
         {pile ? (
           <Enter key={at}>
             <T>{thing.note}</T>
@@ -100,14 +105,7 @@ function Tray({
       accessibilityState={{ checked: chosen }}
       aria-checked={chosen}
       accessibilityLabel={name}
-      style={[
-        styles.tray,
-        style,
-        {
-          backgroundColor: chosen ? color.brandWash : color.wash,
-          borderColor: chosen ? color.brand : color.lineStrong,
-        },
-      ]}
+      style={[styles.tray, chosenLook(color, chosen), style]}
     >
       <View style={styles.slips}>
         {Array.from({ length: slips }, (_, i) => (
@@ -130,7 +128,7 @@ function Tray({
       </T>
       {chosen && (
         <View style={styles.check}>
-          <Icon name="check" size={18} color={color.brand} />
+          <Tick size={22} />
         </View>
       )}
     </Tap>
@@ -183,7 +181,6 @@ const styles = StyleSheet.create({
   tray: {
     flexGrow: 1,
     flexBasis: "28%",
-    borderWidth: 1.5,
     borderRadius: radius.field,
     paddingHorizontal: space.xs,
     paddingVertical: space.m,

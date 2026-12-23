@@ -193,9 +193,10 @@ export const roomWords = {
 
   order: {
     button: "Change the order",
-    help: "Pick a room, then move it up or down.",
-    up: "Move up",
-    down: "Move down",
+    help: "The arrows move a room up or down.",
+    /** Read aloud. The buttons themselves are arrows. */
+    up: (name: string) => `Move up: ${name}`,
+    down: (name: string) => `Move down: ${name}`,
     /** Shown and read aloud after a move. */
     moved: (name: string, place: number, of: number) => `${name} is now ${place} of ${of}`,
     done: "Done",
@@ -214,14 +215,14 @@ export const roomWords = {
       help: "Pick one, or write your own.",
       label: "In your own words",
       placeholder: "I want to…",
+      needs: "Pick one or write a few words. You can skip it too.",
     },
     steps: {
       title: "A first small step",
-      help: "Each takes ten minutes or less. Pick one or two. You can add more later.",
+      help: "Each takes ten minutes or less. One or two is plenty. You can add more later.",
     },
-    next: "Next",
-    /** Instead of Next, while there is no answer. */
-    skip: "Skip this",
+    /** On the button, while no kind of room is picked. */
+    needs: "Pick the kind of room first.",
     save: "Save this room",
     leave: {
       title: "Leave without saving?",
@@ -237,34 +238,83 @@ export const roomWords = {
     removeStep: (text: string) => `Remove this step: ${text}`,
     keepStep: (text: string) => `Keep this step: ${text}`,
     save: "Save",
+    /** On Save, while everything is as it was. */
+    needs: "Nothing has changed yet.",
+  },
+
+  /**
+   * On every page that asks which room something belongs to. The rooms they have, and a way to add
+   * the one that is missing.
+   */
+  picker: {
+    label: "Which room?",
+    /** The last tile. Without any rooms yet it is the first one. */
+    another: "Another room",
+    first: "Add a room",
+    sheet: "Which room do you want to add?",
+    needs: "Pick a room first.",
+    add: "Add this room",
+    /** Read aloud once it is there. */
+    added: (name: string) => `${name} is added.`,
   },
 
   room: {
     /** When a room has no purpose yet. */
     noPurpose: "Choose what it’s for",
-    steps: "Small steps",
+    /** A row that shows the last answer, and asks again when it is pressed. */
+    history: "How it’s working",
+    use: (use: RoomUse, on: string) => `${levels[use]}. ${on}.`,
+    /** On that row while there is no answer yet, and on Today. */
+    rate: "Say how it is now",
+
+    step: "Next step",
+    /** Over a step that makes the room safer. */
     safety: "Safety first",
-    /** Over the other steps, when there are safety steps above them. */
-    others: "Then",
     /** Shown with the steps. The full list is `careful` in content/safety. */
     careful:
       "Keep your feet on clear floor. Leave anything heavy, or higher than your shoulder, for when someone is with you.",
+    didIt: "This is done",
+    stepDone: "Step done",
+    stopOrGo: "Stop here or do another. Both are fine.",
+    another: "Show me the next one",
+    allDone: "Every step here is done",
+    tryIt: "Try the room out.",
+    /** After a tap by accident. */
+    undo: "It isn’t done yet",
+    others: "Other steps",
     done: "Steps you’ve done",
     noSteps: "No steps waiting. Add one you could do in ten minutes.",
     addStep: {
       open: "Add a step",
-      ideas: "Ideas for this room",
       label: "Your own step",
       help: "Something you can do with your hands in ten minutes.",
       button: "Add it",
+      ideas: "Ideas for this room",
+      /** At the end of a step that is on the room's list now, and read aloud. */
+      added: "Added",
+      /** Read aloud when they take one off again. */
+      off: "Off the list",
       close: "Done",
     },
-    stepDone: "Step done. Stop here or do another. Both are fine.",
-    allDone: "Every step here is done. Try the room out.",
-    sort: "Sort a small area in here",
-    history: "How it’s working",
-    earlier: "Earlier",
-    rate: "Say how it is now",
+    /** Under the steps, about one that has come or gone. */
+    isOn: (step: string) => `On the list now: “${step}”`,
+    takeOff: "Take it off",
+    isOff: (step: string) => `Off the list: “${step}”`,
+    putBack: "Put it back",
+
+    sorting: {
+      title: "Sorting in here",
+      /** When they gave the place no name. */
+      noName: "A small area",
+      start: "Sort a small area in here",
+    },
+    written: {
+      title: "What you wrote",
+      /** Under their words. `area` is where they were sorting. */
+      from: (on: string, area: string | null) => (area ? `${on}, sorting “${area}”` : on),
+      earlier: "Earlier",
+    },
+
     missing: {
       title: "That room isn’t here",
       body: "The link may be old. Your other rooms haven’t changed.",
@@ -279,6 +329,8 @@ export const roomWords = {
     levels,
     /** Read after the question. */
     about: (name: string, purpose: string) => (purpose ? `${name}: ${purpose}` : name),
+    needs: "Pick the one that fits best.",
+    before: "What you said before",
     note: { label: "What made the difference?", help: "Optional." },
     button: "Save",
     saved: {

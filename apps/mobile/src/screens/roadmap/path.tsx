@@ -4,9 +4,10 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import Svg, { Line } from "react-native-svg";
-import { Button, Card, Icon, List, T, Tap } from "@/components";
+import { Button, Card, Icon, List, Mover, T } from "@/components";
 import { Enter } from "@/components/motion";
-import { radius, space, useTheme } from "@/theme";
+import { useChanged } from "@/components/steady";
+import { space, useTheme } from "@/theme";
 
 const words = onramp.roadmap;
 
@@ -34,6 +35,8 @@ export function Path({
   onSettle: (habit: HabitKey, settled: boolean) => void;
 }) {
   const [ordering, setOrdering] = useState(false);
+  // The second half of a double tap would move the habit that has just come under the finger.
+  useChanged(steps.map((s) => s.habit).join());
   const at = steps.findIndex((s) => s.habit === now);
   const last = steps.length - 1;
   const line = (step: RoadmapStep) => {
@@ -132,6 +135,7 @@ function Open({
   );
 }
 
+/** A habit that can change places, while they are changing the order. */
 function Movable({
   habit,
   onMove,
@@ -146,25 +150,13 @@ function Movable({
   const { title } = words.habits[habit];
   return (
     <View style={styles.movable}>
-      <T as="strong" style={styles.name}>
-        {title}
-      </T>
-      <Tap
-        onPress={() => onMove(habit, -1)}
-        disabled={top}
-        accessibilityLabel={words.reorder.up(title)}
-        style={styles.arrow}
-      >
-        <Icon name="arrow-up" />
-      </Tap>
-      <Tap
-        onPress={() => onMove(habit, 1)}
-        disabled={bottom}
-        accessibilityLabel={words.reorder.down(title)}
-        style={styles.arrow}
-      >
-        <Icon name="arrow-down" />
-      </Tap>
+      <Mover
+        name={title}
+        up={words.reorder.up(title)}
+        down={words.reorder.down(title)}
+        onUp={top ? undefined : () => onMove(habit, -1)}
+        onDown={bottom ? undefined : () => onMove(habit, 1)}
+      />
     </View>
   );
 }
@@ -238,17 +230,6 @@ const styles = StyleSheet.create({
   tonight: { flexDirection: "row", gap: space.m, borderTopWidth: 1, paddingTop: space.m },
   stop: { gap: 2, paddingTop: 7, paddingBottom: space.xl, minHeight: 64 },
   start: { alignSelf: "flex-start", paddingHorizontal: 0 },
-  name: { flex: 1, paddingTop: 7 },
-  movable: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    paddingBottom: space.l,
-    minHeight: 68,
-  },
-  arrow: {
-    marginTop: -4,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.pill,
-  },
+  // The name stands beside the number.
+  movable: { marginTop: -12, paddingBottom: space.s },
 });

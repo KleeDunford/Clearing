@@ -41,6 +41,7 @@ The words are in `packages/content/src/help`. This page is made from them by `pn
   - **hard time:**
     - **title:** I’m having a very hard time
     - **intro:** If you’re thinking about ending your life, or it all feels like too much, talk to someone now.
+    - **short:** Free and private, day and night. You don’t have to be sure it’s serious enough.
     - **resources:**
       - **988:**
         - **name:** 988 Lifeline
@@ -66,6 +67,20 @@ The words are in `packages/content/src/help`. This page is made from them by `pn
             - **label:** Text HOME to 741741
             - **spoken:** Text the word home to 7 4 1, 7 4 1
         - **source:** https://www.crisistextline.org/text-us/
+  - **talk:**
+    - **title:** I need someone to talk to
+    - **intro:** A hard day is easier with someone to tell.
+    - **ways:**
+      - **title:** Someone you know
+      - **links:**
+        - **1:**
+          - **title:** Share an update
+          - **detail:** Tell someone you trust how it’s going
+        - **2:**
+          - **title:** Please don’t touch my things
+          - **detail:** A message to send to family
+    - **who:** Someone who will answer now
+    - **onward:** person
   - **home:**
     - **title:** My home isn’t safe
     - **intro:** Safe comes first. Your home doesn’t have to look any particular way.
@@ -73,6 +88,11 @@ The words are in `packages/content/src/help`. This page is made from them by `pn
       - Clear one path from where you sleep to a door that opens.
       - Keep things at least 3 feet from the stove and from heaters.
       - Press the test button on your smoke alarm, or ask someone to.
+    - **ways:**
+      - **links:**
+        - **1:**
+          - **title:** Your safety list
+          - **detail:** One thing at a time, with first steps
     - **resources:**
       - **fire-department:**
         - **name:** Your local fire department
@@ -283,17 +303,73 @@ The words are in `packages/content/src/help`. This page is made from them by `pn
 ## Help screen
 
 - **jump:** Other kinds of help
-- **no phone:** You’ll need a phone for these numbers.
+- **no phone:** Call these from any phone.
+- **call or text:** Call or text
+- **say what:** When to call, and what to say
 - **also there:** Also there, day and night
 - **us only:** US numbers. Not in the US?
 - **rows:**
+  - **talk:** Day or night, and words to send to family
   - **home:** Fire, falls, smoke alarms and poison
   - **housing:** Eviction, rent, or a letter from the city
   - **person:** Therapists, support groups and more
   - **family:** What helps, and help for you
   - **animals:** More than you can look after
+- **supporter rows:**
+  - **cant wait:** Fire, a blocked door, and who to call for advice
+  - **talk:** A helpline for families, and 988
+  - **animals:** More than they can look after
 - **copy:** Copy
 - **copy this:** Copy {what}
 - **copied:** Copied
 - **copy failed:** That didn’t copy. Press and hold it to select it.
 - **opens outside:** Opens in your browser
+
+## Help for
+
+- danger
+- hardTime
+- cantWait
+- talk
+- home
+- housing
+- person
+
+## Animals for
+
+- **animals for:** If there are more animals than they can look after, people can help. Call a vet or a local animal shelter and ask for advice. Asking early is kind to the animals and to them.
+
+## Pieces used inside the lines above
+
+- the way out is blocked, or something could catch fire
+- a child or frail person isn’t safe
+- there’s no working toilet, water or heat
+- there are more animals than anyone can care for
+- Someone is in danger now
+- Call too if someone is hurt or being hurt, or can’t get out.
+- It’s too much, for them or for you
+- If they talk about ending their life, or you feel you can’t go on, talk to someone now.
+- Free and private, day and night. You can call about someone else.
+- Someone for you to talk to
+- Their home isn’t safe
+- Safe comes first. The home doesn’t have to look any particular way.
+- Clear one path from where they sleep to a door that opens.
+- Press the test button on their smoke alarm.
+- Is their home safe?
+- What to look at, and what you can do
+- When they say no to something dangerous
+- What you could say
+- They might lose their home
+- A letter from a landlord, a court or the city can be too frightening to open. Offer to read it together. It’s easier early, and the home doesn’t have to be fixed before you call.
+- Look for a date in the letter. If it’s from a court, they need to answer by that date, even if the home isn’t ready.
+- They can ask for more time. In the US, hoarding can count as a disability, and a landlord may have to give more time to someone who has one.
+- Ask in writing, and keep a copy or a photo of what is sent.
+- They want a person to help them
+- Many people live with hoarding, and there are people whose work is to help with it. They don’t have to get the home ready before they ask.
+- Their doctor is a good first call. They can say, “I have trouble letting things go, and it’s affecting my home. Who could I see?”
+- If nobody nearby does this, ask about video visits. They can help too.
+- It’s normal to talk to more than one before choosing.
+- Questions they can ask
+- When it can’t wait
+- If someone is in danger now, call 911. Going at their pace has limits. Even when they say no, get help soon if:
+- If it’s safe to, tell them first: “I’m worried about the stove, so I’m going to ask for advice.”

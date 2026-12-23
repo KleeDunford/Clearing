@@ -7,9 +7,12 @@ import {
   createMaybeBox,
   deleteMaybeBox,
   dueMaybeBoxes,
+  keepMaybeLook,
+  maybeLookAt,
   openMaybeBoxes,
   revisitMaybeBox,
 } from ".";
+import type { MaybeLook } from ".";
 
 const NOW = new Date("2027-01-05T15:00:00").getTime();
 const box = createMaybeBox(emptyData(), { id: "b", label: " Cables " }, NOW);
@@ -74,7 +77,7 @@ test("a box made by mistake can be taken out, and what it earned stays", () => {
   const maybe = { label: "Mugs", where: "", revisitOn: "2027-02-04" };
   const sorted = applyChanges(
     emptyData(),
-    saveSort(emptyData(), { ...draft, predicted: 4, piles: ["maybe"], maybe }, NOW),
+    saveSort(emptyData(), { ...draft, predicted: 4, piles: ["maybe"], maybe, boxed: true }, NOW),
   );
   const [made] = openMaybeBoxes(sorted);
   const without = applyChanges(sorted, deleteMaybeBox(sorted, made!.id));
@@ -82,4 +85,26 @@ test("a box made by mistake can be taken out, and what it earned stays", () => {
   expect(without.sorts).toEqual(sorted.sorts);
   expect(without.ledger).toEqual(sorted.ledger);
   expect(deleteMaybeBox(without, made!.id)).toEqual([]);
+});
+
+test("a look that was begun is kept for its own box, and goes with it", () => {
+  const two = applyChanges(data, createMaybeBox(data, { id: "c", label: "Mugs" }, NOW));
+  const look: MaybeLook = {
+    step: "next",
+    needed: true,
+    next: null,
+    until: "2027-03-06",
+    note: "T",
+  };
+  const keep = (d: typeof data, id: string, kept: MaybeLook | null) =>
+    applyChanges(d, keepMaybeLook(d, id, kept, NOW));
+  const both = keep(keep(two, "b", look), "c", { ...look, note: "The tape" });
+  expect(maybeLookAt(both, "b")).toEqual(look);
+  expect(maybeLookAt(both, "c")?.note).toBe("The tape");
+  const one = keep(both, "b", null);
+  expect([maybeLookAt(one, "b"), maybeLookAt(one, "c")?.note]).toEqual([null, "The tape"]);
+  expect(keep(one, "c", null).drafts.maybe).toBeUndefined();
+  // The box was taken out: nothing of it stays behind.
+  const without = applyChanges(both, deleteMaybeBox(both, "c"));
+  expect(maybeLookAt(keep(without, "b", look), "c")).toBeNull();
 });

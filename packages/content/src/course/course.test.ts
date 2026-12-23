@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Belief, RoomKind, Route } from "@clearing/core";
+import type { Belief, LessonFact, RoomKind, Route } from "@clearing/core";
 import { COURSE_DAYS, ME_DAYS, SUPPORTER_DAYS } from ".";
 import type { CardBlock } from ".";
 import { roomWords } from "../rooms";
@@ -33,10 +33,29 @@ function reading(block: CardBlock): number {
       return words(block.left, block.right, block.help);
     case "sortGame":
       return words(block.prompt);
+    // Their own words, whose length nobody knows.
+    case "wrote":
+      return words(block.before, block.after);
+    case "told":
+      return 15;
     case "tool":
       return 0;
   }
 }
+
+/** What the app can know when a card comes up: nothing, or one thing at a time. */
+const FACTS: (LessonFact | null)[] = [
+  null,
+  "room",
+  "reminder",
+  "guess",
+  "safetyDone",
+  "checkDue",
+  "places",
+  "patterns",
+];
+const shown = (block: CardBlock, fact: LessonFact | null) =>
+  (!block.when || block.when === fact) && ![block.unless ?? []].flat().includes(fact as LessonFact);
 
 /** The route file Expo Router would use, "/reflect/today" being reflect/[date].tsx. */
 function routeExists(route: string): boolean {
@@ -96,13 +115,12 @@ test("cards stay short", () => {
   const check = (where: string, count: number, limit: number) => {
     if (count > limit) long.push(`${where}: ${count} words, limit ${limit}`);
   };
-  for (const { card } of CARDS) {
-    check(
-      card.id,
-      card.blocks.map(reading).reduce((a, b) => a + b, 0),
-      72,
-    );
-  }
+  for (const { card } of CARDS)
+    for (const fact of FACTS) {
+      const blocks = card.blocks.filter((block) => shown(block, fact));
+      const count = blocks.map(reading).reduce((a, b) => a + b, 0);
+      check(`${card.id}, ${fact ?? "nothing known"}`, count, 72);
+    }
   for (const { card, block } of BLOCKS) {
     if (block.type === "pick") {
       check(`${card.id} reply`, words(block.reply), 35);
@@ -124,12 +142,34 @@ test("cards that state something name the finding they rest on", () => {
   }
 });
 
-test("a lesson calls a room what the Rooms screen calls it", () => {
-  const names = BLOCKS.flatMap(({ block }) =>
-    block.type === "pick" && block.startsWith === "firstRoom" ? block.options : [],
-  ).filter((option) => option.value !== "unsure");
-  expect(names.length).toBeGreaterThan(0);
-  for (const { value, label } of names) expect(label).toBe(roomWords.kinds[value as RoomKind].name);
+test("whatever the app knows, a card has something on it, and a lesson ends with one thing to do", () => {
+  for (const { day, card } of CARDS)
+    for (const fact of FACTS) {
+      const blocks = card.blocks.filter((block) => shown(block, fact));
+      expect([card.id, fact, blocks.length > 0]).toEqual([card.id, fact, true]);
+      if (day.audience === "me" && card === day.cards.at(-1))
+        expect([card.id, fact, blocks.at(-1)?.type]).toEqual([card.id, fact, "tool"]);
+    }
+});
+
+test("a drawing is used once in a lesson", () => {
+  for (const day of ME_DAYS) {
+    const spots = day.cards.flatMap((card) => card.spot ?? []);
+    expect([day.id, spots.length]).toEqual([day.id, new Set(spots).size]);
+  }
+});
+
+test("a lesson calls a room what the Rooms screen calls it, and has all of them", () => {
+  const lists = BLOCKS.flatMap(({ block }) =>
+    block.type === "pick" && block.savesTo === "profile.firstRoom" ? [block.options] : [],
+  );
+  expect(lists.length).toBeGreaterThan(0);
+  for (const options of lists)
+    for (const [kind, { name }] of Object.entries(roomWords.kinds) as [
+      RoomKind,
+      { name: string },
+    ][])
+      expect(options).toContainEqual({ value: kind, label: name });
 });
 
 test("answers the app uses elsewhere are in the app's own terms", () => {
@@ -141,7 +181,11 @@ test("answers the app uses elsewhere are in the app's own terms", () => {
     if (block.savesTo === "beliefs") expect(beliefs).toEqual(expect.arrayContaining(values));
     if (block.savesTo === "profile.acquires")
       expect(routes).toEqual(expect.arrayContaining(values));
-    // The times for these are in core/course.
+    // What these mean is in core/course.
+    if (block.savesTo === "safety.paths")
+      expect(values).toEqual(["clear", "tight", "blocked", "private"]);
+    if (block.savesTo === "safety.alarms")
+      expect(values).toEqual(["work", "silent", "reach", "later"]);
     if (block.savesTo === "reminder.time") expect(values).toEqual(["dinner", "tv", "bed", "see"]);
   }
 });

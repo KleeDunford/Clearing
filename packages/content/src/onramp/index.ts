@@ -295,8 +295,6 @@ export const onramp = {
       done: "Done",
       up: (habit: string) => `Move up: ${habit}`,
       down: (habit: string) => `Move down: ${habit}`,
-      /** Read aloud after a move. */
-      moved: (habit: string, at: number, of: number) => `${habit}, now ${at} of ${of}`,
     },
     button: "This looks right",
   },

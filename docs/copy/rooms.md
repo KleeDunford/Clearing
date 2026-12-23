@@ -138,9 +138,9 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
   - **next:** Next: {step}
 - **order:**
   - **button:** Change the order
-  - **help:** Pick a room, then move it up or down.
-  - **up:** Move up
-  - **down:** Move down
+  - **help:** The arrows move a room up or down.
+  - **up:** Move up: {name}
+  - **down:** Move down: {name}
   - **moved:** {name} is now {place} of {of}
   - **done:** Done
 - **form:**
@@ -155,11 +155,11 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
     - **help:** Pick one, or write your own.
     - **label:** In your own words
     - **placeholder:** I want to…
+    - **needs:** Pick one or write a few words. You can skip it too.
   - **steps:**
     - **title:** A first small step
-    - **help:** Each takes ten minutes or less. Pick one or two. You can add more later.
-  - **next:** Next
-  - **skip:** Skip this
+    - **help:** Each takes ten minutes or less. One or two is plenty. You can add more later.
+  - **needs:** Pick the kind of room first.
   - **save:** Save this room
   - **leave:**
     - **title:** Leave without saving?
@@ -172,27 +172,54 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
   - **remove step:** Remove this step: {text}
   - **keep step:** Keep this step: {text}
   - **save:** Save
+  - **needs:** Nothing has changed yet.
+- **picker:**
+  - **label:** Which room?
+  - **another:** Another room
+  - **first:** Add a room
+  - **sheet:** Which room do you want to add?
+  - **needs:** Pick a room first.
+  - **add:** Add this room
+  - **added:** {name} is added.
 - **room:**
   - **no purpose:** Choose what it’s for
-  - **steps:** Small steps
+  - **history:** How it’s working
+  - **use:** {use}. {on}.
+  - **rate:** Say how it is now
+  - **step:** Next step
   - **safety:** Safety first
-  - **others:** Then
   - **careful:** Keep your feet on clear floor. Leave anything heavy, or higher than your shoulder, for when someone is with you.
+  - **did it:** This is done
+  - **step done:** Step done
+  - **stop or go:** Stop here or do another. Both are fine.
+  - **another:** Show me the next one
+  - **all done:** Every step here is done
+  - **try it:** Try the room out.
+  - **undo:** It isn’t done yet
+  - **others:** Other steps
   - **done:** Steps you’ve done
   - **no steps:** No steps waiting. Add one you could do in ten minutes.
   - **add step:**
     - **open:** Add a step
-    - **ideas:** Ideas for this room
     - **label:** Your own step
     - **help:** Something you can do with your hands in ten minutes.
     - **button:** Add it
+    - **ideas:** Ideas for this room
+    - **added:** Added
+    - **off:** Off the list
     - **close:** Done
-  - **step done:** Step done. Stop here or do another. Both are fine.
-  - **all done:** Every step here is done. Try the room out.
-  - **sort:** Sort a small area in here
-  - **history:** How it’s working
-  - **earlier:** Earlier
-  - **rate:** Say how it is now
+  - **is on:** On the list now: “{step}”
+  - **take off:** Take it off
+  - **is off:** Off the list: “{step}”
+  - **put back:** Put it back
+  - **sorting:**
+    - **title:** Sorting in here
+    - **no name:** A small area
+    - **start:** Sort a small area in here
+  - **written:**
+    - **title:** What you wrote
+    - **from:** {on}, sorting “{area}”
+    - **earlier:** Earlier
   - **missing:**
     - **title:** That room isn’t here
     - **body:** The link may be old. Your other rooms haven’t changed.
@@ -209,6 +236,8 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
     - **4:** I can use it most days
     - **5:** It works the way I want
   - **about:** {name}: {purpose}
+  - **needs:** Pick the one that fits best.
+  - **before:** What you said before
   - **note:**
     - **label:** What made the difference?
     - **help:** Optional.

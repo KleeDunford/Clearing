@@ -1,20 +1,46 @@
 import {
   activeRooms,
   FIRST_TRY_MINUTES,
+  markPlace,
   SORT_MINUTES,
+  sortAgain,
   sortNext,
+  startedPlaces,
   suggestSession,
 } from "@clearing/core";
-import type { SortCategory } from "@clearing/core";
+import type { Id, StartedPlace } from "@clearing/core";
 import { toOptions } from "@clearing/content/pause";
-import { categoryLabels, minutesLabel, sortWords, suggestionLine } from "@clearing/content/sort";
+import { roomWords } from "@clearing/content/rooms";
+import {
+  categoryLabels,
+  minutesLabel,
+  placeName,
+  sortWords,
+  startedWords,
+  suggestionLine,
+} from "@clearing/content/sort";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, ChoiceList, Chips, Field, Sheet, T, Tap } from "@/components";
-import { store, useData } from "@/data";
+import {
+  Button,
+  ChoiceList,
+  Chips,
+  Field,
+  Group,
+  Groups,
+  Icon,
+  LinkRow,
+  List,
+  say,
+  Sheet,
+  T,
+  Tap,
+} from "@/components";
+import { ShowCurrent } from "@/components/current";
+import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 import { radius, space, useTheme } from "@/theme";
-import { Question } from "./question";
+import { AddRoomSheet } from "../rooms/room-picker";
 import type { StepProps } from "./session";
 
 const words = sortWords.area;
@@ -22,24 +48,28 @@ const LENGTHS = [FIRST_TRY_MINUTES, ...SORT_MINUTES].map((value) => ({
   value,
   label: minutesLabel(value),
 }));
+/** More would push the question off the page. The rest are with their rooms. */
+const MOST_PLACES = 2;
 
-export function AreaStep({ draft, edit }: StepProps) {
+/** Where. Everything else on the page is filled in, so a name and one press are enough. */
+export function AreaStep(step: StepProps) {
+  const { draft, edit } = step;
   const data = useData();
   const rooms = activeRooms(data).map((r) => ({ value: r.id, label: r.name }));
-  const [suggested] = useState(() => suggestSession(store.getData(), now()));
-  // Once they pick something else, the reason for the first idea no longer fits.
-  const asSuggested = draft.category === suggested.category && draft.minutes === suggested.minutes;
+  const [adding, setAdding] = useState(false);
   return (
-    <View style={styles.step}>
+    <Groups>
+      <GoAgain {...step} />
       <Field
         label={words.areaLabel}
         placeholder={words.areaPlaceholder}
         value={draft.area}
         onChangeText={(area) => edit({ area })}
         returnKeyType="done"
+        maxLength={60}
       />
-      {rooms.length ? (
-        <Question label={words.roomLabel}>
+      <Group label={words.roomLabel}>
+        {rooms.length ? (
           <Chips
             single
             label={words.roomLabel}
@@ -47,84 +77,150 @@ export function AreaStep({ draft, edit }: StepProps) {
             value={draft.roomId ? [draft.roomId] : []}
             onChange={([roomId = null]) => edit({ roomId })}
           />
-        </Question>
-      ) : null}
-      <Question label={words.categoryLabel}>
-        <CategoryField value={draft.category} onChange={(category) => edit({ category })} />
-      </Question>
-      <Question label={words.minutesLabel}>
-        <Chips
-          single
-          label={words.minutesLabel}
-          options={LENGTHS}
-          value={[draft.minutes]}
-          onChange={([minutes]) => minutes && edit({ minutes })}
+        ) : null}
+        <Button
+          kind="quiet"
+          icon="plus"
+          label={roomWords.picker.first}
+          onPress={() => setAdding(true)}
+          style={styles.add}
         />
-      </Question>
-      {asSuggested ? <T tone="inkSoft">{suggestionLine(suggested)}</T> : null}
-    </View>
+      </Group>
+      <Size {...step} />
+      <AddRoomSheet
+        open={adding}
+        onClose={() => setAdding(false)}
+        onAdded={(roomId) => edit({ roomId })}
+      />
+    </Groups>
   );
 }
 
-/** The kind on offer. Tapping it opens all of them. */
-function CategoryField({
-  value,
-  onChange,
-}: {
-  value: SortCategory;
-  onChange: (value: SortCategory) => void;
-}) {
+export const areaButtons = ({ move }: StepProps) => ({ next: { onPress: () => move(sortNext) } });
+
+/** Spots they began and left. One press fills everything in and goes on to the last page before the clock. */
+function GoAgain({ draft, move }: StepProps) {
+  const data = useData();
   const { color } = useTheme();
+  // Read as the page opens, so that the one they take off the list leaves a way back behind.
+  const [places] = useState(() =>
+    // Not once this sort has begun somewhere.
+    draft.trail.length > 1 || draft.timer.counted
+      ? []
+      : startedPlaces(store.getData())
+          .filter((p): p is StartedPlace & { sortId: Id } => !!p.sortId && p.sortId !== draft.id)
+          .slice(0, MOST_PLACES),
+  );
+  if (!places.length) return null;
+  const mark = (id: Id, unfinished: boolean) =>
+    void commit(markPlace(store.getData(), id, unfinished, now()));
+  return (
+    <Group label={startedWords.title}>
+      <List label={startedWords.title} style={{ borderTopWidth: 1, borderTopColor: color.line }}>
+        {places.map((place) => {
+          const name = placeName(place, data.rooms[place.roomId ?? ""]?.name);
+          const gone = !data.sorts[place.sortId]?.unfinished;
+          return (
+            <View key={place.sortId} style={[styles.place, { borderBottomColor: color.line }]}>
+              {gone ? (
+                <>
+                  <T as="small" tone="inkSoft" style={styles.fill}>
+                    {startedWords.gone(name)}
+                  </T>
+                  <Button
+                    kind="quiet"
+                    label={startedWords.putBack}
+                    onPress={() => mark(place.sortId, true)}
+                    style={styles.putBack}
+                  />
+                </>
+              ) : (
+                <>
+                  <View style={styles.fill}>
+                    <LinkRow
+                      first
+                      title={name}
+                      detail={startedWords.line(place)}
+                      onPress={() => move((d) => sortAgain(store.getData(), d, place))}
+                    />
+                  </View>
+                  <Tap
+                    accessibilityLabel={startedWords.finished(name)}
+                    onPress={() => {
+                      mark(place.sortId, false);
+                      say(startedWords.gone(name));
+                    }}
+                    style={styles.finished}
+                  >
+                    <Icon name="x" size={20} color={color.inkSoft} />
+                  </Tap>
+                </>
+              )}
+            </View>
+          );
+        })}
+      </List>
+    </Group>
+  );
+}
+
+/** How long, and what kind of things: chosen for them, in one row. */
+function Size({ draft, edit }: StepProps) {
+  const [suggested] = useState(() => suggestSession(store.getData(), now()));
   const [open, setOpen] = useState(false);
-  const { label, detail } = categoryLabels[value];
+  const title = words.size(draft.minutes, draft.category);
   return (
     <>
-      <Tap
-        onPress={() => setOpen(true)}
-        accessibilityLabel={`${words.categoryLabel} ${label}`}
-        accessibilityHint={words.change}
-        style={[styles.kind, { backgroundColor: color.card, borderColor: color.lineStrong }]}
-      >
-        <View style={styles.kindText}>
-          <T as="strong">{label}</T>
-          <T as="small" tone="inkSoft">
-            {detail}
+      <LinkRow
+        boxed
+        title={title}
+        // Once they pick another length, the reason for the first idea no longer fits.
+        detail={draft.minutes === suggested.minutes ? suggestionLine(suggested) : undefined}
+        end={
+          <T as="label" tone="brand">
+            {words.change}
           </T>
-        </View>
-        <T as="label" tone="brand">
-          {words.change}
-        </T>
-      </Tap>
-      <Sheet open={open} onClose={() => setOpen(false)} title={words.categoryLabel}>
-        <ChoiceList
-          label={words.categoryLabel}
-          options={toOptions(categoryLabels)}
-          value={value}
-          onChange={(picked) => {
-            onChange(picked);
-            setOpen(false);
-          }}
-        />
+        }
+        onPress={() => setOpen(true)}
+      />
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title={words.sizeTitle}
+        closeButton={false}
+        buttons={<Button label={words.sizeDone} onPress={() => setOpen(false)} />}
+      >
+        <Groups>
+          <Group label={words.minutesLabel}>
+            <Chips
+              single
+              label={words.minutesLabel}
+              options={LENGTHS}
+              value={[draft.minutes]}
+              onChange={([minutes]) => minutes && edit({ minutes })}
+            />
+          </Group>
+          <Group label={words.categoryLabel}>
+            {/* It opens at the top, where the minutes are, and not at the kind that is chosen. */}
+            <ShowCurrent value={null}>
+              <ChoiceList
+                label={words.categoryLabel}
+                options={toOptions(categoryLabels)}
+                value={draft.category}
+                onChange={(category) => edit({ category })}
+              />
+            </ShowCurrent>
+          </Group>
+        </Groups>
       </Sheet>
     </>
   );
 }
 
-export function AreaFooter({ move }: StepProps) {
-  return <Button label={sortWords.next} onPress={() => move(sortNext)} />;
-}
-
 const styles = StyleSheet.create({
-  step: { gap: space.xl },
-  kind: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.m,
-    minHeight: 64,
-    borderRadius: radius.field,
-    borderWidth: 1.5,
-    paddingHorizontal: space.l,
-    paddingVertical: space.m,
-  },
-  kindText: { flex: 1, gap: 2 },
+  add: { alignSelf: "flex-start", paddingHorizontal: 0, minHeight: 48 },
+  place: { flexDirection: "row", alignItems: "center", gap: space.s, borderBottomWidth: 1 },
+  fill: { flex: 1 },
+  putBack: { paddingHorizontal: 0 },
+  finished: { alignItems: "center", justifyContent: "center", borderRadius: radius.pill },
 });

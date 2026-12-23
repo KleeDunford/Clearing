@@ -4,14 +4,13 @@ import type { RoomKind } from "@clearing/core";
 import { randomUUID } from "expo-crypto";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
-import { Button, Confirm, Field, Flow } from "@/components";
+import { Confirm, Field, Flow } from "@/components";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
-import { CheckList, CheckRow } from "./check-row";
 import { KindPicker } from "./kind-picker";
 import { useLeave } from "./leave";
 import { PurposePicker } from "./purpose-picker";
+import { StepIdeas } from "./step-ideas";
 
 type Step = "kind" | "name" | "purpose" | "steps";
 
@@ -58,17 +57,10 @@ export function NewRoom() {
 
   const shared = {
     step,
-    progress: (at + 1) / flow.length,
+    progress: { at: at + 1, of: flow.length },
     onBack: at > 0 ? () => goTo(-1) : undefined,
     onClose: () => (kind ? setLeaving(true) : leave()),
   };
-  const next = (answered: boolean) => (
-    <Button
-      kind={answered ? "primary" : "secondary"}
-      label={answered ? words.next : words.skip}
-      onPress={() => goTo(1)}
-    />
-  );
   const confirm = (
     <Confirm
       open={leaving}
@@ -89,7 +81,7 @@ export function NewRoom() {
       <Flow
         {...shared}
         title={words.kind}
-        footer={<Button label={words.next} disabled={!kind} onPress={() => goTo(1)} />}
+        next={{ onPress: () => goTo(1), needs: !kind && words.needs }}
       >
         <KindPicker value={kind} onChange={pickKind} />
         {confirm}
@@ -101,7 +93,8 @@ export function NewRoom() {
         {...shared}
         title={words.name.label}
         help={words.name.help}
-        footer={next(!!name.trim())}
+        next={{ onPress: () => goTo(1) }}
+        skip={() => goTo(1)}
       >
         <Field
           label={words.name.field}
@@ -120,7 +113,8 @@ export function NewRoom() {
         {...shared}
         title={words.purpose.title}
         help={words.purpose.help}
-        footer={next(!!purpose.trim())}
+        next={{ onPress: () => goTo(1), needs: !purpose.trim() && words.purpose.needs }}
+        skip={() => goTo(1)}
       >
         <PurposePicker kind={kind} value={purpose} onChange={setPurpose} />
         {confirm}
@@ -132,23 +126,16 @@ export function NewRoom() {
       {...shared}
       title={words.steps.title}
       help={words.steps.help}
-      footer={<Button label={words.save} onPress={save} />}
+      next={{ label: words.save, onPress: save }}
     >
-      <View>
-        <CheckList label={words.steps.title}>
-          {ideas.map(({ text }, i) => (
-            <CheckRow
-              key={text}
-              on={picked.includes(text)}
-              label={text}
-              last={i === ideas.length - 1}
-              onChange={(on) =>
-                setPicked(on ? [...picked, text] : picked.filter((t) => t !== text))
-              }
-            />
-          ))}
-        </CheckList>
-      </View>
+      <StepIdeas
+        label={words.steps.title}
+        steps={ideas.map((s) => s.text)}
+        added={picked}
+        onChange={(text, on) =>
+          setPicked(on ? [...picked, text] : picked.filter((t) => t !== text))
+        }
+      />
       {confirm}
     </Flow>
   );

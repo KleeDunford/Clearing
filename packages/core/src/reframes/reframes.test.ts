@@ -1,11 +1,12 @@
 import { applyChanges, emptyData, put } from "../data";
 import { DAY_MS } from "../time";
-import type { Data, MaybeBox, PauseRecord, SortSession } from "../types";
+import type { Data, MaybeBox, PauseRecord, Reflection, SortSession } from "../types";
 import {
   addMemory,
   addOwnWords,
   addReason,
   deleteMemory,
+  dayThoughts,
   deleteOwnWords,
   markHelped,
   NO_REASONS,
@@ -15,9 +16,10 @@ import {
   rankReframes,
   reframesThatHelped,
   removeReason,
+  ruleFor,
   usualBelief,
 } from ".";
-import type { ReframeCard } from ".";
+import type { DayThought, ReframeCard } from ".";
 
 const NOW = new Date("2027-01-05T15:00:00").getTime();
 const TODAY = "2027-01-05";
@@ -80,19 +82,86 @@ test("a card has to fit the moment and the way it is coming in", () => {
   expect(pick({ moment: "any", exclude: ["free", "sort"] })).toEqual(["bought", "pause"]);
 });
 
-test("the belief they named comes first, then what they have named before", () => {
+test("what they said makes it hard decides, and until they say it, what they have named before", () => {
   const cards = [
     ...plain,
     card("waste", { beliefs: ["responsibility"] }),
     card("mem", { beliefs: ["memory"] }),
   ];
-  expect(ids(rankReframes(cards, emptyData(), { moment: "any", beliefs: ["memory"] }))[0]).toBe(
+  expect(ids(rankReframes(cards, emptyData(), { moment: "any", beliefs: ["memory"] }))).toEqual([
     "mem",
-  );
+  ]);
   const data = withData(pause(1, { beliefs: ["responsibility"] }));
   expect(usualBelief(data)).toBe("responsibility");
   expect(ids(rankReframes(cards, data, { moment: "any" }))[0]).toBe("waste");
   expect(usualBelief(emptyData())).toBeNull();
+});
+
+test("for a thing at home: they can keep it, then both sides in turn, and nothing about magazines", () => {
+  const memory = { beliefs: ["memory" as const] };
+  const cards = [
+    card("go1", { ...memory, leans: "letGo" }),
+    card("go2", { ...memory, leans: "letGo" }),
+    card("either", memory),
+    card("stay1", { ...memory, leans: "keep" }),
+    card("stay2", { ...memory, leans: "keep" }),
+    card("keep", { ...memory, leans: "keep", first: true }),
+    card("read", { ...memory, about: ["papers"] }),
+    card("why", { beliefs: ["control"] }),
+  ];
+  const sides = (wish: Partial<Parameters<typeof rankReframes>[2]> = {}) =>
+    rankReframes(cards, emptyData(), { moment: "sort", ...memory, ...wish });
+  expect(sides()[0]?.id).toBe("keep");
+  expect(sides().map((c) => c.leans === "keep")).toEqual([true, false, true, false, true, false]);
+  expect(ids(sides())).not.toContain("read");
+  expect(ids(sides({ category: "papers" }))).toContain("read");
+  // Seen already, it doesn't have the first word again.
+  expect(sides({ exclude: ["keep"] })[0]?.leans).not.toBe("keep");
+});
+
+test("a rule of theirs comes up where it speaks of the moment", () => {
+  const rules = (...texts: string[]) =>
+    withData(
+      ...texts.flatMap((text, i) =>
+        addOwnWords(emptyData(), { id: `r${i}`, kind: "rule", text }, NOW + i),
+      ),
+    );
+  const pile = "The let-go pile leaves on Fridays.";
+  const june = "Nothing comes home the day I first see it.";
+  expect(ruleFor(emptyData(), "pause")).toBeNull();
+  expect(ruleFor(rules(june, pile), "pause")?.text).toBe(june);
+  expect(ruleFor(rules(june, pile), "sort")?.text).toBe(pile);
+  for (const text of [
+    "If I can’t say where it will live, it waits a day.",
+    "No yard sales when I’m hungry.",
+    "One comes in, one goes out.",
+    "Free things get the same questions as bought ones.",
+    "Sleep on it",
+  ])
+    expect(ruleFor(rules(text), "pause")?.text).toBe(text);
+  for (const text of [pile, "I open the mail standing next to the recycling."])
+    expect(ruleFor(rules(text), "pause")).toBeNull();
+});
+
+test("a thought about the day fits the day, and tomorrow opens with another", () => {
+  const thought = (id: string, day: DayThought["day"]): DayThought => ({
+    id,
+    title: id,
+    body: "",
+    day,
+  });
+  const all = [
+    ...["h1", "h2", "h3", "h4", "h5"].map((id) => thought(id, "hard")),
+    ...["c1", "c2"].map((id) => thought(id, "cameIn")),
+    ...["n1", "n2"].map((id) => thought(id, null)),
+  ];
+  const looked = (id: string, dayRating: 1 | 4) =>
+    put("reflections", { id, dayRating, cameIn: [], feelings: [] } as unknown as Reflection);
+  const data = withData(looked(TODAY, 1), looked("2027-01-06", 1));
+  const [today, tomorrow] = [TODAY, "2027-01-06"].map((d) => dayThoughts(all, data, d));
+  expect(today!.map((t) => t.day)).toEqual([...Array<string>(5).fill("hard"), null, null]);
+  expect(today!.slice(0, 2)).not.toContain(tomorrow![0]);
+  expect(dayThoughts(all, emptyData(), TODAY).map((t) => t.day)).toEqual([null, null]);
 });
 
 test("a card written for one answer waits for that answer", () => {
@@ -116,10 +185,15 @@ test("what helped before comes back; the rest changes; the same input gives the 
   ).toEqual([]);
 
   // Even when a card is the only one that fits, it does not lead twice running.
-  const fits = [...plain, card("mem", { beliefs: ["memory"] })];
+  const fits = ["mem", "m2", "m3", "m4"].map((id, i) =>
+    card(id, { beliefs: ["memory"], ...(i === 0 ? { fits: ["haveOne"] } : null) }),
+  );
   const again = withData(pause(1, { reframesSeen: ["mem"] }));
   const lead = (d: Data) =>
-    ids(rankReframes(fits, d, { moment: "any", beliefs: ["memory"] })).slice(0, 3);
+    ids(rankReframes(fits, d, { moment: "any", beliefs: ["memory"], reasons: ["haveOne"] })).slice(
+      0,
+      3,
+    );
   expect(lead(emptyData())[0]).toBe("mem");
   expect(lead(again)).not.toContain("mem");
 

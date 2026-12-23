@@ -1,0 +1,167 @@
+import { applyChanges, emptyData, patchMain, put } from "../data";
+import { journalDays } from "../glade";
+import type { Change, Data, PauseRecord } from "../types";
+import {
+  closeLookBacks,
+  deleteReflection,
+  keepUnfinished,
+  openDays,
+  openLookBack,
+  saveReflection,
+  unfinishedDay,
+} from ".";
+import type { ReflectionDraft, ReflectStep } from ".";
+
+const DAY = "2027-01-05";
+const at = (local: string) => new Date(local).getTime();
+const EVENING = at("2027-01-05T20:00:00");
+const MORNING = at("2027-01-06T09:00:00");
+const CLOSED = at("2027-01-07T09:00:00");
+
+const apply = (data: Data, changes: Change[]) => applyChanges(data, changes);
+const thing = (id: string) => ({ id, what: id, route: "free" as const, pauseId: null });
+/** They open the day, write this much of it, and leave. */
+function leave(
+  data: Data,
+  patch: Partial<ReflectionDraft>,
+  { now = EVENING, date = DAY, step = "cameIn" as ReflectStep } = {},
+) {
+  const { base, draft, seen } = openLookBack(data, date, now);
+  return apply(
+    data,
+    keepUnfinished(data, date, { base, draft: { ...draft, ...patch }, step, seen }, now),
+  );
+}
+const save = (data: Data, patch: Partial<ReflectionDraft>, now = EVENING) => {
+  const { base, draft } = openLookBack(data, DAY, now);
+  return apply(data, [
+    ...saveReflection(data, { ...draft, ...patch }, now, { base }),
+    ...keepUnfinished(data, DAY, null, now),
+  ]);
+};
+
+test("an unfinished look-back is saved as it is when its day closes, and pays like any other", () => {
+  const left = leave(emptyData(), { cameIn: [thing("Kettle")], learned: "Carol called" });
+  // The next evening is begun, and takes nothing from it.
+  const both = leave(left, { learned: "Quiet" }, { now: MORNING, date: "2027-01-06" });
+  expect(closeLookBacks(both, MORNING)).toEqual([]);
+  expect(unfinishedDay(both, DAY)!.draft.learned).toBe("Carol called");
+
+  const closed = apply(both, closeLookBacks(both, CLOSED));
+  expect(closed.reflections[DAY]).toMatchObject({
+    learned: "Carol called",
+    createdAt: EVENING,
+    cameIn: [{ what: "Kettle" }],
+  });
+  const asUsual = save(emptyData(), { learned: "x" });
+  const seeds = (d: Data) => Object.values(d.ledger).map((e) => [e.id, e.amount]);
+  expect(seeds(closed)).toEqual(seeds(asUsual));
+  expect(Object.keys(closed.visits)).toEqual(Object.keys(asUsual.visits));
+  expect(unfinishedDay(closed, "2027-01-06")!.draft.learned).toBe("Quiet");
+  expect(closed.reflections["2027-01-06"]).toBeUndefined();
+});
+
+test("closing runs twice, and in two tabs, as if it ran once", () => {
+  const left = leave(emptyData(), { learned: "Carol called" });
+  const one = closeLookBacks(left, CLOSED);
+  const closed = apply(left, one);
+  expect(closeLookBacks(closed, CLOSED + 1000)).toEqual([]);
+  // The other tab had read everything before, and saves on top.
+  const twice = apply(closed, closeLookBacks(left, CLOSED));
+  expect(twice).toEqual(closed);
+  // Or it has heard of the day, and not yet that the unfinished one is gone.
+  const late = apply(closed, [put("drafts", left.drafts.lookBack!)]);
+  const after = apply(late, closeLookBacks(late, CLOSED + 5000));
+  expect(after.reflections).toEqual(closed.reflections);
+  expect(journalDays(after)).toBe(1);
+});
+
+test("a day that is being written at 4 am can wait", () => {
+  const left = leave(emptyData(), { learned: "Late" });
+  expect(closeLookBacks(left, CLOSED, DAY)).toEqual([]);
+  expect(closeLookBacks(left, CLOSED)).not.toEqual([]);
+});
+
+test("a change nobody finished adds what was written, and takes nothing off", () => {
+  let d = save(emptyData(), { cameIn: [thing("Lamp"), thing("Mug")], learned: "Rain" });
+  d = leave(d, { cameIn: [thing("Mug"), thing("Rug")], learned: "", reframe: "One day at a time" });
+  d = apply(d, closeLookBacks(d, CLOSED));
+  expect(d.reflections[DAY]!.cameIn.map((c) => c.what)).toEqual(["Lamp", "Mug", "Rug"]);
+  expect(d.reflections[DAY]).toMatchObject({ learned: "Rain", reframe: "One day at a time" });
+  expect(journalDays(d)).toBe(1);
+});
+
+test("saving over a day that was written meanwhile joins the two", () => {
+  const { base, draft } = openLookBack(emptyData(), DAY, EVENING);
+  const saved = save(emptyData(), {
+    cameIn: [thing("Lamp")],
+    learned: "Carol called",
+    dayRating: 2,
+  });
+  // The second tab still shows an empty day, and "nothing came in or went out" is pressed there.
+  const quiet = apply(saved, saveReflection(saved, draft, EVENING + 1000, { base }));
+  expect(quiet.reflections[DAY]).toMatchObject({
+    cameIn: [{ what: "Lamp" }],
+    learned: "Carol called",
+    dayRating: 2,
+  });
+  const more = { ...draft, cameIn: [thing("Mug")], learned: "Rain", dayRating: 4 as const };
+  const both = apply(saved, saveReflection(saved, more, EVENING + 1000, { base }));
+  expect(both.reflections[DAY]!.cameIn.map((c) => c.what)).toEqual(["Lamp", "Mug"]);
+  expect(both.reflections[DAY]).toMatchObject({ learned: "Carol called\nRain", dayRating: 4 });
+});
+
+test("a change in one place holds when the other place changed something else", () => {
+  const saved = save(emptyData(), { cameIn: [thing("Lamp"), thing("Mug")], learned: "Rain" });
+  const { base, draft } = openLookBack(saved, DAY, EVENING);
+  const other = save(saved, { feelings: ["calm"] }, EVENING + 1000);
+  const mine = { ...draft, cameIn: [thing("Mug")], learned: "Rain, then sun" };
+  const d = apply(other, saveReflection(other, mine, EVENING + 2000, { base }));
+  expect(d.reflections[DAY]).toMatchObject({
+    cameIn: [{ what: "Mug" }],
+    learned: "Rain, then sun",
+    feelings: ["calm"],
+  });
+});
+
+test("opening it again has every word, and what the day has added since", () => {
+  const left = leave(emptyData(), { learned: "Carol called" }, { step: "day" });
+  const took = put("pauses", {
+    id: "p",
+    createdAt: EVENING,
+    updatedAt: EVENING,
+    journalDate: DAY,
+    item: "Lamp",
+    route: "free",
+    outcome: "took",
+    beliefs: [],
+  } as unknown as PauseRecord);
+  const again = openLookBack(apply(left, [took]), DAY, MORNING);
+  expect(again).toMatchObject({ step: "day", draft: { learned: "Carol called" } });
+  expect(again.draft.cameIn.map((c) => c.what)).toEqual(["Lamp"]);
+});
+
+test("deleting a day takes an unfinished change to it along", () => {
+  const d = leave(save(emptyData(), { learned: "Rain" }), { learned: "Rain and sun" });
+  const gone = apply(d, deleteReflection(d, DAY, MORNING));
+  expect(gone.reflections).toEqual({});
+  expect(closeLookBacks(gone, CLOSED)).toEqual([]);
+});
+
+test("the days that can still be written are today, from evening, and yesterday", () => {
+  const began = patchMain(emptyData(), "profile", { onrampDoneAt: at("2027-01-01T10:00:00") }, 1);
+  const d = apply(emptyData(), [began]);
+  const days = (x: Data, now: number) => openDays(x, now).map((o) => [o.date, o.state]);
+  expect(days(d, MORNING)).toEqual([[DAY, "blank"]]);
+  expect(days(d, at("2027-01-06T20:00:00"))).toEqual([
+    ["2027-01-06", "blank"],
+    [DAY, "blank"],
+  ]);
+  expect(days(leave(d, { learned: "x" }), MORNING)).toEqual([[DAY, "unfinished"]]);
+  const saved = save(d, { learned: "x" });
+  expect(days(saved, MORNING)).toEqual([]);
+  expect(days(leave(saved, { learned: "xy" }), MORNING)).toEqual([[DAY, "halfChanged"]]);
+  // Nobody is shown a day from before they came.
+  const today = patchMain(emptyData(), "profile", { onrampDoneAt: MORNING }, 1);
+  expect(days(apply(emptyData(), [today]), MORNING)).toEqual([]);
+});

@@ -56,6 +56,8 @@ export type SortCategory =
   | "books"
   | "craft"
   | "electronics"
+  | "tools"
+  | "furniture"
   | "gifts"
   | "keepsakes"
   | "mixed";
@@ -243,6 +245,8 @@ export interface OwnWords extends Stamped {
   kind: "reframe" | "rule";
   text: string;
   belief: Belief | null;
+  /** They asked not to be shown this one again of an evening. It stays in the notebook. */
+  notAgain?: boolean;
 }
 
 /* --------------------------------------------------------------- reflection */
@@ -250,13 +254,15 @@ export interface OwnWords extends Stamped {
 export interface CameIn {
   id: Id;
   what: string;
-  route: Route;
+  /** Null while nobody has said how. */
+  route: Route | null;
   pauseId: Id | null;
 }
 export interface WentOut {
   id: Id;
   what: string;
-  way: WayOut;
+  /** Null while nobody has said where it went. */
+  way: WayOut | null;
   sortId: Id | null;
 }
 
@@ -266,12 +272,18 @@ export interface Reflection extends Stamped {
   wentOut: WentOut[];
   pauseIds: Id[];
   sortIds: Id[];
+  /** Maybe boxes the app has put on the "went out" list once, also when they were taken off it. */
+  boxIds?: Id[];
   urgesRidden: number;
   feelings: Feeling[];
   beliefs: Belief[];
-  /** One reframe, in their own words. Optional. */
+  /** One kinder thought, in their own words. Optional. */
   reframe: string;
-  /** What discomfort taught them today. Optional. */
+  /** They chose to be shown that thought again on other evenings. Without it, it stays in its day. */
+  keepThought?: boolean;
+  /** A thing was taken out of the closed day, so its page doesn't claim that nothing came or went. */
+  thingsTakenOut?: boolean;
+  /** What they wanted to remember about the day: a note, about anything at all. Optional. */
   learned: string;
   /** 1 hard … 5 good. */
   dayRating: 1 | 2 | 3 | 4 | 5 | null;
@@ -354,11 +366,19 @@ export interface CheckIn extends Stamped {
 /* -------------------------------------------------------- the glade (rewards) */
 
 export type LedgerKind =
-  "welcome" | "journal" | "stamp" | "journalMilestone" | "practiceMilestone" | "spend";
+  | "welcome"
+  | "journal"
+  | "practice"
+  | "journalMilestone"
+  | "spend"
+  /** Paid by earlier versions. */
+  | "stamp"
+  | "practiceMilestone";
 
 /**
  * Seeds. The balance is always the sum of the ledger. Ids are derived from what was earned
- * ("jg:2027-01-05"), so an edit, a retry or a second device can never pay twice (I2).
+ * ("jg:2027-01-05"), so an edit, a retry or a second device can never pay twice (I2). An amount of
+ * 0 is something that counted while the seed tin was full.
  */
 export interface LedgerEntry extends Stamped {
   kind: LedgerKind;
@@ -402,6 +422,8 @@ export interface Glade extends Stamped {
   flowers: { kind: string; plantedOn: DateKey; until: DateKey }[];
   /** A meal set out for one visitor, who will come next. */
   meal: { visitorId: VisitorId; setOn: DateKey } | null;
+  /** Seeds are scattered for the small birds, who come by through this journal date. */
+  birdsUntil?: DateKey | null;
   /** Makes the nightly draw differ between people and stay the same across retries. */
   salt: string;
 }
@@ -416,7 +438,7 @@ export interface ThankYou extends Stamped {
 /* --------------------------------------------------------- the whole database */
 
 /** The flows that can be left half-way and picked up again. */
-export type DraftName = "pause" | "sort" | "checkIn" | "lookBack";
+export type DraftName = "pause" | "sort" | "checkIn" | "lookBack" | "maybe";
 
 /**
  * A flow left half-way; id is its DraftName. Stays on this device and never leaves it. `shape` is

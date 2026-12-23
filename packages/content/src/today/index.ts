@@ -12,9 +12,13 @@ import type {
   TodayMood,
   WayOut,
 } from "@clearing/core";
+import { learnWords } from "../learn";
+import { placeName, startedWords } from "../sort";
 
 type Lines = [string, ...string[]];
 interface ActionWords {
+  /** A few words over the title, on the card. */
+  label?: string;
   title: string;
   detail: string;
   /** Empty when there is nothing to press: rest is not a task. */
@@ -49,11 +53,6 @@ const safeWay: Partial<Record<SafetyItem, string>> = {
   heaters: "Open space around the heat",
   alarms: "A smoke alarm that works",
 };
-
-const minutesSoFar = (minutes: number) =>
-  minutes < 1
-    ? "Less than a minute so far."
-    : `${minutes} ${minutes === 1 ? "minute" : "minutes"} so far.`;
 
 export const today = {
   hello: {
@@ -131,23 +130,25 @@ export const today = {
         };
       case "safety":
         return {
+          label: today.safety.first,
           title: safeWay[action.item] ?? "One safe thing",
           detail: step || "You’ve done the first steps. Is it all right now?",
           button: "How to do this safely",
         };
       case "lesson":
         return {
+          label: learnWords.now.open(minutes),
           title: lesson || "Your next lesson",
           detail: action.started
             ? "You’re part of the way through. Pick up where you stopped."
-            : `A short lesson, about ${minutes} minutes.`,
-          button: action.started ? "Keep going" : "Start the lesson",
+            : learnWords.why(action.reason),
+          button: action.started ? learnWords.resume : learnWords.start,
         };
       case "lookBack":
         return action.started
           ? {
-              title: "You started writing about today",
-              detail: "Your words are kept. Go on when you like.",
+              title: "You started looking back on today",
+              detail: "What you wrote is here. Pick up where you stopped.",
               button: "Keep going",
             }
           : {
@@ -156,21 +157,25 @@ export const today = {
               button: "Look back",
             };
       case "yesterday":
+        return action.started
+          ? {
+              title: `You started writing about ${formatDate(action.date, { weekday: "long" })}`,
+              detail: "What you wrote is here, and it’s still open today.",
+              button: "Keep going",
+            }
+          : {
+              title: "Write about yesterday",
+              detail: "It’s still open today, if you’d like to.",
+              button: "Open yesterday",
+            };
+      case "place": {
+        const name = placeName({ area: action.area ?? "" }, action.room ?? "");
         return {
-          title: action.started
-            ? `You started writing about ${formatDate(action.date, { weekday: "long" })}`
-            : "Write about yesterday",
-          detail: action.started
-            ? "Keep going? Your words are kept."
-            : "Its page is open until tonight, if you’d like to.",
-          button: action.started ? "Keep going" : "Open yesterday",
-        };
-      case "place":
-        return {
-          title: action.area ? `Go on with “${action.area}”` : "Go on where you were sorting",
-          detail: `${minutesSoFar(action.minutes)} Stop whenever you like.`,
+          title: name ? `You started sorting “${name}”` : "You started sorting",
+          detail: startedWords.ask(action),
           button: "Go on",
         };
+      }
       case "waiting":
         return {
           title:

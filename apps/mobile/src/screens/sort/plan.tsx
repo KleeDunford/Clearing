@@ -1,12 +1,10 @@
-import { canContinueSort, planDates, sortNext, sortSkip } from "@clearing/core";
+import { canContinueSort, journalDateFor, planDates, sortNext, sortSkip } from "@clearing/core";
 import { toOptions } from "@clearing/content/pause";
 import { sortWords, wayLabels } from "@clearing/content/sort";
-import { StyleSheet, View } from "react-native";
-import { Button, Chips } from "@/components";
+import { Chips, Group, Groups } from "@/components";
 import { useToday } from "@/data";
 import { DateChoice } from "@/screens/maybe/date-choice";
-import { space } from "@/theme";
-import { Question } from "./question";
+import { now } from "@/services/clock";
 import type { StepProps } from "./session";
 
 const words = sortWords.plan;
@@ -16,17 +14,17 @@ export function PlanStep({ draft: { plan }, edit }: StepProps) {
   if (!plan) return null;
   const dates = planDates(today);
   return (
-    <View style={styles.step}>
-      <Question label={words.wayLabel}>
+    <Groups>
+      <Group label={words.wayLabel}>
         <Chips
           single
           label={words.wayLabel}
           options={toOptions(wayLabels)}
-          value={[plan.way]}
-          onChange={([way]) => way && edit({ plan: { ...plan, way } })}
+          value={plan.way ? [plan.way] : []}
+          onChange={([way = null]) => edit({ plan: { ...plan, way } })}
         />
-      </Question>
-      <Question label={words.whenLabel}>
+      </Group>
+      <Group label={words.whenLabel}>
         <DateChoice
           label={words.whenLabel}
           choices={[
@@ -39,23 +37,17 @@ export function PlanStep({ draft: { plan }, edit }: StepProps) {
           value={plan.when}
           onChange={(when) => edit({ plan: { ...plan, when } })}
         />
-      </Question>
-    </View>
+      </Group>
+    </Groups>
   );
 }
 
-export function PlanFooter({ draft, move }: StepProps) {
-  const today = useToday();
-  return (
-    <>
-      <Button
-        label={words.next}
-        disabled={!canContinueSort(draft, today)}
-        onPress={() => move(sortNext)}
-      />
-      <Button kind="quiet" label={words.skip} onPress={() => move(sortSkip)} />
-    </>
-  );
-}
-
-const styles = StyleSheet.create({ step: { gap: space.xl } });
+export const planButtons = ({ draft, move }: StepProps) => ({
+  next: {
+    label: words.next,
+    // The days on the page are all real ones, so this is about how it leaves.
+    needs: !canContinueSort(draft, journalDateFor(now())) && words.missing,
+    onPress: () => move(sortNext),
+  },
+  skip: { label: words.skip, onPress: () => move(sortSkip) },
+});

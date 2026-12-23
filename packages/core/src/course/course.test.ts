@@ -1,7 +1,18 @@
-import { applyChanges, emptyData, patchMain, profileOf, settingsOf } from "../data";
-import { addRoom, roomInFocus } from "../rooms";
-import type { Data, HabitKey } from "../types";
-import { chosenBeliefs, courseOrder, currentLesson, dayStatus, finishDay, saveCard } from ".";
+import { applyChanges, emptyData, patchMain, profileOf, safetyOf, settingsOf } from "../data";
+import { activeRooms, addRoom, addStep, roomInFocus } from "../rooms";
+import { answerSafety } from "../safety";
+import type { Data, HabitKey, Profile } from "../types";
+import {
+  answerFromSafety,
+  chosenBeliefs,
+  courseOrder,
+  currentLesson,
+  dayStatus,
+  finishDay,
+  maybeFixed,
+  nextLesson,
+  saveCard,
+} from ".";
 import type { Lesson } from ".";
 
 const at = (iso: string) => new Date(iso).getTime();
@@ -38,11 +49,28 @@ const withRoadmap = (d: Data, roadmap: HabitKey[]) =>
 const finish = (d: Data, n: number, iso: string) =>
   applyChanges(d, finishDay(d, days[n - 1]!, {}, at(iso)));
 
-test("the biggest sticking point's day comes after Days 1 and 2", () => {
+const withProfile = (d: Data, patch: Partial<Profile>) =>
+  applyChanges(d, [patchMain(d, "profile", patch, 1)]);
+const STREET: Partial<Profile> = { roadmap: ["reflect", "pause", "sort"], acquires: ["found"] };
+
+test("the lesson for the habit they are on comes second, and the rest as numbered", () => {
   expect(ids(emptyData())).toEqual([1, 2, 3, 4, 5, 6]);
-  expect(ids(withRoadmap(emptyData(), ["sort"]))).toEqual([1, 2, 5, 3, 4, 6]);
+  expect(ids(withRoadmap(emptyData(), ["sort"]))).toEqual([1, 5, 2, 3, 4, 6]);
   expect(ids(withRoadmap(emptyData(), ["reflect"]))).toEqual([1, 2, 3, 4, 5, 6]);
+  const settled = withProfile(emptyData(), { roadmap: ["pause", "sort"], settled: ["pause"] });
+  expect(ids(settled)).toEqual([1, 5, 2, 3, 4, 6]);
   expect(courseOrder(emptyData(), days, "supporter").map((d) => d.id)).toEqual(["supporter-1"]);
+});
+
+test("things that come in free or found bring that lesson forward, and buying doesn't", () => {
+  expect(ids(withProfile(emptyData(), STREET))).toEqual([1, 4, 2, 3, 5, 6]);
+  expect(ids(withProfile(emptyData(), { ...STREET, acquires: ["bought"] }))).toEqual([
+    1, 2, 3, 4, 5, 6,
+  ]);
+  // The habit they are on still goes first.
+  expect(ids(withProfile(emptyData(), { ...STREET, roadmap: ["sort"] }))).toEqual([
+    1, 5, 4, 2, 3, 6,
+  ]);
 });
 
 test("a roadmap that changes later moves what is ahead, not what is done", () => {
@@ -53,14 +81,25 @@ test("a roadmap that changes later moves what is ahead, not what is done", () =>
   expect(ids(withRoadmap(d, ["sort"]))).toEqual([1, 2, 4, 5, 3, 6]);
 });
 
-test("one lesson opens each morning, and a gap changes nothing", () => {
+test("it says why a lesson is suggested", () => {
+  const why = (d: Data) => nextLesson(d, days, "me")?.reason;
+  const first = finish(emptyData(), 1, "2027-01-05T09:00:00");
+  expect(why(emptyData())).toEqual({ kind: "first" });
+  expect(why(first)).toEqual({ kind: "next" });
+  expect(why(withProfile(first, STREET))).toEqual({ kind: "comesIn" });
+  expect(why(withRoadmap(first, ["sort"]))).toEqual({ kind: "habit", habit: "sort", said: "next" });
+  const said = withProfile(first, { roadmap: ["pause"], answers: { incoming: "often" } });
+  expect(why(said)).toEqual({ kind: "habit", habit: "pause", said: "incoming" });
+});
+
+test("one lesson a day is suggested, and a gap changes nothing", () => {
   const status = (d: Data, id: string, today: string) => dayStatus(d, days, "me", id, today);
   let d = emptyData();
   expect(status(d, "me-1", "2027-01-05")).toBe("open");
   expect(status(d, "me-2", "2027-01-05")).toBe("later");
   d = applyChanges(d, saveCard(d, days[0]!, 1, {}, at("2027-01-05T20:00:00")));
   expect(status(d, "me-1", "2027-01-05")).toBe("inProgress");
-  // Finished at 1 am: still the evening of the 5th, so the next one opens at 4 am.
+  // Finished at 1 am: still the evening of the 5th, so the next one is for after 4 am.
   d = finish(d, 1, "2027-01-06T01:00:00");
   expect(status(d, "me-1", "2027-01-05")).toBe("done");
   expect(status(d, "me-2", "2027-01-05")).toBe("tomorrow");
@@ -71,6 +110,24 @@ test("one lesson opens each morning, and a gap changes nothing", () => {
     status: "open",
   });
   expect(status(d, "me-3", "2027-03-01")).toBe("later");
+});
+
+test("a lesson read early is where they stopped, until they finish another", () => {
+  let d = finish(emptyData(), 1, "2027-01-05T09:00:00");
+  d = applyChanges(d, saveCard(d, days[5]!, 1, {}, at("2027-01-05T09:30:00")));
+  // Today's was done already, but this one they opened by themselves.
+  expect(currentLesson(d, days, "me", "2027-01-05")).toMatchObject({
+    day: { id: "me-6" },
+    status: "inProgress",
+    reason: { kind: "started" },
+  });
+  d = finish(d, 2, "2027-01-06T09:00:00");
+  expect(currentLesson(d, days, "me", "2027-01-06")).toBeNull();
+  expect(currentLesson(d, days, "me", "2027-01-07")?.day.id).toBe("me-3");
+  expect(dayStatus(d, days, "me", "me-6", "2027-01-07")).toBe("inProgress");
+  // Every lesson can be read, in any order, and each is finished once.
+  for (const n of [6, 5, 4, 3]) d = finish(d, n, `2027-01-08T09:0${9 - n}:00`);
+  expect(nextLesson(d, days, "me")).toBeNull();
 });
 
 test("going back keeps the furthest card, and finishing twice keeps the first date", () => {
@@ -97,7 +154,17 @@ describe("answers copied to the rest of the app", () => {
     { type: "pick", id: "kinds", savesTo: "beliefs" },
     { type: "write", id: "why", savesTo: "profile.why" },
     { type: "write", id: "rule", savesTo: "ownWords.rule" },
-    { type: "pick", id: "room", savesTo: "profile.firstRoom" },
+    {
+      type: "pick",
+      id: "room",
+      savesTo: "profile.firstRoom",
+      options: ["kitchen", "bedroom", "bathroom", "garage"].map((value) => ({
+        value,
+        label: `The ${value}`,
+      })),
+    },
+    { type: "write", id: "purpose", savesTo: "room.purpose" },
+    { type: "pick", id: "path", savesTo: "safety.paths" },
     { type: "pick", id: "when", savesTo: "reminder.time" },
   ]);
   const save = (d: Data, answers: Parameters<typeof saveCard>[3], now = 50) =>
@@ -130,15 +197,56 @@ describe("answers copied to the rest of the app", () => {
     expect(profileOf(save(again, { why: "" })).why).toBe("");
   });
 
-  test("the room they pick becomes the one to start with, if they have one like it", () => {
+  describe("the room to start with", () => {
     const room = (id: string, kind: "kitchen" | "bedroom", now: number) => (d: Data) =>
       applyChanges(d, addRoom(d, { id, kind, name: id, purpose: "" }, now));
-    const d = room("b", "bedroom", 2)(room("a", "kitchen", 1)(emptyData()));
-    expect(roomInFocus(d)?.id).toBe("a");
-    const bedroom = save(d, { room: "bedroom" });
-    expect(roomInFocus(bedroom)?.id).toBe("b");
-    for (const other of ["bathroom", "unsure", ""])
-      expect(roomInFocus(save(bedroom, { room: other }))?.id).toBe("b");
+    const both = room("b", "bedroom", 2)(room("a", "kitchen", 1)(emptyData()));
+    const names = (d: Data) => activeRooms(d).map((r) => r.name);
+
+    test("is one they have, by its kind or as itself", () => {
+      expect(roomInFocus(both)?.id).toBe("a");
+      expect(roomInFocus(save(both, { room: "bedroom" }))?.id).toBe("b");
+      expect(roomInFocus(save(both, { room: "b" }))?.id).toBe("b");
+      for (const other of ["unsure", ""])
+        expect(roomInFocus(save(save(both, { room: "b" }), { room: other }))?.id).toBe("b");
+    });
+
+    test("is added when they have none like it, once however often they change their mind", () => {
+      let d = save(both, { room: "garage" });
+      expect(roomInFocus(d)).toMatchObject({ kind: "garage", name: "The garage" });
+      d = save(d, { room: "bathroom" });
+      expect(names(d)).toEqual(["a", "b", "The bathroom"]);
+      expect(names(save(d, { room: "bathroom" }))).toEqual(["a", "b", "The bathroom"]);
+      expect(names(save(d, { room: "kitchen" }))).toEqual(["a", "b"]);
+      expect(names(save(d, { room: "unsure" }))).toEqual(["a", "b"]);
+    });
+
+    test("stays once they have done something with it", () => {
+      let d = save(emptyData(), { room: "garage", purpose: "Use the workbench" });
+      expect(roomInFocus(d)?.purpose).toBe("Use the workbench");
+      const step = { id: "s", text: "One shelf", safety: false };
+      d = applyChanges(d, addStep(d, roomInFocus(d)!.id, step, 60));
+      d = save(d, { room: "bathroom" }, 70);
+      expect(names(d)).toEqual(["The garage", "The bathroom"]);
+      expect(roomInFocus(d)?.kind).toBe("bathroom");
+    });
+  });
+
+  test("what they say about the path goes on the safety list, and only they can call it fixed", () => {
+    const paths = (d: Data) => safetyOf(d).answers.paths;
+    expect(paths(save(emptyData(), { path: "clear" }))).toBe("ok");
+    expect(paths(save(emptyData(), { path: "tight" }))).toBe("unsure");
+    expect(paths(save(emptyData(), { path: "private" }))).toBeUndefined();
+    let d = save(emptyData(), { path: "blocked" });
+    expect(paths(d)).toBe("problem");
+    expect(answerFromSafety(d, "safety.paths")).toBe("blocked");
+    expect(maybeFixed(d, "safety.paths", "blocked")).toBeNull();
+    d = save(d, { path: "clear" });
+    expect(paths(d)).toBe("problem");
+    expect(maybeFixed(d, "safety.paths", "clear")).toBe("paths");
+    d = applyChanges(d, answerSafety(d, "paths", "ok", 60));
+    expect(maybeFixed(d, "safety.paths", "clear")).toBeNull();
+    expect(answerFromSafety(d, "safety.paths")).toBe("clear");
   });
 
   test("when they could look back sets the time a reminder starts from, not one that is on", () => {

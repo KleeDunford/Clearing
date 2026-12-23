@@ -27,9 +27,9 @@ export const unsavedWords = {
 };
 
 const confirmDelete = {
-  title: "Take this out?",
+  title: "Delete this?",
   body: "It will be gone from your notebook. You can’t undo this.",
-  yes: "Take it out",
+  yes: "Delete it",
   no: "Keep it",
 };
 
@@ -38,9 +38,13 @@ export const notebookWords = {
   lede: "Things worth keeping that take up no room.",
   edit: "Change it",
   save: "Save",
-  remove: "Take it out",
+  saved: "Saved.",
+  remove: "Delete",
+  removed: "Deleted.",
   /** Under a long list, for the next few. */
   older: "Turn to older pages",
+  /** Over the empty part of the notebook. */
+  nothing: "Nothing here yet",
   confirmDelete,
 
   memories: {
@@ -57,7 +61,8 @@ export const notebookWords = {
       body: "The words and the photo will be gone from this app. You can’t undo this.",
     },
     empty:
-      "No memories yet. Next time something is hard to decide about, take its picture and write what it brings back.",
+      "Next time something is hard to decide about, take its picture and write what it brings back.",
+    example: { item: "Mom’s gray coat", sentence: "She kept peppermints in the left pocket." },
   },
   reframe: {
     title: "In your own words",
@@ -67,7 +72,8 @@ export const notebookWords = {
     textPlaceholder: "For example, she’d laugh at me for keeping the lid",
     beliefLabel: "When does it help? Pick one, or none.",
     missing: "Write a few words to save this.",
-    empty: "Nothing here yet. When a thought helps you decide, write it down the way you’d say it.",
+    empty: "When a thought helps you decide, write it down the way you’d say it.",
+    example: "She’d laugh at me for keeping the lid.",
   },
   rule: {
     title: "Your rules",
@@ -85,12 +91,12 @@ export const notebookWords = {
     ],
     ideasLabel: "Some ideas to start from",
     missing: "Write a few words to save this.",
-    empty: "No rules yet. One is plenty to start with, and you can change it any time.",
+    empty: "One is plenty to start with, and you can change it any time.",
+    example: "The let-go pile leaves the same day.",
   },
   thankYous: {
     title: "Thank you notes",
     help: "From visitors to the clearing.",
-    empty:
-      "No notes yet. When you pass something on to a visitor in the clearing, they’ll write you one.",
+    empty: "When you pass something on to a visitor in the clearing, they’ll write you one.",
   },
 } satisfies Record<OwnWords["kind"], object> & Record<string, unknown>;

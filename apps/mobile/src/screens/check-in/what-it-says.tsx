@@ -1,58 +1,46 @@
 import { checkInWords } from "@clearing/content/check-in";
-import { checkInsOf, checkInTrend, checkInWorry } from "@clearing/core";
-import type { Data, DateKey } from "@clearing/core";
-import { StyleSheet, View } from "react-native";
-import { Button, T } from "@/components";
+import { checkInsOf, checkInWorry } from "@clearing/core";
+import type { Data } from "@clearing/core";
+import { Button, Sections, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Settle } from "@/components/motion";
-import { space } from "@/theme";
-import { monthName } from "../patterns/dates";
+import { Changes } from "./changes";
+import type { Changed } from "./changes";
 import { HelpOffer } from "./help-offer";
 
-/** The end of a check: what has changed over months, if anything clearly has, or a plain thank you. */
+/** The end of a check: what changed since the one before, or that this is where they start from. */
 export function WhatItSays({
   data,
-  today,
+  changed,
+  since,
   onPast,
 }: {
   data: Data;
-  today: DateKey;
+  changed: Changed | null;
+  /** The day of the check before, as it is said. */
+  since: string;
   onPast: () => void;
 }) {
-  const { saved, trend: words } = checkInWords;
-  const trend = checkInTrend(data);
-  const changed = trend.ready ? trend.questions.filter((q) => q.change !== "same") : [];
-  // What has eased comes first.
-  changed.sort((a, b) => Number(b.change === "easier") - Number(a.change === "easier"));
+  const { saved } = checkInWords;
+  const all = checkInsOf(data).length;
   return (
-    <>
+    <Sections>
       <HelpOffer data={data} />
-      {trend.ready && changed.length ? (
-        <View style={styles.changes}>
-          {changed.map((q) => (
-            <T key={q.id} as="heading" accessibilityRole="text">
-              {words.change(q.id, q.change, monthName(trend.since, today))}
-            </T>
-          ))}
-        </View>
+      {changed ? (
+        <Changes {...changed} since={since} />
       ) : (
-        <T>{checkInsOf(data).length === 1 ? saved.first : saved.later}</T>
+        <>
+          <T>{all === 1 ? saved.first : saved.later}</T>
+          {checkInWorry(data).length ? null : (
+            <Settle>
+              <Spot name="cup" size={132} />
+            </Settle>
+          )}
+        </>
       )}
-      {trend.ready ? (
+      {all > 1 ? (
         <Button kind="quiet" icon="calendar" label={saved.seeAll} onPress={onPast} />
       ) : null}
-      {!changed.length && !checkInWorry(data).length && (
-        <View style={styles.art}>
-          <Settle>
-            <Spot name="cup" size={132} />
-          </Settle>
-        </View>
-      )}
-    </>
+    </Sections>
   );
 }
-
-const styles = StyleSheet.create({
-  changes: { gap: space.m },
-  art: { flex: 1, justifyContent: "center", paddingVertical: space.l },
-});

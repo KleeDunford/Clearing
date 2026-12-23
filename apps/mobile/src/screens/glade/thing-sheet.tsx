@@ -1,15 +1,12 @@
 import { glade, thingWords, visitorWords } from "@clearing/content/glade";
 import type { GladeView, ThingId, VisitorId } from "@clearing/core";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
 import { Button, Sheet, T } from "@/components";
 import { Settle, StepSwap } from "@/components/motion";
-import { useTheme } from "@/theme";
 import { isThing, isVisitor, VisitorPortrait } from "./art/characters";
 import { Given, PassOnTo } from "./parts/pass-on";
 import { TheThing } from "./parts/the-thing";
 import { capital } from "./parts/thing-list";
-import { Bit } from "./picture/bits";
 
 type Step = { at: "thing" } | { at: "who" } | { at: "given"; to: VisitorId };
 
@@ -27,27 +24,31 @@ export function ThingSheet({
 }) {
   const [step, setStep] = useState<Step>({ at: "thing" });
   if (!isThing(id)) return null;
+  const buttons = {
+    thing: view.here.length > 0 && (
+      <Button
+        kind="secondary"
+        label={glade.passOn.title(id)}
+        onPress={() => setStep({ at: "who" })}
+      />
+    ),
+    who: <Button kind="quiet" label={glade.passOn.cancel} onPress={onClose} />,
+    given: <Button label={glade.visitors.done} onPress={onClose} />,
+  };
   return (
     <Sheet
       open={open}
       onClose={onClose}
       title={step.at === "given" ? visitorWords(step.to).name : capital(thingWords(id).the)}
       closeButton={step.at === "thing"}
+      buttons={buttons[step.at]}
     >
       <StepSwap stepKey={step.at}>
         {step.at === "thing" && (
           <>
             <TheThing id={id} size={168} />
             <T>{thingWords(id).line}</T>
-            {view.here.length ? (
-              <Button
-                kind="secondary"
-                label={glade.passOn.title(id)}
-                onPress={() => setStep({ at: "who" })}
-              />
-            ) : (
-              <T tone="inkSoft">{glade.passOn.nobody}</T>
-            )}
+            {!view.here.length && <T tone="inkSoft">{glade.passOn.nobody}</T>}
           </>
         )}
         {step.at === "who" && (
@@ -58,7 +59,6 @@ export function ThingSheet({
               here={view.here}
               onGiven={(to) => setStep({ at: "given", to })}
             />
-            <Button kind="quiet" label={glade.passOn.cancel} onPress={onClose} />
           </>
         )}
         {step.at === "given" && (
@@ -69,32 +69,9 @@ export function ThingSheet({
               </Settle>
             )}
             <Given visitorId={step.to} thingId={id} />
-            <Button label={glade.visitors.done} onPress={onClose} />
           </>
         )}
       </StepSwap>
     </Sheet>
   );
 }
-
-/** A place kept open for a guest. */
-export function OpenSpotSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { isDark } = useTheme();
-  return (
-    <Sheet open={open} onClose={onClose} title={glade.spots.open}>
-      <View style={styles.middle}>
-        {/* Drawn on the floor of its square: this takes away the empty air above it. */}
-        <View style={styles.lift}>
-          <Bit name="openSpotOnPaper" size={192} phase={isDark ? "night" : "day"} />
-        </View>
-      </View>
-      <T>{glade.spots.openLine}</T>
-      <T tone="inkSoft">{glade.spots.fixed}</T>
-    </Sheet>
-  );
-}
-
-const styles = StyleSheet.create({
-  middle: { alignItems: "center" },
-  lift: { marginTop: -100 },
-});

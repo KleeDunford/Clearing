@@ -16,11 +16,20 @@ export function LeaveSheet({
   onDrop: () => void;
 }) {
   return (
-    <Sheet open={open} onClose={onStay} title={words.title} closeButton={false}>
+    <Sheet
+      open={open}
+      onClose={onStay}
+      title={words.title}
+      closeButton={false}
+      buttons={
+        <>
+          <Button label={words.keep} onPress={onKeep} />
+          <Button label={words.stay} kind="secondary" onPress={onStay} />
+          <Button label={words.leave} kind="danger" onPress={onDrop} />
+        </>
+      }
+    >
       <T>{words.body}</T>
-      <Button label={words.keep} onPress={onKeep} />
-      <Button label={words.leave} kind="secondary" onPress={onDrop} />
-      <Button label={words.stay} kind="quiet" onPress={onStay} />
     </Sheet>
   );
 }

@@ -16,7 +16,7 @@ export const me5: CourseDay = {
       id: "me-5-c1",
       kind: "insight",
       title: "Leave the hard box alone",
-      spot: "box",
+      spot: "photo",
       blocks: [
         {
           type: "text",
@@ -34,13 +34,13 @@ export const me5: CourseDay = {
       id: "me-5-c2",
       kind: "practice",
       title: "Another person’s drawer",
-      spot: "shelf",
+      spot: "drawer",
       blocks: [
         {
           type: "sortGame",
           id: "drawer",
           prompt:
-            "This kitchen drawer belongs to someone like Marcus, 44, who’d like it to close. For each thing, tap the pile you’d put it in. There are no wrong piles.",
+            "This kitchen drawer belongs to someone like Curtis, 48, who’d like it to close. For each thing, tap the pile you’d put it in. There are no wrong piles.",
           piles: ["Keep", "Let go", "Maybe"],
           things: [
             {
@@ -60,8 +60,8 @@ export const me5: CourseDay = {
               note: "He liked that place. He may want a minute with it.",
             },
             {
-              name: "A birthday candle shaped like a 4",
-              note: "Useful again if somebody turns four. He’d have to know where it was that day.",
+              name: "A jar of odd screws",
+              note: "One of them fits something. He’d have to know which, and where the jar was that day.",
             },
             {
               name: "His mother’s thimble",
@@ -106,6 +106,7 @@ export const me5: CourseDay = {
           type: "text",
           text: "Before you sort, Clearing asks how uncomfortable you think it will be. Afterward, it asks how it was. In time you’ll have your own answers, which are worth more than ours.",
         },
+        { type: "told", when: "guess", what: "guess" },
         {
           type: "rate",
           id: "guess",
@@ -122,7 +123,7 @@ export const me5: CourseDay = {
       id: "me-5-c5",
       kind: "howTo",
       title: "How sorting goes",
-      spot: "bag",
+      spot: "table",
       blocks: [
         {
           type: "items",
@@ -179,9 +180,21 @@ export const me5: CourseDay = {
           id: "way-out",
           question: "Which way out is easiest for you this week?",
           options: [
-            { value: "bin", label: "Trash or recycling at home" },
-            { value: "donate", label: "A place that takes donations" },
-            { value: "giveTo", label: "Someone I know" },
+            {
+              value: "bin",
+              label: "Trash or recycling at home",
+              reply: "Then it can go with the next pickup, and there’s nothing to arrange.",
+            },
+            {
+              value: "donate",
+              label: "A place that takes donations",
+              reply: "One bag is enough for a trip. You don’t have to wait until there are more.",
+            },
+            {
+              value: "giveTo",
+              label: "Someone I know",
+              reply: "Ask them first, and agree on a day. If they say no, you still get to choose.",
+            },
             {
               value: "none",
               label: "I don’t have one yet",
@@ -198,7 +211,7 @@ export const me5: CourseDay = {
       id: "me-5-c8",
       kind: "practice",
       title: "Today",
-      spot: "calendar",
+      spot: "seedling",
       blocks: [
         {
           type: "text",

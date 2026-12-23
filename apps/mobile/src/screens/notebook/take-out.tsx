@@ -1,8 +1,9 @@
 import { notebookWords } from "@clearing/content/notebook";
 import { useState } from "react";
-import { Button, Confirm } from "@/components";
+import { Confirm, say } from "@/components";
+import { GreyLink } from "./grey-link";
 
-/** "Take it out", for an entry that is already in the notebook. Always asks first. */
+/** "Delete", for an entry that is already in the notebook: a small link at the end. Always asks first. */
 export function TakeOut({
   words = notebookWords.confirmDelete,
   onTakeOut,
@@ -13,7 +14,7 @@ export function TakeOut({
   const [asking, setAsking] = useState(false);
   return (
     <>
-      <Button kind="quiet" label={notebookWords.remove} onPress={() => setAsking(true)} />
+      <GreyLink label={notebookWords.remove} onPress={() => setAsking(true)} />
       <Confirm
         open={asking}
         onClose={() => setAsking(false)}
@@ -24,6 +25,7 @@ export function TakeOut({
         danger
         onConfirm={() => {
           setAsking(false);
+          say(notebookWords.removed);
           onTakeOut();
         }}
       />

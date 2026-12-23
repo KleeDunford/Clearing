@@ -1,4 +1,5 @@
 import { safetyWords } from "@clearing/content/safety";
+import { supporterToday } from "@clearing/content/supporter";
 import { today as words } from "@clearing/content/today";
 import { DAY_MS, patchMain, profileOf, put, safetyOf } from "@clearing/core";
 import type { SortSession } from "@clearing/core";
@@ -129,4 +130,16 @@ it("offers the short questions as one row, and puts them away for good with one 
   expect(profileOf(store.getData()).asked).toEqual({ home: "2027-01-08" });
   await press(words.undo);
   expect(screen.getByText(title)).toBeTruthy();
+});
+
+it("offers a supporter help after a fight in the evening, and not in the afternoon", async () => {
+  await store.commit([patchMain(store.getData(), "profile", { audience: "supporter" }, NOW)]);
+  const fight = () => screen.queryByText(supporterToday.fight.title);
+  const afternoon = await render(<TodayScreen />);
+  expect(screen.getByText(supporterToday.say.title)).toBeTruthy();
+  expect(fight()).toBeNull();
+  await afternoon.unmount();
+  jest.setSystemTime(new Date("2027-01-08T20:30:00"));
+  await render(<TodayScreen />);
+  expect(fight()).toBeTruthy();
 });
