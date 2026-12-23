@@ -207,12 +207,11 @@ export const safetyWords = {
   /** Under the answers, after "Not right now" or "I'm not sure". */
   noted: "This goes on your list, with first steps.",
   whyTitle: "Why it matters",
-  fixesTitle: "First steps",
-  /** Over the same steps, once it is fixed or fine. */
+  /** Over the first steps, once it is fixed or fine. */
   fixesLaterTitle: "If that changes",
   callTitle: "When to call someone",
-  skip: "Skip this one",
-  next: "Next",
+  /** On the button, while there is no answer. */
+  needs: "Pick the one that fits, or skip it.",
   finish: "See my list",
   /** After one question asked on its own. */
   done: "Done",
@@ -299,19 +298,30 @@ export const safetyWords = {
     /** Over the other problems. */
     then: "Then, when you’re ready",
     carryOn: "Go on with the questions",
-    settled: "Fixed or fine",
+    /** Folded away: what was never a problem. */
+    fine: "Fine, or not in my home",
     again: "Go through the questions again",
   },
 
   /** One thing on the list, on a page of its own. */
   item: {
+    /** Over the step on the card. */
+    first: "First step",
+    next: "Next step",
+    didIt: "This is done",
+    notToday: "Not today",
+    stepDone: "Step done",
+    /** After a step, under the item's own question. "Yes" is `answers.ok`. */
+    notYet: "Not yet",
+    /** Every first step is done and it still isn't right. */
+    allDone:
+      "Those are all the steps here. If it still isn’t right, someone can help. Who to call is further down.",
+    others: "The other steps",
     fixed: "Mark as fixed",
     fixedNote: "Your home is safer than it was.",
     /** After a tap by accident. */
     undo: "Not fixed yet",
     change: "Change my answer",
-    /** On something they weren't sure about. Asks its question again. */
-    looked: "I’ve taken a look",
     back: "Back to my list",
   },
 
@@ -321,9 +331,14 @@ export const safetyWords = {
     title: "Add steps to a room",
     room: "Which room?",
     steps: "Which steps?",
-    save: (room: string) => `Add to ${room}`,
+    /** On the button, until there is a room and a step. */
+    needs: "Pick a room and a step first.",
+    save: (room: string) => (room ? `Add to ${room}` : "Add to a room"),
+    /** Read aloud. */
     added: (room: string) => `Added to ${room}.`,
     open: (room: string) => `Open ${room}`,
+    /** Under `open`. */
+    there: "Some of these steps are on its list.",
   },
 
   /** Offered when `supportNeeded` gives a reason. The person can always carry on without it. */

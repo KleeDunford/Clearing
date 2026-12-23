@@ -1,7 +1,7 @@
 import { safetyWords } from "@clearing/content/safety";
 import { safetyOf, safetySteps } from "@clearing/core";
 import { useRouter } from "expo-router";
-import { RowCard } from "@/components";
+import { LinkRow } from "@/components";
 import { useData } from "@/data";
 
 /** The way to the safety list, above the rooms, or under the first thing to do when there are none. */
@@ -22,8 +22,9 @@ export function SafetyRow() {
           ? row.soFar
           : row.fine;
   return (
-    <RowCard
-      icon="shield"
+    <LinkRow
+      boxed
+      spot="hall"
       title={safetyWords.title}
       detail={detail}
       onPress={() => router.push("/safety")}
