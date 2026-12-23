@@ -18,11 +18,22 @@ function contentsOf({ records }: Backup): Has {
   };
 }
 
+/** Anything a backup would hold: not true on a new or erased device. */
+export const hasEntries = (data: Data) =>
+  PORTABLE.some((collection) => Object.keys(data[collection]).length > 0);
+
 export type Opened =
   | { status: "problem"; problem: BackupProblem }
   /** Everything in it is here already, so there is nothing to ask. */
   | { status: "nothingNew" }
-  | { status: "ready"; backup: Backup; dropped: number; has: Has; joins: boolean };
+  | {
+      status: "ready";
+      backup: Backup;
+      dropped: number;
+      has: Has;
+      /** This device has entries of its own, and the file adds to them. */
+      joins: boolean;
+    };
 
 /** Reads a chosen file and says what bringing it in would mean. Changes nothing. */
 export function openBackup(text: string, data: Data, now: Ms): Opened {
@@ -30,6 +41,5 @@ export function openBackup(text: string, data: Data, now: Ms): Opened {
   if (!parsed.ok) return { status: "problem", problem: parsed.problem };
   const { backup, dropped } = parsed;
   if (!importChanges(data, backup, now).length) return { status: "nothingNew" };
-  const joins = PORTABLE.some((c) => Object.keys(data[c]).length > 0);
-  return { status: "ready", backup, dropped, has: contentsOf(backup), joins };
+  return { status: "ready", backup, dropped, has: contentsOf(backup), joins: hasEntries(data) };
 }

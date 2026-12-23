@@ -8,12 +8,13 @@ import { Problem, PROBLEM } from "./problem";
 /** An email address, and nothing to remember. */
 export function EmailStep({ note }: { note: string | null }) {
   const { problem, email } = useSync();
+  const [typed, setTyped] = useState<string | null>(null);
   // After being signed out from somewhere else, the address is still here to use again.
-  const [typed, setTyped] = useState(email ?? "");
+  const address = typed ?? email ?? "";
   const [busy, setBusy] = useState(false);
   async function send() {
     setBusy(true);
-    await sendCode(typed);
+    await sendCode(address);
     setBusy(false);
   }
   return (
@@ -25,7 +26,7 @@ export function EmailStep({ note }: { note: string | null }) {
       <Field
         label={words.email.label}
         help={words.email.help}
-        value={typed}
+        value={address}
         onChangeText={setTyped}
         error={problem === "badEmail" ? PROBLEM.badEmail : undefined}
         keyboardType="email-address"

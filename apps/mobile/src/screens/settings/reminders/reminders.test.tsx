@@ -19,7 +19,7 @@ jest.mock("expo-router", () => ({ useRouter: () => ({ canGoBack: () => true, bac
 const phone = jest.mocked(Notifications);
 type Answer = Awaited<ReturnType<typeof Notifications.getPermissionsAsync>>;
 const answer = (granted: boolean, canAskAgain: boolean) => ({ granted, canAskAgain }) as Answer;
-const evening = () => screen.getByRole("switch", { name: words.evening.title });
+const evening = () => screen.getByRole("switch", { name: new RegExp(words.evening.title) });
 const press = (name: string) => fireEvent.press(screen.getByRole("button", { name }));
 
 beforeEach(async () => {

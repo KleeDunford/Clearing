@@ -42,7 +42,7 @@ it("saves a file, erases everything, and brings it all back", async () => {
   const { unmount } = await render(<SettingsScreen />);
   await press(words.erase.button);
   await press(words.erase.backupFirst);
-  expect(await screen.findByText(backup.save.done)).toBeTruthy();
+  expect(await screen.findByText(backup.save.done.phone)).toBeTruthy();
   await press(words.erase.confirm);
   expect(await screen.findByText(words.erase.done)).toBeTruthy();
   expect(why()).toBe("");
@@ -50,11 +50,13 @@ it("saves a file, erases everything, and brings it all back", async () => {
 
   jest.spyOn(files, "pickBackupFile").mockResolvedValue({ status: "picked", text: file });
   await render(<BackupScreen />);
+  // Nothing is here to save, so that isn't offered.
+  expect(screen.queryByText(backup.save.heading)).toBeNull();
   await press(backup.restore.button);
   expect(await screen.findByText(backup.restore.confirmTitle)).toBeTruthy();
   expect(why()).toBe("");
   await press(backup.restore.confirmButton);
-  expect(await screen.findByText(backup.restore.done)).toBeTruthy();
+  expect(await screen.findByText(backup.restore.doneTitle)).toBeTruthy();
   expect(why()).toBe("I'd like to have my sister to stay");
 });
 

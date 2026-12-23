@@ -97,7 +97,11 @@ export const settings = {
     detail: "This deletes everything Clearing keeps on this device. You'll be asked first.",
     button: "Erase everything",
     title: "Erase everything on this device?",
-    body: "This deletes all you've written, your photos, your rooms, the glade and your settings. It can't be undone. Backup files you saved elsewhere are not touched.",
+    body: {
+      me: "This deletes all you've written, your photos, your rooms, the glade and your settings. It can't be undone. Backup files you saved stay where they are.",
+      supporter:
+        "This deletes your place in the lessons, all you've written and your settings. It can't be undone. Backup files you saved stay where they are.",
+    } satisfies Record<Audience, string>,
     /** Added when they are signed in. Erasing signs them out, or the copy would come back. */
     signedIn:
       "You'll be signed out here. Your online copy stays, and signing in again brings it back. To delete that too, go to Account first.",

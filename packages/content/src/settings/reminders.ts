@@ -37,14 +37,14 @@ const PARTS: Record<DayPart, string> = {
 
 export const reminders = {
   title: "Reminders",
-  lede: "Quiet notes from your phone. None are on unless you turn them on.",
+  lede: "Quiet notes from your phone, if you want them.",
   evening: {
     title: "Evening reminder",
     detail: "A quiet nudge to look back at your day",
   },
   nudge: {
     title: "Daytime nudge",
-    detail: "For a time of day when wanting things is strongest",
+    detail: "For the time when things tempt you most",
     /**
      * What stands out in their own notes (core `whenItComesIn`): a weekday, a part of the day, or
      * both. Those are counted apart, so this never claims "Saturday mornings". It is an offer:
@@ -58,7 +58,7 @@ export const reminders = {
     accept: "Yes, remind me then",
     decline: "No, thank you",
   },
-  /** The line that opens the time and the days. */
+  /** Opens the time and the days, under the line that says them. */
   change: "Change the time or days",
   time: {
     label: "Time",
@@ -88,7 +88,7 @@ export const reminders = {
   },
   permission: {
     /** Shown until the phone has asked its own question. */
-    ask: "The first time, your phone will ask if Clearing can send notifications. Say yes to get them.",
+    ask: "The first time you turn one on, your phone will ask about notifications. Choose Allow.",
     blockedTitle: "Notifications are off for Clearing",
     blocked: "Your phone won't show a reminder until you turn them on in its settings.",
     open: "Open phone settings",

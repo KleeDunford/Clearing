@@ -69,18 +69,21 @@ export function PreviewTools() {
         {clockShift() !== 0 && (
           <Button kind="quiet" label={words.clock.real} onPress={resetClock} />
         )}
-        <Button
-          kind="secondary"
-          label={words.example.button}
-          busy={state === "busy"}
-          onPress={() => setAsking(true)}
-        />
-        {state === "failed" && <Notice kind="problem">{words.example.failed}</Notice>}
-        {state === "done" && (
+        {state === "done" ? (
           <Notice kind="good">
             <T>{words.example.done}</T>
             <Button label={words.example.open} onPress={() => router.dismissTo("/")} />
           </Notice>
+        ) : (
+          <>
+            {state === "failed" && <Notice kind="problem">{words.example.failed}</Notice>}
+            <Button
+              kind="secondary"
+              label={words.example.button}
+              busy={state === "busy"}
+              onPress={() => setAsking(true)}
+            />
+          </>
         )}
       </Card>
       <Confirm

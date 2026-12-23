@@ -65,23 +65,22 @@ export function Reminder({
       )}
       {choice.on ? (
         <>
-          <Tap
-            onPress={() => setOpen(!open)}
-            accessibilityState={{ expanded: open }}
-            aria-expanded={open}
-            accessibilityLabel={`${words.summary(choice.time, choice.weekdays)}. ${words.change}`}
-            style={styles.when}
-          >
-            <T
-              as="heading"
-              accessibilityRole="none"
-              accessibilityLiveRegion="polite"
-              style={styles.fill}
-            >
+          <View>
+            <T as="heading" accessibilityRole="none" accessibilityLiveRegion="polite">
               {words.summary(choice.time, choice.weekdays)}
             </T>
-            <Icon name={open ? "chevron-up" : "chevron-down"} color={color.brand} />
-          </Tap>
+            <Tap
+              onPress={() => setOpen(!open)}
+              accessibilityState={{ expanded: open }}
+              aria-expanded={open}
+              style={styles.change}
+            >
+              <T as="label" tone="brand" style={styles.words}>
+                {words.change}
+              </T>
+              <Icon name={open ? "chevron-up" : "chevron-down"} color={color.brand} />
+            </Tap>
+          </View>
           {!choice.weekdays.length && <Notice>{words.noDays}</Notice>}
           {open && (
             <>
@@ -99,6 +98,6 @@ export function Reminder({
 
 const styles = StyleSheet.create({
   wrap: { gap: space.m, paddingBottom: space.m, borderBottomWidth: 1 },
-  when: { flexDirection: "row", alignItems: "center", gap: space.s },
-  fill: { flex: 1 },
+  change: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: space.s },
+  words: { flexShrink: 1 },
 });

@@ -1,5 +1,5 @@
 import { backup, settings as words } from "@clearing/content/settings";
-import { PORTABLE } from "@clearing/core";
+import { profileOf } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Notice, Screen, Sheet, T } from "@/components";
@@ -8,7 +8,8 @@ import { useData } from "@/data";
 import { eraseAll } from "@/services/erase";
 import { useSync } from "@/services/sync";
 import { space } from "@/theme";
-import { useSaveFile } from "./parts/save-file";
+import { hasEntries } from "./backup/contents";
+import { HERE, useSaveFile } from "./parts/save-file";
 import { Section } from "./parts/section";
 
 const { erase } = words;
@@ -21,7 +22,6 @@ export function Erase({ onErased }: { onErased: () => void }) {
   const [open, setOpen] = useState(false);
   const [progress, setProgress] = useState<"idle" | "busy" | "failed">("idle");
   const signedIn = state !== "signedOut" && state !== "codeSent";
-  const hasWords = PORTABLE.some((c) => Object.keys(data[c]).length > 0);
 
   async function eraseNow() {
     setProgress("busy");
@@ -43,29 +43,30 @@ export function Erase({ onErased }: { onErased: () => void }) {
           <Notice kind="problem">{erase.failed}</Notice>
         ) : (
           <>
-            <T>{erase.body}</T>
+            <T>{erase.body[profileOf(data).audience]}</T>
             {signedIn && <T>{erase.signedIn}</T>}
           </>
         )}
         {file.state === "failed" && <Notice kind="problem">{backup.save.failed}</Notice>}
-        {file.state === "done" ? (
-          <Notice kind="good">{backup.save.done}</Notice>
-        ) : hasWords ? (
+        {file.state === "done" && <Notice kind="good">{backup.save.done[HERE]}</Notice>}
+        {/* It stays after a file is made. Nobody can tell whether the file was really kept. */}
+        {hasEntries(data) && (
           <Button
             kind="secondary"
             icon="download"
             label={erase.backupFirst}
             busy={file.state === "busy"}
+            disabled={progress === "busy"}
             onPress={() => void file.save()}
           />
-        ) : null}
+        )}
         <Button
           kind="danger"
           label={erase.confirm}
           busy={progress === "busy"}
           onPress={() => void eraseNow()}
         />
-        <Button kind="quiet" label={erase.cancel} onPress={close} />
+        <Button kind="secondary" label={erase.cancel} onPress={close} />
       </Sheet>
     </Section>
   );

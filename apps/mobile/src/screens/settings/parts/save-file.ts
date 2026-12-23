@@ -3,6 +3,7 @@ import { exportData, patchMain } from "@clearing/core";
 import type { Ms } from "@clearing/core";
 import Constants from "expo-constants";
 import { useState } from "react";
+import { Platform } from "react-native";
 import { commit, store } from "@/data";
 import { saveBackupFile } from "@/services/backup-file";
 import { now } from "@/services/clock";
@@ -10,6 +11,9 @@ import { now } from "@/services/clock";
 /** "December 20, 2026", the day on the wall and not the journal day. */
 export const calendarDay = (ms: Ms) =>
   new Date(ms).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+
+/** Where a file goes is different, and so are the words about it. */
+export const HERE = Platform.OS === "web" ? "browser" : "phone";
 
 const two = (n: number) => String(n).padStart(2, "0");
 

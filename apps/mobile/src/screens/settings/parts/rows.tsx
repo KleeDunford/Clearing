@@ -34,8 +34,8 @@ export function SwitchRow({
         accessibilityRole="switch"
         accessibilityState={{ checked: on }}
         aria-checked={on}
-        accessibilityLabel={title}
-        accessibilityHint={detail}
+        // Browsers have no hints, so the detail is part of the name, as it is in lines and choices.
+        accessibilityLabel={detail ? `${title}. ${detail}` : title}
         style={styles.switch}
       >
         <View style={styles.top}>
