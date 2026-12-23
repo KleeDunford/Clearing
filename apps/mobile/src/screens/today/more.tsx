@@ -1,7 +1,5 @@
 import { today as words } from "@clearing/content/today";
 import type { TodayAction } from "@clearing/core";
-import { useRouter } from "expo-router";
-import type { Href } from "expo-router";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
@@ -15,15 +13,16 @@ import { wordsFor } from "./words";
 /** The quieter things, for someone who wants more than the one. */
 export function MoreToDo({
   actions,
+  onOpen,
   onLetGo,
   said,
 }: {
   actions: readonly TodayAction[];
+  onOpen: (route: string) => void;
   onLetGo: AnswerLetGo;
   /** What an answer given here says back. */
   said: ReactNode;
 }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   if (!actions.length && !said) return null;
   return (
@@ -56,7 +55,7 @@ export function MoreToDo({
             title={title}
             detail={detail}
             first={i === 0}
-            onPress={() => action.route && router.push(action.route as Href)}
+            onPress={() => action.route && onOpen(action.route)}
           />
         );
       })}

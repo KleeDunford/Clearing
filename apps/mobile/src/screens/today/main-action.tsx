@@ -1,6 +1,4 @@
 import type { TodayAction } from "@clearing/core";
-import { useRouter } from "expo-router";
-import type { Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Button, Card, T } from "@/components";
 import { Spot } from "@/components/art";
@@ -12,8 +10,15 @@ import { useRoom } from "./use-room";
 import { drawingFor, wordsFor } from "./words";
 
 /** The one thing Today is about. When there is nothing, a cup of tea and no button. */
-export function MainAction({ action, onLetGo }: { action: TodayAction; onLetGo: AnswerLetGo }) {
-  const router = useRouter();
+export function MainAction({
+  action,
+  onOpen,
+  onLetGo,
+}: {
+  action: TodayAction;
+  onOpen: (route: string) => void;
+  onLetGo: AnswerLetGo;
+}) {
   // On a small screen, or with big words, the drawing would push the button out of sight.
   const drawn = useRoom().height >= 640;
   const words = wordsFor(action);
@@ -44,7 +49,7 @@ export function MainAction({ action, onLetGo }: { action: TodayAction; onLetGo: 
         {action.kind === "letGo" ? (
           <LetGoAnswers sortId={action.sortId} onAnswer={onLetGo} />
         ) : (
-          <Button label={words.button} onPress={() => router.push(action.route as Href)} />
+          <Button label={words.button} onPress={() => onOpen(action.route)} />
         )}
       </Card>
     </Enter>

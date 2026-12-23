@@ -309,7 +309,7 @@ export const onramp = {
     /** Next to the button. If the phone says no, keep `reminder` null and say so. */
     permission: "Your phone may ask if Clearing can send you notifications.",
     blocked:
-      "Your phone is blocking this, so there's no reminder for now. You can turn it on later in Settings.",
+      "Your phone is blocking this, so there's no reminder for now. You can turn it on later in Clearing's Settings.",
     yes: "Remind me",
     no: "No, thank you",
   },

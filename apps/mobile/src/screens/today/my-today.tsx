@@ -2,6 +2,8 @@ import { ME_DAYS, SUPPORTER_DAYS } from "@clearing/content/course";
 import { today as words } from "@clearing/content/today";
 import { formatDate, gladeView, journalDateFor, lineFor, todayPlan } from "@clearing/core";
 import type { TodayPlan } from "@clearing/core";
+import { useRouter } from "expo-router";
+import type { Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Screen, T } from "@/components";
 import { useData, useNow } from "@/data";
@@ -14,6 +16,7 @@ import { MoreToDo } from "./more";
 import { NotDurable } from "./not-durable";
 import { Offer } from "./offer";
 import { RightNow } from "./right-now";
+import { useSteady } from "./use-steady";
 import { Visitors } from "./visitors";
 import { wordsFor } from "./words";
 
@@ -25,7 +28,11 @@ export function MyToday() {
   const now = useNow();
   const date = journalDateFor(now);
   const plan = todayPlan(data, now, DAYS);
-  const letGo = useLetGo();
+  const router = useRouter();
+  const steady = useSteady();
+  const letGo = useLetGo(steady);
+  // An answer about a let-go pile brings something else under the finger. A second tap is let go.
+  const open = (route: string) => steady(() => router.push(route as Href));
   const glade = gladeView(data, date);
   const done = plan.mood === "done";
   const settled = plan.mood !== "first";
@@ -37,12 +44,19 @@ export function MyToday() {
         )}
         <Greeting plan={plan} date={date} />
         <NotDurable />
-        {!done && <MainAction action={plan.primary} onLetGo={letGo.answerIn("main")} />}
         {letGo.said("main")}
+        {!done && (
+          <MainAction action={plan.primary} onOpen={open} onLetGo={letGo.answerIn("main")} />
+        )}
         {done && <Visitors visits={glade.unseen} />}
-        <RightNow items={plan.helpNow} />
+        <RightNow items={plan.helpNow} onOpen={open} />
         {!done && <Visitors visits={glade.unseen} />}
-        <MoreToDo actions={plan.more} onLetGo={letGo.answerIn("list")} said={letGo.said("list")} />
+        <MoreToDo
+          actions={plan.more}
+          onOpen={open}
+          onLetGo={letGo.answerIn("list")}
+          said={letGo.said("list")}
+        />
         {settled && <Offer key={date} today={date} />}
         <Links />
       </View>

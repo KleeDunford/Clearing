@@ -1,7 +1,7 @@
 import { today as words } from "@clearing/content/today";
 import { DAY_MS, patchMain, put } from "@clearing/core";
 import type { SortSession } from "@clearing/core";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { store } from "@/data";
 import { TodayScreen } from "./index";
 
@@ -58,6 +58,9 @@ afterEach(() => jest.useRealTimers());
 it("answers the let-go pile in place, and takes an answer back", async () => {
   await render(<TodayScreen />);
   await press(words.letGo.kept);
+  // The second tap of an unsteady hand lands on whatever took the question's place.
+  await press(words.helpNow.items.tempted.title);
+  expect(mockRouter.push).not.toHaveBeenCalled();
   expect(plan()).toBeNull();
   expect(screen.getByText(words.letGo.said.kept)).toBeTruthy();
   expect(screen.queryByText(words.letGo.left)).toBeNull();
@@ -77,6 +80,7 @@ it("keeps the three doors for right now, whatever else is going on", async () =>
     [stuck, "/reframes"],
   ] as const) {
     await press(title);
+    await act(async () => jest.advanceTimersByTime(500));
     expect(mockRouter.push).toHaveBeenLastCalledWith(route);
   }
 });

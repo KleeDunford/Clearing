@@ -3,7 +3,6 @@ import { sortWords } from "@clearing/content/sort";
 import { today as words } from "@clearing/content/today";
 import { draftOf } from "@clearing/core";
 import type { TodayPlan } from "@clearing/core";
-import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Card, Icon, T, Tap } from "@/components";
 import type { IconName } from "@/components";
@@ -21,9 +20,14 @@ const ICON: Record<Kind, IconName> = {
  * Help for this minute: always here, always under the same names, whatever the day looks like.
  * One left half-way says so, and asks there whether to go on or start over.
  */
-export function RightNow({ items }: { items: TodayPlan["helpNow"] }) {
+export function RightNow({
+  items,
+  onOpen,
+}: {
+  items: TodayPlan["helpNow"];
+  onOpen: (route: string) => void;
+}) {
   const data = useData();
-  const router = useRouter();
   const { color } = useTheme();
   if (!items.length) return null;
   const halfway = {
@@ -43,7 +47,7 @@ export function RightNow({ items }: { items: TodayPlan["helpNow"] }) {
           return (
             <Tap
               key={kind}
-              onPress={() => router.push(route)}
+              onPress={() => onOpen(route)}
               accessibilityLabel={half ? `${title}. ${half}` : title}
               accessibilityHint={half ? undefined : detail}
               style={[styles.row, i > 0 && styles.ruled, { borderTopColor: color.line }]}
