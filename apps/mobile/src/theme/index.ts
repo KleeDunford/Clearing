@@ -1,5 +1,5 @@
 import { settingsOf } from "@clearing/core";
-import { useMemo } from "react";
+import { createContext, useContext, useMemo } from "react";
 import { useColorScheme, useReducedMotion } from "./system";
 import { useData } from "@/data";
 import { dark, light, TEXT_SCALE } from "./tokens";
@@ -17,11 +17,16 @@ export interface Theme {
   calm: boolean;
 }
 
+/** True on a piece of paper lying on the page. It keeps the light look in the dark: see <Paper>. */
+export const OnPaper = createContext(false);
+
 export function useTheme(): Theme {
   const settings = settingsOf(useData());
   const system = useColorScheme();
   const phoneCalm = useReducedMotion();
-  const isDark = settings.theme === "system" ? system === "dark" : settings.theme === "dark";
+  const paper = useContext(OnPaper);
+  const isDark =
+    !paper && (settings.theme === "system" ? system === "dark" : settings.theme === "dark");
   const textScale = TEXT_SCALE[settings.textSize];
   const calm = settings.reduceMotion || phoneCalm;
   return useMemo(

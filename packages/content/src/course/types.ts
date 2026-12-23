@@ -4,26 +4,107 @@
  */
 import type { Audience, HabitKey } from "@clearing/core";
 
-/** Line drawings in apps/mobile/src/components/art. */
+/**
+ * Drawings in apps/mobile/src/components/art. One drawing, one meaning: pick by what it stands
+ * for, not by what happens to be named in the words next to it.
+ */
 export type SpotName =
-  | "notebook"
-  | "door"
-  | "path"
-  | "shelf"
+  /* Rooms */
+  /** The kitchen. */
   | "kettle"
+  /** The bedroom, and sleep. */
   | "bed"
+  /** The bathroom. */
+  | "bath"
+  /** The living room. */
+  | "armchair"
+  /** The hall or entry. */
+  | "coat"
+  /** The dining room. */
+  | "plate"
+  /** The office or desk. */
+  | "desk"
+  /** The garage or storage. Tools and hardware. */
+  | "toolbox"
+  /** The porch or yard. */
+  | "wateringCan"
+  /** Another room: a spare room, a closet. */
+  | "cupboard"
+
+  /* The home */
+  /** The front door: what comes in, how things leave, a visit. */
+  | "door"
+  /** A clear way through the home. */
+  | "hall"
+  /** What has to work and what gets hot: alarms, stove, heaters. */
+  | "alarm"
+  /** A home for what stays. */
+  | "shelf"
+  /** One small area to sort. */
+  | "drawer"
+  /** Furniture. */
+  | "table"
+
+  /* The three piles: always the three together */
+  | "keep"
+  | "letGo"
+  | "maybe"
+
+  /* Deciding */
+  /** Something new: what tempts you, and a Pause. */
   | "bag"
+  /** The Maybe box, and nothing else that is in a box. */
   | "box"
-  | "cup"
-  | "window"
-  | "lamp"
+  /** You decide. It is in your hands. */
   | "hands"
-  | "wave"
-  | "spring"
+  /** Two sides, weighed. */
   | "scales"
+  /** A feeling that rises and eases. */
+  | "wave"
+  /** It comforts me, or feels like part of me. */
+  | "quilt"
+  /** It holds a memory. */
+  | "photo"
+  /** It still has some use in it. */
+  | "thread"
+
+  /* Time */
+  /** This evening. */
+  | "lamp"
+  /** Another day: a date to wait for, tomorrow, once a month. */
   | "calendar"
+
+  /* Writing */
+  /** Writing it down: the look-back and the notebook. */
+  | "notebook"
+  /** Their own words: a rule, a thought that helped. */
+  | "page"
+
+  /* Other people */
+  /** Talking with someone, and asking for help. */
+  | "chairs"
+  /** A phone call. */
+  | "call"
+  /** A message to somebody. */
+  | "letter"
+  /** Low, or worn out, and not alone with it. */
+  | "shoulder"
+  /** This phone, and the reminders on it. */
   | "phone"
-  | "seedling";
+
+  /* The way it goes */
+  /** What the room is for: the life they want at home. */
+  | "window"
+  /** The way ahead, slowly. */
+  | "path"
+  /** A small start, or starting again. */
+  | "seedling"
+  /** A rest. Being good to yourself. */
+  | "cup"
+  /** The spring in the clearing, which fills when they look back. */
+  | "spring"
+  /** Seeds for the clearing. */
+  | "seeds";
 
 /** The tools a card can open. */
 export type ToolRoute =
