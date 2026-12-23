@@ -4,7 +4,9 @@
  */
 import { applyChanges, list, put, remove } from "../data";
 import { rewardReflection } from "../glade";
+import { ownReframes } from "../reframes";
 import { addDays, journalDateFor } from "../time";
+import { lineFor } from "../today";
 import type {
   Belief,
   CameIn,
@@ -122,8 +124,21 @@ const wentOutFrom = (s: SortSession): WentOut => ({
 export const isPlanned = (data: Data, { sortId }: WentOut): boolean =>
   data.sorts[sortId ?? ""]?.letGoPlan?.done === false;
 
+/**
+ * What a line on the "went out" list goes by. A sort and a Maybe box are filled in under the name
+ * of a place, and the hall closet didn't leave the house: things from it did. Words the person
+ * wrote themselves, and the one thing of a first try, are the thing itself.
+ */
+export function pileOf(data: Data, { id, what, sortId }: WentOut): "sort" | "maybeBox" | null {
+  const sort = data.sorts[sortId ?? ""];
+  if (sort) return !sort.firstTry && sort.area === what ? "sort" : null;
+  const box = Object.values(data.maybeBoxes).find((b) => boxLine(b) === id);
+  return box?.label === what ? "maybeBox" : null;
+}
+
+const boxLine = (b: MaybeBox) => `maybe:${b.id}`;
 const boxWentOut = (b: MaybeBox): WentOut => ({
-  id: `maybe:${b.id}`,
+  id: boxLine(b),
   what: b.label,
   way: "donate",
   sortId: null,
@@ -181,6 +196,19 @@ export function guessAndEnd(
       : [];
   });
   return rated.at(-1) ?? null;
+}
+
+/**
+ * Something kind they wrote on another day or put in their notebook, to read again tonight.
+ * A different one each evening, as far as there are any. Null before they have written one.
+ */
+export function pastThought(data: Data, date: DateKey): { text: string; on: DateKey } | null {
+  const notes = [
+    ...list(data, "reflections").map((r) => ({ text: r.reframe, on: r.id })),
+    ...ownReframes(data).map((w) => ({ text: w.text, on: journalDateFor(w.createdAt) })),
+  ].filter((note) => note.text && note.on !== date);
+  const [first, ...rest] = notes;
+  return first ? lineFor([first, ...rest], date) : null;
 }
 
 /* ------------------------------------------------------------------ saving */

@@ -1,3 +1,4 @@
 export { Mark } from "./mark";
-export { Spot } from "./spot";
+export { Sketch, Spot } from "./spot";
+export type { Drawing } from "./drawings";
 export type { SpotName } from "@clearing/content";

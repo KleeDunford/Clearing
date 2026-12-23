@@ -11,6 +11,8 @@ import {
   guessAndEnd,
   isPlanned,
   isQuiet,
+  pastThought,
+  pileOf,
   reflectionsByMonth,
   reflectSteps,
   saveReflection,
@@ -182,6 +184,28 @@ test("a pile that was only planned is not called gone by someone who never saw t
   expect(early.sorts.shelf!.letGoPlan!.done).toBe(false);
 });
 
+test("a pile goes by its place until the person says what it was", () => {
+  const d = data(
+    sort("Hall closet", { counts: { keep: 0, letGo: 3, maybe: 0 } }),
+    sort("A receipt", { counts: { keep: 0, letGo: 1, maybe: 0 }, firstTry: true }),
+    put("maybeBoxes", {
+      id: "box",
+      ...stamps,
+      label: "Attic",
+      outcome: "letGo",
+      revisitedAt: EVENING,
+    } as MaybeBox),
+  );
+  const { wentOut } = draftReflection(d, DAY, EVENING);
+  expect(Object.fromEntries(wentOut.map((w) => [w.what, pileOf(d, w)]))).toEqual({
+    "Hall closet": "sort",
+    "A receipt": null,
+    Attic: "maybeBox",
+  });
+  const own = wentOut.map((w) => pileOf(d, { ...w, what: "Old coats" }));
+  expect(own).toEqual([null, null, null]);
+});
+
 test("deleting a day removes that day and touches nothing else", () => {
   const d = save(emptyData());
   expect(deleteReflection(d, DAY)).toEqual([{ collection: "reflections", id: DAY, value: null }]);
@@ -201,6 +225,30 @@ test("kinds of reason stay hidden until they have been explained", () => {
   );
   expect(beliefsIntroduced(data(...week.slice(1)))).toBe(false);
   expect(beliefsIntroduced(data(...week))).toBe(true);
+});
+
+test("their own words from other days come back, a different one each evening", () => {
+  expect(pastThought(emptyData(), DAY)).toBeNull();
+  const wrote = (id: string, reframe: string) =>
+    put("reflections", { id, ...stamps, reframe } as Collections["reflections"]);
+  const d = data(
+    wrote("2027-01-02", "I can wait a day"),
+    wrote("2027-01-03", ""),
+    wrote(DAY, "Tonight's own words"),
+    put("ownWords", {
+      id: "w",
+      kind: "reframe",
+      text: "Enough is plenty",
+      createdAt: new Date("2027-01-04T01:00:00").getTime(),
+    } as Collections["ownWords"]),
+  );
+  const others = ["I can wait a day", "Enough is plenty"];
+  expect(others).toContain(pastThought(d, DAY)!.text);
+  // Written at 1 am, so it belongs to the evening before.
+  expect(["2027-01-02", "2027-01-03"]).toContain(pastThought(d, DAY)!.on);
+  const nights = ["2027-01-06", "2027-01-07"].map((date) => pastThought(d, date));
+  expect(nights[0]).not.toEqual(nights[1]);
+  expect(pastThought(data(wrote(DAY, "Tonight's own words")), DAY)).toBeNull();
 });
 
 test("closing words fit the day, and a hard day leads to help", () => {

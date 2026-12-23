@@ -2,10 +2,10 @@
 
 export const history = {
   title: "Your look-backs",
-  body: "Every day you've written about, newest first.",
+  body: "Tap a day to read it.",
   empty: {
     title: "Nothing here yet",
-    body: "After your first look-back, you'll find it here.",
+    body: "Look back on a day, and you'll find it here.",
     button: "Look back on today",
   },
 
@@ -22,11 +22,10 @@ export const history = {
   day: {
     cameIn: "Came in",
     wentOut: "Went out",
-    nothingIn: "Nothing came in",
-    nothingOut: "Nothing went out",
-    left: "Left behind",
     leftTimes: (n: number) =>
-      n === 1 ? "Once, you left something behind" : `${n} times, you left something behind`,
+      n === 1
+        ? "Something tempted you, and you left it behind"
+        : `Something tempted you ${n === 2 ? "twice" : `${n} times`}, and you left it behind`,
     feelings: "How it felt",
     reasons: "What made it hard",
     learned: "What you noticed",

@@ -1,0 +1,81 @@
+import { reflect } from "@clearing/content/reflect";
+import { StyleSheet, View } from "react-native";
+import { Icon, T, Tap } from "@/components";
+import { radius, space, useTheme } from "@/theme";
+
+/** One thing, written down. Tapping the words opens it. */
+export function ThingLine({
+  what,
+  how,
+  note,
+  onOpen,
+  onRemove,
+}: {
+  what: string;
+  how: string;
+  note?: string | null;
+  onOpen: () => void;
+  onRemove: () => void;
+}) {
+  const { color } = useTheme();
+  return (
+    <View style={[styles.line, { borderBottomColor: color.line }]}>
+      <Tap
+        onPress={onOpen}
+        accessibilityLabel={[what, how, note].filter(Boolean).join(". ")}
+        accessibilityHint={reflect.changeItem}
+        style={styles.words}
+      >
+        <T as="strong">{what}</T>
+        <T as="small" tone="inkSoft">
+          {how}
+        </T>
+        {note ? (
+          <T as="small" tone="gold" style={styles.note}>
+            {note}
+          </T>
+        ) : null}
+      </Tap>
+      <Remove what={what} onPress={onRemove} />
+    </View>
+  );
+}
+
+/**
+ * Where a line was before it was taken off. It holds the place, so the next line doesn't move up
+ * under a finger that taps twice, and it can bring the line back.
+ */
+export function TakenOff({ what, onPutBack }: { what: string; onPutBack: () => void }) {
+  const { color } = useTheme();
+  return (
+    <View style={[styles.line, { borderBottomColor: color.line }]}>
+      <View style={styles.words}>
+        <T as="small" tone="inkSoft" accessibilityLiveRegion="polite">
+          {reflect.removed(what)}
+        </T>
+        <Tap onPress={onPutBack} style={styles.putBack}>
+          <T as="label" tone="brand">
+            {reflect.putBack}
+          </T>
+        </Tap>
+      </View>
+    </View>
+  );
+}
+
+export function Remove({ what, onPress }: { what: string; onPress: () => void }) {
+  const { color } = useTheme();
+  return (
+    <Tap onPress={onPress} accessibilityLabel={reflect.removeItem(what)} style={styles.remove}>
+      <Icon name="x" color={color.inkSoft} />
+    </Tap>
+  );
+}
+
+const styles = StyleSheet.create({
+  line: { flexDirection: "row", alignItems: "center", borderBottomWidth: 1 },
+  words: { flex: 1, justifyContent: "center", paddingVertical: space.m },
+  note: { marginTop: space.xs },
+  putBack: { alignSelf: "flex-start", justifyContent: "center" },
+  remove: { alignItems: "center", justifyContent: "center", borderRadius: radius.pill },
+});

@@ -386,7 +386,7 @@ export interface ThankYou extends Stamped {
 /* --------------------------------------------------------- the whole database */
 
 /** The flows that can be left half-way and picked up again. */
-export type DraftName = "pause" | "sort" | "checkIn";
+export type DraftName = "pause" | "sort" | "checkIn" | "lookBack";
 
 /**
  * A flow left half-way; id is its DraftName. Stays on this device and never leaves it. `shape` is

@@ -9,13 +9,10 @@ type Lines = [string, ...string[]];
 type When = "today" | "yesterday";
 
 export const reflect = {
-  title: (when: When) => (when === "today" ? "Look back on today" : "Look back on yesterday"),
-  progress: (step: number, total: number) => `Step ${step} of ${total}`,
   nav: {
     continue: "Continue",
     skip: "Skip this",
-    back: "Back",
-    /** On every step: what is there so far is a full look-back. */
+    /** What is there so far is a full look-back. */
     saveNow: "Save and stop here",
     save: "Save my day",
     leave: {
@@ -29,15 +26,14 @@ export const reflect = {
 
   cameIn: {
     title: (when: When) => (when === "today" ? "What came in today?" : "What came in yesterday?"),
-    body: "Bought, free, given or found. It all counts, and none of it is held against you.",
-    /** The one-tap day. Shown while both lists are empty. */
-    quiet: {
-      label: "Nothing came in, nothing went out",
-      detail: "A quiet day is a full look-back",
-    },
+    body: "It all counts, and none of it is held against you.",
+    /** The one-tap day, and the way on when only half of that is true. While both lists are empty. */
+    quiet: "Nothing came in or went out",
+    onlyOut: "Something went out",
+    /** The way on, when something went out already. */
     nothing: "Nothing came in",
     add: "Add something",
-    what: { label: "What was it?", help: "You don't have to name it.", placeholder: "A lamp" },
+    what: { label: "What was it?", placeholder: "You can skip this" },
     how: "How did it come in?",
     routes: {
       bought: "Bought",
@@ -45,24 +41,24 @@ export const reflect = {
       gift: "Given to me",
       found: "Found",
     } satisfies Record<Route, string>,
-    fromPause: "From your Pause",
+    fromPause: "from your Pause",
     /** Things that tempted them and stayed where they were. */
     left: {
       label: "Did anything tempt you that you left behind?",
       said: (n: number) =>
         n === 0 ? "Not that I noticed" : n === 1 ? "Yes, once" : `Yes, ${n} times`,
-      more: "One more",
-      fewer: "One fewer",
+      more: "One more thing you left behind",
+      fewer: "One fewer thing you left behind",
     },
   },
 
   wentOut: {
     title: (when: When) =>
       when === "today" ? "Did anything go out today?" : "Did anything go out yesterday?",
-    body: "Big or small. If nothing did, that's fine too.",
+    body: "If nothing did, that's fine too.",
     nothing: "Nothing went out",
     add: "Add something",
-    what: { label: "What was it?", help: "You don't have to name it.", placeholder: "Old papers" },
+    what: { label: "What was it?", placeholder: "You can skip this" },
     how: "Where did it go?",
     ways: {
       donate: "Donated",
@@ -72,14 +68,24 @@ export const reflect = {
       sell: "Sold",
       return: "Returned",
     } satisfies Record<WayOut, string>,
-    fromSort: "From your sort",
+    fromSort: "from your sort",
+    /** A sort or a Maybe box the app filled in goes by its place, and the place is still there. */
+    piles: {
+      sort: (area: string) => (area ? `Things from ${area}` : "Things you sorted"),
+      maybeBox: (label: string) => (label ? `Maybe box: ${label}` : "A Maybe box"),
+    },
     /** Next to a pile that was to leave that day (core's `isPlanned`). */
     planned: "You planned for this to leave. Take it off the list if it's still at home.",
   },
 
   /** For an entry they chose not to name. */
   unnamed: "Something",
-  removeItem: (what: string) => `Remove ${what || "this"}`,
+  addAnother: "Add another",
+  changeItem: "Opens it so you can change it",
+  removeItem: (what: string) => `Take ${what || "this"} off the list`,
+  /** Stays where the line was, for a finger that slipped. */
+  removed: (what: string) => `Off the list: ${what}`,
+  putBack: "Put it back",
 
   felt: {
     title: (when: When) => (when === "today" ? "How did today feel?" : "How did yesterday feel?"),
@@ -128,12 +134,39 @@ export const reflect = {
     ] satisfies Lines,
     label: "In your own words",
     placeholder: "I'm learning, and this day was part of it",
+    /** Over something they wrote before. */
+    past: (date: string) => `You wrote this on ${date}`,
+    /** Folded away, for someone too tired to write. */
+    read: "Or read one instead",
+    /**
+     * One a night. The library's cards are for a thing in the hand ("even if you put this back"),
+     * and in the evening that would be a telling-off. These are true of any day, a slip or not.
+     */
+    readings: [
+      "You'd be gentle with a friend who told you about this day. You can have some of that too.",
+      "Holding on often starts as caring: about people, about memories, about waste. The caring can stay, whatever happens to the things.",
+      "You can want something and leave it. You can let something go and miss it. Both can be true at once.",
+      "Today is one day. It doesn't decide the next one.",
+      "Most homes fill up slowly, over years. It's fine for making room to take time too.",
+      "What you kept, you kept for a reason. You're allowed to have reasons.",
+      "Deciding takes effort, even about small things. If you're tired, that makes sense.",
+      "You don't have to explain today to anybody. You looked at it, and that's enough.",
+      "A full shelf says nothing about what kind of person you are.",
+      "Some days are for practice, and some are for getting through. Both count.",
+      "If today was hard, it was hard. You don't have to find the good in it.",
+      "Your home doesn't have to look like anyone else's. It has to work for you.",
+      "Nothing more has to be decided tonight. The rest will keep until morning.",
+    ] satisfies Lines,
   },
 
   day: {
     title: (when: When) =>
       when === "today" ? "How was the day overall?" : "How was yesterday overall?",
     body: "This is about the day, not about you.",
+    /** After the one tap, when the day is saved already. */
+    quietBody: "Your day is saved. This is extra.",
+    /** After the one tap, for a quiet day with more to it. */
+    more: "Write a little more",
     ratings: {
       1: "Hard",
       2: "A bit hard",
@@ -181,22 +214,11 @@ export const reflect = {
   },
 
   followOn: {
-    help: {
-      title: "Would it help to talk to someone?",
-      detail: "Help has phone numbers and people who understand.",
-      button: "Open Help",
-    },
-    reframes: {
-      title: "A thought for next time",
-      detail: "Short thoughts for when something is hard to pass up or let go.",
-      button: "See a few",
-    },
-    glade: {
-      title: "Your clearing",
-      detail: "There's fresh water in the spring. See who comes by.",
-      button: "Go to the clearing",
-    },
-  } satisfies Record<FollowOn["kind"], { title: string; detail: string; button: string }>,
+    /** Said straight after the closing line, as a quiet link. */
+    help: { title: "Would it help to talk to someone?" },
+    /** Not "for next time": that would make a slip of the day they had. */
+    reframes: { title: "Some short thoughts to read" },
+  } satisfies Partial<Record<FollowOn["kind"], { title: string }>>,
 
   /** Opening a day that is already saved, or one too old to write. */
   editing: "You've written about this day. You can change it until the end of the next day.",

@@ -1,0 +1,121 @@
+import { reflect } from "@clearing/content/reflect";
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { Button, Chips, T } from "@/components";
+import { space } from "@/theme";
+import { ThingForm } from "./thing-form";
+import { TakenOff, ThingLine } from "./thing-line";
+
+export interface ThingsProps<Thing extends { id: string; what: string }, Way extends string> {
+  things: readonly Thing[];
+  onChange: (things: Thing[]) => void;
+  words: { add: string; how: string; what: { label: string; placeholder: string } };
+  /** The ways a thing comes in or goes out. Tapping one is all it takes to write something down. */
+  ways: Record<Way, string>;
+  wayOf: (thing: Thing) => Way;
+  withWay: (thing: Thing, way: Way) => Thing;
+  make: (way: Way) => Thing;
+  /** What a line is called, when that is more than its own words. */
+  nameOf?: (thing: Thing) => string;
+  /** Where a line came from, when the app filled it in. */
+  source: (thing: Thing) => string | null;
+  /** A question the app still has about a line. */
+  note?: (thing: Thing) => string | null;
+}
+
+/** What came in, or what went out: lines in a notebook, and one place under them to write. */
+export function Things<Thing extends { id: string; what: string }, Way extends string>({
+  things,
+  onChange,
+  words,
+  ways,
+  wayOf,
+  withWay,
+  make,
+  nameOf = (thing) => thing.what.trim(),
+  source,
+  note,
+}: ThingsProps<Thing, Way>) {
+  const [openId, setOpenId] = useState<string | null>(null);
+  /** The last line taken off, kept where it was in case the finger slipped. */
+  const [taken, setTaken] = useState<{ thing: Thing; at: number } | null>(null);
+  const isOpen = things.some((t) => t.id === openId);
+  const options = (Object.keys(ways) as Way[]).map((value) => ({ value, label: ways[value] }));
+
+  const change = (thing: Thing) => onChange(things.map((t) => (t.id === thing.id ? thing : t)));
+  const add = (way: Way) => {
+    const thing = make(way);
+    onChange([...things, thing]);
+    setOpenId(thing.id);
+  };
+  const remove = (thing: Thing) => {
+    const said = thing.what.trim() || source(thing);
+    setTaken(said ? { thing, at: things.indexOf(thing) } : null);
+    onChange(things.filter((t) => t !== thing));
+  };
+
+  const rows = things.map((thing) =>
+    thing.id === openId ? (
+      <ThingForm
+        key={thing.id}
+        words={words}
+        what={thing.what}
+        onWhat={(what) => change({ ...thing, what })}
+        ways={options}
+        way={wayOf(thing)}
+        onWay={(way) => change(withWay(thing, way))}
+        onDone={() => setOpenId(null)}
+        onRemove={() => remove(thing)}
+      />
+    ) : (
+      <ThingLine
+        key={thing.id}
+        what={nameOf(thing) || reflect.unnamed}
+        how={[ways[wayOf(thing)], source(thing)].filter(Boolean).join(", ")}
+        note={note?.(thing)}
+        onOpen={() => setOpenId(thing.id)}
+        onRemove={() => remove(thing)}
+      />
+    ),
+  );
+  if (taken) {
+    const { thing, at } = taken;
+    const putBack = () => {
+      onChange([...things.slice(0, at), thing, ...things.slice(at)]);
+      setTaken(null);
+    };
+    const what = nameOf(thing) || reflect.unnamed;
+    rows.splice(at, 0, <TakenOff key={`off-${thing.id}`} what={what} onPutBack={putBack} />);
+  }
+
+  return (
+    <>
+      {rows.length > 0 && <View>{rows}</View>}
+      {isOpen ? (
+        <Button
+          kind="quiet"
+          icon="plus"
+          label={reflect.addAnother}
+          onPress={() => setOpenId(null)}
+          style={styles.another}
+        />
+      ) : (
+        <View style={styles.add}>
+          <T as="label">{words.add}</T>
+          <Chips
+            single
+            label={words.add}
+            options={options}
+            value={[]}
+            onChange={([way]) => way && add(way)}
+          />
+        </View>
+      )}
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  add: { gap: space.m },
+  another: { alignSelf: "flex-start", paddingHorizontal: 0 },
+});

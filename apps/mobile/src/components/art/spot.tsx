@@ -3,7 +3,7 @@ import { useId } from "react";
 import Svg, { Defs, G, LinearGradient, Path, Stop } from "react-native-svg";
 import { useTheme } from "@/theme";
 import { drawings, SHEET } from "./drawings";
-import type { Tone } from "./drawings";
+import type { Drawing, Tone } from "./drawings";
 import { brush, pen } from "./ink";
 import { artDark, artLight } from "./palette";
 
@@ -14,13 +14,14 @@ interface Strokes {
   washes: { tone: Tone; strength: number; under: string; over: string }[];
   ink: string;
 }
-const drawn = new Map<string, Strokes>();
+const drawn = new WeakMap<Drawing, Map<number, Strokes>>();
 
-function draw(name: SpotName, size: number): Strokes {
-  const key = `${name} ${size}`;
-  const done = drawn.get(key);
+function draw(drawing: Drawing, size: number): Strokes {
+  const sizes = drawn.get(drawing) ?? new Map<number, Strokes>();
+  drawn.set(drawing, sizes);
+  const done = sizes.get(size);
   if (done) return done;
-  const { wash, line, fine } = drawings[name];
+  const { wash, line, fine } = drawing;
   const width = nib(size);
   const strokes: Strokes = {
     washes: wash.map(([tone, path, strength = 1], i) => ({
@@ -32,16 +33,21 @@ function draw(name: SpotName, size: number): Strokes {
     })),
     ink: pen(line, width, 3) + pen(fine, width * 0.7, 8),
   };
-  drawn.set(key, strokes);
+  sizes.set(size, strokes);
   return strokes;
 }
 
 /** A small ink and watercolour drawing. Decorative: what it shows is always said in words too. */
 export function Spot({ name, size = 120 }: { name: SpotName; size?: number }) {
+  return <Sketch drawing={drawings[name]} size={size} />;
+}
+
+/** The same pen and brush, for a drawing that belongs to one feature and is kept in its folder. */
+export function Sketch({ drawing, size }: { drawing: Drawing; size: number }) {
   const { isDark } = useTheme();
   const art = isDark ? artDark : artLight;
   const id = useId().replace(/\W/g, "");
-  const { washes, ink } = draw(name, size);
+  const { washes, ink } = draw(drawing, size);
   const tones = [...new Set(washes.map((w) => w.tone))];
   return (
     <Svg
