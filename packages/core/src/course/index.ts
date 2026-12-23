@@ -107,8 +107,10 @@ export function currentLesson<D extends Lesson>(
 /* ------------------------------------------------------------------ saving */
 
 /**
- * Saves the answers given so far. `cardIndex` is the card to come back to, so the main button
- * passes the next one. Answers marked `savesTo` are copied to where the rest of the app reads them.
+ * Saves answers. `cardIndex` is the card to come back to, so the main button passes the next one.
+ * `answers` holds what they changed and nothing else: a box they left alone is left out, and an
+ * empty one was emptied by them. Those marked `savesTo` are copied to where the rest of the app
+ * reads them.
  */
 export function saveCard(
   data: Data,
@@ -157,19 +159,14 @@ export function chosenBeliefs(data: Data): Belief[] {
   return Array.isArray(saved) ? (saved.filter((b) => BELIEFS.includes(b)) as Belief[]) : [];
 }
 
-/**
- * Copies what changed in this save and nothing else. So going through an old day again never undoes
- * a newer choice, even when its boxes come filled in with the old answers.
- */
+/** Copies the answers in this save. Going through an old day again changes nothing by itself. */
 function copyAnswers(data: Data, day: Lesson, answers: LessonAnswers, now: Ms): Change[] {
   const profile = profileOf(data);
-  const before = data.course[day.id]?.answers ?? {};
   const patch: Partial<Profile> = {};
   const words: Change[] = [];
   for (const block of day.cards.flatMap((c) => c.blocks)) {
     const answer = block.id === undefined ? undefined : answers[block.id];
     if (block.id === undefined || answer === undefined) continue;
-    if (JSON.stringify(answer) === JSON.stringify(before[block.id])) continue;
     const picked = Array.isArray(answer) ? answer : [String(answer)].filter(Boolean);
     const text = String(answer).trim();
     switch (block.savesTo) {
@@ -193,8 +190,7 @@ function copyAnswers(data: Data, day: Lesson, answers: LessonAnswers, now: Ms): 
         };
         break;
       case "profile.why":
-        // An empty box means "skipped" unless this same box is where the words came from.
-        if (text || String(before[block.id] ?? "").trim() === profile.why) patch.why = text;
+        patch.why = text;
         break;
       case "ownWords.rule":
       case "ownWords.reframe":
