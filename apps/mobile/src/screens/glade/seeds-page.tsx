@@ -18,10 +18,11 @@ import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 import { space, useTheme } from "@/theme";
 import { isVisitor, VisitorPortrait } from "./art/characters";
+import { Packet } from "./art/packet";
 import { BookPage } from "./parts/book-page";
 import { PictureChoice } from "./parts/picture-choice";
 import type { PictureOption } from "./parts/picture-choice";
-import { Bit, FlowerBit, PartBit } from "./picture/bits";
+import { Bit, PartBit } from "./picture/bits";
 
 const KINDS = ["flowers", "meal", "paths"] as const;
 type Kind = (typeof KINDS)[number];
@@ -162,7 +163,8 @@ export function SeedsPage({
 function Picture({ kind, id, size }: { kind: Kind; id?: string; size: number }) {
   // The night's paints are for the night's grass. On a dark page they would hardly be seen.
   const phase = useTheme().isDark ? "dusk" : "day";
-  if (kind === "flowers") return <FlowerBit kind={id ?? "poppies"} size={size} phase={phase} />;
+  // The flowers on the packet are the ones the words name. With nothing named, it is any seeds.
+  if (kind === "flowers") return <Packet kind={id} size={size} />;
   if (kind === "paths" && id) return <PartBit part={id as PartName} size={size} phase={phase} />;
   if (kind === "paths") return <Bit name="path" size={size} phase={phase} />;
   if (id && isVisitor(id)) return <VisitorPortrait id={id} size={size} />;

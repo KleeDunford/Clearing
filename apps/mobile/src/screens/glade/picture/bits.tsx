@@ -5,7 +5,6 @@
  */
 import type { PartName } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
-import { FLOWER_PATCHES } from "../art/scene";
 import type { GladePhase } from "../art/scene";
 import { hilltop, orchard, pond, stream } from "../art/scene/areas";
 import {
@@ -25,7 +24,6 @@ import {
   wash,
 } from "../art/scene/brush";
 import type { Mark, Point } from "../art/scene/brush";
-import { flowers } from "../art/scene/flowers";
 import { Painting } from "../art/scene/painting";
 import type { Box } from "../art/scene/painting";
 import { PALETTES } from "../art/scene/palette";
@@ -214,13 +212,6 @@ const view = (key: string, look: () => Look): Look => {
   return found;
 };
 
-const BED = FLOWER_PATCHES[1]!;
-const flowerView = (kind: string): Look => ({
-  marks: flowers([{ kind, patch: 1 }]),
-  // Wide enough for the whole drift, with the flowers in the middle of it.
-  box: { x: BED.x - 57, y: BED.y - 76, width: 116, height: 116 },
-});
-
 /** Where to look for each part, and how far down the picture the grass begins. */
 const HORIZON = 236;
 const PART: Record<PartName, { draw: () => Mark[]; x: number; y: number; side: number }> = {
@@ -251,10 +242,6 @@ const partView = (part: PartName): Look => {
   };
 };
 
-/** A few flowers of one kind, as they will look in the grass. */
-export const FlowerBit = ({ kind, ...how }: { kind: string } & How) => (
-  <Piece {...view(kind, () => flowerView(kind))} {...how} />
-);
 /** A small view of a part of the clearing, with its corners rounded like a print. */
 export const PartBit = ({ part, ...how }: { part: PartName } & How) => (
   <Piece {...view(part, () => partView(part))} {...how} round />

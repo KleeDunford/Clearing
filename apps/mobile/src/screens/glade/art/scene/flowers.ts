@@ -29,19 +29,31 @@ function roots({ x, y, scale }: FlowerPatch, count: number, r: Random): Point[] 
 
 type Draw = (at: Point[], s: number, r: Random) => Mark[];
 
+/** A bell hanging from this point: narrow where it is held, its rim turned out. */
+const bell = (x: number, y: number, s: number, side: number) => {
+  const n = (v: number) => (v * s).toFixed(1);
+  const lean = side * 0.9;
+  return (
+    `M${x.toFixed(1)} ${y.toFixed(1)}c${n(-2.4)} ${n(0.4)} ${n(lean - 1.9)} ${n(3.2)} ${n(lean - 3)} ${n(5.6)}` +
+    `l${n(1.7)} ${n(-0.7)} ${n(1.3)} ${n(1.1)} ${n(1.3)} ${n(-1.1)} ${n(1.7)} ${n(0.7)}` +
+    `c${n(-1.1)} ${n(-2.4)} ${n(-0.6)} ${n(-5.2)} ${n(-3 - lean)} ${n(-5.6)}z`
+  );
+};
+
 const bluebells: Draw = (at, s, r) => {
   let [stems, bells, dark, leaves] = ["", "", "", ""];
-  for (const [x, y] of at) {
+  for (const [x, y] of at.filter((_, i) => i % 5 !== 0)) {
     const side = r() < 0.5 ? -1 : 1;
-    const h = between(r, 17, 25) * s;
+    const h = between(r, 18, 27) * s;
     leaves += many(3, () => blade(x, y, h * between(r, 0.5, 0.75), between(r, -9, 9) * s, 2.4 * s));
-    stems += `M${x.toFixed(1)} ${y.toFixed(1)}q0 ${(-h * 0.8).toFixed(1)} ${(side * 6 * s).toFixed(1)} ${(-h).toFixed(1)}`;
-    for (let i = 0; i < 5; i++) {
-      const t = 0.5 + i * 0.12;
-      const [bx, by] = [x + side * (6 * t ** 3 + 1.6) * s, y - h * (t + 0.02)];
-      const bell = leaf(bx, by, 5 * s, 2.1 * s, Math.PI / 2 - side * 0.35);
-      if (i % 2) dark += bell;
-      else bells += bell;
+    // Up, and over at the top with the weight of them.
+    stems += `M${x.toFixed(1)} ${y.toFixed(1)}q0 ${(-h * 1.05).toFixed(1)} ${(side * 8 * s).toFixed(1)} ${(-h).toFixed(1)}`;
+    for (let i = 0; i < 4; i++) {
+      const t = 0.42 + i * 0.19;
+      const [bx, by] = [x + side * 8 * t * t * s, y - h * (2.1 * t - 1.1 * t * t)];
+      const one = bell(bx + side * 0.8 * s, by, s * (1.08 - i * 0.1), side);
+      if (i % 2) dark += one;
+      else bells += one;
     }
   }
   return [
