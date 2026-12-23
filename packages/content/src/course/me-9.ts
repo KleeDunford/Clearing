@@ -158,7 +158,11 @@ export const me9: CourseDay = {
         },
         {
           type: "text",
-          text: "If you're thinking about ending your life or hurting yourself, please talk to someone now. The same goes if you're letting things go because you don't plan to be here. In the US, call or text 988 any time. Help has other numbers.",
+          text: "If you're thinking about ending your life or hurting yourself, please talk to someone now. The same goes if you're letting things go because you don't plan to live.",
+        },
+        {
+          type: "text",
+          text: "In the US, call or text 988 any time. Help has other numbers.",
         },
         { type: "tool", route: "/help", label: "Open Help" },
       ],
