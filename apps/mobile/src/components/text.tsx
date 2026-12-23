@@ -10,7 +10,7 @@ export interface TProps extends TextProps {
   as?: TypeRole;
   tone?: keyof Pick<
     Colors,
-    "ink" | "inkSoft" | "inkQuiet" | "brand" | "onBrand" | "gold" | "clay" | "water"
+    "ink" | "inkSoft" | "inkQuiet" | "brand" | "onBrand" | "onMain" | "gold" | "clay" | "water"
   >;
   center?: boolean;
   ref?: Ref<TextInstance>;
@@ -33,14 +33,24 @@ export const roomy = {
 const evenLines = { textWrap: "balance" } as object;
 const noStrays = { textWrap: "pretty" } as object;
 
+/**
+ * Large serif words are easy to read already. They grow about half as much as the rest, so that a
+ * greeting doesn't push the page off a small phone.
+ */
+const SERIF_GROWS = 0.6;
+/** What the text-size setting does to one kind of text. */
+export const scaleOf = (as: TypeRole, textScale: number) =>
+  type[as].family === font.serif ? 1 + (textScale - 1) * SERIF_GROWS : textScale;
+
 /** All text in the app. Sizes follow the text-size setting; headings are announced as headings. */
 export function T({ as = "body", tone = "ink", center, style, ...rest }: TProps) {
   const { color, textScale } = useTheme();
   const t = type[as];
+  const scale = scaleOf(as, textScale);
   const base: TextStyle = {
     fontFamily: t.family,
-    fontSize: t.size * textScale,
-    lineHeight: t.line * textScale,
+    fontSize: t.size * scale,
+    lineHeight: t.line * scale,
     color: color[tone],
     textAlign: center ? "center" : undefined,
   };

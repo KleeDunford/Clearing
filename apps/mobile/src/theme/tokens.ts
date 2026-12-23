@@ -12,10 +12,14 @@ export const light = {
   inkSoft: "#46594C",
   /** The quietest text allowed. Every text colour is 4.5:1 or more on every surface: see tokens.test.ts. */
   inkQuiet: "#58665C",
+  /** Links, icons, and the line and tick of what is chosen. */
   brand: "#2F5439",
-  brandPressed: "#244230",
+  /** The fill of what is chosen. */
   brandWash: "#E4E8DA",
   onBrand: "#FDFBF6",
+  /** The one main button of a page, and nothing else. In the dark it is the only solid yellow. */
+  main: "#2F5439",
+  onMain: "#FDFBF6",
   line: "#D8D6C7",
   /** Borders that carry meaning (fields, unselected choices): 3:1 or more on every surface. */
   lineStrong: "#758272",
@@ -38,10 +42,11 @@ export const dark: Colors = {
   ink: "#F4EFE0",
   inkSoft: "#C9D3C6",
   inkQuiet: "#AAB7AB",
-  brand: "#E9C46A",
-  brandPressed: "#D3A548",
+  brand: "#BCD6A4",
   brandWash: "#2F4A3C",
   onBrand: "#1B332C",
+  main: "#E9C46A",
+  onMain: "#1B332C",
   line: "#35524A",
   lineStrong: "#8CA196",
   gold: "#E2B96A",
@@ -52,6 +57,22 @@ export const dark: Colors = {
   waterWash: "#24474A",
   scrim: "rgba(4, 12, 10, 0.6)",
   shadow: "#000000",
+};
+
+/** Paper things stay paper at night: cream with dark ink, turned down a little so they don't glare. */
+export const paperAtNight: Colors = {
+  ...light,
+  page: "#E8E0CC",
+  card: "#EFE8D7",
+  wash: "#E6DEC9",
+  brandWash: "#DDE1CC",
+  goldWash: "#EBDDB6",
+  clayWash: "#EED9D0",
+  waterWash: "#D6E2DF",
+  inkQuiet: "#4F5D53",
+  gold: "#6F521B",
+  line: "#CFC8B2",
+  lineStrong: "#6D7A6A",
 };
 
 export const font = {
@@ -79,6 +100,33 @@ export type TypeRole = keyof typeof type;
 export const TEXT_SCALE = { normal: 1, large: 1.15, larger: 1.3 } as const;
 
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 36 } as const;
+/**
+ * The gaps between words and what belongs to them, the same on every page. `Screen`, `Flow`,
+ * `Group` and `Sections` keep them, so a screen that uses those needs none of its own.
+ */
+export const gap = {
+  /** A small line over a title. */
+  overTitle: 4,
+  /** A title and the words under it, or a label and its control. */
+  under: 8,
+  /** The words at the top and the first question; one question and the next. */
+  group: 28,
+  /** One section and the next. */
+  section: 36,
+} as const;
 export const radius = { card: 20, field: 14, pill: 28 } as const;
-export const size = { target: 48, button: 56, page: 640 } as const;
+export const size = {
+  target: 48,
+  button: 56,
+  /** The sides of a page. */
+  margin: 22,
+  /** The widest line of reading. */
+  page: 640,
+  /** A page in two columns. */
+  wide: 960,
+  /** From `from.wide` on, buttons and controls stop growing here. */
+  control: 360,
+} as const;
+/** Where the layout changes: two columns, then the tabs down the left side. */
+export const from = { wide: 768, desk: 1024 } as const;
 export const motion = { quick: 150, calm: 280 } as const;

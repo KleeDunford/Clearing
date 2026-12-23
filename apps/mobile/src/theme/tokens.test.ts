@@ -1,4 +1,4 @@
-import { dark, light, type } from "./tokens";
+import { dark, light, paperAtNight, type } from "./tokens";
 import type { Colors } from "./tokens";
 
 /** Contrast between two solid colours, as WCAG 2 counts it: 1 (the same) to 21 (black on white). */
@@ -37,6 +37,7 @@ const words = [
 describe.each([
   ["light", light],
   ["dark", dark],
+  ["paper at night", paperAtNight],
 ])("the %s colours", (_, color) => {
   it.each(words)("%s can be read on every surface", (word) => {
     for (const surface of surfaces)
@@ -49,9 +50,14 @@ describe.each([
       expect([surface, contrast(color.lineStrong, color[surface]) >= 3]).toEqual([surface, true]);
   });
 
-  it("words on a filled button can be read, pressed or not", () => {
+  it("words on a solid colour can be read", () => {
+    expect(contrast(color.onMain, color.main)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(color.onBrand, color.brand)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(color.onBrand, color.brandPressed)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("the line around what is chosen shows on the page and on its own fill", () => {
+    expect(contrast(color.brand, color.brandWash)).toBeGreaterThanOrEqual(3);
+    expect(contrast(color.brand, color.page)).toBeGreaterThanOrEqual(3);
   });
 });
 

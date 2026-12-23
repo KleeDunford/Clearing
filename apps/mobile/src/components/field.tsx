@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { Platform, StyleSheet, TextInput, View } from "react-native";
 import type { TextInputProps } from "react-native";
-import { radius, size, space, type, useTheme } from "@/theme";
+import { font, gap, radius, size, space, type, useTheme } from "@/theme";
 import { roomy, T } from "./text";
 
 export interface FieldProps extends Omit<TextInputProps, "style" | "onChange"> {
@@ -17,6 +17,8 @@ export function Field({ label, help, error, multiline, ...rest }: FieldProps) {
   const { color, textScale } = useTheme();
   const [focused, setFocused] = useState(false);
   const id = useId();
+  // An example is set in the serif italic, so nobody takes it for something already written there.
+  const example = !rest.value && !!rest.placeholder;
   return (
     <View style={styles.wrap}>
       <T as="label" nativeID={id}>
@@ -53,8 +55,9 @@ export function Field({ label, help, error, multiline, ...rest }: FieldProps) {
             ...(Platform.OS === "web" && ({ fieldSizing: "content" } as object)),
           },
           {
-            fontFamily: type.body.family,
-            fontSize: type.body.size * textScale,
+            fontFamily: example ? font.serifItalic : type.body.family,
+            // The serif is drawn smaller for its size.
+            fontSize: (example ? 20 : type.body.size) * textScale,
             lineHeight: multiline ? type.body.line * textScale : undefined,
             color: color.ink,
             backgroundColor: color.card,
@@ -74,7 +77,7 @@ export function Field({ label, help, error, multiline, ...rest }: FieldProps) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 6 },
+  wrap: { gap: gap.under },
   input: {
     minHeight: size.button,
     borderWidth: 1.5,

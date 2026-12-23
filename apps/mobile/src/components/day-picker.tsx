@@ -4,6 +4,7 @@ import type { DateKey } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { radius, size, space, useTheme } from "@/theme";
+import { chosenLook } from "./choice";
 import { Icon } from "./icon";
 import { Tap } from "./pressable";
 import { T } from "./text";
@@ -78,9 +79,10 @@ export function DayPicker({
               accessibilityState={{ checked: on, disabled: !can(day) }}
               aria-checked={on}
               accessibilityLabel={formatDate(day)}
-              style={[styles.cell, styles.day, on && { backgroundColor: color.brand }]}
+              style={[styles.cell, styles.day]}
             >
-              <T as={on ? "strong" : "body"} tone={on ? "onBrand" : "ink"} center>
+              {on && <View style={[styles.chosen, chosenLook(color, on)]} />}
+              <T as={on ? "strong" : "body"} center>
                 {Number(day.slice(8))}
               </T>
             </Tap>
@@ -104,4 +106,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: radius.field,
   },
+  chosen: { position: "absolute", inset: 1, borderRadius: radius.field },
 });

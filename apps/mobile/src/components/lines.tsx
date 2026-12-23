@@ -1,10 +1,19 @@
 import type { ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { radius, space, useTheme } from "@/theme";
+import type { SpotName } from "@clearing/content";
+import { space, useTheme } from "@/theme";
+import { Spot } from "./art";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
 import { Tap } from "./pressable";
 import { T } from "./text";
+
+/*
+ * There are three kinds of row, and no more:
+ *   <Card>    one white card on a page, for the one main thing on it
+ *   <LinkRow> a ruled line, for every other place to go or thing in a list
+ *   <Panel>   a tinted panel, for "Right now" and nothing else
+ */
 
 /** A list written on ruled lines, for places to go. Quieter than a stack of cards. */
 export function Lines({ children, label }: { children: ReactNode; label?: string }) {
@@ -33,47 +42,60 @@ export function Line(props: Omit<LinkRowProps, "first" | "boxed">) {
 export interface LinkRowProps {
   title: string;
   detail?: string;
-  /** A small drawing at the left. Large text on a small phone leaves no room for it. */
+  /** A line icon at the margin. */
+  icon?: IconName;
+  /** A small drawing at the margin, in place of an icon. */
+  spot?: SpotName;
+  /** Something else drawn there, about 56 across. */
   art?: ReactNode;
   /** An aside, in ordinary weight. */
   quiet?: boolean;
   right?: IconName;
+  /** In place of the arrow, such as a date. Not read out: say it in `detail` too. */
+  end?: ReactNode;
   /** No rule over it. */
   first?: boolean;
-  /** Lifted off the page, when it stands alone. */
+  /** On its own, with a rule over and under it. */
   boxed?: boolean;
   /** For a row that opens in place. */
   expanded?: boolean;
-  onPress: () => void;
+  /** Leave out for a row that says something and leads nowhere. */
+  onPress?: () => void;
+  testID?: string;
 }
+
+/** Large text on a small phone leaves no room for a drawing. Icons are small enough to stay. */
+const ROOMY = 260;
 
 /** A place to go: what it is, a few quiet words if they help, and an arrow. */
 export function LinkRow({
   title,
   detail,
+  icon,
+  spot,
   art,
   quiet,
   right = "chevron-right",
+  end,
   first,
   boxed,
   expanded,
   onPress,
+  testID,
 }: LinkRowProps) {
   const { color, textScale } = useTheme();
-  const roomy = useWindowDimensions().width / textScale >= 260;
-  return (
-    <Tap
-      onPress={onPress}
-      accessibilityLabel={detail ? `${title}. ${detail}` : title}
-      accessibilityState={expanded === undefined ? undefined : { expanded }}
-      aria-expanded={expanded}
-      style={[
-        styles.row,
-        !first && !boxed && { borderTopWidth: 1, borderTopColor: color.line },
-        boxed && [styles.boxed, { backgroundColor: color.card, borderColor: color.line }],
-      ]}
-    >
-      {roomy ? art : null}
+  const roomy = useWindowDimensions().width / textScale >= ROOMY;
+  const rule = { borderColor: color.line };
+  const style = [
+    styles.row,
+    rule,
+    !first && !boxed && styles.over,
+    boxed && [styles.over, styles.under],
+  ];
+  const inside = (
+    <>
+      {icon ? <Icon name={icon} color={color.brand} /> : null}
+      {roomy ? spot ? <Spot name={spot} size={56} /> : art : null}
       <View style={styles.words}>
         <T as={quiet ? "body" : "strong"}>{title}</T>
         {detail ? (
@@ -82,7 +104,25 @@ export function LinkRow({
           </T>
         ) : null}
       </View>
-      <Icon name={right} color={color.inkQuiet} />
+      {end ?? (onPress ? <Icon name={right} color={color.inkQuiet} /> : null)}
+    </>
+  );
+  if (!onPress)
+    return (
+      <View style={style} testID={testID}>
+        {inside}
+      </View>
+    );
+  return (
+    <Tap
+      onPress={onPress}
+      accessibilityLabel={detail ? `${title}. ${detail}` : title}
+      accessibilityState={expanded === undefined ? undefined : { expanded }}
+      aria-expanded={expanded}
+      testID={testID}
+      style={style}
+    >
+      {inside}
     </Tap>
   );
 }
@@ -95,6 +135,7 @@ const styles = StyleSheet.create({
     minHeight: 64,
     paddingVertical: space.m,
   },
-  boxed: { borderWidth: 1, borderRadius: radius.card, paddingHorizontal: space.l },
+  over: { borderTopWidth: 1 },
+  under: { borderBottomWidth: 1 },
   words: { flex: 1, gap: 2 },
 });

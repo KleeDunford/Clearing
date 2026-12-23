@@ -3,8 +3,9 @@ import type { SortDraft } from "@clearing/core";
 import { reframeWords } from "@clearing/content/reframes";
 import { safetyWords } from "@clearing/content/safety";
 import { sortWords } from "@clearing/content/sort";
-import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { store } from "@/data";
+import { fillGlass } from "@/testing/glass";
 import { SortScreen } from "./index";
 
 const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
@@ -31,8 +32,7 @@ jest.mock("expo-keep-awake", () => ({
 const words = sortWords;
 const minutes = (n: number) => (mockNow += n * 60_000);
 const press = (label: string) => fireEvent.press(screen.getByText(label));
-const rate = (question: string, n: number) =>
-  fireEvent.press(within(screen.getByLabelText(question)).getByText(String(n)));
+const rate = fillGlass;
 const draft = () => store.getData().drafts.sort?.value as SortDraft;
 
 beforeEach(async () => {
