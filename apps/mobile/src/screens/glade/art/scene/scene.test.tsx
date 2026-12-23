@@ -162,7 +162,8 @@ describe("GladeScene", () => {
         expect(screen.getByText("Robin")).toBeTruthy();
         await view.unmount();
       }
-  });
+    // Eight whole pictures: well over the usual five seconds on a busy machine.
+  }, 60_000);
 
   it("waits for a size", async () => {
     for (const [width, height] of [
