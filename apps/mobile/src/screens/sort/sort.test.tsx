@@ -1,8 +1,9 @@
-import { list, sortedFor } from "@clearing/core";
+import { list, sortedFor, startedPlaces } from "@clearing/core";
 import type { SortDraft } from "@clearing/core";
+import { kitWords } from "@clearing/content/kit";
 import { reframeWords } from "@clearing/content/reframes";
 import { safetyWords } from "@clearing/content/safety";
-import { sortWords } from "@clearing/content/sort";
+import { sortWords, startedWords } from "@clearing/content/sort";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { store } from "@/data";
 import { fillGlass } from "@/testing/glass";
@@ -29,6 +30,9 @@ jest.mock("expo-keep-awake", () => ({
   deactivateKeepAwake: () => mockAwake.off(),
 }));
 
+const mockChime = jest.fn();
+jest.mock("@/services/chime", () => ({ chime: () => mockChime(), readyChime: () => {} }));
+
 const words = sortWords;
 const minutes = (n: number) => (mockNow += n * 60_000);
 const press = (label: string) => fireEvent.press(screen.getByText(label));
@@ -42,8 +46,13 @@ beforeEach(async () => {
   await store.erase();
 });
 
+const goOn = () => press(kitWords.next);
+const goBack = () => fireEvent.press(screen.getByLabelText(kitWords.back));
+const pickPile = (name: RegExp) => fireEvent.press(screen.getByRole("checkbox", { name }));
+const sorts = () => list(store.getData(), "sorts");
+
 async function startSorting(guess: number) {
-  await press(words.next);
+  await goOn();
   await rate(words.guess.ratingLabel, guess);
   await press(words.guess.next);
 }
@@ -54,38 +63,146 @@ it("saves what they said, with the plan and the box, in one record", async () =>
   expect(mockAwake.on).toHaveBeenCalled();
   expect(mockAwake.off).not.toHaveBeenCalled();
   minutes(12);
+  // Stuck on one thing: that they can keep it is said first, and a card that helped is remembered.
+  await press(words.sorting.helpWith.open);
   await press(words.sorting.stuck);
+  await press(kitWords.skip);
+  screen.getByText(words.stuck.keep.title);
+  await press(reframeWords.another);
   await press(reframeWords.helps);
   await press(words.sorting.done);
   expect(mockAwake.off).toHaveBeenCalled();
 
   await rate(words.after.peakLabel, 5);
   await rate(words.after.endLabel, 2);
-  await press("Let go");
-  await press("Maybe");
-  await press(words.next);
-  screen.getByText(/You guessed 7. The hardest moment was 5/);
-  await fireEvent.changeText(screen.getByLabelText(words.notes.hardestLabel), "The blue bowl");
-  await press(words.next);
+  await goOn();
+  await pickPile(/^Let go/);
+  await pickPile(/^Maybe/);
+  await goOn();
+  // How it leaves is theirs to say.
+  await press(words.plan.next);
+  screen.getByText(words.plan.missing);
+  await press("Donate it");
   await press(words.plan.next);
   await press(words.maybe.next);
   screen.getByText("That’s enough for today");
+  screen.getByText(/You guessed 7. The hardest moment was 5/);
+  await press(words.done.offer.notes.title);
+  await fireEvent.changeText(screen.getByLabelText(words.notes.hardestLabel), "The blue bowl");
+  await press(words.notes.save);
+  await press(words.done.button);
+  expect(mockRouter.back).toHaveBeenCalledTimes(1);
 
   const data = store.getData();
-  const [saved] = list(data, "sorts");
-  expect(list(data, "sorts")).toHaveLength(1);
+  const [saved] = sorts();
+  expect(sorts()).toHaveLength(1);
   expect(saved).toMatchObject({
     area: "Kitchen drawer",
+    category: "mixed",
     actualSeconds: 720,
     predicted: 7,
     peak: 5,
     end: 2,
     hardest: "The blue bowl",
-    letGoPlan: { done: false },
+    letGoPlan: { way: "donate", done: false },
+    unfinished: false,
   });
   expect(saved!.reframeHelped).toBeTruthy();
   expect(data.maybeBoxes[saved!.maybeBoxId!]).toMatchObject({ label: "Kitchen drawer" });
   expect(data.drafts).toEqual({});
+});
+
+it('makes no box after "No box this time", however they go on from there', async () => {
+  await render(<SortScreen />);
+  await startSorting(4);
+  await press(words.sorting.done);
+  await goOn();
+  await pickPile(/^Maybe/);
+  await goOn();
+  await press(words.maybe.skip);
+  for (let i = 0; i < 3; i++) await goBack();
+  screen.getByText(words.after.title);
+  await press(words.after.toEnd);
+  expect(store.getData().maybeBoxes).toEqual({});
+  expect(sorts()).toMatchObject([{ maybeBoxId: null }]);
+});
+
+it("goes from too much straight to the end, asks nothing, and offers the spot again", async () => {
+  const shown = await render(<SortScreen />);
+  await startSorting(6);
+  minutes(3);
+  await press(words.sorting.tooMuch.open);
+  await press(words.sorting.tooMuch.stop);
+  screen.getByText("That’s enough for today");
+  screen.getByText(/something warm to drink/);
+  await press(words.done.button);
+  expect(sorts()).toMatchObject([{ unfinished: true, peak: null, actualSeconds: 180 }]);
+  await shown.unmount();
+
+  mockParams = {};
+  await render(<SortScreen />);
+  screen.getByText(startedWords.title);
+  await press("Kitchen drawer");
+  screen.getByText(words.guess.title);
+  await press(words.guess.skip);
+  expect(draft()).toMatchObject({ area: "Kitchen drawer", predicted: null });
+});
+
+it("takes a spot off the list when they say it is finished, with a way back", async () => {
+  const shown = await render(<SortScreen />);
+  await startSorting(2);
+  await press(words.sorting.done);
+  await press(words.after.toEnd);
+  await press(words.done.unfinished);
+  await press(words.done.button);
+  expect(startedPlaces(store.getData())).toHaveLength(1);
+  await shown.unmount();
+
+  minutes(60);
+  mockParams = {};
+  await render(<SortScreen />);
+  await fireEvent.press(screen.getByLabelText(startedWords.finished("Kitchen drawer")));
+  expect(startedPlaces(store.getData())).toEqual([]);
+  await press(startedWords.putBack);
+  expect(startedPlaces(store.getData())).toHaveLength(1);
+});
+
+it("lets the end of the time be noticed once, and only as it goes by", async () => {
+  jest.useFakeTimers();
+  try {
+    const shown = await render(<SortScreen />);
+    await startSorting(4);
+    const planned = draft().minutes;
+    minutes(planned - 1);
+    await act(() => jest.advanceTimersByTime(5000));
+    expect(mockChime).not.toHaveBeenCalled();
+    minutes(1);
+    await act(() => jest.advanceTimersByTime(5000));
+    screen.getByText(words.sorting.timeReached.title(planned));
+    minutes(5);
+    await act(() => jest.advanceTimersByTime(5000));
+    expect(mockChime).toHaveBeenCalledTimes(1);
+    await shown.unmount();
+    await render(<SortScreen />);
+    await press(words.resume.carryOn);
+    screen.getByText(words.sorting.timeReached.title(planned));
+    expect(mockChime).toHaveBeenCalledTimes(1);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it("adds a room that isn't on the list yet, without leaving the page", async () => {
+  await render(<SortScreen />);
+  await press(words.addRoom.open);
+  await fireEvent.press(screen.getByRole("radio", { name: "Garage or basement" }));
+  const [room] = list(store.getData(), "rooms");
+  expect(room).toMatchObject({ name: "Garage or basement", kind: "garage" });
+  expect(screen.getByRole("radio", { name: "Garage or basement" })).toBeChecked();
+  // The same one again picks the room that is there.
+  await press(words.addRoom.open);
+  await fireEvent.press(screen.getAllByRole("radio", { name: "Garage or basement" }).at(-1)!);
+  expect(list(store.getData(), "rooms")).toHaveLength(1);
 });
 
 it("keeps their place when the screen goes away, and doesn't count the time they were gone", async () => {
@@ -106,15 +223,19 @@ it("keeps their place when the screen goes away, and doesn't count the time they
   expect(mockRouter.back).toHaveBeenCalled();
   await second.unmount();
 
+  // Another spot: what they did in this one is saved, and it waits.
   await render(<SortScreen />);
   await press(words.resume.startOver);
   screen.getByText(words.area.title);
   expect(store.getData().drafts).toEqual({});
+  expect(sorts()).toMatchObject([{ actualSeconds: 300, unfinished: true }]);
+  screen.getByText(startedWords.title);
 });
 
 it("says what to do with a needle, a gun or a bottle of cleaner while the sorting is going on", async () => {
   await render(<SortScreen />);
   await startSorting(3);
+  await press(words.sorting.helpWith.open);
   const { title, items } = safetyWords.found;
   expect(screen.queryByText(items[0]!.what)).toBeNull();
   await press(title);
@@ -148,6 +269,7 @@ it("offers help after a hard one, and a later change goes into the same record",
   await startSorting(3);
   await press(words.sorting.tooMuch.open);
   await press(words.sorting.tooMuch.stop);
+  await press(words.done.offer.after.title);
   await rate(words.after.peakLabel, 9);
   await rate(words.after.endLabel, 9);
   screen.getByText(words.after.stillHard);
@@ -156,9 +278,9 @@ it("offers help after a hard one, and a later change goes into the same record",
   await press(words.after.helpLink);
   expect(mockRouter.push).toHaveBeenCalledWith("/help");
 
-  await fireEvent.press(screen.getByLabelText("Back"));
+  await goBack();
   await rate(words.after.endLabel, 6);
   await act(() => shown.unmount());
-  expect(list(store.getData(), "sorts")).toMatchObject([{ peak: 9, end: 6, stoppedEarly: true }]);
+  expect(sorts()).toMatchObject([{ peak: 9, end: 6, stoppedEarly: true }]);
   expect(store.getData().drafts).toEqual({});
 });
