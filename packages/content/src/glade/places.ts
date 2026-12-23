@@ -25,12 +25,12 @@ export const THING_WORDS: Record<ThingName, { a: string; the: string; line: stri
   windChime: {
     a: "a wind chime",
     the: "the wind chime",
-    line: "It has five notes, and the wind hasn't settled on a tune.",
+    line: "It has four notes, and the wind hasn't settled on a tune.",
   },
   teapot: {
     a: "a teapot",
     the: "the teapot",
-    line: "Brown, with a chip in the spout. It pours a little to the left.",
+    line: "Blue, with white leaves on the side. It pours a little to the left.",
   },
   umbrella: {
     a: "an umbrella",
@@ -40,7 +40,7 @@ export const THING_WORDS: Record<ThingName, { a: string; the: string; line: stri
   kite: {
     a: "a kite",
     the: "the kite",
-    line: "Red, with a long tail. It's waiting for a windy day.",
+    line: "Four colors, and a tail with bows on. It's waiting for a windy day.",
   },
 };
 

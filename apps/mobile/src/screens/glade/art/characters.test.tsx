@@ -70,7 +70,7 @@ describe.each(visitorIds)("%s", (id) => {
   test("changes when it talks and when it is dark", () => {
     const rest = JSON.stringify(visitorLayers(id));
     expect(JSON.stringify(visitorLayers(id, { pose: "talk" }))).not.toBe(rest);
-    expect(JSON.stringify(visitorLayers(id, { dim: true }))).not.toBe(rest);
+    expect(JSON.stringify(visitorLayers(id, { light: "dusk" }))).not.toBe(rest);
   });
 });
 

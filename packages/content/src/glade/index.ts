@@ -141,29 +141,35 @@ export function milestoneLine(next: NextMilestone): string {
 
 export const glade = {
   title: "The clearing",
-  intro: "A glade in a wood. Look back on your day, and the spring fills. Then somebody comes by.",
 
   spring: {
     full: "The spring is full. You can hear it from the path.",
-    low: "The spring is low and quiet. It fills again the next time you look back on your day.",
+    low: "The spring is low and quiet. It fills again when you look back on a day.",
   },
-  nobodyYet:
-    "Nobody has been by yet. When you look back on a day, the spring fills, and somebody comes to drink.",
+  /** Before anybody has come. The picture shows that nobody has; this says how it starts. */
+  nobodyYet: "When you look back on a day, the spring fills, and somebody comes to drink.",
+  /** In the evening, when the spring is low. */
+  lookBack: "Look back on today",
 
   visitors: {
-    title: "Who's here",
     listen: (id: string) => `Listen to ${theVisitor(id)}`,
     /** Shown beside a visitor the person has not listened to yet. */
     unread: "Has something to say",
+    /** They have been listened to, and what they asked is still open. */
+    asking: "Has a question for you",
     next: "Next",
     done: "Done",
-    reading: "Some visitors have the next part of a story. Others come for the company.",
   },
   stories: {
     title: "Stories so far",
     line: "Every part you've heard is here to read again.",
     empty: "When you've heard part of a story, you can read it again here.",
     part: (n: number) => `Part ${n}`,
+    /** The caption under a visitor's picture, as in a field guide: "Hedgehog". */
+    caption: (id: string) => sentence(visitorWords(id).name.replace(/^The /, "")),
+    /** Under the caption: how much of the story has been told. */
+    far: (heard: number, over: boolean) =>
+      over ? "Whole story" : count(heard, "part so far", "parts so far"),
     going: "There's more to come.",
     over: "That's the whole story. They still come by.",
   },
@@ -193,6 +199,8 @@ export const glade = {
     kept: (thingId: string) => `You decided. ${sentence(thingWords(thingId).the)} stays.`,
   },
   passOn: {
+    start: "Pass something on",
+    which: "What would you like to pass on?",
     title: (thingId: string) => `Pass on ${thingWords(thingId).the}`,
     line: "It goes to somebody who's here now, and they'll write you a note. It's theirs after that.",
     to: (visitorId: string) => `Give it to ${theVisitor(visitorId)}`,
@@ -203,28 +211,31 @@ export const glade = {
     title: "Thank-you notes",
     from: (visitorId: string, thingId: string) =>
       `From ${theVisitor(visitorId)}, for ${thingWords(thingId).the}`,
-    empty: "When you pass something on, the thank-you note is kept here.",
   },
 
   seeds: {
     title: "Seeds",
-    have: (n: number) => (n ? `You have ${seedCount(n)}.` : "No seeds yet."),
+    have: (n: number) => (n ? `You have ${seedCount(n)}.` : "No seeds at the moment."),
+    open: "What seeds are for",
     from: "Seeds come from looking back on your day, and from practice: pausing before something comes in, or sorting a small area. A hard day earns the same as an easy one. What you kept or brought home makes no difference.",
     /** Above the two lines from `milestoneLine`. */
     next: "Coming up",
     lasting:
       "Seeds buy things for a while: flowers that bloom and finish, and a meal that gets eaten. A path is the one thing that stays.",
-    price: seedCount,
-    short: (price: number) => `This takes ${seedCount(price)}. There's no rush, it'll be here.`,
+    price: (price: number) => `Takes ${seedCount(price)}`,
+    /** Once, under the choices, when one of them takes more seeds than there are. */
+    wait: "There's no rush. It'll all still be here.",
   },
   flowers: {
     title: "Plant some flowers",
     line: "They bloom for about two weeks, and then they're over. They don't do anything. They're flowers.",
     button: (id: string) => `Plant ${flowerWords(id).name.toLowerCase()}`,
-    done: (id: string) => `${flowerWords(id).name} are in. They'll be here for about two weeks.`,
-    until: (date: string) => `In bloom until about ${date}`,
-    none: "Nothing's planted at the moment. The grass is doing well.",
-    full: "Three patches are in bloom, and that's all there's room for. When one finishes, you can plant another.",
+    done: (id: string) =>
+      id === "heather"
+        ? "The heather is in. It'll be here for about two weeks."
+        : `The ${flowerWords(id).name.toLowerCase()} are in. They'll be here for about two weeks.`,
+    until: (id: string, date: string) => `${flowerWords(id).name} until about ${date}.`,
+    full: "Three patches are in bloom. When one finishes, there's room for another.",
   },
   meal: {
     title: "Set out a meal",
@@ -243,9 +254,13 @@ export const glade = {
   },
 };
 
-/** The whole picture in words, for someone who listens to the screen. */
+/**
+ * The whole picture in words, for someone who listens to the screen. Leaves out a thing or a flower
+ * that came from a newer version of the app and has no words here.
+ */
 export function describeGlade(view: GladeView): string {
-  const things = view.spots.flatMap((s) => (s ? [thingWords(s).a] : []));
+  const things = view.spots.flatMap((s) => (s && thingWords(s)?.a) || []);
+  const flowers = view.flowers.flatMap((f) => flowerWords(f.kind)?.name.toLowerCase() ?? []);
   const here = view.here.map((v) => theVisitor(v.visitorId));
   const parts = view.parts.map((p) => partWords(p).the);
   return [
@@ -256,8 +271,7 @@ export function describeGlade(view: GladeView): string {
       : "Nobody has been by yet.",
     things.length && `In the glade: ${listed(things)}.`,
     view.openSpots && `${sentence(count(view.openSpots, "open spot", "open spots"))}.`,
-    view.flowers.length &&
-      `In bloom: ${listed(view.flowers.map((f) => flowerWords(f.kind).name.toLowerCase()))}.`,
+    flowers.length && `In bloom: ${listed(flowers)}.`,
     view.meal && `A meal is set out for ${theVisitor(view.meal)}.`,
     parts.length && `Paths lead to ${listed(parts)}.`,
   ]
