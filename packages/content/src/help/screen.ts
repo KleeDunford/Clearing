@@ -1,0 +1,27 @@
+/**
+ * The words around the people and numbers in index.ts: buttons, the list of pages, and what to say
+ * when a device can't call. Kept apart so index.ts stays a plain list to check before a release.
+ */
+export const helpScreen = {
+  /** Beside the title: jumps down to the list, for someone who isn't in an emergency. */
+  jump: "Other kinds of help",
+  /** Under the title on a computer or tablet, where a Call button would do nothing. */
+  noPhone: "You'll need a phone for these numbers.",
+  /** The other two that never close: someone frightening at home, and typing instead of talking. */
+  alsoThere: "Also there, day and night",
+  /** Opens the page for people outside the US. */
+  usOnly: "US numbers. Not in the US?",
+  /** What is behind each row, so the right one is quick to spot. */
+  rows: {
+    home: "Fire, falls and smoke alarms",
+    housing: "Eviction, rent, or a letter from the city",
+    person: "Therapists, support groups and more",
+    family: "What helps, and help for you",
+    animals: "More than you can look after",
+  },
+  copy: "Copy",
+  copyThis: (what: string) => `Copy ${what}`,
+  copied: "Copied",
+  copyFailed: "That didn't copy. Press and hold it to select it.",
+  opensOutside: "Opens in your browser",
+};

@@ -1,0 +1,21 @@
+/** Which message a link opens: /share?say=company, /share?say=hardDay-1, or /share?say=own. */
+import { shareIdeas } from "@clearing/core/share";
+import type { Data, DateKey } from "@clearing/core";
+import { SHARE_TEMPLATES } from "@clearing/content/share";
+import { ENCOURAGEMENT } from "@clearing/content/supporter";
+
+export const OWN = "own";
+
+/** The supporter's messages have no ids of their own, so they go by group and place. */
+export const messageId = (group: string, index: number) => `${group}-${index}`;
+
+/** The words to start from, or null when the link doesn't name a message. */
+export function startingWords(say: unknown, data: Data, today: DateKey): string | null {
+  if (typeof say !== "string") return null;
+  if (say === OWN) return "";
+  const idea = shareIdeas(data, today).find((i) => i.id === say);
+  if (idea) return SHARE_TEMPLATES[idea.id].message(idea.day);
+  for (const { id, messages } of ENCOURAGEMENT)
+    for (const [i, message] of messages.entries()) if (messageId(id, i) === say) return message;
+  return null;
+}

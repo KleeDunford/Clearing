@@ -8,13 +8,19 @@
  * Outside the course, this is the one place that may say "hoarding" (BRIEF, section 3).
  */
 
+export { helpScreen } from "./screen";
+
 /** A button. The label always shows the number, so it still helps on a computer that can't call. */
 export interface HelpAction {
   kind: "call" | "text" | "web";
   label: string;
   /** For screen readers, where the label alone would garble a number. */
   spoken?: string;
-  /** Open this as it is: "tel:988", "sms:988", "https://…". */
+  /**
+   * Open this as it is: "tel:988", "sms:988", "https://…". A text that needs a word has it filled
+   * in, written the way the Hotline and Crisis Text Line write it on their own sites so that
+   * iPhones and Android phones both read it.
+   */
   href: string;
 }
 
@@ -61,7 +67,7 @@ const emergency: HelpResource = {
   id: "911",
   name: "911",
   what: "Fire, ambulance or police, at any time.",
-  note: "Call if you can. If you can't speak, try a text. Texting 911 works in many places, not all, and a message comes back if it didn't go through.",
+  note: "Call if you can, or text if you can't speak. Texts don't work everywhere. If yours fails, a message comes back.",
   actions: [
     { kind: "call", label: "Call 911", spoken: "Call 9 1 1", href: "tel:911" },
     { kind: "text", label: "Text 911", spoken: "Text 9 1 1", href: "sms:911" },
@@ -74,7 +80,7 @@ const lifeline: HelpResource = {
   id: "988",
   name: "988 Lifeline",
   what: "Someone to talk to about suicide, or any time it all feels like too much.",
-  note: "Free and private, day and night. In English and Spanish.",
+  note: "You don't have to be sure it's serious enough. The 988 Lifeline is free and private, day and night, in English and Spanish.",
   actions: [
     { kind: "call", label: "Call 988", spoken: "Call 9 8 8", href: "tel:988" },
     { kind: "text", label: "Text 988", spoken: "Text 9 8 8", href: "sms:988" },
@@ -100,7 +106,7 @@ const domesticViolence: HelpResource = {
       kind: "text",
       label: "Text START to 88788",
       spoken: "Text the word start to 8 8 7 8 8",
-      href: "sms:88788",
+      href: "sms:88788?&body=START",
     },
   ],
   source: "https://www.thehotline.org/",
@@ -117,7 +123,7 @@ const crisisTextLine: HelpResource = {
       kind: "text",
       label: "Text HOME to 741741",
       spoken: "Text the word home to 7 4 1, 7 4 1",
-      href: "sms:741741",
+      href: "sms:741741?&body=HOME",
     },
   ],
   source: "https://www.crisistextline.org/text-us/",
@@ -132,7 +138,7 @@ const fireDepartment: HelpResource = {
   note: "Use their everyday number, not 911. You can ask first what happens if they find a problem.",
   actions: [
     web(
-      "Read about fire safety in a full home",
+      "Read about fire safety",
       "https://usfa.fema.gov/prevention/home-fires/at-risk-audiences/hoarding",
     ),
   ],
@@ -195,14 +201,11 @@ const housingCounselor: HelpResource = {
 const iocdf: HelpResource = {
   id: "iocdf",
   name: "International OCD Foundation: hoarding",
-  what: "Plain information about hoarding, and a directory of therapists, clinics and groups.",
+  what: "A directory of therapists, clinics and groups, and plain information about hoarding.",
   note: "In the directory, enter where you live and choose Hoarding Disorder (HD).",
   actions: [
-    web("Open the hoarding site", "https://hoarding.iocdf.org/"),
-    web(
-      "How to use the directory",
-      "https://hoarding.iocdf.org/how-to-use-the-resource-directory/",
-    ),
+    web("Search for a therapist", "https://iocdf.org/find-help/"),
+    web("Read about hoarding", "https://hoarding.iocdf.org/"),
   ],
   source: "https://hoarding.iocdf.org/how-to-use-the-resource-directory/",
   checkedOn: CHECKED,
@@ -239,7 +242,7 @@ const eldercare: HelpResource = {
       spoken: "Call 1, 8 0 0, 6 7 7, 1 1 1 6",
       href: "tel:+18006771116",
     },
-    web("Search by ZIP code", "https://eldercare.acl.gov/"),
+    web("Find help near you", "https://eldercare.acl.gov/"),
   ],
   source: "https://eldercare.acl.gov/Public/About/Contact_Info/Index.aspx",
   checkedOn: CHECKED,
@@ -275,7 +278,7 @@ const namiFamily: HelpResource = {
       kind: "text",
       label: "Text FAMILY to 62640",
       spoken: "Text the word family to 6 2 6 4 0",
-      href: "sms:62640",
+      href: "sms:62640?&body=FAMILY",
     },
   ],
   source: "https://www.nami.org/nami-helpline/family-caregiver-helpline",
@@ -306,11 +309,10 @@ const sections: HelpSection[] = [
   {
     id: "danger",
     title: "I'm in danger now",
-    intro: "Fire, smoke, a smell of gas, someone hurt, someone hurting you, or you can't get out.",
+    intro: "Call too if someone is hurt, or hurting you, or if you can't get out.",
     tips: [
       "If there's fire, smoke or gas, get out now and call from outside. Everything else can wait.",
-      "Say where you are first, with the apartment number.",
-      "Say which doors and paths are blocked, so they can reach you.",
+      "Say where you are first, then which doors and paths are blocked.",
     ],
     resources: [emergency, domesticViolence],
   },
@@ -318,7 +320,7 @@ const sections: HelpSection[] = [
     id: "hardTime",
     title: "I'm having a very hard time",
     intro:
-      "If you're thinking about ending your life, or tonight feels like too much, talk to someone now. You don't have to be sure it's serious enough.",
+      "If you're thinking about ending your life, or it all feels like too much, talk to someone now.",
     resources: [lifeline, crisisTextLine],
   },
   {
@@ -346,7 +348,7 @@ const sections: HelpSection[] = [
   },
   {
     id: "person",
-    title: "I want a person to help me with this",
+    title: "I want a person to help me",
     intro:
       "Many people live with hoarding, and there are people whose work is to help with it. You don't have to get the home ready before you ask.",
     resources: [iocdf, supportGroups, taskForces, eldercare],
@@ -354,7 +356,7 @@ const sections: HelpSection[] = [
       {
         title: "How to look for a therapist",
         items: [
-          'Your doctor is a good first call. You can say, "I have trouble letting things go, and it\'s affecting my home. Who could I see?"',
+          "Your doctor is a good first call. You can say, “I have trouble letting things go, and it's affecting my home. Who could I see?”",
           "Look for someone who has worked with hoarding. The kind of therapy with the most research behind it is CBT, short for cognitive behavioral therapy.",
           "If nobody near you does this, ask about video visits. They can help too.",
           "It's normal to talk to more than one before you choose.",
@@ -398,7 +400,6 @@ const sections: HelpSection[] = [
 
 export const help = {
   title: "Help",
-  intro: "People who can help, and how to reach them.",
   /** True because the screen saves nothing. Keep it that way. */
   privacy:
     "Clearing doesn't keep a record of what you open here. Calls, texts and websites can still show in your phone's own history.",
@@ -407,9 +408,9 @@ export const help = {
   outsideUS: {
     title: "Outside the United States",
     intro:
-      "The numbers above work in the US. If you're in danger somewhere else, call your local emergency number.",
-    resources: [findAHelpline],
-    note: "The International OCD Foundation's directory also lists help in other countries.",
+      "The numbers in Help work in the US. If you're in danger somewhere else, call your local emergency number.",
+    /** The foundation's directory covers other countries too. */
+    resources: [findAHelpline, iocdf],
   },
   animals: {
     title: "If it's animals",
@@ -422,5 +423,5 @@ export const help = {
   checked:
     "We looked up these numbers and links on December 23, 2026. If one has changed, call 211 and ask.",
   /** When the device has no phone, or nothing opens. */
-  cantOpen: "That didn't open on this device. You can use the number or address on another one.",
+  cantOpen: "That didn't open here. You can use this on another phone or computer.",
 };

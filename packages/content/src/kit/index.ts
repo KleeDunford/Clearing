@@ -4,7 +4,7 @@ export const kitWords = {
   close: "Close",
   goBack: "Go back",
   progress: "Progress",
-  help: "Help and someone to talk to",
+  help: "Help",
   tabs: {
     today: "Today",
     learn: "Learn",
