@@ -15,6 +15,7 @@
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,yml}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,json,yml}\"",
+    "copy": "node tooling/copy.mjs",
     "verify": "pnpm lint && pnpm typecheck && pnpm test"
   },
   "devDependencies": {
