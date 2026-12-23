@@ -18,8 +18,8 @@ export const share = {
   },
   /** The message box. Also used by the supporter's messages. */
   edit: {
-    title: "Your message",
-    field: "Write it your way",
+    title: "Write it your way",
+    field: "Your message",
     help: "What you see in this box is all that gets sent.",
     send: "Choose who gets it",
     copy: "Copy the message",

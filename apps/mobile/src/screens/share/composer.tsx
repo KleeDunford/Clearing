@@ -44,7 +44,6 @@ export function Composer({ say, start }: { say: string; start: string }) {
         <Screen title={words.title} back backTo="/share">
           <Field
             label={words.field}
-            accessibilityLabel={words.title}
             help={words.help}
             value={text}
             onChangeText={change}
