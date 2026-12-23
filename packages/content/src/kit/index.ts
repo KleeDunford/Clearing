@@ -11,7 +11,7 @@ export const kitWords = {
   /** What a browser shows in its tab and keeps in its history. */
   pageTitle: (page: string) => (page && page !== APP ? `${page} · ${APP}` : APP),
   /** Pages whose own title holds the person's words, which stay out of the browser's history. */
-  pages: { room: "A room", maybe: "Maybe box" },
+  pages: { room: "A room", maybe: "Maybe box", thought: "Stuck on one thing" },
   /** The five tabs together, as a place to jump to. */
   mainPages: "Main pages",
   help: "Help",

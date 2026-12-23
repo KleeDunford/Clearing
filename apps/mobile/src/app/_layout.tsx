@@ -55,10 +55,11 @@ export default function RootLayout() {
   );
 }
 
-/** The title of these is what somebody calls their room or their box. */
+/** Titles that can be the person's own: what they call a room or a box, a thought they wrote. */
 const NAMES: Record<string, string> = {
   "room/[id]": kitWords.pages.room,
   "maybe/[id]": kitWords.pages.maybe,
+  "reframes/index": kitWords.pages.thought,
 };
 
 function Navigator() {

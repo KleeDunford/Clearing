@@ -86,7 +86,8 @@ export function useGroupKeys() {
   useLayoutEffect(() => {
     if (Platform.OS !== "web") return;
     const items = itemsIn(group.current);
-    const usable = items.filter(canUse);
+    // The page can still be on its way in, and then nothing in it has a size yet.
+    const usable = items.some(canUse) ? items.filter(canUse) : items;
     const inUse = usable.find((e) => e === document.activeElement);
     stopAt(items, inUse ?? usable.find(isOn) ?? usable[0]);
   });
@@ -144,7 +145,7 @@ export function useDayKeys({
     const coming = items.find((_, i) => dayAt(i) === wanted.current);
     const inUse = items.find((e) => e === document.activeElement);
     const picked = items.find((_, i) => dayAt(i) === value);
-    stopAt(items, coming ?? inUse ?? picked ?? items.find(canUse));
+    stopAt(items, coming ?? inUse ?? picked ?? items.find(canUse) ?? items[0]);
     if (coming) {
       wanted.current = null;
       coming.focus();
