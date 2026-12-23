@@ -8,7 +8,7 @@ This is step E2 in [checklist.md](checklist.md). Codes that start with D are in 
 
 ## What to send
 
-1. **A way to try it.** The preview file is best (`node tooling/preview.mjs clearing.html`, an agent makes it): one file, opened in any browser. To look around, they press **For me**, **Close**, **Stop for now**. At the end of Settings are buttons to jump between days and fill in three weeks of examples. Or a phone build from step C1.
+1. **A way to try it.** The preview file is best (`node tooling/preview.mjs clearing.html`, an agent makes it): one file, opened in any browser. To look around, they press **For me**, **Skip all of this**. At the end of Settings are buttons to jump between days and fill in three weeks of examples. Or a phone build from step C1.
 2. **The words they should read,** from [docs/copy](../copy). An agent runs `pnpm copy` first. A printed copy is fine.
 3. **Their questions,** from below.
 

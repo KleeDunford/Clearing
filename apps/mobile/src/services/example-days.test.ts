@@ -25,6 +25,8 @@ it.each([new Date(2027, 0, 26, 9), new Date(2027, 2, 17, 23, 50), new Date(2027,
     expect(records.filter((r) => r.updatedAt > now)).toEqual([]);
 
     expect(data.reflections[today]).toBeUndefined();
+    expect(Object.values(data.maybeBoxes)).toHaveLength(1);
+    expect(Object.values(data.sorts).some((s) => s.letGoPlan)).toBe(true);
     expect(guessVsReal(data)).toMatchObject({ ready: true, harder: 1 });
     const found = findings(data, today).map((f) => f.code);
     expect(found).toEqual(expect.arrayContaining(["easier", "roomBetter"]));

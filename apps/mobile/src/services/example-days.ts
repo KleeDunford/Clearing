@@ -455,9 +455,11 @@ export function exampleDays(now: Ms): Change[] {
             ...more,
             timer: { startedAt: null, counted: sort.minutes * MINUTE_MS },
             plan: letGo ? { way: wayFor(sort.category), when: date } : null,
+            planned: letGo,
             maybe: sort.piles.includes("maybe")
               ? { label: "From beside the bed", where: "The hall closet", revisitOn: today }
               : null,
+            boxed: sort.piles.includes("maybe"),
           },
           moment,
         ),
