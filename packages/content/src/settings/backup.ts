@@ -40,26 +40,41 @@ export const backup = {
     button: "Choose a file",
     confirmTitle: "Bring this backup in?",
     from: (date: string) => `This file was made on ${date}. In it:`,
-    /** What the file has. Entries they wrote, never a count of things. */
+    /** What the file has, down to the last kind of thing. Entries they wrote, never a count of things. */
     holds: (has: {
+      hopes?: boolean;
       lookBacks?: number;
       practice?: number;
+      maybeBoxes?: number;
       rooms?: number;
+      safety?: boolean;
+      checkIns?: number;
       notes?: number;
       lessons?: number;
       glade?: boolean;
+      settings?: boolean;
     }): string[] =>
       [
+        has.hopes && "Your hopes, and your habits in the order you gave them",
         has.lookBacks && count(has.lookBacks, "evening look-back", "evening look-backs"),
         has.practice && count(has.practice, "Pause or sort", "Pauses and sorts"),
-        has.rooms && count(has.rooms, "room", "rooms"),
+        has.maybeBoxes && count(has.maybeBoxes, "Maybe box", "Maybe boxes"),
+        has.rooms &&
+          `${count(has.rooms, "room", "rooms")}, with the steps and what you said about ${has.rooms === 1 ? "it" : "them"}`,
+        has.safety && "Your safety list",
+        has.checkIns && count(has.checkIns, "monthly check", "monthly checks"),
         has.notes && count(has.notes, "notebook page", "notebook pages"),
         has.lessons && count(has.lessons, "lesson", "lessons"),
         has.glade && "The clearing, as it was",
+        has.settings && "Your text size, and how you like Clearing to look",
       ].filter((line) => typeof line === "string"),
-    /** Shown when this device has entries of its own. */
-    joins:
-      "It will be added to what’s on this device. Where both have the same entry, the newer one stays.",
+    /** What it means for this device. Nothing is said when there is nothing here yet. */
+    into: {
+      /** Clearing was set up here a day or two ago, or a minute. */
+      new: "What’s in the file comes back the way it was. What you’ve written here since stays too. If your answers differ, the ones in the file lead, and yours from here are kept in your notebook.",
+      lived:
+        "It will be added to what’s on this device. Where both have the same entry, the newer one stays. A room that is in both is there once.",
+    },
     confirmButton: "Bring it in",
     cancel: "Go back",
     /** A page of its own, so nobody has to wonder whether it worked. */
@@ -71,9 +86,11 @@ export const backup = {
     notSavedTitle: "Your backup isn’t saved here yet",
     notSaved:
       "You can see what’s in it, but this device hasn’t kept it. Make some space, then try saving again. Hold on to the file until then.",
-    /** On a device that had nothing before. */
-    settings:
-      "Text size, colors and reminders don’t come with a backup. You can choose them again in Settings.",
+    /** On a device that was new or empty. */
+    settings: "Reminders don’t come with a backup. You can turn them on again in Settings.",
+    /** After a file from before 2027, which has no settings in it. */
+    noSettings:
+      "Text size, colors and reminders weren’t in this file. You can choose them again in Settings.",
     today: "Go to Today",
     nothingNew: "Everything in that file was already here.",
     /** Named after core/backup's BackupProblem. */

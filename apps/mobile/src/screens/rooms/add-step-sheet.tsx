@@ -67,7 +67,14 @@ export function AddStepSheet({
     if (kept && !pressed) onKept(kept);
     onClose();
   };
-  const steps = [...written, ...ideas.map((s) => s.text)];
+  const list = (label: string, steps: string[]) => (
+    <StepIdeas
+      label={label}
+      steps={steps}
+      added={waiting}
+      onChange={(text, on) => (on ? add(text) : takeOff(text))}
+    />
+  );
 
   return (
     <Sheet
@@ -88,15 +95,14 @@ export function AddStepSheet({
             maxLength={160}
           />
           {own.trim() ? <Button kind="secondary" label={words.button} onPress={addOwn} /> : null}
+          {written.length ? list(words.label, written) : null}
         </View>
-        {steps.length ? (
+        {ideas.length ? (
           <Group label={words.ideas}>
-            <StepIdeas
-              label={words.ideas}
-              steps={steps}
-              added={waiting}
-              onChange={(text, on) => (on ? add(text) : takeOff(text))}
-            />
+            {list(
+              words.ideas,
+              ideas.map((s) => s.text),
+            )}
           </Group>
         ) : null}
       </View>

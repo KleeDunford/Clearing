@@ -4,7 +4,7 @@ import type { Data, Ms } from "@clearing/core";
 import { Redirect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { AppState, StyleSheet, View } from "react-native";
-import { Button, Card, Empty, Screen, T } from "@/components";
+import { Button, Card, Empty, Screen, Section, T } from "@/components";
 import { commit, store, useData, useNow, useToday } from "@/data";
 import { now } from "@/services/clock";
 import { reminderPermission, setReminder } from "@/services/reminders";
@@ -12,7 +12,6 @@ import type { ReminderKind } from "@/services/reminders";
 import { planReminders } from "@/services/reminder-plan";
 import { space } from "@/theme";
 import { LockScreen } from "../parts/lock-screen";
-import { Section } from "../parts/section";
 import { declineNudge, nudgeOffer } from "./nudge-offer";
 import { Reminder } from "./reminder";
 
@@ -64,7 +63,7 @@ export function RemindersScreen() {
       <Reminder kind="nudge" cantRing={cantRing && !reminder.on} onAsked={read}>
         <Suggestion onAsked={read} />
       </Reminder>
-      <Section heading={words.preview.heading}>
+      <Section title={words.preview.heading}>
         <View style={styles.previews}>
           {(shown.length ? shown : (["reminder"] as const)).map((kind) => (
             <NextOne key={kind} kind={kind} data={data} />

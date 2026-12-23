@@ -1,14 +1,9 @@
-import { formatDate } from "@clearing/core";
 import type { DateKey } from "@clearing/core";
 import { useToday } from "@/data";
+import { dayName } from "../patterns/dates";
 
-/** "January 5", with the year once it is another one. */
+/** "December 30", with the year once that leaves a doubt. */
 export function useDay(): (date: DateKey) => string {
-  const year = useToday().slice(0, 4);
-  return (date) =>
-    formatDate(date, {
-      month: "long",
-      day: "numeric",
-      year: date.startsWith(year) ? undefined : "numeric",
-    });
+  const today = useToday();
+  return (date) => dayName(date, today);
 }

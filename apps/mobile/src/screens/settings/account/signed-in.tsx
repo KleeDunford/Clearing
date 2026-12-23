@@ -3,7 +3,7 @@ import { addDays, formatDate, journalDateFor } from "@clearing/core";
 import type { Ms } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Confirm, Icon, Notice, T } from "@/components";
+import { Button, Confirm, Icon, Notice, Section, T, useSay } from "@/components";
 import type { IconName } from "@/components";
 import { useNow } from "@/data";
 import {
@@ -16,7 +16,6 @@ import {
 } from "@/services/sync";
 import type { SyncStatus } from "@/services/sync";
 import { space, useTheme } from "@/theme";
-import { Section } from "../parts/section";
 import { Problem } from "./problem";
 
 const { signedIn } = words;
@@ -73,7 +72,7 @@ export function SignedIn({
         disabled={!!deleting}
         onPress={() => setAsking("signOut")}
       />
-      <Section heading={words.delete.heading}>
+      <Section title={words.delete.heading}>
         <Button
           kind="danger"
           label={words.removeCopy.button}
@@ -117,12 +116,13 @@ function Standing({ sync }: { sync: SyncStatus }) {
     ...(notCopied ? null : { upToDate: ["check-circle", signedIn.upToDate] }),
   };
   const line = lines[state];
+  useSay(other ? null : line?.[1]);
   return (
     <>
       {other ? (
         <Problem problem={other} />
       ) : line ? (
-        <View accessibilityLiveRegion="polite" style={styles.line}>
+        <View style={styles.line}>
           <Icon name={line[0]} color={color.brand} />
           <T style={styles.words}>{line[1]}</T>
         </View>

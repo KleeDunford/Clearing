@@ -3,19 +3,15 @@ import { patchMain, profileOf, settingsOf } from "@clearing/core";
 import type { Settings } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import type { ComponentProps } from "react";
 import { Platform } from "react-native";
-import { Icon, Line, Lines, Screen } from "@/components";
-import type { IconName } from "@/components";
+import { Columns, Line, Lines, Screen, Section, Sections } from "@/components";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 import { isSyncConfigured, useSync } from "@/services/sync";
-import { useTheme } from "@/theme";
 import { Erase, Erased } from "./erase";
 import { Look } from "./look";
 import { Rows, SwitchRow } from "./parts/rows";
 import { calendarDay } from "./parts/save-file";
-import { Section } from "./parts/section";
 import { Who } from "./who";
 
 const { pages, daily } = words;
@@ -34,27 +30,33 @@ export function SettingsScreen() {
   if (erased) return <Erased onNext={() => router.dismissTo("/")} />;
 
   return (
-    <Screen title={words.title} back>
-      <Pages mine={mine} settings={settings} />
-      <Look change={change} />
-      {mine && (
-        <Section heading={daily.heading}>
-          <Rows>
-            <SwitchRow
-              {...daily.short}
-              on={!!settings.shortLookBack}
-              onChange={(shortLookBack) => change({ shortLookBack })}
-            />
-            <SwitchRow
-              {...daily.discreet}
-              on={settings.discreet}
-              onChange={(discreet) => change({ discreet })}
-            />
-          </Rows>
-        </Section>
-      )}
-      <Who />
-      <Erase onErased={() => setErased(true)} />
+    <Screen title={words.title} back wide>
+      <Columns>
+        <Sections>
+          <Pages mine={mine} settings={settings} />
+          <Look change={change} />
+        </Sections>
+        <Sections>
+          {mine && (
+            <Section title={daily.heading}>
+              <Rows>
+                <SwitchRow
+                  {...daily.short}
+                  on={!!settings.shortLookBack}
+                  onChange={(shortLookBack) => change({ shortLookBack })}
+                />
+                <SwitchRow
+                  {...daily.discreet}
+                  on={settings.discreet}
+                  onChange={(discreet) => change({ discreet })}
+                />
+              </Rows>
+            </Section>
+          )}
+          <Who />
+          <Erase onErased={() => setErased(true)} />
+        </Sections>
+      </Columns>
       {PreviewTools && <PreviewTools />}
     </Screen>
   );
@@ -67,9 +69,9 @@ function Pages({ mine, settings }: { mine: boolean; settings: Settings }) {
   const signedIn = sync.state !== "signedOut" && sync.state !== "codeSent";
   return (
     <Lines>
-      <PageLine {...pages.help} icon="life-buoy" onPress={() => router.push("/help")} />
+      <Line {...pages.help} icon="life-buoy" onPress={() => router.push("/help")} />
       {mine && (
-        <PageLine
+        <Line
           icon="bell"
           title={pages.reminders.title}
           detail={
@@ -81,7 +83,7 @@ function Pages({ mine, settings }: { mine: boolean; settings: Settings }) {
           onPress={() => router.push("/settings/reminders")}
         />
       )}
-      <PageLine
+      <Line
         icon="save"
         title={pages.backup.title}
         detail={
@@ -92,7 +94,7 @@ function Pages({ mine, settings }: { mine: boolean; settings: Settings }) {
         onPress={() => router.push("/settings/backup")}
       />
       {isSyncConfigured && (
-        <PageLine
+        <Line
           icon="user"
           title={pages.account.title}
           detail={
@@ -105,18 +107,10 @@ function Pages({ mine, settings }: { mine: boolean; settings: Settings }) {
           onPress={() => router.push("/settings/account")}
         />
       )}
-      <PageLine {...pages.privacy} icon="lock" onPress={() => router.push("/settings/privacy")} />
-      <PageLine {...pages.about} icon="feather" onPress={() => router.push("/settings/about")} />
+      <Line {...pages.privacy} icon="lock" onPress={() => router.push("/settings/privacy")} />
+      <Line {...pages.about} icon="feather" onPress={() => router.push("/settings/about")} />
     </Lines>
   );
-}
-
-function PageLine({
-  icon,
-  ...line
-}: { icon: IconName } & Omit<ComponentProps<typeof Line>, "art">) {
-  const { color } = useTheme();
-  return <Line {...line} art={<Icon name={icon} color={color.brand} />} />;
 }
 
 /**
