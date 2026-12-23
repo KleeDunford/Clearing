@@ -125,10 +125,10 @@ The words are in `packages/content/src/patterns`. This page is made from them by
   - Make it shorter
   - Keep it as it is
   - Your look-back is shorter now. You can bring the rest back in Settings any time.
-  - Ready for the next habit?
-  - From what you’ve written down, {settled} is becoming a habit. The next one on your roadmap is {next}.
-  - Move on to the next one
-  - Stay with this one
+  - Does this one feel settled?
+  - {The way is clear now, from what you’ve said./From what you’ve written down, {settled} is becoming a habit.} The next one on your roadmap is {next}.
+  - It feels settled
+  - Not yet
   - Next: {next}. Everything else stays open to you.
   - You may not need Clearing every day
   - From what you’ve written down, all five habits are becoming yours. That’s what Clearing is for. Come when it helps, and leave it alone when it doesn’t.

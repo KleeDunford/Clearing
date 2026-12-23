@@ -9,18 +9,22 @@ The words are in `packages/content/src/today`. This page is made from them by `p
     - Good morning
     - Hello
     - Good to see you
+    - Hello again
   - **midday:**
     - Hello
     - Hello there
     - Good to see you
+    - Hello again
   - **afternoon:**
     - Good afternoon
     - Hello
     - Good to see you
+    - Hello again
   - **evening:**
     - Good evening
     - Hello
     - Good to see you
+    - Hello again
   - **night:**
     - Hello
     - Hello there
@@ -34,35 +38,54 @@ The words are in `packages/content/src/today`. This page is made from them by `p
     - Here’s one thing you could do today.
     - A little practice is enough. So is a rest.
     - Small is the right size.
+    - Ten minutes is a good amount.
+    - You can stop at any point and it still counts.
+    - Pick this, or something else, or nothing.
+    - Slow is fine.
   - **evening:**
     - Two minutes, then the day is done.
     - Whatever today was like, it belongs here.
     - Time to put the day down.
     - Hard day or easy day, it all counts the same.
+    - One line is plenty.
+    - You don’t have to get it right. You’re the one who reads it.
+    - What do you want to remember about today?
+    - A quiet day takes one tap.
   - **again:**
     - Start anywhere you like.
     - Everything is where you left it.
     - One small thing is enough to begin with.
+    - There’s nothing to catch up on.
   - **quiet:**
     - All quiet for now.
     - The rest of the day is yours.
     - No hurry about anything.
+    - Nothing is waiting on you here.
+    - A good day for a cup of tea.
   - **done:**
     - You looked at your day. Now it can rest.
     - That’s plenty. Put your feet up.
     - Your day has a place now, and you can leave it there.
     - You did what you came to do.
+    - The day is written down. You don’t have to carry it.
+    - Tomorrow can wait until tomorrow.
+  - **hard:**
+    - That was a lot. You can put it down now.
+    - Hard days end too. Nothing more is asked of you.
+    - Be as kind to yourself as you’d be to a friend.
+    - You don’t have to fix anything now.
+    - Eat something warm if you can. The rest can wait.
 - **action:**
   - Find where to start
   - Your answers are kept. Pick up where you stopped.
-  - A few short questions. You can skip nearly all of them.
+  - A few short questions. You can skip any of them.
   - Keep going
   - Begin
+  - One safe thing
+  - You’ve done the first steps. Is it all right now?
+  - How to do this safely
   - Your next lesson
   - You’re part of the way through. Pick up where you stopped.
-  - A short lesson, about {minutes} minutes.
-  - Keep going
-  - Start the lesson
   - You started looking back on today
   - What you wrote is here. Pick up where you stopped.
   - Keep going
@@ -75,6 +98,9 @@ The words are in `packages/content/src/today`. This page is made from them by `p
   - Write about yesterday
   - It’s still open today, if you’d like to.
   - Open yesterday
+  - You started sorting “{name}”
+  - You started sorting
+  - Go on
   - Some things you were waiting on
   - Still thinking about it: {item}
   - Something you were waiting on
@@ -90,6 +116,14 @@ The words are in `packages/content/src/today`. This page is made from them by `p
   - Open the question
   - Has your let-go pile left?
   - {Things from “{item}”.}{way}
+  - Where did “{item}” end up?
+  - Where did it end up?
+  - There was no empty spot for it when it came home.
+  - The next step in your room
+  - {A step you chose for “{room}”.}Ten minutes is plenty.
+  - Open the room
+  - Something in your notes
+  - See your patterns
   - Your monthly check
   - Five short questions about how things are at home. There’s no score.
   - Start the check
@@ -105,8 +139,44 @@ The words are in `packages/content/src/today`. This page is made from them by `p
     - **left:** Written down: it has left.
     - **tomorrow:** Clearing will ask again tomorrow.
     - **kept:** It stays. You decided.
-  - **undo:** Undo
-- **more title:** If you’d like to do more
+- **safety:**
+  - **first:** Safe comes first
+  - **did:** This is done
+  - **fixed:** It’s all right now
+  - **later:** Not today
+  - **how:** How to do this safely
+  - **said:**
+    - **did:** Good. That’s safer than it was.
+    - **fixed:** Good. Your home is safer than it was.
+    - **later:** That’s fine. It will be here tomorrow.
+- **ended up:**
+  - **answers:**
+    - **has place:** It has a place now
+    - **not yet:** Not yet
+    - **left again:** It left again
+  - **skip:** Don’t ask about this
+  - **said:**
+    - **has place:** Good to know. A thing with a place is easier to find, and to use.
+    - **not yet:** That’s all right. When you feel like it, pick the spot first and make room there.
+    - **left again:** So it came, and it went. It was up to you both times.
+    - **skipped:** Clearing won’t ask about it again.
+- **questions:**
+  - **setup:**
+    - **title:** Finish the first questions
+    - **detail:** A room, a hope and a way out. You can skip any of them.
+    - **button:** Keep going
+  - **habits:**
+    - **title:** What gets in the way?
+    - **detail:** Six short questions. They decide what comes first.
+    - **button:** Answer them
+  - **home:**
+    - **title:** A few questions about your home
+    - **detail:** How things come in, and what’s safe.
+    - **button:** Answer them
+- **put away:** Don’t ask again: {what}
+- **put away said:** Clearing won’t ask that again.
+- **undo:** Undo
+- **more title:** Also here
 - **help now:**
   - **title:** Right now
   - **items:**
@@ -119,6 +189,9 @@ The words are in `packages/content/src/today`. This page is made from them by `p
     - **stuck:**
       - **title:** I’m stuck on one thing
       - **detail:** Find a thought that helps
+    - **talk:**
+      - **title:** I’d like to talk to someone
+      - **detail:** People who answer day and night
 - **visitors:**
   - {first} and others
   - {first} and {second}
@@ -131,13 +204,16 @@ The words are in `packages/content/src/today`. This page is made from them by `p
   - **body:** One tap. It shows how a room changes over time.
   - **no:** Not now
 - **see roadmap:** See your roadmap
+- **reminder:**
+  - **title:** Would an evening reminder help?
+  - **body:** One short message, at the time you pick. You can turn it off whenever you like.
+  - **yes:** Pick a time
+  - **no:** No, thank you
 - **suggestion:**
-  - Something on your safety list still needs a look.
   - Your look-backs show things coming in on several days lately.
   - A few times lately, there wasn’t a spot for something new.
   - Your last two sorts felt hard. Smaller spots, more often, may feel easier.
-  - Would you like to change your roadmap?
-  - {reason} You could put this first: {habit}.
+  - Put this first? {habit}
   - Put it first
   - Leave it as it is
   - Done. First on your roadmap: {habit}.
@@ -150,15 +226,9 @@ The words are in `packages/content/src/today`. This page is made from them by `p
 - It was going in the trash.
 - It was going to be sold.
 - It was going back.
-- Today’s step: one Pause
-- If something tempts you, start here before you decide. You can still take it.
-- Start a Pause
-- Today’s step: one small area
-- A bag, a shelf or a corner. Ten minutes, and you can stop sooner.
-- Pick an area
-- Today’s step: a spot for one thing
-- Pick one thing you’re keeping and choose where it lives.
-- Open your room
-- Today’s step: a clear way
-- Look at one door, path or heater. Moving things aside is enough.
-- Open the safety list
+- A door that opens all the way
+- A clear path to the door
+- Clear stairs
+- Nothing near the stove that burns
+- Open space around the heat
+- A smoke alarm that works

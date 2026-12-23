@@ -4,23 +4,23 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
 
 ## Onramp
 
-- **nav:**
-  - **continue:** Continue
-  - **skip:** Skip this
-  - **stop:**
-    - **title:** Stop for now?
-    - **body:** Your answers are kept. You can pick up from here next time.
-    - **stop:** Stop for now
-    - **stay:** Keep going
+- **stop:**
+  - **title:** Stop for now?
+  - **body:** What you’ve said is kept. Clearing opens on Today from now on, and you can finish this from there.
+  - **stop:** Stop for now
+  - **stay:** Keep going
 - **who:**
+  - **name:** Clearing
   - **title:** Hello. Who is this for?
-  - **body:** Clearing is for anyone who finds it hard to let things go and wants more room to live.
+  - **body:** For anyone who finds it hard to let things go and wants more room to live.
   - **me:** For me
   - **supporter:** For someone I care about
-  - **backup:** I have a backup to bring back
+  - **tempted:** Something is tempting me
+  - **backup:** I have a backup file
 - **about:**
   - **me:**
     - **title:** What Clearing is
+    - **lede:** About five minutes to begin. You can skip any of it.
     - **points:**
       - **1:**
         - **title:** It’s self-help
@@ -45,164 +45,30 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
         - **title:** Your notes stay with you
         - **text:** They’re kept on this phone or computer. Clearing never sends them to the person you care about.
     - **button:** Start the first lesson
-  - **help:** Need someone to call?
-- **wishes:**
-  - **title:** What would you do with a clear room?
-  - **body:** Pick any you like, or write your own.
-  - **options:**
-    - Have someone over for coffee
-    - Cook a real meal
-    - Sleep well in my own bed
-    - Eat at the table
-    - Have family stay the night
-    - Find things when I need them
-    - Get back to a hobby I miss
-    - Feel calm when I come home
-    - Let a repair person in
-  - **why:**
-    - **label:** In your own words
-    - **help:** Clearing can show you this when you’re stuck on a thing.
-    - **placeholder:** For example, I’d like my sister to come and stay
-- **room:**
-  - **title:** Which room matters most to you?
-  - **body:** One is enough for now. You can add more later.
-  - **kinds:**
-    - **kitchen:** Kitchen
-    - **bedroom:** Bedroom
-    - **bathroom:** Bathroom
-    - **living:** Living room
-    - **hall:** Hall or entry
-    - **dining:** Dining room
-    - **office:** Office or spare room
-    - **garage:** Garage or basement
-    - **outside:** Porch or yard
-    - **other:** Another room
-  - **name:**
-    - **label:** What do you call it?
-    - **placeholder:** Such as the back room
-  - **purpose title:** What would you like to use it for?
-  - **purposes:**
-    - **kitchen:**
-      - Cook dinner at the stove
-      - Eat breakfast at the table
-      - Make tea without moving things first
-    - **bedroom:**
-      - Sleep in my bed, lying flat
-      - Get dressed without hunting for clothes
-      - Open the window in the morning
-    - **bathroom:**
-      - Shower whenever I want
-      - Reach the sink and the toilet easily
-      - Let a guest use it
-    - **living:**
-      - Sit on the couch with someone
-      - Have my family over
-      - Watch a movie with my feet up
-    - **hall:**
-      - Walk to the front door without stepping over things
-      - Open the door to a visitor
-      - Come home and hang up my coat
-    - **dining:**
-      - Eat a meal at the table
-      - Have a friend over for dinner
-      - Play cards or do a puzzle
-    - **office:**
-      - Pay bills at the desk
-      - Find a paper when I need it
-      - Have a guest stay the night
-    - **garage:**
-      - Park the car inside
-      - Find a tool when I need it
-      - Use the workbench
-    - **outside:**
-      - Sit outside with a cup of coffee
-      - Walk to my door safely in the dark
-      - Grow a few plants
-    - **other:**
-      - Walk in and use it
-      - Give a guest a place to sleep
-      - Have a place to do something I love
-  - **own:**
-    - **label:** Or write it yourself
-    - **placeholder:** Such as baking bread
-- **comes in:**
-  - **title:** How do things usually come in?
-  - **body:** Pick as many as fit. Free things count as much as bought ones.
-  - **options:**
-    - **bought:**
-      - **label:** I buy them
-      - **detail:** Stores, online, thrift shops, yard sales
-    - **free:**
-      - **label:** They’re free
-      - **detail:** Giveaways, samples, free tables
-    - **gift:**
-      - **label:** People give them to me
-      - **detail:** Presents, things passed down
-    - **found:**
-      - **label:** I find them
-      - **detail:** On the curb, on a walk
-- **sticking:**
-  - **title:** What gets in the way?
-  - **body:** Six short questions. There’s no score. Your answers decide what comes first.
-  - **progress:** Question {n} of {total}
-  - **questions:**
-    - **incoming:** Do things keep coming in?
-    - **deciding:** Is it hard to decide what to do with a thing?
-    - **no place:** Are there things you keep that have no place of their own?
-    - **getting around:** Is it hard, or not safe, to get around at home?
-    - **thread:** Do you start in one spot, then end up in another?
-    - **unaware:** Do things pile up before you notice?
-  - **answers:**
-    - **often:** Often
-    - **sometimes:** Sometimes
-    - **rarely:** Not really
-  - **skip:**
-    - Skip the rest
-    - Skip these questions
-- **safety:**
-  - **title:** A quick look at safety
-  - **body:** Think of your home as it is today. This helps decide what comes first.
-  - **questions:**
-    - **exits:** Can you get out through every outside door?
-    - **paths:** Can you walk from your bed to the front door without stepping over things?
-    - **stove:** Is the stove clear of anything that could burn?
-    - **heaters:** Is there open space around every heater?
-    - **alarms:** Do you have a smoke alarm that works?
-  - **answers:**
-    - **ok:** Yes
-    - **problem:** No
-    - **unsure:** Not sure
-    - **na:** I don’t have one
-  - **note:** Thank you for saying so. Keeping the way clear will come first on your roadmap.
-  - **help:** In danger now? Open Help
-- **try guess:**
+  - **skip all:** Skip all of this
+  - **help:** In danger, or in a crisis? Open Help
+- **try thing:**
   - **title:** Try one small thing
-  - **body:** Pick one thing within reach. Something easy, like a receipt or an empty box. This takes about two minutes.
+  - **body:** Pick one thing within reach. Something easy, like a receipt or an empty box. It takes about two minutes.
   - **thing:**
-    - **label:** What is it? You can skip this.
+    - **label:** What is it? You can leave this empty.
     - **placeholder:** Such as an old receipt
   - **unnamed:** One small thing
-  - **question:** How uncomfortable do you think it will be to decide about it?
   - **button:** I’ve picked one
-  - **skip:** Not today
 - **discomfort:**
   - **low:** not at all
   - **high:** the most I can imagine
+- **try guess:**
+  - **title:** How uncomfortable will it be to decide?
+  - **needs:** Tap the glass, or skip this
 - **try decide:**
   - **title:** Now you decide
-  - **body:** Hold it for a moment. What would you like to do with it? Every answer is fine.
+  - **body:** Hold it for a moment. Every answer is fine.
   - **options:**
-    - **keep:**
-      - **label:** Keep it
-      - **detail:** Put it where it lives
-    - **let go:**
-      - **label:** Let it go
-      - **detail:** Trash, recycling, or give it away
-    - **maybe:**
-      - **label:** Not sure yet
-      - **detail:** Leave it where it is for now
-- **try rate:**
-  - **title:** How was that?
+    - **keep:** Keep it
+    - **let go:** Let it go
+    - **maybe:** Not sure yet
+  - **needs:** Pick one, or skip this
   - **question:** How uncomfortable do you feel now?
 - **try result:**
   - **guess:** Your guess
@@ -217,14 +83,94 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
     - Harder than you guessed
     - You guessed {guess}. It ended at {end}. That’s good to know, and it’s why we start small. You decided.
   - **note:** That was your first practice: guess, decide, notice how it felt.
+- **hope:**
+  - **title:** What would you do with a clear room?
+  - **body:** Pick one, or write your own.
+  - **options:**
+    - Have someone over for coffee
+    - Cook a real meal
+    - Sleep well in my own bed
+    - Get back to a hobby I miss
+    - Let a repair person in
+    - Feel calm when I come home
+  - **own:**
+    - **label:** In your own words
+    - **placeholder:** Such as having my sister to stay
+  - **needs:** Pick one, or skip this
+- **room:**
+  - **title:** Which room matters most to you?
+  - **body:** One is enough for now. You can add more later.
+  - **name:**
+    - **label:** What do you call it?
+    - **placeholder:** Such as the back room
+  - **needs:** Pick a room, or skip this
+- **safety:**
+  - **title:** Can you walk from your bed to a door, and out, without stepping over things?
+  - **body:** A clear way out comes before anything else.
+  - **answers:**
+    - **ok:** Yes
+    - **problem:** No
+    - **unsure:** Not sure
+    - **na:** I don’t have one
+  - **needs:** Pick an answer, or skip this
+  - **note:** Thank you for saying so. Clearing will start with that, one small step at a time.
+  - **help:** In danger now? Open Help
+- **habits:**
+  - **over:** What gets in the way?
+  - **help:** Six short questions. There’s no score. Your answers decide what comes first.
+  - **questions:**
+    - **incoming:** Do things keep coming in?
+    - **deciding:** Is it hard to decide what to do with a thing?
+    - **no place:** Are there things you keep that have no place of their own?
+    - **getting around:** Is it hard to get around at home?
+    - **thread:** Do you start in one spot, then end up in another?
+    - **unaware:** Do things pile up before you notice?
+  - **answers:**
+    - **often:** Often
+    - **sometimes:** Sometimes
+    - **rarely:** Not really
+- **home:**
+  - **over:** About your home
+  - **help:** A few short questions. The ones about safety decide what comes first.
+  - **questions:**
+    - **comes in:** How do things usually come in?
+    - **paths:** Can you walk from your bed to a door, and out, without stepping over things?
+    - **exits:** Can you get out through every outside door?
+    - **stove:** Is the stove clear of anything that could burn?
+    - **heaters:** Is there open space around every heater?
+    - **alarms:** Do you have a smoke alarm that works?
+  - **comes in:**
+    - **help:** Pick as many as fit. Free things count as much as bought ones.
+    - **options:**
+      - **bought:**
+        - **label:** I buy them
+        - **detail:** Stores, online, thrift shops, yard sales
+      - **free:**
+        - **label:** They’re free
+        - **detail:** Giveaways, samples, free tables
+      - **gift:**
+        - **label:** People give them to me
+        - **detail:** Presents, things passed down
+      - **found:**
+        - **label:** I find them
+        - **detail:** On the curb, on a walk
+  - **note:** Thank you for saying so. Keeping the way clear comes first on your roadmap now.
+  - **danger help:** In danger now? Open Help
+- **needs:** Pick an answer, or skip this
 - **roadmap:**
   - **title:** Your roadmap
   - **body:** Five habits, one at a time. This is the one to start with.
   - **again:**
-    - Five habits, one at a time. The big one is the one you’re building now.
-    - Five habits, and from what you’ve written down, all of them are becoming yours.
-  - **settled:** This one is becoming a habit.
-  - **later title:** Later, when you’re ready
+    - Five habits, one at a time. The open one is the one you’re on now.
+    - Five habits, and all of them feel settled. Come back to any of them when you like.
+  - **settle:** This one feels settled
+  - **settled:** You said this one feels settled.
+  - **unsettle:** Work on this again
+  - **said:**
+    - **settled:** Good. You can always come back to it.
+    - **next:** Next: {habit}.
+    - **again:** It’s back on your list.
+  - **undo:** Undo
   - **reasons:**
     - **incoming:** You said things keep coming in.
     - **deciding:** You said it’s hard to decide.
@@ -264,22 +210,3 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
     - **up:** Move up: {habit}
     - **down:** Move down: {habit}
   - **button:** This looks right
-- **reminder:**
-  - **title:** Would you like an evening reminder?
-  - **body:** One short message, at the time you pick, to look back on your day. You can turn it off at any time.
-  - **times:**
-    - 7:00 PM
-    - 8:00 PM
-    - 9:00 PM
-  - **other:** Another time
-  - **earlier:** Earlier
-  - **later:** Later
-  - **permission:** Your phone may ask if Clearing can send you notifications.
-  - **blocked:** Your phone is blocking this, so there’s no reminder for now. You can turn it on later in Clearing’s Settings.
-  - **yes:** Remind me at {time}
-  - **no:** No, thank you
-
-## Pieces used inside the lines above
-
-- name
-- purposes
