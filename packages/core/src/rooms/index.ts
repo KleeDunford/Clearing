@@ -196,6 +196,33 @@ export function toggleStep(data: Data, roomId: Id, stepId: Id, now: Ms): Change[
   }));
 }
 
+/** Ticks off every waiting step with one of these texts, in any room. */
+export function finishSteps(data: Data, texts: readonly string[], now: Ms): Change[] {
+  return markSteps(data, texts, null, now, now);
+}
+
+/** Takes `finishSteps` back: only the ticks it made, at that moment. */
+export function reopenSteps(data: Data, texts: readonly string[], done: Ms, now: Ms): Change[] {
+  return markSteps(data, texts, done, null, now);
+}
+
+function markSteps(
+  data: Data,
+  texts: readonly string[],
+  from: Ms | null,
+  doneAt: Ms | null,
+  now: Ms,
+): Change[] {
+  const hit = (s: Room["steps"][number]) => s.doneAt === from && texts.includes(s.text);
+  return activeRooms(data)
+    .filter((room) => room.steps.some(hit))
+    .flatMap((room) =>
+      change(data, room.id, now, () => ({
+        steps: room.steps.map((s) => (hit(s) ? { ...s, doneAt } : s)),
+      })),
+    );
+}
+
 /**
  * Saves today's rating; rating again the same day replaces it. The glade then looks at the ratings
  * and opens its next part if this room works better than it ever has (I6). That is never undone.

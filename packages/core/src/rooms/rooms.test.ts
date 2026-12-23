@@ -5,10 +5,12 @@ import {
   archivedRooms,
   archiveRoom,
   editRoom,
+  finishSteps,
   latestRating,
   rateRoom,
   ratingsOf,
   removeStep,
+  reopenSteps,
   reorderRooms,
   roomChange,
   roomToRate,
@@ -80,6 +82,20 @@ test("a second tap on the same idea adds nothing, and a finished one can come ro
   expect(d.rooms.a!.steps).toHaveLength(1);
   d = run(d, (d) => toggleStep(d, "a", "1", day(2)), idea("3"));
   expect(d.rooms.a!.steps.map((s) => s.id)).toEqual(["1", "3"]);
+});
+
+test("steps that are done with are ticked off in every room, and older ticks keep their day", () => {
+  const step = (id: string, text: string) => (d: Data) =>
+    addStep(d, "a", { id, text, safety: true }, day(1));
+  const d = run(home("a"), step("1", "Clear the path."), step("2", "Move the rug."), (d) =>
+    toggleStep(d, "a", "2", day(2)),
+  );
+  const texts = ["Clear the path.", "Move the rug."];
+  const after = run(d, (d) => finishSteps(d, texts, day(5)));
+  expect(after.rooms.a!.steps.map((s) => s.doneAt)).toEqual([day(5), day(2)]);
+  expect(finishSteps(after, texts, day(6))).toEqual([]);
+  const back = run(after, (d) => reopenSteps(d, texts, day(5), day(6)));
+  expect(back.rooms.a!.steps.map((s) => s.doneAt)).toEqual([null, day(2)]);
 });
 
 test("a room that isn't there can't be changed or rated", () => {

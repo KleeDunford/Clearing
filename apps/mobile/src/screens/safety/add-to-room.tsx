@@ -1,6 +1,6 @@
 import { safetyWords } from "@clearing/content/safety";
 import { activeRooms, addStep, applyChanges, makeId } from "@clearing/core";
-import type { Change, Id, RoomKind, SafetyItem } from "@clearing/core";
+import type { Change, Room, RoomKind, SafetyItem } from "@clearing/core";
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 import { View } from "react-native";
@@ -27,8 +27,13 @@ interface Props {
   item: SafetyItem;
   open: boolean;
   onClose: () => void;
-  onAdded: (roomId: Id) => void;
 }
+
+/** The first steps that aren't waiting in one of these rooms. */
+export const stepsLeft = (rooms: readonly Room[], fixes: readonly string[]) =>
+  fixes.filter(
+    (fix) => !rooms.some((r) => r.steps.some((s) => s.doneAt === null && s.text === fix)),
+  );
 
 /** Puts some of the first steps on a room's own list, so they come up where the work is. */
 export function AddToRoomSheet(props: Props) {
@@ -39,10 +44,10 @@ export function AddToRoomSheet(props: Props) {
   );
 }
 
-function AddToRoom({ item, onClose, onAdded }: Props) {
+function AddToRoom({ item, onClose }: Props) {
   const words = safetyWords.addToRoom;
-  const { fixes } = safetyWords.items[item];
   const rooms = activeRooms(useData());
+  const [fixes] = useState(() => stepsLeft(rooms, safetyWords.items[item].fixes));
   const [roomId, setRoomId] = useState(
     () => (rooms.find((r) => r.kind === LIKELY[item]) ?? rooms[0])?.id ?? null,
   );
@@ -68,7 +73,6 @@ function AddToRoom({ item, onClose, onAdded }: Props) {
         [],
       );
     void commit(changes);
-    onAdded(room.id);
     onClose();
   };
 
