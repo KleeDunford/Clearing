@@ -199,6 +199,8 @@ const block = (id: string, savesTo: string, options?: string[]) => ({
   savesTo,
   options: options?.map((value) => ({ value, label: `I want ${value}` })),
 });
+const KINDS = ["kitchen", "garage", "bathroom", "unsure"];
+const PATHS = ["clear", "tight", "blocked", "private"];
 /** A course in the shape of the real one, with every kind of answer that is copied elsewhere. */
 export const DAYS: Lesson[] = Array.from({ length: 10 }, (_, i) => ({
   id: `me-${i + 1}`,
@@ -211,6 +213,9 @@ export const DAYS: Lesson[] = Array.from({ length: 10 }, (_, i) => ({
     { id: "c", blocks: i === 2 ? [block("mine", "beliefs", BELIEFS)] : [] },
     { id: "d", blocks: i === 9 ? [block("rule", "ownWords.rule")] : [] },
     { id: "e", blocks: i === 3 ? [block("ways", "profile.acquires", ROUTES)] : [] },
+    { id: "f", blocks: i === 1 ? [block("room", "profile.firstRoom", KINDS)] : [] },
+    { id: "g", blocks: i === 1 ? [block("purpose", "room.purpose")] : [] },
+    { id: "h", blocks: i === 7 ? [block("path", "safety.paths", PATHS)] : [] },
   ],
 }));
 
@@ -575,6 +580,9 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
       mine: some(BELIEFS),
       rule: text(),
       ways: some(ROUTES),
+      room: one(KINDS),
+      purpose: text(),
+      path: one(PATHS),
     };
     const given = Object.fromEntries(
       next.cards
@@ -582,7 +590,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
         .filter(() => chance(0.8))
         .map((b) => [b.id!, answers[b.id as keyof typeof answers]]),
     );
-    if (chance(0.4)) return twice(() => saveCard(data, next, upTo(6), given, now));
+    if (chance(0.4)) return twice(() => saveCard(data, next, upTo(9), given, now));
     const before = data.course[next.id]?.completedAt;
     twice(() => finishDay(data, next, given, now));
     if (before) must(data.course[next.id]!.completedAt === before, "a finished day stays finished");
