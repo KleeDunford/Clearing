@@ -113,7 +113,10 @@ export function DayPage({ date, onChange }: { date: DateKey; onChange?: () => vo
   );
 }
 
-/** What is written on it. The note comes first, or the kinder thought where that is all there is. */
+/**
+ * What is written on it. The note comes first and largest, or a kinder thought they chose to read
+ * again. One they didn't keep stands in its place further down: some of those are hard on them.
+ */
 function Page({ day, sorts }: { day: Reflection; sorts: SortSession[] }) {
   const data = useData();
   const out = useTakeOutList();
@@ -121,6 +124,7 @@ function Page({ day, sorts }: { day: Reflection; sorts: SortSession[] }) {
   const reframe = { in: "reframe" } as const;
   const note = day.learned || out.was(learned);
   const thought = day.reframe || out.was(reframe);
+  const kept = !note && day.reframe && day.keepThought;
   const cameIn = out.with("cameIn", day.cameIn);
   const wentOut = out.with("wentOut", day.wentOut);
   return (
@@ -129,13 +133,13 @@ function Page({ day, sorts }: { day: Reflection; sorts: SortSession[] }) {
         <Own line={learned} said={day.learned}>
           <First>{day.learned}</First>
         </Own>
-      ) : thought ? (
+      ) : kept ? (
         <Own line={reframe} said={day.reframe}>
           <First>{day.reframe}</First>
         </Own>
       ) : null}
       <View style={styles.facts}>
-        {saysQuiet(day) && <T>{history.quiet}</T>}
+        {saysQuiet(day) && !sorts.length && !day.urgesRidden && <T>{history.quiet}</T>}
         {cameIn.length > 0 && (
           <Margin label={words.cameIn}>
             {cameIn.map((t) => (
@@ -182,7 +186,7 @@ function Page({ day, sorts }: { day: Reflection; sorts: SortSession[] }) {
           )}
         </View>
       ))}
-      {note && thought ? (
+      {thought && !kept ? (
         <View>
           <Label>{words.thought}</Label>
           <Own line={reframe} said={day.reframe}>

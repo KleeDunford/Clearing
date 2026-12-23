@@ -47,7 +47,6 @@ export const history = {
   },
 
   edit: "Change what you wrote",
-  closed: "This day is closed, so it’s here to read.",
   /** One line of their own words, on any day. The rest of the day stays. */
   takeOut: {
     button: "Take out a line",

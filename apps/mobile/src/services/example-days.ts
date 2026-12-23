@@ -314,7 +314,12 @@ const EVENINGS: (
   { feelings: ["sad", "proud"], dayRating: 3, learned: "I can be sad and still do it" },
   { feelings: ["overwhelmed"], dayRating: 2 },
   { feelings: ["calm"], dayRating: 4 },
-  { feelings: ["sad"], dayRating: 2, reframe: "The letters stay. That’s allowed." },
+  {
+    feelings: ["sad"],
+    dayRating: 2,
+    reframe: "The letters stay. That’s allowed.",
+    keepThought: true,
+  },
   { feelings: ["calm", "hopeful"], dayRating: 4 },
   { feelings: ["proud"], dayRating: 5, learned: "The feeling goes down by itself" },
   null,

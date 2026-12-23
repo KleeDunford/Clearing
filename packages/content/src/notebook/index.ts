@@ -41,8 +41,6 @@ export const notebookWords = {
   saved: "Saved.",
   remove: "Delete",
   removed: "Deleted.",
-  /** For a screen reader, where a page has several: "Delete: Mom’s gray coat". */
-  about: (what: string, whose: string) => (whose ? `${what}: ${whose}` : what),
   /** Under a long list, for the next few. */
   older: "Turn to older pages",
   /** Over the empty part of the notebook. */

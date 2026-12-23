@@ -30,7 +30,7 @@ export const privacy: {
       heading: "What Clearing keeps",
       items: [
         "What you said when you started, and your answers in the lessons",
-        "Your look-backs: what came in, what went out, and how the day felt",
+        "Your look-backs: what came in, what went out, how the day felt, and what you wrote about it",
         "Your Pauses, your sorting and your Maybe boxes",
         "Your rooms and how well you can use them",
         "Your safety list and monthly checks",
