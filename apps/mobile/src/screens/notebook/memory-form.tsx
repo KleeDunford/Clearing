@@ -20,6 +20,7 @@ export function MemoryForm({ id }: { id: Id }) {
   const [item, setItem] = useState(before?.item ?? "");
   const [sentence, setSentence] = useState(before?.sentence ?? "");
   const [photoId, setPhotoId] = useState(before?.photoId ?? null);
+  const [adding, setAdding] = useState(false);
   const savedPhoto = before?.photoId ?? null;
   const blank = !item.trim() && !sentence.trim() && !photoId;
 
@@ -49,12 +50,20 @@ export function MemoryForm({ id }: { id: Id }) {
       changed={
         item !== (before?.item ?? "") ||
         sentence !== (before?.sentence ?? "") ||
-        photoId !== savedPhoto
+        photoId !== savedPhoto ||
+        adding
       }
+      busy={adding}
       onSave={save}
       onLeave={dropAndLeave}
     >
-      <PhotoField id={photoId} item={item} onChange={setPhotoId} savedId={savedPhoto} />
+      <PhotoField
+        id={photoId}
+        item={item}
+        onChange={setPhotoId}
+        savedId={savedPhoto}
+        onBusy={setAdding}
+      />
       <Field
         label={words.itemLabel}
         placeholder={words.itemPlaceholder}

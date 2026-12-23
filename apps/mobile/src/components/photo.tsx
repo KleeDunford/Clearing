@@ -40,11 +40,14 @@ export function PhotoField({
   item,
   onChange,
   savedId = null,
+  onBusy,
 }: {
   id: Id | null;
   item: string;
   onChange: (id: Id | null) => void;
   savedId?: Id | null;
+  /** True while a photo is on its way in, which can take a few seconds. Saving then would miss it. */
+  onBusy?: (busy: boolean) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<"full" | "unreadable" | null>(null);
@@ -55,10 +58,12 @@ export function PhotoField({
   };
   const add = async (from: "camera" | "library") => {
     setBusy(true);
+    onBusy?.(true);
     setProblem(null);
     setOpenSettings(null);
     const result = await addPhoto(from);
     setBusy(false);
+    onBusy?.(false);
     if (result.status === "added") {
       drop();
       onChange(result.id);

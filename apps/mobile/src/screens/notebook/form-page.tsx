@@ -15,6 +15,7 @@ export function FormPage({
   saveLabel,
   missing,
   changed,
+  busy,
   onSave,
   onLeave,
   children,
@@ -25,6 +26,8 @@ export function FormPage({
   /** What to say when Save is pressed too early. Null when it can be saved. */
   missing?: string | null;
   changed: boolean;
+  /** Something is still on its way in, such as a photo. Save waits for it. */
+  busy?: boolean;
   onSave: () => void;
   onLeave: () => void;
   children: ReactNode;
@@ -54,7 +57,11 @@ export function FormPage({
               {missing}
             </T>
           ) : null}
-          <Button label={saveLabel} onPress={() => (missing ? setTooEarly(true) : onSave())} />
+          <Button
+            label={saveLabel}
+            busy={busy}
+            onPress={() => (missing ? setTooEarly(true) : onSave())}
+          />
         </>
       }
     >

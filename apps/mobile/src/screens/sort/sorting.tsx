@@ -31,7 +31,9 @@ export function SortingStep({ draft, move }: StepProps) {
 
   return (
     <>
-      <T as="heading">{words.how}</T>
+      <T as="heading" accessibilityRole="text">
+        {words.how}
+      </T>
       <View>
         {PILES.map(({ pile, art }, i) => (
           <View

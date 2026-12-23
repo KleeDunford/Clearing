@@ -48,7 +48,7 @@ export const maybeWords = {
     labelLabel: "What do you want to call it?",
     labelPlaceholder: "Such as spare cables",
     whereLabel: "Where are you putting it?",
-    wherePlaceholder: "Such as the hall closet",
+    wherePlaceholder: "Such as the closet",
     dateLabel: "When do you want to be asked about it?",
     month: "In 30 days",
     ownDate: "Pick a day",
