@@ -3,14 +3,18 @@ import { patchMain, profileOf, settingsOf } from "@clearing/core";
 import type { Settings } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import type { ComponentProps } from "react";
 import { Platform } from "react-native";
-import { Screen } from "@/components";
+import { Icon, Screen } from "@/components";
+import type { IconName } from "@/components";
+import { Line, Lines } from "@/components/lines";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 import { isSyncConfigured, useSync } from "@/services/sync";
+import { useTheme } from "@/theme";
 import { Erase, Erased } from "./erase";
 import { Look } from "./look";
-import { LinkRow, Rows, SwitchRow } from "./parts/rows";
+import { Rows, SwitchRow } from "./parts/rows";
 import { calendarDay } from "./parts/save-file";
 import { Section } from "./parts/section";
 import { Who } from "./who";
@@ -63,10 +67,10 @@ function Pages({ mine, settings }: { mine: boolean; settings: Settings }) {
   const on = [settings.reminder, settings.nudge].filter((r) => r.on && r.weekdays.length);
   const signedIn = sync.state !== "signedOut" && sync.state !== "codeSent";
   return (
-    <Rows>
-      <LinkRow {...pages.help} icon="life-buoy" onPress={() => router.push("/help")} />
+    <Lines>
+      <PageLine {...pages.help} icon="life-buoy" onPress={() => router.push("/help")} />
       {mine && (
-        <LinkRow
+        <PageLine
           icon="bell"
           title={pages.reminders.title}
           detail={
@@ -78,7 +82,7 @@ function Pages({ mine, settings }: { mine: boolean; settings: Settings }) {
           onPress={() => router.push("/settings/reminders")}
         />
       )}
-      <LinkRow
+      <PageLine
         icon="save"
         title={pages.backup.title}
         detail={
@@ -89,7 +93,7 @@ function Pages({ mine, settings }: { mine: boolean; settings: Settings }) {
         onPress={() => router.push("/settings/backup")}
       />
       {isSyncConfigured && (
-        <LinkRow
+        <PageLine
           icon="user"
           title={pages.account.title}
           detail={
@@ -102,10 +106,18 @@ function Pages({ mine, settings }: { mine: boolean; settings: Settings }) {
           onPress={() => router.push("/settings/account")}
         />
       )}
-      <LinkRow {...pages.privacy} icon="lock" onPress={() => router.push("/settings/privacy")} />
-      <LinkRow {...pages.about} icon="feather" onPress={() => router.push("/settings/about")} />
-    </Rows>
+      <PageLine {...pages.privacy} icon="lock" onPress={() => router.push("/settings/privacy")} />
+      <PageLine {...pages.about} icon="feather" onPress={() => router.push("/settings/about")} />
+    </Lines>
   );
+}
+
+function PageLine({
+  icon,
+  ...line
+}: { icon: IconName } & Omit<ComponentProps<typeof Line>, "art">) {
+  const { color } = useTheme();
+  return <Line {...line} art={<Icon name={icon} color={color.brand} />} />;
 }
 
 /**

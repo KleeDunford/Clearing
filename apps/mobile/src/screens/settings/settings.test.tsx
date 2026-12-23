@@ -61,7 +61,7 @@ it("saves a file, erases everything, and brings it all back", async () => {
 it("shows a supporter only what is for them", async () => {
   await write({ audience: "supporter" });
   await render(<SettingsScreen />);
-  expect(screen.getByRole("link", { name: new RegExp(words.pages.help.title) })).toBeTruthy();
+  expect(screen.getByRole("button", { name: new RegExp(words.pages.help.title) })).toBeTruthy();
   expect(screen.queryByText(words.daily.heading)).toBeNull();
   expect(screen.queryByText(words.pages.reminders.title)).toBeNull();
 });
