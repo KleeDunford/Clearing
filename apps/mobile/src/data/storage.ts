@@ -28,9 +28,16 @@ function placeOf(key: string): { collection: CollectionName; id: string } | null
   return key.startsWith(PREFIX) && collection ? { collection, id: rest.slice(slash + 1) } : null;
 }
 
-/** The keys that couldn't be read as records, until something else is saved there. */
-const unread = new Set<string>();
-export const unreadCount = () => unread.size;
+/** What is under META_KEY. */
+interface Meta {
+  /** The SCHEMA_VERSION of what is here. */
+  schema: number;
+  /** The keys that couldn't be read as records, each with the version that wrote it. */
+  unread?: Record<string, number>;
+}
+let meta: Meta = { schema: SCHEMA_VERSION };
+/** How many records couldn't be read, until something else is saved there. */
+export const unreadCount = () => Object.keys(meta.unread ?? {}).length;
 
 export interface Loaded {
   data: Data;
@@ -40,33 +47,35 @@ export interface Loaded {
 
 /** Reads everything, and brings it up to today's shapes first if an older version wrote it. */
 export async function loadAll(migrations = MIGRATIONS, current = SCHEMA_VERSION): Promise<Loaded> {
-  unread.clear();
+  meta = { schema: current };
   let wanted: string[];
   try {
     wanted = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(PREFIX));
   } catch {
     return { data: emptyData(), durable: false };
   }
-  const savedBy = await savedSchema();
+  const before = await savedMeta();
   const changes: Change[] = [];
-  const aside: [string, string][] = [];
+  const older: Change[] = [];
+  const unread: [string, number][] = [];
   for (const [key, raw] of await readKeys(wanted)) {
-    const change = read(key, raw, savedBy, migrations, current);
-    if (change) changes.push(change);
-    else {
-      unread.add(key);
-      if (raw) aside.push([ASIDE + key.slice(PREFIX.length), raw]);
-    }
+    // Kept for each that can't be read: a step made for its version mustn't meet a later one.
+    const version = before.unread?.[key] ?? before.schema;
+    const change = read(key, raw, version, migrations, current);
+    if (change) {
+      changes.push(change);
+      if (version < current) older.push(change);
+    } else unread.push([key, version]);
   }
+  // The version goes up once every record has its new shape, so that a start that was cut short is
+  // done again. It never goes down: an older copy of the app may still be open in a tab.
+  meta = { schema: before.schema };
+  if (unread.length) meta.unread = Object.fromEntries(unread);
   let saves = true;
   try {
-    // The version is written last, and never goes down: until every record has its new shape, the
-    // next start does this again. A better step may read then what this one couldn't.
-    if (savedBy < current) await saveChanges(changes);
-    const schema = unread.size ? savedBy : Math.max(savedBy, current);
-    await AsyncStorage.setItem(META_KEY, JSON.stringify({ schema }));
-    // A new record may take the place of one that can't be read, such as the glade.
-    if (aside.length) await AsyncStorage.multiSet(aside);
+    await saveChanges(older);
+    meta.schema = Math.max(before.schema, current);
+    await saveMeta();
   } catch {
     saves = false;
   }
@@ -77,15 +86,15 @@ export async function loadAll(migrations = MIGRATIONS, current = SCHEMA_VERSION)
   };
 }
 
-/** The SCHEMA_VERSION that wrote what is here. */
-async function savedSchema(): Promise<number> {
+async function savedMeta(): Promise<Meta> {
   try {
-    const { schema } = JSON.parse((await AsyncStorage.getItem(META_KEY)) ?? "{}");
-    return Number.isInteger(schema) && schema > 0 ? schema : 1;
+    const saved = JSON.parse((await AsyncStorage.getItem(META_KEY)) ?? "{}") as Meta;
+    return Number.isInteger(saved.schema) && saved.schema > 0 ? saved : { schema: 1 };
   } catch {
-    return 1;
+    return { schema: 1 };
   }
 }
+const saveMeta = () => AsyncStorage.setItem(META_KEY, JSON.stringify(meta));
 
 /** One value that can't be fetched mustn't take the others with it. */
 async function readKeys(keys: readonly string[]): Promise<(readonly [string, string | null])[]> {
@@ -135,9 +144,21 @@ export async function saveChanges(changes: readonly Change[]): Promise<void> {
     if (change.value === null) gone.push(key);
     else sets.push([key, JSON.stringify(change.value)]);
   }
+  const over = [...last.keys()].filter((key) => meta.unread && key in meta.unread);
+  for (const key of over) await putAside(key);
   if (sets.length) await AsyncStorage.multiSet(sets);
   if (gone.length) await AsyncStorage.multiRemove(gone);
-  for (const key of last.keys()) unread.delete(key);
+  if (!over.length) return;
+  for (const key of over) delete meta.unread![key];
+  if (!unreadCount()) delete meta.unread;
+  await saveMeta();
+}
+
+/** A copy of what can't be read, before something new takes its place. The first copy stays. */
+async function putAside(key: string) {
+  const copy = ASIDE + key.slice(PREFIX.length);
+  const raw = await AsyncStorage.getItem(key).catch(() => null);
+  if (raw && !(await AsyncStorage.getItem(copy))) await AsyncStorage.setItem(copy, raw);
 }
 
 /**
@@ -160,5 +181,5 @@ export function onOtherTab(listener: (change: Change) => void) {
 export async function eraseEverything(): Promise<void> {
   const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith("clearing"));
   if (keys.length) await AsyncStorage.multiRemove([...keys]);
-  unread.clear();
+  delete meta.unread;
 }

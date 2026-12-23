@@ -93,9 +93,14 @@ test("one value the phone can't fetch doesn't keep the app from opening", async 
     keys.includes(keyOf("b")) ? Promise.reject(new Error("row too big")) : get(keys),
   );
   const store = await opened();
-  disk.multiGet.mockImplementation(get);
   expect(texts(store)).toEqual(["a"]);
   expect(store.getState()).toMatchObject({ ready: true, unreadable: 1 });
+
+  disk.getItem.mockRejectedValueOnce(new Error("row too big"));
+  await store.commit([put("ownWords", words("b", "again"))]);
+  disk.multiGet.mockImplementation(get);
+  expect(store.getState()).toMatchObject({ saveFailed: false, unreadable: 0 });
+  expect(await kept("b")).toBe("again");
 });
 
 test("records from an older version are brought up to date, once, and never back down", async () => {
