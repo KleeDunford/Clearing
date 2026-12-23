@@ -32,6 +32,7 @@ import type {
   Ms,
   OwnWords,
   Profile,
+  Room,
   RoomKind,
   Route,
   SafetyAnswer,
@@ -336,8 +337,18 @@ function copyAnswers(data: Data, day: Lesson, answers: LessonAnswers, now: Ms): 
   return all;
 }
 
-/** The room a lesson added, for as long as nothing has been done in it. */
+/** The room a lesson added. */
 const NEW_ROOM = "course:room";
+
+/** True while nothing has been done in it: another answer then changes it, or takes it away. */
+function stillBlank(data: Data, room: Room): boolean {
+  if (room.id !== NEW_ROOM) return false;
+  return !room.purpose && !room.steps.length && !ratingsOf(data, room.id).length;
+}
+
+/** Their own rooms, to offer by name when a lesson asks which one. */
+export const roomsToOffer = (data: Data): Room[] =>
+  activeRooms(data).filter((room) => !stillBlank(data, room));
 
 /**
  * The room to start with: one of theirs, or a kind of room, which is added if there is none like
@@ -351,7 +362,7 @@ function startWith(
 ): Change[] {
   const rooms = activeRooms(data);
   const added = rooms.find((r) => r.id === NEW_ROOM);
-  const blank = added && !added.purpose && !added.steps.length && !ratingsOf(data, added.id).length;
+  const blank = added && stillBlank(data, added);
   const mine =
     rooms.find((r) => r.id === picked) ??
     rooms.find((r) => r.kind === picked && !(blank && r === added));

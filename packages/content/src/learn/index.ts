@@ -20,9 +20,11 @@ const inWords = (count: number) => numbers[count] ?? String(count);
 
 export const learnWords = {
   title: "Learn",
-  /** Above the lesson that is open now. */
-  now: { open: "Today’s lesson", inProgress: "Where you stopped" },
-  minutes: (n: number) => `About ${n} minutes`,
+  /** Over the title of the lesson that is suggested now. */
+  now: {
+    open: (minutes: number) => `Today’s lesson, about ${minutes} minutes`,
+    inProgress: "Where you stopped",
+  },
   start: "Start the lesson",
   resume: "Keep going",
   /** Under the lesson that is suggested: why this one. Nothing for one they are in already. */
@@ -75,6 +77,8 @@ export const learnWords = {
 export const lessonWords = {
   /** Before the example in an empty box, so nobody takes it for something they wrote. */
   example: (text: string) => `For example: ${text}`,
+  /** The way out of an address that has no lesson. */
+  all: "See the lessons",
 
   /** The sorting practice. */
   game: {

@@ -1,0 +1,78 @@
+import type { CardBlock } from "@clearing/content/course";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { size, useRoom } from "@/theme";
+import { asPills } from "./blocks/pick";
+
+const FULL = 190;
+/** On a smaller phone, or with more to read. */
+const LESS = 140;
+
+/** How wide a letter is on average, for body text. Measured on the page, with its ragged edge. */
+const LETTER = 9.5;
+const lines = (text: string, width: number, letter = LETTER) =>
+  Math.ceil((text.length * letter) / width);
+
+/** About how tall a block will be, in points at the usual text size. A little too much is fine. */
+function heightOf(block: CardBlock, width: number): number {
+  switch (block.type) {
+    case "text":
+      return lines(block.text, width) * 28;
+    case "items":
+      return block.items.reduce((sum, item) => sum + lines(item, width - 28) * 28 + 12, -12);
+    case "key":
+      return lines(block.text, width, 11.5) * 30 + 20;
+    case "example":
+      return lines(block.text, width - 36) * 28 + 72;
+    case "wrote":
+      return 100;
+    case "told":
+      return 90;
+    case "pick": {
+      const said = Math.max(0, ...block.options.map((o) => (o.reply ?? block.reply ?? "").length));
+      const reply = Math.ceil((said * 8.6) / width) * 25;
+      const across = block.options.reduce((sum, o) => sum + o.label.length * 9 + 54, 0);
+      const answers = asPills(block)
+        ? Math.ceil((across * 1.15) / width) * 58
+        : block.options.reduce((sum, o) => sum + lines(o.label, width - 40) * 28 + 28, 0);
+      return lines(block.question, width) * 26 + 12 + answers + reply;
+    }
+    case "write":
+      return 150 + (block.help ? lines(block.help, width, 8.6) * 24 : 0);
+    case "rate":
+      return 340;
+    case "twoSides":
+      return 320;
+    case "sortGame":
+      return 480;
+    case "tool":
+      return 64;
+  }
+}
+
+/** The bar at the top, the lesson's name and a title, the edges of the buttons, and the gaps. */
+const BAR = 56 + 8;
+const OVER = 24 + 4;
+const BUTTONS = 12 + 16;
+const BUTTON = 56 + 8;
+
+/**
+ * How tall the drawing of a card can be, or 0. It goes under the title and takes the room the words
+ * leave, so the last answer, and what is said back, are on the screen with it. When there is not
+ * enough left it steps aside, and the title stays where it is.
+ */
+export function usePicture(): (
+  title: string,
+  blocks: readonly CardBlock[],
+  buttons: number,
+) => number {
+  const { width: across, height, scale } = useRoom();
+  const { top, bottom } = useSafeAreaInsets();
+  const width = Math.min(across, size.page) - (2 * size.margin) / scale;
+  return (title, blocks, buttons) => {
+    const words = blocks.reduce((sum, block) => sum + heightOf(block, width) + 16, 0);
+    const taken = (OVER + lines(title, width, 14) * 36 + 28 + words) * scale;
+    const edges = top + BAR + BUTTONS + buttons * BUTTON + bottom;
+    const left = height * scale - edges - taken;
+    return left >= FULL ? FULL : left >= LESS ? LESS : 0;
+  };
+}

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
-import { openingAnswers } from "./answers";
+import { opening } from "./answers";
 import type { Answer } from "./answers";
 
 /** Long enough not to save at every letter, short enough that nothing typed is lost. */
@@ -21,7 +21,7 @@ export function useLesson(day: CourseDay) {
       rereading,
       // A finished lesson is read from the start.
       index: rereading ? 0 : Math.min(progress?.cardIndex ?? 0, day.cards.length - 1),
-      answers: openingAnswers(data, day),
+      ...opening(data, day),
     };
   });
   const [index, setIndex] = useState(opened.index);
@@ -91,5 +91,6 @@ export function useLesson(day: CourseDay) {
     };
   }, [actions]);
 
-  return { index, answers, finished, rereading: opened.rereading, ...actions };
+  const { told, rereading } = opened;
+  return { index, answers, told, finished, rereading, ...actions };
 }
