@@ -1,6 +1,6 @@
 # Build brief
 
-Read this first, then your work package. It is the contract between everyone building Clearing. The *why* is in `docs/design/system.md` (features S1–S13, rewards I1–I7, safety X1–X6) and `docs/research/evidence.md` (F1–F20). Where this brief or `docs/decisions/0001-build-choices.md` differs from the design, this brief wins.
+Read this first, then your work package. It is the contract between everyone building Clearing. The *why* is in `docs/design/system.md` (features S1–S13, rewards I1–I7, safety X1–X6) and `docs/research/evidence.md` (F1–F20). Where this brief or `docs/decisions/0001-build-choices.md` differs from the design, they win.
 
 Dashwood (`/home/user/Dashwood`, read-only) is the reference for patterns. Copy an idea, not a file, unless the file is pure rules. Never edit it.
 
@@ -83,4 +83,4 @@ supabase           Optional backup. The app runs without it.
 - **Flowers:** `bluebells`, `primroses`, `poppies`, `heather`.
 - **Course days:** `me-1` … `me-10`, `supporter-1` … `supporter-4`.
 - **Habits** (`HabitKey`): `reflect` look back each evening · `pause` pause before bringing something in · `sort` practise letting go · `place` give what stays a home · `safe` keep the way clear.
-- **Routes:** `/` Today, `/learn`, `/rooms`, `/patterns`, `/glade`, `/welcome`, `/tools`, `/course/[id]`, `/pause`, `/pause/waiting`, `/sort`, `/maybe`, `/maybe/[id]`, `/reframes`, `/reflect/[date]`, `/history`, `/notebook`, `/room/[id]` (`new` to add one), `/safety`, `/check-in`, `/help`, `/share`, `/settings`, `/settings/reminders|backup|privacy|about|account`.
+- **Routes:** `/` Today, `/learn`, `/rooms`, `/patterns`, `/glade`, `/welcome`, `/tools`, `/roadmap`, `/course/[id]`, `/pause`, `/pause/waiting`, `/sort`, `/maybe`, `/maybe/[id]`, `/reframes`, `/reflect/[date]`, `/history`, `/notebook`, `/room/[id]` (`new` to add one), `/safety`, `/check-in`, `/help`, `/share`, `/settings`, `/settings/reminders|backup|privacy|about|account`.
