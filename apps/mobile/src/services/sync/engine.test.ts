@@ -1,0 +1,322 @@
+import { newSyncState, patchMain, put, remove, runSync } from "@clearing/core";
+import type { OwnWords, SyncState } from "@clearing/core";
+import { fakeServer } from "@clearing/core/sync/fake-server";
+import type { FakeServer } from "@clearing/core/sync/fake-server";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AppState } from "react-native";
+import { createStore } from "@/data/store";
+import { createSync, SAVED_KEY } from "./engine";
+import { SyncError } from "./remote";
+import type { Remote, SyncProblem } from "./remote";
+
+const NOW = Date.parse("2027-01-05T20:00:00Z");
+const note = (id: string, text = id, at = NOW): OwnWords => ({
+  id,
+  createdAt: at,
+  updatedAt: at,
+  kind: "rule",
+  text,
+  belief: null,
+});
+
+let clock: number;
+let server: FakeServer;
+/** Set to make every call fail this way. */
+let broken: SyncProblem | null;
+let accountId: string;
+let calls: string[];
+let changeAppState: (state: string) => void;
+
+const remote = (): Remote => {
+  const go = async <T>(name: string, work: () => T | Promise<T>): Promise<T> => {
+    calls.push(name);
+    await new Promise((done) => setTimeout(done, 50)); // The network takes a moment.
+    if (broken) throw new SyncError(broken);
+    return work();
+  };
+  return {
+    pull: (after, limit) => go("pull", () => server.pull(after, limit)),
+    push: (rows) => go("push", () => server.push(rows)),
+    sendCode: (email) => go(`sendCode ${email}`, () => {}),
+    verifyCode: (email, code) =>
+      go(`verifyCode ${code}`, () => {
+        if (code !== "123456") throw new SyncError("badCode");
+        return { id: accountId, email };
+      }),
+    checkSignedIn: () => go("checkSignedIn", () => {}),
+    signOut: (everywhere) => go(`signOut ${everywhere ? "everywhere" : "here"}`, () => {}),
+    deleteRecords: () => go("deleteRecords", () => server.rows.clear()),
+    deleteAccount: () => go("deleteAccount", () => server.rows.clear()),
+  };
+};
+
+const clearSession = jest.fn(async () => {});
+async function openApp() {
+  const store = createStore();
+  await store.load();
+  const open = jest.fn(async () => remote());
+  const sync = createSync({ store, now: () => clock, open, clearSession });
+  const started = sync.start();
+  await jest.advanceTimersByTimeAsync(1000);
+  await started;
+  return { store, sync, open };
+}
+type App = Awaited<ReturnType<typeof openApp>>;
+const settle = <T>(work: Promise<T>) =>
+  Promise.all([work, jest.advanceTimersByTimeAsync(1000)]).then(([result]) => result);
+async function signIn({ sync }: App) {
+  await settle(sync.sendCode("ann@example.com"));
+  return settle(sync.verifyCode("123 456"));
+}
+const online = () => [...server.rows.values()].filter((r) => !r.deleted).map((r) => r.id);
+
+/** Another device on the same account. */
+function tablet() {
+  const store = createStore();
+  let state: SyncState = newSyncState();
+  return {
+    store,
+    sync: () =>
+      runSync({
+        server,
+        getState: () => state,
+        setState: (next) => void (state = next),
+        getData: store.getData,
+        commit: (changes) => store.commit(changes, { remote: true }),
+        save: async () => {},
+      }),
+  };
+}
+
+beforeEach(async () => {
+  jest.useFakeTimers();
+  await AsyncStorage.clear();
+  clock = NOW;
+  server = fakeServer(() => clock);
+  broken = null;
+  accountId = "ann";
+  calls = [];
+  clearSession.mockClear();
+  jest.spyOn(AppState, "addEventListener").mockImplementation((_, listener) => {
+    changeAppState = listener as (state: string) => void;
+    return { remove() {} } as ReturnType<typeof AppState.addEventListener>;
+  });
+});
+afterEach(() => jest.useRealTimers());
+
+test("until someone signs in, the backend is never opened", async () => {
+  const { store, sync, open } = await openApp();
+  void store.commit([put("ownWords", note("a"))]);
+  changeAppState("background");
+  changeAppState("active");
+  await jest.advanceTimersByTimeAsync(120_000);
+  expect(open).not.toHaveBeenCalled();
+  expect(sync.getStatus()).toMatchObject({ state: "signedOut", problem: null });
+});
+
+test("signing in copies what is here, then each change a few seconds after it is made", async () => {
+  const app = await openApp();
+  const { store, sync } = app;
+  await store.commit([
+    put("ownWords", note("a")),
+    patchMain(store.getData(), "settings", { discreet: true }, NOW),
+  ]);
+  await settle(sync.sendCode(" ann@example.com "));
+  expect(sync.getStatus()).toMatchObject({ state: "codeSent", email: "ann@example.com" });
+  expect(await settle(sync.verifyCode("123 456"))).toBe(true);
+  expect(sync.getStatus()).toMatchObject({ state: "upToDate", lastSyncedAt: NOW });
+  expect(online()).toEqual(["a"]);
+
+  void store.commit([put("ownWords", note("b"))]);
+  void store.commit([remove("ownWords", "a")]);
+  expect(online()).toEqual(["a"]);
+  await jest.advanceTimersByTimeAsync(5000);
+  expect(online()).toEqual(["b"]);
+});
+
+test("a change is sent at once when the app goes to the background", async () => {
+  const app = await openApp();
+  await signIn(app);
+  void app.store.commit([put("ownWords", note("a"))]);
+  changeAppState("background");
+  await jest.advanceTimersByTimeAsync(500);
+  expect(online()).toEqual(["a"]);
+});
+
+test("what another device wrote arrives on return to the app, and is not sent back", async () => {
+  const app = await openApp();
+  await signIn(app);
+  const other = tablet();
+  await other.store.commit([put("ownWords", note("a", "From the tablet"))]);
+  await other.sync();
+  const committed = jest.fn();
+  app.store.onCommit(committed);
+  clock += 5 * 60_000;
+  calls = [];
+  changeAppState("active");
+  await jest.advanceTimersByTimeAsync(10_000);
+  expect(app.store.getData().ownWords.a!.text).toBe("From the tablet");
+  expect(committed).not.toHaveBeenCalled();
+  expect(calls).toEqual(["pull"]);
+  // And stays after a restart.
+  expect((await openApp()).store.getData().ownWords.a!.text).toBe("From the tablet");
+});
+
+test("no connection: says so, keeps everything, and goes on by itself", async () => {
+  const app = await openApp();
+  await signIn(app);
+  broken = "offline";
+  void app.store.commit([put("ownWords", note("a"))]);
+  await jest.advanceTimersByTimeAsync(5000);
+  expect(app.sync.getStatus()).toMatchObject({ state: "offline", problem: "offline" });
+  broken = null;
+  await jest.advanceTimersByTimeAsync(61_000);
+  expect(app.sync.getStatus().state).toBe("upToDate");
+  expect(online()).toEqual(["a"]);
+});
+
+test("closing the app offline loses nothing, deletions included", async () => {
+  const app = await openApp();
+  await signIn(app);
+  void app.store.commit([put("ownWords", note("a")), put("ownWords", note("b"))]);
+  await jest.advanceTimersByTimeAsync(5000);
+  broken = "offline";
+  void app.store.commit([remove("ownWords", "a"), put("ownWords", note("c"))]);
+  await jest.advanceTimersByTimeAsync(100);
+  broken = null;
+  const again = await openApp();
+  expect(again.sync.getStatus()).toMatchObject({ state: "upToDate", email: "ann@example.com" });
+  expect(online().sort()).toEqual(["b", "c"]);
+});
+
+test("mistakes while signing in are named, and can be tried again", async () => {
+  const { sync } = await openApp();
+  expect(await sync.sendCode("ann")).toBe(false);
+  expect(sync.getStatus()).toMatchObject({ state: "signedOut", problem: "badEmail" });
+  expect(calls).toEqual([]);
+  broken = "tooManyTries";
+  expect(await settle(sync.sendCode("ann@example.com"))).toBe(false);
+  expect(sync.getStatus()).toMatchObject({ state: "signedOut", problem: "tooManyTries" });
+  broken = null;
+  await settle(sync.sendCode("ann@example.com"));
+  expect(await settle(sync.verifyCode("999999"))).toBe(false);
+  expect(sync.getStatus()).toMatchObject({ state: "codeSent", problem: "badCode" });
+  sync.cancelCode();
+  expect(sync.getStatus()).toMatchObject({ state: "signedOut", email: "ann@example.com" });
+  await settle(sync.sendCode("ann@example.com"));
+  expect(await settle(sync.verifyCode("123456"))).toBe(true);
+});
+
+test("signing out works offline, keeps every record, and nothing more is copied", async () => {
+  const app = await openApp();
+  await signIn(app);
+  void app.store.commit([put("ownWords", note("a"))]);
+  await jest.advanceTimersByTimeAsync(5000);
+  broken = "offline";
+  const leaving = app.sync.signOut();
+  await jest.advanceTimersByTimeAsync(0);
+  expect(app.sync.getStatus().state).toBe("signedOut"); // At once, not after the network answers.
+  await settle(leaving);
+  expect(clearSession).toHaveBeenCalled();
+  broken = null;
+  void app.store.commit([put("ownWords", note("b"))]);
+  await jest.advanceTimersByTimeAsync(60_000);
+  expect(Object.keys(app.store.getData().ownWords)).toEqual(["a", "b"]);
+  expect(online()).toEqual(["a"]);
+  expect((await openApp()).sync.getStatus().state).toBe("signedOut");
+});
+
+test("signing out while a copy is running stops it", async () => {
+  const app = await openApp();
+  await signIn(app);
+  const other = tablet();
+  await other.store.commit([put("ownWords", note("late"))]);
+  await other.sync();
+  void app.sync.syncNow();
+  await jest.advanceTimersByTimeAsync(10);
+  await settle(app.sync.signOut());
+  expect(app.store.getData().ownWords).toEqual({});
+  expect(app.sync.getStatus().state).toBe("signedOut");
+});
+
+test("a different account is asked about before this device's records go into it", async () => {
+  const app = await openApp();
+  await app.store.commit([put("ownWords", note("ann's"))]);
+  await signIn(app);
+  await settle(app.sync.signOut());
+  server = fakeServer(() => clock);
+  accountId = "ben";
+  expect(await signIn(app)).toBe(false);
+  expect(app.sync.getStatus()).toMatchObject({ state: "problem", problem: "otherAccount" });
+  await settle(app.sync.syncNow());
+  expect(online()).toEqual([]);
+  // Saying no leaves everything as it was, and asks again next time.
+  await settle(app.sync.signOut());
+  expect(await signIn(app)).toBe(false);
+  await settle(app.sync.joinAccount());
+  expect(online()).toEqual(["ann's"]);
+  expect(app.sync.getStatus().state).toBe("upToDate");
+});
+
+test("deleting the account waits for a copy on its way, and keeps the records here", async () => {
+  const app = await openApp();
+  await signIn(app);
+  void app.store.commit([put("ownWords", note("a"))]);
+  await jest.advanceTimersByTimeAsync(4070); // The change is being sent.
+  expect(calls.at(-1)).toBe("push");
+  expect(await settle(app.sync.deleteAccount())).toBe(true);
+  expect(calls.at(-1)).toBe("deleteAccount");
+  expect(online()).toEqual([]);
+  expect(app.sync.getStatus()).toMatchObject({ state: "signedOut", email: null });
+  expect(app.store.getData().ownWords).toHaveProperty("a");
+  expect(await AsyncStorage.getItem(SAVED_KEY)).toBeNull();
+});
+
+test("if the account could not be deleted, it says so and sync goes on", async () => {
+  const app = await openApp();
+  await signIn(app);
+  broken = "server";
+  expect(await settle(app.sync.deleteAccount())).toBe(false);
+  expect(app.sync.getStatus()).toMatchObject({ state: "problem", problem: "server" });
+  broken = null;
+  void app.store.commit([put("ownWords", note("a"))]);
+  await jest.advanceTimersByTimeAsync(5000);
+  expect(online()).toEqual(["a"]);
+});
+
+test("deleting the online copy signs out every device", async () => {
+  const app = await openApp();
+  await app.store.commit([put("ownWords", note("a"))]);
+  await signIn(app);
+  expect(await settle(app.sync.deleteOnlineCopy())).toBe(true);
+  expect(calls).toContain("signOut everywhere");
+  expect(online()).toEqual([]);
+  expect(app.sync.getStatus().state).toBe("signedOut");
+  // Signing in again puts everything back, though this device had already copied it once.
+  await signIn(app);
+  expect(online()).toEqual(["a"]);
+});
+
+test("a sign-in ended from elsewhere asks for a new code", async () => {
+  const app = await openApp();
+  await signIn(app);
+  broken = "signedOut";
+  await settle(app.sync.syncNow());
+  expect(app.sync.getStatus()).toMatchObject({
+    state: "signedOut",
+    problem: "signedOut",
+    email: "ann@example.com",
+  });
+});
+
+test("erasing everything on the device ends the sign-in and leaves the online copy", async () => {
+  const app = await openApp();
+  await app.store.commit([put("ownWords", note("a"))]);
+  await signIn(app);
+  await settle(app.store.erase());
+  await jest.advanceTimersByTimeAsync(1000);
+  expect(app.sync.getStatus().state).toBe("signedOut");
+  expect(clearSession).toHaveBeenCalled();
+  expect(await AsyncStorage.getAllKeys()).toEqual([]);
+  expect(online()).toEqual(["a"]);
+});
