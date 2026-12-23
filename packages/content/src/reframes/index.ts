@@ -40,7 +40,7 @@ export const reframeWords = {
     title: "One sentence about it",
     help: "Who was there, or what comes back when you hold it. The sentence is yours, whether the thing stays or goes.",
     save: "Put it in my notebook",
-    missing: "Write a few words, and it’s saved.",
+    missing: "Write a few words first.",
   },
   written: {
     title: "It’s in your notebook",

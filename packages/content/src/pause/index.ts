@@ -229,8 +229,8 @@ export const pauseWords = {
     noteLabel: "A note to yourself for that day",
     notePlaceholder: "For example, measure the shelf first",
     save: "Save",
-    missing: "Pick one, and it’s saved.",
-    missingDate: "Pick when you want to choose, and it’s saved.",
+    missing: "Pick one first, and then save.",
+    missingDate: "Pick a day first, and then save.",
   },
   /** Asked once it is all saved, after a quick Pause. All of it can stay blank. */
   notes: {
@@ -305,7 +305,7 @@ export const tripWords = {
     help: "Both are fine. You went, and you noticed.",
     label: "How did it end?",
     itemLabel: "What caught your eye?",
-    missing: "Pick one, and it’s saved.",
+    missing: "Pick one first, and then save.",
   },
 };
 
