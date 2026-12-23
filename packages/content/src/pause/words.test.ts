@@ -72,7 +72,6 @@ const said: unknown[] = [
   ),
   [0, 1, 12].map(sort.sortWords.sorting.timeSpoken),
   [0, 1, 12].map(sort.sortWords.sorting.pausedAt),
-  [TODAY, LATER, "2027-01-01"].map((d) => sort.letGoPlanWords.line("", "sell", d, TODAY)),
   [true, false].map(maybe.nextLabels),
   (["letGo", "keptSome", "waitMore"] as const).flatMap((outcome) =>
     [true, false].flatMap((neededAnything) => {

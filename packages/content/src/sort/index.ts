@@ -1,4 +1,4 @@
-/** Every word in the Sort session (S4) and the let-go plans it leaves behind. */
+/** Every word in the Sort session (S4). */
 import { discomfortGap, VERY_HARD_END } from "@clearing/core";
 import type {
   DateKey,
@@ -244,16 +244,3 @@ function pileLines(
   return lines;
 }
 export const sortFinishDone = "Done";
-
-/* ------------------------------------------------------- the pile that is leaving */
-
-export const letGoPlanWords = {
-  title: "Let-go pile",
-  /** "Hall shelf: to donate, tomorrow". */
-  line: (area: string, way: WayOut, when: DateKey, today: DateKey) =>
-    `${area || "Your last session"}: ${wayPhrase[way]}, ${when < today ? "ready when you are" : onDay(when, today)}`,
-  done: "It's gone",
-  later: "Another day",
-  laterDate: "Which day?",
-  doneReply: "It's out of the house. You saw it through.",
-};
