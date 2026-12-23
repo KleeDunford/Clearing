@@ -71,17 +71,20 @@ const said: unknown[] = [
     ),
   ),
   [0, 1, 12].map(sort.sortWords.sorting.timeSpoken),
+  [0, 1, 12].map(sort.sortWords.sorting.pausedAt),
   [TODAY, LATER, "2027-01-01"].map((d) => sort.letGoPlanWords.line("", "sell", d, TODAY)),
+  [true, false].map(maybe.nextLabels),
   (["letGo", "keptSome", "waitMore"] as const).flatMap((outcome) =>
-    [true, false].map((neededAnything) =>
-      maybe.maybeFinish({
+    [true, false].flatMap((neededAnything) => {
+      const box = {
         outcome,
         neededAnything,
         journalDate: TODAY,
         revisitedAt: new Date("2027-02-04T12:00:00").getTime(),
         revisitOn: LATER,
-      }),
-    ),
+      };
+      return [maybe.maybeFinish(box), maybe.maybeDecidedLine(box)];
+    }),
   ),
   maybe.maybeWords.opensOn(LATER),
   maybe.maybeWords.revisit.title("Cables"),

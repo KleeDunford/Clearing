@@ -86,7 +86,9 @@ const daysWaited = ({ journalDate, revisitedAt }: Pick<MaybeBox, "journalDate" |
   revisitedAt === null ? 0 : daysBetween(journalDate, journalDateFor(revisitedAt));
 
 /** One line about a decided box, for the list. */
-export function maybeDecidedLine(box: MaybeBox): string {
+export function maybeDecidedLine(
+  box: Pick<MaybeBox, "outcome" | "neededAnything" | "journalDate" | "revisitedAt">,
+): string {
   const days = daysWaited(box);
   const found = box.neededAnything
     ? " You used something from it."
