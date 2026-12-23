@@ -1,6 +1,7 @@
 import { useContext } from "react";
+import type { Ref } from "react";
 import { Platform, Text } from "react-native";
-import type { TextProps, TextStyle } from "react-native";
+import type { TextInstance, TextProps, TextStyle } from "react-native";
 import { font, type, useTheme } from "@/theme";
 import type { Colors, TypeRole } from "@/theme";
 import { StepTitle } from "./step";
@@ -12,6 +13,7 @@ export interface TProps extends TextProps {
     "ink" | "inkSoft" | "inkQuiet" | "brand" | "onBrand" | "gold" | "clay" | "water"
   >;
   center?: boolean;
+  ref?: Ref<TextInstance>;
 }
 
 /**
