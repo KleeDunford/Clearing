@@ -1,5 +1,5 @@
 import type { Data } from "../types";
-import { seedBalance, VISITOR_NAMES, VISITORS } from ".";
+import { TIN, VISITOR_NAMES, VISITORS } from ".";
 import { simulate, type Night, type Person } from "./simulate";
 
 const DAYS = 150;
@@ -9,18 +9,18 @@ const nightly: Person = {
   name: "every evening",
   looksBack: () => true,
   reads: true,
-  spends: true,
+  spends: "always",
   things: "declines",
   logs: "wins",
 };
 const PEOPLE: Person[] = [
   nightly,
-  { ...nightly, name: "every evening, never spends", spends: false },
+  { ...nightly, name: "every evening, never spends", spends: "never" },
   { ...nightly, name: "every evening, takes everything", things: "takes" },
   { ...nightly, name: "every evening, passes everything on", things: "passesOn" },
   { ...nightly, name: "three times a week", looksBack: (d) => [0, 2, 5].includes(d % 7) },
   { ...nightly, name: "two weeks away in the middle", looksBack: (d) => d < 50 || d >= 64 },
-  { ...nightly, name: "never touches the glade", reads: false, spends: false },
+  { ...nightly, name: "never touches the glade", reads: false, spends: "never" },
 ];
 const runs = new Map(PEOPLE.map((p) => [p.name, SEEDS.map((s) => simulate(p, DAYS, s))]));
 const average = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
@@ -121,8 +121,42 @@ test("offers are now and then, and never the same thing twice in a month", () =>
   }
 });
 
-test("someone who spends always has something to spend on, and someone who saves can", () => {
-  for (const { data } of each("every evening")) expect(seedBalance(data)).toBeLessThan(40);
-  for (const { data } of each("every evening, never spends"))
-    expect(seedBalance(data)).toBeGreaterThan(150);
+describe("60 evenings of seeds", () => {
+  const often: [string, (day: number) => boolean][] = [
+    ["every night", () => true],
+    ["every other night", (d) => d % 2 === 0],
+    ["twice a week", (d) => [0, 4].includes(d % 7)],
+  ];
+  const sixty = (looksBack: Person["looksBack"], spends: Person["spends"]) =>
+    SEEDS.map((s) => simulate({ ...nightly, looksBack, spends }, 60, s).nights);
+  /** Skips the first week, when hardly anything has been earned. */
+  const settled = (nights: Night[]) => nights.filter((n) => n.day >= 7);
+  const share = (nights: Night[], is: (n: Night) => boolean) =>
+    nights.filter(is).length / nights.length;
+
+  test.each(often)("%s: nothing piles up, and it comes to something without a thought", (_, on) => {
+    for (const nights of sixty(on, "never")) {
+      expect(Math.max(...nights.map((n) => n.balance))).toBeLessThanOrEqual(TIN);
+      // Once the tin is full there are flowers nobody had to plant.
+      const full = nights.findIndex((n) => n.balance === TIN);
+      if (full >= 0 && full < nights.length - 4)
+        expect(nights.slice(full + 2).every((n) => n.lovely > 0)).toBe(true);
+    }
+  });
+
+  test.each(often)("%s: looking in about once a week, there is mostly something to do", (_, on) => {
+    for (const nights of sixty(on, "weekly")) {
+      expect(Math.max(...nights.map((n) => n.balance))).toBeLessThan(TIN);
+      expect(share(settled(nights), (n) => n.could)).toBeGreaterThan(0.5);
+      expect(share(settled(nights), (n) => n.lovely > 0)).toBeGreaterThan(0.3);
+    }
+  });
+
+  test("whoever wants something every night always has seeds again a few nights later", () => {
+    for (const nights of sixty(() => true, "always"))
+      settled(nights).forEach((_, i, all) => {
+        const few = all.slice(i, i + 5);
+        if (few.length === 5) expect(few.some((n) => n.could)).toBe(true);
+      });
+  });
 });

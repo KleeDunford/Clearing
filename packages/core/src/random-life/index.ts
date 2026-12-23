@@ -26,22 +26,23 @@ import {
 } from "../data";
 import {
   FLOWERS,
+  feedBirds,
   gladeView,
   journalDays,
   markVisitSeen,
-  nextMilestone,
   openOffer,
   openPart,
   PARTS,
   passOnThing,
   plantFlowers,
-  practiceCount,
   respondToOffer,
   rewardReflection,
   rewardPractice,
   rewardSummary,
   setOutMeal,
+  seedBalance,
   storiesSoFar,
+  TIN,
   VISITOR_NAMES,
   visitorsHere,
 } from "../glade";
@@ -367,7 +368,11 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     twice(() => saveReflection(data, d, now, stoppedAt));
     must(!!data.reflections[date], "a look-back that was written is there");
     const summary = rewardSummary(before, data);
-    if (!before.ledger[`jg:${date}`]) must(summary.seeds > 0, "a new day's look-back pays");
+    if (!before.ledger[`jg:${date}`]) {
+      must(summary.springFilled || summary.visitors.length > 0, "a new day's look-back counts");
+      must(summary.seeds > 0 || seedBalance(before) >= TIN, "and pays, if it fits");
+      must(summary.evenings === null || !!(summary.parts[0] ?? summary.flowers[0]), "a gift came");
+    }
     if (chance(0.05)) twice(() => deleteReflection(data, date));
   };
 
@@ -624,6 +629,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
       twice(() => passOnThing(data, thing, here[0]!.visitorId, now, "Thank you"));
     if (chance(0.2)) commit(plantFlowers(data, one(FLOWERS), now));
     if (chance(0.2)) commit(setOutMeal(data, one(VISITOR_NAMES), now));
+    if (chance(0.2)) commit(feedBirds(data, now));
     if (chance(0.1)) commit(openPart(data, one(PARTS), now));
   };
 
@@ -696,6 +702,9 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
 }
 
 /* ------------------------------------------------------- what is always true */
+
+const practiceCount = (data: Data) =>
+  Object.keys(data.pauses).length + Object.keys(data.sorts).length;
 
 function must(ok: boolean, what: string): void {
   if (!ok) throw new Error(`Not true: ${what}`);
@@ -776,6 +785,9 @@ export function check(data: Data, now: Ms, joined = false) {
   must(joined || seeds >= 0, "nobody spends seeds they don't have");
   const view = gladeView(data, today);
   must(view.seeds === Math.max(0, seeds), "the balance is the sum of the ledger");
+  must(joined || seeds <= TIN, "seeds never pile up");
+  const kinds = view.flowers.map((f) => f.kind);
+  must(new Set(kinds).size === kinds.length, "one patch of each kind");
   // Unless the clock was set back to before anyone came.
   const came = list(data, "visits").some((v) => journalDateFor(v.createdAt) <= today);
   must(view.here.length > 0 === came, "whoever came is still there");
@@ -786,8 +798,6 @@ export function check(data: Data, now: Ms, joined = false) {
       "every look-back has been paid",
     );
   storiesSoFar(data);
-  must(nextMilestone(data, "journal").at > journalDays(data), "there is a next milestone");
-  must(nextMilestone(data, "practice").at > practiceCount(data), "there is a next one here too");
 
   // The selectors agree with each other.
   const waiting = waitingList(data, today);

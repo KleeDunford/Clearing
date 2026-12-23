@@ -174,6 +174,7 @@ const safetyAnswer = word<SafetyAnswer>({ ok: true, problem: true, unsure: true,
 const ledgerKind = word<LedgerKind>({
   welcome: true,
   journal: true,
+  practice: true,
   stamp: true,
   journalMilestone: true,
   practiceMilestone: true,
@@ -385,6 +386,7 @@ const SHAPES: { [C in Checked]: Check } = {
     roomsRewarded: optional(list(ref)),
     flowers: list(shape<Glade["flowers"][number]>({ kind: ref, plantedOn: day, until: day })),
     meal: maybe(shape<NonNullable<Glade["meal"]>>({ visitorId: ref, setOn: day })),
+    birdsUntil: optional(maybe(day)),
     salt: text,
   }),
   thankYous: shape<Collections["thankYous"]>({
