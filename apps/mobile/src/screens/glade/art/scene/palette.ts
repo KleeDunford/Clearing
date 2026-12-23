@@ -52,8 +52,8 @@ const day = {
 
   blossom: "#F6DCD2",
   fruit: "#C5563C",
-  bluebell: "#878DC4",
-  bluebellShade: "#616AA5",
+  bluebell: "#839CDB",
+  bluebellShade: "#566FB9",
   primrose: "#F6E48E",
   primroseHeart: "#DFA93B",
   poppy: "#DB6446",
@@ -152,8 +152,8 @@ const dusk: Palette = {
   sun: "#F7B27A",
 
   blossom: "#F0D0BE",
-  bluebell: "#7A7DBB",
-  bluebellShade: "#545793",
+  bluebell: "#7A8FCF",
+  bluebellShade: "#5063AA",
   primrose: "#EDD07E",
 };
 
@@ -203,8 +203,8 @@ const night: Palette = {
 
   blossom: "#8D9586",
   fruit: "#6F463F",
-  bluebell: "#6A76B4",
-  bluebellShade: "#3C4880",
+  bluebell: "#6580C4",
+  bluebellShade: "#3A5092",
   primrose: "#C9BE7E",
   primroseHeart: "#A5813B",
   poppy: "#96503F",

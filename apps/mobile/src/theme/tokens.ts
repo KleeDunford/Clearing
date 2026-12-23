@@ -54,6 +54,22 @@ export const dark: Colors = {
   shadow: "#000000",
 };
 
+/** Paper things stay paper at night: cream with dark ink, turned down a little so they don't glare. */
+export const paperAtNight: Colors = {
+  ...light,
+  page: "#E8E0CC",
+  card: "#EFE8D7",
+  wash: "#E6DEC9",
+  brandWash: "#DDE1CC",
+  goldWash: "#EBDDB6",
+  clayWash: "#EED9D0",
+  waterWash: "#D6E2DF",
+  inkQuiet: "#4F5D53",
+  gold: "#6F521B",
+  line: "#CFC8B2",
+  lineStrong: "#6D7A6A",
+};
+
 export const font = {
   serif: "Newsreader_500Medium",
   serifItalic: "Newsreader_400Regular_Italic",

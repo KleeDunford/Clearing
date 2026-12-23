@@ -196,3 +196,17 @@ export function mirror(d: string): string {
     return odd ? String(120 - Number(token)) : token;
   });
 }
+
+/** The smallest box round these finished outlines: left, top, width, height. */
+export function bounds(d: string): [number, number, number, number] {
+  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+  const n = d.match(/-?\d*\.?\d+/g) ?? [];
+  for (let i = 0; i + 1 < n.length; i += 2) {
+    const [x, y] = [Number(n[i]), Number(n[i + 1])];
+    left = Math.min(left, x);
+    right = Math.max(right, x);
+    top = Math.min(top, y);
+    bottom = Math.max(bottom, y);
+  }
+  return [left, top, right - left, bottom - top];
+}

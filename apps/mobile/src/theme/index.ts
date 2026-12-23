@@ -1,8 +1,8 @@
 import { settingsOf } from "@clearing/core";
-import { useMemo } from "react";
+import { createContext, useContext, useMemo } from "react";
 import { useColorScheme, useReducedMotion } from "./system";
 import { useData } from "@/data";
-import { dark, light, TEXT_SCALE } from "./tokens";
+import { dark, light, paperAtNight, TEXT_SCALE } from "./tokens";
 import type { Colors } from "./tokens";
 
 export * from "./tokens";
@@ -17,15 +17,24 @@ export interface Theme {
   calm: boolean;
 }
 
+/** True inside a `<Paper>`, where words and drawings are in dark ink at night too. */
+export const OnPaper = createContext(false);
+
 export function useTheme(): Theme {
   const settings = settingsOf(useData());
   const system = useColorScheme();
   const phoneCalm = useReducedMotion();
-  const isDark = settings.theme === "system" ? system === "dark" : settings.theme === "dark";
+  const onPaper = useContext(OnPaper);
+  const night = settings.theme === "system" ? system === "dark" : settings.theme === "dark";
   const textScale = TEXT_SCALE[settings.textSize];
   const calm = settings.reduceMotion || phoneCalm;
   return useMemo(
-    () => ({ color: isDark ? dark : light, isDark, textScale, calm }),
-    [isDark, textScale, calm],
+    () => ({
+      color: !night ? light : onPaper ? paperAtNight : dark,
+      isDark: night && !onPaper,
+      textScale,
+      calm,
+    }),
+    [night, onPaper, textScale, calm],
   );
 }

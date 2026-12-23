@@ -2,7 +2,7 @@
 import type { AreaId, Ms, Visit } from "@clearing/core";
 import { VISITOR_SCALE, isVisitor } from "../art/characters";
 import type { VisitorArtId } from "../art/characters";
-import { placesFor } from "../art/scene";
+import { placesFor, SAFE } from "../art/scene";
 import type { GladePhase, VisitorPlace } from "../art/scene";
 
 /** The light for the hour. A window shows the time it is, so the dark look does not change this. */
@@ -38,6 +38,16 @@ const placesOrder = (count: number) =>
  * of a thumbnail; on a phone the smallest are drawn larger, as in a picture book.
  */
 export const presence = (id: VisitorArtId) => 1.2 * VISITOR_SCALE[id] ** 0.7;
+
+/**
+ * Whoever has something to say has come a step closer, and lifted their head. That is all: the
+ * words are in the list under the picture, and nothing hangs over anybody.
+ */
+export const nearer = (place: VisitorPlace): VisitorPlace => ({
+  ...place,
+  y: Math.min(place.y + 14, SAFE.bottom - 2),
+  scale: place.scale * 1.16,
+});
 
 export interface Standing {
   visit: Visit;

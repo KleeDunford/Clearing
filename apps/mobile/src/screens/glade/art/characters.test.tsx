@@ -9,10 +9,11 @@ import {
   VisitorPortrait,
 } from "./characters";
 import type { ThingArtId, VisitorArtId } from "./characters";
+import { PALETTES } from "./scene/palette";
 import { thingMarks } from "./things";
 import { things } from "./things/things";
 import { visitorLayers, visitors } from "./visitors";
-import { day, dusk, paint } from "./visitors/palette";
+import { chalk, day, dusk, paint } from "./visitors/palette";
 import type { Colour } from "./visitors/palette";
 import type { Mark } from "./visitors/pen";
 
@@ -80,8 +81,21 @@ test.each(thingIds)("%s is light, whole and standing on the ground", (id) => {
     expect(nodes(marks)).toBeLessThanOrEqual(60);
     expectToFit(marks, 120);
   }
+  // On a dark page the line is light, or its handle would be lost.
+  const onDark = JSON.stringify(thingMarks(id, { onDark: true }));
+  expect(onDark).toContain(chalk("ink"));
+  expect(onDark).not.toContain(day("ink"));
   const [on, off] = [true, false].map((lit) => JSON.stringify(thingMarks(id, { lit })));
   expect(on !== off).toBe(id === "lantern");
+});
+
+test("bluebells are blue, at any hour", () => {
+  for (const { bluebell, bluebellShade } of Object.values(PALETTES))
+    for (const hex of [bluebell, bluebellShade]) {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      expect(b).toBeGreaterThan(g! + 40);
+      expect(g).toBeGreaterThan(r! + 10);
+    }
 });
 
 test("nothing glows at night but the lantern, and shadows stay darker than what they fall on", () => {

@@ -117,5 +117,19 @@ export const dusk: Tone = by([0.6, 8], [0.65, 13], [0.63, 20]);
 /** By lamplight: a face on the dark page is there to be looked at, not to blend into a night. */
 export const lamp: Tone = by([0.86, 4], [0.84, 6], [0.78, 8]);
 
+/**
+ * On a page of the dark notebook: a light line round everything, as in the margin drawings, so that
+ * a thing keeps its shape when it is taken out of the picture and looked at by itself.
+ */
+const onDarkPage: Partial<Record<Colour, string>> = {
+  ink: "#EDE6D2",
+  inkSoft: "#C9CDB9",
+  paper: "#2C463C",
+  iron: "#6F7F76",
+  packDeep: "#8F6240",
+  oliveDeep: "#8A7A55",
+};
+export const chalk: Tone = (colour) => onDarkPage[colour] ?? lamp(colour);
+
 /** The lights a visitor can be painted in, by name, so that each is worked out once and kept. */
 export const TONES = { day, dusk, lamp };

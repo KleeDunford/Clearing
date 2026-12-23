@@ -12,6 +12,7 @@
 import { useMemo, type ReactNode } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import type { AreaId } from "@clearing/core";
+import { useTheme } from "@/theme";
 import { fit, VIEW } from "./anchors";
 import type { Mark } from "./brush";
 import { flowers as flowerMarks } from "./flowers";
@@ -47,6 +48,12 @@ const sky: Mark = {
   },
 };
 
+/**
+ * In the dark look the page round the picture is nearly black, and a wood in daylight would sit in
+ * it like a lit window. So the light is turned down there, and everybody in it with it.
+ */
+const VEIL: Record<Phase, number> = { dawn: 0.27, day: 0.27, dusk: 0.1, night: 0 };
+
 /** Drawing the picture takes a moment, so the last one is kept for when the screen comes back. */
 let kept: { key: string; picture: Picture } | null = null;
 function drawn(areas: readonly AreaId[], full: boolean, wide: boolean): Picture {
@@ -65,6 +72,8 @@ export function GladeScene({
   calm,
   children,
 }: GladeSceneProps) {
+  const { isDark } = useTheme();
+  const veil = isDark ? VEIL[phase] : 0;
   const { scale, left, top } = fit(width, height);
   // The trees at the far left and right are only drawn when the box is wide enough to show them.
   const wide = -left / scale < 186;
@@ -121,6 +130,7 @@ export function GladeScene({
             resizeMode="stretch"
             fadeDuration={0}
           />
+          {veil > 0 && <View style={[StyleSheet.absoluteFill, styles.veil, { opacity: veil }]} />}
         </Layer>
       </View>
     </Moving>
@@ -140,4 +150,5 @@ const styles = StyleSheet.create({
   scene: { overflow: "hidden" },
   layer: { pointerEvents: "none" },
   paper: { position: "absolute" },
+  veil: { backgroundColor: "#0C1F1B" },
 });

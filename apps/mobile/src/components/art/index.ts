@@ -1,4 +1,6 @@
 export { Mark } from "./mark";
-export { Sketch, Spot } from "./spot";
+export { Paper, Ruled } from "./paper";
+export { Plate, Sketch, Spot } from "./spot";
+export { Weather, weather } from "./weather";
 export type { Drawing } from "./drawings";
 export type { SpotName } from "@clearing/content";

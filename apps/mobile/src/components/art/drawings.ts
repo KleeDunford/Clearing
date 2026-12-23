@@ -10,12 +10,16 @@
  *     enough already.
  */
 import type { SpotName } from "@clearing/content";
+import { home } from "./drawings-home";
+import { people } from "./drawings-people";
+import { signs } from "./drawings-signs";
 import { mirror, oval } from "./ink";
 
 /** The side of the sheet the drawings are written on. */
 export const SHEET = 120;
 
-export type Tone = "leaf" | "honey" | "clay" | "sky" | "stone";
+/** Plum is for the heather on its packet, and for nothing else. */
+export type Tone = "leaf" | "honey" | "clay" | "sky" | "stone" | "plum";
 
 export interface Drawing {
   /** Colour, laid down first. */
@@ -30,6 +34,9 @@ const cupped =
   "M7 89R20 94 32 103L28 110R16 102 4 97L7 89";
 
 export const drawings: Record<SpotName, Drawing> = {
+  ...home,
+  ...people,
+  ...signs,
   notebook: {
     wash: [
       ["honey", "M12 88L62 98L112 90L110 98L62 106L12 97Z"],

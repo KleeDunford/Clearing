@@ -28,7 +28,7 @@ export function ThingList({
           accessibilityLabel={capital(thingWords(id).the)}
           style={[styles.row, i > 0 && { borderTopWidth: 1, borderTopColor: color.line }]}
         >
-          <Thing id={id} size={60} dim={isDark} lit={isDark} />
+          <Thing id={id} size={60} onDark={isDark} lit={isDark} />
           <T as="strong" style={styles.name}>
             {capital(thingWords(id).the)}
           </T>

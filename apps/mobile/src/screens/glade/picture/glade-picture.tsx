@@ -7,13 +7,11 @@ import { StyleSheet, View } from "react-native";
 import { Tap } from "@/components";
 import { Enter } from "@/components/motion";
 import { isThing, STANDS_AT, Thing, Visitor } from "../art/characters";
-import { boxAt, GladeScene, SPOTS, THING_SIZE, VISITOR_SIZE } from "../art/scene";
+import { boxAt, GladeScene, PaperEdge, SPOTS, THING_SIZE, VISITOR_SIZE } from "../art/scene";
 import type { GladePhase, Spot } from "../art/scene";
-import { visitors } from "../art/visitors";
 import { decorative } from "../art/visitors/art";
 import { Bit } from "./bits";
-import { PaperEdge } from "./paper-edge";
-import { isDark, isNight, presence, whereTheyStand } from "./places";
+import { isDark, isNight, nearer, presence, whereTheyStand } from "./places";
 
 /** Each kind of flower has its own bed, so a patch never moves when another one is over. */
 const BED: Record<string, number> = { bluebells: 0, poppies: 1, heather: 3, primroses: 4 };
@@ -82,12 +80,9 @@ export const GladePicture = memo(function GladePicture({
           />
           {/* Read out in this order; `z` puts whoever is nearer in front. */}
           {whereTheyStand(view.here, areas).map(({ visit, id, place }, i) => {
-            const box = at(place, VISITOR_SIZE * presence(id));
             if (visit.seenAt === null && !awake) return null;
             const says = waiting.includes(visit.id);
-            const [left, top, side] = visitors[id].portrait;
-            const head = (left + side / 2) / 200;
-            const bubble = Math.max(26, box.size * 0.24);
+            const box = at(says ? nearer(place) : place, VISITOR_SIZE * presence(id));
             return (
               <Stands
                 key={visit.id}
@@ -106,18 +101,6 @@ export const GladePicture = memo(function GladePicture({
                     dim={dim}
                     calm={calm}
                   />
-                  {says && (
-                    <View
-                      style={{
-                        position: "absolute",
-                        left:
-                          (place.facing === "right" ? 1 - head : head) * box.size - bubble * 0.3,
-                        top: (top / 200) * box.size - bubble * 0.92,
-                      }}
-                    >
-                      <Bit name="says" size={bubble} phase={phase} />
-                    </View>
-                  )}
                 </Arrives>
               </Stands>
             );

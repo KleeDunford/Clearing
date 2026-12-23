@@ -31,7 +31,7 @@ export function SpotRow({
             style={styles.spot}
           >
             {thing ? (
-              <Thing id={thing} size={56} dim={isDark} lit={isDark} />
+              <Thing id={thing} size={56} onDark={isDark} lit={isDark} />
             ) : (
               <Bit name="openSpotOnPaper" size={56} phase={isDark ? "night" : "day"} />
             )}

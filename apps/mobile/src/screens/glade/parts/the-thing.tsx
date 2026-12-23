@@ -9,7 +9,7 @@ export function TheThing({ id, size = 132 }: { id: ThingId; size?: number }) {
   if (!isThing(id)) return null;
   return (
     <View style={styles.thing}>
-      <Thing id={id} size={size} dim={isDark} lit={isDark} />
+      <Thing id={id} size={size} onDark={isDark} lit={isDark} />
     </View>
   );
 }

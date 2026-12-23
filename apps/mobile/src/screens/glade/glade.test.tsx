@@ -6,7 +6,8 @@ import { setDoubleTap } from "@/components/steady";
 import { store } from "@/data";
 import { now } from "@/services/clock";
 import { pagesOf } from "./parts/pages";
-import { phaseFor, pictureSize, whereTheyStand } from "./picture/places";
+import { placesFor, SAFE } from "./art/scene";
+import { nearer, phaseFor, pictureSize, whereTheyStand } from "./picture/places";
 import { GladeScreen } from "./index";
 
 const mockPush = jest.fn();
@@ -46,6 +47,15 @@ describe("the picture", () => {
         const places = whereTheyStand(here, areas).map((s) => s.place.id);
         expect(new Set(places).size).toBe(4);
       }
+  });
+
+  it("brings whoever has something to say a step closer, and never off the paper", () => {
+    for (const place of placesFor(EVERY_PART)) {
+      const closer = nearer(place);
+      expect(closer.scale).toBeGreaterThan(place.scale);
+      expect(closer.y).toBeLessThan(SAFE.bottom);
+      expect(closer.x).toBe(place.x);
+    }
   });
 
   it("leaves out a visitor it has no drawing for", () => {
