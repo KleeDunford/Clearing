@@ -13,6 +13,7 @@ export * from "./photo";
 export * from "./pressable";
 export * from "./progress";
 export * from "./rating";
+export { useReveal } from "./reveal";
 export * from "./screen";
 export * from "./sheet";
 export * from "./text";

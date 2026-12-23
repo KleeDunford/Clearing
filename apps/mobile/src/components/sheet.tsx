@@ -7,6 +7,7 @@ import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { radius, size, space, useTheme } from "@/theme";
 import { Button } from "./button";
+import { Reveal } from "./reveal";
 import { Icon } from "./icon";
 import { arrive } from "./motion/timing";
 import { Tap } from "./pressable";
@@ -67,7 +68,8 @@ export function Sheet({
                 </Tap>
               )}
             </View>
-            {children}
+            {/* The screen behind stays where it is when something opens in here. */}
+            <Reveal value={null}>{children}</Reveal>
           </ScrollView>
         </Animated.View>
       </KeyboardAvoidingView>

@@ -55,7 +55,10 @@ test("quick is three short steps, and none of them has to be answered", () => {
 });
 
 test("full adds the questions, the pull, the thoughts and the ride", () => {
-  const draft = newPauseDraft(NOW, "a", { length: "full" });
+  const draft: PauseDraft = {
+    ...newPauseDraft(NOW, "a", { length: "full" }),
+    answers: { useSoon: "unsure" },
+  };
   expect(walk(draft)).toEqual([
     "item",
     "spot",
@@ -70,6 +73,17 @@ test("full adds the questions, the pull, the thoughts and the ride", () => {
   ]);
   expect(pauseSteps({ ...draft, urgeBefore: 2 })).not.toContain("ride");
   expect(pauseSteps({ ...draft, urgeBefore: 3 })).toContain("ride");
+});
+
+test("with every question skipped, nothing is said about their answers", () => {
+  const draft = newPauseDraft(NOW, "a", { length: "full" });
+  expect(walk(draft)).not.toContain("verdict");
+  const chosen: PauseDraft = {
+    ...draft,
+    trail: ["item", "spot", "questions", "urge", "choice"],
+    outcome: "left",
+  };
+  expect(savePause(emptyData(), chosen, NOW)[0]?.value).toMatchObject({ verdict: null });
 });
 
 test("a needed thing goes straight to the choice, unless they say otherwise", () => {
@@ -99,7 +113,7 @@ test("quick can open up into full at the first step they have not seen, keeping 
 
 test("a change of answer never strands them on a step that has gone", () => {
   let d = newPauseDraft(NOW, "a", { length: "full" });
-  for (let i = 0; i < 6; i++) d = pauseNext(d);
+  for (let i = 0; i < 5; i++) d = pauseNext(d);
   expect(pauseStep(d)).toBe("ride");
   d = pauseToChoice({ ...d, urgeBefore: 1 });
   expect(pauseStep(pauseBack(d))).toBe("reframes");

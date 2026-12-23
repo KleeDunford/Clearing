@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { space, useTheme } from "@/theme";
 import { Icon } from "./icon";
 import { Tap } from "./pressable";
+import { useReveal } from "./reveal";
 import { T } from "./text";
 
 /** Words that stay folded away until they are wanted. The label says what is inside. */
@@ -18,8 +19,9 @@ export function More({
 }) {
   const { color } = useTheme();
   const [open, setOpen] = useState(false);
+  const wrap = useReveal(open);
   return (
-    <View style={styles.wrap}>
+    <View ref={wrap} style={styles.wrap}>
       <Tap
         onPress={() => setOpen(!open)}
         accessibilityState={{ expanded: open }}

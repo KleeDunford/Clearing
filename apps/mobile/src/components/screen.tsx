@@ -11,6 +11,7 @@ import { Icon } from "./icon";
 import type { IconName } from "./icon";
 import { ProgressBar } from "./progress";
 import { Tap } from "./pressable";
+import { Reveal, useRevealIn } from "./reveal";
 import { ScrollToTop } from "./step";
 import { T } from "./text";
 
@@ -58,6 +59,7 @@ export function Screen({
   const scroller = useRef<ScrollViewInstance>(null);
   useImperativeHandle(scrollRef, () => scroller.current!);
   const scrollToTop = useCallback(() => scroller.current?.scrollTo({ y: 0, animated: false }), []);
+  const { reveal, onScroll } = useRevealIn(scroller);
   const goBack =
     typeof back === "function"
       ? back
@@ -71,7 +73,9 @@ export function Screen({
           {lede ? <T tone="inkSoft">{lede}</T> : null}
         </View>
       ) : null}
-      <ScrollToTop value={scrollToTop}>{children}</ScrollToTop>
+      <ScrollToTop value={scrollToTop}>
+        <Reveal value={reveal}>{children}</Reveal>
+      </ScrollToTop>
     </View>
   );
   return (
@@ -115,6 +119,8 @@ export function Screen({
           style={styles.fill}
           contentContainerStyle={[styles.scroll, !hasBar && styles.noBar]}
           keyboardShouldPersistTaps="handled"
+          onScroll={onScroll}
+          scrollEventThrottle={32}
         >
           {body}
         </ScrollView>

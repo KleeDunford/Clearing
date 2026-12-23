@@ -20,22 +20,37 @@ export const styleLabels: Labels<ThinkingStyle> = {
 
 export const reframeWords = {
   title: "Stuck on one thing",
-  lede: "Other ways to look at a thing you can't decide about. None of them tells you what to choose.",
+  lede: "Here are other ways to look at it. None of them tells you what to choose.",
   filterLabel: "What makes it hard?",
   showAll: "Show them all",
   another: "Show me another",
   helpedTitle: "These have helped you before",
   allTitle: "All of them",
   helps: "This one helps",
-  /** Copies the card into the person's own words. */
+  /** After "This one helps". */
+  helped: {
+    title: "Take that with you",
+    body: "What happens to the thing is up to you.",
+    ownLabel: "Say it your way, if you like",
+    ownHelp: "What you put in your notebook comes up first next time.",
+    done: "Done",
+  },
+  /** Copies the thought, or their version of it, into the notebook. */
   save: "Put this in my notebook",
-  saved: "It's in your notebook. You can change it into your own words there.",
-  ownTitle: "In your own words",
+  saved: "It's in your notebook.",
+  /** Not "in your own words": it can be a card they kept as it was. */
+  ownTitle: "From your notebook",
   ownAdd: "Write your own",
-  evidenceTitle: "From your own notes",
+  evidenceTitle: "What happened before",
   whyTitle: "What you're making room for",
-  why: (why: string) => `You wrote: “${why}”`,
+  /** In a Sort, after the last thought. */
   noneFit: "None of these fits today, and that's fine. A Maybe box can hold it until you know.",
+  /** On its own page, after the last thought. */
+  end: {
+    title: "None of these fits today",
+    body: "That's fine. You don't have to know yet.",
+    maybe: "A Maybe box can hold it until you do.",
+  },
   toMaybe: "Start a Maybe box",
 };
 
@@ -70,22 +85,25 @@ export function evidenceLine(e: Evidence): string {
 /** The two-sided list. */
 export const twoSidesWords = {
   title: "Keep it or let it go?",
+  /** Where the list is offered. */
+  detail: "Write down both sides",
   help: "Write a few reasons on each side. Be fair to both.",
   sides: {
     keep: {
       label: "Reasons to keep it",
-      placeholder: "For example, I use it on Sundays",
       starters: ["I use it", "It reminds me of someone", "I'd have to buy another"],
     },
     letGo: {
       label: "Reasons to let it go",
-      placeholder: "For example, I'd have the chair back",
       starters: ["I'd get the space back", "Someone else could use it", "I'd forgotten I had it"],
     },
-  } satisfies Record<Side, { label: string; placeholder: string; starters: string[] }>,
+  } satisfies Record<Side, { label: string; starters: string[] }>,
+  reasonLabel: "A reason",
   add: "Add",
   remove: (reason: string) => `Take out: ${reason}`,
-  empty: "Nothing here yet",
+  /** Always shown: this list is for the moment, and nothing keeps it. */
+  notKept: "This list isn't saved. It's gone when you close the app.",
+  startOver: "Clear the list",
   close:
     "There's no score. One strong reason can outweigh five small ones. Read both sides back. Which feels true?",
 };

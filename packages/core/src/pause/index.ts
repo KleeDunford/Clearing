@@ -120,7 +120,9 @@ export const RIDE_FROM = 3;
 export function pauseSteps(draft: PauseDraft): PauseStep[] {
   if (draft.length === "trip") return ["trip", "urge", "ride", "urgeAgain", "choice", "done"];
   if (draft.length === "quick") return ["item", "spot", "choice", "done"];
-  const asked: PauseStep[] = ["item", "spot", "questions", "verdict"];
+  // With every question skipped there are no answers to add up, so nothing is said about them.
+  const told = draft.verdict !== null || Object.keys(answersOf(draft)).length > 0;
+  const asked: PauseStep[] = ["item", "spot", "questions", ...(told ? ["verdict" as const] : [])];
   // A needed thing needs no talking out of.
   if (verdictOf(draft) === "needed") return [...asked, "choice", "done"];
   const calm = draft.urgeBefore !== null && draft.urgeBefore < RIDE_FROM;

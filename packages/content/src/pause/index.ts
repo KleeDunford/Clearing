@@ -1,5 +1,5 @@
 /** Every word in the Pause (S3), the practice trip and the waiting list. */
-import { addDays, formatDate, RIDE_FROM } from "@clearing/core";
+import { addDays, formatDate } from "@clearing/core";
 import type {
   DateKey,
   Feeling,
@@ -10,7 +10,6 @@ import type {
   PauseRecord,
   PauseVerdict,
   Place,
-  Rating10,
   Route,
   VerdictReason,
 } from "@clearing/core";
@@ -29,14 +28,15 @@ export function onDay(date: DateKey, today: DateKey): string {
 
 /* ------------------------------------------------------------- lists of choices */
 
+/** In an order that also sits well as chips: short ones share a line. */
 export const placeLabels: Labels<Place> = {
   shop: { label: "In a store" },
   online: { label: "Online" },
+  home: { label: "At home" },
   thrift: { label: "Thrift store or yard sale" },
-  curbside: { label: "By the curb" },
   freeTable: { label: "Free table or giveaway" },
   person: { label: "Someone is offering it" },
-  home: { label: "At home" },
+  curbside: { label: "By the curb" },
   other: { label: "Somewhere else" },
 };
 export const routeLabels: Labels<Route> = {
@@ -97,7 +97,6 @@ export const pauseWords = {
     title: "Something is tempting me",
     lede: "Take a minute before you decide. You can still take it.",
     lengthLabel: "What would help right now?",
-    go: "Start",
   },
   resume: { ...flowWords.resume, title: "You have a Pause open" },
 
@@ -110,15 +109,15 @@ export const pauseWords = {
     title: "What is it?",
     help: "A word or two is plenty. You can leave this blank.",
     itemLabel: "The thing",
-    itemPlaceholder: "For example, a blue lamp",
+    itemPlaceholder: "For example, a lamp",
     placeLabel: "Where are you?",
     routeLabel: "How would it come in?",
     priceLabel: "Price",
-    priceHelp: "Leave this blank if it's free or you don't know.",
+    priceHelp: "Leave this blank if you don't know.",
     priceError: "Type a number, like 12.50, or leave this blank.",
   },
   spot: {
-    title: "Where exactly would it live?",
+    title: "Where would it live?",
     help: "Picture the room, then the shelf or hook. Is that spot empty right now?",
     choiceLabel: "Is there a spot for it?",
     choices: {
@@ -127,10 +126,10 @@ export const pauseWords = {
       unsure: { label: "I'm not sure" },
     } satisfies Labels<PauseAnswer>,
     spotLabel: "The spot",
-    spotPlaceholder: "For example, the hook by the back door",
+    spotPlaceholder: "For example, hall hook",
   },
   questions: {
-    title: "Four quick questions",
+    title: "A few quick questions",
     help: "Skip any you like. “Not sure” is a fine answer.",
     ask: {
       alreadyHave: "Do you already have something like it?",
@@ -148,7 +147,7 @@ export const pauseWords = {
       between: "This one could go either way",
       notNeeded: "It sounds like you could do without it",
     } satisfies Record<PauseVerdict, string>,
-    help: "That comes from your answers. You know more than the app does, so change it if it's wrong.",
+    help: "That's what your answers add up to. Change it if it's wrong.",
     reasonsLabel: "What you said",
     reasons: {
       useSoon: "You'd use it in the next month.",
@@ -170,45 +169,37 @@ export const pauseWords = {
     ratingLabel: "The pull right now",
     low: "no pull",
     high: "as strong as it gets",
-    beliefsLabel: "What is it about? Pick any that fit, or none.",
+    beliefsLabel: "What is it about? Pick any that fit.",
     feelingLabel: "How are you feeling?",
   },
   reframes: {
     title: "Another way to look at it",
-    help: "Read one slowly. If it doesn't fit, leave it and try the next.",
     helps: "This one helps",
-    another: "Show me different ones",
-    noMore:
-      "Those are all the ones that fit this. There are more in your tools, under “I'm stuck on one thing”.",
-    ownWords: "In your own words",
-    evidence: "From your own notes",
+    another: "Show me another",
+    /** After the last one: on to Stuck on one thing, where the rest are. */
+    more: "Find more like these",
   },
   ride: {
-    title: "Ride it out, if you like",
+    title: "Ride it out",
     lines: [
       "A pull is a bit like a wave. It builds, it peaks and it eases, even if you do nothing about it.",
       "Put the thing down, or look away from the screen. Let your shoulders drop.",
       "Breathe out slowly. Notice where in your body you feel the pull, and let it be there.",
       "There's no clock here. Stay as long as you want.",
     ],
+    /** Turns to the next line early. They also turn by themselves, slowly. */
+    another: "Another thought",
     ready: "I'm ready",
-    skip: "Skip this",
   },
   urgeAgain: {
     title: "How strong is it now?",
     help: "Lower, the same or higher: all three are useful to know.",
     ratingLabel: "The pull now",
-    /** Shown under the rating once both numbers are in. */
-    reply(before: Rating10 | null, after: Rating10): string {
-      if (before === null) return "Good to know. You can decide with a pull or without one.";
-      if (after < before)
-        return `It went from ${before} to ${after}, and all you did was give it some time.`;
-      if (after === before)
-        return after < RIDE_FROM
-          ? "It was small to begin with, and it still is."
-          : "It's the same as before. Some pulls take longer. You can still choose with it there.";
-      return "It's stronger than before. That happens, and it doesn't get to decide for you.";
-    },
+    /** The two numbers, side by side. */
+    before: "Before",
+    now: "Now",
+    /** Said when the pull got smaller. When it didn't, the two numbers are enough. */
+    eased: "It got smaller with a little time.",
   },
   choice: {
     title: "You decide",
@@ -221,7 +212,6 @@ export const pauseWords = {
     week: "In a week",
     ownDate: "Pick a day",
     dateLabel: "The day",
-    dateError: "Pick a day after today.",
     noteLabel: "A note to yourself for that day",
     notePlaceholder: "For example, measure the shelf first",
     save: "Save",
@@ -232,14 +222,15 @@ export const pauseWords = {
 
 /** What a practice trip says instead, on the steps it shares with a Pause. */
 export const tripWords = {
+  toChoice: "I'm done here",
   trip: {
     title: "A practice trip",
-    help: "Go somewhere that tempts you, look around, and leave with empty hands. It's practice at wanting something and letting it be.",
+    help: "This is practice at wanting something and letting it be.",
     steps: [
-      "Pick a place that pulls at you a little. Leave the hardest one for another day.",
+      "Pick a place that pulls at you a little, not the hardest one.",
       "Leave your cards and big bags at home, if that helps.",
       "Look at whatever you like. Pick things up. Notice the pull.",
-      "Walk out with what you walked in with.",
+      "Leave with what you came with.",
     ],
     placeLabel: "Where will you go?",
     next: "I'm there",
@@ -318,7 +309,7 @@ export function pauseFinish(pause: Finished, today: DateKey): { title: string; b
       HABIT,
       homeSpot
         ? `Once it's through the door, take it straight to its spot: ${homeSpot}. Then enjoy it.`
-        : "Once it's through the door, give it a place before anything else. Then enjoy it.",
+        : "Once it's through the door, give it a place first. Then enjoy it.",
     ],
   };
 }
@@ -334,12 +325,17 @@ export const waitingWords = {
   laterTitle: "Later",
   noName: "Something you saw",
   comesUp: (date: DateKey, today: DateKey) => `Comes up ${onDay(date, today)}`,
+  /** For one whose day has come, however long ago. */
+  chosen: (date: DateKey, today: DateKey) =>
+    date === today
+      ? "You picked today for this."
+      : `You picked ${formatDate(date)}. It can still wait, if you like.`,
   yourNote: "Your note",
   ask: "Do you still want it?",
   left: "No, I'll leave it",
   took: "Yes, I'll get it",
   longer: "Ask me another day",
-  longerDate: "When?",
+  undo: "Change my answer",
   /** Said once, after they decide. */
   done: {
     left: "You gave it time, and you let it go by. That's a good way to choose.",
