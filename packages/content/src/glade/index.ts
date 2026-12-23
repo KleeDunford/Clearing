@@ -9,8 +9,6 @@
 import type {
   FlowerName,
   GladeView,
-  MilestoneKind,
-  NextMilestone,
   PartName,
   RewardSummary,
   ThingName,
@@ -97,48 +95,36 @@ export const thankYouNote = (visitorId: string, thingId: string): string =>
 
 /* ---------------------------------------------------- what a reward brought */
 
-const reached = (kind: MilestoneKind, at: number) =>
-  kind === "journal"
-    ? `You’ve looked back on ${count(at, "evening", "evenings")}.`
-    : at === 1
-      ? "That’s your first practice."
-      : `You’ve practiced ${at} times.`;
-
-/** Two of a kind can arrive at once, and the higher one says it all. */
-const highest = (milestones: RewardSummary["milestones"]) =>
-  milestones.filter((m) => !milestones.some((o) => o.kind === m.kind && o.at > m.at));
-
 /**
  * What one evening, one practice or one better room brought, in a line or two. Empty when nothing
  * did. It is read outside the clearing, so it says where this is happening.
  */
 export function rewardLine(summary: RewardSummary): string {
-  const { seeds, springFilled, visitors, milestones, parts } = summary;
+  const { seeds, springFilled, visitors, evenings, parts, flowers } = summary;
   const parties = listed(visitors.map(theVisitor));
   const came = parties && `${parties} ${visitors.length === 1 ? "has" : "have"} come to drink`;
   const water = [springFilled && "the spring is full", came].filter(Boolean).join(", and ");
-  const path =
-    parts.length && `there’s a path to ${listed(parts.map((p) => partWords(p).the))} now`;
-  const [first, second] = [water, path].filter(Boolean) as string[];
+  const kinds = flowers.flatMap((f) => flowerWords(f)?.name.toLowerCase() ?? []);
+  const gifts = [
+    parts.length && `there’s a path to ${listed(parts.map((p) => partWords(p).the))} now`,
+    kinds.length && `${listed(kinds)} ${kinds.join() === "heather" ? "has" : "have"} come up`,
+  ]
+    .filter(Boolean)
+    .join(", and ");
+  const looked = evenings && `You’ve looked back on ${count(evenings, "evening", "evenings")}`;
   return [
-    first && `In the clearing, ${first}.`,
-    second && `${sentence(second)}.`,
-    ...highest(milestones).map((m) => reached(m.kind, m.at)),
+    water && `In the clearing, ${water}.`,
+    ...(looked && gifts && water
+      ? [`${looked}, and ${gifts}.`]
+      : [
+          looked && `${looked}.`,
+          gifts && sentence(`${water ? "" : "in the clearing, "}${gifts}.`),
+        ]),
     seeds &&
-      `You have ${count(seeds, "new seed", "new seeds")}${first ? "" : " for the clearing"}.`,
+      `You have ${count(seeds, "new seed", "new seeds")}${water || gifts ? "" : " for the clearing"}.`,
   ]
     .filter(Boolean)
     .join(" ");
-}
-
-/** The next milestone, as a fact and not a target. "In all", because days off cost nothing. */
-export function milestoneLine(next: NextMilestone): string {
-  const brings = `${seedCount(next.seeds)}${next.opensPart ? " and a new path" : ""}`;
-  if (next.at === 1) return `At your first practice: ${brings}.`;
-  const [what, soFar] =
-    next.kind === "journal" ? ["evenings", "looked back on"] : ["practices", "done"];
-  const have = next.have ? ` You’ve ${soFar} ${next.have} so far.` : "";
-  return `At ${next.at} ${what} in all: ${brings}.${have}`;
 }
 
 /* -------------------------------------------------------------- the screen */
@@ -180,13 +166,10 @@ export const glade = {
 
   spots: {
     title: "In the clearing",
-    open: "An open spot",
-    openLine: "Room for somebody to sit.",
     count: (open: number) =>
       open === 0
         ? "Every spot has something in it."
         : `${count(open, "open spot", "open spots")}. The more room there is, the more visitors sit down.`,
-    fixed: "There are five spots, and there will always be five.",
   },
   offers: {
     accept: "Yes, please",
@@ -219,42 +202,50 @@ export const glade = {
 
   seeds: {
     title: "Seeds",
-    have: (n: number) => (n ? `You have ${seedCount(n)}.` : "No seeds right now."),
-    open: "What seeds are for",
-    from: "Seeds come from looking back on your day, and from practice: pausing before something comes in, or sorting a small area. A hard day earns the same as an easy one. What you kept or brought home makes no difference.",
-    /** Above the two lines from `milestoneLine`. */
-    next: "Coming up",
-    lasting:
-      "Seeds buy things for a while: flowers that bloom and finish, and a meal that gets eaten. A path is the one thing that stays.",
-    price: (price: number) => `Takes ${seedCount(price)}`,
-    /** Once, under the choices, when one of them takes more seeds than there are. */
-    wait: "There’s no rush. It’ll all still be here.",
+    have: (n: number) => (n ? `You have ${seedCount(n)}.` : "The tin is empty right now."),
+    /** On the clearing, under the number. */
+    open: "Plant something",
+    /** Over the things to do with them. */
+    choose: "What would you like to grow?",
+    /** Read out with each one, where the drawn seeds stand on the page. */
+    takes: (n: number) => `It takes ${seedCount(n)}.`,
+    /** Under the button, when there are too few for the one they are looking at. */
+    few: (more: number) => `${sentence(seedCount(more))} more and you can. There’s no rush.`,
+    from: {
+      title: "Where seeds come from",
+      line: "One for each day you look back on, and one for a day when you pause before something comes in or sort a small area. A hard day brings the same as an easy one. What you kept or brought home makes no difference.",
+      full: (tin: number) =>
+        `The tin holds ${tin}. After that they fall on the ground, and flowers come up by themselves.`,
+    },
   },
   flowers: {
     title: "Plant some flowers",
-    line: "They bloom for about two weeks, and then they’re over. They don’t do anything. They’re flowers.",
+    line: "They bloom for about two weeks, and then they’re over.",
     button: (id: string) => `Plant ${flowerWords(id).name.toLowerCase()}`,
     done: (id: string) =>
       id === "heather"
         ? "The heather is in. It’ll be here for about two weeks."
         : `The ${flowerWords(id).name.toLowerCase()} are in. They’ll be here for about two weeks.`,
     until: (id: string, date: string) => `${flowerWords(id).name} until about ${date}.`,
-    full: "Three patches are in bloom. When one finishes, there’s room for another.",
+  },
+  birds: {
+    title: "Scatter some for the birds",
+    line: "Small birds come to the clearing for about a week.",
+    done: "Small birds are here now. They’ll come by for about a week.",
+    until: (date: string) => `They’re here until about ${date}.`,
   },
   meal: {
     title: "Set out a meal",
-    line: "Choose a visitor. They’ll come the next time the spring fills, eat it, and say what they have to say.",
+    line: "Seeds make good bread. Somebody you’ve met comes the next time the spring fills.",
     button: (id: string) => `Set out a meal for ${theVisitor(id)}`,
     done: (id: string) =>
       `There’s a meal out for ${theVisitor(id)}, who’ll come the next time the spring fills.`,
-    nobody: "Once you’ve heard from a visitor, you can set out a meal for them.",
   },
   paths: {
     title: "Open a path",
-    line: "A path leads to another part of the clearing, and it stays open for good. Paths also open by themselves, after some evenings, and when a room at home gets easier to use.",
+    line: "It leads to another part of the clearing, and it stays.",
     button: (id: string) => `Open the path to ${partWords(id).the}`,
     done: (id: string) => `There’s a path to ${partWords(id).the} now. It stays open.`,
-    all: "Every path is open.",
   },
 };
 
@@ -276,6 +267,7 @@ export function describeGlade(view: GladeView): string {
     things.length && `In the clearing: ${listed(things)}.`,
     view.openSpots && `${sentence(count(view.openSpots, "open spot", "open spots"))}.`,
     flowers.length && `In bloom: ${listed(flowers)}.`,
+    view.birds && "Small birds are looking for seeds in the grass.",
     view.meal && `A meal is set out for ${theVisitor(view.meal)}.`,
     parts.length && `Paths lead to ${listed(parts)}.`,
   ]

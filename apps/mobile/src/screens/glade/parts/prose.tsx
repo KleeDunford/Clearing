@@ -22,23 +22,16 @@ export function Prose({ children }: { children: string }) {
 }
 
 /** A line in the slanted hand: the name of a story, or which part this is. */
-export function Aside({ children, center }: { children: ReactNode; center?: boolean }) {
+export function Aside({ children }: { children: ReactNode }) {
   const { textScale } = useTheme();
   return (
-    <T tone="inkSoft" center={center} style={[styles.aside, { fontSize: 20 * textScale }]}>
+    <T tone="inkSoft" style={[styles.aside, { fontSize: 20 * textScale }]}>
       {children}
     </T>
   );
 }
 
-/** Space, a short pen line, and space. */
-export function Rule() {
-  const { color } = useTheme();
-  return <View style={[styles.rule, { backgroundColor: color.line }]} aria-hidden />;
-}
-
 const styles = StyleSheet.create({
   prose: { ...(Platform.OS === "web" && ({ textWrap: "pretty" } as object)) },
   aside: { fontFamily: font.serifItalic, letterSpacing: 0 },
-  rule: { width: 56, height: 1.5, borderRadius: 1, alignSelf: "center", marginVertical: space.xs },
 });

@@ -1,6 +1,6 @@
 import type { AreaId, GladeView, ThingId } from "@clearing/core";
 import { FLOWERS } from "@clearing/core";
-import { describeGlade, glade, thingWords } from "@clearing/content/glade";
+import { describeGlade } from "@clearing/content/glade";
 import { memo, useState } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
@@ -16,6 +16,8 @@ import { isDark, isNight, nearer, presence, whereTheyStand } from "./places";
 /** Each kind of flower has its own bed, so a patch never moves when another one is over. */
 const BED: Record<string, number> = { bluebells: 0, poppies: 1, heather: 3, primroses: 4 };
 const MEAL: Spot = { x: 392, y: 396, scale: 0.62 };
+/** In the open grass at the front, between the two nearest spots. */
+const BIRDS: Spot = { x: 398, y: 492, scale: 0.86 };
 
 export interface GladePictureProps {
   width: number;
@@ -31,7 +33,6 @@ export interface GladePictureProps {
   awake: boolean;
   onVisit: (visitId: string) => void;
   onThing: (thingId: ThingId) => void;
-  onOpenSpot: () => void;
 }
 
 /**
@@ -49,7 +50,6 @@ export const GladePicture = memo(function GladePicture({
   awake,
   onVisit,
   onThing,
-  onOpenSpot,
 }: GladePictureProps) {
   const calm = stillness || !awake;
   const dim = isNight(phase);
@@ -58,7 +58,10 @@ export const GladePicture = memo(function GladePicture({
   const flowers = view.flowers.flatMap(({ kind }) =>
     FLOWERS.includes(kind as never) ? [{ kind, patch: BED[kind]! }] : [],
   );
-  const meal = at(MEAL, THING_SIZE);
+  const extras = [
+    ...(view.meal ? [{ name: "meal" as const, spot: MEAL }] : []),
+    ...(view.birds ? [{ name: "birds" as const, spot: BIRDS }] : []),
+  ];
 
   return (
     <View style={{ width, height }}>
@@ -84,14 +87,7 @@ export const GladePicture = memo(function GladePicture({
             const says = waiting.includes(visit.id);
             const box = at(says ? nearer(place) : place, VISITOR_SIZE * presence(id));
             return (
-              <Stands
-                key={visit.id}
-                box={box}
-                z={place.y}
-                label={glade.visitors.listen(id)}
-                hint={says ? glade.visitors.unread : undefined}
-                onPress={() => onVisit(visit.id)}
-              >
+              <Stands key={visit.id} box={box} z={place.y} onPress={() => onVisit(visit.id)}>
                 <Arrives when={visit.seenAt === null} index={i + 2}>
                   <Visitor
                     id={id}
@@ -110,27 +106,26 @@ export const GladePicture = memo(function GladePicture({
             const thing = id && isThing(id) ? id : null;
             if (!spot || (id && !thing)) return null;
             const box = at(spot, THING_SIZE);
-            return (
-              <Stands
-                key={i}
-                box={box}
-                z={spot.y}
-                label={thing ? capital(thingWords(thing).the) : null}
-                onPress={() => (thing ? onThing(thing) : onOpenSpot())}
-              >
-                {thing ? (
-                  <Thing id={thing} size={box.size} lit={isDark(phase)} dim={dim} />
-                ) : (
+            if (!thing)
+              return (
+                <Lies key={i} box={box} z={spot.y}>
                   <Bit name="openSpot" size={box.size} phase={phase} />
-                )}
+                </Lies>
+              );
+            return (
+              <Stands key={i} box={box} z={spot.y} onPress={() => onThing(thing)}>
+                <Thing id={thing} size={box.size} lit={isDark(phase)} dim={dim} />
               </Stands>
             );
           })}
-          {view.meal && (
-            <View style={[styles.meal, { left: meal.left, top: meal.top, zIndex: MEAL.y }]}>
-              <Bit name="meal" size={meal.size} phase={phase} />
-            </View>
-          )}
+          {extras.map(({ name, spot }) => {
+            const box = at(spot, THING_SIZE);
+            return (
+              <Lies key={name} box={box} z={spot.y}>
+                <Bit name={name} size={box.size} phase={phase} />
+              </Lies>
+            );
+          })}
         </View>
       </GladeScene>
       <PaperEdge length={width} side="bottom" />
@@ -140,8 +135,6 @@ export const GladePicture = memo(function GladePicture({
   );
 });
 
-const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-
 /** Newcomers fade in, one after another. Whoever has been listened to is already there. */
 function Arrives({ when, index, children }: { when: boolean; index: number; children: ReactNode }) {
   // Decided once, so nobody arrives again because they have been listened to.
@@ -149,30 +142,27 @@ function Arrives({ when, index, children }: { when: boolean; index: number; chil
   return arriving ? <Enter index={index}>{children}</Enter> : <View>{children}</View>;
 }
 
-/** Someone or something standing in the picture, with room round it for a finger. */
-function Stands({
-  box,
-  z,
-  label,
-  hint,
-  onPress,
-  children,
-}: {
+interface In {
   box: ReturnType<typeof boxAt>;
   z: number;
-  /** Null for one that is only for fingers: up to five open spots would be read out twice. */
-  label: string | null;
-  hint?: string;
-  onPress: () => void;
   children: ReactNode;
-}) {
-  const { left, top, size, reach } = box;
+}
+
+/**
+ * Someone or something standing in the picture, with room round it for a finger. Only for fingers:
+ * the picture is read out as one, and everybody and everything in it has a line of its own below.
+ */
+function Stands({
+  box: { left, top, size, reach },
+  z,
+  onPress,
+  children,
+}: In & { onPress: () => void }) {
   return (
     <Tap
       onPress={onPress}
-      {...(label
-        ? { accessibilityLabel: hint ? `${label}. ${hint}` : label }
-        : { ...decorative, tabIndex: -1 })}
+      {...decorative}
+      tabIndex={-1}
       style={{
         position: "absolute",
         left: left - reach,
@@ -187,7 +177,12 @@ function Stands({
   );
 }
 
+/** Something to look at. */
+const Lies = ({ box: { left, top }, z, children }: In) => (
+  <View style={[styles.lies, { left, top, zIndex: Math.round(z) }]}>{children}</View>
+);
+
 const styles = StyleSheet.create({
   over: { ...StyleSheet.absoluteFill, pointerEvents: "box-none" },
-  meal: { position: "absolute", pointerEvents: "none" },
+  lies: { position: "absolute", pointerEvents: "none" },
 });

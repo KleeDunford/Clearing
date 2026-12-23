@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { Icon, T, Tap } from "@/components";
+import { ChoiceMark, chosenLook, T, Tap, useGroupKeys } from "@/components";
 import { radius, space, useTheme } from "@/theme";
 import { usePlates } from "./plates";
 
@@ -30,29 +30,17 @@ export function PictureChoice({
 }) {
   const { color } = useTheme();
   const plates = usePlates();
+  const keys = useGroupKeys();
   const rows = options.some((o) => o.detail);
   return (
     <View
+      ref={keys}
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
       style={rows ? styles.rows : styles.grid}
     >
       {options.map((o) => {
         const on = o.value === value;
-        const mark = (
-          <View
-            style={[
-              styles.dot,
-              !rows && styles.corner,
-              {
-                borderColor: on ? color.brand : color.lineStrong,
-                backgroundColor: on ? color.brand : color.card,
-              },
-            ]}
-          >
-            {on && <Icon name="check" size={16} color={color.onBrand} />}
-          </View>
-        );
         return (
           <Tap
             key={o.value}
@@ -64,13 +52,10 @@ export function PictureChoice({
             style={[
               styles.option,
               rows ? styles.row : [styles.plate, { width: plates.wide }],
-              {
-                backgroundColor: on ? color.brandWash : color.card,
-                borderColor: on ? color.brand : color.lineStrong,
-              },
+              chosenLook(color, on),
             ]}
           >
-            {picture(o.value, !rows ? plates.wide - 2 * space.m : plates.narrow ? 44 : 68)}
+            {picture(o.value, !rows ? plates.wide - 2 * space.m : plates.narrow ? 44 : 80)}
             <View style={rows && styles.words}>
               <T as={rows ? "strong" : "label"} center={!rows}>
                 {o.label}
@@ -81,7 +66,9 @@ export function PictureChoice({
                 </T>
               ) : null}
             </View>
-            {mark}
+            <View style={!rows && styles.corner}>
+              <ChoiceMark kind="one" on={on} />
+            </View>
           </Tap>
         );
       })}
@@ -103,13 +90,5 @@ const styles = StyleSheet.create({
   },
   plate: { alignItems: "center", gap: space.xs, paddingVertical: space.m },
   words: { flex: 1, gap: 2 },
-  dot: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    borderWidth: 1.5,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   corner: { position: "absolute", top: space.s, right: space.s },
 });

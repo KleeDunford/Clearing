@@ -1,14 +1,14 @@
 import { glade, visitorWords } from "@clearing/content/glade";
 import type { Visit } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
-import { Icon, T, Tap } from "@/components";
-import { radius, space, useTheme } from "@/theme";
+import { Card, Icon, spoken, T, Tap } from "@/components";
+import { space, useTheme } from "@/theme";
 import { isVisitor, VisitorPortrait } from "./art/characters";
 import { usePlates } from "./parts/plates";
 
 /**
- * Tonight's visitors by name. The first with something to say comes on a warmer piece of paper, as
- * the one thing to do; anyone else is a line below.
+ * Tonight's visitors by name. The first with something to say has the one white card, as the one
+ * thing to do; anyone else is a ruled line below.
  */
 export function WhoIsHere({
   here,
@@ -19,17 +19,33 @@ export function WhoIsHere({
   waiting: readonly string[];
   onListen: (visitId: string) => void;
 }) {
+  const { color } = useTheme();
+  const lead = here.find((visit) => visit.id === waiting[0]);
+  const others = here.filter((visit) => visit !== lead);
+  const row = (visit: Visit, leads = false) => (
+    <Row
+      visit={visit}
+      waits={waiting.includes(visit.id)}
+      leads={leads}
+      onPress={() => onListen(visit.id)}
+    />
+  );
   return (
     <View style={styles.list}>
-      {here.map((visit) => (
-        <Row
-          key={visit.id}
-          visit={visit}
-          waits={waiting.includes(visit.id)}
-          leads={visit.id === waiting[0]}
-          onPress={() => onListen(visit.id)}
-        />
-      ))}
+      {lead && <Card style={styles.lead}>{row(lead, true)}</Card>}
+      {others.length > 0 && (
+        <View role="list">
+          {others.map((visit, i) => (
+            <View
+              key={visit.id}
+              role="listitem"
+              style={i > 0 && { borderTopWidth: 1, borderTopColor: color.line }}
+            >
+              {row(visit)}
+            </View>
+          ))}
+        </View>
+      )}
     </View>
   );
 }
@@ -52,11 +68,7 @@ function Row({
   const listen = glade.visitors.listen(visitorId);
   const line = !waits ? character : seenAt ? glade.visitors.asking : glade.visitors.unread;
   return (
-    <Tap
-      onPress={onPress}
-      accessibilityLabel={`${listen}. ${line}`}
-      style={[styles.row, leads && [styles.leads, { backgroundColor: color.brandWash }]]}
-    >
+    <Tap onPress={onPress} accessibilityLabel={spoken(listen, line)} style={styles.row}>
       <VisitorPortrait id={visitorId} size={leads && !narrow ? 80 : 64} />
       <View style={styles.words}>
         <T as="strong">{leads ? listen : name}</T>
@@ -70,14 +82,8 @@ function Row({
 }
 
 const styles = StyleSheet.create({
-  list: { gap: space.m },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.m,
-    paddingVertical: space.xs,
-    borderRadius: radius.card,
-  },
-  leads: { paddingHorizontal: space.m, paddingVertical: space.m },
+  list: { gap: space.s },
+  lead: { padding: 0 },
+  row: { flexDirection: "row", alignItems: "center", gap: space.m, padding: space.m },
   words: { flex: 1, gap: 2 },
 });
