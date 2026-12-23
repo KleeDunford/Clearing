@@ -180,9 +180,11 @@ test("the next step for something unsafe is the first they haven't done", () => 
 });
 
 test("someone who left after the first run still starts with the first lesson", () => {
-  expect(kinds(onramped("2027-01-01T10:00:00"), "2027-01-09T20:00:00").slice(0, 2)).toEqual([
+  // In the evening they can write about the day without it, too.
+  expect(kinds(onramped("2027-01-01T10:00:00"), "2027-01-09T20:00:00").slice(0, 3)).toEqual([
     "first",
     "lesson",
+    "lookBack",
   ]);
 });
 

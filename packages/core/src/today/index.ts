@@ -182,7 +182,13 @@ export function todayPlan(data: Data, now: Ms, days: readonly Lesson[]): TodayPl
 
   // Until the first lesson or look-back, the first lesson is the one thing to do.
   if (!learned.length && !Object.keys(data.reflections).length && lesson[0])
-    return plan("first", lesson[0], [...safety, ...left, ...actions(due), ...ask]);
+    return plan("first", lesson[0], [
+      ...safety,
+      ...(evening ? [lookBack] : []),
+      ...left,
+      ...actions(due),
+      ...ask,
+    ]);
 
   const fresh = actions(due.filter(isFresh));
   if (evening)

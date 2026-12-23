@@ -57,6 +57,9 @@ export function MyToday() {
   const visits = plan.more.length < ROWS_BEFORE_VISITORS ? glade.unseen : [];
   const things = 1 + plan.more.length + plan.helpNow.length + (visits.length ? 1 : 0);
   const mayAsk = plan.mood !== "first" && plan.mood !== "hard" && things <= PLENTY;
+  // With nothing over it, the help for this minute moves up, so a wide page isn't empty on the left.
+  const bare = resting && written && !close.length && !said("main") && !said("rows");
+  const rightNow = <RightNow items={plan.helpNow} onOpen={open} />;
   return (
     <Screen
       testID="today"
@@ -76,21 +79,26 @@ export function MyToday() {
         <NotDurable />
         <Unreadable />
         <Columns>
-          <View style={styles.column}>
-            {said("main")}
-            {/* Once the day is written, the title has said it. */}
-            {resting && written ? null : (
-              <MainAction action={plan.primary} onOpen={open} onAnswer={answerIn("main")} />
-            )}
-            {said("rows")}
-            <Rows actions={close} onOpen={open} onAnswer={answerIn("rows")} />
-          </View>
+          {bare ? (
+            rightNow
+          ) : (
+            <View style={styles.column}>
+              {said("main")}
+              {/* Once the day is written, the title has said it. */}
+              {resting && written ? null : (
+                <MainAction action={plan.primary} onOpen={open} onAnswer={answerIn("main")} />
+              )}
+              {said("rows")}
+              <Rows actions={close} onOpen={open} onAnswer={answerIn("rows")} />
+            </View>
+          )}
           <Sections>
-            <RightNow items={plan.helpNow} onOpen={open} />
-            {rest.length || visits.length ? (
+            {bare ? null : rightNow}
+            {rest.length || visits.length || said("rest") ? (
               <Section title={words.moreTitle}>
+                {said("rest")}
                 <View>
-                  <Rows actions={rest} onOpen={open} onAnswer={answerIn("rows")} />
+                  <Rows actions={rest} onOpen={open} onAnswer={answerIn("rest")} />
                   <Visitors visits={visits} first={!rest.length} />
                 </View>
               </Section>

@@ -24,8 +24,8 @@ import { now } from "@/services/clock";
 import { space } from "@/theme";
 import { stepFor } from "./words";
 
-/** Asked as the main thing, or in a row. What is said back appears in the same spot. */
-type Place = "main" | "rows";
+/** The white card, the rows under it, or the last list. What is said back appears in the same spot. */
+type Place = "main" | "rows" | "rest";
 type Rule = (data: Data, now: Ms) => Change[];
 export interface Answer {
   label: string;
@@ -183,6 +183,6 @@ export function putAway({ which }: Of<"questions">, data: Data): Answer {
 const styles = StyleSheet.create({
   answers: { gap: space.s },
   // The button brings enough air of its own.
-  said: { flexDirection: "row", alignItems: "center", gap: space.s, marginVertical: -space.m },
+  said: { flexDirection: "row", alignItems: "center", gap: space.s, marginVertical: -space.xs },
   words: { flex: 1 },
 });
