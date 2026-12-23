@@ -89,7 +89,7 @@ export const placeName = (place: { area: string }, roomName?: string) =>
 
 /** "3 minutes so far". */
 const soFar = (minutes: number) =>
-  minutes < 1 ? "Less than a minute so far" : `${minutesLabel(minutes)} so far`;
+  minutes < 1 ? "Under a minute so far" : `${minutesLabel(minutes)} so far`;
 
 /** A spot they began and left (`startedPlaces` in core), wherever it is offered. The name is its title. */
 export const startedWords = {

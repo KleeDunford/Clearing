@@ -1,12 +1,10 @@
-import { closedMaybeBoxes, isDueBox, openMaybeBoxes } from "@clearing/core";
+import { closedMaybeBoxes, isDueBox, maybeRevisitDate, openMaybeBoxes } from "@clearing/core";
 import type { MaybeBox } from "@clearing/core";
 import { maybeDecidedLine, maybeWords } from "@clearing/content/maybe";
 import { useRouter } from "expo-router";
-import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
-import { Button, Empty, RowCard, Screen, T, Tap } from "@/components";
+import { Button, Empty, Line, Lines, Screen, Section, Sections } from "@/components";
 import { useData, useToday } from "@/data";
-import { space, useTheme } from "@/theme";
+import { BoxLabel } from "./box-fields";
 
 /** /maybe. The boxes whose day has come, the ones still waiting, and what the others showed. */
 export function MaybeBoxesScreen() {
@@ -17,13 +15,28 @@ export function MaybeBoxesScreen() {
   const due = open.filter((b) => isDueBox(b, today));
   const waiting = open.filter((b) => !isDueBox(b, today));
   const decided = closedMaybeBoxes(data);
-  const show = (box: MaybeBox) => router.push(`/maybe/${box.id}`);
+  const parts: { title: string; boxes: MaybeBox[]; detail: (box: MaybeBox) => string }[] = [
+    { title: maybeWords.dueTitle, boxes: due, detail: (b) => b.where },
+    {
+      title: maybeWords.waitingTitle,
+      boxes: waiting,
+      detail: (b) => maybeWords.opensOn(b.revisitOn),
+    },
+    { title: maybeWords.decidedTitle, boxes: decided, detail: maybeDecidedLine },
+  ];
   const add = () => router.push("/maybe/new");
 
   if (!open.length && !decided.length)
     return (
       <Screen back title={maybeWords.title}>
-        <Empty art="box" title={maybeWords.empty.title} body={maybeWords.empty.body}>
+        <Empty
+          art="box"
+          title={maybeWords.empty.title}
+          body={maybeWords.empty.body}
+          example={
+            <BoxLabel small label={maybeWords.empty.example} revisitOn={maybeRevisitDate(today)} />
+          }
+        >
           <Button label={maybeWords.add} onPress={add} />
         </Empty>
       </Screen>
@@ -38,72 +51,25 @@ export function MaybeBoxesScreen() {
         <Button kind={due.length ? "secondary" : "primary"} label={maybeWords.add} onPress={add} />
       }
     >
-      {due.length ? (
-        <Section title={maybeWords.dueTitle}>
-          {due.map((box) => (
-            <RowCard
-              key={box.id}
-              tone="brandWash"
-              title={box.label || maybeWords.noName}
-              detail={box.where}
-              onPress={() => show(box)}
-            />
+      <Sections>
+        {parts
+          .filter(({ boxes }) => boxes.length)
+          .map(({ title, boxes, detail }) => (
+            <Section key={title} title={title}>
+              <Lines label={title}>
+                {boxes.map((box) => (
+                  <Line
+                    key={box.id}
+                    spot={boxes === due ? "box" : undefined}
+                    title={box.label || maybeWords.noName}
+                    detail={detail(box)}
+                    onPress={() => router.push(`/maybe/${box.id}`)}
+                  />
+                ))}
+              </Lines>
+            </Section>
           ))}
-        </Section>
-      ) : null}
-      {waiting.length ? (
-        <Section title={maybeWords.waitingTitle}>
-          <Lines boxes={waiting} detail={(b) => maybeWords.opensOn(b.revisitOn)} onPress={show} />
-        </Section>
-      ) : null}
-      {decided.length ? (
-        <Section title={maybeWords.decidedTitle}>
-          <Lines boxes={decided} detail={maybeDecidedLine} onPress={show} />
-        </Section>
-      ) : null}
+      </Sections>
     </Screen>
   );
 }
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <View style={styles.section}>
-      <T as="heading">{title}</T>
-      {children}
-    </View>
-  );
-}
-
-/** Written on the page, with a line between them. */
-function Lines({
-  boxes,
-  detail,
-  onPress,
-}: {
-  boxes: MaybeBox[];
-  detail: (box: MaybeBox) => string;
-  onPress: (box: MaybeBox) => void;
-}) {
-  const { color } = useTheme();
-  return (
-    <View>
-      {boxes.map((box) => (
-        <Tap
-          key={box.id}
-          onPress={() => onPress(box)}
-          style={[styles.line, { borderTopColor: color.line }]}
-        >
-          <T as="strong">{box.label || maybeWords.noName}</T>
-          <T as="small" tone="inkSoft">
-            {detail(box)}
-          </T>
-        </Tap>
-      ))}
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  section: { gap: space.s, marginTop: space.s },
-  line: { borderTopWidth: 1, paddingVertical: space.m, gap: 2 },
-});

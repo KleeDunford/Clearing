@@ -35,6 +35,7 @@ import {
   T,
   Tap,
 } from "@/components";
+import { ShowCurrent } from "@/components/current";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 import { radius, space, useTheme } from "@/theme";
@@ -174,7 +175,6 @@ function Size({ draft, edit }: StepProps) {
     <>
       <LinkRow
         boxed
-        icon="clock"
         title={title}
         // Once they pick another length, the reason for the first idea no longer fits.
         detail={draft.minutes === suggested.minutes ? suggestionLine(suggested) : undefined}
@@ -203,12 +203,15 @@ function Size({ draft, edit }: StepProps) {
             />
           </Group>
           <Group label={words.categoryLabel}>
-            <ChoiceList
-              label={words.categoryLabel}
-              options={toOptions(categoryLabels)}
-              value={draft.category}
-              onChange={(category) => edit({ category })}
-            />
+            {/* It opens at the top, where the minutes are, and not at the kind that is chosen. */}
+            <ShowCurrent value={null}>
+              <ChoiceList
+                label={words.categoryLabel}
+                options={toOptions(categoryLabels)}
+                value={draft.category}
+                onChange={(category) => edit({ category })}
+              />
+            </ShowCurrent>
           </Group>
         </Groups>
       </Sheet>
