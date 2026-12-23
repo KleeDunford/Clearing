@@ -2,7 +2,7 @@ import { safetyWords } from "@clearing/content/safety";
 import { activeRooms, answerSafety, safetySteps } from "@clearing/core";
 import type { SafetyItem } from "@clearing/core";
 import { useRouter } from "expo-router";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { Button, HelpLink, Icon, More, Notice, Screen, T } from "@/components";
 import { commit, store, useData } from "@/data";
@@ -10,13 +10,11 @@ import { now } from "@/services/clock";
 import { tap } from "@/services/haptics";
 import { space, useTheme } from "@/theme";
 import { useLeave } from "../rooms/leave";
+import { useSteadyTap } from "../rooms/steady-tap";
 import { AddToRoomSheet } from "./add-to-room";
 
 /** These are about a letter or an alarm. There is no pile to be careful with. */
 const NOTHING_TO_MOVE: readonly SafetyItem[] = ["housing", "alarms"];
-
-/** The second half of a double tap lands within this. */
-const DOUBLE_TAP_MS = 700;
 
 /** One thing on the safety list: what to do first, how to do it safely, and who to call. */
 export function SafetyItemPage({ item }: { item: SafetyItem }) {
@@ -35,12 +33,8 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
 
   // The button at the bottom changes under the finger, here and when the sheet closes over it. A
   // double tap must not mark something as fixed, or undo it, by accident.
-  const changedAt = useRef(0);
-  const steady = (go: () => void) => {
-    if (now() - changedAt.current > DOUBLE_TAP_MS) go();
-  };
+  const { steady, hold } = useSteadyTap();
   const markFixed = (fixed: boolean) => {
-    changedAt.current = now();
     tap(fixed ? "done" : "choice");
     void commit(answerSafety(store.getData(), item, fixed ? "ok" : "problem", now()));
     setFixedNow(fixed);
@@ -152,7 +146,7 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
         item={item}
         open={adding}
         onClose={() => {
-          changedAt.current = now();
+          hold();
           setAdding(false);
         }}
         onAdded={setAddedTo}

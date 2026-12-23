@@ -19,6 +19,7 @@ import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { ROOM_ART } from "./drawings";
 import { useLeave } from "./leave";
+import { useSteadyTap } from "./steady-tap";
 
 interface Saved {
   use: RoomUse;
@@ -31,6 +32,7 @@ interface Saved {
 export function RateRoom({ room, fromRooms }: { room: Room; fromRooms: boolean }) {
   const router = useRouter();
   const leave = useLeave(`/room/${room.id}`);
+  const { steady } = useSteadyTap();
   const words = roomWords.rate;
   // Today's answer can still be changed, so it is shown. An older one could sway this one.
   const [today] = useState(() =>
@@ -68,7 +70,7 @@ export function RateRoom({ room, fromRooms }: { room: Room; fromRooms: boolean }
         title={words.question}
         help={words.about(room.name, room.purpose)}
         onClose={leave}
-        footer={<Button label={words.button} disabled={!use} onPress={save} />}
+        footer={<Button label={words.button} disabled={!use} onPress={() => steady(save)} />}
       >
         <ChoiceList
           label={words.question}
@@ -90,7 +92,7 @@ export function RateRoom({ room, fromRooms }: { room: Room; fromRooms: boolean }
       onClose={then(leave)}
       footer={
         <>
-          <Button label={words.done} onPress={then(leave)} />
+          <Button label={words.done} onPress={() => steady(then(leave))} />
           {fromRooms ? (
             <Button
               kind="quiet"

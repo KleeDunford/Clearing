@@ -12,6 +12,7 @@ import { CheckList, CheckRow } from "./check-row";
 import { KindPicker } from "./kind-picker";
 import { useLeave } from "./leave";
 import { PurposePicker } from "./purpose-picker";
+import { useSteadyTap } from "./steady-tap";
 
 type Step = "kind" | "name" | "purpose" | "steps";
 
@@ -19,6 +20,7 @@ type Step = "kind" | "name" | "purpose" | "steps";
 export function NewRoom() {
   const router = useRouter();
   const leave = useLeave("/rooms");
+  const { steady } = useSteadyTap();
   const words = roomWords.form;
   // Made once, so a double tap on Save can't add the room twice.
   const [id] = useState(() => makeId(now(), randomUUID()));
@@ -62,7 +64,7 @@ export function NewRoom() {
     onBack: at > 0 ? () => goTo(-1) : undefined,
     onClose: () => (kind ? setLeaving(true) : leave()),
   };
-  const next = <Button label={words.next} disabled={!kind} onPress={() => goTo(1)} />;
+  const next = <Button label={words.next} disabled={!kind} onPress={() => steady(() => goTo(1))} />;
   const confirm = (
     <Confirm
       open={leaving}
@@ -112,7 +114,7 @@ export function NewRoom() {
       {...shared}
       title={words.steps.title}
       help={words.steps.help}
-      footer={<Button label={words.save} onPress={save} />}
+      footer={<Button label={words.save} onPress={() => steady(save)} />}
     >
       <View>
         <CheckList label={words.steps.title}>

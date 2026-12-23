@@ -16,6 +16,10 @@ jest.mock(
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
 );
 
+// Every look at the clock is a second later, so no two taps here are a double tap.
+let mockNow = new Date("2027-01-20T10:30:00").getTime();
+jest.mock("@/services/clock", () => ({ now: () => (mockNow += 1000) }));
+
 const DAY = 86_400_000;
 const press = (name: string | RegExp, role = "button") =>
   fireEvent.press(screen.getByRole(role as "button", { name }));
