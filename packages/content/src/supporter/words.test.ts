@@ -1,0 +1,112 @@
+/** House rules for the words in supporter/, share/, settings/ and the supporter's course. */
+import { COLLECTIONS } from "@clearing/core";
+import type { CourseCard } from "../course/types";
+import { SUPPORTER_DAYS } from "../course/supporter";
+import * as settings from "../settings";
+import * as share from "../share";
+import * as supporter from "../supporter";
+
+/** Every string in a value. Functions are called with stand-in arguments; grammar aside, their words show. */
+function words(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (typeof value === "function") return words(value("today", [1]));
+  if (value && typeof value === "object") return Object.values(value).flatMap(words);
+  return [];
+}
+const all = words([SUPPORTER_DAYS, supporter, share, settings]);
+const cards = SUPPORTER_DAYS.flatMap((d) => d.cards);
+
+test("plain words: none of the ones the brief rules out", () => {
+  const never =
+    /\b(hoarders?|clutter\w*|junk|mess|messy|dirty|lazy|addict\w*|failures?|should|just|simply|only|journey|empower\w*|unlock your)\b|[!—]|\p{Extended_Pictographic}/iu;
+  expect(all.length).toBeGreaterThan(300);
+  expect(all.filter((s) => never.test(s))).toEqual([]);
+});
+
+test("the diagnosis is named once, in the lesson that explains it", () => {
+  const naming = cards.filter((c) => words(c).some((s) => /hoarding/i.test(s)));
+  expect(naming.map((c) => c.id)).toEqual(["supporter-1-c3"]);
+  expect(words([supporter, share, settings]).filter((s) => /hoard/i.test(s))).toEqual([]);
+});
+
+describe("the supporter's course", () => {
+  /** What a person reads at once: replies appear one at a time, after a choice. */
+  const visible = (card: CourseCard) =>
+    card.blocks.flatMap((b) => {
+      if (b.type === "pick") return [b.question, ...b.options.map((o) => o.label)];
+      if (b.type === "twoSides") return [b.left, b.right, b.help ?? ""];
+      if (b.type === "write") return [b.label, b.help ?? ""];
+      return words({ ...b, type: null });
+    });
+  const count = (texts: string[]) => texts.join(" ").split(/\s+/).filter(Boolean).length;
+
+  test("four days of 6 to 9 short cards, with ids that stay put", () => {
+    expect(SUPPORTER_DAYS.map((d) => d.id)).toEqual([1, 2, 3, 4].map((n) => `supporter-${n}`));
+    for (const day of SUPPORTER_DAYS) {
+      expect(day.cards.length).toBeGreaterThanOrEqual(6);
+      expect(day.cards.length).toBeLessThanOrEqual(9);
+      expect(day.cards.map((c) => c.id)).toEqual(day.cards.map((_, i) => `${day.id}-c${i + 1}`));
+      const blockIds = day.cards.flatMap((c) => c.blocks.flatMap((b) => ("id" in b ? b.id : [])));
+      expect(new Set(blockIds).size).toBe(blockIds.length);
+    }
+    expect(cards.filter((c) => count(visible(c)) > 75).map((c) => c.id)).toEqual([]);
+  });
+
+  test("every card names its evidence, and quotes no numbers from it", () => {
+    for (const card of cards) {
+      expect(card.evidence?.length).toBeGreaterThan(0);
+      for (const code of card.evidence ?? []) expect(code).toMatch(/^F([1-9]|1\d|20)$/);
+    }
+    expect(words(cards).filter((s) => /\d\s?%|percent|studies|Buried in/i.test(s))).toEqual([]);
+  });
+
+  test("an example is always introduced as invented", () => {
+    const examples = cards.flatMap((c) => c.blocks.filter((b) => b.type === "example"));
+    expect(examples.length).toBeGreaterThan(0);
+    for (const e of examples) {
+      expect(e.title).toMatch(/invented/);
+      expect(e.text).toMatch(/someone like/i);
+    }
+  });
+});
+
+test("messages that get sent hold no numbers, links or blanks to fill", () => {
+  const sent = [...words(share.SHARE_TEMPLATES), ...words(supporter.ENCOURAGEMENT)];
+  expect(sent.filter((s) => /\d|https?:|www\.|[[\]{}_<>]/.test(s))).toEqual([]);
+});
+
+test("reminders give nothing away on a lock screen, and fit on one", () => {
+  const { evening, daytime, actions } = settings.notifications;
+  const lines = [...evening, ...daytime, ...Object.values(actions)];
+  const telling =
+    /\bthings?\b|stuff|sort|let(ting)? go|tidy|clean|\bclear|room|home|bag|box|donat|throw|keep|bought|buy|shop|miss|forg[eo]t|still|haven't|waiting/i;
+  expect(lines.filter((s) => telling.test(s))).toEqual([]);
+  expect(lines.filter((s) => s.length > 60)).toEqual([]);
+  expect(evening.length).toBeGreaterThanOrEqual(8);
+});
+
+test("the privacy page names everything the app stores", () => {
+  const covered = settings.KEPT.flatMap((k) => k.covers);
+  expect([...covered].sort()).toEqual([...COLLECTIONS].sort());
+});
+
+test("times and days read the way people say them", () => {
+  const { clockLabel, daysLabel, reminders } = settings;
+  expect(["00:05", "09:30", "12:00", "20:00"].map(clockLabel)).toEqual([
+    "12:05 AM",
+    "9:30 AM",
+    "12:00 PM",
+    "8:00 PM",
+  ]);
+  expect([[], [3], [6, 0], [5, 1], [1, 3, 5], [5, 4, 3, 2, 1]].map(daysLabel)).toEqual([
+    "No days picked",
+    "Wednesdays",
+    "Weekends",
+    "Monday and Friday",
+    "Monday, Wednesday and Friday",
+    "Weekdays",
+  ]);
+  expect(reminders.summary("20:00", [0, 1, 2, 3, 4, 5, 6])).toBe("8:00 PM, every day");
+  expect(reminders.summary("10:00", [6])).toBe("10:00 AM, Saturdays");
+  expect(reminders.nudge.suggestion(6, "midday")).toContain("around midday on Saturdays");
+});
