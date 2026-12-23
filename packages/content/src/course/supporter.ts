@@ -53,7 +53,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "key",
-            text: "What looks like not caring is often someone worn out by deciding.",
+            text: "What looks like not caring may be someone worn out by deciding.",
           },
         ],
         button: "Continue",
@@ -306,7 +306,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "text",
-            text: "Ten minutes is plenty. Stop when they want to stop, even if it's going well. Ending while it still feels all right makes it easier to start again.",
+            text: "Ten minutes is plenty. Stop when they want to stop, even if it's going well. Ending while it still feels all right can make it easier to start again.",
           },
         ],
         button: "Continue",
@@ -574,7 +574,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
                 value: "ask",
                 label: "Tell her, and ask where to put it",
                 reply:
-                  "This keeps her safe and keeps her in charge. You asked to move it, not to lose it.",
+                  "This keeps her safe and keeps her in charge. You asked to move it, not to lose it. If a burner is on, move the bag first, then tell her.",
               },
               {
                 value: "take",
@@ -718,15 +718,18 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         blocks: [
           {
             type: "text",
-            text: "If someone is in danger now, call your local emergency number. In the US, that's 911.",
+            text: "If someone is in danger now, call 911, or your local emergency number.",
           },
-          { type: "text", text: "Going at their pace has limits. Get help soon if:" },
+          {
+            type: "text",
+            text: "If they talk about not wanting to live, call or text 988 with them (in the US).",
+          },
+          { type: "text", text: "Going at their pace has limits. Get help if:" },
           {
             type: "items",
             items: [
-              "a child or a frail person isn't safe or cared for",
-              "they talk about not wanting to live",
-              "the way out is blocked, or things could catch fire",
+              "a child or a frail person isn't safe",
+              "the way out is blocked, or something could burn",
               "there's no working toilet, water or heat",
               "there are more animals than anyone can care for",
             ],
@@ -734,7 +737,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           { type: "tool", route: "/help", label: "Open Help" },
         ],
         button: "Continue",
-        evidence: ["F6", "F15"],
+        evidence: ["F15", "F24"],
       },
       {
         id: "supporter-4-c6",
@@ -772,7 +775,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             type: "items",
             numbered: true,
             items: [
-              "Find the date, and what exactly they are asking for.",
+              "Find the date, and what exactly they are asking for. Don't miss a court date.",
               "Call legal aid or a housing advice line before that date. Ask if more time is possible.",
               "Start with the way out, the stove and the heaters.",
             ],

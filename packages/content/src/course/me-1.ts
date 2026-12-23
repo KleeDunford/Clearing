@@ -59,7 +59,7 @@ export const me1: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Some days a thing will come home that you meant to leave behind. We call that a slip. This usually goes up and down, so expect a few.",
+          text: "Some days a thing will come home that you meant to leave behind. We call that a slip. Slips are a normal part of this, so expect a few.",
         },
         {
           type: "text",

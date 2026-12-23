@@ -161,6 +161,10 @@ export const me7: CourseDay = {
         },
         {
           type: "text",
+          text: "If children live with you or visit, medicines need a spot they can't reach or see.",
+        },
+        {
+          type: "text",
           text: "If it's in a room you're working on, you can write it there as a step.",
         },
         { type: "tool", route: "/rooms", label: "Open my rooms" },

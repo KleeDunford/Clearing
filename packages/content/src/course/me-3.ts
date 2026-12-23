@@ -154,7 +154,7 @@ export const me3: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Sometimes letting go is so hard that rooms can't be used and life gets smaller. Doctors call that hoarding disorder. People also use the word to be unkind. Here it's the name of a health condition, and not a verdict on anyone.",
+          text: "Sometimes letting go is so hard that rooms can't be used and life gets smaller. Doctors may call that hoarding disorder. People also use the word to be unkind. Here it's the name of a health condition, and not a verdict on anyone.",
         },
         {
           type: "text",

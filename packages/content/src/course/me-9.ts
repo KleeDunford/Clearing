@@ -154,16 +154,16 @@ export const me9: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Many people who struggle with their things are also living with low mood or worry. You don't have to fix the house before you ask for help with that. A doctor is a good place to start.",
+          text: "Many people who struggle with their things also have low mood or worry. You don't have to fix the house first. A doctor is a good place to start.",
         },
         {
           type: "text",
-          text: "If you're thinking about ending your life or hurting yourself, please talk to someone now. In the US, you can call or text 988 at any hour. Help has other numbers.",
+          text: "If you're thinking about ending your life or hurting yourself, please talk to someone now. The same goes if you're letting things go because you don't plan to be here. In the US, call or text 988 any time. Help has other numbers.",
         },
         { type: "tool", route: "/help", label: "Open Help" },
       ],
       button: "Continue",
-      evidence: ["F6"],
+      evidence: ["F6", "F24"],
     },
     {
       id: "me-9-c8",

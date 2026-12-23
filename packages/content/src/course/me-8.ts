@@ -69,7 +69,7 @@ export const me8: CourseDay = {
       evidence: ["F15"],
     },
     // Three feet from the stove and heaters: usfa.fema.gov "Hoarding and Fire Safety". The wall outlet:
-    // mass.gov "Space Heater Safety". Both read 2026-12-23.
+    // mass.gov "Space Heater Safety". Oxygen: usfa.fema.gov, home oxygen fire safety. All read 2026-12-23.
     {
       id: "me-8-c3",
       kind: "howTo",
@@ -80,13 +80,14 @@ export const me8: CourseDay = {
           type: "items",
           items: [
             "The stove: nothing on it, and nothing that could burn within three feet, even when it's off.",
-            "Heaters: the same three feet, which is about one big step. Plug them straight into the wall.",
+            "Heaters: the same three feet, about one big step. Plug them straight into the wall.",
+            "Medical oxygen: five feet from any heat or flame. No smoking near it.",
             "Cords and outlets: nothing piled on top.",
           ],
         },
         {
           type: "text",
-          text: "If the stove has turned into a shelf, start there, with the burners off and cool. A box will do for now. Clear it all before you cook.",
+          text: "If the stove has turned into a shelf, start there, with the burners off and cool. A box will do.",
         },
       ],
       button: "Continue",

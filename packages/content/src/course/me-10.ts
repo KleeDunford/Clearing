@@ -121,7 +121,7 @@ export const me10: CourseDay = {
             { value: "other", label: "Something else" },
           ],
           reply:
-            "When you notice it, that's a good day for one small thing. You don't have to wait until it's bad.",
+            "When you notice it, that's a good day for one small thing. You don't have to wait until it's bad. If it's your mood or your sleep, tell your doctor too.",
         },
         { type: "tool", route: "/help", label: "Open Help" },
       ],

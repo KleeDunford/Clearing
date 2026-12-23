@@ -56,7 +56,7 @@ describe("the supporter's course", () => {
   test("every card names its evidence, and quotes no numbers from it", () => {
     for (const card of cards) {
       expect(card.evidence?.length).toBeGreaterThan(0);
-      for (const code of card.evidence ?? []) expect(code).toMatch(/^F([1-9]|1\d|20)$/);
+      for (const code of card.evidence ?? []) expect(code).toMatch(/^F([1-9]|1\d|20|24)$/);
     }
     expect(words(cards).filter((s) => /\d\s?%|percent|studies|Buried in/i.test(s))).toEqual([]);
   });

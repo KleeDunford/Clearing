@@ -283,7 +283,7 @@ export const onramp = {
         title: "Keep the way clear",
         what: "Doors, paths, the stove and heaters come first. Safer is progress, even if nothing leaves.",
         tonight:
-          "Tonight, clear the path from your bed to the door. Move things to one side. Nothing has to go.",
+          "Tonight, make a start on the path from your bed to the door. Move small things to one side. Nothing has to go.",
       },
     } satisfies Record<HabitKey, { title: string; what: string; tonight: string }>,
     reorder: {
