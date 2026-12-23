@@ -16,10 +16,11 @@ const { erase } = words;
 /** "Start over". Offers a backup first, and says so if anything may still be here. */
 export function Erase({ onErased }: { onErased: () => void }) {
   const data = useData();
-  const { email, state } = useSync();
+  const { state } = useSync();
   const file = useSaveFile();
   const [open, setOpen] = useState(false);
   const [progress, setProgress] = useState<"idle" | "busy" | "failed">("idle");
+  const signedIn = state !== "signedOut" && state !== "codeSent";
   const hasWords = PORTABLE.some((c) => Object.keys(data[c]).length > 0);
 
   async function eraseNow() {
@@ -38,9 +39,14 @@ export function Erase({ onErased }: { onErased: () => void }) {
       <T tone="inkSoft">{erase.detail}</T>
       <Button kind="danger" label={erase.button} onPress={() => setOpen(true)} />
       <Sheet open={open} onClose={close} title={erase.title} closeButton={false}>
-        <T>{erase.body}</T>
-        {email && state !== "signedOut" && state !== "codeSent" ? <T>{erase.signedIn}</T> : null}
-        {progress === "failed" && <Notice kind="problem">{erase.failed}</Notice>}
+        {progress === "failed" ? (
+          <Notice kind="problem">{erase.failed}</Notice>
+        ) : (
+          <>
+            <T>{erase.body}</T>
+            {signedIn && <T>{erase.signedIn}</T>}
+          </>
+        )}
         {file.state === "failed" && <Notice kind="problem">{backup.save.failed}</Notice>}
         {file.state === "done" ? (
           <Notice kind="good">{backup.save.done}</Notice>
