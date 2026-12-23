@@ -132,6 +132,14 @@ test("a file from a clock in the future can't outrank what is written later", ()
   expect(importChanges(after, backup, NOW + 30)).toEqual([]);
 });
 
+test("a very long evening is in the backup too", () => {
+  const long = "It was a long day. ".repeat(4000);
+  const data = applyChanges(mine, [put("reflections", reflection("2027-01-05", 20, long))]);
+  const { backup, dropped } = opened(file(data));
+  expect(dropped).toBe(0);
+  expect(backup.records.reflections![0]!.learned).toBe(long);
+});
+
 test("a wrong, newer or cut-off file is told apart", () => {
   const problem = (text: string) => {
     const parsed = parseBackup(text);
@@ -185,6 +193,8 @@ test("records that could crash the app are left out and counted; the rest come i
 });
 
 test("a single record needs its own id, and the glade its number of spots", () => {
+  expect(readRecord("settings", mine.settings.main, 1)).toEqual(mine.settings.main);
+  expect(readRecord("settings", { ...mine.settings.main, reminder: null }, 1)).toBeNull();
   const glade = mine.glade.main!;
   expect(readRecord("glade", glade, 1)).toEqual(glade);
   expect(readRecord("glade", { ...glade, id: "other" }, 1)).toBeNull();

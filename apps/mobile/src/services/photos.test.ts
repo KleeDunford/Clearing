@@ -1,4 +1,12 @@
-import { applyChanges, DAY_MS, emptyData, makeId, put } from "@clearing/core";
+import {
+  applyChanges,
+  DAY_MS,
+  DEFAULT_SETTINGS,
+  emptyData,
+  makeId,
+  patchMain,
+  put,
+} from "@clearing/core";
 import type { Memory } from "@clearing/core";
 import * as ImagePicker from "expo-image-picker";
 import { now } from "./clock";
@@ -109,4 +117,27 @@ test("cleaning up removes only old photos that nothing mentions", async () => {
   expect(photoIds().sort()).toEqual([used, inDraft, fresh].sort());
   deletePhoto(used);
   expect(photoUri(used)).toBeNull();
+});
+
+test("photos that came to a new phone without their words wait for the backup file", async () => {
+  const week = makeId(now() - 7 * DAY_MS, "a");
+  const later = makeId(now() - 6 * DAY_MS, "b");
+  for (const id of [week, later])
+    await keepPhoto(id, { uri: "", width: 1, height: 1, base64: "QUJD" });
+  const state = { ready: true, durable: true, unreadable: false, saveFailed: false };
+
+  // Nothing here yet, and then a first day on the new phone.
+  removeOrphans({ ...state, data: emptyData() });
+  const fresh = applyChanges(emptyData(), [
+    patchMain(emptyData(), "profile", { why: "Room" }, now() - 2 * DAY_MS),
+    put("settings", { ...DEFAULT_SETTINGS }), // Never saved like this, but 0 is no date.
+  ]);
+  removeOrphans({ ...state, data: fresh });
+  expect(photoIds().sort()).toEqual([week, later].sort());
+
+  // The words are back. One photo has its memory again, and nothing asks for the other.
+  const at = now() - 7 * DAY_MS;
+  const memory = { id: "m", createdAt: at, updatedAt: at, photoId: week } as Memory;
+  removeOrphans({ ...state, data: applyChanges(fresh, [put("memories", memory)]) });
+  expect(photoIds()).toEqual([week]);
 });

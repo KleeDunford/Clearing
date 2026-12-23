@@ -103,6 +103,21 @@ test("editing keeps their changes and adds what happened since", () => {
   expect(draftReflection(d, DAY, EVENING).cameIn.map((c) => c.what)).toEqual(["rug"]);
 });
 
+test("a Maybe box answered a second time is still one line", () => {
+  const box = (revisitedAt: number) =>
+    put("maybeBoxes", {
+      id: "b",
+      ...stamps,
+      label: "Hall box",
+      outcome: "letGo",
+      revisitedAt,
+    } as MaybeBox);
+  let d = data(box(EVENING - 1000));
+  d = save(d, draftReflection(d, DAY, EVENING));
+  d = applyChanges(d, [box(EVENING + 1000)]);
+  expect(draftReflection(d, DAY, EVENING + 2000).wentOut.map((w) => w.id)).toEqual(["maybe:b"]);
+});
+
 test("a quiet day is one tap and a full look-back", () => {
   const draft = draftReflection(emptyData(), DAY, EVENING);
   expect(isQuiet(draft)).toBe(true);

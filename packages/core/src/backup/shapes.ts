@@ -18,6 +18,7 @@ import type {
   HabitKey,
   Id,
   LedgerKind,
+  LessKind,
   PauseAnswer,
   PauseQuestionId,
   PauseRecord,
@@ -27,6 +28,7 @@ import type {
   Route,
   SafetyAnswer,
   SafetyItem,
+  Settings,
   SortCategory,
   SortSession,
   Visit,
@@ -42,7 +44,8 @@ type Fields<T> = { [K in keyof T]-?: object extends Pick<T, K> ? OptionalCheck :
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
-const text: Check = (v) => typeof v === "string" && v.length <= 50_000;
+/** No field in the app is this long. Far more than anyone types, because a longer one is left out. */
+const text: Check = (v) => typeof v === "string" && v.length <= 1_000_000;
 const flag: Check = (v) => typeof v === "boolean";
 const number: Check = (v) => typeof v === "number" && Number.isFinite(v);
 /** Another record's id, or a visitor's or a thing's name. It gets looked up in a plain object. */
@@ -183,8 +186,15 @@ const stamped = { id: ref, createdAt: time, updatedAt: time };
 /** The single records. Under any other id they would never be read. */
 const single = { ...stamped, id: (v: unknown) => v === MAIN };
 
-type Synced = Exclude<CollectionName, "settings" | "drafts">;
-const SHAPES: { [C in Synced]: Check } = {
+const reminder = shape<Settings["reminder"]>({
+  on: flag,
+  time: text,
+  weekdays: list(between(0, 6)),
+});
+
+/** All but drafts, which hold whatever a half-done flow holds and say so with their own `shape`. */
+type Checked = Exclude<CollectionName, "drafts">;
+const SHAPES: { [C in Checked]: Check } = {
   profile: shape<Collections["profile"]>({
     ...single,
     audience: word({ me: true, supporter: true }),
@@ -198,6 +208,23 @@ const SHAPES: { [C in Synced]: Check } = {
     acknowledgedAt: maybe(time),
     roadmapAskedOn: optional(day),
     settled: optional(list(habit)),
+  }),
+  // Never in a file and never sent: this check is for the app's own storage.
+  settings: shape<Settings>({
+    ...single,
+    theme: word({ system: true, light: true, dark: true }),
+    textSize: word({ normal: true, large: true, larger: true }),
+    reduceMotion: flag,
+    haptics: flag,
+    reminder,
+    nudge: reminder,
+    discreet: flag,
+    shortLookBack: optional(flag),
+    backedUpAt: optional(time),
+    nudgeAskAgain: optional(day),
+    lessAskAgain: optional(
+      map(word<LessKind>({ fewerReminders: true, shorterLookBack: true, nextHabit: true }), day),
+    ),
   }),
   course: shape<Collections["course"]>({
     ...stamped,
@@ -385,6 +412,6 @@ export function isRecord<C extends CollectionName>(
   collection: C,
   value: unknown,
 ): value is Collections[C] {
-  const check = SHAPES[collection as Synced] as Check | undefined;
+  const check = SHAPES[collection as Checked] as Check | undefined;
   return !!check && isObject(value) && isId(value.id) && shallow(value) && check(value);
 }

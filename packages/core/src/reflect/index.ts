@@ -77,7 +77,9 @@ export function draftReflection(data: Data, date: DateKey, now: Ms): ReflectionD
       b.outcome === "letGo" &&
       b.revisitedAt !== null &&
       b.revisitedAt > (saved?.updatedAt ?? 0) &&
-      journalDateFor(b.revisitedAt) === date,
+      journalDateFor(b.revisitedAt) === date &&
+      // Answered again since: the line is there already.
+      !draft.wentOut.some((w) => w.id === boxLine(b)),
   );
   const seen: Belief[] = beliefsIntroduced(data)
     ? [...pauses.flatMap((p) => p.beliefs), ...sorts.flatMap((s) => s.beliefs)]
