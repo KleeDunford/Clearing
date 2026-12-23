@@ -130,6 +130,8 @@ export interface PauseRecord extends Stamped {
   photoId: Id | null;
   place: Place;
   route: Route;
+  /** They did not say where they were: `place` is then a default, and Patterns leaves it out. */
+  placeSkipped?: boolean;
   price: number | null;
   answers: Partial<Record<PauseQuestionId, PauseAnswer>>;
   /** The exact spot it would live in, if they could name one. */
