@@ -64,6 +64,7 @@ export function ThoughtsStep({ draft, set }: StepProps) {
             kind="quiet"
             label={words.more}
             onPress={() => router.push("/reframes?from=pause")}
+            style={[styles.another, styles.left]}
           />
         </>
       ) : null}
@@ -75,4 +76,5 @@ const styles = StyleSheet.create({
   step: { gap: space.m },
   actions: { alignItems: "flex-start", gap: space.xs },
   another: { paddingHorizontal: 0 },
+  left: { alignSelf: "flex-start" },
 });

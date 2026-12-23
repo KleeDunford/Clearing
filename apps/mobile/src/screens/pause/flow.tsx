@@ -111,7 +111,7 @@ export function PauseFlow({ first }: { first: PauseDraft }) {
           body: <RideStep draft={draft} lines={words.ride.lines} />,
         };
       case "urgeAgain":
-        return { ...words.urgeAgain, body: <UrgeAgainStep {...at} /> };
+        return { title: words.urgeAgain.title, body: <UrgeAgainStep {...at} /> };
       case "choice": {
         // A suggestion they never saw is not something to remind them of.
         const needed = draft.trail.includes("verdict") && verdictOf(draft) === "needed";

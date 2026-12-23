@@ -71,7 +71,7 @@ function SideList({
   style?: object;
 }) {
   const { color } = useTheme();
-  const { label, placeholder, starters } = words.sides[side];
+  const { label, starters } = words.sides[side];
   const [text, setText] = useState("");
   const add = () => {
     onAdd(text);
@@ -108,7 +108,6 @@ function SideList({
             // Both sides say "A reason" to the eye. A screen reader hears which side it is.
             accessibilityLabel={label}
             accessibilityLabelledBy={undefined}
-            placeholder={placeholder}
             value={text}
             onChangeText={setText}
             onSubmitEditing={add}

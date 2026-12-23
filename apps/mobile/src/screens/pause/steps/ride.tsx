@@ -41,7 +41,9 @@ export function RideStep({ draft, lines }: { draft: PauseDraft; lines: readonly 
       {draft.photoId ? (
         <Photo id={draft.photoId} item={draft.item.trim()} height={short ? 110 : 170} />
       ) : null}
-      <Wave height={(draft.photoId ? 150 : 250) * (short ? 0.65 : 1)} />
+      <View style={draft.photoId ? styles.over : null}>
+        <Wave height={(draft.photoId ? 150 : 250) * (short ? 0.65 : 1)} />
+      </View>
       <View
         accessibilityLiveRegion="polite"
         style={{ minHeight: 4 * type.heading.line * textScale }}
@@ -64,5 +66,7 @@ export function RideStep({ draft, lines }: { draft: PauseDraft; lines: readonly 
 
 const styles = StyleSheet.create({
   ride: { gap: space.l },
+  /** At its highest the water laps the bottom of the photo. */
+  over: { marginTop: -space.xxl },
   another: { alignSelf: "flex-start", paddingHorizontal: 0 },
 });

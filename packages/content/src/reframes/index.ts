@@ -89,15 +89,13 @@ export const twoSidesWords = {
   sides: {
     keep: {
       label: "Reasons to keep it",
-      placeholder: "For example, I use it on Sundays",
       starters: ["I use it", "It reminds me of someone", "I'd have to buy another"],
     },
     letGo: {
       label: "Reasons to let it go",
-      placeholder: "For example, I'd have the chair back",
       starters: ["I'd get the space back", "Someone else could use it", "I'd forgotten I had it"],
     },
-  } satisfies Record<Side, { label: string; placeholder: string; starters: string[] }>,
+  } satisfies Record<Side, { label: string; starters: string[] }>,
   reasonLabel: "A reason",
   add: "Add",
   remove: (reason: string) => `Take out: ${reason}`,

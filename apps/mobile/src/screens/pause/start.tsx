@@ -21,7 +21,8 @@ export function Start({ onStart }: { onStart: (length: PauseLength) => void }) {
   const router = useRouter();
   const { color, textScale } = useTheme();
   // Words before pictures, when large text leaves little room for both.
-  const tight = useWindowDimensions().width < 360 * textScale;
+  const room = useWindowDimensions().width / textScale;
+  const art = room < 260 ? 0 : room < 360 ? 48 : 72;
   const waiting = waitingList(useData(), useToday()).length > 0;
   const { title, lede, lengthLabel } = pauseWords.start;
   return (
@@ -43,7 +44,7 @@ export function Start({ onStart }: { onStart: (length: PauseLength) => void }) {
                   : { backgroundColor: color.card, borderColor: color.line },
               ]}
             >
-              <Spot name={lengthArt[length]} size={tight ? 48 : 72} />
+              {art ? <Spot name={lengthArt[length]} size={art} /> : null}
               <View style={styles.words}>
                 <T as="heading" accessibilityRole={undefined}>
                   {label}
