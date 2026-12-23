@@ -61,7 +61,7 @@ export function Sheet({
                 </Tap>
               )}
             </View>
-            {/* What opens in here is not the screen behind it's to scroll to. */}
+            {/* The screen behind stays where it is when something opens in here. */}
             <Reveal value={null}>{children}</Reveal>
           </ScrollView>
         </View>

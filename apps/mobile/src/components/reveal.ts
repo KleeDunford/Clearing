@@ -1,7 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import type { RefObject } from "react";
-import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
-import type { ScrollViewInstance, ViewInstance } from "react-native";
+import type {
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  ScrollViewInstance,
+  ViewInstance,
+} from "react-native";
 import { space, useTheme } from "@/theme";
 
 /** Inside a <Screen>, scrolls far enough to show something, and no further. */
