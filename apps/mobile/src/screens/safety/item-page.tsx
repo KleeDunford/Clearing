@@ -12,6 +12,7 @@ import { space, useTheme } from "@/theme";
 import { useLeave } from "../rooms/leave";
 import { useSteadyTap } from "../rooms/steady-tap";
 import { AddToRoomSheet } from "./add-to-room";
+import { CarefulWith } from "./careful-with";
 import { PhoneButton } from "./phone-button";
 
 /** These are about a letter or an alarm. There is no pile to be careful with. */
@@ -94,6 +95,7 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
               <T key={line}>{line}</T>
             ))}
           </More>
+          <CarefulWith />
         </Notice>
       ) : null}
 

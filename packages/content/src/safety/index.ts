@@ -55,7 +55,7 @@ const items: Record<SafetyItem, Item> = {
   heaters: {
     name: "Heaters",
     question: "Is there 3 feet of clear space around everything that gives off heat?",
-    help: "Space heaters, radiators, fireplaces, wood stoves, the furnace and the water heater. 3 feet is about one big step.",
+    help: "Space heaters, radiators, fireplaces, wood stoves, the furnace and the water heater. 3 feet is about one big step. Medical oxygen needs 5 feet.",
     why: "Paper, cloth and boxes can catch fire when they are too close to heat.",
     fixes: [
       "Turn a space heater off, or let a fire go out, and let it cool before you move anything near it.",
@@ -63,6 +63,7 @@ const items: Record<SafetyItem, Item> = {
       "Plug a space heater straight into the wall, never into an extension cord or power strip.",
       "Turn space heaters off when you leave the room and when you go to sleep.",
       "Never use the oven or stove to heat your home.",
+      "If you use oxygen at home, keep it 5 feet from heat and flames. Never smoke near it, even when it's turned off.",
     ],
     call: "If you can't clear the space today, leave space heaters and fires off. If that leaves you cold, call 211 and ask about help with heating.",
     phone: { label: "Call 211 about heating", number: "211" },
@@ -131,7 +132,7 @@ const items: Record<SafetyItem, Item> = {
       "Dry what got wet within a day or two if you can.",
       "Check under the sinks and around the toilet for damp.",
     ],
-    call: "Call a plumber for a leak or if the water is off, or your landlord if you rent. If water has reached outlets or lights, call an electrician before you go near it.",
+    call: "Call a plumber for a leak or if the water is off, or your landlord if you rent. If water has reached outlets or lights, call an electrician before you go near it. If there's mold and you have asthma, allergies, lung trouble or a weak immune system, let someone else clean it up.",
   },
   bathroom: {
     name: "Bathroom",
@@ -143,7 +144,7 @@ const items: Record<SafetyItem, Item> = {
       "Then the tub or shower, one bag at a time.",
       "Put a non-slip mat in the tub or shower.",
     ],
-    call: "If the toilet doesn't work, call a plumber today, or your landlord if you rent. Until it's fixed, ask someone nearby if you can use theirs. Ask someone to put up grab bars too.",
+    call: "If the toilet doesn't work, call a plumber today, or your landlord if you rent. If you can't pay for one, call 211. Until it's fixed, ask someone nearby if you can use theirs. Ask someone to put up grab bars too.",
   },
   bed: {
     name: "Bed",
@@ -188,7 +189,7 @@ export const safetyWords = {
   },
   intro: {
     title: "Let's look at staying safe at home",
-    body: "Eleven short questions. If something needs fixing, you'll get a few first steps and who to call.",
+    body: "Eleven short questions. If something needs fixing, you'll get a few first steps and who to call. The phone numbers are for the US.",
     privacy: "Your answers stay on this device unless you turn on backup.",
     skip: "Skip any question, or stop whenever you like. Each answer is saved as you go.",
     button: "Start",
@@ -217,13 +218,59 @@ export const safetyWords = {
   careful: {
     title: "Before you move anything",
     first: "Keep your feet on clear floor. Never climb or lean on a pile.",
-    stop: "If you feel faint or your chest hurts, stop and call 911.",
+    stop: "If you feel faint or your chest hurts, stop and call 911, or your local emergency number.",
     more: "More ways to stay steady",
     items: [
       "Take things from the top of a pile.",
       "Leave anything heavy, or higher than your shoulder, for when someone is with you.",
       "Keep a phone in your pocket.",
       "Stop when you're tired.",
+    ],
+  },
+
+  /**
+   * Things that turn up in a pile and can hurt someone, or can't be got back. Folded away in Sort
+   * and before the first steps here.
+   */
+  found: {
+    title: "Things to be careful with",
+    items: [
+      {
+        what: "Papers that matter",
+        how: "Keep IDs, birth and marriage papers, wills, deeds, tax and medical papers, and anything with a date to answer. If you can't tell, keep it until you can ask someone.",
+      },
+      {
+        what: "Medicine",
+        how: "Ask a pharmacist before you let go of any you take. Some pharmacies take back the rest.",
+      },
+      {
+        what: "Needles",
+        how: "Don't touch the point. Never put one loose in the trash or recycling. A pharmacist can tell you where they go.",
+      },
+      {
+        what: "Cleaners, paint and chemicals",
+        how: "Never mix them or pour them out. Leave them in the containers they came in, and ask your town where they go. If someone swallows some, or feels sick from it, Help has the number for Poison Help.",
+      },
+      {
+        what: "Rechargeable batteries, and things with one inside",
+        how: "Not in the trash or the recycling, because they can start a fire. Put tape over the ends and take them to a battery drop-off.",
+      },
+      {
+        what: "A gun or ammunition",
+        how: "Leave it where it is and keep other people away. Call the police on their everyday number, not 911, and ask what to do.",
+      },
+      {
+        what: "Mouse or rat droppings",
+        how: "Don't sweep or vacuum them. Open the windows and leave the room for 30 minutes. Then put on gloves, soak them with disinfectant for 5 minutes, and wipe them up. If there are a lot, ask your health department first.",
+      },
+      {
+        what: "Mold",
+        how: "If you have asthma, allergies, lung trouble or a weak immune system, let someone else clean it up. If you do it, wear gloves and an N95 mask. Never mix bleach with another cleaner.",
+      },
+      {
+        what: "Cans that bulge or leak",
+        how: "Don't open them or taste what's inside. They can go in the trash.",
+      },
     ],
   },
 

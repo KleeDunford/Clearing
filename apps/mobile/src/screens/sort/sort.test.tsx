@@ -1,6 +1,7 @@
 import { list, sortedFor } from "@clearing/core";
 import type { SortDraft } from "@clearing/core";
 import { reframeWords } from "@clearing/content/reframes";
+import { safetyWords } from "@clearing/content/safety";
 import { sortWords } from "@clearing/content/sort";
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import type { ReactNode } from "react";
@@ -115,6 +116,18 @@ it("keeps their place when the screen goes away, and doesn't count the time they
   await press(words.resume.startOver);
   screen.getByText(words.area.title);
   expect(store.getData().drafts).toEqual({});
+});
+
+it("says what to do with a needle, a gun or a bottle of cleaner while the sorting is going on", async () => {
+  await render(<SortScreen />);
+  await startSorting(3);
+  const { title, items } = safetyWords.found;
+  expect(screen.queryByText(items[0]!.what)).toBeNull();
+  await press(title);
+  for (const { what, how } of items) {
+    screen.getByText(what);
+    screen.getByText(how);
+  }
 });
 
 it("asks nothing and keeps nothing when they only looked, even with the area filled in", async () => {

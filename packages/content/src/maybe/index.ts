@@ -9,7 +9,12 @@ export const neededLabels: Labels<"no" | "yes"> = {
 };
 /** A box they used something from has been opened, so there is no tape to talk about. */
 export const nextLabels = (needed: boolean): Labels<MaybeAnswer["next"]> => ({
-  letGo: { label: "Let it go", detail: needed ? undefined : "You can leave it taped shut." },
+  letGo: {
+    label: "Let it go",
+    detail: needed
+      ? undefined
+      : "You can leave it taped shut, unless there may be papers or medicine in it.",
+  },
   keptSome: { label: "Keep what I want", detail: "Some of it or all of it." },
   waitMore: { label: "Wait a while longer", detail: "Pick another date." },
 });
@@ -52,7 +57,7 @@ export const maybeWords = {
     dateLabel: "When do you want to be asked about it?",
     month: "In 30 days",
     ownDate: "Pick a day",
-    tip: "Write this on the outside, big enough to read from the door.",
+    tip: "Write this on the outside, big enough to read from the door. Keep medicine, keys and papers with a date on them out of the box.",
     save: "Save the box",
     savedTitle: "The box is saved",
     saved: "You don't have to think about it until then.",

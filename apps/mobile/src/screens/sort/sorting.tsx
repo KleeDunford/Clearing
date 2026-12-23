@@ -10,6 +10,7 @@ import { Button, Icon, More, Sheet, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Enter } from "@/components/motion";
 import { space, useTheme } from "@/theme";
+import { CarefulWith } from "../safety/careful-with";
 import type { StepProps } from "./session";
 import { StuckSheet } from "./stuck-sheet";
 import { useScreenOn, useSorted } from "./use-timer";
@@ -83,6 +84,7 @@ export function SortingStep({ draft, move }: StepProps) {
             <T key={tip}>{tip}</T>
           ))}
         </More>
+        <CarefulWith />
       </View>
       <TooMuchSheet
         open={tooMuch}
