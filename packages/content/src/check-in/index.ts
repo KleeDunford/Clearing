@@ -3,7 +3,8 @@
  * adapted from any test instrument. Answers run from 0 (easiest) to 4 (hardest), but the person
  * sees the sentences, never the numbers, and never a total.
  */
-import type { CheckInAnswer, CheckInChange, CheckInQuestionId } from "@clearing/core";
+import type { CheckInAnswer, CheckInChange, CheckInQuestionId, DateKey } from "@clearing/core";
+import { flowWords, onDay } from "../pause";
 
 interface Question {
   /** Short name, for a chart. */
@@ -22,7 +23,7 @@ const questions: Record<CheckInQuestionId, Question> = {
     answers: {
       0: "Plenty. I use my rooms the way I like.",
       1: "Enough, with a few tight spots.",
-      2: "About half my home works for me.",
+      2: "About half of it works for me.",
       3: "Not much. I work around things most of the day.",
       4: "Hardly any. Most rooms are too full to use.",
     },
@@ -68,7 +69,7 @@ const questions: Record<CheckInQuestionId, Question> = {
     name: "On your mind",
     question: "How heavily did your home and your things sit on your mind?",
     answers: {
-      0: "Lightly. I hardly thought about it.",
+      0: "Lightly. It rarely came up.",
       1: "A little heavy now and then.",
       2: "Heavy on some days.",
       3: "Heavy on most days.",
@@ -107,8 +108,14 @@ export const checkInWords = {
     title: "How has this month been?",
     body: "Five questions about the last month. There are no right answers and there is no score. Over time, you can see what is changing.",
     privacy: "Your answers stay on this device unless you turn on backup.",
-    stop: "You can stop at any time. Nothing is saved until the last step.",
+    stop: "You can stop at any time and come back to it.",
     button: "Start",
+  },
+  /** When they stopped part of the way through before. */
+  resume: {
+    ...flowWords.resume,
+    title: (startedOn: DateKey, today: DateKey) =>
+      `You started this check ${onDay(startedOn, today)}`,
   },
   questions,
   next: "Next",
@@ -121,14 +128,9 @@ export const checkInWords = {
   saved: {
     title: "Saved",
     first: "This is your starting point. Clearing will offer the next one in about a month.",
-    later: "Your answers are kept for you to look back on.",
+    later: "Thank you for taking the time. Your answers are kept for you to look back on.",
+    seeAll: "See it month by month",
     button: "Done",
-  },
-  stop: {
-    title: "Stop here?",
-    body: "Your answers from today won't be saved. You can start again whenever you like.",
-    confirm: "Stop",
-    cancel: "Keep going",
   },
   /** On a reason from `checkInWorry`. Offered beside "Done", never in its place. */
   help: {
@@ -141,6 +143,9 @@ export const checkInWords = {
   trend: {
     title: "Month by month",
     about: "Each question by itself, from your first check to your latest.",
+    /** Until there are checks in enough different months. */
+    waiting: (more: number) =>
+      `After ${more === 1 ? "1 more monthly check" : `${more} more monthly checks`}, you can see here what has changed.`,
     small: "Small ups and downs are part of any month, so they count as about the same.",
     axis: { top: "Harder", bottom: "Easier" },
     /** One line of the list a screen reader gets in place of the chart. */
@@ -149,9 +154,12 @@ export const checkInWords = {
     change: (id: CheckInQuestionId, change: CheckInChange, since: string) =>
       questions[id].change[change](since),
   },
-  empty: {
-    title: "No checks yet",
-    body: "The monthly check is five short questions. After three of them, you can see what has changed.",
-    button: "Do the first one",
+  /** Every check, to read again. */
+  past: {
+    title: "Your checks",
+    /** `on` is a date, "June 3". */
+    next: (on: string) => `The next one is offered around ${on}.`,
+    again: "Do a check now",
+    changeToday: "Change today's answers",
   },
 };

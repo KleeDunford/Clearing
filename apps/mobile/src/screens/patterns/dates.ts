@@ -1,9 +1,9 @@
-import { formatDate } from "@clearing/core";
+import { daysBetween, formatDate } from "@clearing/core";
 import type { DateKey } from "@clearing/core";
 
-/** The year is said once it is another one than now. */
+/** Most of a year back, "June" could be this one or the last, so the year is said too. */
 const year = (date: DateKey, today: DateKey) =>
-  date.slice(0, 4) === today.slice(0, 4) ? undefined : ("numeric" as const);
+  daysBetween(date, today) > 300 ? ("numeric" as const) : undefined;
 
 /** "June 14", or "June 14, 2026". */
 export const dayName = (date: DateKey, today: DateKey) =>

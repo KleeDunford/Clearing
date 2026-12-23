@@ -147,6 +147,8 @@ export const patternWords = {
   headline(h: Headline, name = ""): string {
     switch (h.code) {
       case "easier":
+        if (h.easier === h.of)
+          return `The last ${h.of} times you sorted and rated it, it was easier than you guessed every time.`;
         return `Of the last ${h.of} times you sorted and rated it, ${h.easier} were easier than you guessed.`;
       case "falls":
         return `On average, the discomfort has come down by ${points(h.by)} out of 10 by the time you finish sorting.`;
@@ -277,7 +279,8 @@ export const patternWords = {
   helped: {
     title: "Thoughts that have helped",
     about: "The ones you marked while pausing or sorting.",
-    times: (n: number) => (n === 1 ? "Helped once" : `Helped ${n} times`),
+    times: (n: number) =>
+      n === 1 ? "Helped once" : n === 2 ? "Helped twice" : `Helped ${n} times`,
     empty: "When a thought helps you, mark it. It will be here when you want it again.",
   },
 

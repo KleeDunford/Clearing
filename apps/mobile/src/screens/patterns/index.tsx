@@ -2,6 +2,7 @@ import { checkInWords } from "@clearing/content/check-in";
 import { patternWords } from "@clearing/content/patterns";
 import {
   checkInDue,
+  checkInsOf,
   checkInTrend,
   feelingsAround,
   guessVsReal,
@@ -154,15 +155,13 @@ function Headlines({ data, lines }: { data: Data; lines: Headline[] }) {
   );
 }
 
-/** The monthly check lives on its own page, and belongs with the rest of what has changed. */
+/** The monthly check lives on its own page. It joins this one when the first is due. */
 function CheckInRow({ data, today }: { data: Data; today: DateKey }) {
   const router = useRouter();
   const { due, trend } = checkInWords;
-  const detail = checkInDue(data, today)
-    ? due.detail
-    : checkInTrend(data).ready
-      ? trend.title
-      : undefined;
+  const isDue = checkInDue(data, today);
+  if (!isDue && !checkInsOf(data).length) return null;
+  const detail = isDue ? due.detail : checkInTrend(data).ready ? trend.title : undefined;
   return (
     <RowCard
       icon="calendar"

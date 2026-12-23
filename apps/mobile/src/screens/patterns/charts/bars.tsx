@@ -1,9 +1,8 @@
-import { useState } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Svg from "react-native-svg";
 import { T } from "@/components";
-import { size, space, type, useTheme } from "@/theme";
-import { saidAs, useWordScale } from "./chart";
+import { space, type, useTheme } from "@/theme";
+import { saidAs, useWidth, useWordScale } from "./chart";
 import { Stroke } from "./paint";
 
 export interface Bar {
@@ -28,13 +27,6 @@ const NUMBER = 30;
 /** About how wide a letter is, as a part of the text size. */
 const LETTER = 0.6;
 
-const useWidth = () => {
-  const [width, setWidth] = useState(Math.min(useWindowDimensions().width - 44, size.page));
-  return [
-    width,
-    (e: { nativeEvent: { layout: { width: number } } }) => setWidth(e.nativeEvent.layout.width),
-  ] as const;
-};
 const longest = (bars: Bar[]) => Math.max(1, ...bars.map((b) => b.count));
 
 /**
@@ -43,7 +35,7 @@ const longest = (bars: Bar[]) => Math.max(1, ...bars.map((b) => b.count));
  */
 export function Bars({ bars, top = null }: BarsProps) {
   const scale = useWordScale();
-  const [width, onLayout] = useWidth();
+  const { width, onLayout } = useWidth();
   const letters = Math.max(...bars.flatMap((b) => [b.label.length, b.note?.length ?? 0]));
   const names = letters * LETTER * type.small.size * scale;
   const beside = names < width * 0.42;
@@ -93,7 +85,7 @@ const TALL = 112;
 export function Columns({ bars, top = null, short }: BarsProps & { short: string[] }) {
   const { color } = useTheme();
   const scale = useWordScale();
-  const [width, onLayout] = useWidth();
+  const { width, onLayout } = useWidth();
   const slot = width / bars.length;
   const most = longest(bars);
   if (slot < 38 * scale)

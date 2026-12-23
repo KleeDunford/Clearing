@@ -28,7 +28,7 @@ export function Section({
 
 interface FindingProps {
   title: string;
-  /** What it says, in one line. */
+  /** What it says, in one line. Empty when the title is enough. */
   finding: string;
   /** The title is a thought, set apart from the app's own words. */
   quoted?: boolean;
@@ -60,7 +60,9 @@ export function Fold({
         onPress={() => setOpen(!open)}
         accessibilityState={{ expanded: open }}
         aria-expanded={open}
-        accessibilityLabel={`${finding.title}. ${finding.finding}`}
+        accessibilityLabel={
+          finding.finding ? `${finding.title}. ${finding.finding}` : finding.title
+        }
         style={styles.finding}
       >
         <Words {...finding} />
@@ -75,7 +77,7 @@ function Words({ title, finding, quoted }: FindingProps) {
   return (
     <View style={styles.findingWords}>
       {quoted ? <T style={styles.quote}>{title}</T> : <T as="strong">{title}</T>}
-      <T tone="inkSoft">{finding}</T>
+      {finding ? <T tone="inkSoft">{finding}</T> : null}
     </View>
   );
 }

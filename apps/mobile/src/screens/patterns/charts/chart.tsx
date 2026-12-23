@@ -2,6 +2,7 @@ import { patternWords } from "@clearing/content/patterns";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { Platform, StyleSheet, useWindowDimensions, View } from "react-native";
+import type { LayoutChangeEvent } from "react-native";
 import { Icon, T, Tap } from "@/components";
 import { size, space, useTheme } from "@/theme";
 
@@ -9,6 +10,16 @@ import { size, space, useTheme } from "@/theme";
 export function useWordScale(): number {
   const { textScale } = useTheme();
   return textScale * Math.min(useWindowDimensions().fontScale, 1.6);
+}
+
+/** How wide a drawing may be: that of a plain screen, until the real width is known. */
+export function useWidth() {
+  const [width, setWidth] = useState(Math.min(useWindowDimensions().width - 44, size.page));
+  const onLayout = (e: LayoutChangeEvent) => {
+    // A tab under another screen is laid out with no width at all.
+    if (e.nativeEvent.layout.width > 0) setWidth(e.nativeEvent.layout.width);
+  };
+  return { width, onLayout };
 }
 
 /**
@@ -32,10 +43,9 @@ export function Chart({
 }) {
   const { color } = useTheme();
   const [asList, setAsList] = useState(false);
-  // The width of a plain screen, until the real one is known.
-  const [width, setWidth] = useState(Math.min(useWindowDimensions().width - 44, size.page));
+  const { width, onLayout } = useWidth();
   return (
-    <View style={styles.chart} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+    <View style={styles.chart} onLayout={onLayout}>
       {asList ? (
         <View role="list">
           {rows.map((row, i) => (

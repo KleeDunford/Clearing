@@ -32,7 +32,7 @@ export function Stroke({
   return (
     <G>
       <Path
-        d={brush(box(x, y, w, h), 0.6, seed)}
+        d={brush(box(x, y, w, h), 0.45, seed)}
         fill={color.brand}
         fillOpacity={hollow ? 0 : strong ? 0.92 : 0.34}
         stroke={color.brand}

@@ -59,17 +59,16 @@ export function PracticeSection({
 
 function Dots({ weeks, width }: { weeks: PracticeWeek[]; width: number }) {
   const most = Math.max(...weeks.map((w) => w.lookBacks + w.practice));
-  const slot = Math.min(width / weeks.length, 56);
+  const slot = width / weeks.length;
   const pitch = Math.min(PITCH, TALL / most, slot - 2);
   const height = most * pitch + 2;
-  const left = (width - slot * weeks.length) / 2;
   return (
     <Svg width={width} height={height}>
       {weeks.flatMap((week, w) =>
         Array.from({ length: week.lookBacks + week.practice }, (_, i) => (
           <Dot
             key={`${week.start} ${i}`}
-            x={left + slot * (w + 0.5)}
+            x={slot * (w + 0.5)}
             y={height - 1 - pitch * (i + 0.5)}
             r={pitch * 0.36}
             full={i >= week.lookBacks}
