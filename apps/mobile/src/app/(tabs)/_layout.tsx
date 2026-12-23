@@ -1,12 +1,11 @@
 import { kitWords } from "@clearing/content/kit";
 import { profileOf } from "@clearing/core";
-import { Redirect } from "expo-router";
-import { BottomTabBar, Tabs } from "expo-router/js-tabs";
+import { Redirect, Tabs } from "expo-router";
 import { useWindowDimensions } from "react-native";
 import { Icon } from "@/components";
 import { Page } from "@/components/page";
 import { isDoubleTap } from "@/components/steady";
-import { TabKeys } from "@/components/tab-keys";
+import { TabBar } from "@/components/tab-bar";
 import type { IconName } from "@/components";
 import { useData } from "@/data";
 import { welcomeStopped } from "@/screens/welcome/stopped";
@@ -31,11 +30,7 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenLayout={({ options, children }) => <Page name={options.title}>{children}</Page>}
-      tabBar={(props) => (
-        <TabKeys>
-          <BottomTabBar {...props} />
-        </TabKeys>
-      )}
+      tabBar={(props) => <TabBar {...props} />}
       screenListeners={{ tabPress: (e) => isDoubleTap() && e.preventDefault() }}
       screenOptions={{
         headerShown: false,
