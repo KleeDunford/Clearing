@@ -419,6 +419,32 @@ test("erasing ends the sign-in too when nothing was written yet", async () => {
   expect((await AsyncStorage.getAllKeys()).filter((k) => k === SAVED_KEY)).toEqual([]);
 });
 
+test("a sign-in that is answered after everything was erased doesn't sign in", async () => {
+  const app = await openApp();
+  void app.sync.sendCode("ann@example.com");
+  await erase(app);
+  expect(app.sync.getStatus()).toMatchObject({ state: "signedOut", email: null });
+
+  await settle(app.sync.sendCode("ann@example.com"));
+  const signingIn = app.sync.verifyCode("123456");
+  await jest.advanceTimersByTimeAsync(10);
+  clearSession.mockClear();
+  await erase(app);
+  expect(await signingIn).toBe(false);
+  expect(app.sync.getStatus()).toMatchObject({ state: "signedOut", email: null });
+  expect(clearSession).toHaveBeenCalledTimes(2); // The answer brought a sign-in with it.
+  expect(await AsyncStorage.getAllKeys()).toEqual([]);
+
+  // Nor does an account they were deleting come back when that fails.
+  await signIn(app);
+  broken = "offline";
+  const deleting = app.sync.deleteAccount();
+  await erase(app);
+  expect(await deleting).toBe(false);
+  expect(app.sync.getStatus()).toMatchObject({ state: "signedOut", problem: null, email: null });
+  expect(await AsyncStorage.getAllKeys()).toEqual([]);
+});
+
 test("a copy that arrives while everything is being erased is not written back", async () => {
   const app = await openApp();
   await app.store.commit([put("ownWords", note("a"))]);

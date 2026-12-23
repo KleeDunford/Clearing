@@ -74,6 +74,8 @@ export function createSync({ store, now, open, clearSession }: Deps) {
   let running: Promise<void> | null = null;
   let again = false;
   let timer: ReturnType<typeof setTimeout> | null = null;
+  /** How many times everything was erased, so that an answer to something asked before is let go. */
+  let forgotten = 0;
   const listeners = new Set<() => void>();
 
   const set = (patch: Partial<SyncStatus>) => {
@@ -207,12 +209,13 @@ export function createSync({ store, now, open, clearSession }: Deps) {
 
   /** A step the person asked for. True if it worked; if not, `status.problem` says why. */
   async function attempt(work: (remote: Remote) => Promise<void>): Promise<boolean> {
+    const before = forgotten;
     set({ problem: null });
     try {
       await work(await open());
-      return true;
+      return before === forgotten;
     } catch (error) {
-      set({ problem: problemOf(error) });
+      if (before === forgotten) set({ problem: problemOf(error) });
       return false;
     }
   }
@@ -220,12 +223,14 @@ export function createSync({ store, now, open, clearSession }: Deps) {
   /** Something that ends with being signed out. Copying pauses, and goes on if it fails. */
   async function leave(work: (remote: Remote) => Promise<void>, remember: boolean) {
     const mine = account;
+    const before = forgotten;
     if (!mine) return false;
     account = null;
     calm();
     set({ state: "syncing" });
     await running; // A push still on its way must not arrive after the deletion.
-    const left = await attempt(work);
+    const left = before === forgotten && (await attempt(work));
+    if (before !== forgotten) return false;
     const { problem } = status;
     account = mine;
     if (left || problem === "signedOut") {
@@ -291,10 +296,15 @@ export function createSync({ store, now, open, clearSession }: Deps) {
     /** Signs in with the code and starts copying. */
     verifyCode: once(async (typed: string) => {
       const { email } = status;
+      const since = forgotten;
       if (status.state !== "codeSent" || !email) return false;
       return attempt(async (remote) => {
         const who = await remote.verifyCode(email, typed.replace(/\D/g, ""));
         const before = (await readSaved())?.account;
+        if (since !== forgotten) {
+          await remote.signOut("here").catch(() => {});
+          return clearSession();
+        }
         // The same address with another id: they deleted their account and came back.
         const known = !before || before.id === who.id || before.email === who.email;
         if (known || isEmpty(store.getData())) return begin(who);
@@ -326,6 +336,7 @@ export function createSync({ store, now, open, clearSession }: Deps) {
      */
     async forget(): Promise<void> {
       const signedIn = account ?? held;
+      forgotten++;
       await stop(false);
       if (signedIn) {
         const enough = new Promise((done) => setTimeout(done, GOODBYE_MS));
