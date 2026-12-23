@@ -11,7 +11,7 @@ import { artDark, artLight } from "./palette";
 const nib = (size: number) => ((1.35 + (size - 72) * 0.006) * SHEET) / size;
 
 interface Strokes {
-  washes: { tone: Tone; strength: number; under: string; over: string; rim: string }[];
+  washes: { tone: Tone; strength: number; under: string; over: string }[];
   ink: string;
 }
 const drawn = new Map<string, Strokes>();
@@ -26,10 +26,9 @@ function draw(name: SpotName, size: number): Strokes {
     washes: wash.map(([tone, path, strength = 1], i) => ({
       tone,
       strength,
-      // Two passes of the brush that don't quite agree, and the rim where the paint dried.
+      // Two passes of the brush that don't quite agree.
       under: brush(path, 2.2, i + 1),
       over: brush(path, 4, i + 21),
-      rim: pen(path, 1.1, i + 41),
     })),
     ink: pen(line, width, 3) + pen(fine, width * 0.7, 8),
   };
@@ -61,11 +60,16 @@ export function Spot({ name, size = 120 }: { name: SpotName; size?: number }) {
           </LinearGradient>
         ))}
       </Defs>
-      {washes.map(({ tone, strength, under, over, rim }, i) => (
+      {washes.map(({ tone, strength, under, over }, i) => (
         <G key={i} opacity={strength}>
-          <Path d={under} fill={`url(#${id}${tone})`} />
+          <Path
+            d={under}
+            fill={`url(#${id}${tone})`}
+            stroke={art[tone]}
+            strokeWidth={0.9}
+            strokeOpacity={art.rim}
+          />
           <Path d={over} fill={`url(#${id}${tone})`} opacity={0.6} />
-          <Path d={rim} fill={art[tone]} opacity={art.rim} />
         </G>
       ))}
       <Path d={ink} fill={art.ink} />

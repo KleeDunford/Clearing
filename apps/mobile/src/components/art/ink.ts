@@ -111,13 +111,12 @@ function inkStroke({ points, openStart, openEnd }: Stroke, width: number, seed: 
     left.push([x + nx * (drift + half), y + ny * (drift + half)]);
     right.push([x + nx * (drift - half), y + ny * (drift - half)]);
   });
-  return text([...left, ...cap(left, right, -1), ...right.reverse(), ...cap(right, left, 0)]);
+  const back = right.reverse();
+  return text([...left, ...cap(left.at(-1)!, back[0]!), ...back, ...cap(back.at(-1)!, left[0]!)]);
 }
 
 /** A rounded end between the two edges of a line. */
-function cap(from: Point[], to: Point[], at: -1 | 0): Point[] {
-  const a = from[from.length - 1]!;
-  const b = at === -1 ? to[to.length - 1]! : to[0]!;
+function cap(a: Point, b: Point): Point[] {
   const [cx, cy] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const r = between(a, b) / 2;
   const angle = Math.atan2(a[1] - cy, a[0] - cx);
