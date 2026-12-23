@@ -1,10 +1,31 @@
-/** app.json, plus the one difference the private preview needs: a single script file. */
+/** app.json, plus the two things that depend on which build it is. */
 module.exports = ({ config }) => {
-  if (process.env.EXPO_PUBLIC_PREVIEW !== "1") return config;
-  return {
-    ...config,
-    plugins: config.plugins.map((p) =>
+  const app = { ...config };
+
+  // The private preview is a single script file.
+  if (process.env.EXPO_PUBLIC_PREVIEW === "1")
+    app.plugins = app.plugins.map((p) =>
       p === "expo-router" ? ["expo-router", { asyncRoutes: { web: false, default: false } }] : p,
-    ),
-  };
+    );
+
+  // Without the online copy nothing leaves the phone, and Apple's privacy file says so (app.json).
+  // With it, the file has to match the answers in docs/release/store-readiness.md.
+  if (process.env.EXPO_PUBLIC_SUPABASE_URL && process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY)
+    app.ios = {
+      ...app.ios,
+      privacyManifests: {
+        ...app.ios.privacyManifests,
+        NSPrivacyCollectedDataTypes: ["EmailAddress", "UserID", "Health", "OtherUserContent"].map(
+          (type) => ({
+            NSPrivacyCollectedDataType: `NSPrivacyCollectedDataType${type}`,
+            NSPrivacyCollectedDataTypeLinked: true,
+            NSPrivacyCollectedDataTypeTracking: false,
+            NSPrivacyCollectedDataTypePurposes: [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality",
+            ],
+          }),
+        ),
+      },
+    };
+  return app;
 };
