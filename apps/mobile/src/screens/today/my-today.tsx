@@ -1,0 +1,70 @@
+import { ME_DAYS, SUPPORTER_DAYS } from "@clearing/content/course";
+import { today as words } from "@clearing/content/today";
+import { formatDate, gladeView, journalDateFor, lineFor, todayPlan } from "@clearing/core";
+import type { TodayPlan } from "@clearing/core";
+import { StyleSheet, View } from "react-native";
+import { Screen, T } from "@/components";
+import { useData, useNow } from "@/data";
+import { space } from "@/theme";
+import { GladePicture } from "./glade-picture";
+import { LetGoSaid, useLetGo } from "./let-go";
+import { Links } from "./links";
+import { MainAction } from "./main-action";
+import { MoreToDo } from "./more";
+import { NotDurable } from "./not-durable";
+import { Offer } from "./offer";
+import { RightNow } from "./right-now";
+import { Visitors } from "./visitors";
+import { wordsFor } from "./words";
+
+const DAYS = [...ME_DAYS, ...SUPPORTER_DAYS];
+
+/** Today: one thing to do, help for this minute, and a few quieter things under it. */
+export function MyToday() {
+  const data = useData();
+  const now = useNow();
+  const date = journalDateFor(now);
+  const plan = todayPlan(data, now, DAYS);
+  const letGo = useLetGo();
+  const glade = gladeView(data, date);
+  const done = plan.mood === "done";
+  const settled = plan.mood !== "first";
+  return (
+    <Screen testID="today">
+      <View style={styles.page}>
+        {done && <GladePicture areas={["glade", ...glade.parts]} spring={glade.spring} />}
+        <Greeting plan={plan} date={date} />
+        <NotDurable />
+        {!done && <MainAction action={plan.primary} onLetGo={letGo.answer} />}
+        {letGo.said ? <LetGoSaid said={letGo.said} onUndo={letGo.undo} /> : null}
+        <Visitors visits={glade.unseen} />
+        <RightNow items={plan.helpNow} />
+        <MoreToDo actions={plan.more} onLetGo={letGo.answer} />
+        {settled && <Offer key={date} today={date} />}
+        <Links />
+      </View>
+    </Screen>
+  );
+}
+
+/** The top of the page, like a diary: the date, a greeting and one line. */
+function Greeting({ plan, date }: { plan: TodayPlan; date: string }) {
+  return (
+    <View style={styles.greeting}>
+      <T as="small" tone="inkQuiet">
+        {formatDate(date)}
+      </T>
+      <T as="display">
+        {plan.mood === "done"
+          ? wordsFor(plan.primary).title
+          : lineFor(words.hello[plan.dayPart], date)}
+      </T>
+      <T tone="inkSoft">{lineFor(words.line[plan.mood], date)}</T>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { gap: space.xl + 4 },
+  greeting: { gap: space.xs },
+});

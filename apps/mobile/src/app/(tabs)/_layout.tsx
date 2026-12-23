@@ -4,6 +4,7 @@ import { Redirect, Tabs } from "expo-router";
 import { Icon } from "@/components";
 import type { IconName } from "@/components";
 import { useData } from "@/data";
+import { welcomeStopped } from "@/screens/welcome/stopped";
 import { font, useTheme } from "@/theme";
 
 const TABS: { name: string; title: string; icon: IconName; supporter: boolean }[] = [
@@ -19,7 +20,7 @@ export default function TabsLayout() {
   const profile = profileOf(useData());
   const supporter = profile.audience === "supporter";
   // Only the tabs wait for the welcome. Help and the tools open from any link, at any time.
-  if (profile.onrampDoneAt === null) return <Redirect href="/welcome" />;
+  if (profile.onrampDoneAt === null && !welcomeStopped()) return <Redirect href="/welcome" />;
   return (
     <Tabs
       screenOptions={{

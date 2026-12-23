@@ -51,8 +51,8 @@ export const onramp = {
           text: "You can keep anything, skip anything and stop at any time. Nobody will tell you to throw something away.",
         },
         {
-          title: "What you write stays with you",
-          text: "It's kept on this phone or computer. It goes nowhere unless you turn on backup or share it yourself.",
+          title: "Your notes stay with you",
+          text: "They're kept on this phone or computer. They go nowhere unless you turn on backup or share them yourself.",
         },
       ],
       button: "Continue",
@@ -69,8 +69,8 @@ export const onramp = {
           text: "Nothing here asks you to sort, move or throw away what belongs to someone else.",
         },
         {
-          title: "What you write stays with you",
-          text: "It's kept on this phone or computer. Clearing never sends it to the person you care about.",
+          title: "Your notes stay with you",
+          text: "They're kept on this phone or computer. Clearing never sends them to the person you care about.",
         },
       ],
       button: "Start the first lesson",
@@ -80,7 +80,7 @@ export const onramp = {
 
   wishes: {
     title: "What would you do with a clear room?",
-    body: "Pick any that sound good, or write your own.",
+    body: "Tick any you like, or write your own.",
     /** Saved as they are, so they read well wherever the app shows them again. */
     options: [
       "Have someone over for coffee",
@@ -91,7 +91,7 @@ export const onramp = {
       "Find things when I need them",
       "Get back to a hobby I miss",
       "Feel calm when I come home",
-      "Let a repair person in without worry",
+      "Let a repair person in",
     ],
     why: {
       label: "In your own words",
@@ -183,7 +183,7 @@ export const onramp = {
     } satisfies Record<SafetyAnswer, string>,
     /** Shown once any answer is "No". Core then puts that habit first. */
     note: "Thank you for saying so. Keeping the way clear will come first on your roadmap.",
-    help: "If you feel in danger now, open Help",
+    help: "In danger now? Open Help",
   },
 
   tryGuess: {
@@ -202,7 +202,7 @@ export const onramp = {
     body: "Hold it for a moment. What would you like to do with it? Every answer is fine.",
     options: {
       keep: { label: "Keep it", detail: "Put it where it lives" },
-      letGo: { label: "Let it go", detail: "Trash, recycling, or a bag to give away" },
+      letGo: { label: "Let it go", detail: "Trash, recycling, or give it away" },
       maybe: { label: "Not sure yet", detail: "Leave it where it is for now" },
     } satisfies Record<NonNullable<FirstTry["decision"]>, Choice>,
   },
@@ -211,6 +211,9 @@ export const onramp = {
     question: "How uncomfortable do you feel now?",
   },
   tryResult: {
+    /** Under the two glasses, with the number below each. */
+    guess: "Your guess",
+    end: "How it felt",
     easier: (guess: number, end: number) => ({
       title: "Easier than you guessed",
       text: `You guessed ${guess}. It ended at ${end}. When something feels hard later on, you can think back to this.`,
@@ -296,6 +299,8 @@ export const onramp = {
       { value: "21:00", label: "9:00 PM" },
     ],
     other: "Another time",
+    earlier: "Earlier",
+    later: "Later",
     /** Next to the button. If the phone says no, keep `reminder` null and say so. */
     permission: "Your phone may ask if Clearing can send you notifications.",
     blocked:
