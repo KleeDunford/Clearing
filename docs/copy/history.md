@@ -27,7 +27,7 @@ The words are in `packages/content/src/history`. This page is made from them by 
   - **thought:** Your kinder thought
   - **rating:** The day
 - **edit:** Change what you wrote
-- **closed:** You can change a look-back until the end of the next day. After that, it’s here to read.
+- **closed:** You can change what you wrote until the end of the next day. After that, it’s here to read.
 - **remove:**
   - **button:** Delete what you wrote
   - **title:** Delete what you wrote?
