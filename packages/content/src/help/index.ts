@@ -73,7 +73,7 @@ const emergency: HelpResource = {
 const lifeline: HelpResource = {
   id: "988",
   name: "988 Lifeline",
-  what: "Someone to talk to about suicide, or about anything that feels too heavy right now.",
+  what: "Someone to talk to about suicide, or any time it all feels like too much.",
   note: "Free and private, day and night. In English and Spanish.",
   actions: [
     { kind: "call", label: "Call 988", spoken: "Call 9 8 8", href: "tel:988" },
@@ -318,7 +318,7 @@ const sections: HelpSection[] = [
     id: "hardTime",
     title: "I'm having a very hard time",
     intro:
-      "If you're thinking about ending your life, or it all feels like too much, talk to someone now. You don't have to be sure it's serious enough.",
+      "If you're thinking about ending your life, or tonight feels like too much, talk to someone now. You don't have to be sure it's serious enough.",
     resources: [lifeline, crisisTextLine],
   },
   {
