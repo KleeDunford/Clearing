@@ -8,7 +8,7 @@
 import { memo, useId } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated from "react-native-reanimated";
-import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { brush, pen } from "@/components/art/ink";
 import { artDark, artLight } from "@/components/art/palette";
 import { size, space, useTheme } from "@/theme";
@@ -73,12 +73,13 @@ const painted = STRIPS.map(({ edge, fine }, i) => {
   };
 });
 
-/** From one side of the screen to the other, at any height. */
+/** From one side of the screen to the other, at any height. On a tablet the ends fade into the page. */
 export const Wave = memo(function Wave({ height }: { height: number }) {
-  const { isDark, calm } = useTheme();
+  const { isDark, calm, color } = useTheme();
   const art = isDark ? artDark : artLight;
   const id = useId().replace(/\W/g, "");
-  const across = Math.min(useWindowDimensions().width, size.page + 2 * MARGIN);
+  const { width } = useWindowDimensions();
+  const across = Math.min(width, size.page + 2 * MARGIN);
   const down = height / TALL;
   const along = Math.max(down, across / (WIDE - 60));
   return (
@@ -140,6 +141,19 @@ export const Wave = memo(function Wave({ height }: { height: number }) {
           </Svg>
         </Animated.View>
       ))}
+      {across < width ? (
+        <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
+          <Defs>
+            <LinearGradient id={`${id}ends`}>
+              <Stop offset="0" stopColor={color.page} />
+              <Stop offset="0.14" stopColor={color.page} stopOpacity={0} />
+              <Stop offset="0.86" stopColor={color.page} stopOpacity={0} />
+              <Stop offset="1" stopColor={color.page} />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill={`url(#${id}ends)`} />
+        </Svg>
+      ) : null}
     </View>
   );
 });
