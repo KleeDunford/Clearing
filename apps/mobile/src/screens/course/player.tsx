@@ -10,10 +10,12 @@ import { Ending, EndingFooter, useEndingTitle } from "./ending";
 import { GameFooter, LastCardFooter } from "./footer";
 import { useLesson } from "./use-lesson";
 import { useSortGame } from "./use-sort-game";
+import { useSteady } from "./use-steady";
 
 /** Plays one lesson, a card at a time. Every question can be left: the main button moves on. */
 export function LessonPlayer({ day }: { day: CourseDay }) {
   const router = useRouter();
+  const steady = useSteady();
   const { index, answers, answer, type, goTo, finish, finished, rereading } = useLesson(day);
   const card = day.cards[index]!;
   const game = useSortGame(card, answers, answer);
@@ -24,7 +26,7 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
   const endingTitle = useEndingTitle(day);
 
   const leave = () => (router.canGoBack() ? router.back() : router.replace("/learn"));
-  const next = () => goTo(index + 1);
+  const next = () => steady(() => goTo(index + 1));
 
   if (finished)
     return (
@@ -40,7 +42,7 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
           </View>
         }
         title={endingTitle}
-        footer={<EndingFooter day={day} onDone={leave} />}
+        footer={<EndingFooter day={day} onDone={() => steady(leave)} />}
       >
         <Ending day={day} />
       </Flow>
@@ -50,7 +52,7 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
     <Flow
       step={card.id}
       progress={(index + 1) / day.cards.length}
-      onBack={index > 0 ? () => goTo(index - 1) : undefined}
+      onBack={index > 0 ? () => steady(() => goTo(index - 1)) : undefined}
       onClose={leave}
       above={
         <View style={styles.above}>
@@ -65,20 +67,24 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
       title={card.title}
       footer={
         game && !game.over ? (
-          <GameFooter game={game} onSkip={next} />
+          <GameFooter game={game} onNext={() => steady(game.next)} onSkip={next} />
         ) : isLast ? (
           <LastCardFooter
             label={card.button}
             tool={tool}
-            onFinish={() => {
-              finish();
-              if (rereading) leave();
-            }}
-            onTool={(route: ToolRoute) => {
-              finish();
-              // In place of the lesson, so coming back from the tool doesn't lead here again.
-              router.replace(route);
-            }}
+            onFinish={() =>
+              steady(() => {
+                finish();
+                if (rereading) leave();
+              })
+            }
+            onTool={(route: ToolRoute) =>
+              steady(() => {
+                finish();
+                // In place of the lesson, so coming back from the tool doesn't lead here again.
+                router.replace(route);
+              })
+            }
           />
         ) : (
           <>

@@ -39,8 +39,6 @@ export const learnWords = {
     tomorrow: "Opens tomorrow",
     /** For a screen reader, after the title of a lesson with a check mark. */
     done: "Done. Read it again.",
-    /** For a screen reader, after the title of one that comes later. */
-    later: "Later",
   },
 
   more: {
