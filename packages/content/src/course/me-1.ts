@@ -1,0 +1,176 @@
+import type { CourseDay } from "./types";
+
+export const me1: CourseDay = {
+  id: "me-1",
+  audience: "me",
+  number: 1,
+  title: "Looking back each evening",
+  summary: "Look back on your day in about two minutes.",
+  minutes: 4,
+  required: true,
+  habit: "reflect",
+  cards: [
+    {
+      id: "me-1-c1",
+      kind: "insight",
+      title: "What to expect",
+      spot: "door",
+      blocks: [
+        {
+          type: "text",
+          text: "Clearing is for getting room back, a little at a time, for the life you want at home. An empty house is not the goal. You'd have nowhere to sit.",
+        },
+        {
+          type: "text",
+          text: "It goes slowly for most people. Today has one idea in it: looking back at your day, in the evening.",
+        },
+        { type: "text", text: "You can stop on any card and pick it up later." },
+      ],
+      button: "Start",
+      evidence: ["F3", "F9"],
+    },
+    {
+      id: "me-1-c2",
+      kind: "insight",
+      title: "You decide, every time",
+      spot: "hands",
+      blocks: [
+        {
+          type: "text",
+          text: "Nothing here gets decided for you. You say what stays, what goes, and what you'd rather not think about today.",
+        },
+        {
+          type: "text",
+          text: "You can keep anything. You can skip any question. If other people have made these decisions for you before, you'll know why we're putting this near the front.",
+        },
+      ],
+      button: "Continue",
+      evidence: ["F17"],
+    },
+    {
+      id: "me-1-c3",
+      kind: "insight",
+      title: "When something comes in",
+      spot: "bag",
+      blocks: [
+        {
+          type: "text",
+          text: "Some days a thing will come home that you meant to leave behind. We call that a slip. Slow and uneven is how this usually goes, so expect a few.",
+        },
+        {
+          type: "text",
+          text: "All a slip needs is writing down. You don't have to explain it, and you don't have to make up for it tomorrow.",
+        },
+        { type: "key", text: "Something came in. You wrote it down. That's the habit." },
+      ],
+      button: "Continue",
+      evidence: ["F9", "F10"],
+    },
+    {
+      id: "me-1-c4",
+      kind: "howTo",
+      title: "What the look-back asks",
+      spot: "notebook",
+      blocks: [
+        {
+          type: "items",
+          items: [
+            "What came in today? Bought, free, a gift, or found.",
+            "What went out?",
+            "How was the day?",
+          ],
+        },
+        {
+          type: "text",
+          text: "Often the answer is “nothing”, and that's a full look-back. Groceries and other things that get used up don't need writing down.",
+        },
+        {
+          type: "text",
+          text: "What you write stays on this device unless you choose to back it up or share it.",
+        },
+      ],
+      button: "Continue",
+      evidence: ["F4"],
+    },
+    {
+      id: "me-1-c5",
+      kind: "practice",
+      title: "Try it on yesterday",
+      spot: "calendar",
+      blocks: [
+        { type: "text", text: "This is for practice. It won't go in your look-backs." },
+        {
+          type: "pick",
+          id: "yesterday-in",
+          question: "What came in yesterday? Pick any that fit.",
+          many: true,
+          options: [
+            { value: "bought", label: "Something I bought" },
+            { value: "free", label: "Something free" },
+            { value: "gift", label: "Something I was given" },
+            { value: "found", label: "Something I found" },
+            { value: "nothing", label: "Nothing" },
+            { value: "forgot", label: "I can't remember" },
+          ],
+        },
+        {
+          type: "pick",
+          id: "yesterday-day",
+          question: "And how was the day?",
+          options: [
+            { value: "hard", label: "Hard" },
+            { value: "mixed", label: "Some of each" },
+            { value: "good", label: "Good" },
+          ],
+          reply: "That's most of a look-back. Whatever you picked was a fine answer.",
+        },
+      ],
+      button: "Continue",
+    },
+    {
+      id: "me-1-c6",
+      kind: "insight",
+      title: "The spring in the glade",
+      spot: "spring",
+      blocks: [
+        {
+          type: "text",
+          text: "Clearing has a small glade in a wood, with a spring in it. When you look back in the evening, the spring fills. Visitors come by overnight to drink, and in the morning you can see who's been.",
+        },
+        {
+          type: "text",
+          text: "A hard day fills it the same as an easy one. If you're away for a while, nothing is lost. Your next look-back fills it again.",
+        },
+      ],
+      button: "Continue",
+      evidence: ["F6", "F9", "F19"],
+    },
+    {
+      id: "me-1-c7",
+      kind: "practice",
+      title: "Tonight",
+      spot: "lamp",
+      blocks: [
+        {
+          type: "pick",
+          id: "when",
+          question: "When could you look back tonight?",
+          options: [
+            { value: "dinner", label: "After dinner" },
+            { value: "tv", label: "When the TV goes off" },
+            { value: "bed", label: "In bed" },
+            { value: "see", label: "I'll see how it goes" },
+          ],
+          reply: "Good. If tonight gets away from you, you can still fill it in tomorrow.",
+        },
+        {
+          type: "text",
+          text: "If it's already evening, you can do it now. Two minutes is plenty, and you can leave out whatever you like.",
+        },
+        { type: "tool", route: "/reflect/today", label: "Open today's look-back" },
+      ],
+      button: "Finish",
+      evidence: ["F6"],
+    },
+  ],
+};

@@ -1,0 +1,232 @@
+import type { CourseDay } from "./types";
+
+export const me4: CourseDay = {
+  id: "me-4",
+  audience: "me",
+  number: 4,
+  title: "Bringing less in",
+  summary: "Use Pause when something tempts you.",
+  minutes: 7,
+  required: false,
+  habit: "pause",
+  cards: [
+    {
+      id: "me-4-c1",
+      kind: "insight",
+      title: "Free things count too",
+      spot: "door",
+      blocks: [
+        {
+          type: "text",
+          text: "When people worry about things coming in, they usually mean shopping. But a lot arrives with no price on it: a box on the curb, a giveaway table, a cousin who's moving.",
+        },
+        {
+          type: "text",
+          text: "Many people who find letting go hard also find it hard to walk past something good. A free chair takes up as much floor as one you paid for.",
+        },
+      ],
+      button: "Continue",
+      evidence: ["F4"],
+    },
+    {
+      id: "me-4-c2",
+      kind: "practice",
+      title: "How things reach you",
+      spot: "path",
+      blocks: [
+        {
+          type: "pick",
+          id: "routes",
+          question: "How do most things get into your home? Pick any that fit.",
+          many: true,
+          savesTo: "profile.acquires",
+          options: [
+            { value: "bought", label: "I buy them" },
+            { value: "free", label: "They're free" },
+            { value: "gift", label: "People give them to me" },
+            { value: "found", label: "I find them" },
+          ],
+          reply: "Good to know. Pause works the same way for all four.",
+        },
+      ],
+      button: "Continue",
+      evidence: ["F4"],
+    },
+    {
+      id: "me-4-c3",
+      kind: "practice",
+      title: "The last time it happened",
+      spot: "bag",
+      blocks: [
+        {
+          type: "text",
+          text: "Think of the last thing that came home without being planned. You're not in trouble. You're looking for what was going on around it.",
+        },
+        {
+          type: "write",
+          id: "last-where",
+          label: "Where were you?",
+          placeholder: "The thrift store, after the dentist",
+        },
+        {
+          type: "pick",
+          id: "last-feeling",
+          question: "How were you feeling?",
+          options: [
+            { value: "calm", label: "Calm" },
+            { value: "hopeful", label: "Hopeful" },
+            { value: "bored", label: "Bored" },
+            { value: "lonely", label: "Lonely" },
+            { value: "tired", label: "Tired" },
+            { value: "forgot", label: "I can't remember" },
+          ],
+          reply:
+            "If the same place or feeling keeps turning up in your look-backs, Patterns will show you.",
+        },
+      ],
+      button: "Continue",
+      evidence: ["F10"],
+    },
+    {
+      id: "me-4-c4",
+      kind: "howTo",
+      title: "What Pause asks",
+      spot: "phone",
+      blocks: [
+        {
+          type: "text",
+          text: "Pause is a few questions for the moment something tempts you, before it comes home.",
+        },
+        {
+          type: "items",
+          items: [
+            "Do I have something like it already?",
+            "Will I use it in the next month?",
+            "Where exactly will it live?",
+            "Could I get one later, if I needed to?",
+            "Does it help the room I care about?",
+          ],
+        },
+        {
+          type: "text",
+          text: "Then you choose: leave it, wait on it, or take it. All three are allowed.",
+        },
+      ],
+      button: "Continue",
+      evidence: ["F16"],
+    },
+    {
+      id: "me-4-c5",
+      kind: "insight",
+      title: "Where will it live?",
+      spot: "shelf",
+      blocks: [
+        {
+          type: "text",
+          text: "With a free thing there's no price to think about, so this is the question to lean on.",
+        },
+        {
+          type: "text",
+          text: "“Somewhere” isn't an answer. The closet is full, the counter is busy, and the chair has a job already. If you can name the exact spot, good. If something else has to move first, it helps to know that while you're still in the parking lot.",
+        },
+      ],
+      button: "Continue",
+      evidence: ["F4", "F16"],
+    },
+    {
+      id: "me-4-c6",
+      kind: "insight",
+      title: "The pull often eases",
+      spot: "wave",
+      blocks: [
+        {
+          type: "text",
+          text: "Wanting a thing can feel as if it will go on until you have it. For many people it's strongest near the start, and then it comes down, even when they do nothing about it.",
+        },
+        {
+          type: "text",
+          text: "So give it some time. Walk around the block. Get a coffee. If you're not sure, Pause can keep the thing on a list and ask you again another day.",
+        },
+      ],
+      button: "Continue",
+      evidence: ["F10", "F11"],
+    },
+    {
+      id: "me-4-c7",
+      kind: "practice",
+      title: "The lamp on the curb",
+      spot: "lamp",
+      blocks: [
+        {
+          type: "text",
+          text: "You're walking home. There's a lamp on the curb with a sign that says Free. The shade is torn. You like it.",
+        },
+        {
+          type: "pick",
+          id: "lamp",
+          question: "What would you do?",
+          options: [
+            {
+              value: "leave",
+              label: "Leave it",
+              reply:
+                "You liked it and you walked on. It may nag at you for a while. For many people that fades.",
+            },
+            {
+              value: "wait",
+              label: "Go home and think about it",
+              reply:
+                "That works. If it's still there tomorrow and you can name a spot for it, you can decide then. If it's gone, someone has a lamp.",
+            },
+            {
+              value: "take",
+              label: "Take it",
+              reply:
+                "Then it's yours. Write it down tonight, and say where it lives now. That look-back counts the same as any other.",
+            },
+          ],
+        },
+      ],
+      button: "Continue",
+      evidence: ["F10", "F16"],
+    },
+    {
+      id: "me-4-c8",
+      kind: "howTo",
+      title: "A practice trip",
+      spot: "path",
+      blocks: [
+        {
+          type: "text",
+          text: "On a day when you feel steady, go somewhere that tempts you. Look as long as you like. Come home with nothing. It may feel uncomfortable, and that's what you're practicing with.",
+        },
+        {
+          type: "example",
+          title: "Someone like Denise, 52",
+          text: "She tried it at the thrift store on her lunch break. The first time, she lasted four minutes and came out with a jug. She's going back on Thursday.",
+        },
+      ],
+      button: "Continue",
+      evidence: ["F10"],
+    },
+    {
+      id: "me-4-c9",
+      kind: "practice",
+      title: "Today",
+      spot: "phone",
+      blocks: [
+        {
+          type: "text",
+          text: "Next time something tempts you, open Pause before it comes home with you.",
+        },
+        {
+          type: "text",
+          text: "If nothing does today, try it on something you saw this week and are still thinking about.",
+        },
+        { type: "tool", route: "/pause", label: "Open Pause" },
+      ],
+      button: "Finish",
+      evidence: ["F16"],
+    },
+  ],
+};
