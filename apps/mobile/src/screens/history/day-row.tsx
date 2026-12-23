@@ -34,7 +34,7 @@ export function DayRow({ day }: { day: Reflection }) {
         </T>
       </View>
       <View style={styles.words}>
-        <T numberOfLines={3}>{summary}</T>
+        <T numberOfLines={4}>{summary}</T>
         {day.reframe ? (
           <T tone="inkSoft" numberOfLines={2} style={{ fontFamily: font.serifItalic }}>
             {day.reframe}

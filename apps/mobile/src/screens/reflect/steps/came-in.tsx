@@ -72,5 +72,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  said: { minWidth: 160 },
+  /** Keeps the plus where it is as the words change, and gives way on a narrow screen. */
+  said: { flexBasis: 160, flexShrink: 1 },
 });
