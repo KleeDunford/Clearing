@@ -5,64 +5,11 @@ import { beliefLabels } from "@clearing/content/reframes";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Image, StyleSheet, View } from "react-native";
-import { Icon, Photo, T, Tap, Taped } from "@/components";
+import { Icon, Photo, spoken, T, Tap, Taped, Written } from "@/components";
+import { Spot } from "@/components/art";
 import { isVisitor, VisitorPortrait } from "@/screens/glade/art/characters";
 import { usePhoto } from "@/services/photos";
-import { font, space, type, useTheme } from "@/theme";
-
-/** What the person wrote themselves, in the notebook's own hand. */
-export function Written({ children }: { children: string }) {
-  const { textScale } = useTheme();
-  return (
-    <T
-      style={{
-        fontFamily: font.serifItalic,
-        fontSize: type.heading.size * textScale,
-        lineHeight: type.heading.line * textScale,
-        letterSpacing: 0,
-      }}
-    >
-      {children}
-    </T>
-  );
-}
-
-/** With `onPress`, an entry opens to be changed, and a pencil says so. Without it, it is words on a page. */
-function Entry({
-  label,
-  onPress,
-  above,
-  children,
-}: {
-  label: string;
-  onPress?: () => void;
-  /** Over the words, and part of what can be pressed. */
-  above?: ReactNode;
-  children: ReactNode;
-}) {
-  const { color } = useTheme();
-  if (!onPress)
-    return (
-      <View style={styles.entry}>
-        {above}
-        <View style={styles.words}>{children}</View>
-      </View>
-    );
-  return (
-    <Tap
-      onPress={onPress}
-      accessibilityLabel={label}
-      accessibilityHint={notebookWords.edit}
-      style={styles.entry}
-    >
-      {above}
-      <View style={styles.row}>
-        <View style={styles.words}>{children}</View>
-        <Icon name="edit-2" size={18} color={color.inkQuiet} />
-      </View>
-    </Tap>
-  );
-}
+import { space, useTheme } from "@/theme";
 
 /** Most photos from a phone are taller than wide. Shown in their own shape, nobody loses their head. */
 const TALLEST = 3 / 4;
@@ -103,50 +50,58 @@ function Print({ id, item, tallest }: { id: Id; item: string; tallest: number })
   );
 }
 
-/** A photo stuck to the page with the sentence under it, or the sentence by itself. */
+/**
+ * One memory: a card taped to the page, with the photo on it or a small drawing, what it was, and
+ * their sentence, which is what the eye goes to. With `onPress` it opens to be changed, and a
+ * pencil says so.
+ */
 export function MemoryEntry({
-  memory,
+  memory: { item, sentence, photoId },
   tilt,
   square,
   onPress,
 }: {
-  memory: Memory;
+  memory: Pick<Memory, "item" | "sentence" | "photoId">;
   tilt: number;
   /** On the front page, where a tall photo would push everything else away. */
   square?: boolean;
   onPress?: () => void;
 }) {
-  const { item, sentence, photoId } = memory;
+  const label = spoken(photoId ? photoWords.label(item) : item, sentence);
   return (
-    <Entry
-      label={[photoId ? photoWords.label(item) : item, sentence].filter(Boolean).join(". ")}
-      onPress={onPress}
-      above={
-        photoId ? (
-          <View style={styles.photo}>
-            <Taped tilt={tilt}>
-              <Print id={photoId} item={item} tallest={square ? 1 : TALLEST} />
-            </Taped>
+    <Pressed label={label} onPress={onPress}>
+      <Taped tilt={tilt} style={styles.card}>
+        {photoId ? <Print id={photoId} item={item} tallest={square ? 1 : TALLEST} /> : null}
+        <View style={styles.row}>
+          {photoId ? null : <Spot name="photo" size={56} trim="square" />}
+          <View style={styles.words}>
+            {item ? <T as={sentence ? "label" : "heading"}>{item}</T> : null}
+            {sentence ? <Written>{sentence}</Written> : null}
           </View>
-        ) : null
-      }
-    >
-      {item ? <T as="strong">{item}</T> : null}
-      {sentence ? <Written>{sentence}</Written> : null}
-    </Entry>
+          {onPress ? <Pencil /> : null}
+        </View>
+      </Taped>
+    </Pressed>
   );
 }
 
+/** A thought or a rule, on the lines of a page. */
 export function WordsEntry({ words, onPress }: { words: OwnWords; onPress?: () => void }) {
+  const when = words.belief ? beliefLabels[words.belief].label : null;
   return (
-    <Entry label={words.text} onPress={onPress}>
-      <Written>{words.text}</Written>
-      {words.belief ? (
-        <T as="small" tone="inkSoft">
-          {beliefLabels[words.belief].label}
-        </T>
-      ) : null}
-    </Entry>
+    <Pressed label={spoken(words.text, when)} onPress={onPress}>
+      <View style={styles.row}>
+        <View style={styles.words}>
+          <Written ruled>{words.text}</Written>
+          {when ? (
+            <T as="small" tone="inkSoft">
+              {when}
+            </T>
+          ) : null}
+        </View>
+        {onPress ? <Pencil /> : null}
+      </View>
+    </Pressed>
   );
 }
 
@@ -166,12 +121,33 @@ export function NoteEntry({ note }: { note: ThankYou }) {
   );
 }
 
+/** With `onPress`, an entry opens to be changed. Without it, it is words on a page. */
+function Pressed({
+  label,
+  onPress,
+  children,
+}: {
+  label: string;
+  onPress?: () => void;
+  children: ReactNode;
+}) {
+  if (!onPress) return children;
+  return (
+    <Tap onPress={onPress} accessibilityLabel={label} accessibilityHint={notebookWords.edit}>
+      {children}
+    </Tap>
+  );
+}
+
+function Pencil() {
+  const { color } = useTheme();
+  return <Icon name="edit-2" size={18} color={color.inkQuiet} />;
+}
+
 const styles = StyleSheet.create({
-  entry: { gap: space.m, paddingVertical: space.s },
+  card: { padding: space.l, gap: space.m },
   row: { flexDirection: "row", alignItems: "flex-start", gap: space.m },
   words: { flex: 1, gap: space.xs },
-  // A print, not a poster, on a tablet or a computer.
-  photo: { width: "100%", maxWidth: 420 },
   print: { width: "100%" },
   note: { flexDirection: "row", alignItems: "flex-start", gap: space.l, paddingVertical: space.s },
 });

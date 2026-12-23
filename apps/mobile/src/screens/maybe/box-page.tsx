@@ -3,10 +3,9 @@ import type { MaybeBox } from "@clearing/core";
 import { maybeFinish, maybeWords } from "@clearing/content/maybe";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Confirm, Screen, T } from "@/components";
+import { Button, Confirm, Screen, T, Written } from "@/components";
 import { Spot } from "@/components/art";
 import { commit, store } from "@/data";
-import { Written } from "@/screens/notebook/entries";
 import { BoxLabel } from "./box-fields";
 
 /** A box whose day hasn't come, or one that has been decided. Nothing is asked here. */

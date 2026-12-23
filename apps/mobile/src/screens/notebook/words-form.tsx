@@ -6,7 +6,7 @@ import { beliefLabels } from "@clearing/content/reframes";
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Chips, Field, Icon, T, Tap } from "@/components";
+import { Chips, Field, Group, Icon, say, Tap, T } from "@/components";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { space, useTheme } from "@/theme";
@@ -25,6 +25,7 @@ export function WordsForm({ id, kind }: { id: Id; kind: OwnWords["kind"] }) {
   const save = () => {
     const input = { id: before?.id ?? makeId(now(), randomUUID()), kind, text, belief };
     void commit(addOwnWords(store.getData(), input, now()));
+    say(notebookWords.saved);
     leave();
   };
 
@@ -39,15 +40,14 @@ export function WordsForm({ id, kind }: { id: Id; kind: OwnWords["kind"] }) {
       onLeave={leave}
     >
       <Field
+        ruled
         label={words.textLabel}
         placeholder={words.textPlaceholder}
         value={text}
         onChangeText={setText}
-        multiline
       />
       {kind === "reframe" ? (
-        <View style={styles.question}>
-          <T as="label">{notebookWords.reframe.beliefLabel}</T>
+        <Group label={notebookWords.reframe.beliefLabel}>
           <Chips
             single
             label={notebookWords.reframe.beliefLabel}
@@ -55,7 +55,7 @@ export function WordsForm({ id, kind }: { id: Id; kind: OwnWords["kind"] }) {
             value={belief ? [belief] : []}
             onChange={([picked = null]) => setBelief(picked)}
           />
-        </View>
+        </Group>
       ) : null}
       {kind === "rule" && !before ? <Ideas text={text} onPick={setText} /> : null}
       {before ? (
@@ -102,7 +102,6 @@ function Ideas({ text, onPick }: { text: string; onPick: (text: string) => void 
 }
 
 const styles = StyleSheet.create({
-  question: { gap: space.m },
   idea: {
     flexDirection: "row",
     alignItems: "center",

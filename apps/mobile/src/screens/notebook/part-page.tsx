@@ -2,28 +2,27 @@ import { notebookWords } from "@clearing/content/notebook";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Empty, Screen } from "@/components";
+import { Button, Columns, Empty, Screen, Written } from "@/components";
 import type { SpotName } from "@/components/art";
 import { useData } from "@/data";
-import { space, useTheme } from "@/theme";
+import { space } from "@/theme";
 import { MemoryEntry, NoteEntry, WordsEntry } from "./entries";
 import { entryOf, notebookOf } from "./parts";
-import type { Part } from "./parts";
+import type { OwnPart, Part } from "./parts";
 
 /** How many come at a time. Photos are heavy, and so is a very long page. */
 const AT_ONCE = 12;
 
 const ART: Record<Part, SpotName> = {
-  memories: "window",
-  reframe: "notebook",
-  rule: "path",
-  thankYous: "spring",
+  memories: "photo",
+  reframe: "page",
+  rule: "page",
+  thankYous: "letter",
 };
 
 /** One part of the notebook, newest first. */
 export function PartPage({ part }: { part: Part }) {
   const router = useRouter();
-  const { color } = useTheme();
   const entries = notebookOf(useData())[part];
   const [shown, setShown] = useState(AT_ONCE);
   const words = notebookWords[part];
@@ -39,7 +38,12 @@ export function PartPage({ part }: { part: Part }) {
   if (!entries.length)
     return (
       <Screen back backTo="/notebook" title={words.title}>
-        <Empty art={ART[part]} body={words.empty}>
+        <Empty
+          art={ART[part]}
+          title={notebookWords.nothing}
+          body={words.empty}
+          example={part === "thankYous" ? undefined : <Example part={part} />}
+        >
           {write ? <Button label={write.label} onPress={write.start} /> : null}
         </Empty>
       </Screen>
@@ -49,16 +53,14 @@ export function PartPage({ part }: { part: Part }) {
     <Screen
       back
       backTo="/notebook"
+      wide
       title={words.title}
       lede={words.help}
       footer={write ? <Button label={write.label} onPress={write.start} /> : undefined}
     >
-      <View>
+      <Columns flow>
         {entries.slice(0, shown).map((entry, i) => (
-          <View
-            key={entry.id}
-            style={[styles.entry, i > 0 && { borderTopWidth: 1, borderTopColor: color.line }]}
-          >
+          <View key={entry.id} style={styles.entry}>
             {"sentence" in entry ? (
               <MemoryEntry
                 memory={entry}
@@ -72,7 +74,7 @@ export function PartPage({ part }: { part: Part }) {
             )}
           </View>
         ))}
-      </View>
+      </Columns>
       {entries.length > shown ? (
         <Button
           kind="secondary"
@@ -82,6 +84,13 @@ export function PartPage({ part }: { part: Part }) {
       ) : null}
     </Screen>
   );
+}
+
+/** One entry the way it could look, for a part with nothing in it. */
+export function Example({ part }: { part: OwnPart }) {
+  if (part === "memories")
+    return <MemoryEntry memory={{ ...notebookWords.memories.example, photoId: null }} tilt={-1} />;
+  return <Written ruled>{notebookWords[part].example}</Written>;
 }
 
 const styles = StyleSheet.create({ entry: { paddingVertical: space.m } });

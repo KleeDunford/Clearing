@@ -3,7 +3,7 @@ import { Stack } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { BackHandler, Platform } from "react-native";
-import { Button, Confirm, Screen, T } from "@/components";
+import { Button, Confirm, Screen } from "@/components";
 
 /**
  * One page to fill in: a memory, a rule, a Maybe box. Save stays at the bottom, and every way back
@@ -33,7 +33,6 @@ export function FormPage({
   children: ReactNode;
 }) {
   const [asking, setAsking] = useState(false);
-  const [tooEarly, setTooEarly] = useState(false);
   const saved = useRef(false);
   /** Once: a second tap would save a second one. */
   const save = () => {
@@ -57,20 +56,7 @@ export function FormPage({
       title={title}
       lede={help}
       back={back}
-      footer={
-        <>
-          {tooEarly && missing ? (
-            <T center accessibilityLiveRegion="polite">
-              {missing}
-            </T>
-          ) : null}
-          <Button
-            label={saveLabel}
-            busy={busy}
-            onPress={() => (missing ? setTooEarly(true) : save())}
-          />
-        </>
-      }
+      footer={<Button label={saveLabel} busy={busy} needs={missing ?? false} onPress={save} />}
     >
       <Stack.Screen options={{ gestureEnabled: !changed }} />
       {children}
