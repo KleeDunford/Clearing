@@ -7,6 +7,7 @@ export const me3: CourseDay = {
   title: "Why letting go is hard",
   summary: "Tell which kind of pull a thing has on you.",
   minutes: 6,
+  closing: "You know the four kinds of pull now. You may begin to notice them.",
   required: false,
   habit: null,
   cards: [

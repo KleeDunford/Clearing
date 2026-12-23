@@ -7,6 +7,8 @@ export const me5: CourseDay = {
   title: "Practicing letting go",
   summary: "Do a short Sort session on one small area.",
   minutes: 7,
+  closing:
+    "One small area, a short time, and you can stop whenever you like. That's a Sort session.",
   required: false,
   habit: "sort",
   cards: [

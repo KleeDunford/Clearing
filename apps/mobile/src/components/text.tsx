@@ -24,6 +24,13 @@ export const roomy = {
   ...(Platform.OS === "web" && ({ wordSpacing: "0.06em" } as object)),
 };
 
+/**
+ * Keeps a last word from sitting on a line of its own. Titles break into even lines; other text
+ * takes a word down to keep it company.
+ */
+const evenLines = { textWrap: "balance" } as object;
+const noStrays = { textWrap: "pretty" } as object;
+
 /** All text in the app. Sizes follow the text-size setting; headings are announced as headings. */
 export function T({ as = "body", tone = "ink", center, style, ...rest }: TProps) {
   const { color, textScale } = useTheme();
@@ -41,9 +48,16 @@ export function T({ as = "body", tone = "ink", center, style, ...rest }: TProps)
     <Text
       accessibilityRole={heading ? "header" : undefined}
       maxFontSizeMultiplier={1.6}
+      lineBreakStrategyIOS="push-out"
+      textBreakStrategy={heading ? "balanced" : "highQuality"}
       ref={stepTitle && heading ? stepTitle : undefined}
       {...rest}
-      style={[t.family !== font.serif && roomy, base, style]}
+      style={[
+        t.family !== font.serif && roomy,
+        Platform.OS === "web" && (heading ? evenLines : noStrays),
+        base,
+        style,
+      ]}
     />
   );
 }

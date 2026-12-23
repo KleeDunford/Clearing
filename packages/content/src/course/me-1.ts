@@ -7,6 +7,7 @@ export const me1: CourseDay = {
   title: "Looking back each evening",
   summary: "Look back on your day in about two minutes.",
   minutes: 4,
+  closing: "You know what the look-back asks now. A quiet day takes one tap.",
   required: true,
   habit: "reflect",
   cards: [
@@ -112,8 +113,8 @@ export const me1: CourseDay = {
             { value: "free", label: "Something free" },
             { value: "gift", label: "Something I was given" },
             { value: "found", label: "Something I found" },
-            { value: "nothing", label: "Nothing" },
-            { value: "forgot", label: "I can't remember" },
+            { value: "nothing", label: "Nothing", alone: true },
+            { value: "forgot", label: "I can't remember", alone: true },
           ],
         },
         {

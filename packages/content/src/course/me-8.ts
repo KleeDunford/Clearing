@@ -7,6 +7,7 @@ export const me8: CourseDay = {
   title: "Safe at home",
   summary: "Find the one or two things that would make home safer.",
   minutes: 6,
+  closing: "You know where to look first: the way out, the stove, the heaters and the alarm.",
   required: false,
   habit: "safe",
   cards: [

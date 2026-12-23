@@ -7,6 +7,7 @@ export const me7: CourseDay = {
   title: "A home for what stays",
   summary: "Give the things you use a place you can find again.",
   minutes: 6,
+  closing: "This one was for the things you're keeping. One group and one spot is plenty to try.",
   required: false,
   habit: "place",
   cards: [

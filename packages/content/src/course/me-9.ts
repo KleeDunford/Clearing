@@ -7,6 +7,7 @@ export const me9: CourseDay = {
   title: "Getting support",
   summary: "Ask for the kind of help you'd welcome, and turn down the other kind.",
   minutes: 6,
+  closing: "You get to say what kind of help you'd welcome. None of it has to happen today.",
   required: false,
   habit: null,
   cards: [
@@ -51,6 +52,7 @@ export const me9: CourseDay = {
           label: "What's one small thing you'd let them do?",
           placeholder: "Drive me to the drop-off",
         },
+        { type: "tool", route: "/help", label: "Open Help" },
       ],
       button: "Continue",
       evidence: ["F18"],
@@ -181,6 +183,7 @@ export const me9: CourseDay = {
           type: "text",
           text: "If there's nobody to send it to, that's all right. Help has people you can talk to today.",
         },
+        { type: "tool", route: "/help", label: "Open Help" },
         { type: "tool", route: "/share", label: "Write an update" },
       ],
       button: "Finish",
