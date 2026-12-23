@@ -27,15 +27,28 @@ export const reframeWords = {
   helpedTitle: "These have helped you before",
   allTitle: "All of them",
   helps: "This one helps",
-  /** Copies the card into the person's own words. */
+  /** After "This one helps". Three ways to go on, and none of them is better. */
+  helped: {
+    title: "Take that with you",
+    body: "Keep the thing, let it go, or give it more time. You choose.",
+    ownLabel: "Say it your way",
+    ownHelp: "Put it in your notebook, and it will come up first next time.",
+    done: "Done",
+  },
+  /** Copies the card, or their version of it, into the person's own words. */
   save: "Put this in my notebook",
-  saved: "It's in your notebook. You can change it into your own words there.",
+  saved: "It's in your notebook.",
   ownTitle: "In your own words",
   ownAdd: "Write your own",
   evidenceTitle: "From your own notes",
   whyTitle: "What you're making room for",
   why: (why: string) => `You wrote: “${why}”`,
-  noneFit: "None of these fits today, and that's fine. A Maybe box can hold it until you know.",
+  /** After the last thought. */
+  noneFit: {
+    title: "None of these fits today",
+    body: "That's fine. You don't have to know yet.",
+    maybe: "At home, a Maybe box can hold the thing until you do.",
+  },
   toMaybe: "Start a Maybe box",
 };
 
@@ -86,6 +99,9 @@ export const twoSidesWords = {
   add: "Add",
   remove: (reason: string) => `Take out: ${reason}`,
   empty: "Nothing here yet",
+  /** Always shown: this list is for the moment, and nothing keeps it. */
+  notKept: "This list isn't saved. It's gone when you close the app.",
+  startOver: "Clear the list",
   close:
     "There's no score. One strong reason can outweigh five small ones. Read both sides back. Which feels true?",
 };

@@ -14,15 +14,6 @@ const said: unknown[] = [
   pause.pauseWords.questions.helpsPurpose("cook dinner at the stove"),
   notebook.photoWords.label(""),
   notebook.photoWords.label("a lamp"),
-  (
-    [
-      [null, 3],
-      [8, 3],
-      [5, 5],
-      [1, 1],
-      [3, 6],
-    ] as const
-  ).map(([a, b]) => pause.pauseWords.urgeAgain.reply(a, b)),
   (["left", "waiting", "took"] as const).flatMap((outcome) =>
     [true, false].flatMap((practiceTrip) =>
       (["needed", null] as const).map((verdict) =>
@@ -41,6 +32,7 @@ const said: unknown[] = [
   ),
   pause.outcomeOptions("trip"),
   pause.waitingWords.comesUp(LATER, TODAY),
+  [TODAY, "2026-12-04"].map((d) => pause.waitingWords.chosen(d, TODAY)),
   pause.waitingWords.done.longer("2027-01-06", TODAY),
   (["first", "afterShort", "again", "longer", "harder", "gentler", "easeIn"] as const).map(
     (reason) => sort.suggestionLine({ category: "junkMail", minutes: 15, reason }),
