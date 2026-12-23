@@ -35,11 +35,13 @@ export const supporterToday = {
 
 export const supporterSay = {
   title: "What can I say?",
-  lede: "Change the words until they sound like you.",
+  lede: "Make the words sound like you.",
   /** Two parts of the same screen. */
   tabs: { phrases: "In the moment", messages: "Send a message" },
   instead: "Instead of",
   say: "You could say",
+  /** At the end of a moment, before the title of the next one. */
+  next: "Next",
   messagesLede: "Pick one, change it if you like, then choose who gets it.",
   /** Opens the same message box as sharing an update; its words are in content/share. */
   use: "Use this message",

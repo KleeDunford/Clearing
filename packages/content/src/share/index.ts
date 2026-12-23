@@ -19,21 +19,23 @@ export const share = {
   /** The message box. Also used by the supporter's messages. */
   edit: {
     title: "Your message",
-    field: "Message",
-    help: "Change anything you like. What you see in this box is all that gets sent.",
+    field: "Write it your way",
+    help: "What you see in this box is all that gets sent.",
     send: "Choose who gets it",
     copy: "Copy the message",
     copied: "Copied. You can paste it into any message.",
     empty: "Write a few words first.",
-    /** Shown before they leave the box. */
-    notKept: "Clearing doesn't keep a copy of this message.",
+    /** Under the box, once. */
+    notKept: "Clearing doesn't send this for you, and doesn't keep a copy.",
     /** Browsers without a share menu: copying is the way out. */
-    noShareMenu: "This browser has no share menu. Copy the message and paste it where you like.",
+    noShareMenu: "Copy it, then paste it where you like. Clearing doesn't keep a copy.",
     failed: "The share menu didn't open. You can copy the message instead.",
+    copyFailed: "That didn't copy. Press and hold the message to select it.",
   },
   /** After the share menu closes. Phones don't always say whether it was sent, so neither do we. */
   after: {
-    body: "If you sent it, it's with them now. If you changed your mind, that's fine too.",
+    title: "If you sent it, it's with them now.",
+    body: "If you changed your mind, that's fine.",
     done: "Done",
   },
 };
