@@ -1,53 +1,60 @@
-/** Words for the first run (`/welcome`), and for the roadmap (`/roadmap`) it ends with. */
+/**
+ * Words for the first run (`/welcome`), for the short questions of the second and third day
+ * (`/welcome?ask=habits` and `?ask=home`), and for the roadmap (`/roadmap`).
+ */
 import type {
-  FIRST_SAFETY_ITEMS,
   FirstTry,
   HabitKey,
+  HomeQuestion,
   HowOften,
   RoadmapReason,
   RoadmapStep,
-  RoomKind,
   Route,
   SafetyAnswer,
   StickingPoint,
 } from "@clearing/core";
-import { roomWords } from "../rooms";
 
 interface Choice {
   label: string;
   detail?: string;
 }
 
-/** The welcome asks with the names and the ideas of the Rooms screen, so a room is called one thing. */
-const fromRooms = <K extends "name" | "purposes">(key: K) =>
-  Object.fromEntries(
-    Object.entries(roomWords.kinds).map(([kind, words]) => [kind, words[key]]),
-  ) as Record<RoomKind, (typeof roomWords.kinds)[RoomKind][K]>;
+const safetyAnswers: Record<SafetyAnswer, string> = {
+  ok: "Yes",
+  problem: "No",
+  unsure: "Not sure",
+  /** Offered for the items in core's `MAY_BE_MISSING`. */
+  na: "I don’t have one",
+};
+/** The first evening's question. It comes again on the third day for someone who left before it. */
+const wayOut = "Can you walk from your bed to a door, and out, without stepping over things?";
+const inDanger = "In danger now? Open Help";
 
 export const onramp = {
-  nav: {
-    continue: "Continue",
-    skip: "Skip this",
-    stop: {
-      title: "Stop for now?",
-      body: "Your answers are kept. You can pick up from here next time.",
-      stop: "Stop for now",
-      stay: "Keep going",
-    },
+  stop: {
+    title: "Stop for now?",
+    body: "What you’ve said is kept. Clearing opens on Today from now on, and you can finish this from there.",
+    stop: "Stop for now",
+    stay: "Keep going",
   },
 
   who: {
+    name: "Clearing",
     title: "Hello. Who is this for?",
-    body: "Clearing is for anyone who finds it hard to let things go and wants more room to live.",
+    body: "For anyone who finds it hard to let things go and wants more room to live.",
     me: "For me",
     supporter: "For someone I care about",
+    /** Straight to a quick Pause. The rest of this can wait. */
+    tempted: "Something is tempting me right now",
     /** A quiet link, for a new phone or an erased one. */
-    backup: "I have a backup to bring back",
+    backup: "I have a backup file",
   },
 
   about: {
     me: {
       title: "What Clearing is",
+      /** What comes next. */
+      lede: "About five minutes to begin. You can skip any of it.",
       points: [
         {
           title: "It’s self-help",
@@ -66,6 +73,7 @@ export const onramp = {
     },
     supporter: {
       title: "How this can help",
+      lede: "",
       points: [
         {
           title: "Four short lessons for you",
@@ -82,117 +90,36 @@ export const onramp = {
       ],
       button: "Start the first lesson",
     },
-    help: "Need help right now?",
+    /** For danger, never for a hard choice about a thing. */
+    help: "In danger, or in a crisis? Open Help",
   },
 
-  wishes: {
-    title: "What would you do with a clear room?",
-    body: "Pick any you like, or write your own.",
-    /** Saved as they are, so they read well wherever the app shows them again. */
-    options: [
-      "Have someone over for coffee",
-      "Cook a real meal",
-      "Sleep well in my own bed",
-      "Eat at the table",
-      "Have family stay the night",
-      "Find things when I need them",
-      "Get back to a hobby I miss",
-      "Feel calm when I come home",
-      "Let a repair person in",
-    ],
-    why: {
-      label: "In your own words",
-      help: "Clearing can show you this when you’re stuck on a thing.",
-      placeholder: "For example, I’d like my sister to come and stay",
-    },
-  },
-
-  room: {
-    title: "Which room matters most to you?",
-    body: "One is enough for now. You can add more later.",
-    kinds: fromRooms("name"),
-    name: { label: "What do you call it?", placeholder: "Such as the back room" },
-    purposeTitle: "What would you like to use it for?",
-    purposes: fromRooms("purposes"),
-    own: { label: "Or write it yourself", placeholder: "Such as baking bread" },
-  },
-
-  comesIn: {
-    title: "How do things usually come in?",
-    body: "Pick as many as fit. Free things count as much as bought ones.",
-    options: {
-      bought: { label: "I buy them", detail: "Stores, online, thrift shops, yard sales" },
-      free: { label: "They’re free", detail: "Giveaways, samples, free tables" },
-      gift: { label: "People give them to me", detail: "Presents, things passed down" },
-      found: { label: "I find them", detail: "On the curb, on a walk" },
-    } satisfies Record<Route, Choice>,
-  },
-
-  sticking: {
-    title: "What gets in the way?",
-    body: "Six short questions. There’s no score. Your answers decide what comes first.",
-    progress: (n: number, total: number) => `Question ${n} of ${total}`,
-    questions: {
-      incoming: "Do things keep coming in?",
-      deciding: "Is it hard to decide what to do with a thing?",
-      noPlace: "Are there things you keep that have no place of their own?",
-      gettingAround: "Is it hard, or not safe, to get around at home?",
-      thread: "Do you start in one spot, then end up in another?",
-      unaware: "Do things pile up before you notice?",
-    } satisfies Record<StickingPoint, string>,
-    answers: {
-      often: "Often",
-      sometimes: "Sometimes",
-      rarely: "Not really",
-    } satisfies Record<HowOften, string>,
-    /** `answered` is how many they have answered. Those still count. */
-    skip: (answered: number) => (answered ? "Skip the rest" : "Skip these questions"),
-  },
-
-  safety: {
-    title: "A quick look at safety",
-    body: "Think of your home as it is today. This helps decide what comes first.",
-    questions: {
-      exits: "Can you get out through every outside door?",
-      paths: "Can you walk from your bed to the front door without stepping over things?",
-      stove: "Is the stove clear of anything that could burn?",
-      heaters: "Is there open space around every heater?",
-      alarms: "Do you have a smoke alarm that works?",
-    } satisfies Record<(typeof FIRST_SAFETY_ITEMS)[number], string>,
-    /** `na` is offered for the items in core's `MAY_BE_MISSING`. */
-    answers: {
-      ok: "Yes",
-      problem: "No",
-      unsure: "Not sure",
-      na: "I don’t have one",
-    } satisfies Record<SafetyAnswer, string>,
-    /** Shown once any answer is "No". Core then puts that habit first. */
-    note: "Thank you for saying so. Keeping the way clear will come first on your roadmap.",
-    help: "In danger now? Open Help",
-  },
-
-  tryGuess: {
+  tryThing: {
     title: "Try one small thing",
-    body: "Pick one thing within reach. Something easy, like a receipt or an empty box. This takes about two minutes.",
-    thing: { label: "What is it? You can skip this.", placeholder: "Such as an old receipt" },
+    body: "Pick one thing within reach. Something easy, like a receipt or an empty box. It takes about two minutes.",
+    thing: {
+      label: "What is it? You can leave this empty.",
+      placeholder: "Such as an old receipt",
+    },
     /** Saved as the thing's name when they leave the box blank. */
     unnamed: "One small thing",
-    question: "How uncomfortable do you think it will be to decide about it?",
     button: "I’ve picked one",
-    skip: "Not today",
   },
   discomfort: { low: "not at all", high: "the most I can imagine" },
+  tryGuess: {
+    title: "How uncomfortable do you think it will be to decide about it?",
+    needs: "Tap the glass, or skip this",
+  },
   tryDecide: {
     title: "Now you decide",
-    body: "Hold it for a moment. What would you like to do with it? Every answer is fine.",
+    body: "Hold it for a moment. Every answer is fine.",
     options: {
-      keep: { label: "Keep it", detail: "Put it where it lives" },
-      letGo: { label: "Let it go", detail: "Trash, recycling, or give it away" },
-      maybe: { label: "Not sure yet", detail: "Leave it where it is for now" },
-    } satisfies Record<NonNullable<FirstTry["decision"]>, Choice>,
-  },
-  tryRate: {
-    title: "How was that?",
+      keep: "Keep it",
+      letGo: "Let it go",
+      maybe: "Not sure yet",
+    } satisfies Record<NonNullable<FirstTry["decision"]>, string>,
+    needs: "Pick one, or skip this",
+    /** Over the second glass, once they have decided. */
     question: "How uncomfortable do you feel now?",
   },
   tryResult: {
@@ -214,16 +141,107 @@ export const onramp = {
     note: "That was your first practice: guess, decide, notice how it felt.",
   },
 
+  hope: {
+    title: "What would you do with a clear room?",
+    body: "Pick one, or write your own.",
+    /** Saved as they are, so they read well wherever the app shows them again. */
+    options: [
+      "Have someone over for coffee",
+      "Cook a real meal",
+      "Sleep well in my own bed",
+      "Get back to a hobby I miss",
+      "Let a repair person in",
+      "Feel calm when I come home",
+    ],
+    own: { label: "In your own words", placeholder: "Such as having my sister to stay" },
+    needs: "Pick one, or skip this",
+  },
+
+  room: {
+    title: "Which room matters most to you?",
+    body: "One is enough for now. You can add more later.",
+    name: { label: "What do you call it?", placeholder: "Such as the back room" },
+    needs: "Pick a room, or skip this",
+  },
+
+  safety: {
+    title: wayOut,
+    body: "A clear way out comes before anything else.",
+    answers: safetyAnswers,
+    needs: "Pick an answer, or skip this",
+    /** After a "no". Today then starts with that. */
+    note: "Thank you for saying so. Clearing will start with that, one small step at a time.",
+    help: inDanger,
+  },
+
+  /** The six questions of the second day. */
+  habits: {
+    /** Over each question. */
+    over: "What gets in the way?",
+    help: "Six short questions. There’s no score. Your answers decide what comes first.",
+    questions: {
+      incoming: "Do things keep coming in?",
+      deciding: "Is it hard to decide what to do with a thing?",
+      noPlace: "Are there things you keep that have no place of their own?",
+      gettingAround: "Is it hard to get around at home?",
+      thread: "Do you start in one spot, then end up in another?",
+      unaware: "Do things pile up before you notice?",
+    } satisfies Record<StickingPoint, string>,
+    answers: {
+      often: "Often",
+      sometimes: "Sometimes",
+      rarely: "Not really",
+    } satisfies Record<HowOften, string>,
+  },
+
+  /** The questions of the third day: how things come in, and the rest about safety. */
+  home: {
+    over: "About your home",
+    help: "A few short questions. The ones about safety decide what comes first.",
+    questions: {
+      comesIn: "How do things usually come in?",
+      paths: wayOut,
+      exits: "Can you get out through every outside door?",
+      stove: "Is the stove clear of anything that could burn?",
+      heaters: "Is there open space around every heater?",
+      alarms: "Do you have a smoke alarm that works?",
+    } satisfies Record<HomeQuestion, string>,
+    comesIn: {
+      help: "Pick as many as fit. Free things count as much as bought ones.",
+      options: {
+        bought: { label: "I buy them", detail: "Stores, online, thrift shops, yard sales" },
+        free: { label: "They’re free", detail: "Giveaways, samples, free tables" },
+        gift: { label: "People give them to me", detail: "Presents, things passed down" },
+        found: { label: "I find them", detail: "On the curb, on a walk" },
+      } satisfies Record<Route, Choice>,
+    },
+    answers: safetyAnswers,
+    note: "Thank you for saying so. Keeping the way clear comes first on your roadmap now.",
+    dangerHelp: inDanger,
+  },
+  /** In place of Continue being ready, on every one of those questions. */
+  needs: "Pick an answer, or skip this",
+
   roadmap: {
     title: "Your roadmap",
     body: "Five habits, one at a time. This is the one to start with.",
     /** When it is opened again later. `building` is false once all five have become habits. */
     again: (building: boolean) =>
       building
-        ? "Five habits, one at a time. The big one is the one you’re building now."
-        : "Five habits, and from what you’ve written down, all of them are becoming yours.",
-    /** Under a habit they have moved on from. */
-    settled: "This one is becoming a habit.",
+        ? "Five habits, one at a time. The first one is the one you’re on now."
+        : "Five habits, and all of them feel settled. Come back to any of them when you like.",
+    /** The habit they are on, or any other: theirs to say, and to take back. */
+    settle: "This one feels settled",
+    /** Under a habit that is. */
+    settled: "You said this one feels settled.",
+    unsettle: "Work on this one again",
+    /** Said once, in place of the button that was tapped. */
+    said: {
+      settled: "Good. You can always come back to it.",
+      next: (habit: string) => `Next: ${habit}.`,
+      again: "It’s back on your list.",
+    },
+    undo: "Undo",
     laterTitle: "Later, when you’re ready",
     reasons: {
       incoming: "You said things keep coming in.",
@@ -276,27 +294,9 @@ export const onramp = {
       done: "Done",
       up: (habit: string) => `Move up: ${habit}`,
       down: (habit: string) => `Move down: ${habit}`,
+      /** Read aloud after a move. */
+      moved: (habit: string, at: number, of: number) => `${habit}, now ${at} of ${of}`,
     },
     button: "This looks right",
-  },
-
-  reminder: {
-    title: "Would you like an evening reminder?",
-    body: "One short message, at the time you pick, to look back on your day. You can turn it off at any time.",
-    times: [
-      { value: "19:00", label: "7:00 PM" },
-      { value: "20:00", label: "8:00 PM" },
-      { value: "21:00", label: "9:00 PM" },
-    ],
-    other: "Another time",
-    earlier: "Earlier",
-    later: "Later",
-    /** Next to the button. If the phone says no, keep `reminder` null and say so. */
-    permission: "Your phone may ask if Clearing can send you notifications.",
-    blocked:
-      "Your phone is blocking this, so there’s no reminder for now. You can turn it on later in Clearing’s Settings.",
-    /** `time` is like "8:00 PM". On a small screen the times can be out of sight. */
-    yes: (time: string) => `Remind me at ${time}`,
-    no: "No, thank you",
   },
 };
