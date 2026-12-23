@@ -96,9 +96,6 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
 
 ## Length labels
 
-- **quick:**
-  - **label:** Quick pause
-  - **detail:** Three short questions. Good when you’re standing there.
 - **full:**
   - **label:** Think it through
   - **detail:** A few more questions, for a strong pull.
@@ -130,7 +127,8 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
 - **start:**
   - **title:** Something is tempting me
   - **lede:** Take a minute before you decide. You can still take it.
-  - **length label:** What would help right now?
+  - **more title:** If you have more time
+  - **carry on:** Go on with the one you started
 - **to choice:** I’ve decided
 - **to full:** Help me think it through
 - **item:**
@@ -142,7 +140,7 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
   - **route label:** How would it come in?
   - **price label:** Price
   - **price help:** Leave this blank if you don’t know.
-  - **price error:** Type a number, like 12.50, or leave this blank.
+  - **price needs:** Type the price as a number, like 12.50, or leave it blank.
 - **spot:**
   - **title:** Where would it live?
   - **help:** Picture the room, then the shelf or hook. Is that spot empty right now?
@@ -182,8 +180,9 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
     - **not soon:** You don’t expect to use it in the next month.
     - **no spot:** It doesn’t have a place to live yet.
     - **can get later:** You could get one later.
+    - **cant get later:** You don’t think you could get one later.
     - **not goal:** It doesn’t help with your room.
-  - **no reasons:** There isn’t much to go on yet, and that’s fine.
+  - **unsure:** You weren’t sure about the rest.
   - **change label:** What do you think?
 - **urge:**
   - **title:** How strong is the pull?
@@ -216,19 +215,29 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
   - **eased:** It got smaller with a little time.
 - **choice:**
   - **title:** You decide
-  - **help:** All three are fine. Stopping to choose is the practice.
+  - **help:** All three are fine.
   - **help needed:** It sounds like you need this one. Taking it is a good, ordinary choice.
   - **label:** What will you do?
   - **wait label:** When do you want to choose?
-  - **tomorrow:** Tomorrow
-  - **week:** In a week
+  - **days:**
+    - **today:** Later today
+    - **tomorrow:** Tomorrow
+    - **week:** In a week
   - **own date:** Pick a day
   - **date label:** The day
   - **note label:** A note to yourself for that day
   - **note placeholder:** For example, measure the shelf first
   - **save:** Save
-  - **missing:** Pick one to finish.
-  - **missing date:** Pick a day to finish.
+  - **missing:** Pick one first, and then save.
+  - **missing date:** Pick a day first, and then save.
+- **notes:**
+  - **title:** For your notes, if you like
+  - **item label:** What was it?
+  - **place label:** Where were you?
+  - **waiting:**
+    - **title:** So you know it when it comes up
+    - **item label:** What is it?
+    - **place label:** Where is it?
 
 ## Trip words
 
@@ -272,15 +281,13 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
   - **help needed:** It sounds like you need this one. Taking it is a good, ordinary choice.
   - **label:** How did it end?
   - **wait label:** When do you want to choose?
-  - **tomorrow:** Tomorrow
-  - **week:** In a week
   - **own date:** Pick a day
   - **date label:** The day
   - **note label:** A note to yourself for that day
   - **note placeholder:** For example, measure the shelf first
   - **save:** Save
-  - **missing:** Pick one to finish.
-  - **missing date:** Pick a day to finish.
+  - **missing:** Pick one first, and then save.
+  - **missing date:** Pick a day first, and then save.
   - **item label:** What caught your eye?
 
 ## Pause finish
@@ -294,6 +301,7 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
 - You left it
 - If it tugs at you later on, that’s normal. It’s often quieter by tomorrow.
 - It can wait
+- It will be on Today until you decide. You don’t have to hold it in your head.
 - {It will come up {wait until}/It’s on your list}. You don’t have to hold it in your head until then.
 - You need it, so it’s coming home
 - It’s coming home
@@ -323,11 +331,13 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
 - **ask:** Do you still want it?
 - **left:** No, I’ll leave it
 - **took:** Yes, I’ll get it
+- **gone:** It’s gone already
 - **longer:** Ask me another day
 - **undo:** Change my answer
 - **done:**
   - **left:** You gave it time, and you let it go by. That’s a good way to choose.
   - **took:** You gave it time, and you still want it. That’s a good way to choose.
+  - **gone:** Then there’s nothing left to decide. Giving it time was the practice.
   - **longer:** It will come up again {date}.
 - **empty:**
   - **title:** Nothing is waiting
@@ -338,4 +348,12 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
 
 - I left with empty hands
 - Something came with me
+- It goes on a list for later. It may be gone by then.
+- You said there’s an empty spot for it: {spot}.
+- You said there’s an empty spot for it.
+- You said there’s no empty spot for it yet.
+- You weren’t sure where it would live.
 - You stopped, you looked, and you chose. That’s the habit.
+- You gave yourself a minute before you chose. That’s the habit.
+- Something pulled at you, and you stopped to look at it. That’s the habit.
+- You took a breath, and then you chose. That’s the whole habit.

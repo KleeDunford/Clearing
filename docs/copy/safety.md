@@ -154,11 +154,9 @@ The words are in `packages/content/src/safety`. This page is made from them by `
   - **unsure:** I’m not sure
 - **noted:** This goes on your list, with first steps.
 - **why title:** Why it matters
-- **fixes title:** First steps
 - **fixes later title:** If that changes
 - **call title:** When to call someone
-- **skip:** Skip this one
-- **next:** Next
+- **needs:** Pick the one that fits, or skip it.
 - **finish:** See my list
 - **done:** Done
 - **careful:**
@@ -218,14 +216,21 @@ The words are in `packages/content/src/safety`. This page is made from them by `
   - **start:** See the first steps
   - **then:** Then, when you’re ready
   - **carry on:** Go on with the questions
-  - **settled:** Fixed or fine
+  - **fine:** Fine, or not in my home
   - **again:** Go through the questions again
 - **item:**
+  - **first:** First step
+  - **next:** Next step
+  - **did it:** This is done
+  - **not today:** Not today
+  - **step done:** Step done
+  - **not yet:** Not yet
+  - **all done:** Those are all the steps here. If it still isn’t right, someone can help. Who to call is further down.
+  - **others:** The other steps
   - **fixed:** Mark as fixed
   - **fixed note:** Your home is safer than it was.
   - **undo:** Not fixed yet
   - **change:** Change my answer
-  - **looked:** I’ve taken a look
   - **back:** Back to my list
 - **add to room:**
   - **button:** Add these steps to a room
@@ -233,9 +238,13 @@ The words are in `packages/content/src/safety`. This page is made from them by `
   - **title:** Add steps to a room
   - **room:** Which room?
   - **steps:** Which steps?
-  - **save:** Add to {room}
+  - **needs:** Pick a room and a step first.
+  - **save:**
+    - Add to {room}
+    - Add to a room
   - **added:** Added to {room}.
   - **open:** Open {room}
+  - **there:** Some of these steps are on its list.
 - **support:**
   - **title:** You don’t have to fix this alone
   - **reasons:**

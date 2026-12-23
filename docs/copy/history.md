@@ -5,32 +5,46 @@ The words are in `packages/content/src/history`. This page is made from them by 
 ## History
 
 - **title:** Your look-backs
-- **body:** Tap a day to read it.
 - **empty:**
   - **title:** Nothing here yet
   - **body:** Look back on a day, and you’ll find it here.
   - **button:** Look back on today
-- **summary:**
-  - Came in: {came in}
-  - Went out: {went out}
-  - Nothing came in or went out
-- **open:** Read {date}
+  - **example:**
+    - **words:** Found Dad’s tape measure in the blue drawer.
+    - **came:**
+      - a library book
+- **came in:** In: {things}
+- **went out:** Out: {things}
+- **quiet:** Nothing came in or went out
+- **sorted:** You sorted{for {minutes}}{: “{area}”}
+- **open:**
+  - **unfinished:** You started this one. Keep going?
+  - **half changed:** You started to change this. Keep going?
+  - **blank:** You can still write about this day.
 - **day:**
-  - **came in:** Came in
-  - **went out:** Went out
+  - **came in:** In
+  - **went out:** Out
+  - **how:** , {way}
   - **left times:**
-    - Something tempted you, and you left it behind
-    - Something tempted you {twice/{n} times}, and you left it behind
-  - **feelings:** How it felt
+    - Something tempted you, and you left it behind.
+    - Something tempted you {twice/{n} times}, and you left it behind.
+  - **hardest:** What was hardest
+  - **easier:** What was easier
+  - **felt:** You felt {feelings}.
   - **reasons:** What made it hard
-  - **learned:** What you noticed
   - **thought:** Your kinder thought
-  - **rating:** The day
 - **edit:** Change what you wrote
-- **closed:** You can change what you wrote until the end of the next day. After that, it’s here to read.
+- **take out:**
+  - **button:** Take out a line
+  - **help:** Press the X next to a line. The rest of the day stays.
+  - **one:** Take out: {line}
+  - **done:** Done
+  - **taken:** Taken out.
+  - **put back:** Put it back
+  - **back:** It’s back.
 - **remove:**
-  - **button:** Delete what you wrote
-  - **title:** Delete what you wrote?
+  - **button:** Delete this look-back
+  - **title:** Delete this look-back?
   - **body:** What you wrote for this day will be gone for good. The seeds you got for it stay yours.
   - **yes:** Delete it
   - **no:** Keep it
@@ -40,3 +54,15 @@ The words are in `packages/content/src/history`. This page is made from them by 
 
 - something
 - {shown} and more
+- {words} and {words}
+- a
+- two
+- three
+- four
+- five
+- six
+- seven
+- eight
+- nine
+- ten
+- {minutes} {minute/minutes}

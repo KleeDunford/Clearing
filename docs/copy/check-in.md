@@ -10,7 +10,7 @@ The words are in `packages/content/src/check-in`. This page is made from them by
   - **detail:** Five questions, about two minutes
 - **intro:**
   - **title:** Your monthly check
-  - **body:** How has this month been? Here are five questions about it. There are no right answers and there is no score. Over time, you can see what is changing.
+  - **body:** How has this month been? Here are five questions about it. There are no right answers and there is no score. From the second month on, you can see what has changed.
   - **privacy:** Your answers stay on this device unless you back them up.
   - **stop:** You can stop at any time and come back to it.
   - **button:** Start
@@ -85,7 +85,7 @@ The words are in `packages/content/src/check-in`. This page is made from them by
       - **easier:** Your things get in the way less than in {since}.
       - **same:** Your things get in the way about as much as in {since}.
       - **harder:** Your things get in the way more than in {since}.
-- **next:** Next
+- **needs:** Pick the one that comes closest.
 - **note:**
   - **title:** Anything you want to remember about this month?
   - **label:** A few words
@@ -93,9 +93,9 @@ The words are in `packages/content/src/check-in`. This page is made from them by
   - **button:** Save
 - **saved:**
   - **title:** Saved
-  - **first:** This is your starting point. Clearing will offer the next one in about a month.
+  - **first:** This is your starting point. Clearing will offer the next one in about a month, and then you can see what has changed.
   - **later:** Thank you for taking the time. Your answers are kept here.
-  - **see all:** See it month by month
+  - **see all:** See all your checks
   - **button:** Done
 - **help:**
   - **title:** You don’t have to carry this alone
@@ -103,11 +103,18 @@ The words are in `packages/content/src/check-in`. This page is made from them by
   - **life:** Your answers say daily life has been hard. There are people who help with this at home.
   - **both:** Your answers say this has been heavy, and it gets in the way of daily life. There are people to talk to, and people who help with this at home.
   - **button:** See who can help
+- **changed:**
+  - **title:** What changed since {since}
+  - **easier:** Easier than then
+  - **harder:** Harder than then
+  - **same:** The same answer as then
+  - **then:** Then
+  - **now:** Now
+  - **none:** You gave the same five answers as on {since}. Holding steady counts.
+  - **kind:** Some months are heavier than others. It takes nothing away from what you’ve done.
 - **trend:**
   - **title:** Month by month
   - **about:** Each question by itself, from your first check to your latest.
-  - **waiting:** After {1 more monthly check/{more} more monthly checks}, you can see here what has changed.
-  - **small:** Small ups and downs are part of any month, so they count as about the same.
   - **axis:**
     - **top:** Easier
     - **bottom:** Harder

@@ -42,6 +42,7 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
 - **empty:**
   - **title:** No boxes yet
   - **body:** When you can’t decide about something, put it in a box, close it and write a date on it. By then you’ll know more.
+  - **example:** Spare cables
 - **form:**
   - **title:** A new Maybe box
   - **label label:** What do you want to call it?
@@ -51,7 +52,7 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
   - **date label:** When do you want to be asked about it?
   - **month:** In 30 days
   - **own date:** Pick a day
-  - **tip:** Write this on the outside, big enough to read from the door. Keep medicine, keys and papers with a date on them out of the box.
+  - **tip:** Write the name and the date on the outside, big enough to read from the door. Keep medicine, keys and papers with a date on them out of the box.
   - **save:** Save the box
   - **saved title:** The box is saved
   - **saved:** You don’t have to think about it until then.
