@@ -12,6 +12,7 @@ import { ProgressBar } from "./progress";
 import { T } from "./text";
 
 jest.mock("./icon", () => ({ Icon: () => null }));
+jest.mock("react-native-svg", () => ({ __esModule: true, default: () => null, Path: () => null }));
 jest.mock("expo-router", () => jest.requireActual<object>("@/testing/router"));
 
 interface Root {
