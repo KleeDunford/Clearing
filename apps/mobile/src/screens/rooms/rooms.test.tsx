@@ -48,6 +48,22 @@ it("adds a room with a purpose and one safe step, and a second tap on Save adds 
   expect(mockRouter.replace).toHaveBeenLastCalledWith(`/room/${rooms[0]!.id}`);
 });
 
+it("offers only ideas that aren't on the list, and a second tap takes one back", async () => {
+  const [first, second] = roomWords.kinds.kitchen.steps;
+  const room = { id: "k", name: "Kitchen", kind: "kitchen" as const, purpose: "", steps: [first!] };
+  await commit(addRoom(emptyData(), room, now()));
+  await render(<RoomScreen id="k" />);
+  await press(roomWords.room.addStep.open);
+  // Once, on the room's own page. A tick in the panel would look like a step that is done.
+  expect(screen.getAllByRole("checkbox", { name: first!.text })).toHaveLength(1);
+
+  const texts = () => store.getData().rooms.k!.steps.map((s) => s.text);
+  await press(second!.text, "checkbox");
+  expect(texts()).toEqual([first!.text, second!.text]);
+  await fireEvent.press(screen.getAllByRole("checkbox", { name: second!.text }).at(-1)!);
+  expect(texts()).toEqual([first!.text]);
+});
+
 it("says a better room opened a path, says a harder one kindly, and keeps the path", async () => {
   const then = now() - 9 * DAY;
   const room = { id: "k", name: "Kitchen", kind: "kitchen" as const, purpose: "Cook dinner" };

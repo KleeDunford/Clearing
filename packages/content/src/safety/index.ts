@@ -179,7 +179,7 @@ export const safetyWords = {
   row: {
     start: "Doors, paths and alarms",
     fix: (first: string, more: number) =>
-      more ? `To fix first: ${first}. Then ${more} more.` : `To fix: ${first}`,
+      more ? `To fix: ${first} and ${more} more` : `To fix: ${first}`,
     unsure: (things: number) =>
       things === 1 ? "One thing worth a look" : `${things} things worth a look`,
     /** Some questions haven't been asked. They don't have to be, so this doesn't count them. */
