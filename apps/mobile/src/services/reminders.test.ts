@@ -46,7 +46,12 @@ jest.mock("expo-notifications", () => ({
   cancelAllScheduledNotificationsAsync: async () => mockPhone.held.clear(),
 }));
 const mockNavigate = jest.fn();
-jest.mock("expo-router", () => ({ router: { navigate: (to: string) => mockNavigate(to) } }));
+jest.mock("expo-router", () => ({
+  router: {
+    navigate: (to: string) => mockNavigate(to),
+    dismissTo: (to: string) => mockNavigate(to),
+  },
+}));
 
 const words = {
   title: "Clearing",

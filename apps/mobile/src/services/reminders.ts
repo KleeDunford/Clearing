@@ -213,5 +213,8 @@ function answer({ actionIdentifier, notification }: Notifications.NotificationRe
     // Last night's reminder, tapped the next morning, is still about last night.
     const today = journalDateFor(now());
     router.navigate(`/reflect/${date === addDays(today, -1) ? date : today}`);
-  } else router.navigate("/");
+  } else {
+    // Back down to Today. `navigate` would open a second set of tabs over an open page.
+    router.dismissTo("/");
+  }
 }
