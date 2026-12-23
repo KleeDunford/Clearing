@@ -1,4 +1,5 @@
 import { StyleSheet, View } from "react-native";
+import { useTheme } from "@/theme";
 import { Art, decorative } from "./art";
 import type { Drawing } from "./drawing";
 import { visitorLayers, visitors } from "./index";
@@ -13,15 +14,18 @@ import { pen } from "./pen";
 export function VisitorPortrait({
   id,
   size,
-  dim = false,
+  dim,
 }: {
   id: VisitorArtId;
   size: number;
+  /** The night page. Follows the app's light or dark look unless it is given. */
   dim?: boolean;
 }) {
   const { portrait }: Drawing = visitors[id];
   const [left, top, side] = portrait;
-  const tone = dim ? dusk : day;
+  const { isDark } = useTheme();
+  const night = dim ?? isDark;
+  const tone = night ? dusk : day;
   const at = (x: number, y: number) => `${left + x * side},${top + y * side}`;
 
   // A loose wash behind the head, and the page showing through again below the shoulders.
@@ -41,11 +45,11 @@ export function VisitorPortrait({
     `${at(0.8, 0.2)} ${at(0.2, 0.9)}`,
   );
   const front = pen(tone);
-  front.haze(left + side / 2, top + side * 1.04, side * 0.95, side * 0.34, "paper", 1);
+  front.haze(left + side / 2, top + side * 1.04, side * 0.95, side * 0.34, "page", 1);
 
   const marks = [
     ...back.layers,
-    ...visitorLayers(id, { dim, weight: 0.7, shadow: false }).slice(0, -1),
+    ...visitorLayers(id, { dim: night, weight: 0.7, shadow: false }).slice(0, -1),
     ...front.layers,
   ].flatMap((layer) => layer.marks);
 
@@ -58,7 +62,7 @@ export function VisitorPortrait({
           width: size,
           height: size,
           borderRadius: size * 0.14,
-          backgroundColor: tone("paper"),
+          backgroundColor: tone("page"),
           borderColor: tone("inkSoft"),
         },
       ]}
@@ -68,4 +72,6 @@ export function VisitorPortrait({
   );
 }
 
-const styles = StyleSheet.create({ page: { overflow: "hidden", borderWidth: 1 } });
+const styles = StyleSheet.create({
+  page: { overflow: "hidden", borderWidth: 1, pointerEvents: "none" },
+});

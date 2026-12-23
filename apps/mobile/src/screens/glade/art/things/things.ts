@@ -1,3 +1,4 @@
+import type { Colour } from "../visitors/palette";
 import type { Pen } from "../visitors/pen";
 
 /** One thing, drawn in a 120 by 120 box with its base on y=110. */
@@ -7,37 +8,41 @@ export interface Drawing {
   shadow: readonly [number, number];
 }
 
+/** A bent rod: a line of colour with ink showing on both sides of it. */
+function rod(p: Pen, line: string, width: number, colour: Colour) {
+  p.ink(line, width + 2);
+  p.ink(line, width, colour);
+}
+
+/** Wicker: withies sagging from stake to stake, each row hanging between the stakes of the last. */
+const at = (across: number, y: number) =>
+  `${60.5 + across * (43 - (y - 60) * 0.3)},${y + 8 * (1 - across * across)}`;
+const wicker = [66, 72, 78, 84, 90, 96, 102]
+  .flatMap((y, row) =>
+    [-0.75, -0.25, 0.25, 0.75]
+      .map((x) => x + (row % 2) * 0.25)
+      .filter((x) => x < 1)
+      .map((x) => `${at(x - 0.25, y - 2)} ${at(x, y + 1.5)} ${at(x + 0.25, y - 2)}`),
+  )
+  .join(" / ");
+const stakes = [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75]
+  .map((x) => `${at(x, 62)} ${at(x, 82)} ${at(x, 101)}`)
+  .join(" / ");
+
 const basket: Drawing = {
   shadow: [60, 44],
   draw(p) {
     // Far side of the handle, then the hollow.
-    p.ink("26,60 30,34 44,18 62,14 80,20 91,36 95,59", 4.4, "packDeep");
-    p.ink("27,58 31,35 45,20 62,16 79,22 89,37 93,58", 1.6, "straw");
-    p.ink(
-      "30,42 34,43 / 34,30 38,33 / 42,21 45,26 / 53,15 54,21 / 66,14 65,20 / 78,18 75,23 / 87,28 83,31 / 92,41 88,42",
-      0.9,
-    );
+    rod(p, "26,61 29,38 41,21 60,14 80,20 92,37 95,60", 3.4, "pack");
     p.paper("18,60 36,54 62,52 88,54 104,60 88,67 60,69 34,67");
     p.wash("18,60 36,54 62,52 88,54 104,60 88,67 60,69 34,67", "packDeep", 0.95);
 
     const bowl = "17,60 34,67 60,70 88,67 105,60 102,80 95,98 88,108 60,111 34,108 27,98 20,80";
     p.paper(bowl);
     p.wash(bowl, "straw", 0.95, "40,60 110,130");
-    p.wash("78,70 104,62 101,80 94,97 87,106 68,109 79,92", "pack", 0.75, "104,100 66,80");
-    // Weave: each row leans the other way.
-    p.fur("22,73 40,77 60,79 78,78 89,75", { length: 8, lean: 24, gap: 6, width: 1.6 }, "packDeep");
-    p.fur(
-      "26,83 42,87 60,88 78,87 90,84",
-      { length: 8, lean: -24, gap: 6, width: 1.6 },
-      "packDeep",
-    );
-    p.fur("27,91 42,95 60,97 76,96 86,93", { length: 8, lean: 24, gap: 6, width: 1.6 }, "packDeep");
-    p.fur(
-      "32,101 44,104 60,105 76,104 84,102",
-      { length: 8, lean: -24, gap: 6, width: 1.6 },
-      "packDeep",
-    );
-    p.ink("21,68 27,98 33,108 / 36,73 40,108 / 54,75 55,110 / 72,75 70,110 / 88,73 83,108", 0.9);
+    p.wash("78,70 104,62 101,80 94,97 87,104 70,107 79,92", "pack", 0.75, "104,100 66,80");
+    p.ink(stakes, 1, "packDeep");
+    p.ink(wicker, 1.5, "packDeep");
     p.outline(bowl, 1.3);
     const rim = "15,59 34,65 60,68 88,65 106,58 107,63 88,71 60,74 34,71 15,64";
     p.paper(rim);
@@ -50,18 +55,15 @@ const basket: Drawing = {
 const lantern: Drawing = {
   shadow: [60, 34],
   draw(p, lit) {
-    if (lit) {
-      p.haze(60, 70, 58, 48, "flame", 0.55);
-    }
-    p.ink("46,30 44,16 52,7 62,6 73,10 76,20 74,31", 2.8, "iron");
-    p.ink("44.5,29 42.5,16 51,5.5 62,4.5 74.5,9 77.5,20 75.5,31", 0.8);
+    if (lit) p.haze(60, 70, 58, 48, "flame", 0.55);
+    rod(p, "46,31 43,19 49,9 60,5.5 71,9 77,19 74,31", 2.4, "iron");
     const glass = "39,50! 80,50! 84,94! 36,94!";
     p.paper(glass);
     p.wash(glass, lit ? "flame" : "slate", lit ? 0.75 : 0.35);
-    if (lit) p.haze(60, 72, 20, 22, "gleam", 0.9);
+    if (lit) p.haze(60, 70, 20, 24, "glow", 0.95);
     // Candle.
     p.paper("54,80! 66,80! 67,95! 53,95!");
-    p.wash("54,80! 66,80! 67,95! 53,95!", "buff", 0.6);
+    p.wash("54,80! 66,80! 67,95! 53,95!", lit ? "glow" : "buff", lit ? 0.8 : 0.6);
     p.outline("54,80! 66,80! 67,95! 53,95!", 0.9);
     p.ink("60,80 60.5,75", 1);
     if (lit) {
@@ -100,22 +102,22 @@ const stool: Drawing = {
       p.wash(leg, strength > 0.9 ? "packDeep" : "pack", strength);
       p.outline(leg, 1.2);
     }
-    p.ink("40,62 31,106 / 80,62 90,106", 0.8, "packDeep");
     p.ink("37,86 60,89 84,86", 2.4, "packDeep");
-    const edge = "20,42 34,50 60,53 87,50 100,42 99,52 87,60 60,63 34,60 21,52";
+    const edge = "19,42 32,48 60,53 88,48 101,42 100,51 94,56 80,61 60,63 40,61 26,56 20,51";
     p.paper(edge);
     p.wash(edge, "packDeep", 0.8);
     p.outline(edge, 1.3);
-    const seat = "19,42 32,35 60,31 88,35 101,42 88,50 60,53 32,50";
+    const seat =
+      "19,42 23,37.5 33,34 46,31.7 60,31 74,31.7 87,34 97,37.5 101,42 97,46.5 87,50 74,52.3 60,53 46,52.3 33,50 23,46.5";
     p.paper(seat);
     p.wash(seat, "pack", 0.85, "26,52 102,28");
     p.outline(seat, 1.3);
     p.ink(
-      "34,42 46,38 62,37 78,39 / 44,47 60,48 82,45 / 53,43 60,41 69,43 62,45 55,44",
+      "30,43 34,38.5 46,35.5 62,35 78,36.5 88,40 / 90,44 84,47.5 70,49.5 54,49 42,47 / " +
+        "46,42 52,39.5 62,39 72,40.5 74,43 68,45.5 58,46 50,44.5 / 58,42.5 62,41.8 66,42.8",
       0.8,
       "packDeep",
     );
-    p.ink("86,39 91,42 86,45", 0.8, "packDeep");
     p.ink("34,55 48,58 / 70,59 86,56", 0.7);
   },
 };
@@ -150,7 +152,7 @@ const windChime: Drawing = {
   draw(p) {
     // A forked branch, planted between two stones.
     const branch =
-      "25,110 27,84 24,58 27,34 32,18 34,7! 38,8! 37,20 34,34 46,24 62,18 82,16 98,20! 97,24! 82,22 64,24 48,31 35,45 33,60 35,84 36,110";
+      "25,108! 27,84 24,58 27,34 32,18 34,7! 38,8! 37,20 34,34 46,24 62,18 82,16 98,20! 97,24! 82,22 64,24 48,31 35,45 33,60 35,84 36,108!";
     p.paper(branch);
     p.wash(branch, "packDeep", 0.8, "36,60 20,60");
     p.outline(branch, 1.3);
@@ -195,8 +197,7 @@ const windChime: Drawing = {
 const teapot: Drawing = {
   shadow: [58, 42],
   draw(p) {
-    p.ink("86,60 98,54 109,62 108,78 98,90 86,94", 6.4, "glaze");
-    p.ink("86,57 99,50 113,60 112,79 100,93 87,98 / 86,63 97,58 105,64 104,77 96,87 86,90", 1.1);
+    rod(p, "84,58 95,53 105,56 109,66 107,78 99,88 86,95", 5.4, "glaze");
     const spout = "36,86 24,80 17,68 13,56! 8,52! 20,48! 25,58 32,66 40,70";
     p.paper(spout);
     p.wash(spout, "glaze", 0.95, "20,84 36,52");
@@ -204,7 +205,12 @@ const teapot: Drawing = {
     const pot = "60,44 78,48 90,60 94,76 89,94 78,106 74,110 46,110 41,106 31,94 26,77 30,60 42,48";
     p.paper(pot);
     p.wash(pot, "glaze", 0.95, "80,90 30,36");
-    p.wash("84,54 92,66 94,78 88,95 77,107 52,110 70,98 82,80", "glazeDeep", 0.7, "92,96 64,74");
+    p.wash(
+      "84,54 92,66 94,78 88,95 77,106 66,109! 54,109! 70,98 82,80",
+      "glazeDeep",
+      0.7,
+      "92,96 64,74",
+    );
     p.wash("38,58 46,53 47,60 40,72 35,76 34,66", "gleam", 0.6);
     p.outline(pot, 1.4);
     // A painted sprig.
@@ -228,7 +234,8 @@ const umbrella: Drawing = {
     const hollow = "34,30 50,36 66,56 80,82 92,108 74,104 54,82 40,56";
     p.paper(hollow);
     p.wash(hollow, "blanketDeep", 0.95);
-    p.ink("63,69 48,82 32,95 22,103 15,103 12,97 15,92", 3, "packDeep");
+    p.outline(hollow, 1.3);
+    rod(p, "63,69 48,81.5 33,94 25,101 19,103.5 13.5,101 12.5,95 16,91", 2.4, "pack");
     p.ink("62,68 44,54 / 62,68 58,84 / 62,68 74,94 / 62,68 50,42", 0.9);
     const canopy =
       "34,30! 46,18 64,12 84,18 100,34 108,56 107,80 101,97 92,108! 90,94 80,88! 77,74 66,66! 62,50 50,46! 46,36";

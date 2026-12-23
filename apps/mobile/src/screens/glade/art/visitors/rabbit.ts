@@ -17,9 +17,10 @@ export const rabbit: Drawing = {
     const tail = "146,160 156,150 168,152 173,163 167,174 154,176";
     p.paper(tail);
     p.wash("150,170 160,166 172,164 167,174 155,176", "slate", 0.5);
+    p.outline(tail, 0.9, "inkSoft");
     p.fur(
-      "148,156 157,150 168,152 173,163 167,174 155,177",
-      { length: 7, lean: 45, gap: 3, width: 1 },
+      "157,168 165,164 / 153,160 160,157",
+      { length: 5, lean: 20, gap: 4, width: 0.8 },
       "inkSoft",
     );
 
@@ -92,5 +93,5 @@ export const rabbit: Drawing = {
     p.ink("43,89 47,92 50,90 / 47,92 48,97 55,99", 1);
     p.fur("52,95 57,97", { length: 20, lean: 160, gap: 1.6, width: 0.45 }, "inkSoft");
   },
-  eyes: [[66, 81, 5.6, "hare"]],
+  eyes: [[66, 81, 5.6, "throat"]],
 };

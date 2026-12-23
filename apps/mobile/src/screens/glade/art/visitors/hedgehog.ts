@@ -10,7 +10,7 @@ export const hedgehog: Drawing = {
   talk: bend([96, 140], [-1, 0], 10, 50, [0, -3]),
   shadow: [104, 78],
   sway: { pivot: [72, 132], degrees: -10 },
-  portrait: [4, 84, 100],
+  portrait: [2, 66, 120],
   draw(p) {
     // Far feet.
     p.paper("84,166 82,176 76,182 90,184 96,176 98,166");
@@ -55,6 +55,7 @@ export const hedgehog: Drawing = {
     );
     p.fur("82,136 97,127 112,124 126,127 136,137 140,152", { ...far, lean: 24 }, "spineDeep");
     p.fur("88,142 102,135 115,134 126,140 131,152", { ...far, lean: 20, gap: 4.4 }, "spineTip");
+    p.fur("97,152 108,146 117,148 122,157", { ...far, lean: 16, gap: 4.4 }, "spineTip");
 
     // Skirt of soft fur along the side.
     p.fur(
@@ -71,6 +72,11 @@ export const hedgehog: Drawing = {
       p.wash(foot, "muzzle", 0.9);
       p.outline(foot, 1);
     }
+    for (const x of [58, 132])
+      p.ink(
+        `${x},184 ${x + 6},180 / ${x + 6},185 ${x + 11},181 / ${x + 12},185 ${x + 16},181`,
+        1.1,
+      );
 
     p.paper(face);
     p.wash(face, "muzzle", 0.7, "84,130 24,160");

@@ -1,11 +1,14 @@
 /**
  * Every colour the visitors and things are painted with, by day. Nothing else in these folders
- * names a hex code. The night colours are worked out from the same list.
+ * names a hex code. The night colours are worked out from the same list,
+ * except the few at the bottom.
  */
 export const paint = {
   ink: "#2B3830",
   inkSoft: "#6A6F61",
   paper: "#FBF6E9",
+  /** The notebook page behind a portrait. */
+  page: "#FBF6E9",
   shade: "#6F7F86",
   ground: "#3E5242",
   gleam: "#FFFDF5",
@@ -71,6 +74,7 @@ export const paint = {
   iron: "#5C6862",
   flame: "#F2B84B",
   ember: "#E0752D",
+  glow: "#FFF3CC",
   stone: "#A5A79C",
   water: "#6FA3AE",
   moss: "#7E9458",
@@ -84,9 +88,19 @@ export type Tone = (colour: Colour) => string;
 
 export const day: Tone = (colour) => paint[colour];
 
+/** What moonlight does not simply cool: a flame, a shadow, and a page of the dark notebook. */
+const night: Partial<Record<Colour, string>> = {
+  flame: paint.flame,
+  ember: paint.ember,
+  glow: paint.glow,
+  ground: "#0B1B1D",
+  page: "#28463C",
+};
+
 /** Moonlight: cooler and lower, with the lights held back so nothing glows but a flame. */
 export const dusk: Tone = (colour) => {
-  if (colour === "flame" || colour === "ember") return paint[colour];
+  const own = night[colour];
+  if (own) return own;
   const n = parseInt(paint[colour].slice(1), 16);
   const channel = (shift: number, gain: number, lift: number) =>
     Math.round(((n >> shift) & 255) * gain + lift)

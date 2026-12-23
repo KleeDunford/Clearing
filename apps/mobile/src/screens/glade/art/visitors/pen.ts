@@ -258,7 +258,7 @@ function hairs(
 export function pen(tone: Tone, weight = 1, warp: Warp = still): Pen {
   const layers: Layer[] = [{ marks: [], moving: false }];
   const push = (mark: Mark) => layers[layers.length - 1]!.marks.push(mark);
-  /** A brush never lands exactly on the ink. */
+  /** A brush never lands exactly on the ink. Paper follows it, or bare edges would show. */
   const wet: Warp = (x, y) => {
     const [wx, wy] = warp(x, y);
     return [wx + Math.sin(y * 0.9 + x * 0.3), wy + Math.sin(x * 0.8 - y * 0.4)];
@@ -278,7 +278,7 @@ export function pen(tone: Tone, weight = 1, warp: Warp = still): Pen {
       part();
       layers.push({ marks: [], moving: false });
     },
-    paper: (line) => push({ d: shape(line, warp), fill: tone("paper") }),
+    paper: (line) => push({ d: shape(line, wet), fill: tone("paper") }),
     wash: (line, colour, strength = 0.75, fade) => {
       const [from, to] = fade ? parse(fade, warp) : [];
       push({

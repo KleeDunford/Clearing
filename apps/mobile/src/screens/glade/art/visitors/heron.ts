@@ -16,6 +16,7 @@ export const heron: Drawing = {
     // Far leg, then near leg: feathered thigh, backward-bending heel, long toes.
     p.ink("126,115 132,128 134,140", 4, "shank");
     p.ink("134,139 135,164 135,181", 2.6, "shank");
+    p.ink("128,116 134,129 135.6,140 136.4,164 136.4,180", 0.8);
     p.ink(
       "135,181 128,182 119,184 / 135,181 130,185 124,187 / 135,181 141,182 147,184",
       1.7,
@@ -45,7 +46,7 @@ export const heron: Drawing = {
       "gleam",
       0.65,
     );
-    p.fur("76,87 82,96 90,101", { length: 20, lean: -38, gap: 3, width: 1 }, "heronDeep");
+    p.fur("76,87 82,96 90,101", { length: 15, lean: -30, gap: 3.4, width: 1.2 }, "heronDeep");
 
     p.outline(body, 1.3);
     // The dotted line down the throat.
@@ -62,6 +63,7 @@ export const heron: Drawing = {
     p.ink("105,110 110,122 115,135 / 120,113 120,122 119,134", 1.1);
     p.ink("117,132 118,141", 4, "shank");
     p.ink("118,140 115,165 112,181", 2.8, "shank");
+    p.ink("119,133 119.8,141 116.6,165 113.6,180", 0.8);
     p.ink(
       "112,181 104,182 92,184 / 112,181 105,185 100,187 / 112,181 119,182 125,184",
       1.8,

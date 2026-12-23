@@ -51,6 +51,12 @@ export function Art({ marks, size, box }: { marks: Mark[]; size: number; box: st
   );
 }
 
+/**
+ * How far down its box everyone and everything stands. A scene that puts something on the ground at
+ * `y` draws its box at `y - size * STANDS_AT`.
+ */
+export const STANDS_AT = 0.92;
+
 /** Small drawings need a heavier line to be read, large ones a finer one. */
 export const lineWeight = (size: number) => (size < 90 ? 1.4 : size < 160 ? 1.1 : 0.85);
 

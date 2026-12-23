@@ -19,7 +19,7 @@ import { traveler } from "./traveler";
 export const visitors = { robin, hedgehog, rabbit, heron, fox, owl, deer, otter, traveler };
 export type VisitorArtId = keyof typeof visitors;
 /** Whether there is a drawing for this id, which may come from a backup made by a newer app. */
-export const isVisitor = (id: string): id is VisitorArtId => Object.hasOwn(visitors, id);
+export const isVisitor = (id: string): id is VisitorArtId => Object.keys(visitors).includes(id);
 export type VisitorPose = "rest" | "talk";
 
 /**
@@ -82,7 +82,7 @@ const swing = (degrees: number) => ({ "0%": turn(0), "50%": turn(degrees), "100%
 
 export interface VisitorProps {
   id: VisitorArtId;
-  /** Width and height of the box it is drawn in. The feet stand at 92% of the height. */
+  /** Width and height of the box it is drawn in. The feet are at STANDS_AT. */
   size: number;
   facing?: "left" | "right";
   pose?: VisitorPose;

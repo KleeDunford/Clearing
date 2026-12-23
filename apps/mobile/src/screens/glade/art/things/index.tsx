@@ -6,7 +6,7 @@ import { things } from "./things";
 
 export type ThingArtId = keyof typeof things;
 /** Whether there is a drawing for this id. */
-export const isThing = (id: string): id is ThingArtId => Object.hasOwn(things, id);
+export const isThing = (id: string): id is ThingArtId => Object.keys(things).includes(id);
 
 export function thingMarks(id: ThingArtId, { lit = false, dim = false, weight = 1 } = {}) {
   const [layer] = once(`${id}/${lit}/${dim}/${weight}`, () => {
@@ -27,7 +27,7 @@ export function Thing({
   dim = false,
 }: {
   id: ThingArtId;
-  /** Width and height of the box it is drawn in. Its base stands at 92% of the height. */
+  /** Width and height of the box it is drawn in. Its base is at STANDS_AT. */
   size: number;
   /** Lights the lantern. The other things have nothing to light. */
   lit?: boolean;
