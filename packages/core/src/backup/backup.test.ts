@@ -7,8 +7,9 @@ import { optional } from "./shapes";
 const NOW = 1_800_000_000_000;
 const stamp = (id: string, at: number) => ({ id, createdAt: at, updatedAt: at });
 
-const reflection = (date: string, at: number, learned = ""): Reflection => ({
+const reflection = (date: string, at: number, learned = "", createdAt = at): Reflection => ({
   ...stamp(date, at),
+  createdAt,
   cameIn: [{ id: "c1", what: "A lamp", route: "free", pauseId: null }],
   wentOut: [],
   pauseIds: [],
@@ -83,13 +84,36 @@ test("bringing in the same file again changes nothing", () => {
 
 test("the newer version of a record wins, and nothing is deleted", () => {
   const here = applyChanges(mine, [
-    put("reflections", reflection("2027-01-05", 50, "Edited since")),
+    put("reflections", reflection("2027-01-05", 50, "Edited since", 10)),
     put("reflections", reflection("2027-01-06", 50)),
   ]);
   expect(importChanges(here, opened(file()).backup, NOW)).toEqual([]);
-  const older = applyChanges(emptyData(), [put("reflections", reflection("2027-01-05", 3))]);
+  const older = applyChanges(emptyData(), [
+    put("reflections", { ...reflection("2027-01-05", 3), createdAt: 10, learned: "It hurt" }),
+  ]);
   const after = applyChanges(older, importChanges(older, opened(file()).backup, NOW));
   expect(after.reflections["2027-01-05"]!.learned).toBe("It passed");
+});
+
+test("an evening written on two phones keeps what was written on both", () => {
+  // The new phone was tried out with tonight's look-back before the backup came in.
+  const quiet = { ...reflection("2027-01-05", 50), cameIn: [], feelings: [], dayRating: null };
+  const tried = applyChanges(emptyData(), [put("reflections", quiet)]);
+  const { backup } = opened(file());
+  const after = applyChanges(tried, importChanges(tried, backup, NOW));
+  expect(after.reflections["2027-01-05"]).toMatchObject({
+    learned: "It passed",
+    cameIn: [{ what: "A lamp" }],
+    dayRating: 3,
+  });
+  expect(importChanges(after, backup, NOW + 1)).toEqual([]);
+
+  const both = applyChanges(emptyData(), [
+    put("reflections", reflection("2027-01-05", 50, "Slept badly")),
+  ]);
+  const joined = applyChanges(both, importChanges(both, backup, NOW));
+  expect(joined.reflections["2027-01-05"]!.learned).toBe("It passed\nSlept badly");
+  expect(importChanges(joined, backup, NOW + 1)).toEqual([]);
 });
 
 test("seeds are joined by id and never paid twice", () => {

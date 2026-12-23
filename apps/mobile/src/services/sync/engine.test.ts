@@ -373,6 +373,27 @@ test("erasing everything on the device ends the sign-in and leaves the online co
   expect(online()).toEqual(["a"]);
 });
 
+test("erasing ends the sign-in too when nothing was written yet, or an answer is still open", async () => {
+  const app = await openApp();
+  await signIn(app);
+  await settle(Promise.all([app.store.erase(), app.sync.forget()]));
+  expect(app.sync.getStatus().state).toBe("signedOut");
+  await app.store.commit([put("ownWords", note("after"))]);
+  await jest.advanceTimersByTimeAsync(10_000);
+  expect(online()).toEqual([]);
+  expect((await AsyncStorage.getAllKeys()).filter((k) => k === SAVED_KEY)).toEqual([]);
+
+  // Someone else's records are on this device, and the question about them was never answered.
+  await signIn(app);
+  await settle(app.sync.signOut());
+  accountId = "ben";
+  expect(await signIn(app, "ben@example.com")).toBe(false);
+  clearSession.mockClear();
+  await settle(app.store.erase());
+  expect(app.sync.getStatus()).toMatchObject({ state: "signedOut", problem: null });
+  expect(clearSession).toHaveBeenCalled();
+});
+
 test("a copy that arrives while everything is being erased is not written back", async () => {
   const app = await openApp();
   await app.store.commit([put("ownWords", note("a"))]);

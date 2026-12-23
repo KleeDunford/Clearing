@@ -264,7 +264,7 @@ export function createSync({ store, now, open, clearSession }: Deps) {
       store.subscribe(() => {
         const hasRecords = !isEmpty(store.getData());
         // Everything on this device was erased. The sign-in goes too; the online copy stays.
-        if (account && hadRecords && !hasRecords) void signOut(false);
+        if ((account || held) && hadRecords && !hasRecords) void signOut(false);
         hadRecords = hasRecords;
       });
       const saved = await readSaved();
@@ -319,6 +319,11 @@ export function createSync({ store, now, open, clearSession }: Deps) {
 
     /** Works offline. Everything stays on this device, and in the online copy. */
     signOut: () => signOut(),
+
+    /** Part of erasing everything: also when there was nothing here yet for `start` to miss. */
+    async forget(): Promise<void> {
+      if (account || held) await signOut(false);
+    },
 
     /** Signs out the other devices, so none of them puts the copy back, and then deletes it. */
     deleteOnlineCopy: once(() =>

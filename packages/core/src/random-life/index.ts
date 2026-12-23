@@ -1,0 +1,847 @@
+/**
+ * For tests only: lives through months as an invented person who does anything the rules allow, in
+ * any order, with a clock that is now and then set wrong. After every step `check` looks at what
+ * must always be true (BRIEF section 4). The same seed always gives the same life, so a failure can
+ * be run again.
+ */
+import { exportData, importChanges, parseBackup, readRecord } from "../backup";
+import { checkInTrend, checkInWorry, CHECK_IN_QUESTIONS, saveCheckIn } from "../check-in";
+import { currentLesson, finishDay, saveCard } from "../course";
+import type { Lesson } from "../course";
+import {
+  applyChanges,
+  COLLECTIONS,
+  draftOf,
+  dropDraft,
+  emptyData,
+  GLADE_SPOTS,
+  gladeOf,
+  keepDraft,
+  list,
+  makeId,
+  patchMain,
+  profileOf,
+  SCHEMA_VERSION,
+  settingsOf,
+} from "../data";
+import {
+  FLOWERS,
+  gladeView,
+  journalDays,
+  markVisitSeen,
+  nextMilestone,
+  openOffer,
+  openPart,
+  PARTS,
+  passOnThing,
+  plantFlowers,
+  practiceCount,
+  respondToOffer,
+  rewardReflection,
+  rewardPractice,
+  rewardSummary,
+  setOutMeal,
+  storiesSoFar,
+  VISITOR_NAMES,
+  visitorsHere,
+} from "../glade";
+import {
+  feelingsAround,
+  guessVsReal,
+  headline,
+  practiceOverTime,
+  roomsOverTime,
+  whatHelped,
+  whatPulls,
+  whenItComesIn,
+} from "../insights";
+import {
+  closedMaybeBoxes,
+  createMaybeBox,
+  deleteMaybeBox,
+  dueMaybeBoxes,
+  openMaybeBoxes,
+  revisitMaybeBox,
+} from "../maybe";
+import { applyLess, declineLess, needItLess } from "../needless";
+import {
+  newPauseDraft,
+  PAUSE_QUESTIONS,
+  pauseBack,
+  pauseChoices,
+  pauseInFull,
+  pauseNext,
+  pauseProgress,
+  pauseStep,
+  pauseToChoice,
+  resolveWaiting,
+  savePause,
+  waitDates,
+  waitingList,
+  waitLonger,
+} from "../pause";
+import type { PauseDraft } from "../pause";
+import { draw } from "../random";
+import {
+  canReflectOn,
+  closingFor,
+  deleteReflection,
+  draftReflection,
+  followOn,
+  guessAndEnd,
+  pastThought,
+  pileOf,
+  reflectionsByMonth,
+  reflectSteps,
+  saveReflection,
+} from "../reflect";
+import {
+  addMemory,
+  addOwnWords,
+  deleteMemory,
+  deleteOwnWords,
+  listMemories,
+  ownEvidence,
+  ownReframes,
+  ownRules,
+  rankReframes,
+} from "../reframes";
+import {
+  answerRoadmapSuggestion,
+  canContinue,
+  canSkip,
+  finishOnramp,
+  HABITS,
+  isLastOnrampStep,
+  keepOnramp,
+  moveHabit,
+  onrampBack,
+  onrampNext,
+  onrampSkip,
+  openOnramp,
+  reorderRoadmap,
+  roadmapOf,
+  STICKING_POINTS,
+  suggestRoadmapChange,
+} from "../roadmap";
+import type { OnrampDraft } from "../roadmap";
+import {
+  activeRooms,
+  addRoom,
+  addStep,
+  archivedRooms,
+  archiveRoom,
+  editRoom,
+  rateRoom,
+  removeStep,
+  reorderRooms,
+  ROOM_KINDS,
+  roomToRate,
+  stepsInOrder,
+  toggleStep,
+} from "../rooms";
+import { answerSafety, SAFETY_ITEMS, safetySteps, supportNeeded } from "../safety";
+import { shareIdeas } from "../share";
+import {
+  newSortDraft,
+  SORT_LADDER,
+  sortBack,
+  sortNext,
+  sortResume,
+  sortSkip,
+  sortStep,
+  sortToEnd,
+  saveSort,
+  suggestSession,
+} from "../sort";
+import type { SortDraft, SortPile } from "../sort";
+import { addDays, DAY_MS, HOUR_MS, journalDateFor, MINUTE_MS } from "../time";
+import { answerLetGo, todayPlan } from "../today";
+import type {
+  Belief,
+  Change,
+  Data,
+  DateKey,
+  Feeling,
+  Ms,
+  Place,
+  Rating10,
+  RoomUse,
+  Route,
+  WayOut,
+} from "../types";
+
+const BELIEFS: Belief[] = ["emotional", "memory", "control", "responsibility"];
+const FEELINGS: Feeling[] = ["calm", "tired", "lonely", "sad", "overwhelmed", "proud"];
+const PLACES: Place[] = ["shop", "online", "thrift", "curbside", "freeTable", "person", "home"];
+const ROUTES: Route[] = ["bought", "free", "gift", "found"];
+const WAYS: WayOut[] = ["donate", "giveTo", "recycle", "bin", "sell", "return"];
+/** Things people type: empty, spaces, an accent, an emoji, half an emoji, markup, a word that is a
+ * property of every object, and a long one. */
+const TEXTS = [
+  "",
+  "  ",
+  "Mom's lamp",
+  "Café cups",
+  "\u{1F9E6} socks",
+  "\ud83e",
+  '<b>"notes"</b>\n\\',
+  "constructor",
+  "2027-01-05",
+  "so much ".repeat(200),
+];
+
+const block = (id: string, savesTo: string, options?: string[]) => ({
+  type: options ? "pick" : "write",
+  id,
+  savesTo,
+  options: options?.map((value) => ({ value, label: `I want ${value}` })),
+});
+/** A course in the shape of the real one, with every kind of answer that is copied elsewhere. */
+export const DAYS: Lesson[] = Array.from({ length: 10 }, (_, i) => ({
+  id: `me-${i + 1}`,
+  audience: "me",
+  number: i + 1,
+  habit: [null, null, null, "pause", "sort", "sort", "place", "safe", null, null][i] as null,
+  cards: [
+    { id: "a", blocks: i === 1 ? [block("why", "profile.why")] : [] },
+    { id: "b", blocks: i === 1 ? [block("wish", "profile.values", ["cook", "host"])] : [] },
+    { id: "c", blocks: i === 2 ? [block("mine", "beliefs", BELIEFS)] : [] },
+    { id: "d", blocks: i === 9 ? [block("rule", "ownWords.rule")] : [] },
+    { id: "e", blocks: i === 3 ? [block("ways", "profile.acquires", ROUTES)] : [] },
+  ],
+}));
+
+const CARDS = ["memory-1", "waste-1", "space-1"].map((id, i) => ({
+  id,
+  title: id,
+  body: "",
+  beliefs: [BELIEFS[i]!],
+  style: null,
+  moment: "any" as const,
+  routes: null,
+}));
+
+/** Stops at the first change to something that is already saved: rules return changes, always. */
+function freeze<T>(value: T): T {
+  if (typeof value === "object" && value !== null && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    Object.values(value).forEach(freeze);
+  }
+  return value;
+}
+
+export interface Life {
+  data: Data;
+  now: Ms;
+  /** What was done, for the message when something is wrong. */
+  did: string[];
+  /** See `check`. */
+  joined?: boolean;
+}
+
+const START: Ms = new Date(2026, 9, 20, 19).getTime();
+
+export function newLife(): Life {
+  return { data: emptyData(), now: START, did: [] };
+}
+
+/** One person, from `from` on. `steps` things happen, a few hours apart, sometimes weeks. */
+export function live(seed: number, steps: number, from: Life = newLife()): Life {
+  let { data, now } = from;
+  const { joined = false } = from;
+  const did = [...from.did];
+  let n = 0;
+  const roll = () => draw("life", seed, n++);
+  const chance = (p: number) => roll() < p;
+  const one = <T>(items: readonly T[]): T => items[Math.floor(roll() * items.length)]!;
+  const some = <T>(items: readonly T[]): T[] => items.filter(() => chance(0.3));
+  const upTo = (most: number) => Math.floor(roll() * (most + 1));
+  const rating = () => upTo(10) as Rating10;
+  const text = () => one(TEXTS);
+  const id = () => makeId(now, `${seed}:${n++}`);
+  const anyOf = <T extends object>(records: Record<string, T>): T | undefined =>
+    one(Object.values(records));
+
+  const commit = (changes: Change[]) => {
+    const before = data;
+    data = applyChanges(data, freeze(changes));
+    checkRewards(before, data);
+    return changes;
+  };
+  /** Doing the same thing twice in a row is what a shaky hand does. It must pay once. */
+  const twice = (rule: () => Change[]) => {
+    commit(rule());
+    if (chance(0.3)) {
+      const before = data;
+      commit(rule());
+      checkSame(before, data);
+    }
+  };
+  const pass = () => void (now += upTo(20) * MINUTE_MS);
+
+  /* ------------------------------------------------------- what a person can do */
+
+  const welcome = () => {
+    let d: OnrampDraft = openOnramp(data, chance(0.7));
+    for (let i = 0; i < 40; i++) {
+      pass();
+      if (d.step === "who") d = { ...d, audience: chance(0.95) ? "me" : "supporter" };
+      if (d.step === "wishes") d = { ...d, values: some(["Cook", "Rest", "Host"]), why: text() };
+      if (d.step === "room")
+        d = { ...d, room: chance(0.7) ? { kind: one(ROOM_KINDS), name: "A", purpose: "" } : null };
+      if (d.step === "comesIn") d = { ...d, acquires: some(ROUTES) };
+      if (d.step === "sticking")
+        for (const p of STICKING_POINTS)
+          d = { ...d, sticking: { ...d.sticking, [p]: one(["often", "sometimes", "rarely"]) } };
+      if (d.step === "safety") d = { ...d, safety: { exits: one(["ok", "problem", "unsure"]) } };
+      if (d.step === "tryGuess")
+        d = {
+          ...d,
+          firstTry: {
+            thing: text(),
+            predicted: rating(),
+            decision: null,
+            end: null,
+            startedAt: now,
+            endedAt: null,
+          },
+        };
+      const t = d.firstTry;
+      if (d.step === "tryDecide" && t)
+        d = { ...d, firstTry: { ...t, decision: one(["keep", "letGo", "maybe"]), endedAt: now } };
+      if (d.step === "tryRate" && t) d = { ...d, firstTry: { ...t, end: rating() } };
+      if (d.step === "roadmap" && chance(0.3)) d = { ...d, order: moveHabit(HABITS, "sort", -1) };
+      if (d.step === "reminder") d = { ...d, reminder: "20:30" };
+      if (isLastOnrampStep(d)) {
+        const done = d;
+        return twice(() => finishOnramp(data, done, now));
+      }
+      if (chance(0.1)) d = onrampBack(d);
+      else if (canSkip(d.step) && chance(0.2)) d = onrampSkip(d);
+      else if (canContinue(d) || d.step === "who") d = onrampNext(d);
+      else d = onrampSkip(d);
+      if (chance(0.5)) commit(keepOnramp(data, d, now));
+      // Closed half-way, and opened again another day.
+      if (chance(0.03)) return;
+    }
+  };
+
+  const lookBack = () => {
+    const today = journalDateFor(now);
+    const date = chance(0.2) ? addDays(today, -1) : today;
+    let d = draftReflection(data, date, now);
+    if (chance(0.3))
+      d = {
+        ...d,
+        cameIn: [...d.cameIn, { id: id(), what: text(), route: one(ROUTES), pauseId: null }],
+      };
+    if (chance(0.3))
+      d = {
+        ...d,
+        wentOut: [...d.wentOut, { id: id(), what: text(), way: one(WAYS), sortId: null }],
+      };
+    if (chance(0.2)) d = { ...d, cameIn: d.cameIn.slice(1), wentOut: d.wentOut.slice(1) };
+    if (chance(0.5))
+      d = {
+        ...d,
+        feelings: some(FEELINGS),
+        beliefs: some(BELIEFS),
+        reframe: text(),
+        learned: text(),
+        urgesRidden: upTo(3),
+        dayRating: one([1, 2, 3, 4, 5, null] as const),
+      };
+    d.wentOut.forEach((w) => pileOf(data, w));
+    [guessAndEnd(data, d), pastThought(data, date), closingFor(d), followOn(d)].forEach(freeze);
+    const steps = reflectSteps(d, { short: chance(0.2) });
+    const stoppedAt = chance(0.2) ? one(steps) : undefined;
+    const before = data;
+    twice(() => saveReflection(data, d, now, stoppedAt));
+    must(!!data.reflections[date], "a look-back that was written is there");
+    const summary = rewardSummary(before, data);
+    if (!before.ledger[`jg:${date}`]) must(summary.seeds > 0, "a new day's look-back pays");
+    if (chance(0.05)) twice(() => deleteReflection(data, date));
+  };
+
+  const answer = (d: PauseDraft): PauseDraft => {
+    switch (pauseStep(d)) {
+      case "item":
+        return {
+          ...d,
+          item: text(),
+          photoId: chance(0.2) ? id() : null,
+          place: chance(0.8) ? one(PLACES) : null,
+          route: chance(0.3) ? one(ROUTES) : null,
+          price: chance(0.3) ? upTo(500) / 4 : null,
+        };
+      case "spot":
+        return chance(0.5)
+          ? { ...d, homeSpot: text() }
+          : { ...d, answers: { ...d.answers, whereLive: "no" } };
+      case "questions":
+        return {
+          ...d,
+          answers: {
+            ...d.answers,
+            ...Object.fromEntries(
+              some(PAUSE_QUESTIONS).map((q) => [q, one(["yes", "no", "unsure"] as const)]),
+            ),
+          },
+        };
+      case "verdict":
+        return chance(0.3) ? { ...d, verdict: one(["needed", "notNeeded", "between"]) } : d;
+      case "urge":
+        return {
+          ...d,
+          urgeBefore: chance(0.8) ? rating() : null,
+          beliefs: some(BELIEFS),
+          feeling: chance(0.5) ? one(FEELINGS) : null,
+        };
+      case "reframes":
+        return {
+          ...d,
+          reframesSeen: rankReframes(CARDS, data, { moment: "pause" }).map((c) => c.id),
+          reframeHelped: chance(0.4) ? "memory-1" : null,
+        };
+      case "urgeAgain":
+        return { ...d, urgeAfter: rating(), messageToSelf: text() };
+      default:
+        return d;
+    }
+  };
+  const pause = () => {
+    const kept = draftOf<PauseDraft>(data, "pause");
+    let d =
+      kept ?? newPauseDraft(now, `${seed}:${n++}`, { length: one(["quick", "full", "trip"]) });
+    for (let i = 0; i < 30 && pauseStep(d) !== "choice"; i++) {
+      pass();
+      d = answer(d);
+      must(pauseProgress(d) >= 0 && pauseProgress(d) <= 1, "progress is between 0 and 1");
+      if (chance(0.1)) d = pauseBack(d);
+      else if (chance(0.05)) d = pauseToChoice(d);
+      else if (chance(0.05)) d = pauseInFull(d);
+      else d = pauseNext(d);
+      if (chance(0.3)) commit(keepDraft(data, "pause", d, now));
+      if (chance(0.03)) return;
+    }
+    const outcome = one(pauseChoices(d));
+    const { tomorrow, week } = waitDates(journalDateFor(now));
+    d = { ...d, outcome, waitUntil: one([tomorrow, week]) };
+    const other = pauseChoices(d).find((o) => o !== outcome)!;
+    must(
+      same(
+        rewardsIn(savePause(data, d, now)),
+        rewardsIn(savePause(data, { ...d, outcome: other }, now)),
+      ),
+      "what was decided makes no difference to the reward",
+    );
+    const count = practiceCount(data);
+    twice(() => [...savePause(data, d, now), ...dropDraft(data, "pause")]);
+    must(practiceCount(data) <= count + 1, "one Pause is one record");
+    // Back from the last screen, a different answer.
+    if (chance(0.1)) twice(() => savePause(data, { ...d, outcome: other, item: text() }, now));
+  };
+  const decideWaiting = () => {
+    const thing = one(waitingList(data, journalDateFor(now)))?.pause;
+    if (!thing) return;
+    if (chance(0.3)) return twice(() => waitLonger(data, thing.id, addDays(today(), 7), now));
+    const result = one(["left", "took"] as const);
+    twice(() => resolveWaiting(data, thing.id, result, now));
+    // "Undo" puts the question back.
+    if (chance(0.2)) twice(() => waitLonger(data, thing.id, thing.waitUntil ?? today(), now));
+  };
+
+  const today = () => journalDateFor(now);
+  const sort = () => {
+    const kept = draftOf<SortDraft>(data, "sort");
+    let d = kept
+      ? sortResume(kept, now)
+      : newSortDraft(data, now, `${seed}:${n++}`, {
+          area: text(),
+          roomId: chance(0.4) ? (anyOf(data.rooms)?.id ?? null) : null,
+          ...(chance(0.3) ? { category: one(SORT_LADDER) } : null),
+        });
+    for (let i = 0; i < 20 && sortStep(d) !== "done"; i++) {
+      now += upTo(30) * MINUTE_MS;
+      const step = sortStep(d);
+      if (step === "guess") d = { ...d, predicted: rating() };
+      if (step === "after")
+        d = {
+          ...d,
+          peak: chance(0.8) ? rating() : null,
+          end: chance(0.8) ? rating() : null,
+          piles: some<SortPile>(["keep", "letGo", "letGo", "maybe"]),
+        };
+      if (step === "notes") d = { ...d, hardest: text(), easier: text(), beliefs: some(BELIEFS) };
+      if (step === "plan" && d.plan)
+        d = { ...d, plan: { way: one(WAYS), when: addDays(today(), upTo(7)) } };
+      if (step === "maybe" && d.maybe && chance(0.5))
+        d = {
+          ...d,
+          maybe: { ...d.maybe, label: text(), revisitOn: addDays(today(), 1 + upTo(9)) },
+        };
+      if (step === "after" && chance(0.2)) d = sortToEnd(d, now);
+      else if (step !== "guess" && chance(0.1)) d = sortBack(d, now);
+      else if (step !== "guess" && chance(0.1)) d = sortSkip(d, now);
+      else d = sortNext(d, now);
+      if (chance(0.4)) commit(keepDraft(data, "sort", d, now));
+      if (chance(0.03)) return;
+    }
+    if (sortStep(d) !== "done") return;
+    const count = practiceCount(data);
+    twice(() => [...saveSort(data, d, now), ...dropDraft(data, "sort")]);
+    must(practiceCount(data) === count + (d.predicted === null ? 0 : 1), "one session, one record");
+    if (chance(0.1)) {
+      // Back from the last screen, with another idea about the piles.
+      const changed = { ...d, piles: some<SortPile>(["letGo", "maybe"]) };
+      twice(() => saveSort(data, changed, now));
+    }
+  };
+  const pileLeft = () => {
+    const planned = list(data, "sorts").filter((s) => s.letGoPlan && !s.letGoPlan.done);
+    const session = one(planned);
+    const said = one(["left", "tomorrow", "kept"] as const);
+    if (session) twice(() => answerLetGo(data, session.id, said, now));
+  };
+
+  const maybe = () => {
+    const luck = roll();
+    const box = anyOf(data.maybeBoxes);
+    if (luck < 0.3 || !box) {
+      const input = { id: id(), label: text(), revisitOn: addDays(today(), 1 + upTo(40)) };
+      return twice(() => createMaybeBox(data, input, now));
+    }
+    if (luck < 0.4) return twice(() => createMaybeBox(data, { id: box.id, label: text() }, now));
+    if (luck < 0.5) return twice(() => deleteMaybeBox(data, box.id));
+    const due = one(dueMaybeBoxes(data, today())) ?? box;
+    const reply = {
+      needed: chance(0.3),
+      next: one(["letGo", "keptSome", "waitMore"] as const),
+      note: text(),
+    };
+    twice(() => revisitMaybeBox(data, due.id, reply, now));
+  };
+
+  const rooms = () => {
+    const luck = roll();
+    const room = one(chance(0.9) ? activeRooms(data) : Object.values(data.rooms));
+    if (!room || luck < 0.08) {
+      const input = {
+        id: id(),
+        name: text(),
+        kind: one(ROOM_KINDS),
+        purpose: text(),
+        steps: some([
+          { text: "Clear the stove", safety: true },
+          { text: "A hook", safety: false },
+        ]),
+      };
+      return commit(addRoom(data, input, now));
+    }
+    if (luck < 0.15) return twice(() => editRoom(data, room.id, { name: text() }, now));
+    if (luck < 0.2) return twice(() => archiveRoom(data, room.id, !room.archived, now));
+    if (luck < 0.25) {
+      const order = activeRooms(data).map((r) => r.id);
+      return twice(() => reorderRooms(data, order.reverse(), now));
+    }
+    if (luck < 0.4) {
+      const step = { id: id(), text: text(), safety: chance(0.3) };
+      return twice(() => addStep(data, room.id, step, now));
+    }
+    const step = one(room.steps);
+    if (luck < 0.45 && step) return twice(() => removeStep(data, room.id, step.id, now));
+    if (luck < 0.65 && step) return commit(toggleStep(data, room.id, step.id, now));
+    const use = (1 + upTo(4)) as RoomUse;
+    const note = text();
+    twice(() => rateRoom(data, room.id, use, note, now));
+  };
+
+  const lesson = () => {
+    const next = currentLesson(data, DAYS, "me", today())?.day ?? one(DAYS);
+    const answers = {
+      why: text(),
+      wish: some(["cook", "host"]),
+      mine: some(BELIEFS),
+      rule: text(),
+      ways: some(ROUTES),
+    };
+    const given = Object.fromEntries(
+      next.cards
+        .flatMap((c) => c.blocks)
+        .filter(() => chance(0.8))
+        .map((b) => [b.id!, answers[b.id as keyof typeof answers]]),
+    );
+    if (chance(0.4)) return twice(() => saveCard(data, next, upTo(6), given, now));
+    const before = data.course[next.id]?.completedAt;
+    twice(() => finishDay(data, next, given, now));
+    if (before) must(data.course[next.id]!.completedAt === before, "a finished day stays finished");
+  };
+
+  const notebook = () => {
+    const luck = roll();
+    const memory = anyOf(data.memories);
+    const words = anyOf(data.ownWords);
+    const input = { id: id(), item: text(), sentence: text(), photoId: chance(0.4) ? id() : null };
+    if (luck < 0.35) return twice(() => addMemory(data, input, now));
+    if (luck < 0.45 && memory)
+      return twice(() => addMemory(data, { ...input, id: memory.id }, now));
+    if (luck < 0.5 && memory) return twice(() => deleteMemory(data, memory.id));
+    if (luck < 0.55 && words) return twice(() => deleteOwnWords(data, words.id));
+    const own = { id: input.id, kind: one(["reframe", "rule"] as const), text: text() };
+    twice(() => addOwnWords(data, { ...own, belief: one([...BELIEFS, null]) }, now));
+  };
+
+  const inTheGlade = () => {
+    const here = visitorsHere(data, today());
+    if (chance(0.7))
+      twice(() =>
+        markVisitSeen(
+          data,
+          here.map((v) => v.id),
+          now,
+        ),
+      );
+    for (const visit of here) {
+      const offer = openOffer(data, visit);
+      if (!offer || chance(0.3)) continue;
+      const reply = one(offer.answers);
+      twice(() => respondToOffer(data, visit.id, reply, now, "Thank you"));
+    }
+    const thing = one(gladeOf(data).spots);
+    if (thing && here[0] && chance(0.1))
+      twice(() => passOnThing(data, thing, here[0]!.visitorId, now, "Thank you"));
+    if (chance(0.2)) commit(plantFlowers(data, one(FLOWERS), now));
+    if (chance(0.2)) commit(setOutMeal(data, one(VISITOR_NAMES), now));
+    if (chance(0.1)) commit(openPart(data, one(PARTS), now));
+  };
+
+  const plans = () => {
+    const less = needItLess(data, today());
+    if (less) return commit((chance(0.5) ? applyLess : declineLess)(data, less, now));
+    const change = suggestRoadmapChange(data, today());
+    if (change) return commit(answerRoadmapSuggestion(data, change, chance(0.5), now));
+    if (chance(0.3)) {
+      const order = moveHabit(profileOf(data).roadmap, one(HABITS), one([-1, 1] as const));
+      return twice(() => reorderRoadmap(data, order, now));
+    }
+    const { reminder } = settingsOf(data);
+    const patch = { discreet: chance(0.5), reminder: { ...reminder, on: chance(0.8) } };
+    twice(() => [patchMain(data, "settings", patch, now)]);
+  };
+  const safety = () => {
+    const item = one(SAFETY_ITEMS);
+    const said = one(["ok", "problem", "unsure", "na"] as const);
+    twice(() => answerSafety(data, item, said, now));
+  };
+  const checkIn = () => {
+    const answers = Object.fromEntries(CHECK_IN_QUESTIONS.map((q) => [q, upTo(4)])) as never;
+    twice(() => saveCheckIn(data, { answers, note: text() }, now));
+  };
+
+  const ACTIONS: [string, number, () => unknown][] = [
+    ["welcome", 0.2, welcome],
+    ["lookBack", 6, lookBack],
+    ["pause", 3, pause],
+    ["decideWaiting", 1, decideWaiting],
+    ["sort", 3, sort],
+    ["pileLeft", 1, pileLeft],
+    ["maybe", 1, maybe],
+    ["rooms", 3, rooms],
+    ["lesson", 1.5, lesson],
+    ["notebook", 2, notebook],
+    ["inTheGlade", 3, inTheGlade],
+    ["plans", 1, plans],
+    ["safety", 0.5, safety],
+    ["checkIn", 0.3, checkIn],
+  ];
+  const all = ACTIONS.reduce((sum, [, weight]) => sum + weight, 0);
+
+  for (let step = 0; step < steps; step++) {
+    let at = roll() * all;
+    const [name, , act] = ACTIONS.find(([, weight]) => (at -= weight) < 0) ?? ACTIONS[1]!;
+    const start = now;
+    did.push(`${name} at ${new Date(now).toString().slice(0, 24)}`);
+    try {
+      if (step === 0 && !profileOf(data).onrampDoneAt) welcome();
+      act();
+      check(data, now, joined);
+      if (step % 40 === 39) checkBackup(data, now);
+    } catch (error) {
+      const trail = did.slice(-6).join("\n  ");
+      (error as Error).message += `\nSeed ${seed}, step ${step}, after:\n  ${trail}`;
+      throw error;
+    }
+    now = Math.max(now, start) + upTo(12) * HOUR_MS;
+    if (chance(0.02)) now += upTo(20) * DAY_MS; // Away for a while.
+    if (chance(0.01)) now += one([-3, -1, 1, 400]) * DAY_MS; // The clock is set wrong, or a flight.
+  }
+  return { ...from, data, now, did };
+}
+
+/* ------------------------------------------------------- what is always true */
+
+function must(ok: boolean, what: string): void {
+  if (!ok) throw new Error(`Not true: ${what}`);
+}
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+const rewardsIn = (changes: Change[]) =>
+  changes.flatMap((c) => (["ledger", "visits", "glade"].includes(c.collection) ? [c.id] : []));
+
+/** Seeds and open parts only ever grow, whatever was done (I1 to I3). */
+function checkRewards(before: Data, after: Data) {
+  for (const [id, old] of Object.entries(before.ledger))
+    must(after.ledger[id] === old, `the seeds for ${id} stay as they were`);
+  const parts = gladeOf(after).areas;
+  must(
+    gladeOf(before).areas.every((a) => parts.includes(a)),
+    "a part of the clearing never closes",
+  );
+  for (const [id, old] of Object.entries(before.visits))
+    must(!!after.visits[id] && (!old.seenAt || !!after.visits[id].seenAt), `visit ${id} stays`);
+  must(journalDays(after) >= journalDays(before), "evenings are never taken back");
+}
+/** The second of two equal actions pays nothing and brings nobody. */
+function checkSame(before: Data, after: Data) {
+  must(same(Object.keys(before.ledger), Object.keys(after.ledger)), "nothing is paid twice");
+  must(same(Object.keys(before.visits), Object.keys(after.visits)), "nobody comes twice");
+  must(same(gladeOf(before).areas, gladeOf(after).areas), "no part opens twice");
+}
+
+/** Records looked at before. They are never changed in place, so once is enough. */
+const readable = new WeakSet<object>();
+
+/**
+ * `joined`: two devices have come together. A milestone they reached between them is paid with the
+ * next practice, and seeds that both had already spent leave the balance at nothing.
+ */
+export function check(data: Data, now: Ms, joined = false) {
+  const today: DateKey = journalDateFor(now);
+  const count = (c: (typeof COLLECTIONS)[number]) => Object.keys(data[c]).length;
+
+  // Everything stored can be read again: by a backup, by another device, at the next start.
+  for (const collection of COLLECTIONS)
+    for (const [id, record] of Object.entries(data[collection])) {
+      if (readable.has(record)) continue;
+      readable.add(record);
+      must(record.id === id, `${collection}/${id} is stored under its own id`);
+      if (collection === "settings" || collection === "drafts") continue;
+      const read = readRecord(collection, record, SCHEMA_VERSION);
+      must(read !== null, `${collection}/${id} can be read: ${JSON.stringify(record)}`);
+    }
+
+  // What points at something finds it, or the person took it away themselves.
+  for (const r of list(data, "reflections")) {
+    must(
+      r.pauseIds.every((p) => data.pauses[p]),
+      "a look-back's Pauses exist",
+    );
+    must(
+      r.sortIds.every((s) => data.sorts[s]),
+      "a look-back's sessions exist",
+    );
+    const lines = [...r.cameIn, ...r.wentOut].map((x) => x.id);
+    must(new Set(lines).size === lines.length, `every line of ${r.id} is there once`);
+  }
+  for (const s of list(data, "sorts")) must(!s.roomId || !!data.rooms[s.roomId], "a sorted room");
+  for (const b of list(data, "maybeBoxes")) must(!b.sortId || !!data.sorts[b.sortId], "a box");
+  for (const r of list(data, "roomRatings")) must(!!data.rooms[r.roomId], "a rated room exists");
+  const { firstRoomId } = profileOf(data);
+  must(!firstRoomId || !!data.rooms[firstRoomId], "the first room exists");
+
+  // The glade.
+  const glade = gladeOf(data);
+  const things = glade.spots.filter((s) => s !== null);
+  must(glade.spots.length === GLADE_SPOTS, "the glade has its spots");
+  must(new Set(things).size === things.length, "nothing is in the glade twice");
+  must(new Set(glade.areas).size === glade.areas.length, "a part is open once");
+  const seeds = Object.values(data.ledger).reduce((sum, e) => sum + e.amount, 0);
+  must(joined || seeds >= 0, "nobody spends seeds they don't have");
+  const view = gladeView(data, today);
+  must(view.seeds === Math.max(0, seeds), "the balance is the sum of the ledger");
+  // Unless the clock was set back to before anyone came.
+  const came = list(data, "visits").some((v) => journalDateFor(v.createdAt) <= today);
+  must(view.here.length > 0 === came, "whoever came is still there");
+  must(joined || rewardPractice(data, now).length === 0, "all the practice so far has been paid");
+  for (const date of [today, addDays(today, -1)])
+    must(
+      !data.reflections[date] || !rewardReflection(data, date, now).length,
+      "every look-back has been paid",
+    );
+  storiesSoFar(data);
+  must(nextMilestone(data, "journal").at > journalDays(data), "there is a next milestone");
+  must(nextMilestone(data, "practice").at > practiceCount(data), "there is a next one here too");
+
+  // The selectors agree with each other.
+  const waiting = waitingList(data, today);
+  const due = dueMaybeBoxes(data, today);
+  must(
+    openMaybeBoxes(data).length + closedMaybeBoxes(data).length === count("maybeBoxes"),
+    "boxes",
+  );
+  must(activeRooms(data).length + archivedRooms(data).length === count("rooms"), "rooms add up");
+  must(
+    reflectionsByMonth(data).flatMap((m) => m.days).length === count("reflections"),
+    "history has every look-back",
+  );
+  must(listMemories(data).length === count("memories"), "the notebook has every memory");
+  must(ownRules(data).length + ownReframes(data).length === count("ownWords"), "and every word");
+  for (const room of activeRooms(data))
+    must(stepsInOrder(room).length === room.steps.length, "every step is on the list");
+  const plan = todayPlan(data, now, DAYS);
+  for (const a of [plan.primary, ...plan.more]) {
+    if (a.kind === "waiting")
+      must(a.count === waiting.filter((w) => w.due).length, "Today counts the waiting things");
+    if (a.kind === "maybe")
+      must(a.count === due.length, "Today counts the Maybe boxes that are due");
+    if (a.kind === "letGo") must(!!data.sorts[a.sortId]?.letGoPlan, "Today asks about a real pile");
+    if (a.kind === "yesterday" || a.kind === "lookBack")
+      must(canReflectOn(a.date, now), "Today offers a day that can be written");
+  }
+
+  // The rest only has to work.
+  [
+    needItLess(data, today),
+    suggestRoadmapChange(data, today),
+    roadmapOf(data),
+    headline(data, today),
+    whenItComesIn(data, today),
+    whatPulls(data, today, 30),
+    whatHelped(data),
+    feelingsAround(data, today),
+    guessVsReal(data),
+    roomsOverTime(data),
+    practiceOverTime(data),
+    checkInTrend(data),
+    checkInWorry(data),
+    ownEvidence(data, today),
+    roomToRate(data, today),
+    shareIdeas(data, today),
+    safetySteps(data),
+    supportNeeded(data),
+    suggestSession(data, now),
+  ].forEach(freeze);
+}
+
+/**
+ * What a new device has after bringing in a backup made at `now`: everything but this device's
+ * settings and half-done flows. A time in the future, from a clock that was set back, becomes now.
+ */
+export function restored(data: Data, now: Ms): Data {
+  const honest = ([id, r]: [string, { updatedAt: Ms }]) => [
+    id,
+    { ...r, updatedAt: Math.min(r.updatedAt, now) },
+  ];
+  const all = COLLECTIONS.map((c) => [c, Object.fromEntries(Object.entries(data[c]).map(honest))]);
+  return { ...(Object.fromEntries(all) as Data), settings: {}, drafts: {} };
+}
+
+export function checkBackup(data: Data, now: Ms) {
+  const parsed = parseBackup(JSON.stringify(exportData(data, now, "0.1.0")));
+  if (!parsed.ok) throw new Error(`Its own backup is ${parsed.problem}`);
+  must(parsed.dropped === 0, "a backup has every record");
+  must(!importChanges(data, parsed.backup, now).length, "the same file again changes nothing");
+  const fresh = applyChanges(emptyData(), importChanges(emptyData(), parsed.backup, now));
+  return { fresh, file: parsed.backup };
+}

@@ -80,13 +80,15 @@ export function rewardReflection(data: Data, date: DateKey, now: Ms): Change[] {
     const part = step.opensPart && nextClosedPart(areas);
     if (part) areas.push(part);
   }
-  // Filling in yesterday after today keeps the later date. Nothing later than tomorrow is kept: that
-  // would come from a clock that was once set ahead.
-  const tomorrow = addDays(today, 1);
+  // Filling in yesterday after today keeps the later date. So does an evening written before a
+  // flight west, where the same date comes round again. Nothing later than that is kept: it would
+  // come from a clock that was once set ahead.
+  const full = addDays(date, 1);
+  const kept = old.springUntil !== null && old.springUntil <= addDays(today, 2);
   const glade: Glade = {
     ...old,
     areas,
-    springUntil: old.springUntil === tomorrow ? tomorrow : addDays(date, 1),
+    springUntil: kept && old.springUntil! > full ? old.springUntil : full,
     // From records that are already saved, so trying again after a failed save gives the same wood.
     salt:
       old.salt ||
@@ -288,8 +290,9 @@ export function seedChoices(data: Data, today: DateKey): SeedChoices {
   };
 }
 
+/** Planted tomorrow happens too: someone flew west after planting them. */
 const inBloom = (glade: Glade, today: DateKey) =>
-  glade.flowers.filter((f) => f.plantedOn <= today && f.until >= today);
+  glade.flowers.filter((f) => f.plantedOn <= addDays(today, 1) && f.until >= today);
 
 /** Plants a patch that blooms for about two weeks and is then over. */
 export function plantFlowers(data: Data, kind: FlowerName, now: Ms): Change[] {

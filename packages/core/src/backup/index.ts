@@ -41,8 +41,8 @@ export type Migration = (collection: CollectionName, record: unknown) => unknown
 export type Migrations = Readonly<Record<number, Migration>>;
 /**
  * Empty while SCHEMA_VERSION is 1. When a stored shape changes, bump SCHEMA_VERSION and add the
- * step here. Backup files and synced records use it already; the app's own storage
- * (apps/mobile/src/data/storage.ts) needs to call `readRecord` with the version it saved.
+ * step here. Backup files, synced records and the app's own storage all use it. A step can meet a
+ * record that has the new shape already, because saving was stopped half-way: leave that as it is.
  */
 export const MIGRATIONS: Migrations = {};
 
@@ -126,6 +126,8 @@ const PROGRESS: readonly CollectionName[] = ["profile", "course", "safety", "gla
 /**
  * What to store when a backup has a record this device has too. Null: leave ours as it is.
  * A time in the future says the clock was wrong, not which one is newer: then both are kept too.
+ * So are two that began apart: an evening looked back on here, on a new phone, before the backup
+ * with the same evening in it was brought in.
  */
 function pick<C extends CollectionName>(
   collection: C,
@@ -136,7 +138,8 @@ function pick<C extends CollectionName>(
   if (collection === "ledger" || sameContent(ours, theirs)) return null;
   const honest = theirs.updatedAt <= now;
   const newer = honest && theirs.updatedAt > ours.updatedAt;
-  if (honest && !PROGRESS.includes(collection)) return newer ? theirs : null;
+  const apart = theirs.createdAt !== ours.createdAt;
+  if (honest && !apart && !PROGRESS.includes(collection)) return newer ? theirs : null;
   const both = newer
     ? combineRecords(collection, theirs, ours)
     : combineRecords(collection, ours, theirs);
@@ -145,8 +148,9 @@ function pick<C extends CollectionName>(
 }
 
 /**
- * Adds a backup to what is on the device. The newer version of each record wins, seeds are joined
- * by id, and nothing is deleted. Bringing in the same file twice changes nothing.
+ * Adds a backup to what is on the device. The newer version of each record wins, two different
+ * records with one id are joined, seeds are kept by id, and nothing is deleted. Bringing in the
+ * same file twice changes nothing.
  */
 export function importChanges(data: Data, backup: Backup, now: Ms): Change[] {
   const changes: Change[] = [];

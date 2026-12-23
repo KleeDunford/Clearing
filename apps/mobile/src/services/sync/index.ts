@@ -54,6 +54,7 @@ export const {
   joinAccount,
   syncNow,
   signOut,
+  forget,
   deleteOnlineCopy,
   deleteAccount,
 } = sync;
