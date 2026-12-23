@@ -24,7 +24,7 @@ import { now } from "@/services/clock";
 import { tap } from "@/services/haptics";
 import { deletePhoto } from "@/services/photos";
 import { ChoiceStep } from "./steps/choice";
-import { FinishStep, finishTitle } from "./steps/finish";
+import { FinishFooter, FinishStep, finishTitle } from "./steps/finish";
 import { ItemStep } from "./steps/item";
 import { QuestionsStep } from "./steps/questions";
 import { RideStep } from "./steps/ride";
@@ -67,19 +67,33 @@ export function PauseFlow({ first }: { first: PauseDraft }) {
   };
 
   const leave = () => (router.canGoBack() ? router.back() : router.replace("/"));
-  const close = () => (isBlank(draft) || earned !== null ? leave() : setStopping(true));
+  const close = () => {
+    // They came back from the last screen. What they see is what stays saved.
+    if (earned !== null) {
+      if (step !== "done" && canContinuePause(draft, today, "choice")) write();
+      return leave();
+    }
+    if (isBlank(draft)) leave();
+    else setStopping(true);
+  };
   const leaveUnsaved = () => {
     void commit(endDraft());
     if (draft.photoId) deletePhoto(draft.photoId);
     leave();
   };
 
-  /** Leaving it, waiting and taking it all come through here, and end the same way. */
-  const save = () => {
-    if (!canContinuePause(draft, today)) return setProblem(true);
+  /** Leaving it, waiting and taking it all come through here. Gives back what it brought. */
+  const write = (): string => {
     const before = store.getData();
     void commit([...savePause(before, draft, now()), ...endDraft()]);
-    setEarned((line) => line || rewardLine(rewardSummary(before, store.getData())));
+    const oldPhoto = before.pauses[draft.id]?.photoId;
+    if (oldPhoto && oldPhoto !== draft.photoId) deletePhoto(oldPhoto);
+    return rewardLine(rewardSummary(before, store.getData()));
+  };
+  const save = () => {
+    if (!canContinuePause(draft, today)) return setProblem(true);
+    const line = write();
+    setEarned((first) => first || line);
     tap("done");
     setDraft(pauseNext(draft));
   };
@@ -137,7 +151,9 @@ export function PauseFlow({ first }: { first: PauseDraft }) {
   const canDecide = step !== "trip";
 
   const footer =
-    step === "done" ? undefined : step === "choice" ? (
+    step === "done" ? (
+      <FinishFooter draft={draft} onDone={leave} />
+    ) : step === "choice" ? (
       <>
         {problem ? (
           <T tone="clay" accessibilityLiveRegion="assertive" center>

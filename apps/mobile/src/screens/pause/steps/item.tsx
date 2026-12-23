@@ -4,6 +4,7 @@ import { asksRoute, parsePrice, routeOf } from "@clearing/core";
 import type { PauseDraft } from "@clearing/core";
 import { useState } from "react";
 import { Chips, Field, More, PhotoField } from "@/components";
+import { useData } from "@/data";
 import { Ask } from "../ask";
 import type { StepProps } from "../flow";
 
@@ -21,9 +22,11 @@ export function ItemStep({ draft, set }: StepProps) {
     });
   // Folded away until it is wanted, but never when there is a photo in it.
   const [showPhoto] = useState(draft.photoId !== null);
+  const savedId = useData().pauses[draft.id]?.photoId;
   const photo = (
     <PhotoField
       id={draft.photoId}
+      savedId={savedId}
       item={draft.item.trim()}
       onChange={(photoId) => set({ photoId })}
     />

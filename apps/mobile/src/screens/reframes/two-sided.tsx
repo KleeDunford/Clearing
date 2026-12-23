@@ -146,5 +146,5 @@ const styles = StyleSheet.create({
   // The button drops under the box when there is little room, as with large text.
   write: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end", gap: space.s },
   box: { flexGrow: 1, flexShrink: 1, flexBasis: 220 },
-  idea: { flexDirection: "row", alignItems: "center", gap: space.s },
+  idea: { flexDirection: "row", alignItems: "center", gap: space.s, paddingVertical: space.xs },
 });

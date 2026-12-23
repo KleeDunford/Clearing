@@ -4,13 +4,14 @@ import type { Href } from "expo-router";
 import { useCallback, useImperativeHandle, useRef } from "react";
 import type { ReactNode, Ref } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
-import type { ScrollViewInstance } from "react-native";
+import type { ScrollViewInstance, ViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { radius, size, space, useTheme } from "@/theme";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
 import { ProgressBar } from "./progress";
 import { Tap } from "./pressable";
+import { Reveal } from "./reveal";
 import { ScrollToTop } from "./step";
 import { T } from "./text";
 
@@ -52,12 +53,25 @@ export function Screen({
   scrollRef,
   testID,
 }: ScreenProps) {
-  const { color } = useTheme();
+  const { color, calm } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const scroller = useRef<ScrollViewInstance>(null);
   useImperativeHandle(scrollRef, () => scroller.current!);
   const scrollToTop = useCallback(() => scroller.current?.scrollTo({ y: 0, animated: false }), []);
+  const scrolled = useRef(0);
+  const reveal = useCallback(
+    (node: ViewInstance) =>
+      node.measureInWindow((_x, top, _width, height) =>
+        scroller.current?.measureInWindow((_vx, viewTop, _vw, viewHeight) => {
+          const hidden = top + height + space.l - (viewTop + viewHeight);
+          // Its first line stays in sight, however tall the rest of it is.
+          const by = Math.min(hidden, top - viewTop - space.s);
+          if (by > 0) scroller.current?.scrollTo({ y: scrolled.current + by, animated: !calm });
+        }),
+      ),
+    [calm],
+  );
   const goBack =
     typeof back === "function"
       ? back
@@ -71,7 +85,9 @@ export function Screen({
           {lede ? <T tone="inkSoft">{lede}</T> : null}
         </View>
       ) : null}
-      <ScrollToTop value={scrollToTop}>{children}</ScrollToTop>
+      <ScrollToTop value={scrollToTop}>
+        <Reveal value={reveal}>{children}</Reveal>
+      </ScrollToTop>
     </View>
   );
   return (
@@ -115,6 +131,8 @@ export function Screen({
           style={styles.fill}
           contentContainerStyle={[styles.scroll, !hasBar && styles.noBar]}
           keyboardShouldPersistTaps="handled"
+          onScroll={(e) => (scrolled.current = e.nativeEvent.contentOffset.y)}
+          scrollEventThrottle={32}
         >
           {body}
         </ScrollView>

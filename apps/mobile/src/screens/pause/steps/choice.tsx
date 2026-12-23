@@ -1,8 +1,8 @@
 import { outcomeOptions, pauseStepWords, tripWords } from "@clearing/content/pause";
 import { canAskOn, waitDates } from "@clearing/core";
 import type { PauseOutcome } from "@clearing/core";
-import { StyleSheet } from "react-native";
-import { ChoiceList, Field } from "@/components";
+import { StyleSheet, View } from "react-native";
+import { ChoiceList, Field, useReveal } from "@/components";
 import { Enter } from "@/components/motion";
 import { useToday } from "@/data";
 import { space } from "@/theme";
@@ -14,6 +14,7 @@ export function ChoiceStep({ draft, set }: StepProps) {
   const today = useToday();
   const words = pauseStepWords(draft.length).choice;
   const waitUntil = canAskOn(draft.waitUntil, today) ? draft.waitUntil : null;
+  const whichDay = useReveal(draft.outcome === "waiting");
   const choose = (outcome: PauseOutcome) =>
     set({ outcome, waitUntil: waitUntil ?? waitDates(today).tomorrow });
   return (
@@ -26,7 +27,13 @@ export function ChoiceStep({ draft, set }: StepProps) {
       />
       {draft.outcome === "waiting" ? (
         <Enter style={styles.waiting}>
-          <WaitDay today={today} value={waitUntil} onChange={(date) => set({ waitUntil: date })} />
+          <View ref={whichDay}>
+            <WaitDay
+              today={today}
+              value={waitUntil}
+              onChange={(date) => set({ waitUntil: date })}
+            />
+          </View>
           <Field
             label={words.noteLabel}
             placeholder={words.notePlaceholder}

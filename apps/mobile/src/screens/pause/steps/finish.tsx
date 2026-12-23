@@ -4,7 +4,7 @@ import { isEvening, profileOf, verdictOf, waitingList } from "@clearing/core";
 import type { Data, DateKey, Ms, PauseDraft } from "@clearing/core";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Button, T } from "@/components";
 import { Spot } from "@/components/art";
 import type { SpotName } from "@/components/art";
@@ -48,15 +48,14 @@ function nextThing(
 }
 
 export function FinishStep({ draft, earned }: { draft: PauseDraft; earned: string | null }) {
-  const router = useRouter();
-  const data = useData();
   const today = useToday();
-  const next = nextThing(data, draft, useNow(), today);
+  // On a short screen the drawing would push the words out of sight.
+  const short = useWindowDimensions().height < 760;
   return (
     <>
       <View style={styles.art}>
         <Settle>
-          <Spot name={artFor(draft)} size={168} />
+          <Spot name={artFor(draft)} size={short ? 120 : 168} />
         </Settle>
       </View>
       {finishOf(draft, today).body.map((line) => (
@@ -67,20 +66,23 @@ export function FinishStep({ draft, earned }: { draft: PauseDraft; earned: strin
           <T tone="gold">{earned}</T>
         </Enter>
       ) : null}
-      <View style={styles.buttons}>
-        <Button
-          label={pauseFinishDone}
-          onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-        />
-        {next ? (
-          <Button kind="secondary" label={next.label} onPress={() => router.replace(next.route)} />
-        ) : null}
-      </View>
+    </>
+  );
+}
+
+export function FinishFooter({ draft, onDone }: { draft: PauseDraft; onDone: () => void }) {
+  const router = useRouter();
+  const next = nextThing(useData(), draft, useNow(), useToday());
+  return (
+    <>
+      <Button label={pauseFinishDone} onPress={onDone} />
+      {next ? (
+        <Button kind="secondary" label={next.label} onPress={() => router.replace(next.route)} />
+      ) : null}
     </>
   );
 }
 
 const styles = StyleSheet.create({
   art: { alignItems: "center", paddingVertical: space.l },
-  buttons: { gap: space.s, marginTop: "auto", paddingTop: space.l },
 });

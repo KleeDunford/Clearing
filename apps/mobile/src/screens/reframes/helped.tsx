@@ -12,13 +12,15 @@ import { space } from "@/theme";
 import { Heading } from "./heading";
 import type { Thought } from "./thoughts";
 
+const keptAlready = (text: string) =>
+  ownReframes(store.getData()).some((w) => w.text === text.trim());
+
 /** Saves a thought to the notebook, once: the same words twice would be read twice. */
 export function keepWords(text: string, belief: Belief | null) {
-  const data = store.getData();
-  if (ownReframes(data).some((w) => w.text === text.trim())) return;
+  if (keptAlready(text)) return;
   const at = now();
   const id = makeId(at, randomUUID());
-  void commit(addOwnWords(data, { id, kind: "reframe", text, belief }, at));
+  void commit(addOwnWords(store.getData(), { id, kind: "reframe", text, belief }, at));
 }
 
 /** After "This one helps". They choose what happens to the thing, and can keep the thought. */
@@ -32,21 +34,23 @@ export function Helped({
   onDone: () => void;
 }) {
   const words = reframeWords.helped;
-  const title = thought.kind === "card" ? thought.card.title : "";
-  const [text, setText] = useState(title);
-  const [saved, setSaved] = useState(() =>
-    ownReframes(store.getData()).some((w) => w.text === title),
+  const line = thought.kind === "card" ? thought.card.title : thought.text;
+  const [own, setOwn] = useState("");
+  /** What went into the notebook. */
+  const [kept, setKept] = useState(() =>
+    thought.kind === "card" && keptAlready(line) ? line : null,
   );
   // On a short screen the drawing would push the words out of sight.
   const roomy = useWindowDimensions().height >= 760;
-  const canKeep = thought.kind === "card" && !saved;
-  const keep = () => {
+  // Their own words are in the notebook already, and a fact about them is always at hand.
+  const canKeep = thought.kind === "card" && kept === null;
+  const keep = (text: string) => {
     keepWords(text, belief);
-    setSaved(true);
+    setKept(text.trim());
   };
   const done = () => {
-    // Words they went to the trouble of changing are kept, whichever button they press.
-    if (canKeep && text.trim() !== title) keepWords(text, belief);
+    // Words they went to the trouble of writing are kept, whichever button they press.
+    if (canKeep && own.trim()) keepWords(own, belief);
     onDone();
   };
   return (
@@ -57,23 +61,28 @@ export function Helped({
           <Spot name="notebook" size={130} />
         </View>
       ) : null}
+      {kept !== null ? (
+        <Notice kind="good" title={reframeWords.saved}>
+          <T>{`“${kept}”`}</T>
+        </Notice>
+      ) : (
+        <T as="heading" accessibilityRole={undefined}>
+          {thought.kind === "evidence" ? line : `“${line}”`}
+        </T>
+      )}
       {canKeep ? (
         <Field
           label={words.ownLabel}
           help={words.ownHelp}
-          value={text}
-          onChangeText={setText}
+          value={own}
+          onChangeText={setOwn}
           maxLength={300}
           multiline
         />
-      ) : thought.kind === "card" ? (
-        <Notice kind="good" title={reframeWords.saved}>
-          <T>{`“${text.trim()}”`}</T>
-        </Notice>
       ) : null}
       <View style={styles.buttons}>
         {canKeep ? (
-          <Button label={reframeWords.save} onPress={keep} disabled={!text.trim()} />
+          <Button label={reframeWords.save} onPress={() => keep(own.trim() || line)} />
         ) : null}
         <Button kind={canKeep ? "secondary" : "primary"} label={words.done} onPress={done} />
       </View>
@@ -82,6 +91,6 @@ export function Helped({
 }
 
 const styles = StyleSheet.create({
-  art: { alignItems: "center", paddingVertical: space.m },
+  art: { alignItems: "center", paddingVertical: space.s },
   buttons: { gap: space.s, marginTop: "auto", paddingTop: space.l },
 });

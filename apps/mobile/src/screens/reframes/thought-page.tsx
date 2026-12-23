@@ -1,5 +1,6 @@
 import { reframeWords } from "@clearing/content/reframes";
 import type { Belief } from "@clearing/core";
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { T } from "@/components";
 import { Spot } from "@/components/art";
@@ -22,18 +23,23 @@ const art = (thought: Thought, about: readonly Belief[]): SpotName =>
 
 /**
  * One thought on one sheet of paper, large and quiet. `about` is what they said makes it hard, and
- * picks the drawing. `tall` fills the screen it has to itself.
+ * picks the drawing. `tall` fills the screen it has to itself. Without it the page has a title over
+ * it, so its own is smaller.
  */
 export function ThoughtPage({
   thought,
   about,
   tall,
+  children,
 }: {
   thought: Thought;
   about: readonly Belief[];
   tall?: boolean;
+  /** At the foot of the page. */
+  children?: ReactNode;
 }) {
   const { color, textScale } = useTheme();
+  const title = tall ? "title" : "heading";
   const reading = {
     fontFamily: font.serif,
     fontSize: (tall ? 22 : 20) * textScale,
@@ -50,7 +56,7 @@ export function ThoughtPage({
       <Spot name={art(thought, about)} size={tall ? 112 : 84} />
       {thought.kind === "card" ? (
         <>
-          <T as="title">{thought.card.title}</T>
+          <T as={title}>{thought.card.title}</T>
           <T style={reading}>{thought.card.body}</T>
         </>
       ) : (
@@ -64,9 +70,10 @@ export function ThoughtPage({
               }[thought.kind]
             }
           </T>
-          <T as="title">{thought.kind === "evidence" ? thought.text : `“${thought.text}”`}</T>
+          <T as={title}>{thought.kind === "evidence" ? thought.text : `“${thought.text}”`}</T>
         </>
       )}
+      {children}
     </View>
   );
 }

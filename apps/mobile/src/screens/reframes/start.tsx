@@ -2,11 +2,10 @@ import { beliefLabels, reframeWords, twoSidesWords } from "@clearing/content/ref
 import { toOptions } from "@clearing/content/pause";
 import type { Belief } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
-import { Button, Icon, T, Tap } from "@/components";
-import { Spot } from "@/components/art";
-import type { SpotName } from "@/components/art";
-import { radius, space, useTheme } from "@/theme";
+import { Button, HelpLink, T } from "@/components";
+import { space } from "@/theme";
 import { Heading } from "./heading";
+import { Row } from "./row";
 import { beliefArt } from "./thought-page";
 
 /** Opened in the middle of a hard moment: four reasons, and one tap on the one that fits. */
@@ -22,7 +21,7 @@ export function Start({
   return (
     <>
       <Heading title={reframeWords.title} lede={reframeWords.lede} />
-      <View style={styles.reasons}>
+      <View style={styles.part}>
         <T as="heading">{reframeWords.filterLabel}</T>
         <View>
           {toOptions(beliefLabels).map(({ value, label, detail }, i) => (
@@ -37,7 +36,7 @@ export function Start({
           ))}
         </View>
       </View>
-      <View style={styles.reasons}>
+      <View style={styles.part}>
         <Row
           art="scales"
           label={twoSidesWords.title}
@@ -46,55 +45,10 @@ export function Start({
           boxed
         />
         <Button kind="quiet" label={reframeWords.showAll} onPress={onAll} />
+        <HelpLink />
       </View>
     </>
   );
 }
 
-/** A line in a notebook's index, with a drawing in the margin. */
-function Row({
-  art,
-  label,
-  detail,
-  line,
-  boxed,
-  onPress,
-}: {
-  art: SpotName;
-  label: string;
-  detail?: string;
-  line?: boolean;
-  boxed?: boolean;
-  onPress: () => void;
-}) {
-  const { color } = useTheme();
-  return (
-    <Tap
-      onPress={onPress}
-      accessibilityLabel={detail ? `${label}. ${detail}` : label}
-      style={[
-        styles.row,
-        line && { borderTopWidth: 1, borderTopColor: color.line },
-        boxed && [styles.boxed, { backgroundColor: color.card, borderColor: color.line }],
-      ]}
-    >
-      <Spot name={art} size={56} />
-      <View style={styles.words}>
-        <T as="strong">{label}</T>
-        {detail ? (
-          <T as="small" tone="inkSoft">
-            {detail}
-          </T>
-        ) : null}
-      </View>
-      <Icon name="chevron-right" color={color.inkQuiet} />
-    </Tap>
-  );
-}
-
-const styles = StyleSheet.create({
-  reasons: { gap: space.s, marginTop: space.s },
-  row: { flexDirection: "row", alignItems: "center", gap: space.m, paddingVertical: space.m },
-  boxed: { borderWidth: 1, borderRadius: radius.card, paddingHorizontal: space.l },
-  words: { flex: 1, gap: 2 },
-});
+const styles = StyleSheet.create({ part: { gap: space.s, marginTop: space.s } });

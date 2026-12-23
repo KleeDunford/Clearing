@@ -34,15 +34,21 @@ export function StepSwap({
 }) {
   const { calm } = useTheme();
   const scrollToTop = useContext(ScrollToTop);
+  const outer = useContext(StepTitle);
   const title = useRef<TextInstance>(null);
   // The first step arrives with its screen, so only later ones move.
   const [shown, setShown] = useState({ key: stepKey, moved: false });
   if (shown.key !== stepKey) setShown({ key: stepKey, moved: true });
 
   // React hands over null as a title goes. The first one in the step wins.
-  const takeTitle = useCallback((node: TextInstance | null) => {
-    if (!node || !title.current) title.current = node;
-  }, []);
+  // When a whole flow is one step of something bigger, its title is that step's title too.
+  const takeTitle = useCallback(
+    (node: TextInstance | null) => {
+      if (!node || !title.current) title.current = node;
+      outer?.(node);
+    },
+    [outer],
+  );
 
   useLayoutEffect(() => {
     if (!shown.moved) return;

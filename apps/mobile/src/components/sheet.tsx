@@ -6,6 +6,7 @@ import { radius, size, space, useTheme } from "@/theme";
 import { Button } from "./button";
 import { Icon } from "./icon";
 import { Tap } from "./pressable";
+import { Reveal } from "./reveal";
 import { T } from "./text";
 
 /** A panel from the bottom. Closes with the X, the back gesture, or a tap outside. */
@@ -60,7 +61,8 @@ export function Sheet({
                 </Tap>
               )}
             </View>
-            {children}
+            {/* What opens in here is not the screen behind it's to scroll to. */}
+            <Reveal value={null}>{children}</Reveal>
           </ScrollView>
         </View>
       </KeyboardAvoidingView>

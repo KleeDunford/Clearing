@@ -20,7 +20,7 @@ export const styleLabels: Labels<ThinkingStyle> = {
 
 export const reframeWords = {
   title: "Stuck on one thing",
-  lede: "Other ways to look at a thing you can't decide about. None of them tells you what to choose.",
+  lede: "Here are other ways to look at it. None of them tells you what to choose.",
   filterLabel: "What makes it hard?",
   showAll: "Show them all",
   another: "Show me another",
@@ -31,16 +31,17 @@ export const reframeWords = {
   helped: {
     title: "Take that with you",
     body: "Keep the thing, let it go, or give it more time. You choose.",
-    ownLabel: "Say it your way",
-    ownHelp: "Put it in your notebook, and it will come up first next time.",
+    ownLabel: "Say it your way, if you like",
+    ownHelp: "What you put in your notebook comes up first next time.",
     done: "Done",
   },
-  /** Copies the card, or their version of it, into the person's own words. */
+  /** Copies the thought, or their version of it, into the notebook. */
   save: "Put this in my notebook",
   saved: "It's in your notebook.",
-  ownTitle: "In your own words",
+  /** Not "in your own words": it can be a card they kept as it was. */
+  ownTitle: "From your notebook",
   ownAdd: "Write your own",
-  evidenceTitle: "From your own notes",
+  evidenceTitle: "What happened before",
   whyTitle: "What you're making room for",
   /** In a Sort, after the last thought. */
   noneFit: "None of these fits today, and that's fine. A Maybe box can hold it until you know.",

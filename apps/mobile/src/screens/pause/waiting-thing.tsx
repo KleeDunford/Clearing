@@ -3,7 +3,7 @@ import { resolveWaiting, waitLonger } from "@clearing/core";
 import type { DateKey, PauseRecord } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Card, Icon, Photo, Sheet, T, Tap } from "@/components";
+import { Button, Card, Icon, Photo, Sheet, T, Tap, useReveal } from "@/components";
 import { Enter } from "@/components/motion";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
@@ -45,8 +45,9 @@ export function LaterThing({
   const { color } = useTheme();
   const { pause, before, today } = thing;
   const answered = isAnswered(pause, before);
+  const node = useReveal(open);
   return (
-    <View style={styles.later}>
+    <View ref={node} style={styles.later}>
       <Tap
         onPress={onToggle}
         accessibilityState={{ expanded: open }}

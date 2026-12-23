@@ -20,8 +20,8 @@ export const flowWords = {
   /** Asked when they close one before the end. */
   close: {
     title: "Stop here?",
-    body: "Nothing is saved yet. You can keep your place and come back, or leave without saving.",
-    keep: "Keep my place",
+    body: "If you save it for later, you can go on from the same place.",
+    keep: "Save it for later",
     leave: "Leave without saving",
     stay: "Keep going",
   },

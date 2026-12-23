@@ -1,13 +1,16 @@
-import { draftOf, dropDraft, keepDraft, pauseStep } from "@clearing/core";
+import { draftOf, dropDraft, keepDraft, newPauseDraft, pauseStep } from "@clearing/core";
 import type { Change, PauseDraft } from "@clearing/core";
 import { useCallback, useEffect, useRef } from "react";
 import { AppState } from "react-native";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 
-/** Nothing to keep yet: still on the first step, with nothing filled in. */
+const answers = ({ id: _, startedAt: _at, length: _length, trail: _trail, ...rest }: PauseDraft) =>
+  JSON.stringify(rest);
+
+/** Nothing to keep: every answer is as it was at the start. On a trip, setting off is something. */
 export const isBlank = (d: PauseDraft): boolean =>
-  d.trail.length === 1 && !d.item.trim() && !d.place && !d.photoId && d.price === null;
+  !(d.length === "trip" && d.trail.length > 1) && answers(d) === answers(newPauseDraft(0, ""));
 
 const TYPING_MS = 700;
 

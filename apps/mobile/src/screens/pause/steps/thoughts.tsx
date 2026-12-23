@@ -4,7 +4,7 @@ import { pauseReframes } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Chips, T } from "@/components";
+import { Button, Chips } from "@/components";
 import { StepSwap } from "@/components/motion";
 import { store, useToday } from "@/data";
 import { space } from "@/theme";
@@ -14,6 +14,9 @@ import type { StepProps } from "../flow";
 
 const words = pauseWords.reframes;
 
+/** A few that fit best. More than this and the thing in their hand is waiting on a book. */
+const CARDS = 3;
+
 /** One thought at a time, theirs first. */
 export function ThoughtsStep({ draft, set }: StepProps) {
   const router = useRouter();
@@ -21,7 +24,7 @@ export function ThoughtsStep({ draft, set }: StepProps) {
   // Dealt once, so the order holds while they read.
   const [pages] = useState(() => [
     ...theirThoughts(store.getData(), today, "pause", draft.beliefs),
-    ...pauseReframes(REFRAME_CARDS, store.getData(), draft).map(cardThought),
+    ...pauseReframes(REFRAME_CARDS, store.getData(), draft).slice(0, CARDS).map(cardThought),
   ]);
   const [at, setAt] = useState(() => {
     const last = draft.reframeHelped ?? draft.reframesSeen.at(-1);
@@ -39,42 +42,41 @@ export function ThoughtsStep({ draft, set }: StepProps) {
 
   return (
     <StepSwap stepKey={at} style={styles.step}>
-      <ThoughtPage thought={page} about={draft.beliefs} />
-      <View style={styles.actions}>
+      <ThoughtPage thought={page} about={draft.beliefs}>
         {page.kind === "own" || page.kind === "card" ? (
-          <Chips
-            single
-            label={words.helps}
-            options={[{ value: page.id, label: words.helps }]}
-            value={draft.reframeHelped ? [draft.reframeHelped] : []}
-            onChange={([id = null]) => set({ reframeHelped: id })}
-          />
+          <View style={styles.helps}>
+            <Chips
+              single
+              label={page.kind === "card" ? page.card.title : page.text}
+              options={[{ value: page.id, label: words.helps }]}
+              value={draft.reframeHelped ? [draft.reframeHelped] : []}
+              onChange={([id = null]) => set({ reframeHelped: id })}
+            />
+          </View>
         ) : null}
+      </ThoughtPage>
+      <View>
         <Button
           kind="quiet"
           label={words.another}
           onPress={() => setAt((at + 1) % pages.length)}
-          style={styles.another}
+          style={styles.link}
         />
-      </View>
-      {at === pages.length - 1 ? (
-        <>
-          <T tone="inkSoft">{words.noMore}</T>
+        {at === pages.length - 1 ? (
           <Button
             kind="quiet"
             label={words.more}
             onPress={() => router.push("/reframes?from=pause")}
-            style={[styles.another, styles.left]}
+            style={styles.link}
           />
-        </>
-      ) : null}
+        ) : null}
+      </View>
     </StepSwap>
   );
 }
 
 const styles = StyleSheet.create({
   step: { gap: space.m },
-  actions: { alignItems: "flex-start", gap: space.xs },
-  another: { paddingHorizontal: 0 },
-  left: { alignSelf: "flex-start" },
+  helps: { marginTop: space.s },
+  link: { alignSelf: "flex-start", paddingHorizontal: 0 },
 });

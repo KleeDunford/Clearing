@@ -3,7 +3,7 @@ import { beliefLabels } from "@clearing/content/reframes";
 import type { Rating10 } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Chips, Icon, More, RatingTen, T } from "@/components";
+import { Chips, HelpLink, Icon, More, RatingTen, T } from "@/components";
 import { Enter } from "@/components/motion";
 import { space, type, useTheme } from "@/theme";
 import { Ask } from "../ask";
@@ -14,13 +14,16 @@ export function UrgeStep({ draft, set }: StepProps) {
   // Folded away until it is wanted, but never when there is an answer in it.
   const [showFeelings] = useState(draft.feeling !== null);
   const feelings = (
-    <Chips
-      single
-      label={words.feelingLabel}
-      options={toOptions(feelingLabels)}
-      value={draft.feeling ? [draft.feeling] : []}
-      onChange={([feeling = null]) => set({ feeling })}
-    />
+    <>
+      <Chips
+        single
+        label={words.feelingLabel}
+        options={toOptions(feelingLabels)}
+        value={draft.feeling ? [draft.feeling] : []}
+        onChange={([feeling = null]) => set({ feeling })}
+      />
+      <HelpLink />
+    </>
   );
   return (
     <>

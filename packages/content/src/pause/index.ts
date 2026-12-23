@@ -109,7 +109,7 @@ export const pauseWords = {
     title: "What is it?",
     help: "A word or two is plenty. You can leave this blank.",
     itemLabel: "The thing",
-    itemPlaceholder: "For example, a blue lamp",
+    itemPlaceholder: "For example, a lamp",
     placeLabel: "Where are you?",
     routeLabel: "How would it come in?",
     priceLabel: "Price",
@@ -117,7 +117,7 @@ export const pauseWords = {
     priceError: "Type a number, like 12.50, or leave this blank.",
   },
   spot: {
-    title: "Where exactly would it live?",
+    title: "Where would it live?",
     help: "Picture the room, then the shelf or hook. Is that spot empty right now?",
     choiceLabel: "Is there a spot for it?",
     choices: {
@@ -126,7 +126,7 @@ export const pauseWords = {
       unsure: { label: "I'm not sure" },
     } satisfies Labels<PauseAnswer>,
     spotLabel: "The spot",
-    spotPlaceholder: "For example, the hook by the back door",
+    spotPlaceholder: "For example, hall hook",
   },
   questions: {
     title: "A few quick questions",
@@ -147,7 +147,7 @@ export const pauseWords = {
       between: "This one could go either way",
       notNeeded: "It sounds like you could do without it",
     } satisfies Record<PauseVerdict, string>,
-    help: "That comes from your answers. You know more than the app does, so change it if it's wrong.",
+    help: "That's what your answers add up to. Change it if it's wrong.",
     reasonsLabel: "What you said",
     reasons: {
       useSoon: "You'd use it in the next month.",
@@ -169,18 +169,18 @@ export const pauseWords = {
     ratingLabel: "The pull right now",
     low: "no pull",
     high: "as strong as it gets",
-    beliefsLabel: "What is it about? Pick any that fit, or none.",
+    beliefsLabel: "What is it about? Pick any that fit.",
     feelingLabel: "How are you feeling?",
   },
   reframes: {
     title: "Another way to look at it",
     helps: "This one helps",
     another: "Show me another",
-    noMore: "Those are all the ones that fit this.",
-    more: "See the rest of them",
+    /** After the last one: on to Stuck on one thing, where the rest are. */
+    more: "Find more like these",
   },
   ride: {
-    title: "Ride it out, if you like",
+    title: "Ride it out",
     lines: [
       "A pull is a bit like a wave. It builds, it peaks and it eases, even if you do nothing about it.",
       "Put the thing down, or look away from the screen. Let your shoulders drop.",
@@ -199,7 +199,7 @@ export const pauseWords = {
     before: "Before",
     now: "Now",
     /** Said when the pull got smaller. When it didn't, the two numbers are enough. */
-    eased: "All you did was give it some time.",
+    eased: "It got smaller with a little time.",
   },
   choice: {
     title: "You decide",
@@ -225,7 +225,7 @@ export const tripWords = {
   toChoice: "I'm done here",
   trip: {
     title: "A practice trip",
-    help: "Go somewhere that tempts you, look around, and leave with empty hands. It's practice at wanting something and letting it be.",
+    help: "This is practice at wanting something and letting it be.",
     steps: [
       "Pick a place that pulls at you a little. Leave the hardest one for another day.",
       "Leave your cards and big bags at home, if that helps.",
@@ -309,7 +309,7 @@ export function pauseFinish(pause: Finished, today: DateKey): { title: string; b
       HABIT,
       homeSpot
         ? `Once it's through the door, take it straight to its spot: ${homeSpot}. Then enjoy it.`
-        : "Once it's through the door, give it a place before anything else. Then enjoy it.",
+        : "Once it's through the door, give it a place first. Then enjoy it.",
     ],
   };
 }
