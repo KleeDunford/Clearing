@@ -5,6 +5,7 @@ import type { CourseCard } from "../course/types";
 import { SUPPORTER_DAYS } from "../course/supporter";
 import * as settings from "../settings";
 import * as share from "../share";
+import { safetyWords } from "../safety";
 import * as supporter from "../supporter";
 
 /** Every string in a value. Functions are called with stand-in arguments; grammar aside, their words show. */
@@ -28,6 +29,20 @@ test("the diagnosis is named once, in the lesson that explains it", () => {
   const naming = cards.filter((c) => words(c).some((s) => /hoarding/i.test(s)));
   expect(naming.map((c) => c.id)).toEqual(["supporter-1-c3"]);
   expect(words([supporter, share, settings]).filter((s) => /hoard/i.test(s))).toEqual([]);
+});
+
+test("the pages for a helper give no distance, number or age that the safety list doesn't", () => {
+  const facts = (value: unknown) =>
+    words(value).flatMap((s) => s.match(/\b\d+( feet| years)?\b/g) ?? []);
+  for (const { id, ...told } of supporter.HOME_ITEMS) {
+    const { bathroom, ...items } = safetyWords.items;
+    const known = facts(id === "water" ? [items.water, bathroom] : items[id]);
+    // 911 is on every page of Help.
+    expect({ id, new: facts(told).filter((f) => f !== "911" && !known.includes(f)) }).toEqual({
+      id,
+      new: [],
+    });
+  }
 });
 
 describe("the supporter's course", () => {

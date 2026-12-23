@@ -2,6 +2,8 @@
 
 Written 2026-12-23 for the safety check (S9, X1) and the first room steps. The words are in `packages/content/src/safety/index.ts` and `packages/content/src/rooms/index.ts`; change them and this file together.
 
+The pages for someone who visits (`/share/home`) tell the same facts to a helper. Their words are in `packages/content/src/supporter/home.ts`, and `/help?need=cantWait` is in `packages/content/src/help/cant-wait.ts`. A fact goes into the safety check first.
+
 The advice is for homes in the United States: 911, 211, HUD and the fire department's non-emergency number are US services. The first screen of the safety check says so.
 
 ## Sources

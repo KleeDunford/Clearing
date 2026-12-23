@@ -1,12 +1,13 @@
 import { share, SHARE_TEMPLATES } from "@clearing/content/share";
-import { supporterSay } from "@clearing/content/supporter";
-import { MAIN } from "@clearing/core";
-import type { Audience, Profile } from "@clearing/core";
+import { OFFERS, supporterSay, visitWords } from "@clearing/content/supporter";
+import { DEFAULT_PROFILE, MAIN, profileOf } from "@clearing/core";
+import type { Audience } from "@clearing/core";
 import { Stack } from "expo-router";
 import { act, fireEvent, renderRouter, screen, testRouter } from "expo-router/testing-library";
 import { Share, Text } from "react-native";
-import { commit } from "@/data";
+import { commit, store } from "@/data";
 import { ShareScreen } from ".";
+import { VisitScreen } from "./visit";
 
 const words = SHARE_TEMPLATES.company;
 
@@ -15,6 +16,7 @@ async function open(audience: Audience) {
     _layout: () => <Stack />,
     index: () => <Text>Home</Text>,
     "share/index": ShareScreen,
+    "share/visit": VisitScreen,
   });
   await act(async () => commit([profile(audience)]));
   await testRouter.push("/share");
@@ -23,7 +25,7 @@ async function open(audience: Audience) {
 const profile = (audience: Audience) => ({
   collection: "profile" as const,
   id: MAIN,
-  value: { id: MAIN, createdAt: 1, updatedAt: 1, audience } as Profile,
+  value: { ...DEFAULT_PROFILE, createdAt: 1, updatedAt: 1, audience },
 });
 /** The screens under the open one stay in the tree, so take the last. */
 const press = async (name: string) =>
@@ -59,4 +61,23 @@ it("shows a supporter what to say, and the updates to nobody but the person them
   await open("supporter");
   expect(await screen.findByText(supporterSay.title)).toBeTruthy();
   expect(screen.queryByText(share.title)).toBeNull();
+});
+
+it("keeps the page for a visit however they leave it, with the words for the offer on it", async () => {
+  await open("supporter");
+  await testRouter.push("/share/visit");
+  const { ask, say } = visitWords;
+  const [, , alarms] = OFFERS;
+  await fireEvent.changeText(await screen.findByLabelText(ask.together.label), "Cards");
+  await fireEvent.press(screen.getByRole("radio", { name: alarms!.label }));
+  await testRouter.back();
+  expect(profileOf(store.getData()).answers).toMatchObject({
+    "visit:together": "Cards",
+    "visit:offer": "alarms",
+  });
+
+  await testRouter.push("/share/visit");
+  expect(await screen.findByText("Cards")).toBeTruthy();
+  expect(screen.getByText(`“${alarms!.say}”`)).toBeTruthy();
+  expect(screen.getByText(say.offer)).toBeTruthy();
 });

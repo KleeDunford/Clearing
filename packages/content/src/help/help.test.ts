@@ -1,3 +1,6 @@
+/// <reference types="node" />
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import { help, helpFor } from "./index";
 import type { HelpResource } from "./index";
 
@@ -72,4 +75,13 @@ test("every resource says where and when it was checked", () => {
     });
     expect(help.checked).toContain(shown);
   }
+});
+
+test("every page a line in Help opens is there", () => {
+  const app = join(__dirname, "../../../../apps/mobile/src/app");
+  const files = readdirSync(app, { recursive: true, encoding: "utf8" });
+  const pages = files.map((file) => `/${file.replace(/(\/?index)?\.tsx$/, "")}`);
+  const ways = [...help.sections, ...helpFor("supporter")].flatMap((s) => s.ways?.links ?? []);
+  expect(ways.length).toBeGreaterThan(0);
+  for (const { route } of ways) expect(pages).toContain(route.replace(/\?.*/, ""));
 });
