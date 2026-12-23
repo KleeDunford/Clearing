@@ -121,6 +121,15 @@ export const patternWords = {
     body: "As you look back in the evening, pause, and practice letting go, this page fills in. There's nothing extra to do.",
     button: "Look back on today",
   },
+  /** Some notes, but not enough yet for any picture. What each one needs is listed below it. */
+  early: {
+    title: "It's early days here",
+    body: "A pattern needs a few days of notes behind it. These will be the first to show.",
+  },
+  /** Above the pictures that need more notes, at the end of the page. */
+  waiting: { title: "More will show as you go", rest: "What else will show here" },
+  /** Beside the headline when today is the weekday that stands out. */
+  openPause: "Open the Pause",
   /** Every chart can be read as a list instead. */
   showList: "Show as a list",
   showChart: "Show as a chart",
@@ -165,13 +174,21 @@ export const patternWords = {
   },
 
   guess: {
-    title: "Your guess, and how it was",
-    about:
-      "Before you sort, you guess how uncomfortable it will be. Afterward you say how hard the hardest moment was, and how it felt at the end.",
-    axis: { side: "Discomfort, 0 to 10", bottom: "Each time you sorted, oldest first" },
+    title: "Was it as hard as you guessed?",
+    /** How to read the picture. */
+    about: "Each line is one time you sorted. The latest is on the right.",
+    /** The two ends of the discomfort rating, in the words the Sort session asks with. */
+    axis: { top: "10: the most I can imagine", bottom: "0: not at all" },
     series: { guess: "Your guess", peak: "Hardest moment", end: "At the end" },
-    /** Short sentences, one or more. Also what a screen reader hears in place of the chart. */
-    summary({ sessions, easier, averageGap, averageFall }: GuessVsReal): string[] {
+    /** The two arrows that move from one session to another. */
+    earlier: "The time before",
+    later: "The next time",
+    /** For a session with no name for its area. */
+    noArea: "One time you sorted",
+    /** For a session with no rating at the end. */
+    notRated: "Not rated",
+    /** Short sentences, one or more. `said`: the headline above already gives the count. */
+    summary({ sessions, easier, averageGap, averageFall }: GuessVsReal, said = false): string[] {
       const n = sessions.length;
       const lines = [
         averageGap >= 0.5
@@ -180,7 +197,7 @@ export const patternWords = {
             ? `On average, the hardest moment was ${points(averageGap)} higher than you guessed. A smaller area or an easier kind of thing is always open to you.`
             : "On average, the hardest moment was about what you guessed.",
       ];
-      if (easier > 0)
+      if (easier > 0 && !said)
         lines.push(
           easier === n
             ? `It was easier than you guessed all ${n} times.`
@@ -204,7 +221,6 @@ export const patternWords = {
     title: "When things tempt you",
     about:
       "The last 90 days, from your Pauses and your look-backs. This counts days, not how many things.",
-    axis: { side: "How many days" },
     weekday: {
       title: "Day of the week",
       label: (day: number) => WEEKDAYS[day]!,
@@ -245,7 +261,7 @@ export const patternWords = {
     title: "What pulls at you",
     about: "The kinds of thought you marked, counted in days.",
     range: { 30: "Last 30 days", 90: "Last 90 days" },
-    axis: { side: "Days it came up" },
+    rangeLabel: "How far back",
     label: (belief: Belief) => beliefLabels[belief].label,
     detail: (belief: Belief) => beliefLabels[belief].detail,
     summary({ top, counts, days }: WhatPulls): string {
@@ -268,8 +284,11 @@ export const patternWords = {
   feelings: {
     title: "Feelings when things tempt you",
     about: "What you felt on days when something tempted you or came in, next to your other days.",
-    axis: { side: "Share of days" },
     series: { those: "Something tempted you or came in", others: "Other days" },
+    /** At the end of a bar. */
+    part: (n: number, days: number) => `${n} of ${days} ${days === 1 ? "day" : "days"}`,
+    /** When there are more feelings than the chart shows. The list has them all. */
+    shown: "The chart shows the four that came up most.",
     label: (feeling: Feeling) => FEELING[feeling],
     summary: (top: Feeling | null) =>
       top === null
@@ -286,7 +305,7 @@ export const patternWords = {
   rooms: {
     title: "Your rooms",
     about: "How well you can use each room for what it's for, from 1 to 5.",
-    axis: { side: "How well it works, 1 to 5", bottom: "Your ratings, oldest first" },
+    axis: { top: "5: works the way you want", bottom: "1: can't be used right now" },
     latest: (use: number | null) => (use === null ? "Not rated yet" : `Now: ${use} of 5`),
     summary: (from: number, to: number) =>
       to > from
@@ -301,7 +320,6 @@ export const patternWords = {
   practice: {
     title: "Weeks you practiced",
     about: "Looking back, pausing and sorting. Each one counts the same, whatever came of it.",
-    axis: { side: "How many", bottom: "Weeks with something in them" },
     series: { lookBacks: "Look-backs", practice: "Pausing and sorting" },
     summary: (total: number) => `You've practiced in ${count(total, "different week")} so far.`,
     row: (date: string, lookBacks: number, practice: number) =>
