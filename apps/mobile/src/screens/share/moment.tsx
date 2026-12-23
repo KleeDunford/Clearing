@@ -20,7 +20,7 @@ export function MomentPage({ moment }: { moment: Moment }) {
           <Pair key={pair.instead} pair={pair} />
         ))}
       </View>
-      {moment.id === "safety" ? <HelpLink /> : null}
+      {moment.id === "safety" || moment.id === "badDay" ? <HelpLink /> : null}
       {next ? (
         <Tap
           onPress={() => router.replace({ pathname: "/share", params: { moment: next.id } })}
