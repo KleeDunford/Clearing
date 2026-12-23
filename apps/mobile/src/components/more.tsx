@@ -1,0 +1,43 @@
+import { useState } from "react";
+import type { ReactNode } from "react";
+import { StyleSheet, View } from "react-native";
+import { space, useTheme } from "@/theme";
+import { Icon } from "./icon";
+import { Tap } from "./pressable";
+import { T } from "./text";
+
+/** Words that stay folded away until they are wanted. The label says what is inside. */
+export function More({
+  label,
+  openLabel = label,
+  children,
+}: {
+  label: string;
+  openLabel?: string;
+  children: ReactNode;
+}) {
+  const { color } = useTheme();
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={styles.wrap}>
+      <Tap
+        onPress={() => setOpen(!open)}
+        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
+        style={styles.row}
+      >
+        <T as="label" tone="brand" style={styles.label}>
+          {open ? openLabel : label}
+        </T>
+        <Icon name={open ? "chevron-up" : "chevron-down"} color={color.brand} />
+      </Tap>
+      {open ? children : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { gap: space.s },
+  row: { flexDirection: "row", alignItems: "center", gap: space.s, alignSelf: "flex-start" },
+  label: { flexShrink: 1 },
+});

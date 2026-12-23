@@ -35,7 +35,7 @@ export interface RowCardProps {
   detail?: string;
   icon?: IconName;
   onPress: () => void;
-  /** Something at the right instead of the arrow, for example a count or "Done". */
+  /** Shown at the right instead of the arrow, such as "Done". Not read out: say it in `detail` too. */
   right?: ReactNode;
   tone?: "card" | "wash" | "brandWash";
   testID?: string;
@@ -88,7 +88,13 @@ export function RowCard({
 
 const styles = StyleSheet.create({
   card: { borderRadius: radius.card, borderWidth: 1, padding: space.l + 2, gap: space.m },
-  row: { flexDirection: "row", alignItems: "center", gap: space.l, minHeight: 72 },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.m,
+    minHeight: 72,
+    paddingHorizontal: space.l,
+  },
   icon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" },
   text: { flex: 1, gap: 2 },
 });

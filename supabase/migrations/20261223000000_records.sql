@@ -8,7 +8,7 @@ create sequence public.records_seq;
 
 create table public.records (
   user_id uuid not null references auth.users (id) on delete cascade,
-  -- Every collection in packages/core/src/types except "settings", which describes the device.
+  -- PORTABLE in packages/core/src/backup: every collection except settings and half-done drafts.
   collection text not null check (collection in (
     'profile', 'course', 'pauses', 'sorts', 'maybeBoxes', 'memories', 'ownWords', 'reflections',
     'rooms', 'roomRatings', 'safety', 'checkIns', 'ledger', 'visits', 'glade', 'thankYous'

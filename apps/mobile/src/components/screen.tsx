@@ -1,14 +1,17 @@
+import { kitWords } from "@clearing/content/kit";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
+import { useCallback, useImperativeHandle, useRef } from "react";
 import type { ReactNode, Ref } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import type { ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { size, space, useTheme } from "@/theme";
+import { radius, size, space, useTheme } from "@/theme";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
 import { ProgressBar } from "./progress";
 import { Tap } from "./pressable";
+import { ScrollToTop } from "./step";
 import { T } from "./text";
 
 export interface ScreenProps {
@@ -52,6 +55,9 @@ export function Screen({
   const { color } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const scroller = useRef<ScrollViewInstance>(null);
+  useImperativeHandle(scrollRef, () => scroller.current!);
+  const scrollToTop = useCallback(() => scroller.current?.scrollTo({ y: 0, animated: false }), []);
   const goBack =
     typeof back === "function"
       ? back
@@ -59,9 +65,13 @@ export function Screen({
   const hasBar = !!back || !!onClose || !!action || progress !== undefined;
   const body = (
     <View style={styles.body}>
-      {title ? <T as="title">{title}</T> : null}
-      {lede ? <T tone="inkSoft">{lede}</T> : null}
-      {children}
+      {title || lede ? (
+        <View style={styles.heading}>
+          {title ? <T as="title">{title}</T> : null}
+          {lede ? <T tone="inkSoft">{lede}</T> : null}
+        </View>
+      ) : null}
+      <ScrollToTop value={scrollToTop}>{children}</ScrollToTop>
     </View>
   );
   return (
@@ -73,7 +83,7 @@ export function Screen({
       {hasBar && (
         <View style={styles.bar}>
           {back ? (
-            <Tap onPress={goBack} accessibilityLabel="Back" style={styles.barButton}>
+            <Tap onPress={goBack} accessibilityLabel={kitWords.back} style={styles.barButton}>
               <Icon name="arrow-left" />
             </Tap>
           ) : (
@@ -91,7 +101,7 @@ export function Screen({
               <Icon name={action.icon} />
             </Tap>
           ) : onClose ? (
-            <Tap onPress={onClose} accessibilityLabel="Close" style={styles.barButton}>
+            <Tap onPress={onClose} accessibilityLabel={kitWords.close} style={styles.barButton}>
               <Icon name="x" />
             </Tap>
           ) : (
@@ -101,7 +111,7 @@ export function Screen({
       )}
       {scroll ? (
         <ScrollView
-          ref={scrollRef}
+          ref={scroller}
           style={styles.fill}
           contentContainerStyle={[styles.scroll, !hasBar && styles.noBar]}
           keyboardShouldPersistTaps="handled"
@@ -144,6 +154,7 @@ const styles = StyleSheet.create({
   barButton: {
     width: size.target,
     height: size.target,
+    borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -155,6 +166,7 @@ const styles = StyleSheet.create({
     paddingBottom: space.xxl,
   },
   noBar: { paddingTop: space.xl },
+  heading: { gap: space.s, marginBottom: space.xs },
   body: { width: "100%", maxWidth: size.page, alignSelf: "center", gap: space.l, flexGrow: 1 },
   footer: {
     borderTopWidth: StyleSheet.hairlineWidth,

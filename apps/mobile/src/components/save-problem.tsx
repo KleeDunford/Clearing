@@ -1,3 +1,4 @@
+import { kitWords } from "@clearing/content/kit";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { store, useStoreState } from "@/data";
@@ -19,9 +20,13 @@ export function SaveProblem() {
         { top: insets.top + space.s, backgroundColor: color.card, borderColor: color.clay },
       ]}
     >
-      <T as="strong">Your last change isn&apos;t saved yet</T>
-      <T as="small">It&apos;s still here while the app is open. This device may be out of space.</T>
-      <Button label="Try saving again" kind="secondary" onPress={() => void store.retry()} />
+      <T as="strong">{kitWords.notSaved.title}</T>
+      <T as="small">{kitWords.notSaved.body}</T>
+      <Button
+        label={kitWords.notSaved.button}
+        kind="secondary"
+        onPress={() => void store.retry()}
+      />
     </View>
   );
 }

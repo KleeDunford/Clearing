@@ -83,10 +83,14 @@ export interface Profile extends Stamped {
   answers: Record<string, string | number | string[]>;
   /** The roadmap: every habit, biggest sticking point first. Empty before the onramp is done. */
   roadmap: HabitKey[];
+  /** When a change to the roadmap was last made or offered, so the app doesn't keep asking. */
+  roadmapAskedOn?: DateKey;
   firstRoomId: Id | null;
   onrampDoneAt: Ms | null;
   /** Set when the person first sees the "this is self-help, not treatment" screen. */
   acknowledgedAt: Ms | null;
+  /** Habits they have said are settled. The first one in `roadmap` not listed here is in focus. */
+  settled?: HabitKey[];
 }
 
 export type ThemeChoice = "system" | "light" | "dark";
@@ -104,7 +108,14 @@ export interface Settings extends Stamped {
   nudge: { on: boolean; time: string; weekdays: number[] };
   /** Hide item names and notes on the Today screen, for shared homes. */
   discreet: boolean;
+  /** The evening look-back shows only what came in, what went out and how the day felt. */
+  shortLookBack?: boolean;
+  /** For each kind of "you may need less of this" offer: not before this date. See needless/. */
+  lessAskAgain?: Partial<Record<LessKind, DateKey>>;
 }
+
+/** What the app can offer to thin out once a habit has settled. */
+export type LessKind = "fewerReminders" | "shorterLookBack" | "nextHabit";
 
 /* ------------------------------------------------------------------- course */
 
@@ -130,6 +141,8 @@ export interface PauseRecord extends Stamped {
   photoId: Id | null;
   place: Place;
   route: Route;
+  /** They did not say where they were: `place` is then a default, and Patterns leaves it out. */
+  placeSkipped?: boolean;
   price: number | null;
   answers: Partial<Record<PauseQuestionId, PauseAnswer>>;
   /** The exact spot it would live in, if they could name one. */
@@ -331,8 +344,13 @@ export type AreaId = string;
 export interface Visit extends Stamped {
   journalDate: DateKey;
   visitorId: VisitorId;
-  /** Which part of the visitor's story this visit told. */
+  /** Which part of the visitor's story this visit told, from 0. */
   chapter: number;
+  /**
+   * Set when the visitor came for company and told no chapter: a running count that picks one of
+   * their small lines. `chapter` is then the part they will tell next.
+   */
+  line?: number;
   /** A thing the visitor offers, or asks for. Null on most visits. */
   offer: { kind: "gives" | "asks"; thingId: ThingId } | null;
   /** "declined" is celebrated exactly like the others: it is practice (I5). */
@@ -348,6 +366,8 @@ export interface Glade extends Stamped {
   springUntil: DateKey | null;
   /** Parts of the clearing that are open. Never closes again (I3, I6). */
   areas: AreaId[];
+  /** Room improvements that have already opened a part: "<roomId>:<journalDate>". */
+  roomsRewarded?: string[];
   /** Seasonal flowers: temporary by design, and always described that way. */
   flowers: { kind: string; plantedOn: DateKey; until: DateKey }[];
   /** A meal set out for one visitor, who will come next. */
@@ -364,6 +384,18 @@ export interface ThankYou extends Stamped {
 }
 
 /* --------------------------------------------------------- the whole database */
+
+/** The flows that can be left half-way and picked up again. */
+export type DraftName = "pause" | "sort" | "checkIn";
+
+/**
+ * A flow left half-way; id is its DraftName. Stays on this device and never leaves it. `shape` is
+ * the app version's idea of what `value` holds: a draft from an older shape is let go.
+ */
+export interface Draft extends Stamped {
+  shape: number;
+  value: unknown;
+}
 
 export interface Collections {
   profile: Profile;
@@ -383,6 +415,7 @@ export interface Collections {
   visits: Visit;
   glade: Glade;
   thankYous: ThankYou;
+  drafts: Draft;
 }
 export type CollectionName = keyof Collections;
 

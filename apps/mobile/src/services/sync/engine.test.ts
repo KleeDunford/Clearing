@@ -121,6 +121,7 @@ test("until someone signs in, the backend is never opened", async () => {
   changeAppState("active");
   await jest.advanceTimersByTimeAsync(120_000);
   expect(open).not.toHaveBeenCalled();
+  expect(clearSession).toHaveBeenCalled(); // One may be left from before the app was deleted.
   expect(sync.getStatus()).toMatchObject({ state: "signedOut", problem: null });
 });
 

@@ -8,6 +8,7 @@ import type {
   CollectionName,
   Collections,
   Data,
+  DraftName,
   Glade,
   Id,
   Ms,
@@ -38,10 +39,11 @@ export const COLLECTIONS = [
   "visits",
   "glade",
   "thankYous",
+  "drafts",
 ] as const satisfies readonly CollectionName[];
 
-/** Never leaves the device, even with sync on: settings describe the device. */
-export const DEVICE_ONLY: readonly CollectionName[] = ["settings"];
+/** Never leave the device, even with sync on: settings describe it, and drafts are half a thought. */
+export const DEVICE_ONLY: readonly CollectionName[] = ["settings", "drafts"];
 
 export function emptyData(): Data {
   return Object.fromEntries(COLLECTIONS.map((c) => [c, {}])) as unknown as Data;
@@ -79,6 +81,23 @@ export function list<C extends CollectionName>(data: Data, collection: C): Colle
   );
 }
 
+/* -------------------------------------------------------------------- drafts */
+
+/** Bump when PauseDraft, SortDraft or the check-in's half-done answers change shape. */
+const DRAFT_SHAPE = 1;
+
+export function keepDraft(data: Data, name: DraftName, value: unknown, now: Ms): Change[] {
+  const createdAt = data.drafts[name]?.createdAt ?? now;
+  return [put("drafts", { id: name, shape: DRAFT_SHAPE, value, createdAt, updatedAt: now })];
+}
+export function draftOf<T>(data: Data, name: DraftName): T | null {
+  const draft = data.drafts[name];
+  return draft?.shape === DRAFT_SHAPE ? (draft.value as T) : null;
+}
+export function dropDraft(data: Data, name: DraftName): Change[] {
+  return data.drafts[name] ? [remove("drafts", name)] : [];
+}
+
 /* ------------------------------------------------------------------ defaults */
 
 const stamp = { id: MAIN, createdAt: 0, updatedAt: 0 };
@@ -112,7 +131,8 @@ export const DEFAULT_SAFETY: Safety = { ...stamp, answers: {}, fixedAt: {} };
 export const GLADE_SPOTS = 5;
 export const DEFAULT_GLADE: Glade = {
   ...stamp,
-  spots: Array.from({ length: GLADE_SPOTS }, () => null),
+  // The basket is there from the start, so there is something to pass on (B14).
+  spots: Array.from({ length: GLADE_SPOTS }, (_, i) => (i === 0 ? "basket" : null)),
   springUntil: null,
   areas: ["glade"],
   flowers: [],

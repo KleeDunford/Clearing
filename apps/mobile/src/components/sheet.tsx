@@ -1,21 +1,27 @@
+import { kitWords } from "@clearing/content/kit";
 import type { ReactNode } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { size, space, useTheme } from "@/theme";
+import { radius, size, space, useTheme } from "@/theme";
 import { Button } from "./button";
+import { Icon } from "./icon";
+import { Tap } from "./pressable";
 import { T } from "./text";
 
-/** A panel from the bottom. Closes with the button, the back gesture, or a tap outside. */
+/** A panel from the bottom. Closes with the X, the back gesture, or a tap outside. */
 export function Sheet({
   open,
   onClose,
   title,
   children,
+  closeButton = true,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: ReactNode;
+  /** Off only when the panel has a button of its own that closes it. */
+  closeButton?: boolean;
 }) {
   const { color, calm } = useTheme();
   const insets = useSafeAreaInsets();
@@ -26,10 +32,14 @@ export function Sheet({
       animationType={calm ? "fade" : "slide"}
       onRequestClose={onClose}
     >
-      <View style={styles.fill}>
-        <Pressable
-          accessibilityLabel="Close"
-          onPress={onClose}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        style={styles.fill}
+      >
+        {/* A shortcut for fingers. Screen readers and keyboards have the buttons. */}
+        <View
+          onStartShouldSetResponder={() => true}
+          onResponderRelease={onClose}
           style={[StyleSheet.absoluteFill, { backgroundColor: color.scrim }]}
         />
         <View
@@ -40,11 +50,20 @@ export function Sheet({
           ]}
         >
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            <T as="title">{title}</T>
+            <View style={styles.head}>
+              <T as="title" style={styles.title}>
+                {title}
+              </T>
+              {closeButton && (
+                <Tap onPress={onClose} accessibilityLabel={kitWords.close} style={styles.close}>
+                  <Icon name="x" />
+                </Tap>
+              )}
+            </View>
             {children}
           </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -57,7 +76,7 @@ export function Confirm({
   body,
   confirmLabel,
   onConfirm,
-  cancelLabel = "Go back",
+  cancelLabel = kitWords.goBack,
   danger,
 }: {
   open: boolean;
@@ -70,7 +89,7 @@ export function Confirm({
   danger?: boolean;
 }) {
   return (
-    <Sheet open={open} onClose={onClose} title={title}>
+    <Sheet open={open} onClose={onClose} title={title} closeButton={false}>
       <T>{body}</T>
       <Button label={confirmLabel} kind={danger ? "danger" : "primary"} onPress={onConfirm} />
       <Button label={cancelLabel} kind="secondary" onPress={onClose} />
@@ -87,7 +106,19 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
-    paddingTop: space.xl,
   },
-  content: { paddingHorizontal: space.xl, gap: space.l, paddingBottom: space.s },
+  head: { flexDirection: "row", alignItems: "flex-start", gap: space.s },
+  title: { flex: 1, paddingTop: 6 },
+  close: {
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.pill,
+    marginRight: -space.m,
+  },
+  content: {
+    paddingHorizontal: space.xl,
+    gap: space.l,
+    paddingTop: space.l + 2,
+    paddingBottom: space.s,
+  },
 });

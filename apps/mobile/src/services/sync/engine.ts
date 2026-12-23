@@ -268,7 +268,8 @@ export function createSync({ store, now, open, clearSession }: Deps) {
         hadRecords = hasRecords;
       });
       const saved = await readSaved();
-      if (!saved?.signedIn) return;
+      // An iPhone keeps a sign-in after the app is deleted. Put back, the app starts without it.
+      if (!saved?.signedIn) return void clearSession().catch(() => {});
       account = saved.account;
       state = recoverSync({ ...newSyncState(), ...saved.state }, store.getData());
       set({ email: account.email, lastSyncedAt: saved.lastSyncedAt });

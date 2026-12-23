@@ -183,7 +183,7 @@ const stamped = { id: ref, createdAt: time, updatedAt: time };
 /** The single records. Under any other id they would never be read. */
 const single = { ...stamped, id: (v: unknown) => v === MAIN };
 
-type Synced = Exclude<CollectionName, "settings">;
+type Synced = Exclude<CollectionName, "settings" | "drafts">;
 const SHAPES: { [C in Synced]: Check } = {
   profile: shape<Collections["profile"]>({
     ...single,
@@ -196,6 +196,8 @@ const SHAPES: { [C in Synced]: Check } = {
     firstRoomId: maybe(ref),
     onrampDoneAt: maybe(time),
     acknowledgedAt: maybe(time),
+    roadmapAskedOn: optional(day),
+    settled: optional(list(habit)),
   }),
   course: shape<Collections["course"]>({
     ...stamped,
@@ -210,6 +212,7 @@ const SHAPES: { [C in Synced]: Check } = {
     item: text,
     photoId: maybe(ref),
     place,
+    placeSkipped: optional(flag),
     route,
     price: maybe(number),
     answers: map(pauseQuestion, pauseAnswer),
@@ -334,6 +337,7 @@ const SHAPES: { [C in Synced]: Check } = {
     journalDate: day,
     visitorId: ref,
     chapter: between(0, 1000),
+    line: optional(between(0, 1_000_000)),
     offer: maybe(
       shape<NonNullable<Visit["offer"]>>({
         kind: word({ gives: true, asks: true }),
@@ -348,6 +352,7 @@ const SHAPES: { [C in Synced]: Check } = {
     spots: (v) => list(maybe(ref))(v) && (v as unknown[]).length === GLADE_SPOTS,
     springUntil: maybe(day),
     areas: list(ref),
+    roomsRewarded: optional(list(ref)),
     flowers: list(shape<Glade["flowers"][number]>({ kind: ref, plantedOn: day, until: day })),
     meal: maybe(shape<NonNullable<Glade["meal"]>>({ visitorId: ref, setOn: day })),
     salt: text,

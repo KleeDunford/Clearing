@@ -1,6 +1,6 @@
 /**
- * A backup file: everything the person has written, in one file they keep. No photos, and no
- * settings (those describe the device). Pure: the app reads and writes the file itself.
+ * A backup file: everything the person has written, in one file they keep. No photos, no settings
+ * (those describe the device) and nothing half-finished. Pure: the app reads and writes the file.
  */
 import { COLLECTIONS, DEVICE_ONLY, list, put, SCHEMA_VERSION } from "../data";
 import { combineRecords, sameContent } from "../sync/combine";

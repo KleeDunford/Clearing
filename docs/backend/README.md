@@ -7,7 +7,7 @@ Clearing works fully without a server. There are two ways to keep a copy, and bo
 | What it is | One file they save or send themselves | An online copy that every signed-in device shares |
 | Needs | Nothing | An email address, a connection, and a Supabase project (not set up yet) |
 | Code | `packages/core/src/backup` | `packages/core/src/sync`, `apps/mobile/src/services/sync`, `supabase/` |
-| Left out | Photos, device settings | Photos, device settings |
+| Left out | Photos, device settings, half-finished entries | The same |
 
 **Sync is off.** No Supabase project exists. Until a build has the two values in step 6, the Account screen has nothing to offer (`isSyncConfigured` is false) and the Supabase library is not even in the app.
 

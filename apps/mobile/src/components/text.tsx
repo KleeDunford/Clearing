@@ -1,10 +1,11 @@
-import { Text } from "react-native";
+import { useContext } from "react";
+import { Platform, Text } from "react-native";
 import type { TextProps, TextStyle } from "react-native";
-import { type, useTheme } from "@/theme";
+import { font, type, useTheme } from "@/theme";
 import type { Colors, TypeRole } from "@/theme";
+import { StepTitle } from "./step";
 
 export interface TProps extends TextProps {
-  role?: never;
   as?: TypeRole;
   tone?: keyof Pick<
     Colors,
@@ -12,6 +13,16 @@ export interface TProps extends TextProps {
   >;
   center?: boolean;
 }
+
+/**
+ * Plus Jakarta Sans has very narrow gaps between words (0.17 of the text size, where most fonts
+ * have 0.25), which is hard going for a slow reader. Phones can only open up every letter a
+ * little; browsers can also widen the gaps themselves.
+ */
+export const roomy = {
+  letterSpacing: 0.2,
+  ...(Platform.OS === "web" && ({ wordSpacing: "0.06em" } as object)),
+};
 
 /** All text in the app. Sizes follow the text-size setting; headings are announced as headings. */
 export function T({ as = "body", tone = "ink", center, style, ...rest }: TProps) {
@@ -25,12 +36,14 @@ export function T({ as = "body", tone = "ink", center, style, ...rest }: TProps)
     textAlign: center ? "center" : undefined,
   };
   const heading = as === "display" || as === "title" || as === "heading";
+  const stepTitle = useContext(StepTitle);
   return (
     <Text
       accessibilityRole={heading ? "header" : undefined}
       maxFontSizeMultiplier={1.6}
+      ref={stepTitle && heading ? stepTitle : undefined}
       {...rest}
-      style={[base, style]}
+      style={[t.family !== font.serif && roomy, base, style]}
     />
   );
 }
