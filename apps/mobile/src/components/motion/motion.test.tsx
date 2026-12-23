@@ -4,8 +4,8 @@ import { T } from "../text";
 import { StepSwap } from "./index";
 import { arrive } from "./timing";
 
-const Flow = ({ step }: { step: number }) => (
-  <StepSwap stepKey={step}>
+const Flow = ({ step, direction }: { step: number; direction?: "forward" | "back" }) => (
+  <StepSwap stepKey={step} direction={direction}>
     <T as="title">{`Step ${step}`}</T>
     <T as="heading">More</T>
   </StepSwap>
@@ -26,6 +26,19 @@ describe("StepSwap", () => {
     expect(screen.getByText("Step 2")).toBeTruthy();
     expect(focus).toHaveBeenCalledTimes(1);
     expect(focus).toHaveBeenCalledWith(expect.anything(), "focus");
+  });
+
+  it("comes in from the side the person is heading to, and only when the step changes", async () => {
+    const { rerender, toJSON } = await render(<Flow step={1} />);
+    const from = () => /"translateX":(-?[1-9]\d*)/.exec(JSON.stringify(toJSON()))?.[1];
+    expect(from()).toBeUndefined();
+    await rerender(<Flow step={2} direction="forward" />);
+    expect(from()).toBe("24");
+    // A change of movement would play the step again under someone's fingers.
+    await rerender(<Flow step={2} direction="back" />);
+    expect(from()).toBe("24");
+    await rerender(<Flow step={1} direction="back" />);
+    expect(from()).toBe("-24");
   });
 });
 

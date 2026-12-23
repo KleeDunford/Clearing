@@ -1,11 +1,16 @@
 import { kitWords } from "@clearing/content/kit";
+import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, View } from "react-native";
+import type { TextInstance } from "react-native";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { radius, size, space, useTheme } from "@/theme";
 import { Button } from "./button";
 import { Icon } from "./icon";
+import { arrive } from "./motion/timing";
 import { Tap } from "./pressable";
+import { focusOn } from "./step";
 import { T } from "./text";
 
 /** A panel from the bottom. Closes with the X, the back gesture, or a tap outside. */
@@ -25,33 +30,35 @@ export function Sheet({
 }) {
   const { color, calm } = useTheme();
   const insets = useSafeAreaInsets();
+  const heading = useRef<TextInstance>(null);
+  // Browsers start on the first button, and in a <Confirm> that is the one that deletes: a second
+  // press of Enter would do it. Start on the title. Phones move into the new panel by themselves.
+  useEffect(() => {
+    if (!open || Platform.OS !== "web") return;
+    const timer = setTimeout(() => focusOn(heading.current), 0);
+    return () => clearTimeout(timer);
+  }, [open]);
   return (
-    <Modal
-      visible={open}
-      transparent
-      animationType={calm ? "fade" : "slide"}
-      onRequestClose={onClose}
-    >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={styles.fill}
-      >
+    // The shade fades in while the panel rises a little. ("slide" would drag the shade up too.)
+    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
+      <KeyboardAvoidingView behavior="padding" style={styles.fill}>
         {/* A shortcut for fingers. Screen readers and keyboards have the buttons. */}
         <View
           onStartShouldSetResponder={() => true}
           onResponderRelease={onClose}
           style={[StyleSheet.absoluteFill, { backgroundColor: color.scrim }]}
         />
-        <View
+        <Animated.View
           accessibilityViewIsModal
           style={[
             styles.sheet,
             { backgroundColor: color.page, paddingBottom: Math.max(insets.bottom, space.xl) },
+            arrive(calm, { y: 40 }),
           ]}
         >
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             <View style={styles.head}>
-              <T as="title" style={styles.title}>
+              <T as="title" ref={heading} style={styles.title}>
                 {title}
               </T>
               {closeButton && (
@@ -62,7 +69,7 @@ export function Sheet({
             </View>
             {children}
           </ScrollView>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );

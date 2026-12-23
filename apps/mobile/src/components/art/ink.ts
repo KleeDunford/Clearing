@@ -157,11 +157,17 @@ export function brush(d: string, spread: number, seed = 1): string {
   return patches
     .map((sharp, p) => {
       const points = soften(sharp);
+      const edge = points.reduce((sum, p, i) => sum + (i ? between(points[i - 1]!, p) : 0), 0);
+      // A big patch is laid with a bigger brush, so its edge wanders slowly instead of rippling.
+      const reach = Math.max(9, edge / 14);
       let s = 0;
       return text(
         points.map(([x, y], i) => {
           s += i ? between(points[i - 1]!, [x, y]) : 0;
-          return [x + noise(s / 9, seed + p) * spread, y + noise(s / 9, seed + p + 50) * spread];
+          return [
+            x + noise(s / reach, seed + p) * spread,
+            y + noise(s / reach, seed + p + 50) * spread,
+          ];
         }),
       );
     })
