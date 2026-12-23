@@ -148,8 +148,8 @@ export const patternWords = {
     switch (h.code) {
       case "easier":
         if (h.easier === h.of)
-          return `The last ${h.of} times you sorted and rated it, it was easier than you guessed every time.`;
-        return `Of the last ${h.of} times you sorted and rated it, ${h.easier} were easier than you guessed.`;
+          return `The last ${h.of} times you rated it, sorting was easier than you guessed.`;
+        return `${h.easier} of the last ${h.of} times you rated it, sorting was easier than you guessed.`;
       case "falls":
         return `On average, the discomfort has come down by ${points(h.by)} out of 10 by the time you finish sorting.`;
       case "roomBetter":
@@ -177,8 +177,8 @@ export const patternWords = {
 
   guess: {
     title: "Was it as hard as you guessed?",
-    /** How to read the picture. */
-    about: "Each line is one time you sorted. The latest is on the right.",
+    /** Between one session in words and the picture of them all, where that one is shaded. */
+    about: "Each line below is one time you sorted. The one above is shaded.",
     /** The two ends of the discomfort rating, in the words the Sort session asks with. */
     axis: { top: "10: the most I can imagine", bottom: "0: not at all" },
     series: { guess: "Your guess", peak: "Hardest moment", end: "At the end" },
@@ -189,8 +189,11 @@ export const patternWords = {
     noArea: "One time you sorted",
     /** For a session with no rating at the end. */
     notRated: "Not rated",
-    /** Short sentences, one or more. `said`: the headline above already gives the count. */
-    summary({ sessions, easier, averageGap, averageFall }: GuessVsReal, said = false): string[] {
+    /** Short sentences, one or more. `said` is the headline above, so its fact isn't repeated. */
+    summary(
+      { sessions, easier, averageGap, averageFall }: GuessVsReal,
+      said?: Headline["code"],
+    ): string[] {
       const n = sessions.length;
       const lines = [
         averageGap >= 0.5
@@ -199,13 +202,13 @@ export const patternWords = {
             ? `On average, the hardest moment was ${points(averageGap)} higher than you guessed. A smaller area or an easier kind of thing is always open to you.`
             : "On average, the hardest moment was about what you guessed.",
       ];
-      if (easier > 0 && !said)
+      if (easier > 0 && said !== "easier")
         lines.push(
           easier === n
             ? `It was easier than you guessed all ${n} times.`
             : `It was easier than you guessed ${easier} of ${n} times.`,
         );
-      if (averageFall !== null && averageFall >= 0.5)
+      if (averageFall !== null && averageFall >= 0.5 && said !== "falls")
         lines.push(`By the end, it had come down by ${points(averageFall)}.`);
       return lines;
     },

@@ -1,27 +1,30 @@
 import { patternWords } from "@clearing/content/patterns";
-import type { DateKey, GuessVsReal } from "@clearing/core";
+import type { DateKey, GuessVsReal, Headline } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Icon, T, Tap } from "@/components";
 import { radius, space, useTheme } from "@/theme";
 import { Chart } from "./charts/chart";
 import { GuessChart, KeyMark } from "./charts/guess-chart";
-import { dayName } from "./dates";
+import { dayName, dayShort } from "./dates";
 import { Section } from "./section";
 
 const words = patternWords.guess;
 const KINDS = ["guess", "peak", "end"] as const;
 
-/** The picture that changes minds: how hard they thought it would be, and how hard it was. */
+/**
+ * The picture that changes minds: how hard they thought it would be, and how hard it was. One time
+ * they sorted is spelled out first, in words and numbers. That is also the key to the picture.
+ */
 export function GuessSection({
   pattern,
   today,
-  countSaid,
+  said,
 }: {
   pattern: GuessVsReal;
   today: DateKey;
-  /** The headline already says how many were easier. */
-  countSaid: boolean;
+  /** What the headline has said already, so it isn't said twice. */
+  said?: Headline["code"];
 }) {
   const { color } = useTheme();
   const { sessions } = pattern;
@@ -39,14 +42,18 @@ export function GuessSection({
     );
   };
   return (
-    <Section title={words.title} summary={words.summary(pattern, countSaid)}>
-      <T as="small" tone="inkSoft">
-        {words.about}
-      </T>
+    <Section title={words.title} summary={words.summary(pattern, said)}>
       <Chart
         rows={sessions.map((s) => words.row({ ...s, date: dayName(s.journalDate, today) }))}
         draw={(width) => (
-          <GuessChart sessions={sessions} shown={shown} onPick={show} width={width} />
+          <GuessChart
+            sessions={sessions}
+            shown={shown}
+            onPick={show}
+            from={dayShort(sessions[0]!.journalDate, today)}
+            to={dayShort(sessions.at(-1)!.journalDate, today)}
+            width={width}
+          />
         )}
       >
         <View style={[styles.about, { backgroundColor: color.brandWash }]}>
@@ -72,6 +79,9 @@ export function GuessSection({
             ))}
           </View>
         </View>
+        <T as="small" tone="inkSoft">
+          {words.about}
+        </T>
       </Chart>
     </Section>
   );

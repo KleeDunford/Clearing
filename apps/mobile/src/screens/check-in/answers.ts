@@ -28,7 +28,7 @@ export const complete = (answers: CheckInDraft["answers"]): answers is CheckIn["
 
 const PAUSE_MS = 400;
 
-/** Keeps the draft a moment after the last change, so typing a note isn't a save per letter. */
+/** Keeps the draft. An answer is kept at once; typing waits for a pause, not a save per letter. */
 export function createKeeper() {
   let waiting: { draft: CheckInDraft; timer: ReturnType<typeof setTimeout> } | null = null;
   const cancel = () => {
@@ -42,9 +42,10 @@ export function createKeeper() {
     void commit(keepDraft(store.getData(), "checkIn", draft, now()));
   };
   return {
-    keep(draft: CheckInDraft) {
+    keep(draft: CheckInDraft, typing = false) {
       cancel();
       waiting = { draft, timer: setTimeout(flush, PAUSE_MS) };
+      if (!typing) flush();
     },
     /** Keeps now whatever is still waiting: call it when they leave. */
     flush,

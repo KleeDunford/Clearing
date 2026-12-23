@@ -81,7 +81,8 @@ function Questions({ trend, today }: { trend: CheckInTrend; today: DateKey }) {
               rows={points.map((p) => words.row(dayName(p.journalDate, today), id, p.answers[id]))}
               draw={(width) => (
                 <LevelLine
-                  values={points.map((p) => p.answers[id])}
+                  // Answers run from 0, the easiest. Easier is drawn higher, like a room that works.
+                  values={points.map((p) => 4 - p.answers[id])}
                   low={0}
                   high={4}
                   topWords={words.axis.top}

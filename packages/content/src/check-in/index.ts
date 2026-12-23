@@ -135,9 +135,9 @@ export const checkInWords = {
   /** On a reason from `checkInWorry`. Offered beside "Done", never in its place. */
   help: {
     title: "You don't have to carry this alone",
-    /** One line for each reason given. */
     distress: "It sounds like this has been weighing on you. Talking to someone can help.",
     life: "It sounds like daily life has been hard. There are people who help with this at home.",
+    both: "It sounds like this has been weighing on you and getting in the way of daily life. There are people to talk to, and people who help with this at home.",
     button: "See who can help",
   },
   trend: {
@@ -147,7 +147,7 @@ export const checkInWords = {
     waiting: (more: number) =>
       `After ${more === 1 ? "1 more monthly check" : `${more} more monthly checks`}, you can see here what has changed.`,
     small: "Small ups and downs are part of any month, so they count as about the same.",
-    axis: { top: "Harder", bottom: "Easier" },
+    axis: { top: "Easier", bottom: "Harder" },
     /** One line of the list a screen reader gets in place of the chart. */
     row: (date: string, id: CheckInQuestionId, answer: CheckInAnswer) =>
       `${date}: ${questions[id].answers[answer]}`,

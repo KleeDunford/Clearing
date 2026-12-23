@@ -4,7 +4,7 @@ import { StyleSheet, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { T } from "@/components";
 import { space, useTheme } from "@/theme";
-import { Chart } from "./charts/chart";
+import { Chart, Dates } from "./charts/chart";
 import { dayName, dayShort } from "./dates";
 import { Section } from "./section";
 
@@ -36,14 +36,10 @@ export function PracticeSection({
         draw={(width) => (
           <>
             <Dots weeks={weeks} width={width} />
-            <View style={styles.dates}>
-              <T as="small" tone="inkSoft">
-                {dayShort(weeks[0]!.start, today)}
-              </T>
-              <T as="small" tone="inkSoft">
-                {dayShort(weeks.at(-1)!.start, today)}
-              </T>
-            </View>
+            <Dates
+              from={dayShort(weeks[0]!.start, today)}
+              to={dayShort(weeks.at(-1)!.start, today)}
+            />
           </>
         )}
         note={words.about}
@@ -105,7 +101,6 @@ function KeyLine({ label, full }: { label: string; full?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  dates: { flexDirection: "row", justifyContent: "space-between", gap: space.m },
   key: { flexDirection: "row", flexWrap: "wrap", columnGap: space.xl, rowGap: space.xs },
   keyLine: { flexDirection: "row", alignItems: "center", gap: space.s },
 });

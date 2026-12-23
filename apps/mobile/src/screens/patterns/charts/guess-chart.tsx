@@ -5,6 +5,7 @@ import { StyleSheet, View } from "react-native";
 import Svg, { Circle, Line, Rect } from "react-native-svg";
 import { T } from "@/components";
 import { space, useTheme } from "@/theme";
+import { Dates } from "./chart";
 
 const HEIGHT = 208;
 /** Room above 10 and below 0 for half a mark. */
@@ -17,7 +18,9 @@ type MarkKind = "guess" | "peak" | "end";
 function Mark({ kind, x, y }: { kind: MarkKind; x: number; y: number }) {
   const { color } = useTheme();
   if (kind === "guess")
-    return <Circle cx={x} cy={y} r={7.5} fill="none" stroke={color.inkSoft} strokeWidth={2.25} />;
+    return (
+      <Circle cx={x} cy={y} r={7.5} fill={color.page} stroke={color.inkSoft} strokeWidth={2.25} />
+    );
   if (kind === "peak") return <Circle cx={x} cy={y} r={4.75} fill={color.brand} />;
   return <Rect x={x - 6.5} y={y - 1.75} width={13} height={3.5} rx={1.75} fill={color.brand} />;
 }
@@ -38,13 +41,18 @@ export function GuessChart({
   sessions,
   shown,
   onPick,
+  from,
+  to,
   width,
 }: {
   sessions: GuessedSession[];
-  /** The session the words below are about. */
+  /** The session the words above are about. */
   shown: number;
-  /** A shortcut for fingers. The arrows below do the same. */
+  /** A shortcut for fingers. The arrows above do the same. */
   onPick: (index: number) => void;
+  /** Dates, for the first and the latest session. */
+  from: string;
+  to: string;
   width: number;
 }) {
   const { color } = useTheme();
@@ -85,6 +93,7 @@ export function GuessChart({
       <T as="small" tone="inkQuiet">
         {axis.bottom}
       </T>
+      <Dates from={from} to={to} inset={left} />
     </View>
   );
 }

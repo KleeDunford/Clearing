@@ -58,9 +58,9 @@ it("shows each guess against what happened, as a picture or as a list", async ()
     Object.values(data.sorts).map((value) => ({ collection: "sorts", id: value.id, value })),
   );
   await render(<PatternsScreen />);
-  screen.getByText("Of the last 3 times you sorted and rated it, 2 were easier than you guessed.");
+  screen.getByText("2 of the last 3 times you rated it, sorting was easier than you guessed.");
 
-  // The words under the picture start at the latest, and the arrows move them.
+  // The words above the picture start at the latest, and the arrows move them.
   screen.getByText("Shelf 3");
   await fireEvent.press(screen.getByLabelText(patternWords.guess.earlier));
   screen.getByText("Shelf 2");

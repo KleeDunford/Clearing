@@ -47,6 +47,7 @@ export function PatternsScreen() {
             onPress={() => router.push({ pathname: "/reflect/[date]", params: { date: "today" } })}
           />
         </Empty>
+        <CheckInRow data={data} today={today} />
       </Screen>
     );
   return <Written data={data} today={today} />;
@@ -64,9 +65,7 @@ function Written({ data, today }: { data: Data; today: DateKey }) {
       lines,
       waiting: stillWaiting(data, today),
       sections: [
-        guess.ready && (
-          <GuessSection key="guess" pattern={guess} today={today} countSaid={said === "easier"} />
-        ),
+        guess.ready && <GuessSection key="guess" pattern={guess} today={today} said={said} />,
         readyParts(when).length > 0 && <WhenSection key="when" when={when} />,
         whatPulls(data, today, 90).ready && <PullsSection key="pulls" data={data} today={today} />,
         helpfulThoughts(data).length > 0 && <HelpedSection key="helped" data={data} />,
@@ -102,6 +101,7 @@ function Written({ data, today }: { data: Data; today: DateKey }) {
             </T>
           </View>
           <WaitingList items={waiting} />
+          <CheckInRow data={data} today={today} />
         </View>
       </Screen>
     );

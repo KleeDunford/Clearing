@@ -1,7 +1,8 @@
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import Svg, { Circle, Line, Polyline } from "react-native-svg";
 import { T } from "@/components";
-import { space, useTheme } from "@/theme";
+import { useTheme } from "@/theme";
+import { Dates } from "./chart";
 
 const EDGE = 9;
 /** With more points than this, a dot on each would hide the line. */
@@ -75,18 +76,7 @@ export function LevelLine({
       <T as="small" tone="inkQuiet">
         {bottomWords}
       </T>
-      <View style={styles.dates}>
-        <T as="small" tone="inkSoft">
-          {from}
-        </T>
-        <T as="small" tone="inkSoft">
-          {to}
-        </T>
-      </View>
+      <Dates from={from} to={to} />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  dates: { flexDirection: "row", justifyContent: "space-between", gap: space.m },
-});

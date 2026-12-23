@@ -11,12 +11,10 @@ export function HelpOffer({ data }: { data: Data }) {
   const router = useRouter();
   const reasons = checkInWorry(data);
   if (!reasons.length) return null;
-  const { title, button, ...lines } = checkInWords.help;
+  const { title, button, both, ...lines } = checkInWords.help;
   return (
     <Notice kind="help" title={title}>
-      {reasons.map((reason) => (
-        <T key={reason}>{lines[reason]}</T>
-      ))}
+      <T>{reasons.length > 1 ? both : lines[reasons[0]!]}</T>
       <Button
         kind="secondary"
         label={button}

@@ -38,7 +38,7 @@ export function Chart({
   draw: (width: number) => ReactNode;
   /** A quiet line that is true of the numbers either way, so it stays with the list too. */
   note?: string;
-  /** Goes with the drawing and away with it, such as a key. */
+  /** What to read before the drawing, such as a key. It goes away with the drawing. */
   children?: ReactNode;
 }) {
   const { color } = useTheme();
@@ -60,13 +60,13 @@ export function Chart({
         </View>
       ) : (
         <>
+          {children}
           <View>
             <ReadInstead rows={rows} />
             <View aria-hidden importantForAccessibility="no-hide-descendants">
               {draw(width)}
             </View>
           </View>
-          {children}
         </>
       )}
       {note ? (
@@ -105,6 +105,20 @@ function ReadInstead({ rows }: { rows: string[] }) {
   );
 }
 
+/** The dates at the foot of a drawing that runs over time. One is enough when they are the same. */
+export function Dates({ from, to, inset = 0 }: { from: string; to: string; inset?: number }) {
+  return (
+    <View style={[styles.dates, { paddingHorizontal: inset }]}>
+      <T as="small" tone="inkSoft">
+        {from === to ? "" : from}
+      </T>
+      <T as="small" tone="inkSoft">
+        {to}
+      </T>
+    </View>
+  );
+}
+
 /** Makes a group of words and marks one thing to a screen reader, said as a sentence. */
 export const saidAs = (label: string) => ({
   accessible: true,
@@ -115,6 +129,7 @@ export const saidAs = (label: string) => ({
 const styles = StyleSheet.create({
   chart: { gap: space.m },
   row: { paddingVertical: space.m },
+  dates: { flexDirection: "row", justifyContent: "space-between", gap: space.m },
   toggle: { flexDirection: "row", alignItems: "center", gap: space.s, alignSelf: "flex-start" },
   toggleLabel: { flexShrink: 1 },
   unseen: { position: "absolute", width: 1, height: 1, overflow: "hidden" },

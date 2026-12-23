@@ -49,9 +49,9 @@ export function CheckInFlow({
     if (router.canGoBack()) router.back();
     else router.replace("/");
   };
-  const change = (next: CheckInDraft) => {
+  const change = (next: CheckInDraft, typing?: boolean) => {
     setDraft(next);
-    keeper.keep(next);
+    keeper.keep(next, typing);
   };
   const begin = (from: CheckInDraft) => {
     setDraft(from);
@@ -148,7 +148,7 @@ export function CheckInFlow({
           help={help}
           multiline
           value={note}
-          onChangeText={(text) => change({ ...draft, note: text })}
+          onChangeText={(text) => change({ ...draft, note: text }, true)}
         />
       </Flow>
     );
