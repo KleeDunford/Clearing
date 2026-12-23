@@ -196,10 +196,14 @@ export const today = {
       stuck: { title: "I'm stuck on one thing", detail: "Find a thought that helps" },
     } satisfies Record<(typeof HELP_NOW)[number]["kind"], { title: string; detail: string }>,
   },
-  /** When somebody has come by and hasn't been heard yet. `first` is "the robin". */
-  visitors: (first: string, count: number) =>
-    `${first.charAt(0).toUpperCase()}${first.slice(1)} ${count > 1 ? "and others have" : "has"} come by the clearing`,
-  links: { tools: "All tools", help: "Talk to someone", settings: "Settings" },
+  /** When somebody has come by and hasn't been heard yet. Each is like "the robin". */
+  visitors([first = "", second, ...others]: readonly string[]) {
+    const who = others.length ? `${first} and others` : second ? `${first} and ${second}` : first;
+    return `${who.charAt(0).toUpperCase()}${who.slice(1)} came by the clearing`;
+  },
+  /** At the top of the page, beside the date. */
+  help: "Help",
+  links: { tools: "All tools", settings: "Settings" },
 
   /** The one gentle suggestion about the roadmap. `habit` is the habit's title. */
   suggestion(reason: RoadmapSuggestion["reason"], habit: string) {

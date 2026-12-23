@@ -50,8 +50,13 @@ export const tools: {
       ],
     },
     {
-      title: "Looking back",
+      title: "How it's going",
       links: [
+        {
+          route: "/roadmap",
+          title: "Your roadmap",
+          detail: "The five habits, in the order you want them",
+        },
         {
           route: "/reflect/today",
           title: "Look back on today",

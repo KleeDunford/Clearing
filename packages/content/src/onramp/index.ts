@@ -1,4 +1,4 @@
-/** Words for the first run (`/welcome`), and for the roadmap wherever it is shown again. */
+/** Words for the first run (`/welcome`), and for the roadmap (`/roadmap`) it ends with. */
 import type {
   FIRST_SAFETY_ITEMS,
   FirstTry,
@@ -232,7 +232,13 @@ export const onramp = {
   roadmap: {
     title: "Your roadmap",
     body: "Five habits, one at a time. This is the one to start with.",
-    firstLabel: "First",
+    /** When it is opened again later. `building` is false once all five have become habits. */
+    again: (building: boolean) =>
+      building
+        ? "Five habits, one at a time. The open one is the one you're building now."
+        : "Five habits, and from what you've written down, all of them are becoming yours.",
+    /** Under a habit they have moved on from. */
+    settled: "This one is becoming a habit.",
     laterTitle: "Later, when you're ready",
     reasons: {
       incoming: "You said things keep coming in.",
@@ -245,11 +251,10 @@ export const onramp = {
     } satisfies Record<Exclude<RoadmapReason, "next">, string>,
     /** The line under a habit. The look-back starts tonight for everyone, wherever it sits. */
     why({ habit, reason }: RoadmapStep, first = false): string {
-      if (reason !== "next") return onramp.roadmap.reasons[reason];
-      if (first) return "This is a good place for anyone to start.";
-      return habit === "reflect"
-        ? "This one starts tonight too. It takes two minutes."
-        : "This one can wait its turn.";
+      const said = reason === "next" ? "" : onramp.roadmap.reasons[reason];
+      if (first) return said || "This is a good place for anyone to start.";
+      if (habit === "reflect") return `${said} This one starts tonight too.`.trim();
+      return said || "This one can wait its turn.";
     },
     habits: {
       reflect: {

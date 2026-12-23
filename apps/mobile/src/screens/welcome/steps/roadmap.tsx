@@ -3,7 +3,7 @@ import { onramp } from "@clearing/content/onramp";
 import { buildRoadmap, moveHabit } from "@clearing/core";
 import type { HabitKey, RoadmapStep } from "@clearing/core";
 import { Button } from "@/components";
-import { Path } from "../path";
+import { Path } from "@/screens/roadmap/path";
 import type { Step } from "./view";
 
 export const roadmap: Step = ({ draft, change, next }) => {
@@ -23,7 +23,7 @@ export const roadmap: Step = ({ draft, change, next }) => {
   return {
     title: words.title,
     help: words.body,
-    body: <Path steps={steps} onMove={move} />,
+    body: <Path steps={steps} now={steps[0]?.habit} tonight onMove={move} />,
     footer: <Button label={words.button} onPress={() => next()} />,
   };
 };

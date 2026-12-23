@@ -14,7 +14,7 @@ export function Visitors({ visits }: { visits: readonly Visit[] }) {
     <LinkRow
       first
       quiet
-      title={words.visitors(theVisitor(first.visitorId), visits.length)}
+      title={words.visitors([...new Set(visits.map((v) => theVisitor(v.visitorId)))])}
       left={<VisitorPortrait id={first.visitorId} size={56} />}
       onPress={() => router.navigate("/glade")}
     />

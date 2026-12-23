@@ -39,29 +39,20 @@ export function useLetGo() {
   return { answerIn, said };
 }
 
-export function LetGoAnswers({
-  sortId,
-  onAnswer,
-  main,
-}: {
-  sortId: Id;
-  onAnswer: AnswerLetGo;
-  /** The one big button on the screen, or a quieter place in a list. */
-  main?: boolean;
-}) {
+const ANSWERS = ["left", "tomorrow", "kept"] as const;
+
+/** Three answers that look alike: none of them is the one to give. */
+export function LetGoAnswers({ sortId, onAnswer }: { sortId: Id; onAnswer: AnswerLetGo }) {
   return (
     <View style={styles.answers}>
-      <Button
-        label={words.letGo.left}
-        kind={main ? "primary" : "secondary"}
-        onPress={() => onAnswer(sortId, "left")}
-      />
-      <Button
-        label={words.letGo.tomorrow}
-        kind="secondary"
-        onPress={() => onAnswer(sortId, "tomorrow")}
-      />
-      <Button label={words.letGo.kept} kind="secondary" onPress={() => onAnswer(sortId, "kept")} />
+      {ANSWERS.map((answer) => (
+        <Button
+          key={answer}
+          label={words.letGo[answer]}
+          kind="secondary"
+          onPress={() => onAnswer(sortId, answer)}
+        />
+      ))}
     </View>
   );
 }

@@ -65,7 +65,7 @@ const all = [
   (["wayNotClear", "cameIn", "noSpot", "hardToDecide"] as const).map((r) =>
     suggestion(r, "Practice letting go"),
   ),
-  [1, 2].map((count) => visitors("the robin", count)),
+  [1, 2, 3].map((n) => visitors(["the robin", "the fox", "the owl"].slice(0, n))),
   summary({ cameIn: ["a lamp", "", "two mugs", "a coat"], wentOut: ["papers"] }),
   summary({ cameIn: [], wentOut: [] }),
 ].flatMap(words);

@@ -3,7 +3,7 @@ import { onramp } from "@clearing/content/onramp";
 import { toOptions } from "@clearing/content/pause";
 import { canContinue, firstTryResult } from "@clearing/core";
 import type { FirstTry } from "@clearing/core";
-import { Button, ChoiceList, Field, RatingTen, T } from "@/components";
+import { Button, ChoiceList, Field, HelpLink, RatingTen, T } from "@/components";
 import { Enter } from "@/components/motion";
 import { now } from "@/services/clock";
 import { Drawing } from "../drawing";
@@ -112,12 +112,15 @@ export const tryRate: Step = ({ draft, change, next, skip }) => {
     title: words.title,
     help: words.question,
     body: (
-      <RatingTen
-        {...onramp.discomfort}
-        value={mine.end}
-        onChange={(end) => change({ firstTry: { ...mine, end } })}
-        label={words.question}
-      />
+      <>
+        <RatingTen
+          {...onramp.discomfort}
+          value={mine.end}
+          onChange={(end) => change({ firstTry: { ...mine, end } })}
+          label={words.question}
+        />
+        <HelpLink label={onramp.about.help} />
+      </>
     ),
     footer: <GoOn ready={canContinue(draft)} onNext={next} onSkip={skip} />,
   };

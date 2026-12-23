@@ -1,66 +1,86 @@
 import { onramp } from "@clearing/content/onramp";
 import type { HabitKey, RoadmapStep } from "@clearing/core";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Svg, { Line } from "react-native-svg";
 import { Button, Card, Icon, T, Tap } from "@/components";
 import { Enter } from "@/components/motion";
+import { useRoom } from "@/screens/today/use-room";
 import { radius, space, useTheme } from "@/theme";
 
 const words = onramp.roadmap;
 
-/** The five habits down the page, joined by a dotted path. The first one is open. */
+/**
+ * The five habits down the page, joined by a dotted path. The one being built now is open.
+ * Moving one up or down is reported as it happens.
+ */
 export function Path({
   steps,
+  now,
+  settled = [],
+  tonight,
   onMove,
 }: {
-  steps: RoadmapStep[];
+  steps: readonly RoadmapStep[];
+  /** The habit being built now. None once all five have become habits. */
+  now?: HabitKey;
+  /** Habits they have moved on from. */
+  settled?: readonly HabitKey[];
+  /** The first time it is shown: what to do tonight. Later, Today says what to do. */
+  tonight?: boolean;
   onMove: (habit: HabitKey, by: -1 | 1) => void;
 }) {
   const [ordering, setOrdering] = useState(false);
-  const [first, ...later] = steps;
-  if (!first) return null;
+  const at = steps.findIndex((s) => s.habit === now);
+  const last = steps.length - 1;
+  const line = (step: RoadmapStep) => {
+    // With all five settled, the line over the list has said it for each of them.
+    if (settled.includes(step.habit)) return now ? words.settled : null;
+    // "It can wait" is said once, by the heading.
+    if (tonight && step.habit === "reflect") return words.why(step);
+    return step.reason === "next" ? null : words.reasons[step.reason];
+  };
   return (
     <View style={styles.path}>
-      {ordering ? (
-        steps.map((step, i) => (
-          <Stop key={step.habit} n={i + 1} here={i === 0} last={i === steps.length - 1}>
-            <Movable
-              habit={step.habit}
-              onMove={onMove}
-              top={i === 0}
-              bottom={i === steps.length - 1}
-            />
-          </Stop>
-        ))
-      ) : (
-        <>
-          <Stop n={1} here>
-            <First step={first} />
-          </Stop>
-          <Stop>
-            <T as="label" tone="inkSoft" style={styles.later}>
-              {words.laterTitle}
-            </T>
-          </Stop>
-          {later.map((step, i) => (
-            <Enter key={step.habit} index={i + 2}>
-              <Stop n={i + 2} last={i === later.length - 1}>
-                <View style={styles.stop}>
-                  <T as="strong">{words.habits[step.habit].title}</T>
-                  {/* "It can wait" is said once, by the heading. */}
-                  {step.reason !== "next" || step.habit === "reflect" ? (
-                    <T as="small" tone="inkSoft">
-                      {words.why(step)}
-                    </T>
-                  ) : null}
-                </View>
+      {steps.map((step, i) => {
+        if (ordering)
+          return (
+            <Stop key={step.habit} n={i + 1} here={i === at} last={i === last}>
+              <Movable habit={step.habit} onMove={onMove} top={i === 0} bottom={i === last} />
+            </Stop>
+          );
+        if (i === at)
+          return (
+            <Fragment key={step.habit}>
+              <Stop n={i + 1} here last={i === last}>
+                <Open step={step} tonight={tonight} />
               </Stop>
-            </Enter>
-          ))}
-        </>
-      )}
+              {i < last && (
+                <Stop>
+                  <T as="label" tone="inkSoft" style={styles.later}>
+                    {words.laterTitle}
+                  </T>
+                </Stop>
+              )}
+            </Fragment>
+          );
+        const said = line(step);
+        return (
+          <Enter key={step.habit} index={i + 1}>
+            <Stop n={i + 1} last={i === last}>
+              <View style={styles.stop}>
+                <T as="strong">{words.habits[step.habit].title}</T>
+                {said ? (
+                  <T as="small" tone="inkSoft">
+                    {said}
+                  </T>
+                ) : null}
+              </View>
+            </Stop>
+          </Enter>
+        );
+      })}
       <Button
         label={ordering ? words.reorder.done : words.reorder.open}
         kind="quiet"
@@ -71,25 +91,30 @@ export function Path({
   );
 }
 
-/** The habit to start with: why this one, what it is, and what to do tonight. */
-function First({ step }: { step: RoadmapStep }) {
-  const { color, textScale } = useTheme();
+/** The habit to work on: why this one, what it is and, the first time, what to do tonight. */
+function Open({ step, tonight }: { step: RoadmapStep; tonight?: boolean }) {
+  const { color } = useTheme();
   // On a narrow page the words need the room the moon would take.
-  const roomy = useWindowDimensions().width / textScale >= 360;
+  const roomy = useRoom().width >= 360;
   const habit = words.habits[step.habit];
+  const why = tonight || step.reason !== "next" ? words.why(step, true) : null;
   return (
-    <Card style={styles.first}>
+    <Card style={styles.open}>
       <View style={styles.heading}>
         <T as="heading">{habit.title}</T>
-        <T as="small" tone="inkSoft">
-          {words.why(step, true)}
-        </T>
+        {why ? (
+          <T as="small" tone="inkSoft">
+            {why}
+          </T>
+        ) : null}
       </View>
       <T>{habit.what}</T>
-      <View style={[styles.tonight, { backgroundColor: color.goldWash }]}>
-        {roomy && <Icon name="moon" size={22} color={color.gold} />}
-        <T style={styles.words}>{habit.tonight}</T>
-      </View>
+      {tonight ? (
+        <View style={[styles.tonight, { backgroundColor: color.goldWash }]}>
+          {roomy && <Icon name="moon" size={22} color={color.gold} />}
+          <T style={styles.words}>{habit.tonight}</T>
+        </View>
+      ) : null}
     </Card>
   );
 }
@@ -195,7 +220,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   words: { flex: 1 },
-  first: { marginBottom: space.l },
+  open: { marginBottom: space.l },
   heading: { gap: space.xs },
   tonight: {
     flexDirection: "row",

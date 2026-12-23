@@ -6,6 +6,7 @@ import {
   applyLess,
   declineLess,
   needItLess,
+  profileOf,
   suggestRoadmapChange,
 } from "@clearing/core";
 import type { Change, Data, DateKey } from "@clearing/core";
@@ -27,7 +28,7 @@ interface Question {
   answer: (yes: boolean) => Change[];
 }
 
-/** One question at most. A change to the roadmap comes first: it can be about safety. */
+/** One question a day at most. A change to the roadmap comes first: it can be about safety. */
 function questionFor(data: Data, today: DateKey): Question | null {
   const change = suggestRoadmapChange(data, today);
   if (change) {
@@ -38,6 +39,7 @@ function questionFor(data: Data, today: DateKey): Question | null {
     const answer = (yes: boolean) => answerRoadmapSuggestion(store.getData(), change, yes, now());
     return { ...rest, body: detail, answer };
   }
+  if (profileOf(data).roadmapAskedOn === today) return null;
   const less = needItLess(data, today);
   if (!less) return null;
   const answer = (yes: boolean) => (yes ? applyLess : declineLess)(store.getData(), less, now());

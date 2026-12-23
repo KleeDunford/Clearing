@@ -1,12 +1,13 @@
 /** The first two screens: who it is for, and what it is. */
 import type { SpotName } from "@clearing/content";
 import { onramp } from "@clearing/content/onramp";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Button, HelpLink, T } from "@/components";
 import { Spot } from "@/components/art";
 import { GladePicture } from "@/screens/today/glade-picture";
 import { NotDurable } from "@/screens/today/not-durable";
-import { space, useTheme } from "@/theme";
+import { useRoom } from "@/screens/today/use-room";
+import { space } from "@/theme";
 import type { Step } from "./view";
 
 export const who: Step = ({ next }) => ({
@@ -37,9 +38,8 @@ export const about: Step = ({ draft, next }) => {
 const ART: SpotName[] = ["seedling", "hands", "notebook"];
 
 function Points({ points }: { points: { title: string; text: string }[] }) {
-  const { textScale } = useTheme();
   // With big words on a small phone, the words need the whole width.
-  const drawn = useWindowDimensions().width / textScale >= 340;
+  const drawn = useRoom().width >= 340;
   return (
     <View style={styles.points}>
       {points.map((point, i) => (

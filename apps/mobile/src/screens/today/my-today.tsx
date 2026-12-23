@@ -8,7 +8,7 @@ import { useData, useNow } from "@/data";
 import { space } from "@/theme";
 import { GladePicture } from "./glade-picture";
 import { useLetGo } from "./let-go";
-import { Links } from "./links";
+import { HelpCorner, Links } from "./links";
 import { MainAction } from "./main-action";
 import { MoreToDo } from "./more";
 import { NotDurable } from "./not-durable";
@@ -50,13 +50,17 @@ export function MyToday() {
   );
 }
 
-/** The top of the page, like a diary: the date, a greeting and one line. */
+/** The top of the page, like a diary: the date, a greeting and one line. Help sits in the corner. */
 function Greeting({ plan, date }: { plan: TodayPlan; date: string }) {
   return (
     <View style={styles.greeting}>
-      <T as="small" tone="inkQuiet">
-        {formatDate(date)}
-      </T>
+      <View style={styles.top}>
+        <T as="small" tone="inkQuiet" style={styles.date}>
+          {/* When it needs two lines, the number stays with its month. */}
+          {formatDate(date).replace(/ (?=\d+$)/, "\u00a0")}
+        </T>
+        <HelpCorner />
+      </View>
       <T as="display">
         {plan.mood === "done"
           ? wordsFor(plan.primary).title
@@ -70,4 +74,6 @@ function Greeting({ plan, date }: { plan: TodayPlan; date: string }) {
 const styles = StyleSheet.create({
   page: { gap: space.xl + 4 },
   greeting: { gap: space.xs },
+  top: { flexDirection: "row", alignItems: "center", gap: space.s },
+  date: { flex: 1 },
 });

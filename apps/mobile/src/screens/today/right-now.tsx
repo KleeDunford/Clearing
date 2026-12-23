@@ -17,15 +17,18 @@ const ICON: Record<Kind, IconName> = {
   stuck: "help-circle",
 };
 
-/** Help for this minute: always here, whatever the day looks like. One left half-way says so. */
+/**
+ * Help for this minute: always here, always under the same names, whatever the day looks like.
+ * One left half-way says so, and asks there whether to go on or start over.
+ */
 export function RightNow({ items }: { items: TodayPlan["helpNow"] }) {
   const data = useData();
   const router = useRouter();
   const { color } = useTheme();
   if (!items.length) return null;
   const halfway = {
-    tempted: draftOf(data, "pause") !== null && pauseWords.resume,
-    sort: draftOf(data, "sort") !== null && sortWords.resume,
+    tempted: draftOf(data, "pause") !== null && pauseWords.resume.title,
+    sort: draftOf(data, "sort") !== null && sortWords.resume.title,
     stuck: false,
   } as const;
   return (
@@ -41,16 +44,16 @@ export function RightNow({ items }: { items: TodayPlan["helpNow"] }) {
             <Tap
               key={kind}
               onPress={() => router.push(route)}
-              accessibilityLabel={half ? `${half.title}. ${half.carryOn}` : title}
+              accessibilityLabel={half ? `${title}. ${half}` : title}
               accessibilityHint={half ? undefined : detail}
               style={[styles.row, i > 0 && styles.ruled, { borderTopColor: color.line }]}
             >
               <Icon name={ICON[kind]} color={color.brand} />
               <View style={styles.words}>
-                <T as="strong">{half ? half.title : title}</T>
+                <T as="strong">{title}</T>
                 {half ? (
-                  <T as="label" tone="brand">
-                    {half.carryOn}
+                  <T as="small" tone="inkSoft">
+                    {half}
                   </T>
                 ) : null}
               </View>

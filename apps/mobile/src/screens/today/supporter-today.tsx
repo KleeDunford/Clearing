@@ -12,6 +12,7 @@ import { useData, useToday } from "@/data";
 import { LinkRow } from "@/screens/tools/link-row";
 import { space } from "@/theme";
 import { NotDurable } from "./not-durable";
+import { useRoom } from "./use-room";
 
 /** Today for someone who cares about a person who finds it hard to let go. */
 export function SupporterToday() {
@@ -90,9 +91,10 @@ function LessonCard({
   detail: string;
   children?: React.ReactNode;
 }) {
+  const drawn = useRoom().height >= 640;
   return (
     <Card style={styles.card}>
-      <Spot name={art} size={104} />
+      {drawn && <Spot name={art} size={104} />}
       <View style={styles.words}>
         {label ? (
           <T as="label" tone="brand">

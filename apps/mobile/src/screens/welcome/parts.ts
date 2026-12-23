@@ -27,7 +27,7 @@ export function openPart(draft: OnrampDraft): number {
     case "safety":
       return firstGap(FIRST_SAFETY_ITEMS, draft.safety);
     case "tryGuess":
-      return draft.firstTry ? 1 : 0;
+      return draft.firstTry?.thing.trim() ? 1 : 0;
     default:
       return 0;
   }
