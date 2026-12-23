@@ -1,4 +1,5 @@
 /** The word rules in docs/build/BRIEF.md §3, checked on every string in the practice tools. */
+import type { SortPile, SortSession } from "@clearing/core";
 import * as maybe from "../maybe";
 import * as notebook from "../notebook";
 import * as reframes from "../reframes";
@@ -11,13 +12,14 @@ const LATER = "2027-02-04";
 /** What each function says, for every way it can go. */
 const said: unknown[] = [
   pause.pauseWords.questions.helpsPurpose("cook dinner at the stove"),
-  pause.pauseWords.item.photoLabel(""),
-  pause.pauseWords.item.photoLabel("a lamp"),
+  notebook.photoWords.label(""),
+  notebook.photoWords.label("a lamp"),
   (
     [
       [null, 3],
       [8, 3],
       [5, 5],
+      [1, 1],
       [3, 6],
     ] as const
   ).map(([a, b]) => pause.pauseWords.urgeAgain.reply(a, b)),
@@ -29,7 +31,6 @@ const said: unknown[] = [
             outcome,
             practiceTrip,
             verdict,
-            place: verdict ? "online" : "shop",
             homeSpot: verdict ? "hall hook" : "",
             waitUntil: LATER,
           },
@@ -41,7 +42,7 @@ const said: unknown[] = [
   pause.outcomeOptions("trip"),
   pause.waitingWords.comesUp(LATER, TODAY),
   pause.waitingWords.done.longer("2027-01-06", TODAY),
-  (["first", "afterFirst", "again", "longer", "harder", "gentler", "easeIn"] as const).map(
+  (["first", "afterShort", "again", "longer", "harder", "gentler", "easeIn"] as const).map(
     (reason) => sort.suggestionLine({ category: "junkMail", minutes: 15, reason }),
   ),
   (
@@ -52,18 +53,20 @@ const said: unknown[] = [
       [3, null, null],
     ] as const
   ).flatMap(([predicted, peak, end]) =>
-    ([["letGo"], ["maybe"], ["keep"], []] as const).map((piles) =>
-      sort.sortFinish(
-        {
-          predicted,
-          peak,
-          end,
-          stoppedEarly: true,
-          letGoPlan: { way: "donate", when: LATER, done: false },
-          maybeBoxId: null,
-        },
-        piles,
-        TODAY,
+    ([["letGo"], ["maybe"], ["keep"], []] as const).flatMap((piles) =>
+      [true, false].map((early) =>
+        sort.sortFinish(
+          {
+            predicted,
+            peak,
+            end,
+            stoppedEarly: early,
+            letGoPlan: early ? { way: "donate", when: LATER, done: false } : null,
+            maybeBoxId: early ? "b" : null,
+          },
+          piles,
+          TODAY,
+        ),
       ),
     ),
   ),
@@ -83,7 +86,7 @@ const said: unknown[] = [
   maybe.maybeWords.opensOn(LATER),
   maybe.maybeWords.revisit.title("Cables"),
   reframes.evidenceLine({ kind: "easierThanGuessed", id: "s", area: "", predicted: 7, peak: 4 }),
-  reframes.evidenceLine({ kind: "cameDown", id: "s", area: "", peak: 8, end: 2 }),
+  reframes.evidenceLine({ kind: "cameDown", id: "s", area: "Hall shelf", peak: 8, end: 2 }),
   reframes.evidenceLine({ kind: "usuallyEasier", sessions: 5, easier: 4 }),
   reframes.evidenceLine({ kind: "boxNotNeeded", id: "b", label: "Cables", days: 35 }),
   reframes.evidenceLine({ kind: "pullShrank", id: "p", from: 8, to: 3 }),
@@ -135,7 +138,6 @@ test("every finish says the same thing was done well, whatever was chosen", () =
       {
         outcome,
         practiceTrip: false,
-        place: "shop",
         verdict: null,
         homeSpot: "",
         waitUntil: "2027-01-06",
@@ -145,5 +147,24 @@ test("every finish says the same thing was done well, whatever was chosen", () =
   const [left, waiting, took] = [finish("left"), finish("waiting"), finish("took")];
   expect(new Set([left[0], waiting[0], took[0]]).size).toBe(1);
   expect(new Set([left[1], waiting[1], took[1]]).size).toBe(3);
-  expect(waiting[1]).toContain("on your list tomorrow");
+  expect(waiting[1]).toContain("come up tomorrow");
+});
+
+test("a session ends the same way whatever was kept, and claims only what was set up", () => {
+  const session = { predicted: 5, peak: 4, end: 2, stoppedEarly: false } as const;
+  const plan = { way: "donate", when: "2027-01-06", done: false } as const;
+  const finish = (
+    piles: readonly SortPile[],
+    letGoPlan: SortSession["letGoPlan"],
+    maybeBoxId: string | null,
+  ) => sort.sortFinish({ ...session, letGoPlan, maybeBoxId }, piles, TODAY);
+  const kept = finish(["keep"], null, null);
+  const went = finish(["keep", "letGo"], plan, null);
+  expect(went.title).toBe(kept.title);
+  expect(went.body.slice(0, 2)).toEqual(kept.body.slice(0, 2));
+  expect(went.body).toHaveLength(kept.body.length);
+  expect(went.body[2]).toBe("The let-go pile: to donate, tomorrow.");
+  // They said there was a Maybe pile and finished there: no box was saved, so none is promised.
+  expect(finish(["maybe"], null, null).body.join(" ")).not.toContain("Maybe box");
+  expect(finish(["maybe"], null, "b").body.join(" ")).toContain("Maybe box");
 });

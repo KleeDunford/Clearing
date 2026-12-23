@@ -25,6 +25,7 @@ import {
 import type { SortDraft } from ".";
 
 const NOW = new Date("2027-01-05T15:00:00").getTime();
+const TODAY = "2027-01-05";
 
 const rewarded = jest.fn();
 jest.mock("../glade", () => ({
@@ -44,7 +45,7 @@ test("the short way: where, guess, sort, how it was, done", () => {
   let d = start();
   expect(sortStep(d)).toBe("area");
   d = sortNext(d, NOW);
-  expect(canContinueSort(d)).toBe(false);
+  expect(canContinueSort(d, TODAY)).toBe(false);
   d = sortNext({ ...d, predicted: 6 }, NOW);
   expect(sortStep(d)).toBe("sorting");
   d = sortNext(d, NOW + 3 * MINUTE_MS);
@@ -70,7 +71,6 @@ test("the plan and the Maybe box appear only when there is something for them", 
     "maybe",
     "done",
   ]);
-  expect(sortSteps(start({ firstTry: true }))).not.toContain("notes");
 });
 
 test("the plan and the Maybe box come filled in, and skipping leaves them out", () => {
@@ -96,6 +96,25 @@ test("the plan and the Maybe box come filled in, and skipping leaves them out", 
   expect(saveSort(emptyData(), skipped, NOW)[0]?.value).toMatchObject({ letGoPlan: null });
 });
 
+test("a plan and a box need a real date, or none at all", () => {
+  const plan = (when: string) => start({ plan: { way: "donate", when } });
+  expect(canContinueSort(plan(TODAY), TODAY, "plan")).toBe(true);
+  expect(canContinueSort(plan(""), TODAY, "plan")).toBe(false);
+  const box = (revisitOn: string) => start({ maybe: { label: "", where: "", revisitOn } });
+  expect(canContinueSort(box("2027-01-06"), TODAY, "maybe")).toBe(true);
+  expect(canContinueSort(box(TODAY), TODAY, "maybe")).toBe(false);
+  expect(canContinueSort(start(), TODAY, "maybe")).toBe(true);
+});
+
+test("everything skipped but the guess is still a session, and an unnamed box is still a box", () => {
+  const bare = saveSort(emptyData(), start({ predicted: 0 }), NOW);
+  expect(bare).toHaveLength(1);
+  expect(bare[0]?.value).toMatchObject({ area: "", peak: null, end: null, actualSeconds: 0 });
+  const maybe = { label: " ", where: "", revisitOn: "2027-02-04" };
+  const boxed = saveSort(emptyData(), start({ predicted: 0, piles: ["maybe"], maybe }), NOW);
+  expect(boxed[1]?.value).toMatchObject({ label: "", revisitOn: "2027-02-04" });
+});
+
 test("saving again corrects the same records, even after the pile has gone", () => {
   const d = start({
     predicted: 5,
@@ -106,6 +125,7 @@ test("saving again corrects the same records, even after the pile has gone", () 
   let data = applyChanges(emptyData(), saveSort(emptyData(), d, NOW));
   expect(openLetGoPlans(data)).toHaveLength(1);
   data = applyChanges(data, markLetGoDone(data, d.id, NOW));
+  expect(markLetGoDone(data, d.id, NOW + DAY_MS)).toEqual([]);
   data = applyChanges(data, saveSort(data, { ...d, hardest: "The blue one" }, NOW + 1));
   expect(list(data, "sorts")).toHaveLength(1);
   expect(list(data, "maybeBoxes")).toHaveLength(1);
@@ -177,6 +197,7 @@ test("going back from the sorting stops the clock, and coming again carries on",
 
 /* -------------------------------------------------------------- what comes next */
 
+/** Every one of these had a peak of 7: high, and not what decides. */
 function history(...sessions: [SortCategory, number, number | null, boolean?][]): Data {
   return applyChanges(
     emptyData(),
@@ -189,7 +210,7 @@ function history(...sessions: [SortCategory, number, number | null, boolean?][])
         category,
         plannedMinutes,
         stoppedEarly,
-        peak: 9,
+        peak: end === null ? null : 7,
         end,
       } as SortSession);
     }),
@@ -202,7 +223,12 @@ const next = (data: Data, now = NOW) => {
 
 test("the first session is two minutes of rubbish, and the next is ten", () => {
   expect(next(emptyData())).toEqual(["rubbish", 2, "first"]);
-  expect(next(history(["kitchen", 2, 5]))).toEqual(["kitchen", 10, "afterFirst"]);
+  expect(next(history(["kitchen", 2, 4]))).toEqual(["kitchen", 10, "afterShort"]);
+  expect(next(history(["kitchen", 2, null]))).toEqual(["kitchen", 10, "afterShort"]);
+  // The welcome's try is with one thing of any kind. After it, the easiest kind.
+  expect(next(history(["mixed", 2, 2]))).toEqual(["rubbish", 10, "afterShort"]);
+  // It didn't settle, so nothing gets longer yet.
+  expect(next(history(["kitchen", 2, 6]))).toEqual(["kitchen", 2, "again"]);
 });
 
 test("one step at a time, after two bearable endings at the same step", () => {
@@ -248,6 +274,13 @@ test("a very hard one is followed by a kinder one, shorter first, and never by a
   expect(next(history(["rubbish", 2, 10]))).toEqual(["rubbish", 2, "gentler"]);
   expect(next(history(["gifts", 2, 10]))).toEqual(["papers", 2, "gentler"]);
   expect(next(history(["mixed", 10, 9]))).toEqual(["rubbish", 10, "gentler"]);
+  // They gave the hardest moment and no ending: go by that.
+  const [peakOnly] = saveSort(
+    emptyData(),
+    start({ category: "papers", minutes: 25, predicted: 5, peak: 9 }),
+    NOW,
+  );
+  expect(next(applyChanges(emptyData(), [peakOnly!]))).toEqual(["papers", 15, "gentler"]);
 });
 
 test("after a long time away the next one is short", () => {

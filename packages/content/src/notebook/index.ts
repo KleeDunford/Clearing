@@ -1,6 +1,23 @@
 /** Every word on the Notebook screen: memories, own reframes, personal rules, thank-you notes. */
 import type { OwnWords } from "@clearing/core";
 
+/** Around any photo of a thing: a memory here, or a thing in a Pause. */
+export const photoWords = {
+  add: "Add a photo",
+  take: "Take a photo",
+  choose: "Choose one you have",
+  remove: "Remove the photo",
+  /** Always shown where a photo is added. */
+  note: "Photos stay on this device. They aren't in your backups, so they won't move to a new phone.",
+  label: (item: string) => (item ? `Your photo of ${item}` : "Your photo"),
+  missing: "The photo isn't on this device.",
+  denied:
+    "The camera is turned off for Clearing. You can choose a photo you have, or turn the camera on in Settings.",
+  openSettings: "Open Settings",
+  full: "There's no room left here for the photo. Your words will still be saved.",
+  unreadable: "That photo couldn't be added. You can try another, or go on without one.",
+};
+
 const confirmDelete = {
   title: "Take this out?",
   body: "It will be gone from your notebook. You can't undo this.",
@@ -26,12 +43,6 @@ export const notebookWords = {
     itemPlaceholder: "For example, Mom's saucepan",
     sentenceLabel: "One sentence about it",
     sentencePlaceholder: "For example, soup every Sunday, windows steamed up",
-    photoAdd: "Add a photo",
-    photoRemove: "Remove the photo",
-    photoNote:
-      "Photos stay on this device. They aren't in your backups, so they won't move to a new phone.",
-    photoLabel: (item: string) => (item ? `Your photo of ${item}` : "Your photo"),
-    photoMissing: "The photo is on another device.",
     missing: "Add a photo or a few words to save this.",
     confirmDelete: {
       ...confirmDelete,

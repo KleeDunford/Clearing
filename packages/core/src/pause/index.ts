@@ -7,9 +7,10 @@
  */
 import { applyChanges, list, makeId, put } from "../data";
 import { rewardPractice } from "../glade";
+import { canAskOn } from "../maybe";
 import { rankReframes } from "../reframes";
 import type { ReframeCard } from "../reframes";
-import { addDays, isDateKey, journalDateFor } from "../time";
+import { addDays, journalDateFor } from "../time";
 import type {
   Change,
   Data,
@@ -132,10 +133,13 @@ export const pauseProgress = (draft: PauseDraft): number =>
   progressOf(pauseSteps(draft), draft.trail);
 
 /** Every question can be skipped. The one thing a Pause needs is the choice at the end. */
-export function canContinuePause(draft: PauseDraft, step: PauseStep = pauseStep(draft)): boolean {
+export function canContinuePause(
+  draft: PauseDraft,
+  today: DateKey,
+  step: PauseStep = pauseStep(draft),
+): boolean {
   if (step !== "choice") return true;
-  if (draft.outcome !== "waiting") return draft.outcome !== null;
-  return isDateKey(draft.waitUntil) && draft.waitUntil > journalDateFor(draft.startedAt);
+  return draft.outcome === "waiting" ? canAskOn(draft.waitUntil, today) : draft.outcome !== null;
 }
 
 export const pauseNext = (draft: PauseDraft): PauseDraft => ({
@@ -183,12 +187,12 @@ const ROUTE_FOR: Record<Place, Route> = {
   home: "bought",
   other: "bought",
 };
-/** How it would come in. */
-export const routeOf = (draft: Pick<PauseDraft, "place" | "route">): Route =>
-  draft.route ?? ROUTE_FOR[draft.place ?? "other"];
-/** A shop means bought and a curb means found. These two places don't say, so the screen asks. */
+/** A store means bought and a curb means found. These don't say (online has giveaways), so ask. */
 export const asksRoute = (draft: Pick<PauseDraft, "place">): boolean =>
-  draft.place === "home" || draft.place === "other";
+  draft.place === "online" || draft.place === "home" || draft.place === "other";
+/** How it would come in. Their answer, unless they have since picked a place that settles it. */
+export const routeOf = ({ place, route }: Pick<PauseDraft, "place" | "route">): Route =>
+  (place === null || asksRoute({ place }) ? route : null) ?? ROUTE_FOR[place ?? "other"];
 
 /** The spot step is the "where would it live" question, so the questions step asks the other four. */
 export const PAUSE_QUESTIONS: readonly PauseQuestionId[] = [
@@ -235,7 +239,7 @@ const AGAINST: Partial<Record<PauseQuestionId, Reasons>> = {
 
 /**
  * A suggestion, always theirs to change. Needed: there is a use for it soon, a place for it, and
- * nothing like it at home. Not needed: two or more answers point away from it. Otherwise, in
+ * they haven't said there is one like it at home. Not needed: two or more answers point away from it. Otherwise, in
  * between. Unsure and skipped answers count for neither side. The numbers are guesses, not tested.
  */
 export function suggestVerdict(answers: Partial<Record<PauseQuestionId, PauseAnswer>>): {
@@ -322,10 +326,10 @@ export function savePause(data: Data, draft: PauseDraft, now: Ms): Change[] {
   return [...saved, ...rewardPractice(applyChanges(data, saved), now)];
 }
 
-/** "$1,250.50" to 1250.5. Null for anything that is not a price. */
+/** "$1,250.50" to 1250.5. Null for anything that is not a price, "12,50" included. */
 export function parsePrice(text: string): number | null {
-  const plain = text.replace(/[$,\s]/g, "");
-  return /^\d{1,7}(\.\d{0,2})?$/.test(plain) ? Number(plain) : null;
+  const plain = text.replace(/[$\s]/g, "").replace(/,(?=\d{3}(\D|$))/g, "");
+  return /^(\d{1,7}(\.\d{0,2})?|\.\d{1,2})$/.test(plain) ? Number(plain) : null;
 }
 
 /* ------------------------------------------------------------- the waiting list */
@@ -344,10 +348,13 @@ export function waitingList(data: Data, today: DateKey): WaitingThing[] {
     .map((pause) => ({ pause, due: until(pause) <= today }));
 }
 
-/** What they decided in the end. Leaving it and getting it are the same kind of answer. */
+/**
+ * What they decided in the end. Leaving it and getting it are the same kind of answer. `updatedAt`
+ * is then the day it was decided, so giving the same answer twice changes nothing.
+ */
 export function resolveWaiting(data: Data, id: Id, result: "left" | "took", now: Ms): Change[] {
   const pause = data.pauses[id];
-  if (pause?.outcome !== "waiting") return [];
+  if (pause?.outcome !== "waiting" || pause.waitResult === result) return [];
   return [put("pauses", { ...pause, waitResult: result, updatedAt: now })];
 }
 

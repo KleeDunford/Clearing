@@ -9,7 +9,7 @@ export const neededLabels: Labels<"no" | "yes"> = {
 };
 export const nextLabels: Labels<MaybeAnswer["next"]> = {
   letGo: { label: "Let it go", detail: "You can leave it taped shut." },
-  keptSome: { label: "Keep some of it", detail: "Take out what you want. The rest can go." },
+  keptSome: { label: "Keep what I want", detail: "Some of it or all of it. The rest can go." },
   waitMore: { label: "Wait a while longer", detail: "Pick another date." },
 };
 
@@ -24,7 +24,7 @@ export const maybeWords = {
   opensOn: (date: DateKey) => `Comes up ${formatDate(date)}`,
   outcome: {
     letGo: "You let it go",
-    keptSome: "You kept some of it",
+    keptSome: "You kept what you wanted",
     waitMore: "Waiting a while longer",
   } satisfies Record<MaybeAnswer["next"], string>,
   empty: {
@@ -87,15 +87,15 @@ export function maybeFinish(
     };
   if (outcome === "keptSome")
     return {
-      title: "You kept what you want",
+      title: "You kept what you wanted",
       body: neededAnything
-        ? "Some of it turned out to be useful, and now you know which. Give those things a place to live."
-        : `${without}, and there were still things in it you want. Give them a place to live.`,
+        ? "Some of it turned out to be useful, and now you know which. The next step is a place for it to live."
+        : `${without}, and you still want it around. That's a good enough reason. The next step is a place for it to live.`,
     };
   return {
     title: "You decided",
     body: neededAnything
-      ? "You used something from it, and you're ready for the rest to go. Pick a day for it to leave."
+      ? "You used something from it, and the rest can go. It can leave whenever suits you."
       : `${without}. Nobody told you that. You found it out for yourself.`,
   };
 }

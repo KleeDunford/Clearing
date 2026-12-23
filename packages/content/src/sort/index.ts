@@ -10,7 +10,7 @@ import type {
   SortSuggestion,
   WayOut,
 } from "@clearing/core";
-import { onDay } from "../pause";
+import { flowWords, onDay } from "../pause";
 import type { Labels } from "../pause";
 
 /* ------------------------------------------------------------- lists of choices */
@@ -40,7 +40,7 @@ export const wayLabels: Labels<WayOut> = {
   giveTo: { label: "Give it to someone" },
   recycle: { label: "Recycle it" },
   bin: { label: "Put it in the trash" },
-  sell: { label: "Sell it", detail: "If it hasn't sold by that day, donate it." },
+  sell: { label: "Sell it", detail: "If it hasn't sold by that day, you can donate it." },
   return: { label: "Take it back to the store" },
 };
 /** The same six, after "The let-go pile:". */
@@ -60,14 +60,14 @@ export function suggestionLine({ category, minutes, reason }: SortSuggestion): s
   switch (reason) {
     case "first":
       return "Start tiny: two minutes, with things that carry the least feeling.";
-    case "afterFirst":
-      return "You've had your first try. Ten minutes is a good next size.";
+    case "afterShort":
+      return "You've done the two-minute one. Ten minutes is a good next size.";
     case "again":
-      return "The same again is a good plan. Things settle when you repeat them.";
+      return "The same again is a good plan. Things tend to settle when you repeat them.";
     case "longer":
-      return `Your last two ended fairly calm. If you like, try ${minutesLabel(minutes)} this time.`;
+      return `The last two like this ended fairly calm. If you like, try ${minutesLabel(minutes)} this time.`;
     case "harder":
-      return `Your last two ended fairly calm. If you like, try something with a bit more feeling in it: ${kind}.`;
+      return `The last two like this ended fairly calm. If you like, the next kind to try is ${kind}.`;
     case "gentler":
       return "Last time was a hard one, so here's something gentler. That isn't going backward.";
     case "easeIn":
@@ -78,24 +78,9 @@ export function suggestionLine({ category, minutes, reason }: SortSuggestion): s
 /* --------------------------------------------------------------------- the steps */
 
 export const sortWords = {
+  ...flowWords,
   name: "Sort a small area",
-  resume: {
-    title: "You have a session open",
-    body: "You stopped part of the way through. You can pick it up where you were, or start a new one.",
-    carryOn: "Pick it up",
-    startAgain: "Start a new one",
-  },
-  close: {
-    title: "Stop here?",
-    body: "Nothing is saved yet. You can keep your place and come back, or leave without saving.",
-    keep: "Keep my place",
-    leave: "Leave without saving",
-    stay: "Carry on",
-  },
-
-  next: "Next",
-  skip: "Skip",
-  progress: (step: number, steps: number) => `Step ${step} of ${steps}`,
+  resume: { ...flowWords.resume, title: "You have a session open" },
 
   area: {
     title: "Pick one small area",
@@ -128,7 +113,7 @@ export const sortWords = {
     tips: [
       "For each thing you keep, ask where it will live.",
       "If it's the same kind of thing as the last one, use the same answer.",
-      "If you go round in circles on something, it's a Maybe. Put it in the box and move on.",
+      "If you go around in circles on something, it's a Maybe. Put it in the box and move on.",
       "Feeling bad for a while is normal. It tends to rise, and then ease.",
     ],
     timeLabel: "Time so far",
@@ -139,7 +124,7 @@ export const sortWords = {
     pauseTime: "Pause the time",
     startTime: "Start the time again",
     /** Appears quietly once the planned time has gone by. No sound. */
-    timeReached: "You've done the time you picked. Stop here, or carry on if you want to.",
+    timeReached: "You've done the time you picked. Stop here, or keep going if you want to.",
     anyTime: "You can stop at any point. A short session counts the same as a long one.",
     stuck: "I'm stuck on one thing",
     done: "I'm done sorting",
@@ -176,6 +161,7 @@ export const sortWords = {
     tomorrow: "Tomorrow",
     week: "In a week",
     ownDate: "Pick a day",
+    dateError: "Pick a day, or choose no plan for now.",
     next: "Save the plan",
     skip: "No plan for now",
   },
@@ -196,7 +182,7 @@ export function gapLine({ predicted, peak, end, easierBy, fellBy }: DiscomfortGa
     return `You guessed ${predicted}. The hardest moment was ${peak}, so it was easier than you expected.${landed}`;
   if (easierBy === 0)
     return `You guessed ${predicted}, and the hardest moment was ${peak}.${landed}`;
-  return `You guessed ${predicted}, and it got up to ${peak}. That was a hard one, and you stayed with it.${landed}`;
+  return `You guessed ${predicted}, and it got up to ${peak}. It was harder than you expected, and that's worth knowing.${landed}`;
 }
 
 type Finished = Pick<
@@ -204,7 +190,7 @@ type Finished = Pick<
   "predicted" | "peak" | "end" | "stoppedEarly" | "letGoPlan" | "maybeBoxId"
 >;
 
-/** The last screen. What was kept and what was let go are written with the same care. */
+/** The last screen. It opens the same way whatever was kept or let go, then says what comes next. */
 export function sortFinish(
   session: Finished,
   piles: readonly SortPile[],
@@ -212,34 +198,41 @@ export function sortFinish(
 ): { title: string; body: string[]; offerHelp: boolean } {
   const gap = discomfortGap(session);
   const stillHard = isStillHard(session.end);
-  const body = [pilesLine(piles)];
+  const body = [
+    session.stoppedEarly
+      ? "You picked one small area, you sorted, and you stopped when you were ready. That's the practice."
+      : "You picked one small area, and you sorted. That's the practice.",
+  ];
   if (gap) body.push(gapLine(gap));
-  if (session.stoppedEarly)
-    body.push("You stopped when you were ready to. A short session counts the same as a long one.");
-  if (session.letGoPlan)
-    body.push(
-      `The let-go pile: ${wayPhrase[session.letGoPlan.way]}, ${onDay(session.letGoPlan.when, today)}.`,
-    );
+  body.push(...pileLines(session, piles, today));
   if (stillHard)
     body.push(
       "Be easy on yourself now: something warm to drink, or someone to call. Next time can be smaller.",
     );
   return {
-    title: stillHard ? "That was hard, and you did it" : "That's a session done",
+    title: stillHard ? "That was hard, and you did it" : "That's enough for today",
     body,
     offerHelp: stillHard,
   };
 }
 export const isStillHard = (end: Rating10 | null): boolean => end !== null && end >= VERY_HARD_END;
 
-function pilesLine(piles: readonly SortPile[]): string {
-  if (piles.includes("letGo"))
-    return "You decided, one thing at a time, and some of it is on its way somewhere new.";
-  if (piles.includes("maybe"))
-    return "You sorted, and the things you weren't sure about have a place to wait. That's a decision too.";
-  if (piles.includes("keep"))
-    return "You decided, one thing at a time, and it's staying. Deciding is the practice, whichever way it goes.";
-  return "You sat down with something hard, and you sorted. That's the practice.";
+function pileLines(
+  { letGoPlan, maybeBoxId }: Finished,
+  piles: readonly SortPile[],
+  today: DateKey,
+): string[] {
+  const lines: string[] = [];
+  if (letGoPlan)
+    lines.push(`The let-go pile: ${wayPhrase[letGoPlan.way]}, ${onDay(letGoPlan.when, today)}.`);
+  else if (piles.includes("letGo")) lines.push("The let-go pile can leave whenever suits you.");
+  if (maybeBoxId)
+    lines.push("The Maybe box will come up on its day. You don't have to remember it.");
+  else if (piles.includes("maybe"))
+    lines.push("Some of it is still a maybe. Not knowing yet is an answer too.");
+  if (!lines.length && piles.includes("keep"))
+    lines.push("What you kept, you kept on purpose. That's deciding too.");
+  return lines;
 }
 export const sortFinishDone = "Done";
 

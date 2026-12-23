@@ -1,6 +1,6 @@
 /**
  * What to sort next: graded practice on the person's own numbers (F11, F14). It goes up one small
- * step after two sessions ended bearable, down one after a very hard one, and otherwise stays.
+ * step after two sessions like it ended bearable, down one after a very hard one, and else stays.
  * It is an offer. They can pick anything, and the next offer follows from what they picked.
  *
  * Every number and the order of the ladder are guesses, not tested.
@@ -30,7 +30,7 @@ export const SORT_MINUTES = [10, 15, 25] as const;
 /** Discomfort at the end of a session, 0 to 10. The peak can be high: coming down is the point. */
 export const BEARABLE_END = 4;
 export const VERY_HARD_END = 8;
-/** Bearable sessions in a row, at the same step, before the next step is offered. */
+/** The latest ones at a step that have to end bearable before the next step is offered. */
 export const SESSIONS_TO_STEP_UP = 2;
 /** After this long away, start with a short one. */
 export const EASE_IN_AFTER_DAYS = 30;
@@ -39,8 +39,8 @@ const LONGER_FROM: Record<number, number> = { 10: 1, 15: 4 };
 
 export type SuggestionReason =
   | "first"
-  /** The first try is behind them. */
-  | "afterFirst"
+  /** The two-minute one is behind them. */
+  | "afterShort"
   | "again"
   | "longer"
   | "harder"
@@ -62,9 +62,15 @@ export function suggestSession(data: Data, now: Ms): SortSuggestion {
 
   const { category, plannedMinutes: minutes } = last;
   const rung = SORT_LADDER.indexOf(category);
-  if ((last.end ?? 0) >= VERY_HARD_END) return { ...stepDown(rung, minutes), reason: "gentler" };
-  if (minutes < SORT_MINUTES[0])
-    return { category, minutes: SORT_MINUTES[0], reason: "afterFirst" };
+  // With no rating for the end, the hardest moment is the best there is to go on.
+  const landed = last.end ?? last.peak ?? 0;
+  if (landed >= VERY_HARD_END) return { ...stepDown(rung, minutes), reason: "gentler" };
+  if (minutes < SORT_MINUTES[0]) {
+    if (landed > BEARABLE_END) return { category, minutes, reason: "again" };
+    // The try in the welcome is with any one thing. A first real session starts with the easiest kind.
+    const kind = SORT_LADDER[Math.max(rung, 0)] ?? category;
+    return { category: kind, minutes: SORT_MINUTES[0], reason: "afterShort" };
+  }
   if (now - last.createdAt > EASE_IN_AFTER_DAYS * DAY_MS)
     return { category, minutes: SORT_MINUTES[0], reason: "easeIn" };
 

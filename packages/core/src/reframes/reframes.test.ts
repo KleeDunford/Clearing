@@ -1,4 +1,5 @@
 import { applyChanges, emptyData, put } from "../data";
+import { DAY_MS } from "../time";
 import type { Data, MaybeBox, PauseRecord, SortSession } from "../types";
 import {
   addMemory,
@@ -113,6 +114,14 @@ test("what helped before comes back; the rest changes; the same input gives the 
       .filter((id) => first.includes(id)),
   ).toEqual([]);
 
+  // Even when a card is the only one that fits, it does not lead twice running.
+  const fits = [...plain, card("mem", { beliefs: ["memory"] })];
+  const again = withData(pause(1, { reframesSeen: ["mem"] }));
+  const lead = (d: Data) =>
+    ids(rankReframes(fits, d, { moment: "any", beliefs: ["memory"] })).slice(0, 3);
+  expect(lead(emptyData())[0]).toBe("mem");
+  expect(lead(again)).not.toContain("mem");
+
   const helped = withData(pause(1, { reframeHelped: "d" }), sort(1, { reframeHelped: "d" }));
   expect(ids(rankReframes(plain, helped, wish))[0]).toBe("d");
   expect(reframesThatHelped(helped)).toEqual([{ id: "d", times: 2 }]);
@@ -156,6 +165,12 @@ test("evidence is true, comes from them, and stays quiet when it would hurt", ()
   expect(kinds(mine, "pause")).toEqual(["pullShrank", "leftBehind", "boxNotNeeded"]);
   expect(kinds(mine, "sort")).toEqual(["easierThanGuessed", "boxNotNeeded"]);
   expect(ownEvidence(mine, TODAY, "pause")[1]).toMatchObject({ item: "Lamp", days: 35 });
+
+  // Waited on in December, left yesterday: it has not been gone for five weeks.
+  const waited = (updatedAt: number) =>
+    withData(pause(1, { item: "Kite", outcome: "waiting", waitResult: "left", updatedAt }));
+  expect(ownEvidence(waited(NOW - DAY_MS), TODAY)).toEqual([]);
+  expect(ownEvidence(waited(NOW - 20 * DAY_MS), TODAY)).toMatchObject([{ days: 20 }]);
 });
 
 test("own words and memories can be added, changed and taken out", () => {

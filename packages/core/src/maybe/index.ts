@@ -3,7 +3,7 @@
  * once whether anything was needed from it. Whatever the answer, it is the person's own evidence.
  */
 import { list, put } from "../data";
-import { addDays, journalDateFor } from "../time";
+import { addDays, isDateKey, journalDateFor } from "../time";
 import type { Change, Data, DateKey, Id, MaybeBox, Ms } from "../types";
 
 /** Long enough to find out, short enough to remember. A guess, and always adjustable. */
@@ -11,8 +11,12 @@ export const MAYBE_DAYS = 30;
 export const maybeRevisitDate = (today: DateKey, days = MAYBE_DAYS): DateKey =>
   addDays(today, days);
 
+/** A day to be asked on has to be a real one, after today. For every "Pick a day" (Pause, too). */
+export const canAskOn = (date: DateKey | null, today: DateKey): date is DateKey =>
+  isDateKey(date) && date > today;
+
 export interface NewMaybeBox {
-  /** From `makeId`. Creating a box again with the same id updates it. */
+  /** From `makeId`. Creating a box again with the same id edits it: what is left out stays. */
   id: Id;
   label: string;
   where?: string;
@@ -34,9 +38,9 @@ export function createMaybeBox(data: Data, input: NewMaybeBox, now: Ms): Change[
     updatedAt: now,
     journalDate,
     label: input.label.trim(),
-    where: input.where?.trim() ?? "",
-    revisitOn: input.revisitOn ?? maybeRevisitDate(journalDate),
-    sortId: input.sortId ?? null,
+    where: input.where?.trim() ?? before?.where ?? "",
+    revisitOn: input.revisitOn ?? before?.revisitOn ?? maybeRevisitDate(journalDate),
+    sortId: input.sortId ?? before?.sortId ?? null,
   };
   return [put("maybeBoxes", box)];
 }
@@ -72,12 +76,14 @@ export function revisitMaybeBox(data: Data, id: Id, answer: MaybeAnswer, now: Ms
   const box = data.maybeBoxes[id];
   if (!box) return [];
   const wait = answer.next === "waitMore";
+  // Someone who used something from it at an earlier look is never told they needed nothing.
+  const neededBefore = box.outcome === "waitMore" && box.neededAnything === true;
   return [
     put("maybeBoxes", {
       ...box,
       updatedAt: now,
       revisitedAt: now,
-      neededAnything: answer.needed,
+      neededAnything: answer.needed || neededBefore,
       outcome: answer.next,
       revisitOn: wait ? (answer.revisitOn ?? maybeRevisitDate(journalDateFor(now))) : box.revisitOn,
       note: answer.note?.trim() ?? box.note,

@@ -9,11 +9,11 @@ import { daysBetween, journalDateFor } from "../time";
 import type { Data, DateKey, Id } from "../types";
 
 export type Evidence =
-  /** The last session was easier than they guessed. */
+  /** The last session they rated was easier than they guessed. */
   | { kind: "easierThanGuessed"; id: Id; area: string; predicted: number; peak: number }
-  /** The last session was as hard as they guessed or harder, and it came down by the end. */
+  /** The last one they rated was as hard as they guessed or harder, and came down by the end. */
   | { kind: "cameDown"; id: Id; area: string; peak: number; end: number }
-  /** Most of their recent sessions were easier than they guessed. */
+  /** Most of the recent sessions they rated were easier than they guessed. */
   | { kind: "usuallyEasier"; sessions: number; easier: number }
   /** A Maybe box they needed nothing from. */
   | { kind: "boxNotNeeded"; id: Id; label: string; days: number }
@@ -80,13 +80,14 @@ function pullShrank(data: Data): Evidence[] {
 function leftBehind(data: Data, today: DateKey): Evidence[] {
   const left = list(data, "pauses")
     .reverse()
-    .find(
-      (p) =>
-        (p.outcome === "left" || p.waitResult === "left") &&
-        p.item !== "" &&
-        daysBetween(p.journalDate, today) >= LONG_ENOUGH_TO_FORGET,
-    );
-  if (!left) return [];
-  const days = daysBetween(left.journalDate, today);
-  return [{ kind: "leftBehind", id: left.id, item: left.item, days }];
+    .flatMap((p) => {
+      if (!p.item || (p.outcome !== "left" && p.waitResult !== "left")) return [];
+      // A thing they waited on was left on the day they decided, not the day they saw it.
+      const on = p.waitResult ? journalDateFor(p.updatedAt) : p.journalDate;
+      return [{ id: p.id, item: p.item, days: daysBetween(on, today) }];
+    });
+  const [latest] = left
+    .filter((l) => l.days >= LONG_ENOUGH_TO_FORGET)
+    .sort((a, b) => a.days - b.days);
+  return latest ? [{ kind: "leftBehind", ...latest }] : [];
 }

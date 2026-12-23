@@ -13,6 +13,7 @@ import {
   pauseSteps,
   pauseToChoice,
   resolveWaiting,
+  routeOf,
   savePause,
   suggestVerdict,
   waitDates,
@@ -23,6 +24,7 @@ import type { PauseDraft } from ".";
 
 const NOW = new Date("2027-01-05T15:00:00").getTime();
 const LATER = NOW + 60_000;
+const TODAY = "2027-01-05";
 
 const reached = jest.fn();
 jest.mock("../glade", () => ({
@@ -47,9 +49,9 @@ const NEEDED = { useSoon: "yes", whereLive: "yes", alreadyHave: "no" } as const;
 test("quick is three short steps, and none of them has to be answered", () => {
   const draft = newPauseDraft(NOW, "a");
   expect(walk(draft)).toEqual(["item", "spot", "choice", "done"]);
-  expect(canContinuePause(draft, "item")).toBe(true);
-  expect(canContinuePause(draft, "spot")).toBe(true);
-  expect(canContinuePause(draft, "choice")).toBe(false);
+  expect(canContinuePause(draft, TODAY, "item")).toBe(true);
+  expect(canContinuePause(draft, TODAY, "spot")).toBe(true);
+  expect(canContinuePause(draft, TODAY, "choice")).toBe(false);
 });
 
 test("full adds the questions, the pull, the thoughts and the ride", () => {
@@ -149,7 +151,7 @@ test("leaving, waiting and taking are saved and rewarded alike", () => {
     { ...draft, outcome: "took" as const },
   ];
   for (const d of outcomes) {
-    expect(canContinuePause(d)).toBe(true);
+    expect(canContinuePause(d, TODAY)).toBe(true);
     const changes = savePause(emptyData(), d, NOW);
     expect(changes).toHaveLength(1);
     expect(changes[0]?.value).toMatchObject({ item: "Lamp", journalDate: "2027-01-05" });
@@ -161,12 +163,19 @@ test("leaving, waiting and taking are saved and rewarded alike", () => {
 test("nothing is saved before a choice, and a wait needs a day after today", () => {
   const draft = newPauseDraft(NOW, "a");
   expect(savePause(emptyData(), draft, NOW)).toEqual([]);
-  const wait = { ...draft, outcome: "waiting" as const };
-  expect(canContinuePause({ ...wait, waitUntil: null }, "choice")).toBe(false);
-  expect(canContinuePause({ ...wait, waitUntil: "2027-01-05" }, "choice")).toBe(false);
-  expect(canContinuePause({ ...wait, waitUntil: waitDates("2027-01-05").tomorrow }, "choice")).toBe(
-    true,
-  );
+  const can = (waitUntil: string | null, today = TODAY) =>
+    canContinuePause({ ...draft, outcome: "waiting", waitUntil }, today, "choice");
+  const { tomorrow } = waitDates(TODAY);
+  expect([null, "", "2027-02-31", TODAY].map((d) => can(d))).toEqual([false, false, false, false]);
+  expect(can(tomorrow)).toBe(true);
+  // Kept half-finished, and opened again a month later: that day has gone by.
+  expect(can(tomorrow, "2027-02-05")).toBe(false);
+});
+
+test("at 2 am it is still the evening before, for the record and for tomorrow", () => {
+  const night = new Date("2027-01-06T02:00:00").getTime();
+  const draft = { ...newPauseDraft(night, "a"), outcome: "left" as const };
+  expect(savePause(emptyData(), draft, night)[0]?.value).toMatchObject({ journalDate: TODAY });
 });
 
 test("saving the same draft again corrects one record", () => {
@@ -201,8 +210,16 @@ test("the record says what was asked, and does not make up the rest", () => {
     NOW,
   );
   expect(seen?.value).toMatchObject({ verdict: "between", verdictChanged: false });
+});
+
+test("how it came in follows the place, and is asked where the place does not say", () => {
   expect(asksRoute({ place: "shop" })).toBe(false);
-  expect(asksRoute({ place: "other" })).toBe(true);
+  expect(asksRoute({ place: "online" })).toBe(true);
+  expect(routeOf({ place: "online", route: null })).toBe("bought");
+  expect(routeOf({ place: "online", route: "free" })).toBe("free");
+  // An answer given before they changed the place does not follow them to the curb.
+  expect(routeOf({ place: "curbside", route: "gift" })).toBe("found");
+  expect(routeOf({ place: null, route: "gift" })).toBe("gift");
 });
 
 test("the waiting list puts due things first and lets go of them once decided", () => {
@@ -225,11 +242,16 @@ test("the waiting list puts due things first and lets go of them once decided", 
   expect(names("2027-02-01")).toEqual(["kite due"]);
   expect(data.pauses[lamp]).toMatchObject({ outcome: "waiting", waitResult: "took" });
   expect(resolveWaiting(data, "nobody", "left", LATER)).toEqual([]);
+  // A second tap a day later does not move the day it was decided; a change of mind does.
+  expect(resolveWaiting(data, lamp, "took", LATER + 1)).toEqual([]);
+  expect(resolveWaiting(data, lamp, "left", LATER + 1)).toHaveLength(1);
 });
 
 test("prices are read the way people type them", () => {
   expect(parsePrice("$1,250.50")).toBe(1250.5);
   expect(parsePrice(" 4 ")).toBe(4);
+  expect(parsePrice(".50")).toBe(0.5);
+  expect(parsePrice("12,50")).toBeNull();
   expect(parsePrice("")).toBeNull();
   expect(parsePrice("about ten")).toBeNull();
 });

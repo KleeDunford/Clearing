@@ -58,16 +58,17 @@ export function rankReframes(
   const shuffle = `${pauses.length}:${Object.keys(data.sorts).length}`;
 
   const score = (card: ReframeCard) => {
-    let n = draw(card.id, shuffle);
+    let n = 3 * draw(card.id, shuffle);
     if (card.beliefs.some((b) => beliefs.includes(b))) n += 6;
     if (usual && card.beliefs.includes(usual)) n += 3;
     // A card about the one at home makes no sense to someone who said they don't have one.
     if (card.fits && reasons.length) n += card.fits.some((r) => reasons.includes(r)) ? 5 : -5;
     // Written for one way of coming in: better when that is known, a guess when it is not.
     if (card.routes) n += route ? 2 : -2;
-    n += 2 * Math.min(3, helped[card.id] ?? 0);
-    if (last?.includes(card.id)) n -= 5;
-    else if (beforeLast?.includes(card.id)) n -= 3;
+    n += 3 * Math.min(3, helped[card.id] ?? 0);
+    // More than a matching belief is worth, or the one card that fits would come up every time.
+    if (last?.includes(card.id)) n -= 7;
+    else if (beforeLast?.includes(card.id)) n -= 4;
     return n;
   };
 

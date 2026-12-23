@@ -8,7 +8,7 @@ const ROUTES: Route[] = ["bought", "free", "gift", "found"];
 test("every card is its own card, in two or three sentences", () => {
   expect(new Set(REFRAME_CARDS.map((c) => c.id)).size).toBe(REFRAME_CARDS.length);
   expect(new Set(REFRAME_CARDS.map((c) => c.title)).size).toBe(REFRAME_CARDS.length);
-  const sentences = (body: string) => body.replace(/".*"/, "quote.").split(/(?<=[.?])\s/).length;
+  const sentences = (body: string) => body.replace(/“.*”/, "quote.").split(/(?<=[.?])\s/).length;
   expect(REFRAME_CARDS.filter((c) => ![2, 3].includes(sentences(c.body))).map((c) => c.id)).toEqual(
     [],
   );

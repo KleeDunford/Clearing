@@ -34,7 +34,7 @@ export const reframeWords = {
   ownAdd: "Write your own",
   evidenceTitle: "From your own notes",
   whyTitle: "What you're making room for",
-  why: (why: string) => `You wrote: "${why}"`,
+  why: (why: string) => `You wrote: “${why}”`,
   noneFit: "None of these fits today, and that's fine. A Maybe box can hold it until you know.",
   toMaybe: "Start a Maybe box",
 };
@@ -44,20 +44,22 @@ function about(days: number): string {
   if (days < 14) return `${days} ${days === 1 ? "day" : "days"}`;
   if (days < 60) return `about ${Math.round(days / 7)} weeks`;
   if (days < 365) return `about ${Math.round(days / 30)} months`;
-  return "more than a year";
+  return "a year or more";
 }
 
-/** A fact from their own history, as one sentence. True numbers, no cheering. */
+const session = (area: string) => (area ? `When you sorted “${area}”` : "One time you sorted");
+
+/** A sentence or two about their own history. True numbers, no cheering. */
 export function evidenceLine(e: Evidence): string {
   switch (e.kind) {
     case "easierThanGuessed":
-      return `Last time you sorted, you guessed ${e.predicted} out of 10. The hardest moment was ${e.peak}.`;
+      return `${session(e.area)}, you guessed ${e.predicted} out of 10. The hardest moment was ${e.peak}.`;
     case "cameDown":
-      return `Last time you sorted, the hardest moment was ${e.peak} out of 10. By the end it had come down to ${e.end}.`;
+      return `${session(e.area)}, the hardest moment was ${e.peak} out of 10. By the end it had come down to ${e.end}.`;
     case "usuallyEasier":
-      return `${e.easier} of your last ${e.sessions} sorting sessions were easier than you guessed.`;
+      return `Of the last ${e.sessions} sorting sessions you rated, ${e.easier} were easier than you guessed.`;
     case "boxNotNeeded":
-      return `You closed a Maybe box${e.label ? ` (${e.label})` : ""}. After ${about(e.days)}, you hadn't needed anything from it.`;
+      return `You closed a Maybe box${e.label ? `: ${e.label}` : ""}. After ${about(e.days)}, you hadn't needed anything from it.`;
     case "pullShrank":
       return `The last time you gave a pull some time, it went from ${e.from} to ${e.to}.`;
     case "leftBehind":

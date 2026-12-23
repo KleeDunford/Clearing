@@ -7,12 +7,12 @@
  */
 import { applyChanges, list, makeId, put, remove } from "../data";
 import { rewardPractice } from "../glade";
-import { createMaybeBox, maybeRevisitDate } from "../maybe";
+import { canAskOn, createMaybeBox, maybeRevisitDate } from "../maybe";
 import { goBack, goNext, goTo, progressOf, stepOf } from "../pause/trail";
 import type { Trail } from "../pause/trail";
 import { rankReframes } from "../reframes";
 import type { ReframeCard } from "../reframes";
-import { addDays, journalDateFor, MINUTE_MS } from "../time";
+import { addDays, isDateKey, journalDateFor, MINUTE_MS } from "../time";
 import type {
   Belief,
   Change,
@@ -26,7 +26,7 @@ import type {
   SortSession,
   WayOut,
 } from "../types";
-import { FIRST_TRY_MINUTES, suggestSession } from "./suggest";
+import { suggestSession } from "./suggest";
 import { NEW_TIMER, sortedFor, startTimer, stopTimer } from "./timer";
 import type { SortTimer } from "./timer";
 
@@ -71,13 +71,9 @@ export interface SortDraft {
   plan: { way: WayOut; when: DateKey } | null;
   /** Null until the Maybe step, and null again if they skip it. */
   maybe: Pick<MaybeBox, "label" | "where" | "revisitOn"> | null;
-  /** The two-minute try with one thing, in the welcome. */
-  firstTry: boolean;
 }
 
-export type SortPrefill = Partial<
-  Pick<SortDraft, "area" | "roomId" | "category" | "minutes" | "firstTry">
->;
+export type SortPrefill = Partial<Pick<SortDraft, "area" | "roomId" | "category" | "minutes">>;
 
 /** Starts on the suggested kind and length, both theirs to change. */
 export function newSortDraft(
@@ -94,7 +90,7 @@ export function newSortDraft(
     area: prefill.area ?? "",
     roomId: prefill.roomId ?? null,
     category: prefill.category ?? category,
-    minutes: prefill.minutes ?? (prefill.firstTry ? FIRST_TRY_MINUTES : minutes),
+    minutes: prefill.minutes ?? minutes,
     predicted: null,
     timer: NEW_TIMER,
     peak: null,
@@ -106,7 +102,6 @@ export function newSortDraft(
     reframeHelped: null,
     plan: null,
     maybe: null,
-    firstTry: prefill.firstTry ?? false,
   };
 }
 
@@ -118,7 +113,7 @@ export function sortSteps(draft: SortDraft): SortStep[] {
     "guess",
     "sorting",
     "after",
-    ...(draft.firstTry ? [] : (["notes"] as const)),
+    "notes",
     ...(draft.piles.includes("letGo") ? (["plan"] as const) : []),
     ...(draft.piles.includes("maybe") ? (["maybe"] as const) : []),
     "done",
@@ -128,9 +123,19 @@ export function sortSteps(draft: SortDraft): SortStep[] {
 export const sortStep = (draft: SortDraft): SortStep => stepOf(draft.trail);
 export const sortProgress = (draft: SortDraft): number => progressOf(sortSteps(draft), draft.trail);
 
-/** The guess is the one answer a session needs: without it there is nothing to compare. */
-export function canContinueSort(draft: SortDraft, step: SortStep = sortStep(draft)): boolean {
-  return step !== "guess" || draft.predicted !== null;
+/**
+ * The guess is the one answer a session needs: without it there is nothing to compare. The plan and
+ * the Maybe box need a real date, and can be skipped.
+ */
+export function canContinueSort(
+  draft: SortDraft,
+  today: DateKey,
+  step: SortStep = sortStep(draft),
+): boolean {
+  if (step === "guess") return draft.predicted !== null;
+  if (step === "plan") return !draft.plan || isDateKey(draft.plan.when);
+  if (step === "maybe") return !draft.maybe || canAskOn(draft.maybe.revisitOn, today);
+  return true;
 }
 
 /** Arriving somewhere: the timer runs while they sort, and the last steps come filled in. */
@@ -241,7 +246,8 @@ export function saveSort(data: Data, draft: SortDraft, now: Ms): Change[] {
     letGoPlan: plan && { ...plan, done: before?.letGoPlan?.done ?? false },
     maybeBoxId: box ? boxId : null,
     stoppedEarly: actualSeconds * 1000 < draft.minutes * MINUTE_MS,
-    firstTry: draft.firstTry,
+    // The try in the welcome is saved by the welcome.
+    firstTry: false,
   };
   const saved: Change[] = [put("sorts", session)];
   if (box) saved.push(...createMaybeBox(data, { ...box, id: boxId, sortId: draft.id }, now));
@@ -292,8 +298,9 @@ function patchPlan(
     put("sorts", { ...session, letGoPlan: { ...session.letGoPlan, ...patch }, updatedAt: now }),
   ];
 }
+/** The pile has left. `updatedAt` is then the day it went, so saying it twice changes nothing. */
 export const markLetGoDone = (data: Data, sortId: Id, now: Ms): Change[] =>
-  patchPlan(data, sortId, { done: true }, now);
+  data.sorts[sortId]?.letGoPlan?.done ? [] : patchPlan(data, sortId, { done: true }, now);
 /** Not today: a new day, or another way out. */
 export const changeLetGoPlan = (
   data: Data,
