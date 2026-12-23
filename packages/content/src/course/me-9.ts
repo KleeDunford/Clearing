@@ -15,11 +15,11 @@ export const me9: CourseDay = {
       id: "me-9-c1",
       kind: "insight",
       title: "Whoever is in your life",
-      spot: "hands",
+      spot: "chairs",
       blocks: [
         {
           type: "text",
-          text: "You may have a daughter who helps. You may have a daughter who yells. You may have told no one at all.",
+          text: "Someone may help you. Someone may yell at you. You may have told no one at all.",
         },
         {
           type: "text",
@@ -44,7 +44,7 @@ export const me9: CourseDay = {
           id: "who",
           label: "Who comes to mind?",
           help: "If nobody does, leave it blank. Help has people whose job this is.",
-          placeholder: "Carol from church",
+          placeholder: "My neighbor with the truck",
         },
         {
           type: "write",
@@ -61,7 +61,7 @@ export const me9: CourseDay = {
       id: "me-9-c3",
       kind: "howTo",
       title: "What to tell them first",
-      spot: "box",
+      spot: "page",
       blocks: [
         {
           type: "text",
@@ -84,7 +84,7 @@ export const me9: CourseDay = {
       id: "me-9-c4",
       kind: "practice",
       title: "“Why don’t you throw it all out?”",
-      spot: "door",
+      spot: "hands",
       blocks: [
         {
           type: "text",
@@ -132,7 +132,7 @@ export const me9: CourseDay = {
       id: "me-9-c6",
       kind: "insight",
       title: "People who know about this",
-      spot: "path",
+      spot: "call",
       blocks: [
         {
           type: "text",
@@ -151,7 +151,7 @@ export const me9: CourseDay = {
       id: "me-9-c7",
       kind: "insight",
       title: "If you’re low as well",
-      spot: "window",
+      spot: "shoulder",
       blocks: [
         {
           type: "text",
@@ -174,15 +174,16 @@ export const me9: CourseDay = {
       id: "me-9-c8",
       kind: "practice",
       title: "Today",
-      spot: "phone",
+      spot: "letter",
       blocks: [
         {
           type: "text",
           text: "Send one message to one person. It doesn’t have to mention any of this. “Are you around this weekend?” will do.",
         },
+        { type: "wrote", answer: "who", before: "You thought of:" },
         {
           type: "text",
-          text: "If you’d like them to know how it’s going, start with an update. You’ll see it before anyone else does.",
+          text: "If you’d like them to know how it’s going, start with an update. You’ll see it first.",
         },
         {
           type: "text",

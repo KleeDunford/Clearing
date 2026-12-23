@@ -15,7 +15,7 @@ export const me8: CourseDay = {
       id: "me-8-c1",
       kind: "insight",
       title: "Nothing has to leave today",
-      spot: "path",
+      spot: "door",
       blocks: [
         {
           type: "text",
@@ -33,7 +33,7 @@ export const me8: CourseDay = {
       id: "me-8-c2",
       kind: "practice",
       title: "From your bed to the front door",
-      spot: "door",
+      spot: "hall",
       blocks: [
         {
           type: "text",
@@ -42,19 +42,22 @@ export const me8: CourseDay = {
         {
           type: "pick",
           id: "way-out",
+          savesTo: "safety.paths",
           question: "How is that path today?",
+          again: "Your safety list says this about that path. How is it today?",
           options: [
             { value: "clear", label: "Clear", reply: "Good. That’s the most important one." },
             {
               value: "tight",
               label: "I can get through, but it’s tight",
-              reply: "Pick the narrowest spot. Making that one wider is a good first job.",
+              reply:
+                "Pick the narrowest spot. Making that one wider is a good first job. Your safety list has it as worth a look.",
             },
             {
               value: "blocked",
               label: "Blocked somewhere",
               reply:
-                "Thank you for saying so. That spot comes before anything else in Clearing. Moving things to one side is enough for now, and Help lists who to call if you can’t do it alone.",
+                "Thank you for saying so. That spot comes first, and it’s on your safety list now, with first steps. Moving things to one side is enough. Help says who to call if you can’t do it alone.",
             },
             {
               value: "private",
@@ -97,44 +100,38 @@ export const me8: CourseDay = {
     // depend on where you live, so the card says "many towns".
     {
       id: "me-8-c4",
-      kind: "howTo",
-      title: "Press the button",
-      spot: "lamp",
-      blocks: [
-        {
-          type: "text",
-          text: "Press the test button on your smoke alarm. If you can’t reach it, use a broom handle and keep your feet on the floor. If it’s silent, it may need a new battery.",
-        },
-        {
-          type: "text",
-          text: "In many towns the fire department or the Red Cross will put one up for free if you ask. If you’d rather not have strangers in, ask someone you know to help you with a new one.",
-        },
-      ],
-      button: "Continue",
-      evidence: ["F15"],
-    },
-    {
-      id: "me-8-c5",
       kind: "practice",
-      title: "Cook, wash, sleep",
-      spot: "bed",
+      title: "Press the button",
+      spot: "alarm",
       blocks: [
+        { type: "text", text: "An alarm can wake you while there is still time to get out." },
         {
           type: "pick",
-          id: "working",
-          question: "Which of these can you do at home today? Pick any that are true.",
-          many: true,
+          id: "alarm",
+          savesTo: "safety.alarms",
+          question: "Press the test button on each smoke alarm. What happens?",
+          again: "Your safety list says this. Press the test button on each one. Is it still so?",
           options: [
-            { value: "cook", label: "Make a hot meal" },
-            { value: "sink", label: "Wash at a sink" },
-            { value: "bathe", label: "Use the shower or bath" },
-            { value: "toilet", label: "Use the toilet" },
-            { value: "bed", label: "Lie down in my bed" },
+            { value: "work", label: "They all beep", reply: "Good. Once a month is enough." },
+            {
+              value: "silent",
+              label: "One is silent, or I don’t have one",
+              reply:
+                "It may need a new battery, or a new alarm. In many towns the fire department or the Red Cross will put one up for free. If you’d rather not have strangers in, ask someone you know.",
+            },
+            {
+              value: "reach",
+              label: "I can’t reach it",
+              reply:
+                "Try a broom handle, and keep your feet on the floor. Or ask someone. Please don’t climb.",
+            },
+            {
+              value: "later",
+              label: "I’ll try it later",
+              reply: "That’s fine. The safety list asks about it too.",
+            },
           ],
-          reply:
-            "Anything you left out is a good place to start, one thing at a time. If it’s broken, or you can’t get to it, Help says who to call.",
         },
-        { type: "tool", route: "/help", label: "Open Help" },
       ],
       button: "Continue",
       evidence: ["F15"],
@@ -143,7 +140,7 @@ export const me8: CourseDay = {
       id: "me-8-c6",
       kind: "insight",
       title: "What progress can look like",
-      spot: "box",
+      spot: "cupboard",
       blocks: [
         {
           type: "example",
@@ -162,7 +159,7 @@ export const me8: CourseDay = {
       id: "me-8-c7",
       kind: "insight",
       title: "When it’s more than you can fix",
-      spot: "phone",
+      spot: "call",
       blocks: [
         {
           type: "key",
@@ -186,7 +183,13 @@ export const me8: CourseDay = {
       blocks: [
         {
           type: "text",
+          unless: "safetyDone",
           text: "Go through the safety list. It takes a few minutes, and “I’m not sure” is one of the answers.",
+        },
+        {
+          type: "text",
+          when: "safetyDone",
+          text: "You’ve been through your safety list. Open it to see what comes first.",
         },
         {
           type: "text",

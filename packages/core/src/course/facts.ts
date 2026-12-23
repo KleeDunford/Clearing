@@ -1,6 +1,6 @@
 /**
  * What the app knows already, for a lesson that would otherwise ask it again or teach past it. A
- * card's block can wait for a fact ("room") or for its absence ("!room").
+ * card's block can wait for a fact, or make way for one.
  *
  * Exported from the package's index, not from ./index: Patterns reads the thoughts that helped, and
  * those read the course.
@@ -27,7 +27,6 @@ export type LessonFact =
   | "places"
   /** Not that yet, but Patterns has something else to say. */
   | "patterns";
-export type LessonWhen = LessonFact | `!${LessonFact}`;
 
 export function lessonFact(data: Data, fact: LessonFact, today: DateKey): boolean {
   switch (fact) {
@@ -48,16 +47,14 @@ export function lessonFact(data: Data, fact: LessonFact, today: DateKey): boolea
   }
 }
 
-/** Whether to show a block. Several facts have to hold together. */
+/** Whether to show a block that waits for one fact, or makes way for others. */
 export function lessonShows(
   data: Data,
-  when: LessonWhen | readonly LessonWhen[] | undefined,
+  { when, unless = [] }: { when?: LessonFact; unless?: LessonFact | readonly LessonFact[] },
   today: DateKey,
 ): boolean {
-  return [when ?? []].flat().every((w) => {
-    const not = w.startsWith("!");
-    return lessonFact(data, (not ? w.slice(1) : w) as LessonFact, today) !== not;
-  });
+  const known = (fact: LessonFact) => lessonFact(data, fact, today);
+  return (!when || known(when)) && ![unless].flat().some(known);
 }
 
 /** The last time they guessed how something would feel and then said how it was. */

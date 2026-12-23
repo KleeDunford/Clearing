@@ -16,7 +16,7 @@ export const me6: CourseDay = {
       id: "me-6-c1",
       kind: "insight",
       title: "It might be a guess",
-      spot: "window",
+      spot: "calendar",
       blocks: [
         {
           type: "text",
@@ -35,7 +35,7 @@ export const me6: CourseDay = {
       id: "me-6-c2",
       kind: "practice",
       title: "“I might need it one day”",
-      spot: "calendar",
+      spot: "toolbox",
       blocks: [
         {
           type: "pick",
@@ -74,7 +74,7 @@ export const me6: CourseDay = {
       id: "me-6-c3",
       kind: "howTo",
       title: "“I’ll forget if it goes”",
-      spot: "notebook",
+      spot: "photo",
       blocks: [
         {
           type: "text",
@@ -97,7 +97,7 @@ export const me6: CourseDay = {
       id: "me-6-c4",
       kind: "insight",
       title: "“It would be a waste”",
-      spot: "cup",
+      spot: "thread",
       blocks: [
         {
           type: "text",
@@ -115,7 +115,7 @@ export const me6: CourseDay = {
       id: "me-6-c5",
       kind: "insight",
       title: "“All of it, or why bother”",
-      spot: "shelf",
+      spot: "seedling",
       blocks: [
         {
           type: "text",
@@ -154,7 +154,7 @@ export const me6: CourseDay = {
       id: "me-6-c7",
       kind: "practice",
       title: "Say it your way",
-      spot: "hands",
+      spot: "page",
       blocks: [
         {
           type: "text",
@@ -164,6 +164,7 @@ export const me6: CourseDay = {
           type: "write",
           id: "own-thought",
           label: "A thought that helps me",
+          again: "You wrote this one. Does it still help?",
           help: "Clearing keeps it with the others, so you can find it when you’re stuck.",
           placeholder: "I can miss it and still like having the shelf.",
           savesTo: "ownWords.reframe",
@@ -176,7 +177,7 @@ export const me6: CourseDay = {
       id: "me-6-c8",
       kind: "practice",
       title: "Today",
-      spot: "lamp",
+      spot: "notebook",
       blocks: [
         {
           type: "text",

@@ -33,13 +33,13 @@ test("a block waits for its fact, or for there being none", () => {
   const none = emptyData();
   const garage = { id: "g", kind: "garage", name: "Garage", purpose: "" } as const;
   const room = applyChanges(none, addRoom(none, garage, 1));
-  expect([lessonShows(none, "room", TODAY), lessonShows(none, "!room", TODAY)]).toEqual([
-    false,
-    true,
-  ]);
-  expect(lessonShows(room, "room", TODAY)).toBe(true);
-  expect(lessonShows(room, ["room", "guess"], TODAY)).toBe(false);
-  expect(lessonShows(none, undefined, TODAY)).toBe(true);
+  const shows = (d: Data, block: Parameters<typeof lessonShows>[1]) => lessonShows(d, block, TODAY);
+  expect(shows(none, { when: "room" })).toBe(false);
+  expect(shows(none, { unless: "room" })).toBe(true);
+  expect(shows(room, { when: "room" })).toBe(true);
+  expect(shows(room, { unless: ["guess", "room"] })).toBe(false);
+  expect(shows(room, { when: "room", unless: "guess" })).toBe(true);
+  expect(shows(none, {})).toBe(true);
 });
 
 test("the last guess is held against the hardest moment, or the end when that is all there is", () => {
