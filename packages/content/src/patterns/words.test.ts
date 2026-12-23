@@ -77,11 +77,16 @@ test("nothing shames, pushes, promises or shouts", () => {
 
 test("numbers read as sentences", () => {
   expect(patternWords.headline(headlines[0]!)).toBe(
-    "Of the last 10 times you sorted and rated it, 7 were easier than you guessed.",
+    "7 of the last 10 times you rated it, sorting was easier than you guessed.",
   );
   expect(guess(3, 2.3, 2)).toBe(
     "On average, the hardest moment was about 2 points lower than you guessed. It was easier than you guessed 3 of 4 times. By the end, it had come down by about 2 points.",
   );
+  // The headline has said how far it falls, so the chart under it says the rest.
+  const fell = { sessions: [], easier: 0, same: 0, harder: 0, averageGap: 0, averageFall: 2 };
+  expect(patternWords.guess.summary(fell, "falls")).toEqual([
+    "On average, the hardest moment was about what you guessed.",
+  ]);
   expect(patternWords.waitingFor({ unit: "sessions", have: 2, need: 3 })).toBe(
     "This appears after 1 more time you sort and rate how it felt.",
   );
