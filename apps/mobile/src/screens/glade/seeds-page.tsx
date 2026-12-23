@@ -63,9 +63,11 @@ export function SeedsPage({
         label: flowerWords(value).name,
         detail: flowerWords(value).line,
       })),
-      now: view.flowers.map((f) =>
-        glade.flowers.until(f.kind, formatDate(f.until, { month: "long", day: "numeric" })),
-      ),
+      now: view.flowers
+        .filter((f) => flowerWords(f.kind))
+        .map((f) =>
+          glade.flowers.until(f.kind, formatDate(f.until, { month: "long", day: "numeric" })),
+        ),
       button: glade.flowers.button,
       buy: (id) =>
         spend(plantFlowers(store.getData(), id as FlowerName, now()), glade.flowers.done(id)),
@@ -155,7 +157,12 @@ function Picture({ kind, id, size }: { kind: Kind; id?: string; size: number }) 
   if (kind === "flowers") return <FlowerBit kind={id ?? "poppies"} size={size} phase={phase} />;
   if (kind === "paths") return <Bit name="path" size={size} phase={phase} />;
   if (id && isVisitor(id)) return <VisitorPortrait id={id} size={size} />;
-  return <Bit name="meal" size={size} phase={phase} />;
+  // It is drawn standing on the floor of its square, so lift it to the middle.
+  return (
+    <View style={{ marginTop: -size / 5 }}>
+      <Bit name="meal" size={size} phase={phase} />
+    </View>
+  );
 }
 
 interface Choice {

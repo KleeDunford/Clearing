@@ -1,7 +1,7 @@
 import type { AreaId, GladeView, ThingId } from "@clearing/core";
 import { FLOWERS } from "@clearing/core";
 import { describeGlade, glade, thingWords } from "@clearing/content/glade";
-import { memo } from "react";
+import { memo, useState } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Tap } from "@/components";
@@ -13,7 +13,7 @@ import type { GladePhase, Spot } from "../art/scene";
 import { visitors } from "../art/visitors";
 import { Bit } from "./bits";
 import { PaperEdge } from "./paper-edge";
-import { isDim, presence, whereTheyStand } from "./places";
+import { isDark, isNight, presence, whereTheyStand } from "./places";
 
 /** Each kind of flower has its own bed, so a patch never moves when another one is over. */
 const BED: Record<string, number> = { bluebells: 0, poppies: 1, heather: 3, primroses: 4 };
@@ -22,11 +22,15 @@ const MEAL: Spot = { x: 392, y: 396, scale: 0.62 };
 export interface GladePictureProps {
   width: number;
   height: number;
+  /** The window is wider than the picture, so its sides show. */
+  framed: boolean;
   phase: GladePhase;
   view: GladeView;
   /** Visits with something still to say or to ask. */
   waiting: readonly string[];
   calm: boolean;
+  /** Off while another tab is in front: nothing moves, and newcomers wait to be seen arriving. */
+  awake: boolean;
   onVisit: (visitId: string) => void;
   onThing: (thingId: ThingId) => void;
   onOpenSpot: () => void;
@@ -39,15 +43,18 @@ export interface GladePictureProps {
 export const GladePicture = memo(function GladePicture({
   width,
   height,
+  framed,
   phase,
   view,
   waiting,
-  calm,
+  calm: stillness,
+  awake,
   onVisit,
   onThing,
   onOpenSpot,
 }: GladePictureProps) {
-  const dim = isDim(phase);
+  const calm = stillness || !awake;
+  const dim = isNight(phase);
   const areas: AreaId[] = ["glade", ...view.parts];
   const at = (spot: Spot, base: number) => boxAt(spot, base, width, height);
   const flowers = view.flowers.flatMap(({ kind }) =>
@@ -76,6 +83,7 @@ export const GladePicture = memo(function GladePicture({
           {/* Read out in this order; `z` puts whoever is nearer in front. */}
           {whereTheyStand(view.here, areas).map(({ visit, id, place }, i) => {
             const box = at({ ...place, scale: place.scale * presence(id) }, VISITOR_SIZE);
+            if (visit.seenAt === null && !awake) return null;
             const says = waiting.includes(visit.id);
             const [left, top, side] = visitors[id].portrait;
             const head = (left + side / 2) / 200;
@@ -128,7 +136,7 @@ export const GladePicture = memo(function GladePicture({
                 onPress={() => (thing ? onThing(thing) : onOpenSpot())}
               >
                 {thing ? (
-                  <Thing id={thing} size={box.size} lit={dim} dim={dim} />
+                  <Thing id={thing} size={box.size} lit={isDark(phase)} dim={dim} />
                 ) : (
                   <Bit name="openSpot" size={box.size} phase={phase} />
                 )}
@@ -142,7 +150,9 @@ export const GladePicture = memo(function GladePicture({
           )}
         </View>
       </GladeScene>
-      <PaperEdge width={width} />
+      <PaperEdge length={width} side="bottom" />
+      {framed && <PaperEdge length={height} side="left" />}
+      {framed && <PaperEdge length={height} side="right" />}
     </View>
   );
 });
@@ -151,7 +161,9 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Newcomers fade in, one after another. Whoever has been listened to is already there. */
 function Arrives({ when, index, children }: { when: boolean; index: number; children: ReactNode }) {
-  return when ? <Enter index={index}>{children}</Enter> : <View>{children}</View>;
+  // Decided once, so nobody arrives again because they have been listened to.
+  const [arriving] = useState(when);
+  return arriving ? <Enter index={index}>{children}</Enter> : <View>{children}</View>;
 }
 
 /** Someone or something standing in the picture, with room round it for a finger. */

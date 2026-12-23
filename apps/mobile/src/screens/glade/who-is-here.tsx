@@ -1,6 +1,6 @@
 import { glade, visitorWords } from "@clearing/content/glade";
 import type { Visit } from "@clearing/core";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Icon, T, Tap } from "@/components";
 import { radius, space, useTheme } from "@/theme";
 import { isVisitor, VisitorPortrait } from "./art/characters";
@@ -44,7 +44,9 @@ function Row({
   leads: boolean;
   onPress: () => void;
 }) {
-  const { color } = useTheme();
+  const { color, textScale } = useTheme();
+  // Large words on a narrow phone need the arrow's room more than the arrow does.
+  const narrow = useWindowDimensions().width / textScale < 300;
   if (!isVisitor(visitorId)) return null;
   const { name, character } = visitorWords(visitorId);
   const listen = glade.visitors.listen(visitorId);
@@ -55,14 +57,14 @@ function Row({
       accessibilityLabel={`${listen}. ${line}`}
       style={[styles.row, leads && [styles.leads, { backgroundColor: color.brandWash }]]}
     >
-      <VisitorPortrait id={visitorId} size={leads ? 80 : 64} />
+      <VisitorPortrait id={visitorId} size={leads && !narrow ? 80 : 64} />
       <View style={styles.words}>
         <T as="strong">{leads ? listen : name}</T>
         <T as="small" tone="inkSoft">
           {line}
         </T>
       </View>
-      <Icon name="chevron-right" color={leads ? color.brand : color.inkQuiet} />
+      {!narrow && <Icon name="chevron-right" color={leads ? color.brand : color.inkQuiet} />}
     </Tap>
   );
 }
@@ -76,6 +78,6 @@ const styles = StyleSheet.create({
     paddingVertical: space.xs,
     borderRadius: radius.card,
   },
-  leads: { padding: space.m },
+  leads: { paddingHorizontal: space.m, paddingVertical: space.m },
   words: { flex: 1, gap: 2 },
 });

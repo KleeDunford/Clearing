@@ -5,8 +5,9 @@ import { StyleSheet, View } from "react-native";
 import { Button, Sheet, T } from "@/components";
 import { Settle, StepSwap } from "@/components/motion";
 import { useTheme } from "@/theme";
-import { isThing, isVisitor, Thing, VisitorPortrait } from "./art/characters";
+import { isThing, isVisitor, VisitorPortrait } from "./art/characters";
 import { Given, PassOnTo } from "./parts/pass-on";
+import { TheThing } from "./parts/the-thing";
 import { capital } from "./parts/thing-list";
 import { Bit } from "./picture/bits";
 
@@ -22,7 +23,6 @@ export function ThingSheet({
   view: GladeView;
   onClose: () => void;
 }) {
-  const { isDark } = useTheme();
   const [to, setTo] = useState<VisitorId | null>(null);
   if (!isThing(id)) return null;
   return (
@@ -45,9 +45,7 @@ export function ThingSheet({
           </>
         ) : (
           <>
-            <View style={styles.middle}>
-              <Thing id={id} size={168} dim={isDark} lit={isDark} />
-            </View>
+            <TheThing id={id} size={168} />
             <T>{thingWords(id).line}</T>
             <T as="heading">{glade.passOn.title(id)}</T>
             <PassOnTo thingId={id} here={view.here} onGiven={setTo} />
@@ -73,7 +71,10 @@ export function OpenSpotSheet({
   return (
     <Sheet open={open} onClose={onClose} title={glade.spots.open}>
       <View style={styles.middle}>
-        <Bit name="openSpotOnPaper" size={168} phase={isDark ? "night" : "day"} />
+        {/* Drawn on the floor of its square: this takes away the empty air above it. */}
+        <View style={styles.lift}>
+          <Bit name="openSpotOnPaper" size={192} phase={isDark ? "night" : "day"} />
+        </View>
       </View>
       <T>{glade.spots.openLine}</T>
       <T tone="inkSoft">{glade.spots.count(openSpots)}</T>
@@ -82,4 +83,7 @@ export function OpenSpotSheet({
   );
 }
 
-const styles = StyleSheet.create({ middle: { alignItems: "center" } });
+const styles = StyleSheet.create({
+  middle: { alignItems: "center" },
+  lift: { marginTop: -100 },
+});

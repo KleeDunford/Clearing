@@ -1,6 +1,6 @@
 import { glade } from "@clearing/content/glade";
 import type { ThingId, VisitorName } from "@clearing/core";
-import { useIsFocused, useRouter } from "expo-router";
+import { useFocusEffect, useIsFocused, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useRef, useState } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -10,7 +10,7 @@ import { Button, T } from "@/components";
 import { size, space, useTheme } from "@/theme";
 import { ListenPage } from "./listen-page";
 import { GladePicture } from "./picture/glade-picture";
-import { isDim, pictureSize } from "./picture/places";
+import { isDark, pictureSize } from "./picture/places";
 import { SeedsPage } from "./seeds-page";
 import { SpotRow } from "./spot-row";
 import { StoryPage, StoryShelf } from "./stories";
@@ -27,7 +27,7 @@ type Over =
 
 /** The clearing: a window into the wood, who is there tonight, and a few quiet things below it. */
 export function GladeScreen() {
-  const { color, calm } = useTheme();
+  const { color, calm, textScale } = useTheme();
   const focused = useIsFocused();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -49,6 +49,7 @@ export function GladeScreen() {
 
   /** What was planted, set out or opened a moment ago, in place of the line about the spring. */
   const [news, setNews] = useState<string | null>(null);
+  useFocusEffect(useCallback(() => () => setNews(null), []));
   const done = (line: string) => {
     setNews(line);
     close();
@@ -57,7 +58,11 @@ export function GladeScreen() {
     setTimeout(() => scroller.current?.scrollTo({ y: 0, animated: !calm }), 400);
   };
 
-  const picture = pictureSize(window.width, window.height - insets.bottom - TAB_BAR);
+  const picture = pictureSize(
+    { width: window.width, height: window.height - insets.bottom - TAB_BAR },
+    textScale,
+    first,
+  );
   const says = first ? glade.nobodyYet : glade.spring[view.spring];
   const what = over?.what;
   const page = { open: !!over?.open, onClose: close };
@@ -66,14 +71,16 @@ export function GladeScreen() {
 
   return (
     <View style={[styles.page, { backgroundColor: color.page }]}>
-      {focused && !covered && <StatusBar style={isDim(phase) ? "light" : "dark"} />}
+      {focused && !covered && <StatusBar style={isDark(phase) ? "light" : "dark"} />}
       <ScrollView ref={scroller} contentContainerStyle={styles.scroll}>
         <GladePicture
           {...picture}
+          framed={picture.width < window.width}
           phase={phase}
           view={view}
           waiting={waiting}
-          calm={calm || !focused}
+          calm={calm}
+          awake={focused}
           onVisit={onVisit}
           onThing={onThing}
           onOpenSpot={onOpenSpot}
@@ -85,10 +92,10 @@ export function GladeScreen() {
               {news ?? says}
             </T>
           </View>
-          {!first && <WhoIsHere here={view.here} waiting={waiting} onListen={onVisit} />}
           {canLookBack && !waiting.length && (
             <Button label={glade.lookBack} onPress={() => router.push(`/reflect/${today}`)} />
           )}
+          {!first && <WhoIsHere here={view.here} waiting={waiting} onListen={onVisit} />}
           {!first && (
             <>
               <View style={styles.part}>

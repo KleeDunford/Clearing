@@ -3,27 +3,26 @@ import {
   glade,
   offerText,
   thankYouNote,
-  thingWords,
   visitorWords,
   visitText,
 } from "@clearing/content/glade";
 import { kitWords } from "@clearing/content/kit";
 import { gladeOf, markVisitSeen, openOffer, respondToOffer, VISITORS } from "@clearing/core";
-import type { OfferAnswer, OpenOffer, ThingId, Visit, VisitorId } from "@clearing/core";
+import type { Data, OfferAnswer, OpenOffer, ThingId, Visit, VisitorId } from "@clearing/core";
 import { useState } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { ReactNode } from "react";
 import { Button, T } from "@/components";
 import { Settle, StepSwap } from "@/components/motion";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
-import { size, space, useTheme } from "@/theme";
-import { isThing, isVisitor, Thing } from "./art/characters";
+import { isVisitor } from "./art/characters";
 import { BookPage } from "./parts/book-page";
 import { pagesOf } from "./parts/pages";
 import { Given, PassOnTo } from "./parts/pass-on";
 import { Prose } from "./parts/prose";
+import { TheThing } from "./parts/the-thing";
 import { ThingList } from "./parts/thing-list";
+import { useRoom } from "./parts/use-room";
 import { VisitorHead } from "./parts/visitor-head";
 
 type Step =
@@ -34,7 +33,11 @@ type Step =
   | { at: "given"; thingId: ThingId; to: VisitorId }
   | { at: "answered"; offer: OpenOffer; answer: OfferAnswer };
 
-const START: Step = { at: "words", page: 0 };
+/** Somebody who has been listened to but not answered goes back to their question. */
+const start = (data: Data, visitId: string): Step => {
+  const visit = data.visits[visitId];
+  return visit?.seenAt && openOffer(data, visit) ? { at: "offer" } : { at: "words", page: 0 };
+};
 
 export interface ListenPageProps {
   open: boolean;
@@ -50,15 +53,23 @@ export interface ListenPageProps {
 export function ListenPage({ open, first, here, waiting, onClose }: ListenPageProps) {
   const data = useData();
   const room = useRoom();
-  const [place, setPlace] = useState({ visitId: first, step: START, back: false });
+  const [place, setPlace] = useState(() => ({
+    visitId: first,
+    step: start(data, first),
+    back: false,
+  }));
   const visit = data.visits[place.visitId];
   if (!visit || !isVisitor(visit.visitorId)) return null;
 
-  const { step } = place;
   const id = visit.visitorId;
   const words = visitorWords(id);
   const pages = pagesOf(visitText(visit), room.fits);
   const offer = openOffer(data, visit);
+  // Another device can settle a question while it is being asked. Then there is the story again.
+  const step: Step =
+    !offer && ["offer", "which", "who"].includes(place.step.at)
+      ? { at: "words", page: pages.length - 1 }
+      : place.step;
   const next = waiting.find((other) => other !== visit.id);
   const nextVisitor = here.find((v) => v.id === next)?.visitorId;
   const lastPage = step.at === "words" && step.page >= pages.length - 1;
@@ -94,7 +105,7 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
           label={glade.visitors.listen(nextVisitor)}
           onPress={() => {
             if (lastPage) heard();
-            setPlace({ visitId: next, step: START, back: false });
+            setPlace({ visitId: next, step: start(data, next), back: false });
           }}
         />
         <Button kind="quiet" label={glade.visitors.done} onPress={close} />
@@ -103,7 +114,7 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
       <Button label={glade.visitors.done} onPress={close} />
     );
 
-  const footers: Record<Step["at"], React.ReactNode> = {
+  const footers: Record<Step["at"], ReactNode> = {
     words:
       step.at === "words" && !lastPage ? (
         <Button
@@ -221,31 +232,3 @@ function outcome({ kind, thingId }: OpenOffer, answer: OfferAnswer): string {
   if (answer === "passOn") return glade.offers.passedOn(thingId);
   return kind === "gives" ? glade.offers.declined : glade.offers.kept(thingId);
 }
-
-function TheThing({ id }: { id: ThingId }) {
-  const { isDark } = useTheme();
-  if (!isThing(id)) return null;
-  return (
-    <View style={styles.thing} accessibilityLabel={thingWords(id).the}>
-      <Thing id={id} size={132} dim={isDark} lit={isDark} />
-    </View>
-  );
-}
-
-/** How much room there is: for the portrait, and for how many letters under it. */
-function useRoom() {
-  const { width, height } = useWindowDimensions();
-  const { textScale } = useTheme();
-  const insets = useSafeAreaInsets();
-  const small = height / textScale < 620;
-  const portrait = Math.round(Math.max(104, Math.min(184, height * 0.2)));
-  const head = small ? 100 : portrait + 100 * textScale + 40;
-  const footer = 88 * Math.min(textScale, 1.15);
-  const text = height - insets.top - insets.bottom - 56 - head - footer - space.xl;
-  const letters = (Math.min(width - 2 * space.xl, size.page) / (22 * textScale)) * 2.05;
-  return { small, portrait, fits: Math.max(120, Math.floor(text / (35 * textScale)) * letters) };
-}
-
-const styles = StyleSheet.create({
-  thing: { alignSelf: "center" },
-});

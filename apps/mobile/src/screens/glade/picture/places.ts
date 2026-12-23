@@ -13,7 +13,10 @@ export function phaseFor(now: Ms): GladePhase {
   if (hour >= 17 && hour < 21) return "dusk";
   return "night";
 }
-export const isDim = (phase: GladePhase) => phase === "night";
+/** Moonlight. At dusk everyone still has the last of the sun on them. */
+export const isNight = (phase: GladePhase) => phase === "night";
+/** When the lantern is lit, and the time on a phone's own clock should be white. */
+export const isDark = (phase: GladePhase) => phase === "dusk" || phase === "night";
 
 /** Who goes to the water, once there is water to go to. */
 const LIKES: Partial<Record<VisitorArtId, readonly AreaId[]>> = {
@@ -66,12 +69,20 @@ export function whereTheyStand(here: readonly Visit[], areas: readonly AreaId[])
 }
 
 /**
- * How big the picture is. It takes the screen except for a strip that holds the title and who is
- * here, so there is always something to read, and a reason to scroll. `height` is without the tabs.
+ * How big the picture is, in a window without its tabs. It takes the screen except for a strip that
+ * holds the title and the first thing to do, so there is always a reason to look further down.
  */
-export function pictureSize(width: number, height: number): { width: number; height: number } {
-  const wanted = Math.max(height - 246, width * 1.2);
-  // Outside these shapes the picture would lose its sides, or its sky and the nearest visitor.
-  const tall = Math.min(wanted, width * 1.6, 760);
-  return { width: Math.min(width, tall * 1.5), height: Math.round(tall) };
+export function pictureSize(
+  window: { width: number; height: number },
+  textScale: number,
+  /** The first look, before anybody has come. Then the picture leaves room for all there is to read. */
+  first: boolean,
+): { width: number; height: number } {
+  const { width, height } = window;
+  const strip = (first ? 262 : 246) + (textScale - 1) * 200;
+  // Small enough to see over, but never so small that a robin can't be made out.
+  const least = Math.max(Math.min(width * (first ? 0.72 : 1.2), height * 0.78), first ? 230 : 280);
+  // Outside these shapes it would lose its sides, or its sky and whoever is nearest.
+  const tall = Math.round(Math.min(Math.max(height - strip, least), width * 1.6, 760));
+  return { width: Math.round(Math.min(width, tall * 1.5)), height: tall };
 }

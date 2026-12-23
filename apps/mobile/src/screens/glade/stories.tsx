@@ -1,14 +1,15 @@
 import { glade, visitorWords } from "@clearing/content/glade";
 import type { storiesSoFar, VisitorName } from "@clearing/core";
 import { list } from "@clearing/core";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { T, Tap } from "@/components";
 import { useData } from "@/data";
-import { space, useTheme } from "@/theme";
-import { isVisitor, VisitorPortrait } from "./art/characters";
+import { space } from "@/theme";
+import { isThing, isVisitor, VisitorPortrait } from "./art/characters";
 import { BookPage } from "./parts/book-page";
 import { Aside, Prose, Rule } from "./parts/prose";
 import { usePlates } from "./parts/plates";
+import { useRoom } from "./parts/use-room";
 import { VisitorHead } from "./parts/visitor-head";
 
 export type Story = ReturnType<typeof storiesSoFar>[number];
@@ -62,10 +63,11 @@ export function StoryPage({
   onClose: () => void;
 }) {
   const data = useData();
-  const { textScale } = useTheme();
-  const small = useWindowDimensions().height / textScale < 620;
+  const { small } = useRoom();
   const words = visitorWords(visitorId);
-  const notes = list(data, "thankYous").filter((n) => n.visitorId === visitorId);
+  const notes = list(data, "thankYous").filter(
+    (n) => n.visitorId === visitorId && isThing(n.thingId),
+  );
   if (!isVisitor(visitorId)) return null;
   return (
     <BookPage open={open} onClose={onClose}>

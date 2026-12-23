@@ -145,7 +145,7 @@ export const glade = {
 
   spring: {
     full: "The spring is full. You can hear it from the path.",
-    low: "The spring is low and quiet. It fills again the next time you look back on your day.",
+    low: "The spring is low and quiet. It fills again when you look back on a day.",
   },
   nobodyYet:
     "Nobody has been by yet. When you look back on a day, the spring fills, and somebody comes to drink.",
@@ -255,9 +255,13 @@ export const glade = {
   },
 };
 
-/** The whole picture in words, for someone who listens to the screen. */
+/**
+ * The whole picture in words, for someone who listens to the screen. Leaves out a thing or a flower
+ * that came from a newer version of the app and has no words here.
+ */
 export function describeGlade(view: GladeView): string {
-  const things = view.spots.flatMap((s) => (s ? [thingWords(s).a] : []));
+  const things = view.spots.flatMap((s) => (s && thingWords(s)?.a) || []);
+  const flowers = view.flowers.flatMap((f) => flowerWords(f.kind)?.name.toLowerCase() ?? []);
   const here = view.here.map((v) => theVisitor(v.visitorId));
   const parts = view.parts.map((p) => partWords(p).the);
   return [
@@ -268,8 +272,7 @@ export function describeGlade(view: GladeView): string {
       : "Nobody has been by yet.",
     things.length && `In the glade: ${listed(things)}.`,
     view.openSpots && `${sentence(count(view.openSpots, "open spot", "open spots"))}.`,
-    view.flowers.length &&
-      `In bloom: ${listed(view.flowers.map((f) => flowerWords(f.kind).name.toLowerCase()))}.`,
+    flowers.length && `In bloom: ${listed(flowers)}.`,
     view.meal && `A meal is set out for ${theVisitor(view.meal)}.`,
     parts.length && `Paths lead to ${listed(parts)}.`,
   ]
