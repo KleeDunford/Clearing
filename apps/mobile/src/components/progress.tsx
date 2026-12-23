@@ -1,3 +1,4 @@
+import { kitWords } from "@clearing/content/kit";
 import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { motion, useTheme } from "@/theme";
@@ -9,7 +10,7 @@ export function ProgressBar({ value }: { value: number }) {
   return (
     <View
       accessibilityRole="progressbar"
-      accessibilityLabel="Progress"
+      accessibilityLabel={kitWords.progress}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(part * 100) }}
       style={[styles.track, { backgroundColor: color.line }]}
     >

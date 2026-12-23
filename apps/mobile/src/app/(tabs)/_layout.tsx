@@ -1,3 +1,4 @@
+import { kitWords } from "@clearing/content/kit";
 import { profileOf } from "@clearing/core";
 import { Redirect, Tabs } from "expo-router";
 import { Icon } from "@/components";
@@ -6,11 +7,11 @@ import { useData } from "@/data";
 import { font, useTheme } from "@/theme";
 
 const TABS: { name: string; title: string; icon: IconName; supporter: boolean }[] = [
-  { name: "index", title: "Today", icon: "sun", supporter: true },
-  { name: "learn", title: "Learn", icon: "book-open", supporter: true },
-  { name: "rooms", title: "Rooms", icon: "home", supporter: false },
-  { name: "patterns", title: "Patterns", icon: "bar-chart-2", supporter: false },
-  { name: "glade", title: "Clearing", icon: "feather", supporter: false },
+  { name: "index", title: kitWords.tabs.today, icon: "sun", supporter: true },
+  { name: "learn", title: kitWords.tabs.learn, icon: "book-open", supporter: true },
+  { name: "rooms", title: kitWords.tabs.rooms, icon: "home", supporter: false },
+  { name: "patterns", title: kitWords.tabs.patterns, icon: "bar-chart-2", supporter: false },
+  { name: "glade", title: kitWords.tabs.glade, icon: "feather", supporter: false },
 ];
 
 export default function TabsLayout() {

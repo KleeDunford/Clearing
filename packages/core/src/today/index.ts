@@ -3,6 +3,7 @@
  * the time of day and at what is waiting. When there is nothing to do it says so, and that is a
  * finished day, not an empty one (P2, P3).
  */
+import { checkInDueOn } from "../check-in";
 import { currentLesson } from "../course";
 import type { Lesson } from "../course";
 import { list, profileOf, put, safetyOf, settingsOf } from "../data";
@@ -52,10 +53,8 @@ export interface TodayPlan {
 }
 
 const EVENING = "18:00";
-/** Guesses: how long without a note before the greeting starts fresh, and how often to check in. */
+/** A guess: how long without a note before the greeting starts fresh. */
 const AWAY_DAYS = 5;
-const FIRST_CHECK_IN_DAYS = 7;
-const CHECK_IN_DAYS = 28;
 /** Something due leads the screen on its day and the next. After that it waits quietly. */
 const LEAD_DAYS = 1;
 
@@ -249,14 +248,10 @@ function habitStep(data: Data, today: DateKey): TodayAction[] {
 }
 
 function checkIn(data: Data, today: DateKey): Due[] {
-  const last = list(data, "checkIns")
-    .map((c) => c.journalDate)
-    .sort()
-    .at(-1);
-  const since = last
-    ? addDays(last, CHECK_IN_DAYS)
-    : addDays(journalDateFor(profileOf(data).onrampDoneAt ?? 0), FIRST_CHECK_IN_DAYS);
-  return since <= today ? [{ since, action: { kind: "checkIn", route: "/check-in" } }] : [];
+  const since = checkInDueOn(data);
+  return since && since <= today
+    ? [{ since, action: { kind: "checkIn", route: "/check-in" } }]
+    : [];
 }
 
 /** Offered to someone who was here in the last two days, so a gap is never pointed out. */

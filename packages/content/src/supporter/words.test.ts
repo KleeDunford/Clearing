@@ -113,6 +113,7 @@ test("the privacy page names everything the app stores", () => {
     glade: "The glade",
     ledger: "seeds",
     visits: "visitors",
+    drafts: "left half-way",
     settings: "Your settings",
   };
   expect(Object.keys(says).sort()).toEqual([...COLLECTIONS].sort());

@@ -385,6 +385,18 @@ export interface ThankYou extends Stamped {
 
 /* --------------------------------------------------------- the whole database */
 
+/** The flows that can be left half-way and picked up again. */
+export type DraftName = "pause" | "sort" | "checkIn";
+
+/**
+ * A flow left half-way; id is its DraftName. Stays on this device and never leaves it. `shape` is
+ * the app version's idea of what `value` holds: a draft from an older shape is let go.
+ */
+export interface Draft extends Stamped {
+  shape: number;
+  value: unknown;
+}
+
 export interface Collections {
   profile: Profile;
   settings: Settings;
@@ -403,6 +415,7 @@ export interface Collections {
   visits: Visit;
   glade: Glade;
   thankYous: ThankYou;
+  drafts: Draft;
 }
 export type CollectionName = keyof Collections;
 

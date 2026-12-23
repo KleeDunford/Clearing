@@ -32,6 +32,7 @@ export const privacy: {
         "Your notebook: memories, your own words, and thank-you notes",
         "Photos you add",
         "The glade, its seeds and its visitors",
+        "Anything you started and left half-way, until you finish it",
         "Your settings",
       ],
     },

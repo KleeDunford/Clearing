@@ -1,3 +1,4 @@
+import { kitWords } from "@clearing/content/kit";
 import type { ErrorBoundaryProps } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Button } from "./button";
@@ -9,12 +10,9 @@ export function ErrorScreen({ retry }: ErrorBoundaryProps) {
   const { color } = useTheme();
   return (
     <View style={[styles.page, { backgroundColor: color.page }]}>
-      <T as="title">Something went wrong on this screen</T>
-      <T>
-        What you saved is still on this device. Try again, and if it keeps happening, close the app
-        and open it.
-      </T>
-      <Button label="Try again" onPress={() => void retry()} />
+      <T as="title">{kitWords.broken.title}</T>
+      <T>{kitWords.broken.body}</T>
+      <Button label={kitWords.broken.button} onPress={() => void retry()} />
     </View>
   );
 }

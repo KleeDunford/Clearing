@@ -173,7 +173,7 @@ const rating = between(0, 10);
 const answers = map(text, (v) => text(v) || number(v) || list(text)(v));
 const stamped = { id: text, createdAt: time, updatedAt: time };
 
-type Synced = Exclude<CollectionName, "settings">;
+type Synced = Exclude<CollectionName, "settings" | "drafts">;
 const SHAPES: { [C in Synced]: Check } = {
   profile: shape<Collections["profile"]>({
     ...stamped,

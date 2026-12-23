@@ -1,3 +1,4 @@
+import { kitWords } from "@clearing/content/kit";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useCallback, useImperativeHandle, useRef } from "react";
@@ -82,7 +83,7 @@ export function Screen({
       {hasBar && (
         <View style={styles.bar}>
           {back ? (
-            <Tap onPress={goBack} accessibilityLabel="Back" style={styles.barButton}>
+            <Tap onPress={goBack} accessibilityLabel={kitWords.back} style={styles.barButton}>
               <Icon name="arrow-left" />
             </Tap>
           ) : (
@@ -100,7 +101,7 @@ export function Screen({
               <Icon name={action.icon} />
             </Tap>
           ) : onClose ? (
-            <Tap onPress={onClose} accessibilityLabel="Close" style={styles.barButton}>
+            <Tap onPress={onClose} accessibilityLabel={kitWords.close} style={styles.barButton}>
               <Icon name="x" />
             </Tap>
           ) : (

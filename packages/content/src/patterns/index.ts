@@ -17,6 +17,7 @@ import type {
   Route,
   WhatPulls,
 } from "@clearing/core";
+import { beliefLabels } from "../reframes";
 
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const points = (n: number) => `about ${count(Math.round(Math.abs(n)), "point")}`;
@@ -45,7 +46,7 @@ const DAY_PART: Record<DayPart, { label: string; hours: string; phrase: string }
   night: { label: "Night", hours: "10 pm to 5 am", phrase: "at night" },
 };
 
-// The labels for places, beliefs and feelings are the ones the Pause and the look-back use, so people
+// The labels for places and feelings are the ones the Pause and the look-back use, so people
 // meet their own answers here. Change them together.
 const PLACE: Record<Place, { label: string; phrase: string }> = {
   shop: { label: "In a store", phrase: "in stores" },
@@ -64,13 +65,6 @@ const ROUTE: Record<Route, string> = {
   free: "Free things",
   gift: "Gifts",
   found: "Found things",
-};
-
-const BELIEF: Record<Belief, { label: string; detail: string }> = {
-  emotional: { label: "It feels like part of me", detail: "Comfort, company, who I am" },
-  memory: { label: "It holds a memory", detail: "I'm afraid I'd forget" },
-  control: { label: "I want it to be my choice", detail: "Nobody else gets to decide" },
-  responsibility: { label: "It would be a waste", detail: "It's still good, or I might need it" },
 };
 
 const FEELING: Record<Feeling, string> = {
@@ -164,7 +158,7 @@ export const patternWords = {
       case "dayPart":
         return `Things have tempted you most often ${DAY_PART[h.dayPart].phrase}.`;
       case "belief":
-        return `What has pulled at you most in the last 30 days: “${BELIEF[h.belief].label}”.`;
+        return `What has pulled at you most in the last 30 days: “${beliefLabels[h.belief].label}”.`;
       case "feeling":
         return `You wrote “${FEELING[h.feeling].toLowerCase()}” more often on days when something tempted you or came in than on other days.`;
     }
@@ -252,14 +246,14 @@ export const patternWords = {
     about: "The kinds of thought you marked, counted in days.",
     range: { 30: "Last 30 days", 90: "Last 90 days" },
     axis: { side: "Days it came up" },
-    label: (belief: Belief) => BELIEF[belief].label,
-    detail: (belief: Belief) => BELIEF[belief].detail,
+    label: (belief: Belief) => beliefLabels[belief].label,
+    detail: (belief: Belief) => beliefLabels[belief].detail,
     summary({ top, counts, days }: WhatPulls): string {
       if (top === null) return "No one thought stands out.";
       const on = counts.find((c) => c.key === top)?.count ?? 0;
-      return `“${BELIEF[top].label}” came up most, on ${on} of the ${days} days you marked one.`;
+      return `“${beliefLabels[top].label}” came up most, on ${on} of the ${days} days you marked one.`;
     },
-    row: (belief: Belief, n: number) => `${BELIEF[belief].label}: ${count(n, "day")}`,
+    row: (belief: Belief, n: number) => `${beliefLabels[belief].label}: ${count(n, "day")}`,
     /** Opens the thoughts that answer this belief. */
     button: "Thoughts that may help",
   },

@@ -5,7 +5,7 @@
 import { list, profileOf, put } from "../data";
 import { whenEnough } from "../insights/pattern";
 import type { Pattern } from "../insights/pattern";
-import { daysBetween, journalDateFor } from "../time";
+import { addDays, journalDateFor } from "../time";
 import type { Change, CheckIn, CheckInQuestionId, Data, DateKey, Ms } from "../types";
 
 export const CHECK_IN_QUESTIONS: readonly CheckInQuestionId[] = [
@@ -50,15 +50,19 @@ export function saveCheckIn(
   ];
 }
 
-/** Whether to offer it. The check itself is always open. Never offered to a support person. */
-export function checkInDue(data: Data, today: DateKey): boolean {
+/** The day the next one is due. Null for a support person and before the welcome is done. */
+export function checkInDueOn(data: Data): DateKey | null {
   const { audience, onrampDoneAt } = profileOf(data);
-  if (audience !== "me") return false;
+  if (audience !== "me" || onrampDoneAt === null) return null;
   const last = checkInsOf(data).at(-1);
-  if (last) return daysBetween(last.journalDate, today) >= EVERY_DAYS;
-  return (
-    onrampDoneAt !== null && daysBetween(journalDateFor(onrampDoneAt), today) >= FIRST_AFTER_DAYS
-  );
+  if (last) return addDays(last.journalDate, EVERY_DAYS);
+  return addDays(journalDateFor(onrampDoneAt), FIRST_AFTER_DAYS);
+}
+
+/** Whether to offer it. The check itself is always open. */
+export function checkInDue(data: Data, today: DateKey): boolean {
+  const on = checkInDueOn(data);
+  return on !== null && on <= today;
 }
 
 export type CheckInChange = "easier" | "same" | "harder";

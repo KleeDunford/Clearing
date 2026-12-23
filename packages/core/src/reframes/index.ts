@@ -3,6 +3,7 @@
  * live in packages/content and are passed in. Nothing here decides for anyone: it picks what to
  * offer first.
  */
+import { chosenBeliefs } from "../course";
 import { list } from "../data";
 import type { VerdictReason } from "../pause";
 import { draw } from "../random";
@@ -109,5 +110,7 @@ export function usualBelief(data: Data): Belief | null {
   ].flatMap((r) => r.beliefs);
   const times = (b: Belief) => named.filter((x) => x === b).length;
   const top = [...BELIEFS].sort((a, b) => times(b) - times(a))[0];
-  return top && times(top) ? top : null;
+  if (top && times(top)) return top;
+  // Nothing named in the moment yet: what they picked in the lesson about it, if they have.
+  return chosenBeliefs(data)[0] ?? null;
 }

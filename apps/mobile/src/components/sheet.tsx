@@ -1,3 +1,4 @@
+import { kitWords } from "@clearing/content/kit";
 import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -54,7 +55,7 @@ export function Sheet({
                 {title}
               </T>
               {closeButton && (
-                <Tap onPress={onClose} accessibilityLabel="Close" style={styles.close}>
+                <Tap onPress={onClose} accessibilityLabel={kitWords.close} style={styles.close}>
                   <Icon name="x" />
                 </Tap>
               )}
@@ -75,7 +76,7 @@ export function Confirm({
   body,
   confirmLabel,
   onConfirm,
-  cancelLabel = "Go back",
+  cancelLabel = kitWords.goBack,
   danger,
 }: {
   open: boolean;

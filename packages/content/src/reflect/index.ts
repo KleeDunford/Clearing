@@ -2,15 +2,8 @@
  * Words for the evening look-back (`/reflect/[date]`). Lists of lines change by date: pick one
  * with `lineFor` from core. No day's words are warmer than another's.
  */
-import type {
-  Belief,
-  Feeling,
-  FollowOn,
-  ReflectClosing,
-  Reflection,
-  Route,
-  WayOut,
-} from "@clearing/core";
+import type { Feeling, FollowOn, ReflectClosing, Reflection, Route, WayOut } from "@clearing/core";
+import { beliefLabels } from "../reframes";
 
 type Lines = [string, ...string[]];
 type When = "today" | "yesterday";
@@ -106,12 +99,7 @@ export const reflect = {
     /** The four kinds of reason. Hidden until `beliefsIntroduced` says so. */
     reasons: {
       title: "Did any of these make something hard to pass up or let go?",
-      options: {
-        emotional: "It feels like part of me",
-        memory: "It holds a memory",
-        control: "I want it to be my choice",
-        responsibility: "It would be a waste",
-      } satisfies Record<Belief, string>,
+      options: beliefLabels,
     },
     /** When that day's practice has both a guess and an end rating. */
     guess: (guess: number, end: number) =>
