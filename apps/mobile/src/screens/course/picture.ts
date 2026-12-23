@@ -5,12 +5,16 @@ import { asPills } from "./blocks/pick";
 
 const FULL = 190;
 /** On a smaller phone, or with more to read. */
-const LESS = 140;
+const LESS = 130;
 
-/** How wide a letter is on average, for body text. Measured on the page, with its ragged edge. */
-const LETTER = 9.5;
-const lines = (text: string, width: number, letter = LETTER) =>
-  Math.ceil((text.length * letter) / width);
+/** How wide a letter is on average, for body text and for small text. Measured on the page. */
+const LETTER = 8.7;
+const SMALL = 7.8;
+/** More than one line has a ragged edge, so it takes a little more than its letters do. */
+function lines(text: string, width: number, letter = LETTER): number {
+  const across = (text.length * letter) / width;
+  return across <= 1 ? 1 : Math.ceil(across + 0.2);
+}
 
 /** An empty page to write on: four lines, and the gap under the question. */
 const WRITING = 4 * 34 + 8;
@@ -21,7 +25,10 @@ function heightOf(block: CardBlock, width: number): number {
     case "text":
       return lines(block.text, width) * 28;
     case "items":
-      return block.items.reduce((sum, item) => sum + lines(item, width - 28) * 28 + 12, -12);
+      return block.items.reduce(
+        (sum, item) => sum + lines(item, width - (block.numbered ? 36 : 24)) * 28 + 12,
+        -12,
+      );
     case "key":
       return lines(block.text, width, 11.5) * 30 + 20;
     case "example":
@@ -31,8 +38,9 @@ function heightOf(block: CardBlock, width: number): number {
     case "told":
       return 90;
     case "pick": {
-      const said = Math.max(0, ...block.options.map((o) => (o.reply ?? block.reply ?? "").length));
-      const reply = Math.ceil((said * 8.6) / width) * 25;
+      const said = block.options.map((o) => o.reply ?? block.reply ?? "");
+      const longest = said.reduce((a, b) => (b.length > a.length ? b : a), "");
+      const reply = longest ? lines(longest, width) * 28 : 0;
       const across = block.options.reduce((sum, o) => sum + o.label.length * 9 + 54, 0);
       const answers = asPills(block)
         ? Math.ceil((across * 1.15) / width) * 58
@@ -41,8 +49,8 @@ function heightOf(block: CardBlock, width: number): number {
     }
     case "write":
       return (
-        lines(block.label, width, LETTER) * 26 +
-        (block.help ? lines(block.help, width, 8.6) * 24 : 0) +
+        lines(block.label, width) * 26 +
+        (block.help ? lines(block.help, width, SMALL) * 24 : 0) +
         WRITING
       );
     case "rate":
@@ -77,7 +85,7 @@ export function usePicture(): (
   const width = Math.min(across, size.page) - (2 * size.margin) / scale;
   return (title, blocks, buttons) => {
     const words = blocks.reduce((sum, block) => sum + heightOf(block, width) + 16, 0);
-    const taken = (OVER + lines(title, width, 14) * 36 + 28 + words) * scale;
+    const taken = (OVER + lines(title, width, 13.6) * 36 + 28 + words) * scale;
     const edges = top + BAR + BUTTONS + buttons * BUTTON + bottom;
     const left = height * scale - edges - taken;
     return left >= FULL ? FULL : left >= LESS ? LESS : 0;
