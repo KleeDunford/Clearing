@@ -162,7 +162,7 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
   const story = visit.line === undefined && visit.chapter < VISITORS[id].chapters;
   const about =
     speaker === id && story
-      ? [`${words.title}, ${glade.stories.part(visit.chapter + 1).toLowerCase()}`]
+      ? [glade.stories.next(words.title, visit.chapter + 1)]
       : [visitorWords(speaker).character];
   // Where something has to be picked, or the screen is small, the words get the picture's room.
   const portrait = room.small || ["which", "who"].includes(step.at) || !!(asks && offer?.needsSpot);

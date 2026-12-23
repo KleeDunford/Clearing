@@ -5,7 +5,6 @@ import { setDoubleTap } from "@/components/steady";
 import { store } from "@/data";
 import { now } from "@/services/clock";
 import { ReflectScreen } from "./index";
-import { opening } from "./opening";
 
 const mockRouter = {
   back: jest.fn(),
@@ -47,21 +46,12 @@ test("a quiet day is saved with one tap, and the spring fills", async () => {
   expect(saved()!.dayRating).toBe(5);
   await press("Continue");
   expect(screen.getByText(/the spring is full, and the robin has come to drink/)).toBeTruthy();
-  await press("Listen to the robin");
-  // Their story opens there and then, and the end of it leads to Today.
   expect(store.getData().visits[`${today}:robin`]!.seenAt).toBeNull();
+  // Their story opens there and then, and the end of it leads to Today.
+  await press("Listen to the robin");
   await press("Done");
   expect(store.getData().visits[`${today}:robin`]!.seenAt).not.toBeNull();
   expect(mockRouter.dismissTo).toHaveBeenCalledWith("/");
-});
-
-test("what a visitor says first is a sentence or two, and never half of something quoted", () => {
-  expect(opening("Good evening. This is my wood. It goes to the far oak.")).toBe(
-    "Good evening. This is my wood.",
-  );
-  const says = "It says, 'Dark, quiet, mouse. Dark, windy, no mouse.' It's all true, but it drags.";
-  expect(opening(`I read back over last month. ${says}`)).toBe("I read back over last month.");
-  expect(opening(says)).toBe("It says, 'Dark, quiet, mouse. Dark, windy, no mouse.'");
 });
 
 test("the second half of a double tap doesn't skip the ending", async () => {

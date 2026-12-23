@@ -8,19 +8,16 @@ import type {
   Belief,
   DayPart,
   Feeling,
-  GuessVsReal,
   HabitKey,
   Headline,
   LessOffer,
   Place,
   PatternUnit,
-  Route,
-  WhatPulls,
 } from "@clearing/core";
 import { beliefLabels } from "../reframes";
 
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const points = (n: number) => `about ${count(Math.round(Math.abs(n)), "point")}`;
+const points = (n: number) => `about ${count(Math.round(n), "point")}`;
 const listed = (words: string[]) =>
   words.length < 2 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
 
@@ -38,12 +35,12 @@ export const WEEKDAYS = [
 ];
 export const WEEKDAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-const DAY_PART: Record<DayPart, { label: string; hours: string; phrase: string }> = {
-  morning: { label: "Morning", hours: "5 to 11 am", phrase: "in the morning" },
-  midday: { label: "Midday", hours: "11 am to 2 pm", phrase: "in the middle of the day" },
-  afternoon: { label: "Afternoon", hours: "2 to 6 pm", phrase: "in the afternoon" },
-  evening: { label: "Evening", hours: "6 to 10 pm", phrase: "in the evening" },
-  night: { label: "Night", hours: "10 pm to 5 am", phrase: "at night" },
+const DAY_PART: Record<DayPart, { label: string; phrase: string }> = {
+  morning: { label: "Morning", phrase: "in the morning" },
+  midday: { label: "Midday", phrase: "in the middle of the day" },
+  afternoon: { label: "Afternoon", phrase: "in the afternoon" },
+  evening: { label: "Evening", phrase: "in the evening" },
+  night: { label: "Night", phrase: "at night" },
 };
 
 // The labels for places and feelings are the ones the Pause and the look-back use, so people
@@ -57,14 +54,6 @@ const PLACE: Record<Place, { label: string; phrase: string }> = {
   person: { label: "Someone offered it", phrase: "when someone offers you something" },
   home: { label: "At home", phrase: "at home" },
   other: { label: "Somewhere else", phrase: "somewhere else" },
-};
-
-/** These cover things left behind as well as things that came in, so none of them says "bought". */
-const ROUTE: Record<Route, string> = {
-  bought: "Buying",
-  free: "Free things",
-  gift: "Gifts",
-  found: "Found things",
 };
 
 const FEELING: Record<Feeling, string> = {
@@ -104,238 +93,231 @@ const WAITING_FOR: Record<PatternUnit, [one: string, many: string]> = {
   checks: ["monthly check", "monthly checks"],
 };
 
-/** For days whose notes leave something out. `what` finishes the sentence. */
-const notSaid = (n: number, what: string) =>
-  n === 0 ? "" : `On ${count(n, "other day")}, ${what}.`;
+/** Finishes "Make a rule for". */
+const RULE_FOR = {
+  place: {
+    shop: "stores",
+    online: "shopping online",
+    thrift: "thrift stores",
+    curbside: "the curb",
+    freeTable: "free tables",
+    person: "things people offer",
+    home: "things at home",
+    other: "that place",
+  } satisfies Record<Place, string>,
+  dayPart: {
+    morning: "mornings",
+    midday: "the middle of the day",
+    afternoon: "afternoons",
+    evening: "evenings",
+    night: "nights",
+  } satisfies Record<DayPart, string>,
+};
+
+/** Rules to start from, for the thing a pattern is about. They are offered, and can be changed. */
+const PLACE_RULES: Record<Place, string[]> = {
+  shop: ["I go in with a list, and I leave when it’s done.", "I walk past the clearance shelf."],
+  online: ["Things wait in the cart until morning.", "I take my card out of the saved ones."],
+  thrift: [
+    "I know where it’ll go before I pay for it.",
+    "I bring somebody with me, or I go another day.",
+  ],
+  curbside: [
+    "I look, and I keep walking. If I still want it at the corner, I can go back.",
+    "I take a picture of it, not the thing.",
+  ],
+  freeTable: ["Free things get the same questions as bought ones.", "One thing, or none."],
+  person: ["I say, “Let me think about it,” every time.", "I say thank you, and no."],
+  home: ["Nothing gets ordered from the couch.", "I look for one I already have first."],
+  other: [],
+};
+const dayRules = (day: string) => [
+  `On ${day}s I write a list before I go out.`,
+  `On ${day}s I do a Pause before I bring anything in.`,
+  `On ${day}s I plan something that isn’t shopping.`,
+];
+const partRules = (part: string) => [
+  `In the ${part} I do a Pause before I bring anything in.`,
+  `What I want in the ${part} waits until the next day.`,
+];
+const feelingRules = (feeling: string) => [
+  `When I’m ${feeling}, I call somebody before I go out.`,
+  `When I’m ${feeling}, anything I want waits a day.`,
+];
 
 /* --------------------------------------------------------------------- words */
 
 export const patternWords = {
   title: "Patterns",
-  intro:
-    "Everything here comes from what you’ve written down. It shows what has been, not what will be.",
-  /** Above the headline sentences. */
-  source: "From what you’ve written down",
+  lede: "From what you’ve written down. It shows what has been, not what will be.",
   empty: {
     title: "Your patterns will show up here",
     body: "As you look back in the evening, pause, and practice letting go, this page fills in. There’s nothing extra to do.",
     button: "Look back on today",
   },
-  /** Some notes, but not enough yet for any picture. What each one needs is listed below it. */
+  /** Some notes, but not enough yet to say anything. */
   early: {
     title: "You’ve made a start",
-    body: "A pattern needs a few days of notes behind it. These come first.",
+    body: "A pattern needs a few days of notes behind it.",
   },
-  /** Above the pictures that need more notes, at the end of the page. */
-  waiting: { title: "More will show as you go", rest: "What else will show here" },
-  /** Beside the headline when today is the weekday that stands out. */
-  openPause: "Start a Pause",
-  /** Every chart can be read as a list instead. */
-  showList: "Show as a list",
-  showChart: "Show as a chart",
-  /** Read aloud in place of the two above, since there are several on the page. */
-  showFor: (button: string, chart: string) => `${button}: ${chart}`,
+  /** Enough notes, and nothing in them stands out. */
+  even: {
+    title: "Nothing stands out right now",
+    body: "Your notes don’t point to one day, one place or one feeling. That’s worth knowing too.",
+  },
+  /** Under the drawing on the empty page. */
+  example: "Sorting was easier than you guessed, 3 of the last 3 times.",
+  more: "See more",
+  less: "See less",
+  waiting: "Still to come",
 
-  /** Under a chart's title, in place of the chart. */
   waitingFor({ unit, have, need }: { unit: PatternUnit; have: number; need: number }): string {
     const more = need - have;
     return `This appears after ${more} more ${WAITING_FOR[unit][more === 1 ? 0 : 1]}.`;
   },
+  /** What is still waiting for more notes. */
+  topics: {
+    guess: "Was it as hard as you guessed?",
+    weekday: "Which day things tempt you",
+    dayPart: "What time things tempt you",
+    place: "Where things tempt you",
+    belief: "What pulls at you",
+    feeling: "Feelings when things tempt you",
+  },
 
   /**
-   * `name`: the room's name for "roomBetter", the thought's own words for "helped". Leave it out if
-   * they have deleted the thought since.
+   * `name`: the room's name for "roomBetter", the thought's own words for "helped". Leave it out
+   * where the thought stands beside the sentence, or if they have deleted it since.
    */
   headline(h: Headline, name = ""): string {
     switch (h.code) {
       case "easier":
-        if (h.easier === h.of)
-          return `The last ${h.of} times you rated it, sorting was easier than you guessed.`;
-        return `${h.easier} of the last ${h.of} times you rated it, sorting was easier than you guessed.`;
-      case "falls":
-        return `On average, the discomfort has come down by ${points(h.by)} out of 10 by the time you finish sorting.`;
+        return `Sorting was easier than you guessed, ${h.times} of the last ${h.sessions.length} times.`;
+      case "harder":
+        return `Sorting was harder than you guessed, ${h.times} of the last ${h.sessions.length} times.`;
+      case "eased":
+        return `The hard feeling had come down by the end, ${h.times} of the last ${h.sessions.length} times you sorted.`;
       case "roomBetter":
-        return `${name}: this room works better for you than when you first rated it. It went from ${h.from} to ${h.to}, out of 5.`;
+        return `${name}: this room works better for you than when you first rated it.`;
       case "helped":
         return name
           ? `This thought has helped you ${count(h.times, "time")}: “${name}”`
-          : `One thought has helped you ${count(h.times, "time")}.`;
-      case "weeks":
-        return `You’ve practiced in ${count(h.weeks, "different week")} so far.`;
+          : `This thought has helped you ${count(h.times, "time")}.`;
       case "weekday":
         return h.isToday
-          ? `Things have tempted you or come in most often on ${WEEKDAYS[h.weekday]}s, and that’s today. A Pause is there if you want one.`
+          ? `Things have tempted you or come in most often on ${WEEKDAYS[h.weekday]}s, and that’s today.`
           : `Things have tempted you or come in most often on ${WEEKDAYS[h.weekday]}s.`;
       case "place":
         return `Things have tempted you most often ${PLACE[h.place].phrase}.`;
       case "dayPart":
         return `Things have tempted you most often ${DAY_PART[h.dayPart].phrase}.`;
       case "belief":
-        return `What has pulled at you most in the last 30 days: “${beliefLabels[h.belief].label}”.`;
+        return `What has pulled at you most: “${beliefLabels[h.belief].label}.”`;
       case "feeling":
-        return `You wrote “${FEELING[h.feeling].toLowerCase()}” more often on days when something tempted you or came in than on other days.`;
+        return `You wrote “${FEELING[h.feeling].toLowerCase()}” more often on days when something tempted you or came in.`;
     }
   },
 
-  guess: {
-    title: "Was it as hard as you guessed?",
-    /** Between one session in words and the picture of them all, where that one is shaded. */
-    about: "Each line below is one time you sorted. The one above is shaded.",
-    /** The two ends of the discomfort rating, in the words the Sort session asks with. */
-    axis: { top: "10: the most I can imagine", bottom: "0: not at all" },
-    series: { guess: "Your guess", peak: "Hardest moment", end: "At the end" },
-    /** The two arrows that move from one session to another. */
-    earlier: "The time before",
-    later: "The next time",
-    /** For a session with no name for its area. */
-    noArea: "One time you sorted",
-    /** For a session with no rating at the end. */
-    notRated: "Not rated",
-    /** Short sentences, one or more. `said` is the headline above, so its fact isn't repeated. */
-    summary(
-      { sessions, easier, averageGap, averageFall }: GuessVsReal,
-      said?: Headline["code"],
-    ): string[] {
-      const n = sessions.length;
-      const lines = [
-        averageGap >= 0.5
-          ? `On average, the hardest moment was ${points(averageGap)} lower than you guessed.`
-          : averageGap <= -0.5
-            ? `On average, the hardest moment was ${points(averageGap)} higher than you guessed. A smaller area or an easier kind of thing is always open to you.`
-            : "On average, the hardest moment was about what you guessed.",
-      ];
-      if (easier > 0 && said !== "easier")
-        lines.push(
-          easier === n
-            ? `It was easier than you guessed all ${n} times.`
-            : `It was easier than you guessed ${easier} of ${n} times.`,
-        );
-      if (averageFall !== null && averageFall >= 0.5 && said !== "falls")
-        lines.push(`By the end, it had come down by ${points(averageFall)}.`);
-      return lines;
-    },
-    row: (s: { date: string; area: string; guess: number; peak: number; end: number | null }) =>
-      [
-        s.area ? `${s.date}, ${s.area}.` : `${s.date}.`,
-        `You guessed ${s.guess}. The hardest moment was ${s.peak}.`,
-        s.end === null ? "" : `At the end it was ${s.end}.`,
-      ]
-        .filter(Boolean)
-        .join(" "),
+  /** What the small drawing under it shows. */
+  note(h: Headline): string {
+    switch (h.code) {
+      case "easier":
+        return `In each pair: your guess, then the hardest moment. It was ${points(h.by)} lower on average.`;
+      case "harder":
+        return `In each pair: your guess, then the hardest moment. It was ${points(h.by)} higher on average.`;
+      case "eased":
+        return `In each pair: the hardest moment, then the end. It was ${points(h.by)} lower on average.`;
+      case "roomBetter":
+        return `It went from ${h.from} to ${h.to}, out of 5.`;
+      case "weekday":
+      case "place":
+      case "dayPart":
+      case "belief":
+        return "Counted in days, over the last 90.";
+      case "feeling":
+        return "These happened on the same day. That doesn’t mean one led to the other.";
+      case "helped":
+        return "";
+    }
   },
 
-  when: {
-    title: "When things tempt you",
-    about:
-      "The last 90 days, from your Pauses and your look-backs. This counts days, not how many things.",
-    weekday: {
-      title: "Day of the week",
-      label: (day: number) => WEEKDAYS[day]!,
-      short: (day: number) => WEEKDAYS_SHORT[day]!,
-      summary: (top: number | null) =>
-        top === null ? "No one day stands out." : `${WEEKDAYS[top]}s come up most often.`,
-    },
-    dayPart: {
-      title: "Time of day",
-      label: (part: DayPart) => DAY_PART[part].label,
-      hours: (part: DayPart) => DAY_PART[part].hours,
-      summary: (top: DayPart | null) =>
-        top === null
-          ? "No one time of day stands out."
-          : `It comes up most often ${DAY_PART[top].phrase}.`,
-      missing: (n: number) => notSaid(n, "no time of day was written down"),
-    },
-    place: {
-      title: "Place",
-      label: (place: Place) => PLACE[place].label,
-      summary: (top: Place | null) =>
-        top === null ? "No one place stands out." : `It comes up most often ${PLACE[top].phrase}.`,
-      missing: (n: number) => notSaid(n, "no place was written down"),
-    },
-    route: {
-      title: "How it comes to you",
-      label: (route: Route) => ROUTE[route],
-      summary: (top: Route | null) =>
-        top === null
-          ? "No one way stands out."
-          : `${ROUTE[top]} ${top === "bought" ? "comes" : "come"} up most often.`,
-      missing: (n: number) => notSaid(n, "how it came to you wasn’t written down"),
-    },
-    row: (label: string, n: number) => `${label}: ${count(n, "day")}`,
+  /** The one thing to do about it. */
+  action(h: Headline): string {
+    switch (h.code) {
+      case "easier":
+      case "eased":
+        return "Sort one small area";
+      case "harder":
+        return "Try a smaller area";
+      case "roomBetter":
+        return "Go to this room";
+      case "weekday":
+        return h.isToday ? "Start a Pause" : `Make a rule for ${WEEKDAYS[h.weekday]}s`;
+      case "place":
+        return `Make a rule for ${RULE_FOR.place[h.place]}`;
+      case "dayPart":
+        return `Make a rule for ${RULE_FOR.dayPart[h.dayPart]}`;
+      case "feeling":
+        return "Make a rule for days like that";
+      case "belief":
+      case "helped":
+        return "Thoughts that may help";
+    }
   },
 
-  pulls: {
-    title: "What pulls at you",
-    about: "The kinds of thought you marked, counted in days.",
-    range: { 30: "Last 30 days", 90: "Last 90 days" },
-    rangeLabel: "How far back",
-    label: (belief: Belief) => beliefLabels[belief].label,
-    detail: (belief: Belief) => beliefLabels[belief].detail,
-    summary({ top, counts, days }: WhatPulls): string {
-      if (top === null) return "No one thought stands out.";
-      const on = counts.find((c) => c.key === top)?.count ?? 0;
-      return `“${beliefLabels[top].label}” came up most, on ${on} of the ${days} days you marked one.`;
-    },
-    row: (belief: Belief, n: number) => `${beliefLabels[belief].label}: ${count(n, "day")}`,
-    /** Opens the thoughts that answer this belief. */
-    button: "Thoughts that may help",
+  /** What a screen reader says in place of a drawing, one line for each thing drawn. */
+  said: {
+    guess: (guess: number, peak: number) => `You guessed ${guess}. The hardest moment was ${peak}.`,
+    eased: (peak: number, end: number) =>
+      `The hardest moment was ${peak}. At the end it was ${end}.`,
+    days: (label: string, n: number) => `${label}: ${count(n, "day")}`,
+    part: (label: string, days: number, of: number) => `${label}: ${days} of ${count(of, "day")}`,
+    uses: (uses: number[]) => `Your ratings: ${listed(uses.map(String))}.`,
   },
-
-  helped: {
-    title: "Thoughts that have helped",
-    about: "The ones you marked while pausing or sorting.",
-    times: (n: number) =>
-      n === 1 ? "Helped once" : n === 2 ? "Helped twice" : `Helped ${n} times`,
-    empty: "When a thought helps you, mark it. It will be here when you want it again.",
+  label: {
+    weekday: (day: number) => WEEKDAYS[day]!,
+    weekdayShort: (day: number) => WEEKDAYS_SHORT[day]!,
+    dayPart: (part: DayPart) => DAY_PART[part].label,
+    place: (place: Place) => PLACE[place].label,
+    belief: (belief: Belief) => beliefLabels[belief].label,
   },
-
-  feelings: {
-    title: "Feelings when things tempt you",
-    about: "What you felt on days when something tempted you or came in, next to your other days.",
-    series: { those: "Something tempted you or came in", others: "Other days" },
-    /** At the end of a bar. */
-    part: (n: number, days: number) => `${n} of ${days} ${days === 1 ? "day" : "days"}`,
-    /** When there are more feelings than the chart shows. The list has them all. */
-    shown: "The chart shows the four that came up most.",
-    label: (feeling: Feeling) => FEELING[feeling],
-    summary: (top: Feeling | null) =>
-      top === null
-        ? "No one feeling stands out."
-        : `You wrote “${FEELING[top].toLowerCase()}” more often on those days than on other days.`,
-    row: (feeling: Feeling, n: number, days: number, other: number, otherDays: number) =>
-      otherDays === 0
-        ? `${FEELING[feeling]}: ${n} of ${count(days, "day")}`
-        : `${FEELING[feeling]}: ${n} of ${count(days, "day")}, and ${other} of ${count(otherDays, "other day")}`,
-    /** Always shown with this chart. */
-    caution: "These happened on the same day. That doesn’t mean one led to the other.",
-  },
-
-  rooms: {
-    title: "Your rooms",
-    about: "How well you can use each room for what it’s for, from 1 to 5.",
-    axis: { top: "5: works the way you want", bottom: "1: can’t be used right now" },
-    latest: (use: number | null) => (use === null ? "Not rated yet" : `Now: ${use} of 5`),
-    summary: (from: number, to: number) =>
-      to > from
-        ? `It went from ${from} to ${to} since your first rating.`
-        : to < from
-          ? `It went from ${from} to ${to} since your first rating. Rooms go up and down. One small step is enough.`
-          : `It is at ${to}, the same as your first rating.`,
-    row: (date: string, use: number) => `${date}: ${use} of 5`,
-    empty: "Add a room and rate it now and then, and its line will show here.",
-  },
-
-  practice: {
-    title: "Weeks you practiced",
-    about: "Looking back, pausing and sorting. Each one counts the same, whatever came of it.",
-    series: { lookBacks: "Look-backs", practice: "Pausing and sorting" },
-    summary: (total: number) => `You’ve practiced in ${count(total, "different week")} so far.`,
-    row: (date: string, lookBacks: number, practice: number) =>
-      `Week of ${date}: ${count(lookBacks, "look-back")}, paused or sorted ${count(practice, "time")}`,
-    /** When there are more weeks than are shown. */
-    shown: (shown: number) => `This shows the latest ${shown}.`,
-  },
+  /** The two bars for a feeling. */
+  feelingDays: { those: "Something tempted you or came in", others: "Other days" },
+  part: (n: number, of: number) => `${n} of ${of}`,
+  room: { top: "5: works the way you want", bottom: "1: can’t be used right now" },
 };
+
+/**
+ * What a pattern asks the notebook to help with, small enough for an address: "weekday-6". It holds
+ * no words, because addresses end up in a browser's history.
+ */
+export function ruleAbout(h: Headline): string | null {
+  switch (h.code) {
+    case "weekday":
+      return `weekday-${h.weekday}`;
+    case "place":
+      return `place-${h.place}`;
+    case "dayPart":
+      return `dayPart-${h.dayPart}`;
+    case "feeling":
+      return `feeling-${h.feeling}`;
+    default:
+      return null;
+  }
+}
+
+/** Rules to start from for that. None for an address this version doesn't know. */
+export function ruleIdeas(about = ""): string[] {
+  const [kind, key = ""] = about.split("-");
+  if (kind === "weekday" && WEEKDAYS[Number(key)]) return dayRules(WEEKDAYS[Number(key)]!);
+  if (kind === "place" && Object.hasOwn(PLACE_RULES, key)) return PLACE_RULES[key as Place];
+  if (kind === "dayPart" && Object.hasOwn(DAY_PART, key))
+    return key === "night"
+      ? ["At night nothing goes in the cart.", "What I want at night waits until morning."]
+      : partRules(key === "midday" ? "middle of the day" : key);
+  if (kind === "feeling" && Object.hasOwn(FEELING, key)) return feelingRules(key);
+  return [];
+}
 
 /* ------------------------------------------------------------ needing it less */
 

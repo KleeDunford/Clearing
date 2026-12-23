@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Icon, T, Tap } from "@/components";
-import { font, space, useTheme } from "@/theme";
+import { space, useTheme } from "@/theme";
 
 /** One thing the notes show: its title, what it says in words, then the picture. */
 export function Section({
@@ -30,25 +30,13 @@ interface FindingProps {
   title: string;
   /** What it says, in one line. Empty when the title is enough. */
   finding: string;
-  /** The title is a thought, set apart from the app's own words. */
-  quoted?: boolean;
   /** The first in a list has no line above it. */
   first?: boolean;
   /** Cuts a long finding short after this many lines. For a note of their own, until it is open. */
   lines?: number;
 }
 
-/** One finding of several, in words alone. */
-export function Finding({ title, finding, quoted, first }: FindingProps) {
-  const { color } = useTheme();
-  return (
-    <View style={[styles.finding, !first && styles.ruled, { borderTopColor: color.line }]}>
-      <Words title={title} finding={finding} quoted={quoted} />
-    </View>
-  );
-}
-
-/** The same, with its picture folded underneath. */
+/** One finding of several, with its picture folded underneath. */
 export function Fold({
   startOpen = false,
   children,
@@ -75,10 +63,10 @@ export function Fold({
   );
 }
 
-function Words({ title, finding, quoted, lines }: FindingProps) {
+function Words({ title, finding, lines }: FindingProps) {
   return (
     <View style={styles.findingWords}>
-      {quoted ? <T style={styles.quote}>{title}</T> : <T as="strong">{title}</T>}
+      <T as="strong">{title}</T>
       {finding ? (
         <T tone="inkSoft" numberOfLines={lines}>
           {finding}
@@ -94,6 +82,5 @@ const styles = StyleSheet.create({
   ruled: { borderTopWidth: 1 },
   finding: { flexDirection: "row", alignItems: "center", gap: space.m, paddingVertical: space.m },
   findingWords: { flex: 1, gap: 2 },
-  quote: { fontFamily: font.serifItalic },
   inside: { gap: space.m, paddingTop: space.xs, paddingBottom: space.xl },
 });

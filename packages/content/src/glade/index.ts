@@ -155,6 +155,8 @@ export const glade = {
     line: "Every part you’ve heard is here to read again.",
     empty: "When you’ve heard part of a story, you can read it again here.",
     part: (n: number) => `Part ${n}`,
+    /** Which part of which story somebody has with them: "The plan, part 3". */
+    next: (title: string, n: number) => `${title}, part ${n}`,
     /** The caption under a visitor's picture, as in a field guide: "Hedgehog". */
     caption: (id: string) => sentence(visitorWords(id).name.replace(/^The /, "")),
     /** Under the caption: how much of the story has been told. */

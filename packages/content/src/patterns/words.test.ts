@@ -1,7 +1,7 @@
 /** The house rules for words (docs/build/BRIEF.md §3), checked on these four features. */
 import { CHECK_IN_QUESTIONS, ROOM_KINDS, ROOM_USES, SAFETY_ITEMS } from "@clearing/core";
 import type { Headline, LessOffer, PatternUnit } from "@clearing/core";
-import { lessWords, patternWords, WEEKDAYS } from ".";
+import { lessWords, patternWords, ruleAbout, ruleIdeas, WEEKDAYS } from ".";
 import { checkInWords } from "../check-in";
 import { roomWords } from "../rooms";
 import { safetyWords } from "../safety";
@@ -17,18 +17,26 @@ const UNITS: PatternUnit[] = [
   "weeks",
   "checks",
 ];
+const sorts = [8, 7, 6, 8].map((guess, i) => ({
+  id: `s${i}`,
+  journalDate: "2027-01-05",
+  area: "",
+  guess: guess as 8,
+  peak: 5 as const,
+  end: 2 as const,
+}));
 const headlines: Headline[] = [
-  { code: "easier", easier: 7, of: 10 },
-  { code: "falls", by: 1.2 },
-  { code: "roomBetter", roomId: "r", from: 2, to: 3 },
+  { code: "easier", times: 3, by: 2.3, sessions: sorts },
+  { code: "harder", times: 4, by: 1, sessions: sorts },
+  { code: "eased", times: 4, by: 3, sessions: sorts },
+  { code: "roomBetter", roomId: "r", from: 2, to: 3, uses: [2, 2, 3] },
   { code: "helped", reframeId: "x", times: 2 },
-  { code: "weeks", weeks: 6 },
-  { code: "weekday", weekday: 6, isToday: true },
-  { code: "weekday", weekday: 1, isToday: false },
-  { code: "place", place: "curbside" },
-  { code: "dayPart", dayPart: "night" },
-  { code: "belief", belief: "responsibility" },
-  { code: "feeling", feeling: "lonely" },
+  { code: "weekday", weekday: 6, isToday: true, counts: [] },
+  { code: "weekday", weekday: 1, isToday: false, counts: [] },
+  { code: "place", place: "curbside", counts: [] },
+  { code: "dayPart", dayPart: "night", counts: [] },
+  { code: "belief", belief: "responsibility", counts: [] },
+  { code: "feeling", feeling: "lonely", those: { days: 5, of: 7 }, others: { days: 1, of: 9 } },
 ];
 const offers: LessOffer[] = [
   { kind: "fewerReminders", lookBacks: 22, keep: [0, 1, 4] },
@@ -37,11 +45,6 @@ const offers: LessOffer[] = [
   { kind: "nextHabit", settled: "reflect", next: "pause" },
   { kind: "nextHabit", settled: "safe", next: null },
 ];
-const guess = (easier: number, averageGap: number, averageFall: number | null) =>
-  patternWords.guess
-    .summary({ sessions: Array(4).fill({}), easier, same: 0, harder: 0, averageGap, averageFall })
-    .join(" ");
-
 /** Every plain string, plus what the small functions say for ordinary values. */
 function strings(value: unknown): string[] {
   if (typeof value === "string") return [value];
@@ -49,18 +52,23 @@ function strings(value: unknown): string[] {
 }
 const said = [
   ...strings([patternWords, checkInWords, roomWords, safetyWords, lessWords]),
-  ...headlines.map((h) => patternWords.headline(h, "Kitchen")),
+  ...headlines.flatMap((h) => [
+    patternWords.headline(h, "Kitchen"),
+    patternWords.action(h),
+    ...(h.code === "helped" ? [] : [patternWords.note(h)]),
+    ...ruleIdeas(ruleAbout(h) ?? ""),
+  ]),
+  ...["shop", "online", "thrift", "freeTable", "person", "home"].flatMap((p) =>
+    ruleIdeas(`place-${p}`),
+  ),
+  ...["midday", "evening"].flatMap((p) => ruleIdeas(`dayPart-${p}`)),
+  patternWords.said.uses([2, 3, 4]),
   ...offers.flatMap((o) => strings(lessWords.offer(o))),
   ...CHECK_IN_QUESTIONS.flatMap((id) =>
     (["easier", "same", "harder"] as const).map((c) => checkInWords.trend.change(id, c, "January")),
   ),
-  guess(3, 2.3, 2),
-  guess(0, -1.6, null),
-  guess(4, 0.2, 0),
   ...UNITS.map((unit) => patternWords.waitingFor({ unit, have: 1, need: 3 })),
   ...ROOM_USES.map((use) => roomWords.card.use(use)),
-  patternWords.rooms.summary(4, 2),
-  patternWords.when.dayPart.missing(3),
   patternWords.headline({ code: "helped", reframeId: "gone", times: 2 }),
   roomWords.rate.ask("Kitchen"),
   safetyWords.list.summary(0, 0),
@@ -77,31 +85,28 @@ test("nothing shames, pushes, promises or shouts", () => {
 
 test("numbers read as sentences", () => {
   expect(patternWords.headline(headlines[0]!)).toBe(
-    "7 of the last 10 times you rated it, sorting was easier than you guessed.",
+    "Sorting was easier than you guessed, 3 of the last 4 times.",
   );
-  expect(guess(3, 2.3, 2)).toBe(
-    "On average, the hardest moment was about 2 points lower than you guessed. It was easier than you guessed 3 of 4 times. By the end, it had come down by about 2 points.",
-  );
-  // The headline has said how far it falls, so the chart under it says the rest.
-  const fell = { sessions: [], easier: 0, same: 0, harder: 0, averageGap: 0, averageFall: 2 };
-  expect(patternWords.guess.summary(fell, "falls")).toEqual([
-    "On average, the hardest moment was about what you guessed.",
-  ]);
+  expect(patternWords.note(headlines[0]!)).toContain("about 2 points lower");
+  expect(patternWords.note(headlines[1]!)).toContain("about 1 point higher");
   expect(patternWords.waitingFor({ unit: "sessions", have: 2, need: 3 })).toBe(
     "This appears after 1 more time you sort and rate how it felt.",
   );
   expect(lessWords.offer(offers[0]!).body).toContain("Sundays, Mondays and Thursdays");
-  expect(patternWords.when.place.missing(0)).toBe("");
-  expect(patternWords.when.place.missing(1)).toBe("On 1 other day, no place was written down.");
-  expect(patternWords.when.route.missing(2)).toBe(
-    "On 2 other days, how it came to you wasn’t written down.",
-  );
-  expect(patternWords.when.route.summary("bought")).toBe("Buying comes up most often.");
-  expect(patternWords.when.route.summary("gift")).toBe("Gifts come up most often.");
-  expect(
-    patternWords.pulls.summary({ days: 9, top: "memory", counts: [{ key: "memory", count: 6 }] }),
-  ).toBe("“It holds a memory” came up most, on 6 of the 9 days you marked one.");
   expect(WEEKDAYS[6]).toBe("Saturday");
+});
+
+test("a rule can start from what a pattern is about, and the address holds no words", () => {
+  expect(ruleIdeas("weekday-6")[0]).toBe("On Saturdays I write a list before I go out.");
+  for (const h of headlines) {
+    const about = ruleAbout(h);
+    if (about) {
+      expect(about).toMatch(/^[a-zA-Z]+-[a-zA-Z0-9]+$/);
+      expect(ruleIdeas(about).length).toBeGreaterThan(1);
+    }
+  }
+  for (const odd of ["", "weekday-9", "place-", "place-toString", "feeling-x", "x-y"])
+    expect(ruleIdeas(odd)).toEqual([]);
 });
 
 test("every room starts with something safer to do, and every safety item says who to call", () => {

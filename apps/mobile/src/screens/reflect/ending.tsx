@@ -1,4 +1,4 @@
-import { glade, rewardLine, visitorWords, visitText } from "@clearing/content/glade";
+import { glade, rewardLine, visitorWords } from "@clearing/content/glade";
 import { reflect } from "@clearing/content/reflect";
 import { closingFor, followOn, lineFor, rewardSummary } from "@clearing/core";
 import type { Data, DateKey, ReflectionDraft, Visit } from "@clearing/core";
@@ -16,8 +16,6 @@ import { ListenPage } from "@/screens/glade/listen-page";
 import { useGlade } from "@/screens/glade/use-glade";
 import { radius, space, useTheme } from "@/theme";
 import { Later } from "./later";
-import { opening } from "./opening";
-import { Quote } from "./quote";
 import { Spring } from "./spring";
 
 /** The visitor this look-back brought, the one with a story first. Null after a change to an old one. */
@@ -91,17 +89,24 @@ function Also({ icon, label, onPress }: { icon: IconName; label: string; onPress
   );
 }
 
-/** Who came, and the first thing they say. The words go under the portrait when there's no room beside it. */
+/**
+ * Who came, and what they have for tonight. The story itself waits until it's opened: a first line
+ * here would be read twice, and on many evenings if it wasn't opened.
+ */
 function Guest({ visit }: { visit: Visit }) {
   const { textScale } = useTheme();
   const id = visit.visitorId;
   if (!isVisitor(id)) return null;
+  const { name, character, title } = visitorWords(id);
+  // A later part is known by its story. Somebody new, or here for the company, by who they are.
+  const part =
+    visit.line === undefined && visit.chapter > 0 && glade.stories.next(title, visit.chapter + 1);
   return (
     <View style={styles.guest}>
       <VisitorPortrait id={id} size={88} />
       <View style={[styles.speech, { flexBasis: 190 * textScale }]}>
-        <T as="label">{visitorWords(id).name}</T>
-        <Quote>{`“${opening(visitText(visit))}”`}</Quote>
+        <T as="strong">{name}</T>
+        <T tone="inkSoft">{part || character}</T>
       </View>
     </View>
   );
