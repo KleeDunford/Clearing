@@ -65,15 +65,15 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
 
   const id = visit.visitorId;
   const words = visitorWords(id);
-  const pages = pagesOf(visitText(visit), room.fits);
   const offer = openOffer(data, visit);
+  const next = waiting.find((other) => other !== visit.id);
+  const nextVisitor = here.find((v) => v.id === next)?.visitorId;
+  const pages = pagesOf(visitText(visit), room.fits(next && !offer && !room.tight ? 2 : 1));
   // Another device can settle a question while it is being asked. Then there is the story again.
   const step: Step =
     !offer && ["offer", "which", "who"].includes(place.step.at)
       ? { at: "words", page: pages.length - 1 }
       : place.step;
-  const next = waiting.find((other) => other !== visit.id);
-  const nextVisitor = here.find((v) => v.id === next)?.visitorId;
   const lastPage = step.at === "words" && step.page >= pages.length - 1;
 
   const move = (to: Step, back = false) => setPlace({ ...place, step: to, back });
@@ -114,7 +114,10 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
             })
           }
         />
-        <Button kind="quiet" label={glade.visitors.done} onPress={() => steady(close)} />
+        {/* Where there is no room for both, the X does this. */}
+        {!room.tight && (
+          <Button kind="quiet" label={glade.visitors.done} onPress={() => steady(close)} />
+        )}
       </>
     ) : (
       <Button label={glade.visitors.done} onPress={() => steady(close)} />
@@ -177,16 +180,16 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
   const speaker = step.at === "given" && isVisitor(step.to) ? step.to : id;
   const asks = step.at === "offer";
   const story = visit.line === undefined && visit.chapter < VISITORS[id].chapters;
+  const about =
+    speaker === id && story
+      ? [words.title, glade.stories.part(visit.chapter + 1)]
+      : [visitorWords(speaker).character];
   return (
     <BookPage open={open} onClose={close} onBack={before[step.at]} footer={footers[step.at]}>
       <StepSwap stepKey={visit.id}>
         <VisitorHead
           id={speaker}
-          lines={
-            speaker === id && story
-              ? [words.title, glade.stories.part(visit.chapter + 1)]
-              : [visitorWords(speaker).character]
-          }
+          lines={room.tight ? about.slice(1) : about}
           portrait={room.portrait}
           compact={room.small || ["which", "who"].includes(step.at) || (asks && offer?.needsSpot)}
         />
