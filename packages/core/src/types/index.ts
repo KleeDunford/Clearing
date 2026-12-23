@@ -322,6 +322,10 @@ export interface Safety extends Stamped {
   answers: Partial<Record<SafetyItem, SafetyAnswer>>;
   /** When each problem was marked fixed. */
   fixedAt: Partial<Record<SafetyItem, Ms>>;
+  /** The first steps they have done for a problem, in the words they saw. */
+  stepsDone?: Partial<Record<SafetyItem, { text: string; doneAt: Ms }[]>>;
+  /** They said "not today" on this day, so Today leaves it alone until the next one. */
+  notToday?: DateKey;
 }
 
 /** Monthly self-check: five questions of our own, 0 to 4 each. A trend, never a label (S10). */

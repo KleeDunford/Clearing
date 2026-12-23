@@ -1,11 +1,27 @@
 /**
- * A backup file: everything the person has written, in one file they keep. No photos, no settings
- * (those describe the device) and nothing half-finished. Pure: the app reads and writes the file.
+ * A backup file: everything the person has written, in one file they keep, and how they like the app
+ * to look. No photos, no reminders (those belong to the phone) and nothing half-finished. Pure: the
+ * app reads and writes the file.
  */
-import { COLLECTIONS, DEVICE_ONLY, list, put, SCHEMA_VERSION } from "../data";
+import {
+  applyChanges,
+  COLLECTIONS,
+  DEFAULT_SETTINGS,
+  DEVICE_ONLY,
+  list,
+  patchMain,
+  put,
+  SCHEMA_VERSION,
+  settingsOf,
+} from "../data";
 import { combineRecords, sameContent } from "../sync/combine";
 import type { Change, CollectionName, Collections, Data, Ms } from "../types";
-import { isRecord, isTime } from "./shapes";
+import { endWelcome, joinLives, joinsAs, keepLines, startOf } from "./new-phone";
+import type { Start } from "./new-phone";
+import { areOwnSettings, isRecord, isTime, OWN_SETTING_NAMES } from "./shapes";
+import type { OwnSettings } from "./shapes";
+
+export type { Start as BackupStart };
 
 const FORMAT = "clearing-backup";
 
@@ -21,6 +37,8 @@ export interface Backup {
   /** Always false. Photos stay on the device they were taken on. */
   photosIncluded: false;
   records: { [C in CollectionName]?: Collections[C][] };
+  /** How they like the app to look and work. Not in files from before 2027. */
+  settings?: OwnSettings;
 }
 
 export type BackupProblem =
@@ -83,8 +101,12 @@ export function exportData(data: Data, now: Ms, appVersion: string): Backup {
     appVersion,
     photosIncluded: false,
     records: Object.fromEntries(PORTABLE.map((c) => [c, list(data, c)])),
+    settings: ownSettings(settingsOf(data)),
   };
 }
+
+const ownSettings = (from: OwnSettings) =>
+  Object.fromEntries(OWN_SETTING_NAMES.map((name) => [name, from[name]])) as unknown as OwnSettings;
 
 export function parseBackup(text: string): ParsedBackup {
   let file: Partial<Backup> | null;
@@ -118,6 +140,7 @@ export function parseBackup(text: string): ParsedBackup {
     dropped += rows.length - good.length;
   }
   if (!read && dropped) return { ok: false, problem: "damaged" };
+  const settings = areOwnSettings(file.settings) ? ownSettings(file.settings) : undefined;
   return {
     ok: true,
     dropped,
@@ -128,12 +151,19 @@ export function parseBackup(text: string): ParsedBackup {
       appVersion: String(appVersion ?? ""),
       photosIncluded: false,
       records: records as Backup["records"],
+      ...(settings && { settings }),
     },
   };
 }
 
 /** Records that hold progress. Both sides are kept: a new phone's fresh start never hides it. */
 const PROGRESS: readonly CollectionName[] = ["profile", "course", "safety", "glade"];
+/**
+ * On a phone that has only just been set up, the file's version of these leads: the words, the hopes,
+ * the order of the habits, the rooms and the clearing are the old ones. A safety answer isn't here.
+ * What they said tonight about the way to the door is truer than what an old file says.
+ */
+const OLD_LIFE: readonly CollectionName[] = ["profile", "course", "glade", "rooms", "sorts"];
 
 /**
  * What to store when a backup has a record this device has too. Null: leave ours as it is.
@@ -145,11 +175,13 @@ function pick<C extends CollectionName>(
   collection: C,
   ours: Collections[C],
   theirs: Collections[C],
+  start: Start,
   now: Ms,
 ): Collections[C] | null {
   if (collection === "ledger" || sameContent(ours, theirs)) return null;
   const honest = theirs.updatedAt <= now;
-  const newer = honest && theirs.updatedAt > ours.updatedAt;
+  const leads = start === "new" && OLD_LIFE.includes(collection);
+  const newer = leads || (honest && theirs.updatedAt > ours.updatedAt);
   const apart = theirs.createdAt !== ours.createdAt;
   if (honest && !apart && !PROGRESS.includes(collection)) return newer ? theirs : null;
   const both = newer
@@ -160,18 +192,32 @@ function pick<C extends CollectionName>(
 }
 
 /**
- * Adds a backup to what is on the device. The newer version of each record wins, two different
- * records with one id are joined, seeds are kept by id, and nothing is deleted. Bringing in the
- * same file twice changes nothing.
+ * What bringing a file in means here: this device is "empty", it has only just been set up ("new"),
+ * or it has days of its own ("lived").
  */
-export function importChanges(data: Data, backup: Backup, now: Ms): Change[] {
-  const changes: Change[] = [];
+export const importInto = (data: Data, backup: Backup, now: Ms): Start =>
+  startOf(data, backup.records, now);
+
+/**
+ * Adds a backup to what is on the device. The newer version of each record wins, two different
+ * records with one id are joined, seeds are kept by id, and nothing they wrote is dropped. On a
+ * device that has only just been set up, the life in the file wins over the fresh start. A room that
+ * is in both is there once. Bringing in the same file twice changes nothing.
+ */
+export function importChanges(before: Data, backup: Backup, now: Ms): Change[] {
+  const start = startOf(before, backup.records, now);
+  const joined = joinLives(before, backup.records, start, now);
+  const changes = [...joined.changes];
+  const data = applyChanges(before, changes);
+  const profile = (backup.records.profile ?? []).map((p) => joinsAs(before.profile[p.id], p));
+  const records = { ...backup.records, profile };
   const bring = <C extends CollectionName>(collection: C) => {
     const mine: Record<string, Collections[C]> = { ...data[collection] };
-    for (const theirs of (backup.records[collection] ?? []) as Collections[C][]) {
+    for (const theirs of (records[collection] ?? []) as Collections[C][]) {
+      if (collection === "rooms" && joined.rooms.has(theirs.id)) continue;
       const ours = mine[theirs.id];
       const result = ours
-        ? pick(collection, ours, theirs, now)
+        ? pick(collection, ours, theirs, start, now)
         : { ...theirs, updatedAt: Math.min(theirs.updatedAt, now) };
       if (!result) continue;
       mine[theirs.id] = result;
@@ -179,5 +225,25 @@ export function importChanges(data: Data, backup: Backup, now: Ms): Change[] {
     }
   };
   PORTABLE.forEach(bring);
-  return changes;
+  const after = applyChanges(before, changes);
+  return [
+    ...changes,
+    ...endWelcome(before, after),
+    ...keepLines(joined.lines, after, now),
+    ...lookAndFeel(before, backup, start, now),
+  ];
+}
+
+/** Their text size and the rest, on a phone where they haven't chosen anything else yet. */
+function lookAndFeel(data: Data, { settings }: Backup, start: Start, now: Ms): Change[] {
+  if (!settings || start === "lived") return [];
+  const here = settingsOf(data);
+  const names = OWN_SETTING_NAMES.filter(
+    (name) =>
+      (here[name] ?? false) === (DEFAULT_SETTINGS[name] ?? false) &&
+      (settings[name] ?? false) !== (here[name] ?? false),
+  );
+  if (!names.length) return [];
+  const patch = Object.fromEntries(names.map((name) => [name, settings[name]]));
+  return [patchMain(data, "settings", patch, now)];
 }

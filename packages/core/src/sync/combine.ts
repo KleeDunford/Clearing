@@ -33,7 +33,7 @@ const WHOLE = new Set(["roadmap", "spots"]);
 /** Numbers and dates that only ever move forward. */
 const FURTHEST = new Set(["furthest", "urgesRidden", "springUntil"]);
 /** Answers kept by question: joined, the newer answer first. */
-const BY_KEY = new Set(["answers", "fixedAt"]);
+const BY_KEY = new Set(["answers", "fixedAt", "stepsDone"]);
 /** Free text worth keeping both versions of. */
 const JOINED = new Set(["reframe", "learned", "note"]);
 

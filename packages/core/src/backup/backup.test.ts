@@ -1,4 +1,11 @@
-import { applyChanges, emptyData, patchMain, put, SCHEMA_VERSION } from "../data";
+import {
+  applyChanges,
+  emptyData,
+  patchMain,
+  put,
+  SCHEMA_VERSION,
+  settingsOf,
+} from "../data";
 import type { Data, LedgerEntry, PauseRecord, Reflection } from "../types";
 import { exportData, importChanges, parseBackup, readRecord } from ".";
 import type { Migrations } from ".";
@@ -68,13 +75,58 @@ const opened = (text: string) => {
   return parsed;
 };
 
-test("a backup brings everything to an empty device, except settings", () => {
+test("a backup brings everything to an empty device", () => {
   const { backup, dropped } = opened(file());
   expect(dropped).toBe(0);
   expect(backup).toMatchObject({ exportedAt: NOW, appVersion: "0.1.0", photosIncluded: false });
   const there = applyChanges(emptyData(), importChanges(emptyData(), backup, NOW));
-  expect(there).toEqual({ ...mine, settings: {} });
-  expect(file()).not.toContain("discreet");
+  expect(there).toEqual({
+    ...mine,
+    settings: { main: expect.objectContaining({ discreet: true }) },
+  });
+});
+
+test("of the settings, the ones about the person come along and the phone's own stay out", () => {
+  const { reminder } = mine.settings.main!;
+  const large = applyChanges(mine, [
+    patchMain(
+      mine,
+      "settings",
+      {
+        textSize: "larger",
+        shortLookBack: true,
+        backedUpAt: 7,
+        reminder: { ...reminder, on: true },
+      },
+      20,
+    ),
+  ]);
+  const { backup } = opened(file(large));
+  expect(backup.settings).toEqual({
+    textSize: "larger",
+    shortLookBack: true,
+    discreet: true,
+    theme: "system",
+    reduceMotion: false,
+  });
+  const settingsAfter = (here: Data) =>
+    settingsOf(applyChanges(here, importChanges(here, backup, NOW)));
+  const there = settingsAfter(emptyData());
+  expect(there).toMatchObject({ textSize: "larger", shortLookBack: true, discreet: true });
+  expect(there.reminder.on).toBe(false);
+  expect(there.backedUpAt).toBeUndefined();
+  // What they have chosen on this phone already stays.
+  const chosen = applyChanges(emptyData(), [
+    patchMain(emptyData(), "settings", { textSize: "large" }, 5),
+  ]);
+  expect(settingsAfter(chosen)).toMatchObject({ textSize: "large", discreet: true });
+
+  // An older file has none, and odd ones are left out without losing the rest.
+  const { settings: _settings, ...older } = JSON.parse(file()) as { settings: unknown };
+  expect(opened(JSON.stringify(older)).backup.settings).toBeUndefined();
+  const odd = opened(JSON.stringify({ ...older, settings: { textSize: "constructor" } }));
+  expect(odd.backup.settings).toBeUndefined();
+  expect(odd.dropped).toBe(0);
 });
 
 test("bringing in the same file again changes nothing", () => {

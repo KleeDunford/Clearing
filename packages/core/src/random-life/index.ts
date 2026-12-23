@@ -5,7 +5,13 @@
  * be run again.
  */
 import { exportData, importChanges, parseBackup, readRecord } from "../backup";
-import { checkInTrend, checkInWorry, CHECK_IN_QUESTIONS, saveCheckIn } from "../check-in";
+import {
+  CHECK_IN_QUESTIONS,
+  checkInChanges,
+  checkInTrend,
+  checkInWorry,
+  saveCheckIn,
+} from "../check-in";
 import { currentLesson, finishDay, saveCard } from "../course";
 import type { Lesson } from "../course";
 import {
@@ -134,15 +140,28 @@ import {
   archivedRooms,
   archiveRoom,
   editRoom,
+  notesIn,
+  putStepBack,
   rateRoom,
   removeStep,
   reorderRooms,
   ROOM_KINDS,
   roomToRate,
+  startedIn,
   stepsInOrder,
   toggleStep,
 } from "../rooms";
-import { answerSafety, SAFETY_ITEMS, safetySteps, supportNeeded } from "../safety";
+import {
+  answerSafety,
+  doSafetyStep,
+  notFixedYet,
+  SAFETY_ITEMS,
+  safetyForToday,
+  safetyNotToday,
+  safetySteps,
+  supportNeeded,
+  undoSafetyStep,
+} from "../safety";
 import { shareIdeas } from "../share";
 import {
   newSortDraft,
@@ -560,7 +579,11 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
       return twice(() => addStep(data, room.id, step, now));
     }
     const step = one(room.steps);
-    if (luck < 0.45 && step) return twice(() => removeStep(data, room.id, step.id, now));
+    if (luck < 0.45 && step) {
+      twice(() => removeStep(data, room.id, step.id, now));
+      if (chance(0.5)) twice(() => putStepBack(data, room.id, step, now));
+      return;
+    }
     if (luck < 0.65 && step) return commit(toggleStep(data, room.id, step.id, now));
     const use = (1 + upTo(4)) as RoomUse;
     const note = text();
@@ -646,7 +669,13 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     twice(() => [patchMain(data, "settings", patch, now)]);
   };
   const safety = () => {
-    const item = one(SAFETY_ITEMS);
+    const item = safetyForToday(data, today()) ?? one(SAFETY_ITEMS);
+    const step = one(["Clear the stove", "Move the rug"]);
+    const luck = roll();
+    if (luck < 0.2) return twice(() => doSafetyStep(data, item, step, now));
+    if (luck < 0.3) return twice(() => undoSafetyStep(data, item, step, now));
+    if (luck < 0.35) return twice(() => notFixedYet(data, item, now));
+    if (luck < 0.4) return twice(() => safetyNotToday(data, now));
     const said = one(["ok", "problem", "unsure", "na"] as const);
     twice(() => answerSafety(data, item, said, now));
   };
@@ -832,6 +861,8 @@ export function check(data: Data, now: Ms, joined = false) {
     practiceOverTime(data),
     checkInTrend(data),
     checkInWorry(data),
+    checkInChanges(data),
+    ...activeRooms(data).flatMap((room) => [startedIn(data, room.id), notesIn(data, room.id)]),
     ownEvidence(data, today),
     roomToRate(data, today),
     shareIdeas(data, today),
@@ -842,8 +873,8 @@ export function check(data: Data, now: Ms, joined = false) {
 }
 
 /**
- * What a new device has after bringing in a backup made at `now`: everything but this device's
- * settings and half-done flows. A time in the future, from a clock that was set back, becomes now.
+ * What a new device has after bringing in a backup made at `now`: everything but the half-done
+ * flows, and of the settings only those about the person. A time in the future, from a clock that was set back, becomes now.
  */
 export function restored(data: Data, now: Ms): Data {
   const honest = ([id, r]: [string, { updatedAt: Ms }]) => [
@@ -851,7 +882,13 @@ export function restored(data: Data, now: Ms): Data {
     { ...r, updatedAt: Math.min(r.updatedAt, now) },
   ];
   const all = COLLECTIONS.map((c) => [c, Object.fromEntries(Object.entries(data[c]).map(honest))]);
-  return { ...(Object.fromEntries(all) as Data), settings: {}, drafts: {} };
+  const { discreet } = settingsOf(data);
+  const settings = discreet ? patchMain(emptyData(), "settings", { discreet }, now).value : null;
+  return {
+    ...(Object.fromEntries(all) as Data),
+    settings: (settings ? { main: settings } : {}) as Data["settings"],
+    drafts: {},
+  };
 }
 
 export function checkBackup(data: Data, now: Ms) {

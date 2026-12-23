@@ -19,12 +19,14 @@ export * from "./reflect";
 export {
   exportData,
   importChanges,
+  importInto,
   MIGRATIONS,
   parseBackup,
   PORTABLE,
   readRecord,
   type Backup,
   type BackupProblem,
+  type BackupStart,
   type ParsedBackup,
 } from "./backup";
 export {

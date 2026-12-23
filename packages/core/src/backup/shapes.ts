@@ -26,6 +26,7 @@ import type {
   RoomKind,
   RoomStep,
   Route,
+  Safety,
   SafetyAnswer,
   SafetyItem,
   Settings,
@@ -36,6 +37,7 @@ import type {
   WentOut,
 } from "../types";
 
+type SafetyStepDone = NonNullable<NonNullable<Safety["stepsDone"]>[SafetyItem]>[number];
 type Check = (value: unknown) => boolean;
 type OptionalCheck = Check & { optional: true };
 /** A check for every field of T. One that may be missing has to be wrapped in optional(). */
@@ -194,6 +196,8 @@ const reminder = shape<Settings["reminder"]>({
 
 /** All but drafts, which hold whatever a half-done flow holds and say so with their own `shape`. */
 type Checked = Exclude<CollectionName, "drafts">;
+const theme = word<Settings["theme"]>({ system: true, light: true, dark: true });
+const textSize = word<Settings["textSize"]>({ normal: true, large: true, larger: true });
 const SHAPES: { [C in Checked]: Check } = {
   profile: shape<Collections["profile"]>({
     ...single,
@@ -213,8 +217,8 @@ const SHAPES: { [C in Checked]: Check } = {
   // Never in a file and never sent: this check is for the app's own storage.
   settings: shape<Settings>({
     ...single,
-    theme: word({ system: true, light: true, dark: true }),
-    textSize: word({ normal: true, large: true, larger: true }),
+    theme,
+    textSize,
     reduceMotion: flag,
     haptics: flag,
     reminder,
@@ -343,6 +347,8 @@ const SHAPES: { [C in Checked]: Check } = {
     ...single,
     answers: map(safetyItem, safetyAnswer),
     fixedAt: map(safetyItem, time),
+    stepsDone: optional(map(safetyItem, list(shape<SafetyStepDone>({ text, doneAt: time })))),
+    notToday: optional(day),
   }),
   checkIns: shape<Collections["checkIns"]>({
     ...stamped,
@@ -395,6 +401,21 @@ const SHAPES: { [C in Checked]: Check } = {
     text,
   }),
 };
+
+/** The settings that go along in a backup file, because they are about the person and not the phone. */
+export type OwnSettings = Pick<
+  Settings,
+  "textSize" | "theme" | "reduceMotion" | "discreet" | "shortLookBack"
+>;
+const OWN_SETTINGS: Fields<OwnSettings> = {
+  textSize,
+  theme,
+  reduceMotion: flag,
+  discreet: flag,
+  shortLookBack: optional(flag),
+};
+export const OWN_SETTING_NAMES = Object.keys(OWN_SETTINGS) as (keyof OwnSettings)[];
+export const areOwnSettings = shape<OwnSettings>(OWN_SETTINGS) as (v: unknown) => v is OwnSettings;
 
 /**
  * Records are looked up by id in plain objects, so "constructor" and friends can't be ids. Nor can

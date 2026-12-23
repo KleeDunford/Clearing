@@ -46,7 +46,14 @@ const HABIT_FOR: Record<StickingPoint, HabitKey> = {
 const TIE_ORDER: readonly HabitKey[] = ["safe", "pause", "sort", "place", "reflect"];
 
 /** What could block a way out, cause a fall or start a fire puts "safe" first, whatever else. */
-const URGENT: readonly SafetyItem[] = ["exits", "paths", "stairs", "stove", "heaters", "alarms"];
+export const URGENT: readonly SafetyItem[] = [
+  "exits",
+  "paths",
+  "stairs",
+  "stove",
+  "heaters",
+  "alarms",
+];
 
 const LIMITS = {
   /** Days after the first run, and after the last change or offer, before suggesting anything. */
@@ -153,6 +160,9 @@ export function practiceDates(data: Data, habit: HabitKey): Set<DateKey> {
       return new Set([
         ...steps(true),
         ...Object.values(safetyOf(data).fixedAt).map((at) => journalDateFor(at)),
+        ...Object.values(safetyOf(data).stepsDone ?? {}).flatMap((done) =>
+          done.map((s) => journalDateFor(s.doneAt)),
+        ),
       ]);
   }
 }
