@@ -180,6 +180,6 @@ const styles = StyleSheet.create({
   half: { flexBasis: "45%" },
   slips: { flex: 1, justifyContent: "flex-end", alignItems: "center" },
   slip: { width: 44, height: 8, borderWidth: 1, borderRadius: 2, marginTop: -2 },
-  check: { position: "absolute", top: 8, right: 8 },
+  check: { position: "absolute", top: 5, right: 5 },
   pile: { borderTopWidth: 1, paddingVertical: space.m, gap: 2 },
 });
