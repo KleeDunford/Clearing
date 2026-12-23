@@ -128,7 +128,7 @@ export const checkInWords = {
   saved: {
     title: "Saved",
     first: "This is your starting point. Clearing will offer the next one in about a month.",
-    later: "Thank you for taking the time. Your answers are kept for you to look back on.",
+    later: "Thank you for taking the time. Your answers are kept here.",
     seeAll: "See it month by month",
     button: "Done",
   },
