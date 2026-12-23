@@ -27,8 +27,7 @@ export const supporterToday = {
   },
   say: { title: "What can I say?", detail: "Words for the hard moments" },
   help: { title: "Help", detail: "If someone isn't safe, or it's too much for you" },
-  apart:
-    "Clearing doesn't connect you to anyone. You can't see their app, and they can't see yours.",
+  apart: "Clearing doesn't connect you to anyone. Neither of you can see the other's app.",
 };
 
 /* ------------------------------------------------------------- what can I say */

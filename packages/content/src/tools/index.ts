@@ -30,7 +30,7 @@ export const tools: {
         {
           route: "/reframes",
           title: "I'm stuck on one thing",
-          detail: "Short thoughts for when it's hard to decide",
+          detail: "Thoughts for when it's hard to decide",
         },
       ],
     },
@@ -45,17 +45,22 @@ export const tools: {
         {
           route: "/maybe",
           title: "Your Maybe boxes",
-          detail: "Boxes for “not sure yet”, each with a date",
+          detail: "Boxes for “not sure yet”, with a date",
         },
       ],
     },
     {
-      title: "Looking back",
+      title: "How it's going",
       links: [
+        {
+          route: "/roadmap",
+          title: "Your roadmap",
+          detail: "The five habits, in the order you want them",
+        },
         {
           route: "/reflect/today",
           title: "Look back on today",
-          detail: "What came in, what went out and how it felt",
+          detail: "What came in, what went out, how it felt",
         },
         {
           route: "/history",
@@ -100,7 +105,7 @@ export const tools: {
         {
           route: "/share",
           title: "Share something with someone",
-          detail: "You write it, you check it, and you send it",
+          detail: "You write it, check it and send it",
         },
         {
           route: "/help",

@@ -1,4 +1,4 @@
-/** Words for the first run (`/welcome`), and for the roadmap wherever it is shown again. */
+/** Words for the first run (`/welcome`), and for the roadmap (`/roadmap`) it ends with. */
 import type {
   FIRST_SAFETY_ITEMS,
   FirstTry,
@@ -34,8 +34,8 @@ export const onramp = {
   who: {
     title: "Hello. Who is this for?",
     body: "Clearing is for anyone who finds it hard to let things go and wants more room to live.",
-    me: "It's for me",
-    supporter: "It's for someone I care about",
+    me: "For me",
+    supporter: "For someone I care about",
   },
 
   about: {
@@ -51,8 +51,8 @@ export const onramp = {
           text: "You can keep anything, skip anything and stop at any time. Nobody will tell you to throw something away.",
         },
         {
-          title: "What you write stays with you",
-          text: "It's kept on this phone or computer. It goes nowhere unless you turn on backup or share it yourself.",
+          title: "Your notes stay with you",
+          text: "They're kept on this phone or computer. They go nowhere unless you turn on backup or share them yourself.",
         },
       ],
       button: "Continue",
@@ -69,8 +69,8 @@ export const onramp = {
           text: "Nothing here asks you to sort, move or throw away what belongs to someone else.",
         },
         {
-          title: "What you write stays with you",
-          text: "It's kept on this phone or computer. Clearing never sends it to the person you care about.",
+          title: "Your notes stay with you",
+          text: "They're kept on this phone or computer. Clearing never sends them to the person you care about.",
         },
       ],
       button: "Start the first lesson",
@@ -80,7 +80,7 @@ export const onramp = {
 
   wishes: {
     title: "What would you do with a clear room?",
-    body: "Pick any that sound good, or write your own.",
+    body: "Tick any you like, or write your own.",
     /** Saved as they are, so they read well wherever the app shows them again. */
     options: [
       "Have someone over for coffee",
@@ -91,7 +91,7 @@ export const onramp = {
       "Find things when I need them",
       "Get back to a hobby I miss",
       "Feel calm when I come home",
-      "Let a repair person in without worry",
+      "Let a repair person in",
     ],
     why: {
       label: "In your own words",
@@ -183,13 +183,13 @@ export const onramp = {
     } satisfies Record<SafetyAnswer, string>,
     /** Shown once any answer is "No". Core then puts that habit first. */
     note: "Thank you for saying so. Keeping the way clear will come first on your roadmap.",
-    help: "If you feel in danger now, open Help",
+    help: "In danger now? Open Help",
   },
 
   tryGuess: {
     title: "Try one small thing",
     body: "Pick one thing within reach. Something easy, like a receipt or an empty box. This takes about two minutes.",
-    thing: { label: "What is it? You can leave this blank.", placeholder: "An old receipt" },
+    thing: { label: "What is it? You can skip this.", placeholder: "An old receipt" },
     /** Saved as the thing's name when they leave the box blank. */
     unnamed: "One small thing",
     question: "How uncomfortable do you think it will be to decide about it?",
@@ -202,7 +202,7 @@ export const onramp = {
     body: "Hold it for a moment. What would you like to do with it? Every answer is fine.",
     options: {
       keep: { label: "Keep it", detail: "Put it where it lives" },
-      letGo: { label: "Let it go", detail: "Trash, recycling, or a bag to give away" },
+      letGo: { label: "Let it go", detail: "Trash, recycling, or give it away" },
       maybe: { label: "Not sure yet", detail: "Leave it where it is for now" },
     } satisfies Record<NonNullable<FirstTry["decision"]>, Choice>,
   },
@@ -211,6 +211,9 @@ export const onramp = {
     question: "How uncomfortable do you feel now?",
   },
   tryResult: {
+    /** Under the two glasses, with the number below each. */
+    guess: "Your guess",
+    end: "How it felt",
     easier: (guess: number, end: number) => ({
       title: "Easier than you guessed",
       text: `You guessed ${guess}. It ended at ${end}. When something feels hard later on, you can think back to this.`,
@@ -229,7 +232,13 @@ export const onramp = {
   roadmap: {
     title: "Your roadmap",
     body: "Five habits, one at a time. This is the one to start with.",
-    firstLabel: "First",
+    /** When it is opened again later. `building` is false once all five have become habits. */
+    again: (building: boolean) =>
+      building
+        ? "Five habits, one at a time. The open one is the one you're building now."
+        : "Five habits, and from what you've written down, all of them are becoming yours.",
+    /** Under a habit they have moved on from. */
+    settled: "This one is becoming a habit.",
     laterTitle: "Later, when you're ready",
     reasons: {
       incoming: "You said things keep coming in.",
@@ -242,11 +251,10 @@ export const onramp = {
     } satisfies Record<Exclude<RoadmapReason, "next">, string>,
     /** The line under a habit. The look-back starts tonight for everyone, wherever it sits. */
     why({ habit, reason }: RoadmapStep, first = false): string {
-      if (reason !== "next") return onramp.roadmap.reasons[reason];
-      if (first) return "This is a good place for anyone to start.";
-      return habit === "reflect"
-        ? "This one starts tonight too. It takes two minutes."
-        : "This one can wait its turn.";
+      const said = reason === "next" ? "" : onramp.roadmap.reasons[reason];
+      if (first) return said || "This is a good place for anyone to start.";
+      if (habit === "reflect") return `${said} This one starts tonight too.`.trim();
+      return said || "This one can wait its turn.";
     },
     habits: {
       reflect: {
@@ -296,11 +304,14 @@ export const onramp = {
       { value: "21:00", label: "9:00 PM" },
     ],
     other: "Another time",
+    earlier: "Earlier",
+    later: "Later",
     /** Next to the button. If the phone says no, keep `reminder` null and say so. */
     permission: "Your phone may ask if Clearing can send you notifications.",
     blocked:
-      "Your phone is blocking this, so there's no reminder for now. You can turn it on later in Settings.",
-    yes: "Remind me",
+      "Your phone is blocking this, so there's no reminder for now. You can turn it on later in Clearing's Settings.",
+    /** `time` is like "8:00 PM". On a small screen the times can be out of sight. */
+    yes: (time: string) => `Remind me at ${time}`,
     no: "No, thank you",
   },
 };

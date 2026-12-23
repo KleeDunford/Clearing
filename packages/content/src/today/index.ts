@@ -29,22 +29,22 @@ const wayOut: Record<WayOut, string> = {
 
 const steps: Record<(TodayAction & { kind: "step" })["habit"], ActionWords> = {
   pause: {
-    title: "Today's small step: one Pause",
-    detail: "If something tempts you today, open this before you decide. You can still take it.",
+    title: "Today's step: one Pause",
+    detail: "If something tempts you, open this before you decide. You can still take it.",
     button: "Open the Pause",
   },
   sort: {
-    title: "Today's small step: one small area",
+    title: "Today's step: one small area",
     detail: "A bag, a shelf or a corner. Ten minutes, and you can stop sooner.",
     button: "Pick an area",
   },
   place: {
-    title: "Today's small step: a spot for one thing",
+    title: "Today's step: a spot for one thing",
     detail: "Pick one thing you're keeping and choose where it lives.",
     button: "Open your room",
   },
   safe: {
-    title: "Today's small step: a clear way",
+    title: "Today's step: a clear way",
     detail: "Look at one door, path or heater. Moving things aside is enough.",
     button: "Open the safety list",
   },
@@ -63,12 +63,12 @@ export const today = {
     first: ["One thing today. The rest can wait.", "Start here. There's no hurry."],
     day: [
       "One small thing is plenty for today.",
-      "Here's one thing you could do. You choose.",
+      "Here's one thing you could do today.",
       "A little practice is enough. So is a rest.",
       "Small is the right size.",
     ],
     evening: [
-      "Two minutes to look back, then the day is done.",
+      "Two minutes, then the day is done.",
       "Whatever today was like, it belongs here.",
       "Time to put the day down.",
       "A slip or a win, it all counts the same.",
@@ -109,7 +109,7 @@ export const today = {
       case "lookBack":
         return {
           title: "Look back on today",
-          detail: "What came in, what went out and how it felt. A quiet day takes one tap.",
+          detail: "What came in, what went out, how it felt. One tap on a quiet day.",
           button: "Look back",
         };
       case "yesterday":
@@ -160,8 +160,8 @@ export const today = {
       case "rest":
         return action.until === "evening"
           ? {
-              title: "Nothing needed right now",
-              detail: "Your look-back will be here this evening.",
+              title: "Nothing you need to do",
+              detail: "Your look-back will be here tonight.",
               button: "",
             }
           : {
@@ -173,7 +173,18 @@ export const today = {
   },
 
   /** The answers to "has it left?", by core's `answerLetGo`. */
-  letGo: { left: "It has left", tomorrow: "Ask me tomorrow", kept: "I'm keeping it after all" },
+  letGo: {
+    left: "It has left",
+    tomorrow: "Ask me tomorrow",
+    kept: "I'm keeping it",
+    /** Said once in place of the question, with a way back. */
+    said: {
+      left: "Written down: it has left.",
+      tomorrow: "Clearing will ask again tomorrow.",
+      kept: "It stays. You decided.",
+    },
+    undo: "Undo",
+  },
 
   moreTitle: "If you'd like to do more",
   /** Not "help": that word is kept for /help. */
@@ -185,7 +196,14 @@ export const today = {
       stuck: { title: "I'm stuck on one thing", detail: "Find a thought that helps" },
     } satisfies Record<(typeof HELP_NOW)[number]["kind"], { title: string; detail: string }>,
   },
-  links: { tools: "All tools", help: "Talk to someone", settings: "Settings" },
+  /** When somebody has come by and hasn't been heard yet. Each is like "the robin". */
+  visitors([first = "", second, ...others]: readonly string[]) {
+    const who = others.length ? `${first} and others` : second ? `${first} and ${second}` : first;
+    return `${who.charAt(0).toUpperCase()}${who.slice(1)} came by the clearing`;
+  },
+  /** At the top of the page, beside the date. */
+  help: "Help",
+  links: { tools: "All tools", settings: "Settings" },
 
   /** The one gentle suggestion about the roadmap. `habit` is the habit's title. */
   suggestion(reason: RoadmapSuggestion["reason"], habit: string) {
@@ -200,6 +218,7 @@ export const today = {
       detail: `${why[reason]} You could put this first: ${habit}.`,
       yes: "Put it first",
       no: "Leave it as it is",
+      done: `Done. First on your roadmap: ${habit}.`,
     };
   },
 };

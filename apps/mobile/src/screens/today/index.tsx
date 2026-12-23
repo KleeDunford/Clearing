@@ -1,9 +1,10 @@
-import { Screen, T } from "@/components";
+import { profileOf } from "@clearing/core";
+import { useData } from "@/data";
+import { MyToday } from "./my-today";
+import { SupporterToday } from "./supporter-today";
 
+/** The screen they see every day (`/`). */
 export function TodayScreen() {
-  return (
-    <Screen title="Today" back>
-      <T>Not built yet.</T>
-    </Screen>
-  );
+  const supporter = profileOf(useData()).audience === "supporter";
+  return supporter ? <SupporterToday /> : <MyToday />;
 }
