@@ -23,7 +23,8 @@ import { PictureChoice } from "./parts/picture-choice";
 import type { PictureOption } from "./parts/picture-choice";
 import { Bit, FlowerBit, PartBit } from "./picture/bits";
 
-type Kind = "flowers" | "meal" | "paths";
+const KINDS = ["flowers", "meal", "paths"] as const;
+type Kind = (typeof KINDS)[number];
 
 /** What seeds are for. Nothing here lasts except a path, and nothing is held up as missing. */
 export function SeedsPage({
@@ -96,6 +97,7 @@ export function SeedsPage({
       buy: (id) => spend(openPart(store.getData(), id as PartName, now()), glade.paths.done(id)),
     },
   };
+  const can = (k: Kind) => !things[k].closed && view.seeds >= things[k].price;
   const chosen = kind && things[kind];
 
   return (
@@ -134,12 +136,17 @@ export function SeedsPage({
               <T as="strong">{glade.seeds.have(view.seeds)}</T>
               <T tone="inkSoft">{glade.seeds.lasting}</T>
             </View>
-            <View>
-              {(["flowers", "meal", "paths"] as const).map((k) => (
-                <Row key={k} kind={k} choice={things[k]} seeds={view.seeds} onPress={() => go(k)} />
-              ))}
-            </View>
             <View style={styles.lines}>
+              <View>
+                {KINDS.map((k) => (
+                  <Row key={k} kind={k} choice={things[k]} can={can(k)} onPress={() => go(k)} />
+                ))}
+              </View>
+              {KINDS.some((k) => !things[k].closed && !can(k)) && (
+                <T tone="inkSoft">{glade.seeds.wait}</T>
+              )}
+            </View>
+            <View style={[styles.lines, styles.next]}>
               <T as="heading">{glade.seeds.next}</T>
               <T>{milestoneLine(nextMilestone(data, "journal"))}</T>
               <T>{milestoneLine(nextMilestone(data, "practice"))}</T>
@@ -159,9 +166,9 @@ function Picture({ kind, id, size }: { kind: Kind; id?: string; size: number }) 
   if (kind === "paths" && id) return <PartBit part={id as PartName} size={size} phase={phase} />;
   if (kind === "paths") return <Bit name="path" size={size} phase={phase} />;
   if (id && isVisitor(id)) return <VisitorPortrait id={id} size={size} />;
-  // It is drawn standing on the floor of its square, so lift it to the middle.
+  // It is drawn standing on the floor of its square. This lifts it to the middle.
   return (
-    <View style={{ marginTop: -size / 5 }}>
+    <View style={{ transform: [{ translateY: -size * 0.26 }] }}>
       <Bit name="meal" size={size} phase={phase} />
     </View>
   );
@@ -181,18 +188,18 @@ interface Choice {
 function Row({
   kind,
   choice: { price, closed, now: out = [] },
-  seeds,
+  can,
   onPress,
 }: {
   kind: Kind;
   choice: Choice;
-  seeds: number;
+  /** There is something to choose, and seeds enough for it. */
+  can: boolean;
   onPress: () => void;
 }) {
   const { color } = useTheme();
   const { title } = glade[kind];
-  const can = !closed && seeds >= price;
-  const detail = closed ?? (can ? glade.seeds.price(price) : glade.seeds.short(price));
+  const detail = closed ?? glade.seeds.price(price);
   const words = (
     <>
       <Picture kind={kind} size={68} />
@@ -226,4 +233,5 @@ const styles = StyleSheet.create({
   },
   words: { flex: 1, gap: 2 },
   lines: { gap: space.s },
+  next: { paddingTop: space.s },
 });

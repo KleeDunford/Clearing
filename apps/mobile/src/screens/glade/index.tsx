@@ -128,7 +128,7 @@ export function GladeScreen() {
       {what?.kind === "thing" && (
         <ThingSheet key={over!.n} {...page} thingId={what.id} view={view} />
       )}
-      {what?.kind === "spot" && <OpenSpotSheet {...page} openSpots={view.openSpots} />}
+      {what?.kind === "spot" && <OpenSpotSheet key={over!.n} {...page} />}
       {what?.kind === "seeds" && <SeedsPage key={over!.n} {...page} view={view} onDone={done} />}
       {story && <StoryPage key={over!.n} {...page} story={story} />}
     </View>

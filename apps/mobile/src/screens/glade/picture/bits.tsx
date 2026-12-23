@@ -230,7 +230,8 @@ const view = (key: string, look: () => Look): Look => {
 const BED = FLOWER_PATCHES[1]!;
 const flowerView = (kind: string): Look => ({
   marks: flowers([{ kind, patch: 1 }]),
-  box: { x: BED.x - 50, y: BED.y - 68, width: 100, height: 100 },
+  // Wide enough for the whole drift, with the flowers in the middle of it.
+  box: { x: BED.x - 57, y: BED.y - 76, width: 116, height: 116 },
 });
 
 /** Where to look for each part, and how far down the picture the grass begins. */

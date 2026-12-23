@@ -1,8 +1,8 @@
 import { kitWords } from "@clearing/content/kit";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, View } from "react-native";
-import type { TextInstance } from "react-native";
+import type { ScrollViewInstance, TextInstance } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { radius, size, space, useTheme } from "@/theme";
@@ -10,7 +10,7 @@ import { Button } from "./button";
 import { Icon } from "./icon";
 import { arrive } from "./motion/timing";
 import { Tap } from "./pressable";
-import { focusOn } from "./step";
+import { focusOn, ScrollToTop } from "./step";
 import { T } from "./text";
 
 /** A panel from the bottom. Closes with the X, the back gesture, or a tap outside. */
@@ -31,6 +31,9 @@ export function Sheet({
   const { color, calm } = useTheme();
   const insets = useSafeAreaInsets();
   const heading = useRef<TextInstance>(null);
+  const scroller = useRef<ScrollViewInstance>(null);
+  // A new step in here scrolls this panel back up, and not the screen behind it.
+  const scrollToTop = useCallback(() => scroller.current?.scrollTo({ y: 0, animated: false }), []);
   // Browsers start on the first button, and in a <Confirm> that is the one that deletes: a second
   // press of Enter would do it. Start on the title. Phones move into the new panel by themselves.
   useEffect(() => {
@@ -56,7 +59,11 @@ export function Sheet({
             arrive(calm, { y: 40 }),
           ]}
         >
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <ScrollView
+            ref={scroller}
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+          >
             <View style={styles.head}>
               <T as="title" ref={heading} style={styles.title}>
                 {title}
@@ -67,7 +74,7 @@ export function Sheet({
                 </Tap>
               )}
             </View>
-            {children}
+            <ScrollToTop value={scrollToTop}>{children}</ScrollToTop>
           </ScrollView>
         </Animated.View>
       </KeyboardAvoidingView>

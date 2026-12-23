@@ -17,9 +17,9 @@ jest.mock("expo-router", () => ({
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
 }));
-jest.mock("@/services/clock", () => ({
-  now: () => new Date(2027, 0, 5, 20, 0).getTime(),
-}));
+// Every look at the clock is a second later, so no two taps here are a double tap, unless it stops.
+const mockClock = { time: new Date(2027, 0, 5, 20, 0).getTime(), step: 1000 };
+jest.mock("@/services/clock", () => ({ now: () => (mockClock.time += mockClock.step) }));
 
 const DATE = "2027-01-05";
 const EVERY_PART = ["glade", "pond", "stream", "orchard", "hilltop"];
@@ -83,6 +83,7 @@ describe("the screen", () => {
       for (const change of changes) await store.commit(change(store.getData()));
     });
   beforeEach(async () => {
+    mockClock.step = 1000;
     await store.erase();
     mockPush.mockClear();
   });
@@ -105,7 +106,21 @@ describe("the screen", () => {
     while (screen.queryByRole("button", { name: glade.visitors.next }))
       await press(glade.visitors.next);
     await press(glade.visitors.done);
-    expect(store.getData().visits[id]!.seenAt).toBe(now());
+    expect(store.getData().visits[id]!.seenAt).not.toBeNull();
+  });
+
+  it("gives a thing away once somebody is chosen, and not on a double tap", async () => {
+    await fill((data) => rewardReflection(data, DATE, now()));
+    await render(<GladeScreen />);
+    await press("The basket");
+    await press(glade.passOn.title("basket"));
+    mockClock.step = 100;
+    await press(glade.passOn.to("robin"));
+    expect(gladeOf(store.getData()).spots).toContain("basket");
+    mockClock.step = 1000;
+    await press(glade.passOn.to("robin"));
+    expect(gladeOf(store.getData()).spots).not.toContain("basket");
+    expect(Object.values(store.getData().thankYous)).toHaveLength(1);
   });
 
   it("passes a thing on to make room for one that is offered", async () => {

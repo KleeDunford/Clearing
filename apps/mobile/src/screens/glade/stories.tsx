@@ -22,8 +22,7 @@ export function StoryShelf({
   stories: readonly Story[];
   onOpen: (visitorId: VisitorName) => void;
 }) {
-  const { wide } = usePlates();
-  const portrait = Math.min(wide - space.s, 128);
+  const { wide } = usePlates(space.l);
   return (
     <View style={styles.shelf}>
       {stories.map(({ visitorId, heard, over }) => {
@@ -36,8 +35,8 @@ export function StoryShelf({
             accessibilityLabel={`${name}. ${title}. ${far}`}
             style={[styles.plate, { width: wide }]}
           >
-            <VisitorPortrait id={visitorId} size={portrait} />
-            <View>
+            <VisitorPortrait id={visitorId} size={wide} />
+            <View style={styles.caption}>
               <T as="label" center>
                 {glade.stories.caption(visitorId)}
               </T>
@@ -99,8 +98,10 @@ export function StoryPage({
 }
 
 const styles = StyleSheet.create({
-  shelf: { flexDirection: "row", flexWrap: "wrap", columnGap: space.s, rowGap: space.xl },
+  shelf: { flexDirection: "row", flexWrap: "wrap", columnGap: space.l, rowGap: space.xl },
   plate: { alignItems: "center", gap: space.s, borderRadius: 16 },
+  // The words may be a little wider than the picture over them.
+  caption: { marginHorizontal: -space.xs },
   part: { gap: space.xs },
   notes: { gap: space.l, marginTop: space.m },
 });

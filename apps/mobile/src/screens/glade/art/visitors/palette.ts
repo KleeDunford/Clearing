@@ -97,14 +97,25 @@ const night: Partial<Record<Colour, string>> = {
   page: "#28463C",
 };
 
+/** Every colour by another light: how much of its red, green and blue is left, and what is added. */
+const by =
+  (red: [number, number], green: [number, number], blue: [number, number]): Tone =>
+  (colour) => {
+    const own = night[colour];
+    if (own) return own;
+    const n = parseInt(paint[colour].slice(1), 16);
+    const channel = (shift: number, [gain, lift]: [number, number]) =>
+      Math.round(((n >> shift) & 255) * gain + lift)
+        .toString(16)
+        .padStart(2, "0");
+    return `#${channel(16, red)}${channel(8, green)}${channel(0, blue)}`;
+  };
+
 /** Moonlight: cooler and lower, with the lights held back so nothing glows but a flame. */
-export const dusk: Tone = (colour) => {
-  const own = night[colour];
-  if (own) return own;
-  const n = parseInt(paint[colour].slice(1), 16);
-  const channel = (shift: number, gain: number, lift: number) =>
-    Math.round(((n >> shift) & 255) * gain + lift)
-      .toString(16)
-      .padStart(2, "0");
-  return `#${channel(16, 0.6, 8)}${channel(8, 0.65, 13)}${channel(0, 0.63, 20)}`;
-};
+export const dusk: Tone = by([0.6, 8], [0.65, 13], [0.63, 20]);
+
+/** By lamplight: a face on the dark page is there to be looked at, not to blend into a night. */
+export const lamp: Tone = by([0.86, 4], [0.84, 6], [0.78, 8]);
+
+/** The lights a visitor can be painted in, by name, so that each is worked out once and kept. */
+export const TONES = { day, dusk, lamp };

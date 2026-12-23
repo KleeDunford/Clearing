@@ -141,19 +141,17 @@ export function milestoneLine(next: NextMilestone): string {
 
 export const glade = {
   title: "The clearing",
-  intro: "A glade in a wood. Look back on your day, and the spring fills. Then somebody comes by.",
 
   spring: {
     full: "The spring is full. You can hear it from the path.",
     low: "The spring is low and quiet. It fills again when you look back on a day.",
   },
-  nobodyYet:
-    "Nobody has been by yet. When you look back on a day, the spring fills, and somebody comes to drink.",
+  /** Before anybody has come. The picture shows that nobody has; this says how it starts. */
+  nobodyYet: "When you look back on a day, the spring fills, and somebody comes to drink.",
   /** In the evening, when the spring is low. */
   lookBack: "Look back on today",
 
   visitors: {
-    title: "Who's here",
     listen: (id: string) => `Listen to ${theVisitor(id)}`,
     /** Shown beside a visitor the person has not listened to yet. */
     unread: "Has something to say",
@@ -161,7 +159,6 @@ export const glade = {
     asking: "Has a question for you",
     next: "Next",
     done: "Done",
-    reading: "Some visitors have the next part of a story. Others come for the company.",
   },
   stories: {
     title: "Stories so far",
@@ -214,7 +211,6 @@ export const glade = {
     title: "Thank-you notes",
     from: (visitorId: string, thingId: string) =>
       `From ${theVisitor(visitorId)}, for ${thingWords(thingId).the}`,
-    empty: "When you pass something on, the thank-you note is kept here.",
   },
 
   seeds: {
@@ -226,8 +222,9 @@ export const glade = {
     next: "Coming up",
     lasting:
       "Seeds buy things for a while: flowers that bloom and finish, and a meal that gets eaten. A path is the one thing that stays.",
-    price: seedCount,
-    short: (price: number) => `This takes ${seedCount(price)}. There's no rush, it'll be here.`,
+    price: (price: number) => `Takes ${seedCount(price)}`,
+    /** Once, under the choices, when one of them takes more seeds than there are. */
+    wait: "There's no rush. It'll all still be here.",
   },
   flowers: {
     title: "Plant some flowers",
@@ -237,9 +234,8 @@ export const glade = {
       id === "heather"
         ? "The heather is in. It'll be here for about two weeks."
         : `The ${flowerWords(id).name.toLowerCase()} are in. They'll be here for about two weeks.`,
-    until: (id: string, date: string) => `${flowerWords(id).name}, in bloom until about ${date}.`,
-    none: "Nothing's planted at the moment. The grass is doing well.",
-    full: "Three patches are in bloom, and that's all there's room for. When one finishes, you can plant another.",
+    until: (id: string, date: string) => `${flowerWords(id).name} until about ${date}.`,
+    full: "Three patches are in bloom. When one finishes, there's room for another.",
   },
   meal: {
     title: "Set out a meal",

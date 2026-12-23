@@ -82,8 +82,9 @@ export function pictureSize(
 ): { width: number; height: number } {
   const { width, height } = window;
   const strip = (first ? 262 : 246) + (textScale - 1) * 200;
-  // Small enough to see over, but never so small that a robin can't be made out.
-  const least = Math.max(Math.min(width * (first ? 0.72 : 1.2), height * 0.78), first ? 230 : 280);
+  // On the smallest phones it is about as wide as it is tall, so that the first thing to do still
+  // shows at the edge of the screen, but never so small that a robin can't be made out.
+  const least = first ? 230 : Math.max(280, Math.min(width / Math.sqrt(textScale), height * 0.78));
   // Outside these shapes it would lose its sides, or its sky and whoever is nearest.
   const tall = Math.round(Math.min(Math.max(height - strip, least), width * 1.6, 760));
   return { width: Math.round(Math.min(width, tall * 1.5)), height: tall };

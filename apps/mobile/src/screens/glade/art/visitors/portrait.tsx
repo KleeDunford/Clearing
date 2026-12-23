@@ -4,7 +4,7 @@ import { Art, decorative } from "./art";
 import type { Drawing } from "./drawing";
 import { visitorLayers, visitors } from "./index";
 import type { VisitorArtId } from "./index";
-import { day, dusk } from "./palette";
+import { TONES } from "./palette";
 import { pen } from "./pen";
 
 /**
@@ -24,8 +24,8 @@ export function VisitorPortrait({
   const { portrait }: Drawing = visitors[id];
   const [left, top, side] = portrait;
   const { isDark } = useTheme();
-  const night = dim ?? isDark;
-  const tone = night ? dusk : day;
+  const light = (dim ?? isDark) ? "lamp" : "day";
+  const tone = TONES[light];
   const at = (x: number, y: number) => `${left + x * side},${top + y * side}`;
 
   // A loose wash behind the head, and the page showing through again below the shoulders.
@@ -49,7 +49,7 @@ export function VisitorPortrait({
 
   const marks = [
     ...back.layers,
-    ...visitorLayers(id, { dim: night, weight: 0.7, shadow: false }).slice(0, -1),
+    ...visitorLayers(id, { light, weight: 0.7, shadow: false }).slice(0, -1),
     ...front.layers,
   ].flatMap((layer) => layer.marks);
 

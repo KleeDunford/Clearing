@@ -10,6 +10,7 @@ import { isThing, STANDS_AT, Thing, Visitor } from "../art/characters";
 import { boxAt, GladeScene, SPOTS, THING_SIZE, VISITOR_SIZE } from "../art/scene";
 import type { GladePhase, Spot } from "../art/scene";
 import { visitors } from "../art/visitors";
+import { decorative } from "../art/visitors/art";
 import { Bit } from "./bits";
 import { PaperEdge } from "./paper-edge";
 import { isDark, isNight, presence, whereTheyStand } from "./places";
@@ -131,7 +132,7 @@ export const GladePicture = memo(function GladePicture({
                 key={i}
                 box={box}
                 z={spot.y}
-                label={thing ? capital(thingWords(thing).the) : glade.spots.open}
+                label={thing ? capital(thingWords(thing).the) : null}
                 onPress={() => (thing ? onThing(thing) : onOpenSpot())}
               >
                 {thing ? (
@@ -176,7 +177,8 @@ function Stands({
 }: {
   box: ReturnType<typeof boxAt>;
   z: number;
-  label: string;
+  /** Null for one that is only for fingers: up to five open spots would be read out twice. */
+  label: string | null;
   hint?: string;
   onPress: () => void;
   children: ReactNode;
@@ -185,7 +187,9 @@ function Stands({
   return (
     <Tap
       onPress={onPress}
-      accessibilityLabel={hint ? `${label}. ${hint}` : label}
+      {...(label
+        ? { accessibilityLabel: hint ? `${label}. ${hint}` : label }
+        : { ...decorative, tabIndex: -1 })}
       style={{
         position: "absolute",
         left: left - reach,

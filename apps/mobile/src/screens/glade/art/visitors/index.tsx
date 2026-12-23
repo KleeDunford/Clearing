@@ -9,7 +9,7 @@ import { hedgehog } from "./hedgehog";
 import { heron } from "./heron";
 import { otter } from "./otter";
 import { owl } from "./owl";
-import { day, dusk } from "./palette";
+import { TONES } from "./palette";
 import { pen } from "./pen";
 import type { Layer } from "./pen";
 import { rabbit } from "./rabbit";
@@ -41,11 +41,16 @@ export const VISITOR_SCALE: Record<VisitorArtId, number> = {
 /** The whole character in one stack of layers. The last one is the closed eyes, for the blink. */
 export function visitorLayers(
   id: VisitorArtId,
-  { pose = "rest", dim = false, weight = 1, shadow = true } = {},
+  {
+    pose = "rest",
+    light = "day",
+    weight = 1,
+    shadow = true,
+  }: { pose?: VisitorPose; light?: keyof typeof TONES; weight?: number; shadow?: boolean } = {},
 ): Layer[] {
-  return once(`${id}/${pose}/${dim}/${weight}/${shadow}`, () => {
+  return once(`${id}/${pose}/${light}/${weight}/${shadow}`, () => {
     const drawing: Drawing = visitors[id];
-    const tone = dim ? dusk : day;
+    const tone = TONES[light];
     const warp = pose === "talk" ? drawing.talk : undefined;
     const body = pen(tone, weight, warp);
     const [middle, half] = drawing.shadow;
@@ -102,7 +107,11 @@ export function Visitor({
   calm,
 }: VisitorProps) {
   const theme = useTheme();
-  const layers = visitorLayers(id, { pose, dim, weight: lineWeight(size) });
+  const layers = visitorLayers(id, {
+    pose,
+    light: dim ? "dusk" : "day",
+    weight: lineWeight(size),
+  });
   const lids = layers.length - 1;
   const box = "0 0 200 200";
   const { sway, talk }: Drawing = visitors[id];

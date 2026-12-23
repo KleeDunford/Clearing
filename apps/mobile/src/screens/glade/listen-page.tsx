@@ -23,6 +23,7 @@ import { Prose } from "./parts/prose";
 import { TheThing } from "./parts/the-thing";
 import { ThingList } from "./parts/thing-list";
 import { useRoom } from "./parts/use-room";
+import { useSteady } from "./parts/use-steady";
 import { VisitorHead } from "./parts/visitor-head";
 
 type Step =
@@ -53,6 +54,7 @@ export interface ListenPageProps {
 export function ListenPage({ open, first, here, waiting, onClose }: ListenPageProps) {
   const data = useData();
   const room = useRoom();
+  const steady = useSteady();
   const [place, setPlace] = useState(() => ({
     visitId: first,
     step: start(data, first),
@@ -74,19 +76,21 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
   const nextVisitor = here.find((v) => v.id === next)?.visitorId;
   const lastPage = step.at === "words" && step.page >= pages.length - 1;
 
-  const go = (to: Step, back = false) => setPlace({ ...place, step: to, back });
+  const move = (to: Step, back = false) => setPlace({ ...place, step: to, back });
+  const go = (to: Step, back = false) => steady(() => move(to, back));
   /** The visit is read once its last page is left, whichever way they leave it. */
   const heard = () => void commit(markVisitSeen(store.getData(), [visit.id], now()));
   const close = () => {
     if (lastPage) heard();
     onClose();
   };
-  const answer = (given: OfferAnswer) => {
-    if (!offer) return;
-    const note = given === "passOn" ? thankYouNote(id, offer.thingId) : "";
-    void commit(respondToOffer(store.getData(), visit.id, given, now(), note));
-    go({ at: "answered", offer, answer: given });
-  };
+  const answer = (given: OfferAnswer) =>
+    steady(() => {
+      if (!offer) return;
+      const note = given === "passOn" ? thankYouNote(id, offer.thingId) : "";
+      void commit(respondToOffer(store.getData(), visit.id, given, now(), note));
+      move({ at: "answered", offer, answer: given });
+    });
 
   const before: Partial<Record<Step["at"], () => void>> = {
     words:
@@ -103,15 +107,17 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
       <>
         <Button
           label={glade.visitors.listen(nextVisitor)}
-          onPress={() => {
-            if (lastPage) heard();
-            setPlace({ visitId: next, step: start(data, next), back: false });
-          }}
+          onPress={() =>
+            steady(() => {
+              if (lastPage) heard();
+              setPlace({ visitId: next, step: start(data, next), back: false });
+            })
+          }
         />
-        <Button kind="quiet" label={glade.visitors.done} onPress={close} />
+        <Button kind="quiet" label={glade.visitors.done} onPress={() => steady(close)} />
       </>
     ) : (
-      <Button label={glade.visitors.done} onPress={close} />
+      <Button label={glade.visitors.done} onPress={() => steady(close)} />
     );
 
   const footers: Record<Step["at"], ReactNode> = {
@@ -124,10 +130,12 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
       ) : offer ? (
         <Button
           label={glade.visitors.next}
-          onPress={() => {
-            heard();
-            go({ at: "offer" });
-          }}
+          onPress={() =>
+            steady(() => {
+              heard();
+              move({ at: "offer" });
+            })
+          }
         />
       ) : (
         leave
@@ -207,7 +215,8 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
               <PassOnTo
                 thingId={step.thingId}
                 here={here}
-                onGiven={(to) => go({ at: "given", thingId: step.thingId, to })}
+                steady={steady}
+                onGiven={(to) => move({ at: "given", thingId: step.thingId, to })}
               />
             </>
           )}
