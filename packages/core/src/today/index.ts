@@ -36,7 +36,7 @@ import type { TheirAction } from "./theirs";
 
 export { sayWhereItIs, unsayWhereItIs } from "./half-done";
 export { lineFor } from "./lines";
-export { leaveSafetyToday, nextSafetyStep, safetyOnToday } from "./safe-way";
+export { leaveSafetyToday, markSafetyStep, nextSafetyStep, safetyOnToday } from "./safe-way";
 
 export type TodayAction =
   | { kind: "welcome"; route: "/welcome"; started: boolean }
@@ -44,9 +44,9 @@ export type TodayAction =
   | { kind: "safety"; route: string; item: SafetyItem }
   | { kind: "lesson"; route: string; dayId: Id; started: boolean }
   /** `started`: some of it is written and not saved yet. */
-  | { kind: "lookBack"; route: string; date: DateKey; started: boolean }
+  | { kind: "lookBack"; route: string; date: DateKey; started?: boolean }
   /** Yesterday can still be written until tonight's turnover. */
-  | { kind: "yesterday"; route: string; date: DateKey; started: boolean }
+  | { kind: "yesterday"; route: string; date: DateKey; started?: boolean }
   /** A spot they were sorting, with more to do. */
   | ({ kind: "place" } & PlaceLeft)
   /** Things they said they would decide on later, and the day has come. */

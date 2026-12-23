@@ -15,17 +15,21 @@ import {
   addStep,
   answerSafety,
   applyChanges,
+  closeLater,
   currentLesson,
   draftReflection,
   emptyData,
   finishDay,
   finishOnramp,
+  journalDateFor,
   makeId,
   markVisitSeen,
+  MINUTE_MS,
   newOnramp,
   newPauseDraft,
   newSortDraft,
   openOffer,
+  patchMain,
   plantFlowers,
   profileOf,
   rateRoom,
@@ -38,8 +42,6 @@ import {
   toggleStep,
   visitorsHere,
   weekdayOf,
-  journalDateFor,
-  MINUTE_MS,
 } from "@clearing/core";
 import type {
   Change,
@@ -363,13 +365,11 @@ export function exampleDays(now: Ms): Change[] {
     finishOnramp(
       data,
       {
-        ...newOnramp(false),
+        ...newOnramp(),
         audience: "me",
-        values: ["Have someone over for coffee", "Cook a real meal"],
         why: "I’d like to have my sister to stay",
         room: { kind: "kitchen", name: "Kitchen", purpose: "Cook a real meal" },
-        acquires: ["free", "bought"],
-        sticking: { incoming: "often", deciding: "sometimes", noPlace: "sometimes" },
+        safety: "ok",
         firstTry: {
           thing: "An old receipt",
           predicted: 6,
@@ -382,6 +382,21 @@ export function exampleDays(now: Ms): Change[] {
       first,
     ),
   );
+  // The short questions of the second and third day, answered.
+  add([
+    patchMain(
+      data,
+      "profile",
+      {
+        values: ["Have someone over for coffee", "Cook a real meal"],
+        acquires: ["free", "bought"],
+        answers: { incoming: "often", deciding: "sometimes", noPlace: "sometimes" },
+      },
+      first,
+    ),
+  ]);
+  add(closeLater(data, "habits", true, first));
+  add(closeLater(data, "home", true, first));
   const rooms: Record<RoomName, string> = {
     kitchen: profileOf(data).firstRoomId!,
     living: makeId(first, "living"),

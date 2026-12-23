@@ -35,6 +35,7 @@ const offers: LessOffer[] = [
   { kind: "fewerReminders", lookBacks: 24, keep: [] },
   { kind: "shorterLookBack", lookBacks: 45 },
   { kind: "nextHabit", settled: "reflect", next: "pause" },
+  { kind: "nextHabit", settled: "safe", next: "sort" },
   { kind: "nextHabit", settled: "safe", next: null },
 ];
 const guess = (easier: number, averageGap: number, averageFall: number | null) =>

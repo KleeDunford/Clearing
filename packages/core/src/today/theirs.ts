@@ -3,6 +3,7 @@
  * goes first (see index.ts), then a step they chose for a room, and now and then what their notes
  * show. Often it is nothing, and that is a good day too (P3).
  */
+import { settingsOf } from "../data";
 import { headline } from "../insights/headline";
 import type { Headline } from "../insights/headline";
 import { practiceDates } from "../roadmap/habits";
@@ -20,7 +21,10 @@ const SUNDAY = 0;
 
 export function theirNext(data: Data, today: DateKey): TheirAction | null {
   // The weekday most things come in on is worth knowing on that morning. The rest is for Sundays.
-  const found = headline(data, today);
+  // A room's name can stay off the first screen anyone sees.
+  const found = headline(data, today).filter(
+    (h) => h.code !== "roomBetter" || !settingsOf(data).discreet,
+  );
   const show =
     found.find((h) => h.code === "weekday" && h.isToday) ??
     (weekdayOf(today) === SUNDAY ? found[0] : undefined);

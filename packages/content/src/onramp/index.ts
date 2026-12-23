@@ -90,6 +90,8 @@ export const onramp = {
       ],
       button: "Start the first lesson",
     },
+    /** Straight to Today, from the page that says how long this takes. */
+    skipAll: "Skip all of this",
     /** For danger, never for a hard choice about a thing. */
     help: "In danger, or in a crisis? Open Help",
   },

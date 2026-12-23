@@ -9,7 +9,6 @@ import { isDoubleTap } from "@/components/steady";
 import { TabBar } from "@/components/tab-bar";
 import type { IconName } from "@/components";
 import { useData } from "@/data";
-import { welcomeStopped } from "@/screens/welcome/stopped";
 import { radius, space, useRoom, useTheme, useWide } from "@/theme";
 
 const TABS: { name: string; title: string; icon: IconName; supporter: boolean }[] = [
@@ -46,7 +45,7 @@ export default function TabsLayout() {
   const profile = profileOf(useData());
   const supporter = profile.audience === "supporter";
   // Only the tabs wait for the welcome. Help and the tools open from any link, at any time.
-  if (profile.onrampDoneAt === null && !welcomeStopped()) return <Redirect href="/welcome" />;
+  if (profile.onrampDoneAt === null) return <Redirect href="/welcome" />;
 
   const count = TABS.filter((tab) => !supporter || tab.supporter).length;
   const size = scale > 1 ? 17 : 15;

@@ -6,16 +6,16 @@ import { isVisitor, VisitorPortrait } from "@/screens/glade/art/characters";
 import { LinkRow } from "@/components/lines";
 
 /** One quiet line when somebody has come by the clearing and hasn't been heard yet. */
-export function Visitors({ visits }: { visits: readonly Visit[] }) {
+export function Visitors({ visits, first }: { visits: readonly Visit[]; first?: boolean }) {
   const router = useRouter();
-  const [first] = visits;
-  if (!first || !isVisitor(first.visitorId)) return null;
+  const [visit] = visits;
+  if (!visit || !isVisitor(visit.visitorId)) return null;
   return (
     <LinkRow
-      first
+      first={first}
       quiet
       title={words.visitors([...new Set(visits.map((v) => theVisitor(v.visitorId)))])}
-      art={<VisitorPortrait id={first.visitorId} size={56} />}
+      art={<VisitorPortrait id={visit.visitorId} size={56} />}
       onPress={() => router.navigate("/glade")}
     />
   );

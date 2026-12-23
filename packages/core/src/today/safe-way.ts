@@ -5,6 +5,7 @@
  */
 import { patchMain, safetyOf } from "../data";
 import { URGENT } from "../roadmap/habits";
+import { finishSteps, reopenSteps } from "../rooms";
 import { safetySteps } from "../safety";
 import { journalDateFor } from "../time";
 import type { Change, Data, DateKey, Ms, SafetyItem } from "../types";
@@ -29,4 +30,26 @@ export function nextSafetyStep(
 ): string | null {
   const done = safetyOf(data).stepsDone?.[item] ?? [];
   return steps.find((step) => !done.some((s) => s.text === step)) ?? null;
+}
+
+/**
+ * One step done, or not after all. The next one takes its place, here and on its own page. Where
+ * the same step waits on a room's list, it is ticked off there too, and back.
+ */
+export function markSafetyStep(
+  data: Data,
+  item: SafetyItem,
+  text: string,
+  done: boolean,
+  now: Ms,
+): Change[] {
+  const { stepsDone = {} } = safetyOf(data);
+  const before = stepsDone[item] ?? [];
+  const was = before.find((s) => s.text === text);
+  if (!!was === done) return [];
+  const steps = done ? [...before, { text, doneAt: now }] : before.filter((s) => s !== was);
+  return [
+    patchMain(data, "safety", { stepsDone: { ...stepsDone, [item]: steps } }, now),
+    ...(was ? reopenSteps(data, [text], was.doneAt, now) : finishSteps(data, [text], now)),
+  ];
 }

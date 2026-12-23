@@ -7,7 +7,9 @@ import {
   applyLess,
   declineLess,
   needItLess,
+  patchMain,
   profileOf,
+  reminderToOffer,
   roomToAskAbout,
   settingsOf,
   suggestRoadmapChange,
@@ -17,7 +19,7 @@ import type { Change, Data, DateKey } from "@clearing/core";
 import { useFocusEffect, useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useCallback, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { Button, T } from "@/components";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
@@ -39,11 +41,18 @@ interface Question {
 }
 
 /**
- * One question a day at most. A change to the roadmap comes first: it can be about safety. A room
- * comes last, and not once the day is done.
+ * One question a day at most: the evening reminder once, then a change to the roadmap. A room comes
+ * last, and not once the day is done.
  */
 function questionFor(data: Data, today: DateKey, dayDone: boolean): Question | null {
   if (settingsOf(data).askedOn === today) return null;
+  // A browser can't send one.
+  if (Platform.OS !== "web" && reminderToOffer(data))
+    return {
+      ...words.reminder,
+      answer: () => [patchMain(store.getData(), "settings", { reminderOffered: today }, now())],
+      opens: "/settings/reminders",
+    };
   const change = suggestRoadmapChange(data, today);
   if (change) {
     const { detail, ...rest } = words.suggestion(

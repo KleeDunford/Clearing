@@ -1,5 +1,5 @@
 /** Every line the daily features can say, said once. */
-import { lineFor } from "@clearing/core";
+import { HABITS, lineFor, URGENT } from "@clearing/core";
 import type { TodayAction } from "@clearing/core";
 import { history } from "../history";
 import { onramp } from "../onramp";
@@ -12,8 +12,17 @@ const actions: TodayAction[] = [
   { kind: "welcome", route: "/welcome", started: true },
   { kind: "lesson", route: "", dayId: "me-2", started: false },
   { kind: "lesson", route: "", dayId: "me-2", started: true },
-  { kind: "lookBack", route: "", date: "2027-01-05" },
-  { kind: "yesterday", route: "", date: "2027-01-04" },
+  ...[true, false].flatMap((started): TodayAction[] => [
+    { kind: "lookBack", route: "", date: "2027-01-05", started },
+    { kind: "yesterday", route: "", date: "2027-01-04", started },
+    { kind: "place", route: "", area: started ? "Workbench" : null, minutes: 3, open: started },
+  ]),
+  { kind: "place", route: "", area: "Desk", minutes: 0, open: true },
+  ...URGENT.map((item): TodayAction => ({ kind: "safety", route: "", item })),
+  { kind: "endedUp", route: null, pauseId: "p", item: "table saw" },
+  { kind: "endedUp", route: null, pauseId: "p", item: null },
+  { kind: "roomStep", route: "", roomId: "r", room: "Den", step: "Clear one chair" },
+  { kind: "roomStep", route: "", roomId: "r", room: null, step: null },
   { kind: "waiting", route: "", count: 1, item: null },
   { kind: "waiting", route: "", count: 1, item: "Blue lamp" },
   { kind: "waiting", route: "", count: 2, item: null },
@@ -22,10 +31,6 @@ const actions: TodayAction[] = [
   { kind: "maybe", route: "", count: 3, item: null },
   { kind: "letGo", route: null, sortId: "s", way: "donate", item: null },
   { kind: "letGo", route: null, sortId: "s", way: "sell", item: "Hall shelf" },
-  { kind: "step", route: "", habit: "pause" },
-  { kind: "step", route: "", habit: "sort" },
-  { kind: "step", route: "", habit: "place" },
-  { kind: "step", route: "", habit: "safe" },
   { kind: "checkIn", route: "/check-in" },
   { kind: "rest", route: null, until: "evening" },
   { kind: "rest", route: null, until: "tomorrow" },
@@ -34,12 +39,13 @@ const actions: TodayAction[] = [
 /** Every string in a value, calling small functions with likely arguments. */
 function words(value: unknown): string[] {
   if (typeof value === "string") return [value];
-  if (typeof value === "function") return value.length ? words(value(2, 5)) : words(value());
+  if (typeof value === "function") return value.length ? words(value(2, 5, 7)) : words(value());
   if (value && typeof value === "object") return Object.values(value).flatMap(words);
   return [];
 }
 
-const { roadmap, ...onrampRest } = onramp;
+const { roadmap, about, ...onrampRest } = onramp;
+const { lede: _none, ...forSupporter } = about.supporter;
 const { why, ...roadmapRest } = roadmap;
 const { action, suggestion, visitors, ...todayRest } = today;
 const { cameIn, wentOut, felt, day, ...reflectRest } = reflect;
@@ -47,11 +53,11 @@ const whens = ["today", "yesterday"] as const;
 const { summary, ...historyRest } = history;
 const all = [
   onrampRest,
+  { ...about, supporter: forSupporter },
   roadmapRest,
   why({ habit: "reflect", reason: "next" }),
-  why({ habit: "sort", reason: "next" }),
+  HABITS.map((habit) => why({ habit, reason: "next" }, true)),
   why({ habit: "sort", reason: "deciding" }, true),
-  why({ habit: "reflect", reason: "next" }, true),
   todayRest,
   reflectRest,
   historyRest,
@@ -60,10 +66,12 @@ const all = [
   { ...wentOut, title: whens.map(wentOut.title) },
   { ...felt, title: whens.map(felt.title) },
   { ...day, title: whens.map(day.title) },
-  actions.map((a) => action(a, "Your why")),
-  (["wayNotClear", "cameIn", "noSpot", "hardToDecide"] as const).map((r) =>
-    suggestion(r, "Practice letting go"),
+  actions.map((a) => action(a, { lesson: "Your why" })),
+  action(
+    { kind: "pattern", route: "/patterns", show: { code: "weeks", weeks: 3 } },
+    { shows: "S" },
   ),
+  (["cameIn", "noSpot", "hardToDecide"] as const).map((r) => suggestion(r, "Practice letting go")),
   [1, 2, 3].map((n) => visitors(["the robin", "the fox", "the owl"].slice(0, n))),
   summary({ cameIn: ["a lamp", "", "two mugs", "a coat"], wentOut: ["papers"] }),
   summary({ cameIn: [], wentOut: [] }),

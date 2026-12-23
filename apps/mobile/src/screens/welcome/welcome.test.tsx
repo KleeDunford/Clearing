@@ -1,75 +1,121 @@
+import { kitWords } from "@clearing/content/kit";
 import { onramp } from "@clearing/content/onramp";
-import { keepOnramp, newOnramp, onrampStarted, openOnramp, profileOf } from "@clearing/core";
-import type { OnrampDraft } from "@clearing/core";
+import {
+  DAY_MS,
+  finishOnramp,
+  keepOnramp,
+  newOnramp,
+  onrampStarted,
+  profileOf,
+  safetyOf,
+  stickingOf,
+} from "@clearing/core";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { store } from "@/data";
+import { fillGlass, levelOf } from "@/testing/glass";
 import { WelcomeScreen } from "./index";
 
 const mockRouter = { dismissTo: jest.fn(), replace: jest.fn(), push: jest.fn() };
 jest.mock("expo-router", () => ({
   ...jest.requireActual<object>("@/testing/router"),
   useRouter: () => mockRouter,
+  useLocalSearchParams: () => mockParams,
   Redirect: ({ href }: { href: string }) => `to ${href}`,
 }));
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
 );
-const mockSetReminder = jest.fn();
-jest.mock("@/services/reminders", () => ({
-  setReminder: (...asked: unknown[]) => mockSetReminder(...asked),
-}));
+let mockParams: { ask?: string } = {};
 
 const press = async (name: string, role = "button") => {
   await fireEvent.press(screen.getByRole(role as "button", { name }));
 };
 const wait = (ms: number) => act(async () => jest.advanceTimersByTime(ms));
 
-/** As if they had come this far, closed Clearing and opened it again. */
-async function resumeAt(draft: Partial<OnrampDraft>) {
-  const kept = { ...newOnramp(true), audience: "me" as const, ...draft };
-  await store.commit(keepOnramp(store.getData(), kept, Date.now()));
-  await render(<WelcomeScreen />);
-}
-
 beforeEach(async () => {
   jest.useFakeTimers({ now: new Date("2027-01-05T10:00:00") });
   jest.clearAllMocks();
+  mockParams = {};
   await store.erase();
 });
 afterEach(() => jest.useRealTimers());
 
-it("asks one question at a time, and opens again where they were", async () => {
-  const { unmount } = await render(<WelcomeScreen />);
-  expect(onrampStarted(store.getData())).toBe(false);
-  await press(onramp.who.me);
-  await wait(1000);
-  expect(screen.getByText(onramp.about.me.title)).toBeTruthy();
+const { who, about, tryThing, tryGuess, tryDecide, tryResult, hope, room, safety } = onramp;
 
-  await unmount();
-  await resumeAt({ step: "sticking" });
-  expect(screen.getByText("Question 1 of 6")).toBeTruthy();
-  // A second tap from an unsteady hand doesn't answer the next question too.
-  await press("Often", "radio");
-  await wait(450);
-  await press("Often", "radio");
+it("goes from hello to Today, with something tried and three questions answered", async () => {
+  await render(<WelcomeScreen />);
+  await press(who.me);
+  await press(about.me.button);
+  await press(tryThing.button);
+  await fillGlass(tryGuess.title, 6);
+  await press(kitWords.next);
+  await press(tryDecide.options.keep, "radio");
+  await fillGlass(tryDecide.question, 2);
+  expect(levelOf(tryDecide.question)).toBe(2);
+  await press(kitWords.next);
+  expect(screen.getByText(tryResult.easier(6, 2).title)).toBeTruthy();
+  await press(kitWords.next);
+  await press(hope.options[1]!, "radio");
+  await press(kitWords.next);
+  // A room, and an answer about safety, go on by themselves.
+  await press("Kitchen", "radio");
   await wait(1000);
-  expect(screen.getByText("Question 2 of 6")).toBeTruthy();
-  expect(openOnramp(store.getData()).sticking).toEqual({ incoming: "often" });
+  expect(screen.queryByText(room.title)).toBeNull();
+  await press(safety.answers.problem, "radio");
+  await wait(1000);
+  expect(screen.getByText(safety.note)).toBeTruthy();
+  await press(kitWords.next);
+
+  const data = store.getData();
+  expect(profileOf(data)).toMatchObject({ why: hope.options[1], onrampDoneAt: Date.now() });
+  expect(profileOf(data).roadmap[0]).toBe("safe");
+  expect(Object.values(data.rooms)).toMatchObject([{ kind: "kitchen" }]);
+  expect(safetyOf(data).answers).toEqual({ paths: "problem" });
+  expect(mockRouter.dismissTo).toHaveBeenCalledWith("/");
 });
 
-it("asks the phone for a reminder only when pressed, and ends well if the phone says no", async () => {
-  mockSetReminder.mockResolvedValue({ status: "denied" });
-  await resumeAt({ step: "reminder" });
-  expect(mockSetReminder).not.toHaveBeenCalled();
-
-  await press(onramp.reminder.yes("8:00 PM"));
-  expect(mockSetReminder).toHaveBeenCalledWith("reminder", { on: true, time: "20:00" });
-  expect(screen.getByText(onramp.reminder.blocked)).toBeTruthy();
-  expect(mockRouter.dismissTo).not.toHaveBeenCalled();
-
-  await press(onramp.nav.continue);
-  expect(profileOf(store.getData()).onrampDoneAt).not.toBeNull();
-  expect(store.getData().settings.main?.reminder.on ?? false).toBe(false);
+it("lets them skip all of it, and keeps a way back", async () => {
+  const { unmount } = await render(<WelcomeScreen />);
+  await press(who.me);
+  await press(about.skipAll);
   expect(mockRouter.dismissTo).toHaveBeenCalledWith("/");
+  expect(profileOf(store.getData()).onrampDoneAt).not.toBeNull();
+  await unmount();
+  await render(<WelcomeScreen />);
+  expect(screen.getByText(about.me.title)).toBeTruthy();
+});
+
+it("goes straight to a Pause when something is tempting them right now", async () => {
+  await render(<WelcomeScreen />);
+  await press(who.tempted);
+  expect(mockRouter.replace).toHaveBeenCalledWith("/pause");
+  expect(profileOf(store.getData()).onrampDoneAt).not.toBeNull();
+  expect(onrampStarted(store.getData())).toBe(true);
+});
+
+it("opens again where they were after the app was closed", async () => {
+  const kept = { ...newOnramp(), audience: "me" as const, step: "room" as const };
+  await store.commit(keepOnramp(store.getData(), kept, Date.now()));
+  await render(<WelcomeScreen />);
+  expect(screen.getByText(room.title)).toBeTruthy();
+});
+
+it("asks six questions on the second day, one to a page, and shows the order they make", async () => {
+  await store.commit(
+    finishOnramp(store.getData(), { ...newOnramp(), audience: "me" }, Date.now() - DAY_MS),
+  );
+  mockParams = { ask: "habits" };
+  await render(<WelcomeScreen />);
+  const { questions, answers } = onramp.habits;
+  await press(answers.rarely, "radio");
+  // Saved at once, and the next one comes by itself.
+  expect(stickingOf(store.getData())).toEqual({ incoming: "rarely" });
+  await wait(1000);
+  expect(screen.getByText(questions.deciding)).toBeTruthy();
+  await press(answers.often, "radio");
+  await wait(1000);
+  for (let i = 0; i < 4; i++) await press(kitWords.skip);
+  expect(profileOf(store.getData()).roadmap[0]).toBe("sort");
+  expect(mockRouter.replace).toHaveBeenCalledWith("/roadmap?new=1");
 });

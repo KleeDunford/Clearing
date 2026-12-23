@@ -1,54 +1,66 @@
+import { today as words } from "@clearing/content/today";
 import type { TodayAction } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { Button, Card, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Enter, Settle } from "@/components/motion";
+import { useData } from "@/data";
 import { space, useRoom } from "@/theme";
-import { LetGoAnswers } from "./let-go";
-import type { AnswerLetGo } from "./let-go";
+import { Answers, isAsked } from "./answers";
+import type { OnAnswer } from "./answers";
 import { drawingFor, wordsFor } from "./words";
 
-/** The one thing Today is about. When there is nothing, a cup of tea and no button. */
+/** The one thing Today is about, on the one white card. With nothing to do, a cup of tea instead. */
 export function MainAction({
   action,
   onOpen,
-  onLetGo,
+  onAnswer,
 }: {
   action: TodayAction;
   onOpen: (route: string) => void;
-  onLetGo: AnswerLetGo;
+  onAnswer: OnAnswer;
 }) {
-  // On a small screen, or with big words, the drawing would push the button out of sight.
-  const drawn = useRoom().height >= 640;
-  const words = wordsFor(action);
+  const data = useData();
+  const { width, height } = useRoom();
+  const { title, detail, button } = wordsFor(action, data);
   if (action.kind === "rest")
     return (
       <View style={styles.rest}>
         <Settle>
-          <Spot name={drawingFor(action)} size={128} />
+          <Spot name={drawingFor(action)} size={112} />
         </Settle>
-        <View style={styles.restWords}>
+        <View style={styles.words}>
           <T as="heading" center>
-            {words.title}
+            {title}
           </T>
           <T tone="inkSoft" center>
-            {words.detail}
+            {detail}
           </T>
         </View>
       </View>
     );
+  const asked = isAsked(action);
+  // On a small screen, or with big words, the drawing would push the button out of sight.
+  const drawn = height >= 640 && width >= 320;
   return (
     <Enter key={action.kind === "letGo" ? action.sortId : action.kind}>
       <Card style={styles.card}>
-        {drawn && <Spot name={drawingFor(action)} size={action.kind === "letGo" ? 80 : 104} />}
-        <View style={styles.words}>
-          <T as="heading">{words.title}</T>
-          <T tone="inkSoft">{words.detail}</T>
+        <View style={styles.top}>
+          <View style={[styles.words, styles.beside]}>
+            {action.kind === "safety" ? (
+              <T as="label" tone="brand">
+                {words.safety.first}
+              </T>
+            ) : null}
+            <T as="heading">{title}</T>
+          </View>
+          {drawn && <Spot name={drawingFor(action)} size={84} />}
         </View>
-        {action.kind === "letGo" ? (
-          <LetGoAnswers sortId={action.sortId} onAnswer={onLetGo} />
+        <T tone="inkSoft">{detail}</T>
+        {asked ? (
+          <Answers main action={action} onAnswer={onAnswer} onOpen={onOpen} />
         ) : (
-          <Button label={words.button} onPress={() => onOpen(action.route)} />
+          <Button label={button} onPress={() => onOpen(action.route)} />
         )}
       </Card>
     </Enter>
@@ -56,8 +68,9 @@ export function MainAction({
 }
 
 const styles = StyleSheet.create({
-  card: { gap: space.l },
+  card: { gap: space.m },
+  top: { flexDirection: "row", alignItems: "center", gap: space.m },
+  beside: { flex: 1 },
   words: { gap: space.xs },
-  rest: { alignItems: "center", gap: space.l, paddingVertical: space.m },
-  restWords: { gap: space.xs },
+  rest: { alignItems: "center", gap: space.m, paddingVertical: space.s },
 });

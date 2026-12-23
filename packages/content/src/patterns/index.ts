@@ -381,10 +381,11 @@ export const lessWords = {
       case "nextHabit":
         return offer.next
           ? {
-              title: "Ready for the next habit?",
-              body: `From what you’ve written down, ${HABIT[offer.settled]} is becoming a habit. The next one on your roadmap is ${HABIT[offer.next]}.`,
-              yes: "Move on to the next one",
-              no: "Stay with this one",
+              title: "Does this one feel settled?",
+              // The way can be clear after one afternoon. The others take some weeks.
+              body: `${offer.settled === "safe" ? "The way is clear now, from what you’ve said." : `From what you’ve written down, ${HABIT[offer.settled]} is becoming a habit.`} The next one on your roadmap is ${HABIT[offer.next]}.`,
+              yes: "It feels settled",
+              no: "Not yet",
               done: `Next: ${HABIT[offer.next]}. Everything else stays open to you.`,
             }
           : {

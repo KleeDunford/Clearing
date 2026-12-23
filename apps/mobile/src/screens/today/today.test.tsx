@@ -1,5 +1,6 @@
+import { safetyWords } from "@clearing/content/safety";
 import { today as words } from "@clearing/content/today";
-import { DAY_MS, patchMain, put } from "@clearing/core";
+import { DAY_MS, patchMain, profileOf, put, safetyOf } from "@clearing/core";
 import type { SortSession } from "@clearing/core";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { setDoubleTap } from "@/components/steady";
@@ -71,7 +72,7 @@ it("answers the let-go pile in place, and takes an answer back", async () => {
   expect(screen.getByText(words.letGo.said.kept)).toBeTruthy();
   expect(screen.queryByText(words.letGo.left)).toBeNull();
 
-  await press(words.letGo.undo);
+  await press(words.undo);
   expect(plan()).toEqual(pile.letGoPlan);
   expect(screen.queryByText(words.letGo.said.kept)).toBeNull();
   expect(mockRouter.push).not.toHaveBeenCalled();
@@ -89,4 +90,43 @@ it("keeps the three doors for right now, whatever else is going on", async () =>
     await act(async () => jest.advanceTimersByTime(500));
     expect(mockRouter.push).toHaveBeenLastCalledWith(route);
   }
+});
+
+/** The let-go pile is out of the way, and something at home isn't safe. */
+const unsafe = () =>
+  store.commit([
+    put("sorts", { ...pile, letGoPlan: null }),
+    patchMain(store.getData(), "safety", { answers: { paths: "problem" } }, NOW),
+  ]);
+
+it("keeps the safety step in sight, one step at a time, with a way to put it off", async () => {
+  await unsafe();
+  await render(<TodayScreen />);
+  const [first, second] = safetyWords.items.paths.fixes;
+  // It leads when nothing else does, and its answers are right there.
+  expect(screen.getByText(first!)).toBeTruthy();
+  await press(words.safety.how);
+  expect(mockRouter.push).toHaveBeenLastCalledWith("/safety?item=paths");
+
+  await press(words.safety.did);
+  expect(screen.getByText(second!)).toBeTruthy();
+  await press(words.undo);
+  expect(screen.getByText(first!)).toBeTruthy();
+  expect(safetyOf(store.getData()).stepsDone).toEqual({ paths: [] });
+
+  await press(words.safety.later);
+  expect(screen.queryByText(first!)).toBeNull();
+  expect(screen.getByText(words.safety.said.later)).toBeTruthy();
+});
+
+it("offers the short questions as one row, and puts them away for good with one tap", async () => {
+  await store.commit([put("sorts", { ...pile, letGoPlan: null })]);
+  await render(<TodayScreen />);
+  const { title } = words.questions.home;
+  expect(screen.getByText(title)).toBeTruthy();
+  await press(words.putAway(title));
+  expect(screen.queryByText(title)).toBeNull();
+  expect(profileOf(store.getData()).asked).toEqual({ home: "2027-01-08" });
+  await press(words.undo);
+  expect(screen.getByText(title)).toBeTruthy();
 });

@@ -9,136 +9,116 @@ import {
   onrampStarted,
   openOnramp,
   profileOf,
+  stopOnramp,
 } from "@clearing/core";
 import type { Data, OnrampDraft } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AppState, Platform } from "react-native";
+import { AppState } from "react-native";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { tap } from "@/services/haptics";
-import { openPart, partsIn } from "./parts";
-import { stopWelcome } from "./stopped";
+import { useBeat } from "./use-beat";
 
-/** Long enough to see the answer land before the next question comes. */
-const BEAT = 380;
-/** Then a moment more, so a second tap from an unsteady hand can't answer the next question. */
-const SETTLE = 280;
+/** Today opens without the rest of it: they stopped before, or came for someone else first. */
+const isOpen = (data: Data) => profileOf(data).onrampDoneAt !== null;
 
-interface Place {
-  draft: OnrampDraft;
-  /** Which question, in the steps that ask several one at a time. */
-  part: number;
-}
-
-function opening(data: Data): Place {
-  const draft = openOnramp(data, Platform.OS !== "web");
+function opening(data: Data): OnrampDraft {
+  const draft = openOnramp(data);
   // Someone who came for another person and has switched in Settings has already said who it's for.
-  if (!onrampStarted(data) && profileOf(data).onrampDoneAt !== null)
-    return { draft: { ...draft, audience: "me", step: "about" }, part: 0 };
-  return { draft, part: openPart(draft) };
+  if (!onrampStarted(data) && isOpen(data)) return { ...draft, audience: "me", step: "about" };
+  return draft;
 }
 
 /** The first run: where they are, what they've said, and every way to move. */
 export function useOnramp() {
   const router = useRouter();
-  const [place, setPlace] = useState(() => opening(store.getData()));
-  const latest = useRef(place);
-  const kept = useRef(place.draft);
+  const [draft, setDraft] = useState(() => opening(store.getData()));
+  const [canLeave] = useState(() => isOpen(store.getData()));
+  const latest = useRef(draft);
+  const kept = useRef(draft);
   const over = useRef(false);
-  const waiting = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const beat = useBeat();
 
   const keep = useCallback(() => {
-    const { draft } = latest.current;
-    if (over.current || draft === kept.current) return;
-    kept.current = draft;
-    void commit(keepOnramp(store.getData(), draft, now()));
-  }, []);
-  const settle = useCallback(() => {
-    waiting.current.forEach(clearTimeout);
-    waiting.current = [];
+    if (over.current || latest.current === kept.current) return;
+    kept.current = latest.current;
+    void commit(keepOnramp(store.getData(), latest.current, now()));
   }, []);
 
   // What they type is kept as they pause, and at once if the app is closed or put away.
   useEffect(() => {
     const timer = setTimeout(keep, 500);
     return () => clearTimeout(timer);
-  }, [place, keep]);
+  }, [draft, keep]);
   useEffect(() => {
     const sub = AppState.addEventListener("change", (state) => state !== "active" && keep());
     return () => {
       sub.remove();
-      settle();
       keep();
     };
-  }, [keep, settle]);
+  }, [keep]);
 
-  const show = (next: Place) => {
+  const show = (next: OnrampDraft) => {
     latest.current = next;
-    setPlace(next);
+    setDraft(next);
   };
-  const change = (patch: Partial<OnrampDraft>) =>
-    show({ ...latest.current, draft: { ...latest.current.draft, ...patch } });
-  const move = (next: Place) => {
-    settle();
+  const change = (patch: Partial<OnrampDraft>) => {
+    // Something else was picked on the way out: this step is still theirs.
+    beat.stop();
+    show({ ...latest.current, ...patch });
+  };
+  const move = (next: OnrampDraft) => {
+    beat.stop();
     show(next);
     keep();
   };
 
-  const finish = (draft: OnrampDraft) => {
+  /** Once, whatever is tapped after it. */
+  const leave = (save: () => void) => {
     if (over.current) return;
+    beat.stop();
+    save();
     over.current = true;
-    settle();
-    tap("done");
-    void commit(finishOnramp(store.getData(), draft, now()));
-    const to = afterOnramp(draft.audience ?? "me");
-    if (to === "/") router.dismissTo("/");
-    else router.replace(to);
   };
-
+  const finish = (last: OnrampDraft) =>
+    leave(() => {
+      tap("done");
+      void commit(finishOnramp(store.getData(), last, now()));
+      const to = afterOnramp(last.audience ?? "me");
+      if (to === "/") router.dismissTo("/");
+      else router.replace(to);
+    });
   const next = (patch: Partial<OnrampDraft> = {}) => {
-    const { part } = latest.current;
-    const draft = { ...latest.current.draft, ...patch };
-    if (part < partsIn(draft.step) - 1) move({ draft, part: part + 1 });
-    else if (isLastOnrampStep(draft)) finish(draft);
-    else move({ draft: onrampNext(draft), part: 0 });
+    const said = { ...latest.current, ...patch };
+    if (isLastOnrampStep(said)) finish(said);
+    else move(onrampNext(said));
   };
+  /** Keeps what they've said, and Clearing opens on Today from then on. */
+  const stopFor = (go: () => void) =>
+    leave(() => {
+      void commit(stopOnramp(store.getData(), latest.current, now()));
+      go();
+    });
 
   return {
-    draft: place.draft,
-    part: place.part,
+    draft,
+    canLeave,
     change,
     next,
     /** For the quick questions: shows the answer for a moment, then goes on by itself. */
     answer(patch: Partial<OnrampDraft>) {
-      if (waiting.current.length) return;
       change(patch);
-      waiting.current = [
-        setTimeout(() => {
-          const { draft, part } = latest.current;
-          const more = part < partsIn(draft.step) - 1;
-          show(more ? { draft, part: part + 1 } : { draft: onrampNext(draft), part: 0 });
-          keep();
-        }, BEAT),
-        setTimeout(settle, BEAT + SETTLE),
-      ];
+      beat.after(() => next());
     },
-    back() {
-      const { draft, part } = latest.current;
-      if (part > 0) return move({ draft, part: part - 1 });
-      const before = onrampBack(draft);
-      move({ draft: before, part: openPart(before) });
-    },
+    back: () => move(onrampBack(latest.current)),
     skip() {
-      const { draft } = latest.current;
-      if (isLastOnrampStep(draft)) return finish(onrampSkip(draft));
-      move({ draft: onrampSkip(draft), part: 0 });
+      if (isLastOnrampStep(latest.current)) finish(onrampSkip(latest.current));
+      else move(onrampSkip(latest.current));
     },
-    stop() {
-      keep();
-      stopWelcome();
-      router.dismissTo("/");
-    },
+    stop: () => stopFor(() => router.dismissTo("/")),
+    /** Something can't wait. The rest of this can. */
+    tempted: () => stopFor(() => router.replace("/pause")),
   };
 }
 export type Onramp = ReturnType<typeof useOnramp>;
