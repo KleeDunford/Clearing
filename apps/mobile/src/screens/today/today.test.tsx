@@ -92,13 +92,13 @@ it("keeps the three doors for right now, whatever else is going on", async () =>
   }
 });
 
-it("offers a supporter help after a fight in the evening, and not in the morning", async () => {
+it("offers a supporter help after a fight in the evening, and not in the afternoon", async () => {
   await store.commit([patchMain(store.getData(), "profile", { audience: "supporter" }, NOW)]);
   const fight = () => screen.queryByText(supporterToday.fight.title);
-  const morning = await render(<TodayScreen />);
+  const afternoon = await render(<TodayScreen />);
   expect(screen.getByText(supporterToday.say.title)).toBeTruthy();
   expect(fight()).toBeNull();
-  await morning.unmount();
+  await afternoon.unmount();
   jest.setSystemTime(new Date("2027-01-08T20:30:00"));
   await render(<TodayScreen />);
   expect(fight()).toBeTruthy();
