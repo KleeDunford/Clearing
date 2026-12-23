@@ -2,7 +2,7 @@ import { safetyWords } from "@clearing/content/safety";
 import { activeRooms, answerSafety, safetySteps } from "@clearing/core";
 import type { SafetyItem } from "@clearing/core";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { Button, HelpLink, Icon, More, Notice, Screen, T } from "@/components";
 import { commit, store, useData } from "@/data";
@@ -14,6 +14,9 @@ import { AddToRoomSheet } from "./add-to-room";
 
 /** These are about a letter or an alarm. There is no pile to be careful with. */
 const NOTHING_TO_MOVE: readonly SafetyItem[] = ["housing", "alarms"];
+
+/** The second half of a double tap lands within this. */
+const DOUBLE_TAP_MS = 700;
 
 /** One thing on the safety list: what to do first, how to do it safely, and who to call. */
 export function SafetyItemPage({ item }: { item: SafetyItem }) {
@@ -30,10 +33,17 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
   const room = addedTo ? data.rooms[addedTo] : null;
   const change = () => router.push(`/safety?ask=${item}`);
 
-  const markFixed = () => {
-    tap("done");
-    void commit(answerSafety(store.getData(), item, "ok", now()));
-    setFixedNow(true);
+  // The button at the bottom changes under the finger, here and when the sheet closes over it. A
+  // double tap must not mark something as fixed, or undo it, by accident.
+  const changedAt = useRef(0);
+  const steady = (go: () => void) => {
+    if (now() - changedAt.current > DOUBLE_TAP_MS) go();
+  };
+  const markFixed = (fixed: boolean) => {
+    changedAt.current = now();
+    tap(fixed ? "done" : "choice");
+    void commit(answerSafety(store.getData(), item, fixed ? "ok" : "problem", now()));
+    setFixedNow(fixed);
   };
 
   return (
@@ -42,7 +52,11 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
       backTo="/safety"
       footer={
         state === "problem" ? (
-          <Button icon="check" label={safetyWords.item.fixed} onPress={markFixed} />
+          <Button
+            icon="check"
+            label={safetyWords.item.fixed}
+            onPress={() => steady(() => markFixed(true))}
+          />
         ) : open ? (
           <Button label={safetyWords.item.looked} onPress={change} />
         ) : (
@@ -56,7 +70,14 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
                 </T>
               </View>
             ) : null}
-            <Button label={safetyWords.item.back} onPress={leave} />
+            <Button label={safetyWords.item.back} onPress={() => steady(leave)} />
+            {fixedNow && state === "fixed" ? (
+              <Button
+                kind="quiet"
+                label={safetyWords.item.undo}
+                onPress={() => steady(() => markFixed(false))}
+              />
+            ) : null}
           </>
         )
       }
@@ -130,7 +151,10 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
       <AddToRoomSheet
         item={item}
         open={adding}
-        onClose={() => setAdding(false)}
+        onClose={() => {
+          changedAt.current = now();
+          setAdding(false);
+        }}
         onAdded={setAddedTo}
       />
     </Screen>

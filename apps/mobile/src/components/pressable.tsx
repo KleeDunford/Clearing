@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { Platform, Pressable, StyleSheet } from "react-native";
-import type { FocusEvent, PressableProps, StyleProp, ViewStyle } from "react-native";
+import type {
+  FocusEvent,
+  GestureResponderEvent,
+  PressableProps,
+  StyleProp,
+  ViewStyle,
+} from "react-native";
 import { tap } from "@/services/haptics";
 import { size, useTheme } from "@/theme";
 
@@ -18,18 +24,25 @@ const fromKeyboard = (e: FocusEvent) =>
 export function Tap({ style, haptic = true, onPress, disabled, children, ...rest }: TapProps) {
   const { color } = useTheme();
   const [focused, setFocused] = useState(false);
+  const press = (e: GestureResponderEvent) => {
+    if (haptic) tap();
+    onPress?.(e);
+  };
+  // In a browser, Enter presses all of these but the space bar presses only buttons. For a choice
+  // or a tick the space bar is the usual key.
+  const choice = rest.accessibilityRole === "radio" || rest.accessibilityRole === "checkbox";
+  const spaceBar: PressableProps["onKeyDown"] = (e) => {
+    if (e.nativeEvent.key !== " ") return;
+    e.preventDefault();
+    press(e as unknown as GestureResponderEvent);
+  };
   return (
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
       {...rest}
-      onPress={
-        onPress &&
-        ((e) => {
-          if (haptic) tap();
-          onPress(e);
-        })
-      }
+      {...(Platform.OS === "web" && choice && !disabled && { onKeyDown: spaceBar })}
+      onPress={onPress && press}
       onFocus={(e) => setFocused(fromKeyboard(e))}
       onBlur={() => setFocused(false)}
       style={({ pressed }) => [

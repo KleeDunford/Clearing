@@ -39,4 +39,8 @@ it("one answer is enough: it is saved, it leads the list, and it can be marked a
   await press(safetyWords.item.fixed);
   expect(screen.getByText(safetyWords.item.fixedNote)).toBeTruthy();
   expect(safetyOf(store.getData()).fixedAt.exits).toBeGreaterThan(0);
+
+  // The buttons have moved under the finger: the second half of a double tap does nothing.
+  await press(safetyWords.item.undo);
+  expect(safetyOf(store.getData()).answers.exits).toBe("ok");
 });

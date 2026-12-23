@@ -256,6 +256,8 @@ export const safetyWords = {
   item: {
     fixed: "Mark as fixed",
     fixedNote: "Your home is safer than it was.",
+    /** After a tap by accident. */
+    undo: "Not fixed yet",
     change: "Change my answer",
     /** On something they weren't sure about. Asks its question again. */
     looked: "I've had a look",
