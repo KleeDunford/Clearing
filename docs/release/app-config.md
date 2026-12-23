@@ -37,7 +37,8 @@ In Android's own list these are `POST_NOTIFICATIONS`, `CAMERA` and `WRITE_EXTERN
 - **The phone's own backups leave out what people write, so a new phone starts empty.** A backup file (Settings, Backup) brings the words over. The Privacy page says both.
   - Android: `allowBackup` is false, so nothing goes to Google. Some makers' phones still copy an app's data when a new phone is set up next to the old one.
   - iPhone: AsyncStorage, which holds the records, keeps itself out of iCloud and computer backups (`RCTAsyncStorageExcludeFromBackup`, on by default). Leave it that way: [Apple doesn't allow](https://developer.apple.com/app-store/review/guidelines/) personal health information in iCloud (5.1.3).
-  - Photos are files in the app's documents folder, so an iPhone's backup can hold them. On a new iPhone they arrive without the records they belong to, and `removeOrphans()` deletes the ones older than a day the first time the app opens.
+  - Photos are files in the app's documents folder, so an iPhone's backup can hold them. On a new iPhone they arrive without the records they belong to. They stay there, unseen, until a backup file brings the words back, and "Erase everything" deletes them. `removeOrphans()` only deletes photos made after the oldest record on the phone.
+- **Android lets the records take up 200 MB** (`AsyncStorage_db_size_in_MB`, set in `app.config.js`). Without it the limit is 6 MB, a few years of evenings, and after that nothing could be saved. Check after the first Android build that `android/gradle.properties` has the line.
 - `expo-secure-store` has `configureAndroidBackup: false`. It would add rules for a backup that is off. The one thing in secure storage is the sign-in, and only when the online copy is on.
 - Android draws the small notification icon from the white shape in `assets/images/notification-icon.png`, in the app's green.
 

@@ -1,4 +1,17 @@
-/** app.json, plus the two things that depend on which build it is. */
+const { withGradleProperties } = require("expo/config-plugins");
+
+/**
+ * On Android the records may take up 6 MB unless told otherwise: a few years of evenings, and then
+ * nothing more could be saved, however empty the phone is.
+ */
+const ROOM = { type: "property", key: "AsyncStorage_db_size_in_MB", value: "200" };
+const withRoomForYears = (config) =>
+  withGradleProperties(config, (android) => {
+    android.modResults = android.modResults.filter((p) => p.key !== ROOM.key).concat(ROOM);
+    return android;
+  });
+
+/** app.json, plus the room for records, and two things that depend on which build it is. */
 module.exports = ({ config }) => {
   const app = { ...config };
 
@@ -29,5 +42,5 @@ module.exports = ({ config }) => {
         ),
       },
     };
-  return app;
+  return withRoomForYears(app);
 };
