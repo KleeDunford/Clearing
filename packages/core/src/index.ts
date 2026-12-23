@@ -16,3 +16,25 @@ export * from "./course";
 export * from "./roadmap";
 export * from "./today";
 export * from "./reflect";
+export {
+  exportData,
+  importChanges,
+  MIGRATIONS,
+  parseBackup,
+  PORTABLE,
+  readRecord,
+  type Backup,
+  type BackupProblem,
+  type ParsedBackup,
+} from "./backup";
+export {
+  newSyncState,
+  NewerVersionError,
+  noteCommit,
+  recoverSync,
+  runSync,
+  type PullResult,
+  type PushResult,
+  type SyncServer,
+  type SyncState,
+} from "./sync";
