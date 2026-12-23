@@ -2,7 +2,7 @@
  * The Maybe box (S7): "not sure yet" things go in a real box with a date. On the date the app asks
  * once whether anything was needed from it. Whatever the answer, it is the person's own evidence.
  */
-import { list, put } from "../data";
+import { list, put, remove } from "../data";
 import { addDays, isDateKey, journalDateFor } from "../time";
 import type { Change, Data, DateKey, Id, MaybeBox, Ms } from "../types";
 
@@ -45,21 +45,26 @@ export function createMaybeBox(data: Data, input: NewMaybeBox, now: Ms): Change[
   return [put("maybeBoxes", box)];
 }
 
-const isOpen = (box: MaybeBox) => box.outcome === null || box.outcome === "waitMore";
+/** Still waiting for an answer. */
+export const isOpenBox = (box: MaybeBox): boolean =>
+  box.outcome === null || box.outcome === "waitMore";
+/** Still waiting, and its day has come. */
+export const isDueBox = (box: MaybeBox, today: DateKey): boolean =>
+  isOpenBox(box) && box.revisitOn <= today;
 
 /** Boxes still waiting, the next to come up first. */
 export function openMaybeBoxes(data: Data): MaybeBox[] {
   return list(data, "maybeBoxes")
-    .filter(isOpen)
+    .filter(isOpenBox)
     .sort((a, b) => (a.revisitOn < b.revisitOn ? -1 : a.revisitOn > b.revisitOn ? 1 : 0));
 }
 export function dueMaybeBoxes(data: Data, today: DateKey): MaybeBox[] {
-  return openMaybeBoxes(data).filter((b) => b.revisitOn <= today);
+  return openMaybeBoxes(data).filter((b) => isDueBox(b, today));
 }
 /** Boxes that have been decided, latest first. */
 export function closedMaybeBoxes(data: Data): MaybeBox[] {
   return list(data, "maybeBoxes")
-    .filter((b) => !isOpen(b))
+    .filter((b) => !isOpenBox(b))
     .sort((a, b) => (b.revisitedAt ?? 0) - (a.revisitedAt ?? 0));
 }
 
@@ -90,3 +95,10 @@ export function revisitMaybeBox(data: Data, id: Id, answer: MaybeAnswer, now: Ms
     }),
   ];
 }
+
+/**
+ * Takes out a box made by mistake. The session it came from keeps its own record: nothing about
+ * the practice, or what it earned, changes.
+ */
+export const deleteMaybeBox = (data: Data, id: Id): Change[] =>
+  data.maybeBoxes[id] ? [remove("maybeBoxes", id)] : [];

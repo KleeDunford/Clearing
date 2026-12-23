@@ -5,7 +5,7 @@
  * The shortest way through is where, guess, sort, how it was, done. Stopping early, letting
  * nothing go and letting a lot go are all saved the same way and earn the same (I4).
  */
-import { applyChanges, list, makeId, put, remove } from "../data";
+import { applyChanges, makeId, put, remove } from "../data";
 import { rewardPractice } from "../glade";
 import { canAskOn, createMaybeBox, maybeRevisitDate } from "../maybe";
 import { goBack, goNext, goTo, progressOf, stepOf } from "../pause/trail";
@@ -121,7 +121,9 @@ export function sortSteps(draft: SortDraft): SortStep[] {
 }
 
 export const sortStep = (draft: SortDraft): SortStep => stepOf(draft.trail);
-export const sortProgress = (draft: SortDraft): number => progressOf(sortSteps(draft), draft.trail);
+/** Out of every step there could be, so naming a pile never moves it backward. */
+export const sortProgress = (draft: SortDraft): number =>
+  progressOf(sortSteps({ ...draft, piles: ["letGo", "maybe"] }), draft.trail);
 
 /**
  * The guess is the one answer a session needs: without it there is nothing to compare. The plan and
@@ -142,26 +144,27 @@ export function canContinueSort(
 function arrive(draft: SortDraft, trail: Trail<SortStep>, now: Ms): SortDraft {
   const step = stepOf(trail);
   const today = journalDateFor(now);
-  return {
-    ...draft,
-    trail,
-    timer: step === "sorting" ? startTimer(draft.timer, now) : stopTimer(draft.timer, now),
-    plan: step === "plan" ? (draft.plan ?? defaultPlan(draft.category, today)) : draft.plan,
-    maybe:
-      step === "maybe"
-        ? (draft.maybe ?? {
-            label: draft.area.trim(),
-            where: "",
-            revisitOn: maybeRevisitDate(today),
-          })
-        : draft.maybe,
-  };
+  let { plan, maybe } = draft;
+  if (step === "plan") {
+    plan ??= defaultPlan(draft.category, today);
+    // Picked on an earlier day and never saved: a pile can't leave yesterday.
+    if (plan.when < today) plan = { ...plan, when: today };
+  }
+  if (step === "maybe") {
+    maybe ??= { label: draft.area.trim(), where: "", revisitOn: maybeRevisitDate(today) };
+    if (!canAskOn(maybe.revisitOn, today)) maybe = { ...maybe, revisitOn: maybeRevisitDate(today) };
+  }
+  const timer = step === "sorting" ? startTimer(draft.timer, now) : stopTimer(draft.timer, now);
+  return { ...draft, trail, timer, plan, maybe };
 }
 
 export const sortNext = (draft: SortDraft, now: Ms): SortDraft =>
   arrive(draft, goNext(sortSteps(draft), draft.trail), now);
 export const sortBack = (draft: SortDraft, now: Ms): SortDraft =>
   arrive(draft, goBack(sortSteps(draft), draft.trail), now);
+
+/** Going on with one that was put down, maybe days ago: the timer runs again if they were sorting. */
+export const sortResume = (draft: SortDraft, now: Ms): SortDraft => arrive(draft, draft.trail, now);
 
 /** Skips the step they are on. A skipped plan or Maybe box is not saved. */
 export function sortSkip(draft: SortDraft, now: Ms): SortDraft {
@@ -274,37 +277,3 @@ export function discomfortGap(session: Pick<SortSession, "predicted" | "peak" | 
     fellBy: end === null ? null : peak - end,
   };
 }
-
-type SortWithPlan = SortSession & { letGoPlan: NonNullable<SortSession["letGoPlan"]> };
-
-/** Let-go piles that have not left yet, soonest first. */
-export function openLetGoPlans(data: Data): SortWithPlan[] {
-  return list(data, "sorts")
-    .filter((s): s is SortWithPlan => s.letGoPlan !== null && !s.letGoPlan.done)
-    .sort((a, b) =>
-      a.letGoPlan.when < b.letGoPlan.when ? -1 : a.letGoPlan.when > b.letGoPlan.when ? 1 : 0,
-    );
-}
-
-function patchPlan(
-  data: Data,
-  sortId: Id,
-  patch: Partial<NonNullable<SortSession["letGoPlan"]>>,
-  now: Ms,
-): Change[] {
-  const session = data.sorts[sortId];
-  if (!session?.letGoPlan) return [];
-  return [
-    put("sorts", { ...session, letGoPlan: { ...session.letGoPlan, ...patch }, updatedAt: now }),
-  ];
-}
-/** The pile has left. `updatedAt` is then the day it went, so saying it twice changes nothing. */
-export const markLetGoDone = (data: Data, sortId: Id, now: Ms): Change[] =>
-  data.sorts[sortId]?.letGoPlan?.done ? [] : patchPlan(data, sortId, { done: true }, now);
-/** Not today: a new day, or another way out. */
-export const changeLetGoPlan = (
-  data: Data,
-  sortId: Id,
-  patch: { way?: WayOut; when?: DateKey },
-  now: Ms,
-): Change[] => patchPlan(data, sortId, patch, now);

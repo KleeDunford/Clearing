@@ -1,4 +1,4 @@
-/** Every word in the Sort session (S4) and the let-go plans it leaves behind. */
+/** Every word in the Sort session (S4). */
 import { discomfortGap, VERY_HARD_END } from "@clearing/core";
 import type {
   DateKey,
@@ -31,9 +31,9 @@ export const categoryLabels: Labels<SortCategory> = {
   mixed: { label: "A bit of everything", detail: "Whatever is in that spot" },
 };
 export const pileLabels: Labels<SortPile> = {
-  keep: { label: "Keep", detail: "It has a place to live." },
-  letGo: { label: "Let go", detail: "Donate, give, recycle or throw out." },
-  maybe: { label: "Maybe", detail: "Not sure yet. It goes in a box with a date." },
+  keep: { label: "Keep", detail: "It stays, and gets a place." },
+  letGo: { label: "Let go", detail: "Donate, give, recycle or trash." },
+  maybe: { label: "Maybe", detail: "Not sure yet. A box with a date." },
 };
 export const wayLabels: Labels<WayOut> = {
   donate: { label: "Donate it" },
@@ -54,7 +54,7 @@ const wayPhrase: Record<WayOut, string> = {
 };
 export const minutesLabel = (minutes: number) => `${minutes} minutes`;
 
-/** Why this session is on offer. It is an offer: `sortWords.area.anyKind` always goes with it. */
+/** Why this session is on offer. It is an offer: once they pick something else, it goes away. */
 export function suggestionLine({ category, minutes, reason }: SortSuggestion): string {
   const kind = categoryLabels[category].label.toLowerCase();
   switch (reason) {
@@ -86,54 +86,58 @@ export const sortWords = {
     title: "Pick one small area",
     help: "One bag, one shelf, one corner of a table. Small is the right size.",
     areaLabel: "Where?",
-    areaPlaceholder: "For example, the kitchen drawer",
+    areaPlaceholder: "Such as a drawer",
     roomLabel: "Which room is it in?",
     categoryLabel: "What kind of things?",
+    change: "Change",
     minutesLabel: "About how long?",
-    anyKind: "That's an idea, not a rule. Pick whatever suits you today.",
   },
   guess: {
-    title: "How uncomfortable will it be?",
-    help: "Take a guess. Afterward, you can see how close it was.",
+    title: "Guess how it will feel",
+    help: "How uncomfortable will it be? Afterward, you can see how close you were.",
     ratingLabel: "Your guess",
     low: "not at all",
     high: "the most I can imagine",
     missing: "Pick a number to start. A rough guess is fine.",
     next: "Start sorting",
   },
+  /** Up for ten minutes or more, and read from a step away. */
   sorting: {
-    title: "One thing at a time",
-    steps: [
-      "Pick up one thing. The easiest one you can see is a good start.",
-      "Decide: keep, let go or maybe.",
-      "Put it in its pile, and pick up the next.",
-    ],
-    pilesTitle: "The piles",
-    tipsTitle: "If it helps",
+    title: "Put each thing in a pile",
+    help: "Start with the easiest one you can see.",
+    tipsTitle: "A few tips",
     tips: [
       "For each thing you keep, ask where it will live.",
       "If it's the same kind of thing as the last one, use the same answer.",
       "If you go around in circles on something, it's a Maybe. Put it in the box and move on.",
       "Feeling bad for a while is normal. It tends to rise, and then ease.",
     ],
-    timeLabel: "Time so far",
     timeSpoken: (minutes: number) =>
       minutes < 1
         ? "Less than a minute so far"
         : `${minutes} ${minutes === 1 ? "minute" : "minutes"} so far`,
-    pauseTime: "Pause the time",
-    startTime: "Start the time again",
+    pausedAt: (minutes: number) =>
+      minutes < 1 ? "Paused" : `Paused at ${minutes} ${minutes === 1 ? "minute" : "minutes"}`,
+    pauseTime: "Pause",
+    startTime: "Go on",
     /** Appears quietly once the planned time has gone by. No sound. */
     timeReached: "You've done the time you picked. Stop here, or keep going if you want to.",
-    anyTime: "You can stop at any point. A short session counts the same as a long one.",
     stuck: "I'm stuck on one thing",
     done: "I'm done sorting",
+    tooMuch: {
+      open: "It's too much right now",
+      title: "You can stop here",
+      body: "Put down whatever is in your hand. Nothing else has to be decided today. Stopping counts the same as finishing.",
+      stop: "Stop for today",
+      /** Stops the time and leaves the screen up. */
+      rest: "Take a break",
+    },
   },
   after: {
     title: "How was it?",
-    help: "Think back to the hardest moment, then notice how you are now.",
-    peakLabel: "How uncomfortable was the hardest moment?",
-    endLabel: "How uncomfortable is it right now?",
+    help: "How uncomfortable did it get, and how is it now?",
+    peakLabel: "The hardest moment",
+    endLabel: "Right now",
     low: "not at all",
     high: "the most I can imagine",
     pilesLabel: "Which piles do you have? Pick any that fit.",
@@ -142,18 +146,25 @@ export const sortWords = {
     stillHard: "That's a lot to be feeling. Take your time. There's help here if you want it.",
     helpLink: "See ways to get help",
   },
+  /** The guess against what happened: over the drawing, and on it. */
+  gap: {
+    title: "How it went",
+    guess: "Your guess",
+    hardest: "Hardest moment",
+    now: "Right now",
+  },
   notes: {
     title: "What did you notice?",
-    help: "A few words for later. Skip it if you're tired.",
+    /** Under the title, over the questions. */
+    intro: "A few words for later. Skip it if you're tired.",
     hardestLabel: "What was hardest?",
-    hardestPlaceholder: "For example, the blue bowl",
+    hardestPlaceholder: "Such as a blue cup",
     easierLabel: "What was easier than you expected?",
-    easierPlaceholder: "For example, the odd socks",
+    easierPlaceholder: "Such as odd socks",
     beliefsLabel: "What made it hard? Pick any that fit.",
-    helpedLabel: "Did one of these thoughts help?",
   },
   plan: {
-    title: "Where does the let-go pile go?",
+    title: "The let-go pile",
     help: "A pile by the door has a way of coming back in. Pick how it leaves, and when.",
     wayLabel: "How does it leave?",
     whenLabel: "When?",
@@ -161,13 +172,12 @@ export const sortWords = {
     tomorrow: "Tomorrow",
     week: "In a week",
     ownDate: "Pick a day",
-    dateError: "Pick a day, or choose no plan for now.",
     next: "Save the plan",
     skip: "No plan for now",
   },
   maybe: {
-    title: "Give the Maybe box a date",
-    help: "Close it, write the date on it, and put it out of the way. You'll be asked about it once, on that day.",
+    title: "The Maybe box",
+    help: "Close it and put it out of the way. You'll be asked about it on its day.",
     next: "Save the box",
     skip: "No box this time",
   },
@@ -200,7 +210,7 @@ export function sortFinish(
   const stillHard = isStillHard(session.end);
   const body = [
     session.stoppedEarly
-      ? "You picked one small area, you sorted, and you stopped when you were ready. That's the practice."
+      ? "You picked one small area, you worked on it, and you stopped when you were ready. That's the practice."
       : "You picked one small area, and you sorted. That's the practice.",
   ];
   if (gap) body.push(gapLine(gap));
@@ -210,7 +220,7 @@ export function sortFinish(
       "Be easy on yourself now: something warm to drink, or someone to call. Next time can be smaller.",
     );
   return {
-    title: stillHard ? "That was hard, and you did it" : "That's enough for today",
+    title: stillHard ? "That was a hard one" : "That's enough for today",
     body,
     offerHelp: stillHard,
   };
@@ -235,16 +245,3 @@ function pileLines(
   return lines;
 }
 export const sortFinishDone = "Done";
-
-/* ------------------------------------------------------- the pile that is leaving */
-
-export const letGoPlanWords = {
-  title: "Let-go pile",
-  /** "Hall shelf: to donate, tomorrow". */
-  line: (area: string, way: WayOut, when: DateKey, today: DateKey) =>
-    `${area || "Your last session"}: ${wayPhrase[way]}, ${when < today ? "ready when you are" : onDay(when, today)}`,
-  done: "It's gone",
-  later: "Another day",
-  laterDate: "Which day?",
-  doneReply: "It's out of the house. You saw it through.",
-};

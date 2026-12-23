@@ -1,9 +1,11 @@
 import { applyChanges, emptyData } from "../data";
+import { newSortDraft, saveSort } from "../sort";
 import { DAY_MS } from "../time";
 import {
   canAskOn,
   closedMaybeBoxes,
   createMaybeBox,
+  deleteMaybeBox,
   dueMaybeBoxes,
   openMaybeBoxes,
   revisitMaybeBox,
@@ -65,4 +67,19 @@ test("renaming a box keeps everything else about it", () => {
   const picked = applyChanges(emptyData(), createMaybeBox(emptyData(), input, NOW));
   const [renamed] = createMaybeBox(picked, { id: "c", label: "Cups" }, NOW);
   expect(renamed?.value).toMatchObject({ ...input, label: "Cups" });
+});
+
+test("a box made by mistake can be taken out, and what it earned stays", () => {
+  const draft = newSortDraft(emptyData(), NOW, "x");
+  const maybe = { label: "Mugs", where: "", revisitOn: "2027-02-04" };
+  const sorted = applyChanges(
+    emptyData(),
+    saveSort(emptyData(), { ...draft, predicted: 4, piles: ["maybe"], maybe }, NOW),
+  );
+  const [made] = openMaybeBoxes(sorted);
+  const without = applyChanges(sorted, deleteMaybeBox(sorted, made!.id));
+  expect(openMaybeBoxes(without)).toEqual([]);
+  expect(without.sorts).toEqual(sorted.sorts);
+  expect(without.ledger).toEqual(sorted.ledger);
+  expect(deleteMaybeBox(without, made!.id)).toEqual([]);
 });

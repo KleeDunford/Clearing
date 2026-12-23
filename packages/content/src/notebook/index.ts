@@ -18,6 +18,14 @@ export const photoWords = {
   unreadable: "That photo couldn't be added. You can try another, or go on without one.",
 };
 
+/** Asked when a page they were writing on is closed before it is saved: here, and for a Maybe box. */
+export const unsavedWords = {
+  title: "Leave without saving?",
+  body: "What you changed on this page won't be kept.",
+  leave: "Leave without saving",
+  stay: "Keep writing",
+};
+
 const confirmDelete = {
   title: "Take this out?",
   body: "It will be gone from your notebook. You can't undo this.",
@@ -28,11 +36,11 @@ const confirmDelete = {
 export const notebookWords = {
   title: "Notebook",
   lede: "Things worth keeping that take up no room.",
-  add: "Add",
   edit: "Change it",
   save: "Save",
-  cancel: "Cancel",
   remove: "Take it out",
+  /** Under a long list, for the next few. */
+  older: "Turn to older pages",
   confirmDelete,
 
   memories: {
@@ -40,7 +48,7 @@ export const notebookWords = {
     help: "A photo and a sentence can hold what a thing means to you, whether the thing stays or goes.",
     add: "Add a memory",
     itemLabel: "What is it?",
-    itemPlaceholder: "For example, Mom's saucepan",
+    itemPlaceholder: "Such as Mom's pan",
     sentenceLabel: "One sentence about it",
     sentencePlaceholder: "For example, soup every Sunday, windows steamed up",
     missing: "Add a photo or a few words to save this.",
@@ -54,7 +62,7 @@ export const notebookWords = {
   reframe: {
     title: "In your own words",
     help: "Thoughts that have helped you. They'll come up first when you're stuck.",
-    add: "Write one",
+    add: "Write a thought down",
     textLabel: "The thought",
     textPlaceholder: "For example, she'd laugh at me for keeping the lid",
     beliefLabel: "When does it help? Pick one, or none.",
