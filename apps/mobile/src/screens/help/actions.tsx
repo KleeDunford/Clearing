@@ -2,7 +2,7 @@ import { help, helpScreen } from "@clearing/content/help";
 import type { HelpAction } from "@clearing/content/help";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, T } from "@/components";
+import { Button, T, useSay } from "@/components";
 import type { IconName } from "@/components";
 import { space } from "@/theme";
 import { ByHand } from "./by-hand";
@@ -15,7 +15,7 @@ const icons: Record<HelpAction["kind"], IconName> = {
 };
 
 /** Keeps a phone number on one line: an invisible joiner either side of each hyphen. */
-const unbroken = (label: string) => label.replaceAll("-", "\u2060-\u2060");
+export const unbroken = (label: string) => label.replaceAll("-", "\u2060-\u2060");
 
 /**
  * The ways to reach someone. Every button asks nothing first. Where the device can't call, or a
@@ -23,6 +23,7 @@ const unbroken = (label: string) => label.replaceAll("-", "\u2060-\u2060");
  */
 export function Actions({ actions, urgent }: { actions: HelpAction[]; urgent?: boolean }) {
   const [failed, setFailed] = useState<HelpAction | null>(null);
+  useSay(failed && help.cantOpen, "now");
   const byHand = actions.filter((a) => a.kind !== "web" && !canCall());
   const buttons = actions.filter((a) => !byHand.includes(a));
   const press = async (action: HelpAction) => setFailed((await openAction(action)) ? null : action);
@@ -30,14 +31,16 @@ export function Actions({ actions, urgent }: { actions: HelpAction[]; urgent?: b
     <View style={styles.wrap}>
       {byHand.length > 0 && (
         <View>
-          {byHand.map((a, i) => (
-            <ByHand
-              key={a.href}
-              action={a}
-              // "Call 988" and "Text 988" are one number to copy.
-              canCopy={!byHand.slice(0, i).some((b) => plainly(b) === plainly(a))}
-            />
-          ))}
+          {byHand
+            // "Call 988" and "Text 988" are one number: one line, and one thing to copy.
+            .filter((a, i) => !byHand.slice(0, i).some((b) => plainly(b) === plainly(a)))
+            .map((a) => (
+              <ByHand
+                key={a.href}
+                action={a}
+                both={byHand.some((b) => b !== a && plainly(b) === plainly(a))}
+              />
+            ))}
         </View>
       )}
       {buttons.length > 0 && (
@@ -63,7 +66,7 @@ export function Actions({ actions, urgent }: { actions: HelpAction[]; urgent?: b
         </View>
       )}
       {failed && (
-        <View accessibilityLiveRegion="polite">
+        <View>
           <T>{help.cantOpen}</T>
           <ByHand action={failed} />
         </View>

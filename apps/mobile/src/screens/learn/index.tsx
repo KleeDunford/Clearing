@@ -3,7 +3,7 @@ import type { CourseDay } from "@clearing/content/course";
 import { learnWords } from "@clearing/content/learn";
 import { courseOrder, dayStatus, profileOf } from "@clearing/core";
 import type { LessonStatus } from "@clearing/core";
-import { Screen } from "@/components";
+import { HelpCorner, Screen } from "@/components";
 import { useData, useToday } from "@/data";
 import { LessonNow, NoLessonNow } from "./lesson-now";
 import { MoreToRead } from "./more-to-read";
@@ -26,7 +26,7 @@ export function LearnScreen() {
   }));
   const now = lessons.find(({ status }) => status === "open" || status === "inProgress");
   return (
-    <Screen title={learnWords.title}>
+    <Screen title={learnWords.title} end={<HelpCorner />}>
       {now ? <LessonNow {...now} /> : <NoLessonNow lessons={lessons} />}
       <Path lessons={lessons} />
       <MoreToRead audience={audience} />

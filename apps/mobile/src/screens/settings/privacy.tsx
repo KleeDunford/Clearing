@@ -1,7 +1,9 @@
 import { privacy } from "@clearing/content/settings";
 import type { PrivacySection } from "@clearing/content/settings";
+import { profileOf } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { Screen, T } from "@/components";
+import { useData } from "@/data";
 import { isSyncConfigured } from "@/services/sync";
 import { space, useTheme } from "@/theme";
 import { Section } from "./parts/section";
@@ -24,8 +26,10 @@ export function PrivacyScreen() {
 
 function Part({ section }: { section: PrivacySection }) {
   const { color } = useTheme();
-  const { heading, body = [], items = [], after = [], accountItem } = section;
-  const listed = accountItem && isSyncConfigured ? [...items, accountItem] : items;
+  const helping = profileOf(useData()).audience === "supporter";
+  const { heading, body = [], items = [], supporter, after = [], accountItem } = section;
+  const mine = (helping && supporter) || items;
+  const listed = accountItem && isSyncConfigured ? [...mine, accountItem] : mine;
   return (
     <Section heading={heading}>
       {body.map((line) => (

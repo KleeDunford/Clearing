@@ -2,7 +2,7 @@ import { share } from "@clearing/content/share";
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import type { ScrollViewInstance } from "react-native";
-import { Button, Field, Notice, Screen, T } from "@/components";
+import { Button, Field, Notice, say as speak, Screen, T } from "@/components";
 import { StepSwap } from "@/components/motion";
 import { canShare, copyText, shareText } from "@/services/share";
 import { space, useTheme } from "@/theme";
@@ -47,7 +47,9 @@ export function Composer({ say, start }: { say: string; start: string }) {
   };
   const copy = async () => {
     if (!text.trim()) return setOutcome("empty");
-    setOutcome((await copyText(text)) ? "copied" : "copyFailed");
+    const copied = await copyText(text);
+    setOutcome(copied ? "copied" : "copyFailed");
+    if (copied) speak(words.copied);
   };
 
   return (
@@ -58,7 +60,7 @@ export function Composer({ say, start }: { say: string; start: string }) {
         <Screen title={words.title} back backTo="/share" scrollRef={scroller}>
           <Field
             label={words.field}
-            help={words.help}
+            help={menu ? words.help : words.helpCopy}
             value={text}
             onChangeText={change}
             error={outcome === "empty" ? words.empty : undefined}
@@ -76,7 +78,8 @@ export function Composer({ say, start }: { say: string; start: string }) {
               onPress={copy}
             />
           </View>
-          <View accessibilityLiveRegion="polite">
+          {/* A problem says itself: see <Notice>. */}
+          <View>
             {outcome === "copied" ? <Notice kind="good">{words.copied}</Notice> : null}
             {outcome === "failed" || outcome === "copyFailed" ? (
               <Notice kind="problem">{words[outcome]}</Notice>

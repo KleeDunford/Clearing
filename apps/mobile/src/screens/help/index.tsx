@@ -1,10 +1,12 @@
 import { useLocalSearchParams } from "expo-router";
 import { HelpHome } from "./home";
 import { HelpPageScreen } from "./page";
-import { isPage } from "./pages";
+import { useHelpPages } from "./pages";
 
-/** /help, or one page of it: /help?need=home, housing, person, family, animals or elsewhere. */
+/** /help, or one page of it: /help?need=talk, home, housing, person, family, animals, elsewhere… */
 export function HelpScreen() {
   const { need } = useLocalSearchParams<{ need?: string }>();
-  return isPage(need) ? <HelpPageScreen id={need} /> : <HelpHome />;
+  const pages = useHelpPages();
+  const page = pages.page(need);
+  return page ? <HelpPageScreen page={page} pages={pages} /> : <HelpHome pages={pages} />;
 }

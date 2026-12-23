@@ -1,14 +1,17 @@
 import { about } from "@clearing/content/settings";
+import { profileOf } from "@clearing/core";
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Button, Screen, T } from "@/components";
 import { Mark } from "@/components/art";
+import { useData } from "@/data";
 import { space } from "@/theme";
 import { Section } from "./parts/section";
 
 export function AboutScreen() {
   const router = useRouter();
+  const helping = profileOf(useData()).audience === "supporter";
   const version = Constants.expoConfig?.version;
   return (
     <Screen back backTo="/settings">
@@ -18,9 +21,9 @@ export function AboutScreen() {
       <T as="title" center>
         {about.title}
       </T>
-      {about.sections.map(({ heading, body }) => (
+      {about.sections.map(({ heading, body, supporter }) => (
         <Section key={heading} heading={heading}>
-          {body.map((line) => (
+          {((helping && supporter) || body).map((line) => (
             <T key={line}>{line}</T>
           ))}
         </Section>

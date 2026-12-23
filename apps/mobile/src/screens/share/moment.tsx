@@ -1,77 +1,57 @@
-import { PHRASEBOOK, supporterSay } from "@clearing/content/supporter";
-import type { Moment, PhrasePair } from "@clearing/content/supporter";
+import { PHRASEBOOK, supporterToday } from "@clearing/content/supporter";
+import type { Moment } from "@clearing/content/supporter";
 import { useRouter } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
-import { HelpLink, Icon, Screen, T, Tap } from "@/components";
-import { space, useTheme } from "@/theme";
+import { StyleSheet, View } from "react-native";
+import { HelpLink, Line, Lines, Screen } from "@/components";
+import { useHelpPages } from "@/screens/help/pages";
+import { space } from "@/theme";
+import { NextRow } from "./next-row";
+import { Better, Quotes } from "./quote";
 
 export const findMoment = (id: unknown) => PHRASEBOOK.find((m) => m.id === id);
 
 /** One moment: the words that come out first, quiet and struck through, and better ones, large. */
 export function MomentPage({ moment }: { moment: Moment }) {
   const router = useRouter();
-  const { color } = useTheme();
   const next = PHRASEBOOK[PHRASEBOOK.indexOf(moment) + 1];
   return (
-    <Screen title={moment.title} back backTo="/share">
-      <T tone="inkSoft">{moment.tip}</T>
-      <View role="list" style={styles.pairs}>
+    <Screen title={moment.title} lede={moment.tip} back backTo="/share">
+      <Quotes>
         {moment.pairs.map((pair) => (
-          <Pair key={pair.instead} pair={pair} />
+          <Better key={pair.instead} {...pair} />
         ))}
-      </View>
-      {moment.id === "safety" || moment.id === "badDay" ? <HelpLink /> : null}
+      </Quotes>
+      {moment.id === "safety" || moment.id === "danger" ? <Danger /> : null}
+      {moment.id === "badDay" ? <HelpLink /> : null}
       {next ? (
-        <Tap
+        <NextRow
+          title={next.title}
           onPress={() => router.replace({ pathname: "/share", params: { moment: next.id } })}
-          accessibilityLabel={`${supporterSay.next}: ${next.title}`}
-          style={[styles.next, { borderTopColor: color.line }]}
-        >
-          <View style={styles.nextWords}>
-            <T as="small" tone="inkSoft">
-              {supporterSay.next}
-            </T>
-            <T as="strong">{next.title}</T>
-          </View>
-          <Icon name="chevron-right" color={color.inkQuiet} />
-        </Tap>
+        />
       ) : null}
     </Screen>
   );
 }
 
-function Pair({ pair: { instead, say } }: { pair: PhrasePair }) {
-  const { color } = useTheme();
-  const words = supporterSay;
+/** Words are not enough about a danger: what to look at, and who to call when they say no. */
+function Danger() {
+  const router = useRouter();
+  const cantWait = useHelpPages().list.find((line) => line.id === "cantWait");
   return (
-    <View
-      role="listitem"
-      accessible
-      accessibilityLabel={`${words.instead}: ${instead} ${words.say}: ${say}`}
-      style={styles.pair}
-    >
-      <T as="small" tone="inkQuiet">
-        {`${words.instead} `}
-        <Text style={[styles.struck, { textDecorationColor: color.lineStrong }]}>{instead}</Text>
-      </T>
-      <T as="heading" accessibilityRole="text">
-        {`“${say}”`}
-      </T>
+    <View style={styles.danger}>
+      <Lines>
+        {cantWait ? (
+          <Line
+            icon="phone"
+            title={cantWait.title}
+            detail={cantWait.detail}
+            onPress={() => router.push({ pathname: "/help", params: { need: "cantWait" } })}
+          />
+        ) : null}
+        <Line icon="home" {...supporterToday.home} onPress={() => router.push("/share/home")} />
+      </Lines>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  pairs: { gap: space.xl + 4, marginTop: space.s },
-  pair: { gap: 6 },
-  struck: { textDecorationLine: "line-through" },
-  next: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.m,
-    borderTopWidth: 1,
-    paddingTop: space.l,
-    marginTop: space.l,
-  },
-  nextWords: { flex: 1 },
-});
+const styles = StyleSheet.create({ danger: { marginTop: space.l } });

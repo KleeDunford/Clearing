@@ -17,7 +17,7 @@ import type { Data, DateKey, Headline } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Empty, RowCard, Screen, T } from "@/components";
+import { Button, Empty, HelpCorner, RowCard, Screen, T } from "@/components";
 import { Spot } from "@/components/art";
 import { useData, useToday } from "@/data";
 import { space } from "@/theme";
@@ -40,7 +40,7 @@ export function PatternsScreen() {
 
   if (!written.some((name) => list(data, name).length))
     return (
-      <Screen title={patternWords.title}>
+      <Screen title={patternWords.title} end={<HelpCorner />}>
         <Empty art="seedling" title={patternWords.empty.title} body={patternWords.empty.body}>
           <Button
             label={patternWords.empty.button}
@@ -89,7 +89,7 @@ function Written({ data, today }: { data: Data; today: DateKey }) {
 
   if (!sections.length)
     return (
-      <Screen>
+      <Screen title={patternWords.title} end={<HelpCorner />}>
         <View style={styles.page}>
           <View style={styles.early}>
             <Spot name="seedling" size={112} />
@@ -107,7 +107,7 @@ function Written({ data, today }: { data: Data; today: DateKey }) {
     );
 
   return (
-    <Screen title={lines.length ? undefined : patternWords.title}>
+    <Screen title={patternWords.title} end={<HelpCorner />}>
       <View style={styles.page}>
         {lines.length ? <Headlines data={data} lines={lines} /> : <T>{patternWords.intro}</T>}
         {sections}

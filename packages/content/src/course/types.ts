@@ -150,7 +150,9 @@ export type CardBlock =
         /** A kind of room: theirs of that kind becomes the one they start with. */
         | "profile.firstRoom"
         /** A part of the evening: Reminders then starts from a time that fits it. */
-        | "reminder.time";
+        | "reminder.time"
+        /** The page someone opens before a visit (core/share). */
+        | "visit";
       /** Comes filled in with the room they chose in the welcome. The values are kinds of room. */
       startsWith?: "firstRoom";
     }
@@ -161,12 +163,19 @@ export type CardBlock =
       label: string;
       help?: string;
       placeholder?: string;
-      savesTo?: "profile.why" | "ownWords.rule" | "ownWords.reframe";
+      savesTo?: "profile.why" | "ownWords.rule" | "ownWords.reframe" | "visit";
     }
   /** 0 to 10. */
   | { type: "rate"; id: string; question: string; low: string; high: string }
   /** Two short lists side by side: reasons for each side of a choice. */
-  | { type: "twoSides"; id: string; left: string; right: string; help?: string }
+  | {
+      type: "twoSides";
+      id: string;
+      left: string;
+      right: string;
+      help?: string;
+      savesTo?: "visit";
+    }
   /** Sorting practice with named things, not real ones (F14). Any pile is accepted. */
   | {
       type: "sortGame";

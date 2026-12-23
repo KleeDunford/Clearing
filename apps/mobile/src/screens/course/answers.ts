@@ -1,6 +1,7 @@
 import type { CardBlock, CourseDay } from "@clearing/content/course";
 import { chosenBeliefs, profileOf, roomInFocus } from "@clearing/core";
 import type { Data, LessonAnswers } from "@clearing/core";
+import { visitKey } from "@clearing/core/share";
 
 export type Answer = LessonAnswers[string];
 export type Block<K extends CardBlock["type"]> = Extract<CardBlock, { type: K }>;
@@ -12,7 +13,7 @@ function firstRoom(data: Data, block: Block<"pick">): Answer | undefined {
 }
 
 /** What the rest of the app already knows, for a question that is copied there. */
-function known(data: Data, block: Block<"pick" | "write">): Answer | null {
+function known(data: Data, block: Block<"pick" | "write" | "twoSides">): Answer | null {
   const profile = profileOf(data);
   switch (block.savesTo) {
     case "profile.why":
@@ -28,6 +29,8 @@ function known(data: Data, block: Block<"pick" | "write">): Answer | null {
     case "ownWords.rule":
     case "ownWords.reframe":
       return data.ownWords[`course:${block.id}`]?.text ?? "";
+    case "visit":
+      return profile.answers[visitKey(block.id)] ?? null;
     // What they said here stays what they said: the app may not have a room or a time like it.
     case "profile.firstRoom":
     case "reminder.time":
@@ -43,7 +46,7 @@ function known(data: Data, block: Block<"pick" | "write">): Answer | null {
 export function openingAnswers(data: Data, day: CourseDay): LessonAnswers {
   const answers: LessonAnswers = { ...data.course[day.id]?.answers };
   for (const block of day.cards.flatMap((card) => card.blocks)) {
-    if (block.type !== "pick" && block.type !== "write") continue;
+    if (block.type !== "pick" && block.type !== "write" && block.type !== "twoSides") continue;
     const now = known(data, block);
     if (now !== null) answers[block.id] = now;
     if (block.type === "pick" && block.startsWith === "firstRoom")

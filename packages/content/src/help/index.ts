@@ -6,7 +6,12 @@
  * each one was checked is in docs/research/verification-2026-12.md.
  *
  * Outside the course, this is the one place that may say "hoarding" (BRIEF, section 3).
+ *
+ * Someone who is here for another person gets the same people and numbers, with the words turned
+ * round to fit and their own two pages first: see `forSupporter`.
  */
+import type { Audience } from "@clearing/core";
+import { CANT_WAIT } from "./cant-wait";
 
 export { helpScreen } from "./screen";
 
@@ -43,7 +48,15 @@ export interface HelpList {
   items: string[];
 }
 
-export type HelpSectionId = "danger" | "hardTime" | "home" | "housing" | "person" | "family";
+/** A way to one of the app's own pages. */
+export interface HelpWay {
+  title: string;
+  detail: string;
+  route: string;
+}
+
+export type HelpSectionId =
+  "danger" | "hardTime" | "cantWait" | "talk" | "home" | "housing" | "person" | "family";
 
 export interface HelpSection {
   id: HelpSectionId;
@@ -52,7 +65,17 @@ export interface HelpSection {
   intro: string;
   /** Things to do or say, shown before the resources. */
   tips?: string[];
+  /** A line or two under the tips. */
+  then?: string[];
+  /** On a card: what has to be in sight. The rest is behind `more` or on a page of its own. */
+  short?: string;
+  /** Pages of the app, shown before the resources, under a heading if it has one. */
+  ways?: { title?: string; links: HelpWay[] };
+  /** Over the resources, when there are ways before them. */
+  who?: string;
   resources: HelpResource[];
+  /** One more page of Help, after the resources. */
+  onward?: Exclude<HelpSectionId, "danger" | "hardTime"> | "animals";
   /** Longer guidance, shown after the resources, closed at first. */
   more?: HelpList[];
 }
@@ -341,6 +364,16 @@ const animalHelp: HelpResource = {
 
 /* ------------------------------------------------------------------ screen */
 
+const THERAPIST_QUESTIONS = [
+  "How many people with hoarding have you worked with?",
+  "What training have you had in it?",
+  "What would we do in the first few visits?",
+  "Do you ever visit homes, or work by video?",
+  "Who decides what I keep and what I let go?",
+  "What do you think about medicine for this?",
+  "What does it cost, and do you take my insurance?",
+];
+
 const sections: HelpSection[] = [
   {
     id: "danger",
@@ -357,7 +390,31 @@ const sections: HelpSection[] = [
     title: "I’m having a very hard time",
     intro:
       "If you’re thinking about ending your life, or it all feels like too much, talk to someone now.",
+    short: "Free and private, day and night. You don’t have to be sure it’s serious enough.",
     resources: [lifeline, crisisTextLine],
+  },
+  {
+    id: "talk",
+    title: "I need someone to talk to",
+    intro: "A hard day is easier with someone to tell.",
+    ways: {
+      title: "Someone you know",
+      links: [
+        {
+          title: "Share an update",
+          detail: "Tell someone you trust how it’s going",
+          route: "/share",
+        },
+        {
+          title: "Please don’t touch my things",
+          detail: "A message to send to family",
+          route: "/share?say=handsOff",
+        },
+      ],
+    },
+    who: "Someone who will answer now",
+    resources: [lifeline, crisisTextLine],
+    onward: "person",
   },
   {
     id: "home",
@@ -368,6 +425,15 @@ const sections: HelpSection[] = [
       "Keep things at least 3 feet from the stove and from heaters.",
       "Press the test button on your smoke alarm, or ask someone to.",
     ],
+    ways: {
+      links: [
+        {
+          title: "Your safety list",
+          detail: "One thing at a time, with first steps",
+          route: "/safety",
+        },
+      ],
+    },
     resources: [fireDepartment, redCross, poisonHelp, twoOneOne],
   },
   {
@@ -400,15 +466,7 @@ const sections: HelpSection[] = [
       },
       {
         title: "Questions to ask them",
-        items: [
-          "How many people with hoarding have you worked with?",
-          "What training have you had in it?",
-          "What would we do in the first few visits?",
-          "Do you ever visit homes, or work by video?",
-          "Who decides what I keep and what I let go?",
-          "What do you think about medicine for this?",
-          "What does it cost, and do you take my insurance?",
-        ],
+        items: THERAPIST_QUESTIONS,
       },
       {
         title: "What a good answer sounds like",
@@ -434,6 +492,99 @@ const sections: HelpSection[] = [
     resources: [familyGuide, namiFamily, childhelp, eldercare],
   },
 ];
+
+/**
+ * What reads differently for someone who is here for another person. Their two own pages:
+ * "cantWait" is what to get help with even when the answer is no, "talk" is for them.
+ */
+const forSupporter: Partial<Record<HelpSectionId, Partial<HelpSection>>> = {
+  danger: {
+    title: "Someone is in danger now",
+    intro: "Call too if someone is hurt or being hurt, or can’t get out.",
+  },
+  hardTime: {
+    title: "It’s too much, for them or for you",
+    intro:
+      "If they talk about ending their life, or you feel you can’t go on, talk to someone now.",
+    short: "Free and private, day and night. You can call about someone else.",
+  },
+  talk: {
+    title: "Someone for you to talk to",
+    intro: "Living close to this is hard, and you may be worn out. There’s help for you too.",
+    ways: undefined,
+    who: undefined,
+    resources: [namiFamily, lifeline, familyGuide],
+    onward: undefined,
+  },
+  home: {
+    title: "Their home isn’t safe",
+    intro: "Safe comes first. The home doesn’t have to look any particular way.",
+    tips: [
+      "Clear one path from where they sleep to a door that opens.",
+      "Keep things at least 3 feet from the stove and from heaters.",
+      "Press the test button on their smoke alarm.",
+    ],
+    ways: {
+      links: [
+        {
+          title: "Is their home safe?",
+          detail: "What to look at, and what you can do",
+          route: "/share/home",
+        },
+        {
+          title: "When they say no to something dangerous",
+          detail: "What you could say",
+          route: "/share?moment=danger",
+        },
+      ],
+    },
+    onward: "cantWait",
+  },
+  housing: {
+    title: "They might lose their home",
+    intro:
+      "A letter from a landlord, a court or the city can be too frightening to open. Offer to read it together. It’s easier early, and the home doesn’t have to be fixed before you call.",
+    tips: [
+      "Look for a date in the letter. If it’s from a court, they need to answer by that date, even if the home isn’t ready.",
+      "They can ask for more time. In the US, hoarding can count as a disability, and a landlord may have to give more time to someone who has one.",
+      "Ask in writing, and keep a copy or a photo of what is sent.",
+    ],
+  },
+  person: {
+    title: "They want a person to help them",
+    intro:
+      "Many people live with hoarding, and there are people whose work is to help with it. They don’t have to get the home ready before they ask.",
+    more: [
+      {
+        title: "How to look for a therapist",
+        items: [
+          "Their doctor is a good first call. They can say, “I have trouble letting things go, and it’s affecting my home. Who could I see?”",
+          "Look for someone who has worked with hoarding. The kind of therapy with the most research behind it is CBT, short for cognitive behavioral therapy.",
+          "If nobody nearby does this, ask about video visits. They can help too.",
+          "It’s normal to talk to more than one before choosing.",
+        ],
+      },
+      {
+        title: "Questions they can ask",
+        items: THERAPIST_QUESTIONS,
+      },
+    ],
+  },
+};
+
+/** For someone who cares about them. It isn't in the other list. */
+const cantWait: HelpSection = {
+  id: "cantWait",
+  title: "When it can’t wait",
+  intro:
+    "If someone is in danger now, call 911. Going at their pace has limits. Even when they say no, get help soon if:",
+  tips: CANT_WAIT,
+  then: [
+    "If it’s safe to, tell them first: “I’m worried about the stove, so I’m going to ask for advice.”",
+  ],
+  resources: [fireDepartment, eldercare, childhelp],
+  onward: "animals",
+};
 
 export const help = {
   title: "Help",
@@ -462,3 +613,32 @@ export const help = {
   /** When the device has no phone, or nothing opens. */
   cantOpen: "That didn’t open here. You can use this on another phone or computer.",
 };
+
+/** The sections as this person needs to read them, in the order they are likely to need them. */
+export function helpFor(audience: Audience): HelpSection[] {
+  if (audience === "me") return sections;
+  const theirs = Object.fromEntries(
+    [...sections, cantWait].map((s) => [s.id, { ...s, ...forSupporter[s.id] }]),
+  ) as Record<HelpSectionId, HelpSection>;
+  return (
+    [
+      "danger",
+      "hardTime",
+      "cantWait",
+      "talk",
+      "home",
+      "housing",
+      "person",
+    ] satisfies HelpSectionId[]
+  ).map((id) => theirs[id]);
+}
+
+/** `help.animals`, for someone who is worried about another person's. */
+export const animalsFor = (audience: Audience) =>
+  audience === "me"
+    ? help.animals
+    : {
+        ...help.animals,
+        intro:
+          "If there are more animals than they can look after, people can help. Call a vet or a local animal shelter and ask for advice. Asking early is kind to the animals and to them.",
+      };

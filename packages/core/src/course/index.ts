@@ -7,6 +7,7 @@
  */
 import { applyChanges, patchMain, profileOf, put, remove, settingsOf } from "../data";
 import { activeRooms, roomInFocus } from "../rooms";
+import { visitKey } from "../share/visit";
 import { journalDateFor } from "../time";
 import type {
   Audience,
@@ -199,6 +200,10 @@ function copyAnswers(data: Data, day: Lesson, answers: LessonAnswers, now: Ms): 
         break;
       case "profile.why":
         patch.why = text;
+        break;
+      case "visit":
+        // The page for the next visit has the same questions, by the same ids.
+        patch.answers = { ...(patch.answers ?? profile.answers), [visitKey(block.id)]: answer };
         break;
       case "profile.firstRoom": {
         // A kind of room. With none like it on their list, the one they started with stays.

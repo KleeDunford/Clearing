@@ -3,8 +3,17 @@
  * Their lessons are in course/supporter.ts. Nothing here links two people's phones: messages
  * leave through the phone's own share sheet, after the sender has read them.
  */
+import { fightWords } from "./fight";
+import { homeWords } from "./home";
+import { showingWords } from "./showing";
+import { visitWords } from "./visit";
 
-/** The supporter's whole Today screen: a lesson, the phrasebook, Help. */
+export * from "./fight";
+export * from "./home";
+export * from "./showing";
+export * from "./visit";
+
+/** The supporter's whole Today screen: a lesson or their next visit, and the pages behind it. */
 export const supporterToday = {
   title: "Today",
   lede: "A few minutes for you, and for someone you care about.",
@@ -13,21 +22,23 @@ export const supporterToday = {
     start: "Start",
     resume: "Keep going",
     minutes: (n: number) => `About ${n} minutes`,
-    /** After today's lesson, when the next one opens tomorrow. */
-    tomorrow: {
-      title: "That’s today’s lesson done",
-      detail: (nextTitle: string) => `“${nextTitle}” opens tomorrow.`,
-    },
-    /** After the last lesson. */
-    finished: {
-      title: "You’ve done all four lessons",
-      detail: "They stay here. Go back to any of them when it helps.",
-      button: "See the lessons",
-    },
+    /** After today's lesson, over the page for the next visit, which then leads. */
+    tomorrow: (next: string) => `That’s today’s lesson done. “${next}” opens tomorrow.`,
   },
+  /** The page for the next visit, when it leads. */
+  visit: {
+    /** With something on it already, and with nothing. */
+    detail: "What you’ve written down, and a line or two to say.",
+    empty: "Think of one thing to do together, and one small offer.",
+    open: "Open my page",
+    start: "Make my page",
+  },
+  /** The rows. Each has the name of the page it opens. */
+  fight: { title: fightWords.title, detail: "For you tonight, and a few words to send" },
+  before: { title: visitWords.title, detail: "Your own page to read in the car" },
   say: { title: "What can I say?", detail: "Words for the hard moments" },
-  help: { title: "Help", detail: "If someone isn’t safe, or it’s too much for you" },
-  apart: "Clearing doesn’t connect you to anyone. Neither of you can see the other’s app.",
+  home: { title: homeWords.title, detail: "What to look at, and what you can do" },
+  showing: { title: showingWords.title, detail: "Whether to, and how" },
 };
 
 /* ------------------------------------------------------------- what can I say */
@@ -41,7 +52,11 @@ export const supporterSay = {
   say: "You could say",
   /** At the end of a moment, before the title of the next one. */
   next: "Next",
+  /** Over the pages of Help that go with the safety steps. */
+  calls: "Who to call",
   messagesLede: "Pick one, change it if you like, then send it.",
+  /** In a browser that can't send. */
+  messagesCopy: "Pick one, change it if you like, then copy it.",
   /** Opens the same message box as sharing an update; its words are in content/share. */
   use: "Use this message",
 };
@@ -50,7 +65,7 @@ export interface PhrasePair {
   instead: string;
   say: string;
 }
-export type MomentId = "seeing" | "sorting" | "newThing" | "badDay" | "safety" | "no";
+export type MomentId = "seeing" | "safety" | "danger" | "no" | "sorting" | "newThing" | "badDay";
 export interface Moment {
   id: MomentId;
   title: string;
@@ -80,6 +95,75 @@ export const PHRASEBOOK: Moment[] = [
       {
         instead: "I can’t bring the kids here.",
         say: "The kids are asking about you. Could you come to us on Sunday?",
+      },
+    ],
+  },
+  {
+    id: "safety",
+    title: "When it isn’t safe",
+    tip: "Name one danger, and ask to move things, not to lose them.",
+    pairs: [
+      {
+        instead: "This place is a death trap.",
+        say: "I’d sleep better if you could get to the door in the dark. Can we clear that part of the hall together?",
+      },
+      {
+        instead: "You’re going to burn the house down.",
+        say: "Can we move the papers off the stove? You tell me where they go.",
+      },
+      {
+        instead: "You’ll break your neck on those stairs.",
+        say: "I worry about you on the stairs. Where would you like these to live?",
+      },
+      {
+        instead: "They’re going to throw you out, you know.",
+        say: "That letter looks scary. Want to open it together and see what they need first?",
+      },
+    ],
+  },
+  {
+    id: "danger",
+    title: "When they say no to something dangerous",
+    tip: "You can leave a lamp alone. Fire, a blocked door or full stairs are different. Stay kind, and ask again.",
+    pairs: [
+      {
+        instead: "Fine. Don’t say I didn’t warn you.",
+        say: "It’s yours, and it stays yours. It can’t stay next to the heater. Where can it go for tonight?",
+      },
+      {
+        instead: "I’m moving it, whether you like it or not.",
+        say: "I’ll leave everything else where it is. Can we clear this door, so you can get out in a fire?",
+      },
+      {
+        instead: "When you fall down those stairs, don’t call me.",
+        say: "Can I carry these up for you? I’ll put them where you say.",
+      },
+      {
+        instead: "I give up.",
+        say: "I’m worried about the stove, so I’m going to ask for advice. I wanted you to hear it from me.",
+      },
+    ],
+  },
+  {
+    id: "no",
+    title: "When they say no",
+    tip: "A no today isn’t a no forever. Taking it well keeps the door open.",
+    pairs: [
+      {
+        instead: "Fine. I won’t ask again.",
+        say: "OK. The offer’s still there if you ever want it.",
+      },
+      {
+        instead: "But I drove all this way.",
+        say: "No problem. Let’s go get some lunch.",
+      },
+      {
+        instead: "I’m trying to help you here.",
+        say: "Got it, I’ll leave it alone. Is there something that would help?",
+      },
+      {
+        instead: "You obviously don’t want to change.",
+        say: "It’s your call. I’m on your side either way.",
       },
     ],
   },
@@ -135,7 +219,7 @@ export const PHRASEBOOK: Moment[] = [
   },
   {
     id: "badDay",
-    title: "After a bad day",
+    title: "When they’ve had a bad day",
     tip: "Nothing needs solving tonight.",
     pairs: [
       {
@@ -152,52 +236,6 @@ export const PHRASEBOOK: Moment[] = [
       },
     ],
   },
-  {
-    id: "safety",
-    title: "When it isn’t safe",
-    tip: "Name one danger, and ask to move things, not to lose them.",
-    pairs: [
-      {
-        instead: "This place is a death trap.",
-        say: "I’d sleep better if you could get to the door in the dark. Can we clear that part of the hall together?",
-      },
-      {
-        instead: "You’re going to burn the house down.",
-        say: "Can we move the papers off the stove? You tell me where they go.",
-      },
-      {
-        instead: "You’ll break your neck on those stairs.",
-        say: "I worry about you on the stairs, honey. Where would you like these to live?",
-      },
-      {
-        instead: "They’re going to throw you out, you know.",
-        say: "That letter looks scary. Want to open it together and see what they need first?",
-      },
-    ],
-  },
-  {
-    id: "no",
-    title: "When they say no",
-    tip: "A no today isn’t a no forever. Taking it well keeps the door open.",
-    pairs: [
-      {
-        instead: "Fine. I won’t ask again.",
-        say: "OK. The offer’s still there if you ever want it.",
-      },
-      {
-        instead: "But I drove all this way.",
-        say: "No problem. Let’s go get some lunch.",
-      },
-      {
-        instead: "I’m trying to help you here.",
-        say: "Got it, I’ll leave it alone. Is there something that would help?",
-      },
-      {
-        instead: "You obviously don’t want to change.",
-        say: "It’s your call. I’m on your side either way.",
-      },
-    ],
-  },
 ];
 
 /**
@@ -210,6 +248,17 @@ export interface MessageGroup {
   messages: string[];
 }
 export const ENCOURAGEMENT: MessageGroup[] = [
+  {
+    /** Also on the page for the evening after a fight. */
+    id: "fight",
+    title: "After a fight",
+    messages: [
+      "I’m sorry about today. I love you.",
+      "I’m sorry I raised my voice. You didn’t deserve that.",
+      "I’m sorry I kept on about the house. Next time I’d like to come and see you, and leave it alone.",
+      "Today was hard on both of us. Can we try again soon?",
+    ],
+  },
   {
     id: "sorted",
     title: "After they sorted",
