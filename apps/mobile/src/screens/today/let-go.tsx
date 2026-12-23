@@ -70,6 +70,7 @@ function LetGoSaid({ said, onUndo }: { said: string; onUndo: () => void }) {
 
 const styles = StyleSheet.create({
   answers: { gap: space.s },
-  said: { flexDirection: "row", alignItems: "center", gap: space.s },
+  // The button brings enough air of its own.
+  said: { flexDirection: "row", alignItems: "center", gap: space.s, marginVertical: -space.m },
   words: { flex: 1 },
 });

@@ -63,7 +63,7 @@ it("asks the phone for a reminder only when pressed, and ends well if the phone 
   await resumeAt({ step: "reminder" });
   expect(mockSetReminder).not.toHaveBeenCalled();
 
-  await press(onramp.reminder.yes);
+  await press(onramp.reminder.yes("8:00 PM"));
   expect(mockSetReminder).toHaveBeenCalledWith("reminder", { on: true, time: "20:00" });
   expect(screen.getByText(onramp.reminder.blocked)).toBeTruthy();
   expect(mockRouter.dismissTo).not.toHaveBeenCalled();

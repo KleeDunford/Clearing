@@ -310,7 +310,8 @@ export const onramp = {
     permission: "Your phone may ask if Clearing can send you notifications.",
     blocked:
       "Your phone is blocking this, so there's no reminder for now. You can turn it on later in Clearing's Settings.",
-    yes: "Remind me",
+    /** `time` is like "8:00 PM". On a small screen the times can be out of sight. */
+    yes: (time: string) => `Remind me at ${time}`,
     no: "No, thank you",
   },
 };

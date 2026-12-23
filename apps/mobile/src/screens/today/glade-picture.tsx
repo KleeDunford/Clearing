@@ -1,5 +1,4 @@
-import { dayPartFor } from "@clearing/core";
-import type { DayPart } from "@clearing/core";
+import type { Ms } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useNow } from "@/data";
@@ -8,13 +7,13 @@ import type { GladePhase, GladeSceneProps } from "@/screens/glade/art/scene";
 import { radius, size, useTheme } from "@/theme";
 import { useRoom } from "./use-room";
 
-const LIGHT: Record<DayPart, GladePhase> = {
-  morning: "dawn",
-  midday: "day",
-  afternoon: "day",
-  evening: "dusk",
-  night: "night",
-};
+/** The light for the hour: the same hours as the picture in the Clearing tab. */
+function lightAt(now: Ms): GladePhase {
+  const hour = new Date(now).getHours();
+  if (hour < 5 || hour >= 21) return "night";
+  if (hour < 8) return "dawn";
+  return hour < 17 ? "day" : "dusk";
+}
 /** A bright picture would glare on the dark page. */
 const DIM: Record<GladePhase, GladePhase> = {
   dawn: "dusk",
@@ -36,7 +35,7 @@ export function GladePicture({
   const { scale } = useRoom();
   const window = useWindowDimensions();
   const [width, setWidth] = useState(Math.min(window.width - 44, size.page));
-  const phase = LIGHT[dayPartFor(useNow())];
+  const phase = lightAt(useNow());
   const left = Math.max(window.height - others * scale, 110);
   const height = Math.round(Math.min(width * 0.8, left));
   return (

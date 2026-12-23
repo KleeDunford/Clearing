@@ -33,7 +33,11 @@ export function reminder({ skip }: Onramp, offer: ReminderOffer): StepView {
       <Button label={onramp.nav.continue} onPress={skip} />
     ) : (
       <>
-        <Button label={words.yes} busy={offer.asking} onPress={() => void offer.yes()} />
+        <Button
+          label={words.yes(clockLabel(offer.time))}
+          busy={offer.asking}
+          onPress={() => void offer.yes()}
+        />
         <Button label={words.no} kind="quiet" onPress={skip} />
       </>
     ),
