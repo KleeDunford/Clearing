@@ -1,7 +1,7 @@
 import { reflect } from "@clearing/content/reflect";
 import { useState } from "react";
 import { StyleSheet } from "react-native";
-import { Button, Chips, Group, List } from "@/components";
+import { Button, Chips, Group, List, useReveal } from "@/components";
 import { ThingForm } from "./thing-form";
 import { TakenOff, ThingLine } from "./thing-line";
 
@@ -40,6 +40,7 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
   /** The last line taken off, kept where it was in case the finger slipped. */
   const [taken, setTaken] = useState<{ thing: Thing; at: number } | null>(null);
   const isOpen = things.some((t) => t.id === openId);
+  const form = useReveal(isOpen);
   const options = (Object.keys(ways) as Way[]).map((value) => ({ value, label: ways[value] }));
 
   const waySaid = (thing: Thing) => {
@@ -61,6 +62,7 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
   const rows = things.map((thing) =>
     thing.id === openId ? (
       <ThingForm
+        ref={form}
         key={thing.id}
         words={words}
         what={thing.what}

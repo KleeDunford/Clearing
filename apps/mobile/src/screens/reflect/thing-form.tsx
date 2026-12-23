@@ -1,4 +1,6 @@
+import type { Ref } from "react";
 import { StyleSheet, View } from "react-native";
+import type { ViewInstance } from "react-native";
 import { Card, Chips, Field, Group } from "@/components";
 import type { Option } from "@/components";
 import { Enter } from "@/components/motion";
@@ -10,6 +12,7 @@ import { Remove } from "./thing-line";
  * thing: tapping "Free" here changes it, and never adds a second.
  */
 export function ThingForm<Way extends string>({
+  ref,
   words,
   what,
   onWhat,
@@ -19,6 +22,8 @@ export function ThingForm<Way extends string>({
   onDone,
   onRemove,
 }: {
+  /** The whole of it, so that the page can scroll to show it when it opens. */
+  ref: Ref<ViewInstance>;
   words: { how: string; what: { label: string; placeholder: string } };
   what: string;
   onWhat: (what: string) => void;
@@ -30,29 +35,31 @@ export function ThingForm<Way extends string>({
 }) {
   return (
     <Enter style={styles.around}>
-      <Card>
-        <Field
-          {...words.what}
-          value={what}
-          onChangeText={onWhat}
-          autoFocus
-          maxLength={120}
-          returnKeyType="done"
-          onSubmitEditing={onDone}
-        />
-        <Group label={words.how}>
-          <Chips
-            single
-            label={words.how}
-            options={ways}
-            value={way ? [way] : []}
-            onChange={([next = null]) => onWay(next)}
+      <View ref={ref}>
+        <Card>
+          <Field
+            {...words.what}
+            value={what}
+            onChangeText={onWhat}
+            autoFocus
+            maxLength={120}
+            returnKeyType="done"
+            onSubmitEditing={onDone}
           />
-        </Group>
-        <View style={styles.corner}>
-          <Remove what={what.trim()} onPress={onRemove} />
-        </View>
-      </Card>
+          <Group label={words.how}>
+            <Chips
+              single
+              label={words.how}
+              options={ways}
+              value={way ? [way] : []}
+              onChange={([next = null]) => onWay(next)}
+            />
+          </Group>
+          <View style={styles.corner}>
+            <Remove what={what.trim()} onPress={onRemove} />
+          </View>
+        </Card>
+      </View>
     </Enter>
   );
 }

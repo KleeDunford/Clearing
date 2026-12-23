@@ -22,7 +22,10 @@ export function DayRow({ day, halfChanged }: { day: Reflection; halfChanged?: bo
   const lines = [
     day.cameIn.length > 0 && history.cameIn(day.cameIn.map((t) => t.what)),
     day.wentOut.length > 0 && history.wentOut(day.wentOut.map((t) => wentOutName(data, t))),
-    ...sortsOn(data, day.id).map((s) => history.sorted(Math.round(s.actualSeconds / 60), s.area)),
+    // "Out: things from …" says it already, for a pile that left the same day.
+    ...sortsOn(data, day.id)
+      .filter((s) => !day.wentOut.some((t) => t.sortId === s.id))
+      .map((s) => history.sorted(Math.round(s.actualSeconds / 60), s.area)),
   ].filter((line) => line !== false);
   const facts = lines.length || !saysQuiet(day) ? lines : own ? [] : [history.quiet];
   return (
@@ -30,6 +33,7 @@ export function DayRow({ day, halfChanged }: { day: Reflection; halfChanged?: bo
       date={day.id}
       own={own}
       lines={facts}
+      quiet={!own && !lines.length}
       note={halfChanged ? history.open.halfChanged : undefined}
       rating={day.dayRating}
     />
@@ -45,12 +49,15 @@ function Row({
   date,
   own,
   lines = [],
+  quiet,
   note,
   rating,
 }: {
   date: DateKey;
   own?: string;
   lines?: string[];
+  /** Nothing was written there, so the line that says so stands back. */
+  quiet?: boolean;
   /** Something to do about it, in the colour of what can be pressed. */
   note?: string;
   rating?: Reflection["dayRating"];
@@ -64,9 +71,9 @@ function Row({
       accessibilityLabel={spoken(formatDate(date), own, ...lines, note, weather)}
       style={[styles.row, { borderBottomColor: color.line }]}
     >
-      <Inside date={date} own={own} lines={lines} rating={rating}>
+      <Inside date={date} own={own} lines={lines} quiet={quiet} rating={rating}>
         {note ? (
-          <T as="label" tone="brand">
+          <T as="label" tone="brand" style={styles.note}>
             {note}
           </T>
         ) : null}
@@ -89,12 +96,14 @@ function Inside({
   date,
   own,
   lines,
+  quiet,
   rating,
   children,
 }: {
   date: DateKey;
   own?: string;
   lines: string[];
+  quiet?: boolean;
   rating?: Reflection["dayRating"];
   children?: ReactNode;
 }) {
@@ -118,7 +127,7 @@ function Inside({
           </T>
         ) : null}
         {lines.map((line, i) => (
-          <T key={i} style={own || i ? undefined : level}>
+          <T key={i} tone={quiet ? "inkSoft" : "ink"} style={own || i ? undefined : level}>
             {line}
           </T>
         ))}
@@ -139,4 +148,5 @@ const styles = StyleSheet.create({
     borderBottomColor: "transparent",
   },
   words: { flex: 1, gap: 2 },
+  note: { paddingVertical: space.xs },
 });

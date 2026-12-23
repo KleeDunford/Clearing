@@ -86,7 +86,7 @@ function newestOf(part: Part, notebook: Notebook): { shown: ReactNode; said: str
 }
 
 const styles = StyleSheet.create({
-  part: { borderTopWidth: 1, paddingTop: space.l, paddingBottom: space.s, gap: space.m },
+  part: { borderTopWidth: 1, paddingTop: space.l, paddingBottom: space.l, gap: space.m },
   heading: { flexDirection: "row", alignItems: "center", gap: space.s },
   title: { flex: 1 },
 });

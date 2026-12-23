@@ -244,7 +244,7 @@ function Thing({ what, how }: { what: string; how: string | null }) {
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: "row", alignItems: "center", gap: space.m },
+  head: { flexDirection: "row", alignItems: "center", gap: space.m, marginBottom: space.s },
   date: { flex: 1, gap: gap.overTitle },
   facts: { gap: space.m },
   margin: { flexDirection: "row", gap: space.s },

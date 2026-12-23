@@ -72,14 +72,15 @@ export function MemoryEntry({
     <Pressed label={label} onPress={onPress}>
       <Taped tilt={tilt} style={styles.card}>
         {photoId ? <Print id={photoId} item={item} tallest={square ? 1 : TALLEST} /> : null}
-        <View style={styles.row}>
+        {/* The sentence has the whole width of the card: it is what they come back for. */}
+        <View style={[styles.row, styles.name]}>
           {photoId ? null : <Spot name="photo" size={56} trim="square" />}
           <View style={styles.words}>
-            {item ? <T as={sentence ? "label" : "heading"}>{item}</T> : null}
-            {sentence ? <Written>{sentence}</Written> : null}
+            {item ? <T as="strong">{item}</T> : <Written>{sentence}</Written>}
           </View>
           {onPress ? <Pencil /> : null}
         </View>
+        {item && sentence ? <Written>{sentence}</Written> : null}
       </Taped>
     </Pressed>
   );
@@ -145,7 +146,8 @@ function Pencil() {
 }
 
 const styles = StyleSheet.create({
-  card: { padding: space.l, gap: space.m },
+  card: { padding: space.l, gap: space.s },
+  name: { alignItems: "center" },
   row: { flexDirection: "row", alignItems: "flex-start", gap: space.m },
   words: { flex: 1, gap: space.xs },
   print: { width: "100%" },

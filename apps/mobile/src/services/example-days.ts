@@ -297,7 +297,7 @@ const RATED: { day: number; room: RoomName; use: RoomUse; note: string }[] = [
 /** What each evening was like. Null: no look-back that day. */
 const EVENINGS: (
   | (Pick<ReflectionDraft, "feelings" | "dayRating"> &
-      Partial<Pick<ReflectionDraft, "reframe" | "learned">>)
+      Partial<Pick<ReflectionDraft, "reframe" | "learned" | "keepThought">>)
   | null
 )[] = [
   { feelings: ["hopeful"], dayRating: 4 },
@@ -320,7 +320,12 @@ const EVENINGS: (
   null,
   { feelings: ["calm"], dayRating: 4 },
   { feelings: ["proud", "calm"], dayRating: 4 },
-  { feelings: ["hopeful"], dayRating: 4, reframe: "I liked looking. I didn’t need to have it." },
+  {
+    feelings: ["hopeful"],
+    dayRating: 4,
+    reframe: "I liked looking. I didn’t need to have it.",
+    keepThought: true,
+  },
 ];
 
 const NO_LESSON = [5, 9, 13];
