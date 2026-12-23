@@ -47,14 +47,17 @@ function lastSession(data: Data): Evidence[] {
   const last = ratedSessions(data)[0];
   if (!last) return [];
   const { id, area, predicted, peak, end } = last;
-  if (peak < predicted) return [{ kind: "easierThanGuessed", id, area, predicted, peak }];
+  if (predicted !== null && peak < predicted)
+    return [{ kind: "easierThanGuessed", id, area, predicted, peak }];
   if (end !== null && end < peak) return [{ kind: "cameDown", id, area, peak, end }];
   return [];
 }
 
 function usuallyEasier(data: Data): Evidence[] {
-  const recent = ratedSessions(data).slice(0, RECENT_SESSIONS);
-  const easier = recent.filter((s) => s.peak < s.predicted).length;
+  const recent = ratedSessions(data)
+    .flatMap((s) => (s.predicted === null ? [] : [{ peak: s.peak, guess: s.predicted }]))
+    .slice(0, RECENT_SESSIONS);
+  const easier = recent.filter((s) => s.peak < s.guess).length;
   if (recent.length < ENOUGH_SESSIONS || easier * 2 <= recent.length) return [];
   return [{ kind: "usuallyEasier", sessions: recent.length, easier }];
 }

@@ -239,7 +239,7 @@ const SHAPES: { [C in Synced]: Check } = {
     category,
     plannedMinutes: number,
     actualSeconds: number,
-    predicted: rating,
+    predicted: maybe(rating),
     peak: maybe(rating),
     end: maybe(rating),
     counts: maybe(

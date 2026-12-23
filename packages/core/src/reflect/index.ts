@@ -191,7 +191,7 @@ export function guessAndEnd(
 ): { guess: number; end: number } | null {
   const rated = draft.sortIds.flatMap((id) => {
     const s = data.sorts[id];
-    return s && s.journalDate === draft.id && s.end !== null
+    return s && s.journalDate === draft.id && s.predicted !== null && s.end !== null
       ? [{ guess: s.predicted, end: s.end }]
       : [];
   });

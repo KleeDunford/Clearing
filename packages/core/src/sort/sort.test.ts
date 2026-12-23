@@ -44,7 +44,7 @@ test("the short way: where, guess, sort, how it was, done", () => {
   let d = start();
   expect(sortStep(d)).toBe("area");
   d = sortNext(d, NOW);
-  expect(canContinueSort(d, TODAY)).toBe(false);
+  expect(canContinueSort(d, TODAY)).toBe(true);
   d = sortNext({ ...d, predicted: 6 }, NOW);
   expect(sortStep(d)).toBe("sorting");
   d = sortNext(d, NOW + 3 * MINUTE_MS);
@@ -105,9 +105,13 @@ test("a plan and a box need a real date, or none at all", () => {
   expect(canContinueSort(start(), TODAY, "maybe")).toBe(true);
 });
 
-test("everything skipped but the guess is still a session, and an unnamed box is still a box", () => {
-  const bare = saveSort(emptyData(), start({ predicted: 0 }), NOW);
+test("everything can be skipped, the guess too, and an unnamed box is still a box", () => {
+  expect(saveSort(emptyData(), start(), NOW)).toEqual([]);
+  const sorting = start({ trail: ["area", "guess", "sorting"] });
+  const bare = saveSort(emptyData(), sorting, NOW);
   expect(bare).toHaveLength(1);
+  expect(bare[0]?.value).toMatchObject({ predicted: null });
+  expect(discomfortGap({ predicted: null, peak: 4, end: 1 })).toBeNull();
   expect(bare[0]?.value).toMatchObject({ area: "", peak: null, end: null, actualSeconds: 0 });
   const maybe = { label: " ", where: "", revisitOn: "2027-02-04" };
   const boxed = saveSort(emptyData(), start({ predicted: 0, piles: ["maybe"], maybe }), NOW);

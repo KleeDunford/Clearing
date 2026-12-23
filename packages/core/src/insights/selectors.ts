@@ -63,7 +63,9 @@ export interface GuessVsReal {
 export function guessVsReal(data: Data): Pattern<GuessVsReal> {
   const sessions = list(data, "sorts")
     .flatMap(({ id, journalDate, area, predicted, peak, end }) =>
-      peak === null ? [] : [{ id, journalDate, area, guess: predicted, peak, end }],
+      predicted === null || peak === null
+        ? []
+        : [{ id, journalDate, area, guess: predicted, peak, end }],
     )
     .slice(-SHOWN);
   return whenEnough("sessions", sessions.length, MIN_SESSIONS, () => {

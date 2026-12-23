@@ -1,8 +1,6 @@
-import { canContinueSort, sortNext } from "@clearing/core";
+import { sortNext } from "@clearing/core";
 import { sortWords } from "@clearing/content/sort";
-import { useState } from "react";
-import { Button, RatingTen, T } from "@/components";
-import { useToday } from "@/data";
+import { Button, RatingTen } from "@/components";
 import type { StepProps } from "./session";
 
 const words = sortWords.guess;
@@ -19,18 +17,14 @@ export function GuessStep({ draft, edit }: StepProps) {
   );
 }
 
+/** The same way on with a guess or without one. */
 export function GuessFooter({ draft, move }: StepProps) {
-  const today = useToday();
-  const [asked, setAsked] = useState(false);
-  const ready = canContinueSort(draft, today);
+  const guessed = draft.predicted !== null;
   return (
-    <>
-      {asked && !ready ? (
-        <T accessibilityLiveRegion="polite" center>
-          {words.missing}
-        </T>
-      ) : null}
-      <Button label={words.next} onPress={() => (ready ? move(sortNext) : setAsked(true))} />
-    </>
+    <Button
+      label={guessed ? words.next : words.skip}
+      kind={guessed ? "primary" : "secondary"}
+      onPress={() => move(sortNext)}
+    />
   );
 }

@@ -178,7 +178,8 @@ export interface SortSession extends Stamped {
   plannedMinutes: number;
   actualSeconds: number;
   /** Discomfort: the guess before, the highest during, and at the end (F11). */
-  predicted: Rating10;
+  /** Null when they started without a guess. */
+  predicted: Rating10 | null;
   peak: Rating10 | null;
   end: Rating10 | null;
   /** Optional, never scored, never ranked (I4). */

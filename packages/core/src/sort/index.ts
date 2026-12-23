@@ -125,16 +125,12 @@ export const sortStep = (draft: SortDraft): SortStep => stepOf(draft.trail);
 export const sortProgress = (draft: SortDraft): number =>
   progressOf(sortSteps({ ...draft, piles: ["letGo", "maybe"] }), draft.trail);
 
-/**
- * The guess is the one answer a session needs: without it there is nothing to compare. The plan and
- * the Maybe box need a real date, and can be skipped.
- */
+/** Every step can be skipped. A plan or a Maybe box, once begun, needs a real date. */
 export function canContinueSort(
   draft: SortDraft,
   today: DateKey,
   step: SortStep = sortStep(draft),
 ): boolean {
-  if (step === "guess") return draft.predicted !== null;
   if (step === "plan") return !draft.plan || isDateKey(draft.plan.when);
   if (step === "maybe") return !draft.maybe || canAskOn(draft.maybe.revisitOn, today);
   return true;
@@ -217,10 +213,10 @@ const maybeIdFor = (sortId: Id): Id => `${sortId}-maybe`;
 
 /**
  * Writes the session, its Maybe box, and whatever the practice earned. Saving the same draft again
- * corrects the same records. A session that never got as far as the guess has nothing to save.
+ * corrects the same records. A session that ended before any sorting has nothing to save.
  */
 export function saveSort(data: Data, draft: SortDraft, now: Ms): Change[] {
-  if (draft.predicted === null) return [];
+  if (draft.predicted === null && !draft.trail.includes("sorting")) return [];
   const before = data.sorts[draft.id];
   const boxId = maybeIdFor(draft.id);
   const box = draft.piles.includes("maybe") ? draft.maybe : null;
@@ -264,11 +260,11 @@ export type DiscomfortGap = NonNullable<ReturnType<typeof discomfortGap>>;
 
 /**
  * The guess against what happened. `easierBy` is how far the hardest moment came in under the
- * guess (negative when it was harder), `fellBy` how far it had come down by the end. Null when not rated.
+ * guess (negative when it was harder), `fellBy` how far it had come down by the end. Null when either is missing.
  */
 export function discomfortGap(session: Pick<SortSession, "predicted" | "peak" | "end">) {
   const { predicted, peak, end } = session;
-  if (peak === null) return null;
+  if (predicted === null || peak === null) return null;
   return {
     predicted,
     peak,

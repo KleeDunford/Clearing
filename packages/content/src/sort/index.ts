@@ -98,7 +98,8 @@ export const sortWords = {
     ratingLabel: "Your guess",
     low: "not at all",
     high: "the most I can imagine",
-    missing: "Pick a number to start. A rough guess is fine.",
+    /** In place of the button, until there is a guess. */
+    skip: "Start without a guess",
     next: "Start sorting",
   },
   /** Up for ten minutes or more, and read from a step away. */
