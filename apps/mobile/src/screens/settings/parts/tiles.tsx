@@ -80,7 +80,13 @@ const styles = StyleSheet.create({
     paddingTop: space.m,
     paddingBottom: space.s,
   },
-  wide: { flexDirection: "row", gap: space.m, paddingHorizontal: space.l, minHeight: 60 },
+  wide: {
+    flexDirection: "row",
+    gap: space.m,
+    paddingHorizontal: space.l,
+    paddingVertical: space.s,
+    minHeight: 60,
+  },
   picture: { height: 40, minWidth: 44, alignItems: "center", justifyContent: "center" },
   grow: { flex: 1 },
   tick: {

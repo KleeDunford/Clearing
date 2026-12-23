@@ -19,7 +19,7 @@ export const backup = {
     /** The same doubt: the share menu may have been closed without picking a place. */
     done: {
       phone:
-        "If you picked a place for it, your backup file is there now. If you didn't, press the button again.",
+        "If you picked a place for it, your backup file is there now. If you didn't, save it again.",
       browser: 'Look for it in your downloads. Its name starts with "clearing-backup".',
     },
     failed: "The file wasn't saved. Please try again.",
