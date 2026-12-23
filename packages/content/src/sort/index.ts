@@ -157,9 +157,9 @@ export const sortWords = {
     /** Under the drawing, over the questions. */
     intro: "A few words for later. Skip it if you're tired.",
     hardestLabel: "What was hardest?",
-    hardestPlaceholder: "Such as the blue bowl",
+    hardestPlaceholder: "Such as a blue cup",
     easierLabel: "What was easier than you expected?",
-    easierPlaceholder: "Such as the odd socks",
+    easierPlaceholder: "Such as odd socks",
     beliefsLabel: "What made it hard? Pick any that fit.",
   },
   plan: {
