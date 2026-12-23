@@ -60,7 +60,7 @@ function Stop({ day, status, first, last }: PathLesson & { first: boolean; last:
     <View role="listitem">
       {opens ? (
         <Tap
-          onPress={() => router.push(`/course/${day.id}`)}
+          onPress={() => router.navigate(`/course/${day.id}`)}
           accessibilityLabel={`${day.title}. ${line ?? words.done}`}
           style={styles.stop}
         >

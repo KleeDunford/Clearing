@@ -50,7 +50,7 @@ export const me9: CourseDay = {
           type: "write",
           id: "what",
           label: "What's one small thing you'd let them do?",
-          placeholder: "Drive me to the drop-off",
+          placeholder: "Take a bag to the donation place",
         },
         { type: "tool", route: "/help", label: "Open Help" },
       ],
@@ -99,7 +99,7 @@ export const me9: CourseDay = {
             { value: "setback", label: "“When it's done without me, it sets me back.”" },
             {
               value: "lift",
-              label: "“I'd love a ride to the drop-off. I don't need a view on the lamp.”",
+              label: "“I'd love a ride to the donation place. I don't need a view on the lamp.”",
             },
             { value: "later", label: "“I don't want to talk about it today.”" },
           ],

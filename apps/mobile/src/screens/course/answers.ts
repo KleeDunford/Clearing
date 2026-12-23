@@ -5,11 +5,10 @@ import type { Data, LessonAnswers } from "@clearing/core";
 export type Answer = LessonAnswers[string];
 export type Block<K extends CardBlock["type"]> = Extract<CardBlock, { type: K }>;
 
-/** The kind of the room they chose in the welcome, as one of this question's answers. */
+/** The kind of the room they chose in the welcome, if this question has it as an answer. */
 function firstRoom(data: Data, block: Block<"pick">): Answer | undefined {
   const kind = data.rooms[profileOf(data).firstRoomId ?? ""]?.kind;
-  if (!kind) return undefined;
-  return block.options.some((o) => o.value === kind) ? kind : "other";
+  return block.options.find((o) => o.value === kind)?.value;
 }
 
 /** What the rest of the app already knows, for a question that is copied there. */

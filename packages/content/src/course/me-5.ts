@@ -40,10 +40,13 @@ export const me5: CourseDay = {
           type: "sortGame",
           id: "drawer",
           prompt:
-            "This kitchen drawer belongs to someone like Marcus, 44, who'd like it to close. Put each thing where you think it goes. There are no wrong piles.",
+            "This kitchen drawer belongs to someone like Marcus, 44, who'd like it to close. For each thing, tap the pile you'd put it in. There are no wrong piles.",
           piles: ["Keep", "Let go", "Maybe"],
           things: [
-            { name: "Scissors that cut", note: "An easy keep is a decision too." },
+            {
+              name: "Scissors that cut",
+              note: "That one may have been quick. A quick decision is still a decision.",
+            },
             {
               name: "Nine soy sauce packets",
               note: "He could keep two. It doesn't have to be all or none.",
@@ -165,7 +168,7 @@ export const me5: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Before you stop, decide how the let-go things will leave, and when. The easy way is fine. Driving an hour to find a toaster the right home is a lot to ask of anyone, including the toaster.",
+          text: "Before you stop, decide how the things you're letting go will leave, and when. The easy way is fine. Driving an hour to find a toaster the right home is a lot to ask of anyone, including the toaster.",
         },
         {
           type: "pick",

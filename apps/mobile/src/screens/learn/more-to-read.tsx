@@ -18,7 +18,7 @@ export function MoreToRead({ audience }: { audience: Audience }) {
         {more[audience].map((link, i) => (
           <Tap
             key={link.route}
-            onPress={() => router.push(link.route as Href)}
+            onPress={() => router.navigate(link.route as Href)}
             accessibilityLabel={`${link.title}. ${link.detail}`}
             style={[styles.row, i > 0 && { borderTopWidth: 1, borderTopColor: color.line }]}
           >

@@ -1,10 +1,10 @@
-import { useEffect, useRef } from "react";
-import { AccessibilityInfo, Platform, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { ChoiceList, Chips, T } from "@/components";
 import { Enter } from "@/components/motion";
 import { space } from "@/theme";
 import { asList, asText } from "../answers";
 import type { Answer, Block } from "../answers";
+import { useAnnounce } from "../use-announce";
 import { Question } from "./reading";
 
 type PickBlock = Block<"pick">;
@@ -85,16 +85,6 @@ function Reply({ text }: { text?: string }) {
       ) : null}
     </View>
   );
-}
-
-/** iPhones have no live regions, so what appears in one is read out this way. */
-function useAnnounce(text: string | undefined) {
-  const heard = useRef(text);
-  useEffect(() => {
-    if (Platform.OS === "ios" && text && text !== heard.current)
-      AccessibilityInfo.announceForAccessibility(text);
-    heard.current = text;
-  }, [text]);
 }
 
 const styles = StyleSheet.create({ wrap: { gap: space.m } });

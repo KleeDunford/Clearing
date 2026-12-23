@@ -1,9 +1,12 @@
 import { lessonWords } from "@clearing/content/learn";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
 import { Button, Icon, T, Tap } from "@/components";
-import { Enter } from "@/components/motion";
+import { Enter, StepSwap } from "@/components/motion";
+import { ScrollToTop } from "@/components/step";
 import { radius, space, useTheme } from "@/theme";
+import { useAnnounce } from "../use-announce";
+import { useShort } from "../use-short";
 import type { SortGame } from "../use-sort-game";
 
 const words = lessonWords.game;
@@ -11,16 +14,26 @@ const words = lessonWords.game;
 /** One thing at a time on the table, and piles to put it in. Every pile is a fine answer. */
 export function SortGameTable({ game }: { game: SortGame }) {
   const { block, at, pile } = game;
-  const { height } = useWindowDimensions();
+  const short = useShort();
   const four = block.piles.length > 3;
   // Lower on a small phone, so that what is said about a thing stays in sight.
-  const minHeight = four || height < 700 ? 84 : 104;
+  const minHeight = four || short ? 76 : 104;
+  useAnnounce(pile ? block.things[at]?.note : undefined);
   if (game.over) return <Piles game={game} />;
   const thing = block.things[at]!;
   return (
     <View style={styles.game}>
       {game.opening ? <T>{block.prompt}</T> : null}
-      <Thing key={at} name={thing.name} count={words.progress(at + 1, block.things.length)} />
+      {/* Each thing slides in and is read out. The screen stays where it is, on the trays. */}
+      <ScrollToTop value={null}>
+        <StepSwap stepKey={at}>
+          <Thing
+            name={thing.name}
+            count={words.progress(at + 1, block.things.length)}
+            short={short}
+          />
+        </StepSwap>
+      </ScrollToTop>
       <View accessibilityRole="radiogroup" accessibilityLabel={words.piles} style={styles.trays}>
         {block.piles.map((name) => (
           <Tray
@@ -44,24 +57,23 @@ export function SortGameTable({ game }: { game: SortGame }) {
   );
 }
 
-function Thing({ name, count }: { name: string; count: string }) {
+function Thing({ name, count, short }: { name: string; count: string; short: boolean }) {
   const { color } = useTheme();
   return (
-    <Enter>
-      <View
-        style={[
-          styles.thing,
-          { backgroundColor: color.card, borderColor: color.line, shadowColor: color.shadow },
-        ]}
-      >
-        <T as="small" tone="inkQuiet">
-          {count}
-        </T>
-        <T as="heading" center accessibilityRole="text">
-          {name}
-        </T>
-      </View>
-    </Enter>
+    <View
+      style={[
+        styles.thing,
+        short && styles.shortThing,
+        { backgroundColor: color.card, borderColor: color.line, shadowColor: color.shadow },
+      ]}
+    >
+      <T as="small" tone="inkQuiet">
+        {count}
+      </T>
+      <T as="heading" center>
+        {name}
+      </T>
+    </View>
   );
 }
 
@@ -165,6 +177,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 5 },
     elevation: 3,
   },
+  shortThing: { minHeight: 88, padding: space.m, marginVertical: 0 },
   trays: { flexDirection: "row", flexWrap: "wrap", gap: space.s + 2 },
   tray: {
     flexGrow: 1,
@@ -179,7 +192,8 @@ const styles = StyleSheet.create({
   // Four piles go two by two.
   half: { flexBasis: "45%" },
   slips: { flex: 1, justifyContent: "flex-end", alignItems: "center" },
-  slip: { width: 44, height: 8, borderWidth: 1, borderRadius: 2, marginTop: -2 },
+  // Narrow enough to stay clear of the check on a small phone.
+  slip: { width: 34, height: 8, borderWidth: 1, borderRadius: 2, marginTop: -2 },
   check: { position: "absolute", top: 5, right: 5 },
   pile: { borderTopWidth: 1, paddingVertical: space.m, gap: 2 },
 });

@@ -9,6 +9,7 @@ import { drawingSize, footerTool, LessonCard } from "./card";
 import { Ending, EndingFooter, useEndingTitle } from "./ending";
 import { GameFooter, LastCardFooter } from "./footer";
 import { useLesson } from "./use-lesson";
+import { useShort } from "./use-short";
 import { useSortGame } from "./use-sort-game";
 import { useSteady } from "./use-steady";
 
@@ -22,10 +23,10 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
   const isLast = index === day.cards.length - 1;
   const { tool, rest } = footerTool(card, isLast);
 
-  const drawing = drawingSize(card);
+  const drawing = drawingSize(card, useShort());
   const endingTitle = useEndingTitle(day);
 
-  const leave = () => (router.canGoBack() ? router.back() : router.replace("/learn"));
+  const leave = () => steady(() => (router.canGoBack() ? router.back() : router.replace("/learn")));
   const next = () => steady(() => goTo(index + 1));
 
   if (finished)
@@ -42,7 +43,7 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
           </View>
         }
         title={endingTitle}
-        footer={<EndingFooter day={day} onDone={() => steady(leave)} />}
+        footer={<EndingFooter day={day} onDone={leave} />}
       >
         <Ending day={day} />
       </Flow>
@@ -50,7 +51,8 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
 
   return (
     <Flow
-      step={card.id}
+      // The piles at the end of the sorting practice are read from the top, like a new card.
+      step={game?.over ? `${card.id}-piles` : card.id}
       progress={(index + 1) / day.cards.length}
       onBack={index > 0 ? () => steady(() => goTo(index - 1)) : undefined}
       onClose={leave}
@@ -72,12 +74,12 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
           <LastCardFooter
             label={card.button}
             tool={tool}
-            onFinish={() =>
-              steady(() => {
+            onFinish={() => {
+              if (rereading) {
                 finish();
-                if (rereading) leave();
-              })
-            }
+                leave();
+              } else steady(finish);
+            }}
             onTool={(route: ToolRoute) =>
               steady(() => {
                 finish();

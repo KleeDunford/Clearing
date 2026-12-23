@@ -39,11 +39,11 @@ export const me7: CourseDay = {
           type: "sortGame",
           id: "counter",
           prompt:
-            "This counter belongs to someone like Priya, 38, who works nights. Which group would you put each thing in? If you'd do it differently from us, that's fine.",
+            "This counter belongs to someone like Priya, 38, who works nights. For each thing, tap the group you'd put it with. If you'd do it differently from us, that's fine.",
           piles: ["Papers", "Kitchen", "Bathroom", "Out the door"],
           things: [
-            { name: "Electric bill", note: "Papers, probably near the top." },
-            { name: "Can opener", note: "Easy. It can go back near the cans." },
+            { name: "Electric bill", note: "We'd put it with the papers, near the top." },
+            { name: "Can opener", note: "We'd put it in the kitchen, near the cans." },
             { name: "Toothpaste", note: "It wandered off. Things do." },
             {
               name: "A library book",

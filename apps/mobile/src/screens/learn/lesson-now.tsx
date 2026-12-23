@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Button, Card, T } from "@/components";
 import { Spot } from "@/components/art";
+import { useShort } from "@/screens/course/use-short";
 import { space } from "@/theme";
 import type { PathLesson } from "./index";
 
@@ -10,9 +11,10 @@ import type { PathLesson } from "./index";
 export function LessonNow({ day, status }: PathLesson) {
   const router = useRouter();
   const started = status === "inProgress";
+  const short = useShort();
   return (
     <Card style={styles.card}>
-      <Spot name={day.cards[0]?.spot ?? "notebook"} size={120} />
+      <Spot name={day.cards[0]?.spot ?? "notebook"} size={short ? 72 : 120} />
       <View style={styles.words}>
         <T as="label" tone="brand">
           {started ? learnWords.now.inProgress : learnWords.now.open}
@@ -27,7 +29,7 @@ export function LessonNow({ day, status }: PathLesson) {
       </View>
       <Button
         label={started ? learnWords.resume : learnWords.start}
-        onPress={() => router.push(`/course/${day.id}`)}
+        onPress={() => router.navigate(`/course/${day.id}`)}
       />
     </Card>
   );

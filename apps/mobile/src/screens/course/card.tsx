@@ -26,15 +26,17 @@ export function footerTool(
 
 /**
  * How big to make the card's drawing. The more there is to answer, the less room it takes, so that
- * the last answer and what it says back are on the screen.
+ * the last answer and what it says back are on the screen. On a small phone it makes way for the
+ * words.
  */
-export function drawingSize(card: CourseCard): number {
+export function drawingSize(card: CourseCard, short: boolean): number {
   if (!card.spot) return 0;
   const answering = card.blocks.reduce((sum, block) => {
     if (block.type === "pick") return sum + (inRows(block) ? block.options.length : 2);
     if (block.type === "write" || block.type === "rate") return sum + 2;
     return sum + (block.type === "twoSides" || block.type === "sortGame" ? 4 : 0);
   }, 0);
+  if (short) return answering === 0 ? 64 : 0;
   return answering === 0 ? 112 : answering < 4 ? 80 : 0;
 }
 
