@@ -123,8 +123,8 @@ export const patternWords = {
   },
   /** Some notes, but not enough yet for any picture. What each one needs is listed below it. */
   early: {
-    title: "It's early days here",
-    body: "A pattern needs a few days of notes behind it. These will be the first to show.",
+    title: "You've made a start",
+    body: "A pattern needs a few days of notes behind it. These come first.",
   },
   /** Above the pictures that need more notes, at the end of the page. */
   waiting: { title: "More will show as you go", rest: "What else will show here" },
@@ -327,8 +327,8 @@ export const patternWords = {
     summary: (total: number) => `You've practiced in ${count(total, "different week")} so far.`,
     row: (date: string, lookBacks: number, practice: number) =>
       `Week of ${date}: ${count(lookBacks, "look-back")}, paused or sorted ${count(practice, "time")}`,
-    /** When there are more weeks than the chart shows. */
-    shown: (shown: number) => `The chart shows the latest ${shown}.`,
+    /** When there are more weeks than are shown. */
+    shown: (shown: number) => `This shows the latest ${shown}.`,
   },
 };
 

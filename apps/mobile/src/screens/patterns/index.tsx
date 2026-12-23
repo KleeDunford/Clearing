@@ -140,7 +140,12 @@ function Headlines({ data, lines }: { data: Data; lines: Headline[] }) {
         {patternWords.source}
       </T>
       {lines.map((h, i) => (
-        <T key={h.code} as={i ? "heading" : "title"} tone={i ? "inkSoft" : "ink"}>
+        <T
+          key={h.code}
+          as={i ? "heading" : "title"}
+          tone={i ? "inkSoft" : "ink"}
+          accessibilityRole={i ? "text" : "header"}
+        >
           {say(h)}
         </T>
       ))}

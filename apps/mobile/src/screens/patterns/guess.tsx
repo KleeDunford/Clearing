@@ -78,7 +78,7 @@ export function GuessSection({
 }
 
 const styles = StyleSheet.create({
-  about: { borderRadius: radius.card, paddingBottom: space.l },
+  about: { borderRadius: radius.card, paddingBottom: space.l, gap: space.s },
   head: { flexDirection: "row", alignItems: "center", minHeight: 64, paddingTop: space.xs },
   arrow: { alignItems: "center", justifyContent: "center" },
   name: { flex: 1 },

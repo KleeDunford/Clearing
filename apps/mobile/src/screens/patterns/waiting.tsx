@@ -55,14 +55,14 @@ export function stillWaiting(data: Data, today: DateKey): Waiting[] {
 
 export function WaitingList({ items }: { items: Waiting[] }) {
   return (
-    <>
+    <View style={styles.list}>
       <Lines items={items.slice(0, NEAREST)} />
       {items.length > NEAREST && (
         <More label={patternWords.waiting.rest}>
           <Lines items={items.slice(NEAREST)} />
         </More>
       )}
-    </>
+    </View>
   );
 }
 

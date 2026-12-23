@@ -26,10 +26,11 @@ export function WhatItSays({
   changed.sort((a, b) => Number(b.change === "easier") - Number(a.change === "easier"));
   return (
     <>
+      <HelpOffer data={data} />
       {trend.ready && changed.length ? (
         <View style={styles.changes}>
           {changed.map((q) => (
-            <T key={q.id} as="heading">
+            <T key={q.id} as="heading" accessibilityRole="text">
               {words.change(q.id, q.change, monthName(trend.since, today))}
             </T>
           ))}
@@ -37,7 +38,6 @@ export function WhatItSays({
       ) : (
         <T>{checkInsOf(data).length === 1 ? saved.first : saved.later}</T>
       )}
-      <HelpOffer data={data} />
       {trend.ready ? (
         <Button kind="quiet" icon="calendar" label={saved.seeAll} onPress={onPast} />
       ) : null}
