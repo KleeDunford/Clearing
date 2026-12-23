@@ -1,11 +1,4 @@
-import {
-  applyChanges,
-  emptyData,
-  patchMain,
-  put,
-  SCHEMA_VERSION,
-  settingsOf,
-} from "../data";
+import { applyChanges, emptyData, patchMain, put, SCHEMA_VERSION, settingsOf } from "../data";
 import type { Data, LedgerEntry, PauseRecord, Reflection } from "../types";
 import { exportData, importChanges, parseBackup, readRecord } from ".";
 import type { Migrations } from ".";
