@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { radius, space, useTheme } from "@/theme";
+import { radius, space, type, useTheme } from "@/theme";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
 import { T } from "./text";
@@ -17,7 +17,8 @@ export function Notice({
   kind?: "note" | "help" | "problem" | "good";
   icon?: IconName;
 }) {
-  const { color } = useTheme();
+  const { color, textScale } = useTheme();
+  const firstLine = (title ? type.strong.line : type.body.line) * textScale;
   const look = {
     note: { bg: color.goldWash, fg: color.gold, icon: "info" as const },
     help: { bg: color.waterWash, fg: color.water, icon: "life-buoy" as const },
@@ -29,7 +30,9 @@ export function Notice({
       accessibilityLiveRegion={kind === "problem" ? "assertive" : "none"}
       style={[styles.box, { backgroundColor: look.bg }]}
     >
-      <Icon name={icon ?? look.icon} color={look.fg} />
+      <View style={[styles.icon, { height: firstLine }]}>
+        <Icon name={icon ?? look.icon} color={look.fg} />
+      </View>
       <View style={styles.text}>
         {title ? <T as="strong">{title}</T> : null}
         {typeof children === "string" ? <T>{children}</T> : children}
@@ -40,5 +43,6 @@ export function Notice({
 
 const styles = StyleSheet.create({
   box: { flexDirection: "row", gap: space.m, borderRadius: radius.card, padding: space.l },
+  icon: { justifyContent: "center" },
   text: { flex: 1, gap: space.xs },
 });

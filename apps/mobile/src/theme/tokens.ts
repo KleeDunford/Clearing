@@ -10,21 +10,21 @@ export const light = {
   wash: "#EFEBDD",
   ink: "#213D2E",
   inkSoft: "#46594C",
-  /** The quietest text allowed: 5:1 on the page. */
-  inkQuiet: "#5D6B61",
+  /** The quietest text allowed. Every text colour is 4.5:1 or more on every surface: see tokens.test.ts. */
+  inkQuiet: "#58665C",
   brand: "#2F5439",
   brandPressed: "#244230",
   brandWash: "#E4E8DA",
   onBrand: "#FDFBF6",
   line: "#D8D6C7",
-  /** Borders that carry meaning (fields, unselected choices): 3:1 on the page. */
-  lineStrong: "#7C8878",
-  gold: "#8B6A2B",
+  /** Borders that carry meaning (fields, unselected choices): 3:1 or more on every surface. */
+  lineStrong: "#758272",
+  gold: "#7C5D22",
   goldWash: "#F3E7C6",
   /** Problems and destructive actions. Never used for slips or for things that came in. */
   clay: "#9A3F31",
   clayWash: "#F4DFD8",
-  water: "#3F7480",
+  water: "#366874",
   waterWash: "#DCE9E8",
   scrim: "rgba(11, 24, 21, 0.45)",
   shadow: "#0B1815",
@@ -37,7 +37,7 @@ export const dark: Colors = {
   wash: "#193530",
   ink: "#F4EFE0",
   inkSoft: "#C9D3C6",
-  inkQuiet: "#A7B4A8",
+  inkQuiet: "#AAB7AB",
   brand: "#E9C46A",
   brandPressed: "#D3A548",
   brandWash: "#2F4A3C",

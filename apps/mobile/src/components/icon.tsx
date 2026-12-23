@@ -4,7 +4,7 @@ import { useTheme } from "@/theme";
 
 export type IconName = ComponentProps<typeof Feather>["name"];
 
-/** Line icons. Decorative: give the pressable around it the label. */
+/** Line icons. They grow a little with the text. Decorative: give the pressable around it the label. */
 export function Icon({
   name,
   size = 24,
@@ -18,7 +18,7 @@ export function Icon({
   return (
     <Feather
       name={name}
-      size={size}
+      size={Math.round(size * Math.min(theme.textScale, 1.15))}
       color={color ?? theme.color.ink}
       accessible={false}
       importantForAccessibility="no"

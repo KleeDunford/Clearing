@@ -1,8 +1,8 @@
 import { useId, useState } from "react";
-import { StyleSheet, TextInput, View } from "react-native";
+import { Platform, StyleSheet, TextInput, View } from "react-native";
 import type { TextInputProps } from "react-native";
 import { radius, size, space, type, useTheme } from "@/theme";
-import { T } from "./text";
+import { roomy, T } from "./text";
 
 export interface FieldProps extends Omit<TextInputProps, "style" | "onChange"> {
   label: string;
@@ -45,8 +45,13 @@ export function Field({ label, help, error, multiline, ...rest }: FieldProps) {
           rest.onBlur?.(e);
         }}
         style={[
+          roomy,
           styles.input,
-          multiline && styles.multi,
+          multiline && {
+            // Three lines at any text size. It grows with the words, as it does on a phone.
+            minHeight: 3 * type.body.line * textScale + 2 * space.m + 3,
+            ...(Platform.OS === "web" && ({ fieldSizing: "content" } as object)),
+          },
           {
             fontFamily: type.body.family,
             fontSize: type.body.size * textScale,
@@ -54,6 +59,8 @@ export function Field({ label, help, error, multiline, ...rest }: FieldProps) {
             color: color.ink,
             backgroundColor: color.card,
             borderColor: error ? color.clay : focused ? color.brand : color.lineStrong,
+            ...(Platform.OS === "web" &&
+              ({ outline: focused ? `2px solid ${color.brand}` : "none" } as object)),
           },
         ]}
       />
@@ -75,5 +82,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.l,
     paddingVertical: space.m,
   },
-  multi: { minHeight: 112 },
 });
