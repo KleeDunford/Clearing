@@ -423,5 +423,5 @@ export const help = {
   checked:
     "We checked these numbers and links on December 23, 2026. If one doesn't work, call 211.",
   /** When the device has no phone, or nothing opens. */
-  cantOpen: "That didn't open on this device. You can use the number or name on any phone.",
+  cantOpen: "That didn't open here. You can use this on another phone or computer.",
 };

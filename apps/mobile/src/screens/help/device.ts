@@ -29,4 +29,4 @@ export async function openAction({ kind, href }: HelpAction): Promise<boolean> {
 
 /** What to copy or type: the number the label ends with, or the address without its "https://". */
 export const plainly = ({ kind, label, href }: HelpAction) =>
-  kind === "web" ? href.replace("https://", "") : (/[\d-]+$/.exec(label)?.[0] ?? label);
+  kind === "web" ? href.replace(/^https:\/\/|\/$/g, "") : (/[\d-]+$/.exec(label)?.[0] ?? label);
