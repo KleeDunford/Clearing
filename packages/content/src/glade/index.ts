@@ -57,7 +57,7 @@ export const theVisitor = (id: string) => {
 };
 
 const listed = (names: string[]) =>
-  names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+  names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")}, and ${names.at(-1)}`;
 const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 export const seedCount = (n: number) => count(n, "seed", "seeds");
@@ -79,15 +79,14 @@ export function offerText(visitorId: string, kind: "gives" | "asks", thingId: st
   return kind === "gives" ? words.offers(a) : words.asks(the);
 }
 
-/** What they say once it is answered. */
+/** What they say once it is answered. "passOn" is also for a thing they were given unasked. */
 export function answerText(
   visitorId: string,
   kind: "gives" | "asks",
   answer: "accept" | "decline" | "passOn",
-  thingId: string,
 ): string {
   const words = visitorWords(visitorId);
-  if (answer === "passOn") return thankYouNote(visitorId, thingId);
+  if (answer === "passOn") return words.given;
   if (answer === "accept") return words.accepted;
   return kind === "gives" ? words.declined : words.kept;
 }
@@ -100,40 +99,42 @@ export const thankYouNote = (visitorId: string, thingId: string): string =>
 
 const reached = (kind: MilestoneKind, at: number) =>
   kind === "journal"
-    ? `That's ${count(at, "evening", "evenings")} looked back on.`
+    ? `You've looked back on ${count(at, "evening", "evenings")}.`
     : at === 1
       ? "That's your first practice."
       : `You've practiced ${at} times.`;
 
-/** What one evening, one practice or one better room brought, in a line. Empty when nothing did. */
+/**
+ * What one evening, one practice or one better room brought, in a line or two. Empty when nothing
+ * did. It is read outside the clearing, so it says where this is happening.
+ */
 export function rewardLine(summary: RewardSummary): string {
   const { seeds, springFilled, visitors, milestones, parts } = summary;
   const parties = listed(visitors.map(theVisitor));
   const came = parties && `${parties} ${visitors.length === 1 ? "has" : "have"} come to drink`;
+  const water = [springFilled && "the spring is full", came].filter(Boolean).join(", and ");
+  const path =
+    parts.length && `there's a path to ${listed(parts.map((p) => partWords(p).the))} now`;
+  const [first, second] = [water, path].filter(Boolean) as string[];
   return [
-    springFilled && came
-      ? `The spring is full, and ${came}.`
-      : springFilled
-        ? "The spring is full."
-        : came && `${sentence(came)}.`,
+    first && `In the clearing, ${first}.`,
+    second && `${sentence(second)}.`,
     ...milestones.map((m) => reached(m.kind, m.at)),
-    parts.length && `There's a path to ${listed(parts.map((p) => partWords(p).the))} now.`,
-    seeds && `You have ${count(seeds, "more seed", "more seeds")}.`,
+    seeds &&
+      `You have ${count(seeds, "more seed", "more seeds")}${first ? "" : " for the clearing"}.`,
   ]
     .filter(Boolean)
     .join(" ");
 }
 
-/** The next milestone, as a fact and not a target. */
+/** The next milestone, as a fact and not a target. "In all", because days off cost nothing. */
 export function milestoneLine(next: NextMilestone): string {
-  const what =
-    next.kind === "journal"
-      ? `At ${next.at} evenings looked back on`
-      : next.at === 1
-        ? "At your first practice"
-        : `At ${next.at} practices`;
   const brings = `${seedCount(next.seeds)}${next.opensPart ? " and a new path" : ""}`;
-  return `${what}: ${brings}. You've done ${next.have || "none yet"}.`;
+  if (next.at === 1) return `At your first practice: ${brings}.`;
+  const [what, soFar] =
+    next.kind === "journal" ? ["evenings", "looked back on"] : ["practices", "done"];
+  const have = next.have ? ` You've ${soFar} ${next.have} so far.` : "";
+  return `At ${next.at} ${what} in all: ${brings}.${have}`;
 }
 
 /* -------------------------------------------------------------- the screen */
@@ -144,7 +145,7 @@ export const glade = {
 
   spring: {
     full: "The spring is full. You can hear it from the path.",
-    low: "The spring is low and quiet. It fills again whenever you look back on a day.",
+    low: "The spring is low and quiet. It fills again the next time you look back on your day.",
   },
   nobodyYet:
     "Nobody has been by yet. When you look back on a day, the spring fills, and somebody comes to drink.",
@@ -156,7 +157,7 @@ export const glade = {
     unread: "Has something to say",
     next: "Next",
     done: "Done",
-    reading: "One visitor tells part of a story each night. The others come for the company.",
+    reading: "Some visitors have the next part of a story. Others come for the company.",
   },
   stories: {
     title: "Stories so far",
@@ -188,7 +189,7 @@ export const glade = {
     accepted: (thingId: string) => `${sentence(thingWords(thingId).the)} is in the glade now.`,
     declined: "You decided. The glade stays as it is.",
     passedOn: (thingId: string) =>
-      `You passed on ${thingWords(thingId).the}. The thank-you note is in your notebook.`,
+      `You passed on ${thingWords(thingId).the}. There's a thank-you note in your notebook.`,
     kept: (thingId: string) => `You decided. ${sentence(thingWords(thingId).the)} stays.`,
   },
   passOn: {
@@ -208,7 +209,9 @@ export const glade = {
   seeds: {
     title: "Seeds",
     have: (n: number) => (n ? `You have ${seedCount(n)}.` : "No seeds yet."),
-    from: "Seeds come from looking back on your day, and from practice. A hard day earns the same as an easy one.",
+    from: "Seeds come from looking back on your day, and from practice: pausing before something comes in, or sorting a small area. A hard day earns the same as an easy one. What you kept or brought home makes no difference.",
+    /** Above the two lines from `milestoneLine`. */
+    next: "Coming up",
     lasting:
       "Seeds buy things for a while: flowers that bloom and finish, and a meal that gets eaten. A path is the one thing that stays.",
     price: seedCount,
@@ -221,7 +224,7 @@ export const glade = {
     done: (id: string) => `${flowerWords(id).name} are in. They'll be here for about two weeks.`,
     until: (date: string) => `In bloom until about ${date}`,
     none: "Nothing's planted at the moment. The grass is doing well.",
-    full: "Three patches are in bloom, and that's all there's room for. One will finish soon.",
+    full: "Three patches are in bloom, and that's all there's room for. When one finishes, you can plant another.",
   },
   meal: {
     title: "Set out a meal",
@@ -244,7 +247,7 @@ export const glade = {
 export function describeGlade(view: GladeView): string {
   const things = view.spots.flatMap((s) => (s ? [thingWords(s).a] : []));
   const here = view.here.map((v) => theVisitor(v.visitorId));
-  const parts = view.parts.filter((p) => p !== "glade").map((p) => partWords(p).the);
+  const parts = view.parts.map((p) => partWords(p).the);
   return [
     "A glade in a wood.",
     view.spring === "full" ? "The spring is full." : "The spring is low.",

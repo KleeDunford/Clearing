@@ -21,6 +21,10 @@ export const deer: VisitorWords = {
     "There's a place up there where you can see the whole wood at once. It's smaller than it feels from inside.",
     "I practiced standing in the open today. I got to forty.",
     "The moths here are very gentle. Some moths aren't.",
+    "I've found out what's behind the big oak. It's the other side of the big oak.",
+    "A rabbit said hello to me, and I said it back. It's been a big day.",
+    "I'm going to eat this bit of grass, and then I'll go. And then this bit.",
+    "There was thunder on the hill. I told it I was a tree.",
   ],
   after: [
     "Three points on each side now. I haven't said anything. I'm standing so that you can see them.",
@@ -34,6 +38,7 @@ export const deer: VisitorWords = {
   declined: "You said no, and nothing happened. I was all ready to run, and nothing happened.",
   asks: (theThing) =>
     `I've been behind that tree, working up to asking about ${theThing}. Could I have it? You can say no. I'm already facing the other way.`,
+  given: "Really? Thank you. I'm going to run now, but it's the happy kind.",
   kept: "All right. That wasn't so bad. Look, I'm still here.",
   thanks: {
     basket:
@@ -47,7 +52,7 @@ export const deer: VisitorWords = {
     teapot:
       "I was a bit afraid of the lid, so I took it off. I left it in the long grass, and some violets have moved in.",
     umbrella:
-      "It opened, and I was over the wall before I knew I'd left. I came back. It's very nice under there.",
+      "It opened, and I was over the wall before I knew I'd left. I came back. It's nice under there.",
     kite: "I've never looked up for so long. My neck hurts. Thank you.",
   },
 };

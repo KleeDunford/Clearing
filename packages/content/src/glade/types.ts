@@ -21,8 +21,13 @@ export interface VisitorWords {
   declined: string;
   /** Asking for a thing: "the teapot". */
   asks: (theThing: string) => string;
+  /** Said there and then when they're given something. The note comes later. */
+  given: string;
   /** They asked and the person kept it. */
   kept: string;
-  /** The thank-you note for each thing they might be given. Goes in the person's notebook. */
+  /**
+   * The thank-you note for each thing they might be given, written once they've had it a while. Goes
+   * in the person's notebook.
+   */
   thanks: Record<ThingName, string>;
 }

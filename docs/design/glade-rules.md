@@ -41,7 +41,8 @@ What `packages/core/src/glade` does, and why each number is what it is. The desi
 - **Stories wait.** A chapter nobody has read is told again at the next visit. Someone who comes back to the glade after a month finds one chapter waiting, not thirty. An offer nobody saw was never made.
 - **Nobody leaves because of the person.** The last visitors stay however long the spring is low, and no text says otherwise.
 - **"No, thank you" costs nothing and earns nothing extra**, the same as yes. The visitors are warm about both. With no open spot, the answer is no, or pass something on first.
-- **Passing on works at any time**, to anyone who is there, and always brings a note. There are 72 notes, one for every visitor and thing.
+- **Passing on works at any time**, to anyone who is there, and always brings a note. There are 72 notes, one for every visitor and thing. The visitor says a word of thanks there and then; the note reads as if written later, once they've had it a while.
+- **Odd clocks.** Visits dated in the future are left out until their day comes. Otherwise one evening with the device's clock set ahead would stay "the latest visit" for years, and nobody new would ever appear.
 - **Flowers do nothing** except bloom, and the words say so.
 
 ## What the simulation shows
@@ -58,12 +59,13 @@ What `packages/core/src/glade` does, and why each number is what it is. The desi
 | Two weeks away in the middle | 2.2 | 70 | day 92 | 219 |
 | Never opens the glade | 1.0 | waiting at the first | | 247 |
 
-- There is a new chapter every evening for at least the first 64 look-backs. One visitor's chapters are about 6 evenings apart, 18 at the very most.
+- There is a new chapter every evening for at least the first 64 look-backs. One visitor's chapters are about 6 evenings apart, and never more than 25.
 - Logging slips and logging wins give identical seeds, visitors and glades. The test compares them record by record.
 
-**The limit:** after about 11 weeks a nightly person has heard every story. Visitors keep coming, with ten small lines each, but the next thing to add is a new visitor or a second story, not more things to own.
+**The limit:** after about 11 weeks a nightly person has heard every story. Visitors keep coming, with 13 or 14 small lines each, and a line comes around again after about 8 weeks on average (19 days at the soonest). The next thing to add is a new visitor or a second story, not more things to own.
 
 ## For the next builder
 
-- Backup and sync that merge two devices' `glade` record have to keep the union of `areas` and `roomsRewarded` and the later `springUntil`, or a part could close. Ledger, visits and thank-you notes merge safely by id.
+- Backup and sync that merge two devices' `glade` record have to keep the union of `areas` and `roomsRewarded` and the later `springUntil`, or a part could close. Ledger, visits and thank-you notes merge safely by id. If two devices drew different visitors for one evening, both sets are kept and the glade shows the newest four.
+- Visitors this version doesn't know are left out of the glade, so an older version on a second device keeps working.
 - A new visitor needs a line in `VISITORS` (core) and a file in `content/src/glade/visitors`. The types and tests complain until both match.

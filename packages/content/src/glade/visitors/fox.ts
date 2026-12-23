@@ -6,7 +6,7 @@ export const fox: VisitorWords = {
   title: "The plan",
   story: [
     "Good evening. You haven't seen me. I'm planning something, and it has to do with a goose at the farm over the hill, and I've already said too much.",
-    "I went to see the gate last night. I looked at it for two hours, and I came home without a goose, which was all part of the plan. I slept very well.",
+    "I went to see the gate last night. I looked at it for two hours, and I came home without a goose, which was all part of the plan. I slept like a stone.",
     "The goose spoke to me. She said, 'Oh, it's you again,' which isn't how it goes in the stories. I said, 'Nice evening,' and ran.",
     "Her name is Margaret. She's been over the plan with me, and she says the weak part is where I carry a goose two miles uphill. I hadn't thought about afterward.",
     "I took her a plum, to win her trust. She ate it, and told me about her knees until the sun came up. I've had to move the plan to Friday.",
@@ -19,23 +19,28 @@ export const fox: VisitorWords = {
     "Do admire the tail. Take your time.",
     "The owl called me 'obvious.' From her, that's warm.",
     "I came in the back way, so that nobody would know. Everybody said good evening.",
-    "I was very nearly seen tonight, by a cow. I've asked her to keep it to herself.",
-    "I've been practicing my walk by the water. It's a very good walk.",
+    "I was nearly seen tonight, by a cow. I've asked her to keep it to herself.",
+    "I've been practicing my walk by the water. It's a wonderful walk.",
+    "There's a statue of a fox in the town. I went to see it. They've got the ears wrong.",
+    "I crossed the whole meadow tonight without leaving one track. I was so pleased that I went back to admire it. Now there are tracks.",
+    "I'm told I talk in my sleep. I've asked them to write it down.",
+    "A badger called me 'sonny' this evening. I've been under a bush about it.",
   ],
   after: [
     "Margaret says good evening. She says it louder than that.",
-    "There's a young fox at the gate now, very keen. Margaret has started on her knees.",
+    "There's a young fox at the gate now, all ears. Margaret has started on her knees.",
     "I walked home under a big moon with nothing in my paws. You can swing them, you know.",
     "Somebody had left a pie on a wall. I walked past it twice, and I'd like that written down.",
   ],
   offers: (aThing) =>
-    `I have here ${aThing}. I got it at a market. I paid and everything, it was very strange. Would you like it?`,
+    `I have here ${aThing}. I got it at a market. I paid and everything, it was most peculiar. Would you like it?`,
   accepted: "A pleasure. You may tell people it came from me. Quietly.",
-  declined:
-    "No? And you didn't even look back at it. I've known professionals who couldn't do that.",
+  declined: "No? It sounds positively elegant, the way you say it. I may borrow that.",
   asks: (theThing) =>
     `I've taken a liking to ${theThing}. I'm trying something new, where I ask. May I have it?`,
-  kept: "Understood. It's yours, and here it stays. Asking is quite tiring, isn't it?",
+  given:
+    "You're giving it to me? From the front, with people watching? Nobody's ever done it that way around.",
+  kept: "Understood. It's yours, and here it stays. Asking is hard work, isn't it? I had no idea.",
   thanks: {
     basket:
       "I carry it on my arm, so that people think I'm out picking blackberries. I've had to pick some, to be convincing. They were delicious.",

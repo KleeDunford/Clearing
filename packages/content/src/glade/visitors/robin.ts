@@ -8,7 +8,7 @@ export const robin: VisitorWords = {
     "Good evening. This is my wood, from the gate to the far oak, but you may stay. I'm looking for a place to build a nest, and today I looked at forty.",
     "Thirty-nine were wrong. The fortieth was a boot, warm and dry, with a view of the road. Then a man put his foot in it and walked to town, and I had to start again.",
     "I've found it. An old kettle, hanging on the wall behind the shed, with its back to the rain. I've told nobody but you, the wren, the blackbird, and everyone on the fence.",
-    "Moss first, then leaves, then some hair from the brown horse, who said to help myself. I went back for one more beakful, and when I sat down, it fit. There was a very good feather on the path, too, and I left it for somebody who's still building.",
+    "Moss first, then leaves, then some hair from the brown horse, who said to help myself. I went back for one more beakful, and when I sat down, it fit. There was a fine long feather on the path, too, and I left it for somebody who's still building.",
     "Four eggs. We'd planned on three, so everybody moved over. I'm sitting on them this afternoon, and it's mostly sitting. I've had eleven thoughts, which is a lot for a robin.",
     "They've hatched. They're pink, they're loud, and they have mouths like front doors. I brought ninety-one worms today, and they asked what else there was.",
     "They flew this morning. One went up, one went sideways, and one went into the water barrel and came out cross. The last one sat on the spout for an hour, looked at me, and went.",
@@ -21,6 +21,10 @@ export const robin: VisitorWords = {
     "I've counted the wood today. It's all here.",
     "I've had a word with the rain. It's going to try to stop.",
     "That worm was mine. So was the other one. I'm telling everybody, to save time.",
+    "A woman was digging her garden today, and I supervised. It took four hours, and there were six worms in it for me.",
+    "It was windy up on the gate. I held on and shouted. I think we both enjoyed it.",
+    "The wren is half my size and twice as loud. We don't discuss it.",
+    "I puffed myself up this morning, and a thrush called me 'sir.' I'm doing it again tomorrow.",
   ],
   after: [
     "I went past the kettle. The mouse has put in a back door. I said nothing, loudly.",
@@ -34,6 +38,8 @@ export const robin: VisitorWords = {
   declined: "No? That was a good clear no. I couldn't have sung it better.",
   asks: (theThing) =>
     `I've been looking at ${theThing}, and I've had an idea I can't explain yet. Could you spare it?`,
+  given:
+    "For me? I'll tell everyone it was my idea. Then I'll tell them it was yours, because that's the better story.",
   kept: "Quite right. If it's yours, it's yours. I say that to everyone, usually twice.",
   thanks: {
     basket:
@@ -47,6 +53,6 @@ export const robin: VisitorWords = {
     teapot:
       "I've looked inside. Round, dry, one way in. I'm not saying anything yet, but I've measured it twice.",
     umbrella: "Open, it's a roof. Shut, it's a perch. I've never met anything so well thought out.",
-    kite: "It's a bird on a string, and it does what I tell it. The others have been very quiet today.",
+    kite: "It's a bird on a string, and it does what I tell it. The others have been quiet all day.",
   },
 };

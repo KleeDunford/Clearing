@@ -30,6 +30,7 @@ import {
   seedChoices,
   setOutMeal,
   storiesSoFar,
+  VISITOR_NAMES,
   visitorsHere,
   type VisitorName,
 } from ".";
@@ -44,10 +45,11 @@ function apply(data: Data, ...rules: ((d: Data) => Change[])[]): Data {
 }
 const stamped = (id: string, at = EVENING) => ({ id, createdAt: at, updatedAt: at });
 const reflect = (day: number) => (d: Data) => rewardReflection(d, dateOf(day), evening(day));
+const here = (d: Data, day: number) => visitorsHere(d, dateOf(day));
 const read = (day: number) => (d: Data) =>
   markVisitSeen(
     d,
-    visitorsHere(d).map((v) => v.id),
+    here(d, day).map((v) => v.id),
     evening(day),
   );
 /** `n` evenings in a row, reading what the visitors say. */
@@ -72,7 +74,7 @@ const rate = (roomId: string, day: number, use: number, at = evening(day)) =>
   } as RoomRating);
 /** Puts a question on the visit of whoever is here. */
 function asking(data: Data, offer: Visit["offer"]): { data: Data; visit: Visit } {
-  const visit = { ...visitorsHere(data)[0]!, offer };
+  const visit = { ...here(data, 2)[0]!, offer };
   return { data: applyChanges(data, [put("visits", visit)]), visit };
 }
 
@@ -150,7 +152,7 @@ describe("the spring and the visitors", () => {
   test("filling in yesterday after today doesn't shorten the spring, and brings a visitor too", () => {
     const d = apply(emptyData(), reflect(0), (x) => rewardReflection(x, dateOf(-1), EVENING));
     expect(gladeView(d, dateOf(1)).spring).toBe("full");
-    expect(visitorsHere(d).map((v) => v.visitorId)).toHaveLength(2);
+    expect(here(d, 0)).toHaveLength(2);
   });
 
   test("two look-backs in one evening bring four visitors at most, each shown once", () => {
@@ -160,10 +162,10 @@ describe("the spring and the visitors", () => {
         (x) => rewardReflection(x, dateOf(start), evening(start + 1)),
         (x) => rewardReflection(x, dateOf(start + 1), evening(start + 1)),
       );
-      const here = visitorsHere(d).map((v) => v.visitorId);
-      expect(here.length).toBeGreaterThanOrEqual(2);
-      expect(here.length).toBeLessThanOrEqual(4);
-      expect(new Set(here).size).toBe(here.length);
+      const who = here(d, start + 1).map((v) => v.visitorId);
+      expect(who.length).toBeGreaterThanOrEqual(2);
+      expect(who.length).toBeLessThanOrEqual(4);
+      expect(new Set(who).size).toBe(who.length);
     }
   });
 
@@ -179,10 +181,10 @@ describe("the spring and the visitors", () => {
     for (let day = 0; day < 40; day++) d = apply(d, reflect(day));
     expect(Object.values(d.visits).every((v) => v.chapter === 0)).toBe(true);
     expect(gladeView(d, dateOf(39)).unseen).toHaveLength(1);
-    const [here] = visitorsHere(d);
+    const [last] = here(d, 39);
     d = apply(d, read(39));
-    expect(chaptersHeard(d, here!.visitorId)).toBe(1);
-    expect(storiesSoFar(d)).toEqual([{ visitorId: here!.visitorId, heard: 1, over: false }]);
+    expect(chaptersHeard(d, last!.visitorId)).toBe(1);
+    expect(storiesSoFar(d)).toEqual([{ visitorId: last!.visitorId, heard: 1, over: false }]);
   });
 
   test("some visitors come once their part of the clearing is open", () => {
@@ -200,6 +202,8 @@ describe("the spring and the visitors", () => {
 });
 
 describe("things", () => {
+  const now = evening(2);
+
   test("the glade starts with a basket and four open spots", () => {
     expect(gladeView(emptyData(), TUE)).toMatchObject({
       spots: ["basket", null, null, null, null],
@@ -213,11 +217,11 @@ describe("things", () => {
   test("a thing offered can be taken or turned down, once", () => {
     const { data, visit } = asking(evenings(3), { kind: "gives", thingId: "kite" });
     expect(openOffer(data, visit)?.answers).toEqual(["accept", "decline"]);
-    expect(respondToOffer(data, visit.id, "passOn", EVENING)).toEqual([]);
-    const taken = apply(data, (d) => respondToOffer(d, visit.id, "accept", EVENING));
+    expect(respondToOffer(data, visit.id, "passOn", now)).toEqual([]);
+    const taken = apply(data, (d) => respondToOffer(d, visit.id, "accept", now));
     expect(gladeOf(taken).spots).toEqual(["basket", "kite", null, null, null]);
-    expect(respondToOffer(taken, visit.id, "accept", EVENING)).toEqual([]);
-    const refused = apply(data, (d) => respondToOffer(d, visit.id, "decline", EVENING));
+    expect(respondToOffer(taken, visit.id, "accept", now)).toEqual([]);
+    const refused = apply(data, (d) => respondToOffer(d, visit.id, "decline", now));
     expect(refused.visits[visit.id]?.offerResult).toBe("declined");
     expect(gladeOf(refused).spots).toEqual(gladeOf(data).spots);
     expect(seedBalance(taken)).toBe(seedBalance(refused));
@@ -229,16 +233,16 @@ describe("things", () => {
         evenings(3),
         "glade",
         { spots: ["basket", "lantern", "stool", "teapot", "umbrella"] },
-        EVENING,
+        now,
       ),
     ]);
     const { data, visit } = asking(full, { kind: "gives", thingId: "kite" });
     expect(openOffer(data, visit)).toMatchObject({ answers: ["decline"], needsSpot: true });
-    expect(respondToOffer(data, visit.id, "accept", EVENING)).toEqual([]);
+    expect(respondToOffer(data, visit.id, "accept", now)).toEqual([]);
     const room = apply(
       data,
-      (d) => passOnThing(d, "stool", visit.visitorId, EVENING, "I sit on it."),
-      (d) => respondToOffer(d, visit.id, "accept", EVENING),
+      (d) => passOnThing(d, "stool", visit.visitorId, now, "I sit on it."),
+      (d) => respondToOffer(d, visit.id, "accept", now),
     );
     expect(gladeOf(room).spots).toEqual(["basket", "lantern", "kite", "teapot", "umbrella"]);
     expect(Object.values(room.thankYous)).toMatchObject([
@@ -248,22 +252,60 @@ describe("things", () => {
 
   test("a thing asked for can be passed on, with a note, or kept", () => {
     const { data, visit } = asking(evenings(3), { kind: "asks", thingId: "basket" });
-    const passed = apply(data, (d) => respondToOffer(d, visit.id, "passOn", EVENING, "Thank you."));
+    const passed = apply(data, (d) => respondToOffer(d, visit.id, "passOn", now, "Thank you."));
     expect(gladeView(passed, TUE).openSpots).toBe(5);
     expect(Object.values(passed.thankYous)).toMatchObject([
       { visitorId: visit.visitorId, thingId: "basket", text: "Thank you." },
     ]);
-    const kept = apply(data, (d) => respondToOffer(d, visit.id, "decline", EVENING));
+    const kept = apply(data, (d) => respondToOffer(d, visit.id, "decline", now));
     expect(gladeOf(kept).spots[0]).toBe("basket");
     // Passing it on from the glade itself is the same answer.
-    const direct = apply(data, (d) => passOnThing(d, "basket", visit.visitorId, EVENING));
+    const direct = apply(data, (d) => passOnThing(d, "basket", visit.visitorId, now, ""));
     expect(direct.visits[visit.id]?.offerResult).toBe("passedOn");
   });
 
   test("things are passed on to visitors who are here, and to nobody else", () => {
     const d = evenings(3);
-    expect(passOnThing(d, "basket", "otter", EVENING)).toEqual([]);
-    expect(passOnThing(d, "kite", visitorsHere(d)[0]!.visitorId, EVENING)).toEqual([]);
+    expect(passOnThing(d, "basket", "otter", now, "")).toEqual([]);
+    expect(passOnThing(d, "kite", here(d, 2)[0]!.visitorId, now, "")).toEqual([]);
+  });
+});
+
+describe("odd devices and odd data", () => {
+  test("a clock that was once set far ahead does not freeze the glade", () => {
+    let d = apply(evenings(6), reflect(400), read(400));
+    expect(gladeView(d, dateOf(5)).here).not.toEqual([]);
+    for (let day = 6; day < 45; day++) d = apply(d, reflect(day), read(day));
+    expect(here(d, 44).every((v) => v.journalDate === dateOf(44))).toBe(true);
+    expect(gladeView(d, dateOf(50)).spring).toBe("low");
+    expect(storiesSoFar(d)).toHaveLength(9);
+  });
+
+  test("a visitor from a newer version of the app is left out, and does no harm", () => {
+    const badger = { ...here(evenings(4), 3)[0]!, id: "badger", visitorId: "badger" };
+    const d = applyChanges(evenings(4), [put("visits", badger)]);
+    expect(here(d, 3).map((v) => v.visitorId)).not.toContain("badger");
+    expect(rewardReflection(d, dateOf(4), evening(4))).not.toEqual([]);
+  });
+
+  test("two devices joining up: the extra for every fifth day still comes, and four are here at most", () => {
+    const joined = applyChanges(
+      evenings(4),
+      Object.values(evenings(3).visits).map((v) => put("visits", v)),
+    );
+    const days = applyChanges(
+      joined,
+      [90, 91, 92].map((n) =>
+        put("ledger", { ...joined.ledger[`jg:${TUE}`]!, id: `jg:${dateOf(-n)}` }),
+      ),
+    );
+    const later = apply(days, reflect(4));
+    expect(journalDays(later)).toBe(8);
+    expect(later.ledger["js:1"]).toBeDefined();
+    const all = VISITOR_NAMES.map((n) =>
+      put("visits", { ...here(later, 4)[0]!, id: `other:${n}`, visitorId: n }),
+    );
+    expect(here(applyChanges(later, all), 4)).toHaveLength(4);
   });
 });
 
@@ -282,16 +324,16 @@ describe("what seeds buy", () => {
     expect(setOutMeal(d, "hedgehog", evening(5))).toEqual([]);
     expect(gladeView(d, dateOf(5)).meal).toBe("robin");
     d = apply(d, reflect(9));
-    expect(visitorsHere(d).map((v) => v.visitorId)).toContain("robin");
+    expect(here(d, 9).map((v) => v.visitorId)).toContain("robin");
     expect(gladeView(d, dateOf(9)).meal).toBeNull();
   });
 
   test("a meal is never wasted on someone who is already here", () => {
     // Yesterday's look-back and today's, on the same evening, with a meal set out in between.
     let d = apply(evenings(6), (x) => rewardReflection(x, dateOf(6), evening(7)), read(7));
-    const here = visitorsHere(d)[0]!.visitorId as VisitorName;
-    d = apply(d, (x) => setOutMeal(x, here, evening(7)), reflect(7));
-    expect(d.visits[`${dateOf(7)}:${here}`]).toBeDefined();
+    const who = here(d, 7)[0]!.visitorId as VisitorName;
+    d = apply(d, (x) => setOutMeal(x, who, evening(7)), reflect(7));
+    expect(d.visits[`${dateOf(7)}:${who}`]).toBeDefined();
   });
 
   test("flowers bloom for two weeks, three patches at most, one of each", () => {
@@ -368,7 +410,7 @@ test("the summary says what one evening brought", () => {
   expect(rewardSummary(before, after)).toEqual({
     seeds: 1 + 3,
     springFilled: true,
-    visitors: visitorsHere(after).map((v) => v.visitorId),
+    visitors: here(after, 13).map((v) => v.visitorId),
     milestones: [{ kind: "journal", at: 14 }],
     parts: ["pond"],
   });

@@ -36,9 +36,20 @@ export function chaptersHeard(data: Data, visitorId: VisitorId): number {
   );
 }
 
+/**
+ * Every visit up to `today`, oldest first. Leaves out two kinds: visits from the future, which come
+ * from a device whose clock was once set ahead and would otherwise stay the latest forever, and
+ * visitors this version of the app has never heard of, from a newer version on another device.
+ */
+function arrivals(data: Data, today: DateKey): Visit[] {
+  return list(data, "visits").filter(
+    (v) => v.visitorId in VISITORS && journalDateFor(v.createdAt) <= today,
+  );
+}
+
 /** Visits that arrived on the latest evening anyone came: usually one night's, sometimes two. */
-export function latestArrivals(data: Data): Visit[] {
-  const visits = list(data, "visits");
+export function latestArrivals(data: Data, today: DateKey): Visit[] {
+  const visits = arrivals(data, today);
   const last = visits[visits.length - 1];
   if (!last) return [];
   const evening = journalDateFor(last.createdAt);
@@ -97,7 +108,8 @@ export function drawVisits(data: Data, glade: Glade, date: DateKey, now: Ms): Vi
     VisitorName,
     number
   >;
-  const history = list(data, "visits");
+  const tonight = journalDateFor(now);
+  const history = arrivals(data, tonight);
   const nights = [...new Set(history.map((v) => v.journalDate))].sort();
   /** Visit nights since they last came, or last told a chapter: 1 is last time. 99 is never. */
   const since = (n: VisitorName, visits = history): number => {
@@ -107,8 +119,7 @@ export function drawVisits(data: Data, glade: Glade, date: DateKey, now: Ms): Vi
   const chapters = history.filter(isStory);
   const met = new Set(history.map((v) => v.visitorId));
 
-  const tonight = journalDateFor(now);
-  const hereAlready = latestArrivals(data).filter((v) => journalDateFor(v.createdAt) === tonight);
+  const hereAlready = history.filter((v) => journalDateFor(v.createdAt) === tonight);
   const available = VISITOR_NAMES.filter((n) => {
     const { needs } = VISITORS[n];
     return !needs.length || needs.some((p: string) => glade.areas.includes(p));

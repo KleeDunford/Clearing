@@ -90,9 +90,12 @@ test("a visit says its chapter, a small line, or something for after the story",
 test("offers and answers name the thing", () => {
   expect(offerText("owl", "gives", "umbrella")).toContain("an umbrella");
   expect(offerText("fox", "asks", "stoneDish")).toContain("the stone dish");
-  expect(answerText("fox", "gives", "decline", "kite")).toBe(VISITOR_WORDS.fox.declined);
-  expect(answerText("fox", "asks", "decline", "kite")).toBe(VISITOR_WORDS.fox.kept);
-  expect(answerText("fox", "asks", "passOn", "kite")).toBe(thankYouNote("fox", "kite"));
+  const { accepted, declined, given, kept, thanks } = VISITOR_WORDS.fox;
+  expect(answerText("fox", "gives", "accept")).toBe(accepted);
+  expect(answerText("fox", "gives", "decline")).toBe(declined);
+  expect(answerText("fox", "asks", "passOn")).toBe(given);
+  expect(answerText("fox", "asks", "decline")).toBe(kept);
+  expect(thankYouNote("fox", "kite")).toBe(thanks.kite);
   expect(theVisitor("traveler")).toBe("the traveler");
 });
 
@@ -101,7 +104,7 @@ test("the end of the look-back says what happened in a line", () => {
   const before = emptyData();
   const after = applyChanges(before, rewardReflection(before, "2027-01-05", now));
   expect(rewardLine(rewardSummary(before, after))).toBe(
-    "The spring is full, and the robin has come to drink. You have 3 more seeds.",
+    "In the clearing, the spring is full, and the robin has come to drink. You have 3 more seeds.",
   );
   expect(rewardLine(rewardSummary(after, after))).toBe("");
   expect(rewardLine(rewardSummary(before, applyChanges(before, rewardPractice(before, now))))).toBe(
@@ -116,12 +119,20 @@ test("the end of the look-back says what happened in a line", () => {
       parts: ["pond"],
     }),
   ).toBe(
-    "The spring is full, and the heron, the robin and the fox have come to drink. " +
-      "That's 14 evenings looked back on. There's a path to the pond now. You have 4 more seeds.",
+    "In the clearing, the spring is full, and the heron, the robin, and the fox have come to drink. " +
+      "There's a path to the pond now. You've looked back on 14 evenings. You have 4 more seeds.",
+  );
+  const nothing = { seeds: 0, springFilled: false, visitors: [], milestones: [], parts: [] };
+  expect(rewardLine({ ...nothing, parts: ["orchard"] })).toBe(
+    "In the clearing, there's a path to the orchard now.",
+  );
+  expect(rewardLine({ ...nothing, seeds: 2, milestones: [{ kind: "practice", at: 3 }] })).toBe(
+    "You've practiced 3 times. You have 2 more seeds for the clearing.",
   );
   expect(milestoneLine(nextMilestone(after, "journal"))).toBe(
-    "At 3 evenings looked back on: 2 seeds. You've done 1.",
+    "At 3 evenings in all: 2 seeds. You've looked back on 1 so far.",
   );
+  expect(milestoneLine(nextMilestone(after, "practice"))).toBe("At your first practice: 2 seeds.");
   expect(describeGlade(gladeView(after, journalDateFor(now)))).toBe(
     "A glade in a wood. The spring is full. The robin is here. In the glade: a basket. 4 open spots.",
   );

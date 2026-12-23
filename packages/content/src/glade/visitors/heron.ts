@@ -17,10 +17,14 @@ export const heron: VisitorWords = {
   company: [
     "Good evening. (A long wait.) Yes, I think so.",
     "I have two legs. I'm using one. The other is for when I need it.",
-    "You're very good at this. You haven't splashed once.",
+    "You're good at this. You haven't splashed once.",
     "It's going to rain. That won't change my plans.",
     "A frog asked me the time. I said, 'Now.'",
     "The water is a little higher than it was yesterday. I noticed with my knees.",
+    "There are two moons tonight, one up and one down. I'm standing on the edge of the lower one.",
+    "I closed my eyes for a moment. When I opened them, it was Wednesday.",
+    "Somebody waved at me from the bridge this morning. I'm going to wave back. I haven't decided when.",
+    "A snail went past me today. He said he was late.",
   ],
   after: [
     "The fish went by and splashed me. All is well.",
@@ -31,12 +35,13 @@ export const heron: VisitorWords = {
   offers: (aThing) =>
     `This came down the water and stopped against my leg. I believe it's ${aThing}. It can stay here, or it can go on.`,
   accepted: "Then it stays. I'll stand a little to the left.",
-  declined: "Then it goes on. You let it go by very well, and I'm not easy to impress.",
+  declined: "Then it goes on. That was well done, and I've watched a great many things go by.",
   asks: (theThing) =>
     `I have been looking at ${theThing} for some time. I would like it. There's no hurry. There never is.`,
+  given: "Thank you. I'll look at it properly when I get home. That may take me some days.",
   kept: "Good. I was enjoying looking at it, and I can go on doing that.",
   thanks: {
-    basket: "I hold it in the water, and the water goes through. It's very restful.",
+    basket: "I hold it in the water, and the water goes through. It's restful.",
     lantern: "I stand beside it at night, and the fish come to look. We all look at it together.",
     stool:
       "I don't sit. The otter does, and while she's sitting, she's quiet. Thank you. Very much.",
@@ -45,6 +50,6 @@ export const heron: VisitorWords = {
     teapot:
       "I've been looking into it for two days. It's a very small pond with a handle. No fish yet.",
     umbrella: "I've stood in the rain for eleven years. Today I stood near it.",
-    kite: "It stands quite still, very high up, facing the wind. I believe it's a heron.",
+    kite: "It stands still, a long way up, facing the wind. I believe it's a heron.",
   },
 };

@@ -13,12 +13,15 @@ export const traveler: VisitorWords = {
     "I got to the sea. They were right, you can't miss it. I stood in it up to my knees, and I couldn't think of a thing I wished I'd brought. Then I turned around, because I'd like to see the road from the other side.",
   ],
   company: [
-    "May I sit? I've been standing up since Tuesday.",
+    "May I sit? I've been standing up since breakfast.",
     "My boots say good evening. The left one does, anyway. It squeaks.",
     "I heard singing by the water and thought, there's my evening. It was a frog. I stayed for all of it.",
     "Nothing to tell you tonight. I walked, it was flat, and there was a cow.",
     "I asked a signpost the way, and it pointed in two directions. I've had worse advice from people.",
     "I slept in a barn last night, next to a donkey. In the morning we both said we'd slept well. One of us was being polite.",
+    "A dog walked with me for two miles, as if we'd arranged it. Then he had somewhere to be.",
+    "I took a shortcut today. I'd tell you about it, but it's a long story.",
+    "I've had four cups of tea today, in four kitchens. I expect I'll see the stars.",
   ],
   after: [
     "I'm going the other way now. Somebody has changed all the downs to ups.",
@@ -33,6 +36,7 @@ export const traveler: VisitorWords = {
     "Then it'll suit somebody further on. I like a person who knows. It saves us both the packing.",
   asks: (theThing) =>
     `I know who could use ${theThing}, a few miles on. I wouldn't keep it long, I never do. Could you spare it?`,
+  given: "Thank you. I know the very place for it. I'll write when it gets there.",
   kept: "Then it's home already. That's more than I can say.",
   thanks: {
     basket:

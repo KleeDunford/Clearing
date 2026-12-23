@@ -74,12 +74,12 @@ export function milestoneOf(e: LedgerEntry): { kind: MilestoneKind; at: number }
 
 /** The seeds for one more journal day, before milestones. */
 export function payJournalDay(data: Data, date: string, now: Ms): Change[] {
-  const day = journalDays(data) + 1;
   const changes = [entry(`jg:${date}`, "journal", SEEDS.journalDay, now)];
   if (!data.ledger.welcome) changes.push(entry("welcome", "welcome", SEEDS.welcome, now));
-  const card = `js:${day / STAMP_EVERY}`;
-  if (day % STAMP_EVERY === 0 && !data.ledger[card])
-    changes.push(entry(card, "stamp", SEEDS.stamp, now));
+  // Every one not paid yet, because two devices joining up can jump past a fifth day.
+  const fives = Math.floor((journalDays(data) + 1) / STAMP_EVERY);
+  for (let n = 1; n <= fives; n++)
+    if (!data.ledger[`js:${n}`]) changes.push(entry(`js:${n}`, "stamp", SEEDS.stamp, now));
   return changes;
 }
 

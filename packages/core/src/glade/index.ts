@@ -36,6 +36,7 @@ import {
   BLOOM_DAYS,
   FLOWERS,
   MAX_PATCHES,
+  MOST_HERE,
   NOT_FOR_DINNER,
   PARTS,
   PRICES,
@@ -79,11 +80,13 @@ export function rewardReflection(data: Data, date: DateKey, now: Ms): Change[] {
     const part = step.opensPart && nextClosedPart(areas);
     if (part) areas.push(part);
   }
-  const fullUntil = addDays(date, 1);
+  // Filling in yesterday after today keeps the later date. Nothing later than tomorrow is kept: that
+  // would come from a clock that was once set ahead.
+  const tomorrow = addDays(today, 1);
   const glade: Glade = {
     ...old,
     areas,
-    springUntil: old.springUntil && old.springUntil > fullUntil ? old.springUntil : fullUntil,
+    springUntil: old.springUntil === tomorrow ? tomorrow : addDays(date, 1),
     // From records that are already saved, so trying again after a failed save gives the same wood.
     salt:
       old.salt ||
@@ -246,10 +249,10 @@ export function passOnThing(
   thingId: ThingId,
   visitorId: VisitorId,
   now: Ms,
-  note = "",
+  note: string,
 ): Change[] {
   const { spots } = gladeOf(data);
-  const visit = visitorsHere(data).find((v) => v.visitorId === visitorId);
+  const visit = visitorsHere(data, journalDateFor(now)).find((v) => v.visitorId === visitorId);
   if (!visit || !spots.includes(thingId)) return [];
   // If this visitor was asking for this very thing, that is their answer.
   const asked = openOffer(data, visit);
@@ -285,7 +288,8 @@ export function seedChoices(data: Data, today: DateKey): SeedChoices {
   };
 }
 
-const inBloom = (glade: Glade, today: DateKey) => glade.flowers.filter((f) => f.until >= today);
+const inBloom = (glade: Glade, today: DateKey) =>
+  glade.flowers.filter((f) => f.plantedOn <= today && f.until >= today);
 
 /** Plants a patch that blooms for about two weeks and is then over. */
 export function plantFlowers(data: Data, kind: FlowerName, now: Ms): Change[] {
@@ -324,9 +328,11 @@ const storyFirst = (visits: Visit[]) =>
  * Who is in the glade now, one visit each, the one with a story first. They stay until the next
  * visitors come, however long that takes: nobody leaves because the person was away (I3).
  */
-export function visitorsHere(data: Data): Visit[] {
-  const latest = new Map(latestArrivals(data).map((v) => [v.visitorId, v]));
-  return storyFirst([...latest.values()]);
+export function visitorsHere(data: Data, today: DateKey): Visit[] {
+  // Newest first, so if there are ever too many, whoever a meal was set out for is still here.
+  const newest = latestArrivals(data, today).reverse();
+  const once = newest.filter((v, i) => i === newest.findIndex((w) => w.visitorId === v.visitorId));
+  return storyFirst(once).slice(0, MOST_HERE);
 }
 
 export interface GladeView {
@@ -338,14 +344,15 @@ export interface GladeView {
   unseen: Visit[];
   spring: "full" | "low";
   flowers: Glade["flowers"];
-  parts: AreaId[];
+  /** Parts that are open besides the glade itself. */
+  parts: PartName[];
   /** Who a meal is waiting for. */
   meal: VisitorId | null;
   seeds: number;
 }
 export function gladeView(data: Data, today: DateKey): GladeView {
   const glade = gladeOf(data);
-  const here = visitorsHere(data);
+  const here = visitorsHere(data, today);
   return {
     spots: glade.spots,
     openSpots: glade.spots.filter((s) => s === null).length,
@@ -353,7 +360,7 @@ export function gladeView(data: Data, today: DateKey): GladeView {
     unseen: here.filter((v) => v.seenAt === null),
     spring: glade.springUntil !== null && glade.springUntil >= today ? "full" : "low",
     flowers: inBloom(glade, today),
-    parts: glade.areas,
+    parts: PARTS.filter((p) => glade.areas.includes(p)),
     meal: glade.meal?.visitorId ?? null,
     seeds: seedBalance(data),
   };

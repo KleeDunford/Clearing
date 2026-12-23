@@ -18,9 +18,13 @@ export const otter: VisitorWords = {
     "I can't talk, I'm drying. There, I'm dry. Oh, I'm wet again.",
     "The heron says I'm loud. I said, 'What?' He said it again, and moved down a bit.",
     "I held my breath for ages. I was thinking about breathing the whole time.",
-    "Is that mud new? It's very good mud.",
+    "Is that mud new? That's good mud.",
     "I found the edge of the river today. It goes all the way along.",
     "I had a nap in the reeds and woke up somewhere else. The river does that.",
+    "I raced a stick today, and the stick won. It wasn't even trying.",
+    "I know a song, but it's mostly bubbles.",
+    "I'm going to sit still for a whole minute. Was that it? It felt like it.",
+    "I came up under a lily leaf, and wore it all morning. Two people said good morning to the leaf.",
   ],
   after: [
     "She can do it frontward now. I've told everybody. I've told the heron twice.",
@@ -33,13 +37,15 @@ export const otter: VisitorWords = {
   accepted:
     "You do? Oh, good. I'll go and see what else is down there. No, I won't. I'll have a fish.",
   declined:
-    "No? Then I'll put it back, and somebody else gets to find it. That's the best part anyway.",
+    "No? Then I'll put it back, and somebody else gets to find it. That's half the fun of a thing, being found.",
   asks: (theThing) =>
     `Can I have ${theThing}? I've thought of a game, and I've got everything for it except that.`,
+  given:
+    "For me? To take in the water? Thank you. I'm going to show it to everybody, starting with the heron.",
   kept: "All right. I'll think of a different game. There, I've thought of one.",
   thanks: {
     basket:
-      "It's a boat. I've explained that to it. It sinks very slowly, and that's the best part.",
+      "It's a boat. I've explained that to it. It sinks slowly, with everybody in it, and that's the best part.",
     lantern:
       "We swim to where the light is, and then we're where the light is. We did it until bedtime.",
     stool: "It floats on its back with its legs in the air, exactly like me.",

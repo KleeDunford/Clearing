@@ -9,18 +9,22 @@ export const hedgehog: VisitorWords = {
     "It was two leaves, a twig, and a bus ticket. I've never been on a bus. I don't pick things up, you see. Things pick me.",
     "Before bed I have a good shake, and most of it comes off. If something stays on, I look at it in the morning. It's nearly always smaller by then.",
     "I'm making a bed for the winter. It takes a great many leaves, and the trick is knowing when to stop and get in. I got in twice, to check.",
-    "An apple fell on me today and stayed on. I walked about under it until dark, a whole apple taller, and everyone was very polite.",
+    "An apple fell on me today and stayed on. I walked about under it until dark, a whole apple taller, and everyone was polite about it.",
     "I met a badger whose house has eleven rooms. Mine has one, and I'm in it. I asked how he ever finds his slippers, and he said it depends which slippers.",
     "There's a dark part of the path, by the big roots, and I've always gone around. Last night I went through. I rolled up twice, and I came out the other side with the same number of legs.",
-    "There's frost tonight, the bed's ready, and I've had my shake. If I'm quiet when I next come by, it's because I'm asleep and walked here out of habit. Keep a little spring for me.",
+    "There's frost tonight, the bed's ready, and I've had my shake. There's nothing stuck to me at all. If I'm quiet when I next come by, it's because I'm asleep, and walked here out of habit.",
   ],
   company: [
     "Don't get up. I'm going to sit by the wet stone and think about beetles.",
     "I said good evening to a pinecone. It was some time before I found out.",
-    "It's very quiet here. I can hear my own feet. All four are doing well.",
+    "It's quiet here. I can hear my own feet. All four are doing well.",
     "I came the long way. There's a slug on the short way, and we've had words.",
     "I've been to the gate and back. That's all my news, and I've had a lovely evening.",
-    "The moon's very bright tonight. I've been walking in the other parts.",
+    "The moon's bright tonight. I've been walking in the other parts.",
+    "I practiced saying hello on the way here. It was going to be better than this.",
+    "A moth landed on my nose, and I didn't like to move. We were there for some time.",
+    "I heard an owl, and I rolled up. Then I remembered that I know her. I said good evening from in there.",
+    "I've been worrying about the moon. It was round last week, and now look at it. I've decided to wait and see.",
   ],
   after: [
     "I'm asleep, officially. I got up for a drink.",
@@ -32,10 +36,11 @@ export const hedgehog: VisitorWords = {
     `This came along with me, on my left side. I think it's ${aThing}. Would you like it? You don't have to say yes to be kind.`,
   accepted: "Oh, good. I can lean on things again.",
   declined:
-    "Thank you for telling me straight. I never know how to say no, and you made it look quite easy.",
+    "Oh, good, a real answer. I was worried you'd say yes to be polite, and then I'd have had to be polite about it too.",
   asks: (theThing) =>
     `I don't like to ask. I've been not asking since Tuesday. Could I have ${theThing}?`,
-  kept: "That's quite all right. I asked for something, and nothing terrible happened. I'm going to go and lie down.",
+  given: "Oh. Thank you. I'm going to walk home slowly, so that it lasts.",
+  kept: "That's all right. I asked for something, and nothing terrible happened. I'm going to go and lie down.",
   thanks: {
     basket:
       "I turned it on its side and got in. It goes all the way around me. I didn't know anything did.",

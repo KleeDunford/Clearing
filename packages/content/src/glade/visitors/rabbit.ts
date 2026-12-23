@@ -20,11 +20,15 @@ export const rabbit: VisitorWords = {
     "Listen. No, me neither. Lovely, isn't it?",
     "I counted my cousins twice today and got two answers. Both were large.",
     "Do you ever run in a circle because the grass is good? I can recommend it.",
-    "My littlest cousin has learned to say no. It's all we've heard since Monday. We're very proud.",
+    "My littlest cousin has learned to say no. It's all we've heard since Monday. We're so proud.",
+    "My uncle says it'll rain. My other uncle says it won't. They're both standing outside to find out.",
+    "I was bringing you some clover. It was a long walk, and I got hungry.",
+    "There's a new baby, and she's called Pip. That makes four Pips. You call one, and you get them all.",
+    "We had a race today. I came second, ninth, and fourteenth. It was a confusing race.",
   ],
   after: [
     "The duck sends his best wishes. He's sending them from the round room.",
-    "A shrew turned up on Tuesday, very tired, in the rain. We had a room, so that was easy.",
+    "A shrew turned up last night, tired out, in the rain. We had a room, so that was easy.",
     "There was a letter from my great-aunt. It said, 'Soup went well.'",
     "There are forty-nine of us now. I went out for water and came back an uncle.",
   ],
@@ -33,7 +37,9 @@ export const rabbit: VisitorWords = {
   accepted: "Oh, lovely. I'll tell them it stopped here.",
   declined: "No? Then there's more room for sitting. That's my favorite kind of room.",
   asks: (theThing) =>
-    `Is anybody using ${theThing}? We've got a lot of people staying, and I said I'd ask.`,
+    `Could we have ${theThing}? We've got a lot of people staying, and I said I'd ask.`,
+  given:
+    "Oh, you're kind. Wait until I tell them. It'll take me a week, there are so many of them.",
   kept: "No trouble at all. I said I'd ask, and I've asked. We'll use my uncle. He's very good about it.",
   thanks: {
     basket: "Six of the little ones fit in it. We found that out because they won't get out.",
@@ -48,7 +54,7 @@ export const rabbit: VisitorWords = {
     teapot:
       "It pours eleven cups if nobody's greedy, and nine if my uncle's here. Thank you from all of us, in order of size.",
     umbrella:
-      "Fourteen of us came home under it, and nobody got wet. We had to walk very strangely. It was wonderful.",
+      "Fourteen of us came home under it, and nobody got wet. We had to walk in a strange way. It was wonderful.",
     kite: "We tied a message to it for the cousins across the river. It said 'Hello.' They sent back a turnip.",
   },
 };

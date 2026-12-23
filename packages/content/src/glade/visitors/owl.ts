@@ -7,7 +7,7 @@ export const owl: VisitorWords = {
   story: [
     "Who is it? I'm allowed to ask, it's most of what I say. I'm writing down everything that happens in the wood, so that nothing is forgotten, and you're in it now, under 'Kind face, good water.'",
     "I read back over last month. It says, 'Dark, quiet, mouse. Dark, quiet, mouse. Dark, windy, no mouse.' It's all true, but it drags.",
-    "There was a shooting star on Tuesday. I'm told it was green, and went the whole way over. I was looking down at the time, writing 'Clear night.'",
+    "There was a shooting star last night. I'm told it was green, and went the whole way over. I was looking down at the time, writing 'Clear night.'",
     "I looked up the day the squirrels were married, and I'd put, 'Squirrels. Noise.' So I asked the old squirrel, and she told me all of it, with the voices. Hers had cake in it.",
     "I've started giving the pages to the people in them. The badger had the one about the night he got stuck in the gate. He'd forgotten all about it, and he laughed until he had to lie down.",
     "The mouse came for her page. It said 'Mouse' forty times. We agreed that things had been difficult between us, and she stayed to supper, as a guest.",
@@ -21,6 +21,10 @@ export const owl: VisitorWords = {
     "A mouse waved at me. I waved back. It's a complicated wood.",
     "Good morning. Oh, it's evening for you, isn't it? One of us is always wrong.",
     "The bats came through at supper time. Lovely people. They never sit down.",
+    "I met another owl, and we both said, 'Who?' at the same time. We were there all night.",
+    "I had a thought on the way here, a good one, and it went off over the trees. I expect it'll be back.",
+    "I was asked to judge the frogs' singing. It was one song, and they each believe they won.",
+    "I looked long and hard at something in the grass tonight. I'm famous for my eyes. It was a glove.",
   ],
   after: [
     "The old squirrel told the wedding again. There are two cakes now.",
@@ -29,16 +33,18 @@ export const owl: VisitorWords = {
     "I'm often asked for wise words. Tonight's are: it's late, and the water's nice.",
   ],
   offers: (aThing) =>
-    `I have come into possession of ${aThing}. I've thought about it from every side, and I still don't need it. Do you?`,
+    `I have come into possession of ${aThing}. I've thought about it from every side, and I'm no wiser. Would you care for it?`,
   accepted: "Then that's settled, and I can stop thinking about it.",
   declined:
     "That was a proper no, with nothing hanging off it. I don't hear many, and I hear everything.",
   asks: (theThing) =>
     `I've thought about this for three nights, so I'll be brief. Might I have ${theThing}?`,
+  given:
+    "Thank you. I like to have wise words ready for any occasion, and I find I've got none for this one.",
   kept: "A fair answer. I'll go and think about something else. I have a list.",
   thanks: {
     basket:
-      "I put it by my door for letters. I never used to get letters. Since Monday I've had three.",
+      "I put it by my door for letters. I never used to get letters. This week I've had three.",
     lantern:
       "I see perfectly well in the dark, as I've told everyone. It's for visitors. It's also rather nice.",
     stool: "It's for people who come to ask me things. Nobody thinks well while hovering.",
@@ -48,7 +54,7 @@ export const owl: VisitorWords = {
     teapot:
       "The squirrel came at midnight, which is my noon. We talked until it got light, and I forgot to be wise.",
     umbrella:
-      "It opened by itself, indoors, and I said a word I won't write down. We've got along very well since.",
+      "It opened by itself, indoors, and I said a word I won't write down. We've got along well since.",
     kite: "I flew beside it. It's the first time anyone has kept up with me and not talked.",
   },
 };

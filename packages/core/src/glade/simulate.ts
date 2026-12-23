@@ -133,7 +133,7 @@ export function simulate(
       }
       if (person.things === "passesOn")
         for (const thing of gladeOf(data).spots)
-          if (thing && here[0]) commit(passOnThing(data, thing, here[0].visitorId, later));
+          if (thing && here[0]) commit(passOnThing(data, thing, here[0].visitorId, later, ""));
     }
     if (person.spends) {
       const choices = seedChoices(data, date);
