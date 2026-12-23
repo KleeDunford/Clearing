@@ -131,7 +131,7 @@ export function Chips<V extends string | number>({
 
 // The check mark takes its room from the sides, so a picked chip is no wider than before and the
 // ones after it stay where they were.
-const CHIP_SIDE = space.l + 4;
+const CHIP_SIDE = space.l + 6;
 const CHECK = 18;
 const CHECK_GAP = 6;
 
