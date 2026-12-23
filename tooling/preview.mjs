@@ -1,6 +1,7 @@
 /**
  * Builds the web app into one HTML file that works anywhere, with no server and no addresses:
- * scripts and fonts are written into the page.
+ * scripts and fonts are written into the page. It opens from a disk, or inside a frame on another
+ * site. Where that frame blocks storage, what is typed lasts until the page closes.
  *
  *   node tooling/preview.mjs <output.html>
  *
@@ -16,12 +17,74 @@ const app = join(dirname(fileURLToPath(import.meta.url)), "../apps/mobile");
 const target = process.argv[2];
 if (!target) throw new Error("Say where to write the page: node tooling/preview.mjs out.html");
 
+/**
+ * Runs in the page, before the app. The page's real address may be a file, `about:srcdoc` or a long
+ * path on another site: it says nothing about where the app is, and often can't be changed. So the
+ * app gets an address of its own, which starts at "/". Each step is still put in the browser's
+ * history, so that the phone's back button works.
+ */
+function ownAddress() {
+  const real = window.history;
+  let path = "/";
+  let state = null;
+  const keep = (method) => (next, _title, to) => {
+    if (to) path = String(to);
+    state = next;
+    try {
+      real[method]({ ...next, path }, "");
+    } catch {
+      // Safari refuses more than 100 steps in half a minute. The app goes on without them.
+    }
+  };
+  window.addEventListener("popstate", () => {
+    state = real.state;
+    path = state?.path ?? path;
+  });
+  // Web pages open beside the preview, never in its place. Many frames block window.open but let
+  // a link through.
+  const open = (href) => {
+    const link = document.createElement("a");
+    link.href = href;
+    if (/^https?:/.test(link.href)) Object.assign(link, { target: "_blank", rel: "noopener" });
+    document.body.append(link);
+    link.click();
+    link.remove();
+  };
+  const url = () => new URL(path, "https://clearing.invalid");
+  const location = {
+    assign: open,
+    replace: open,
+    reload: () => window.location.reload(),
+    toString: () => url().href,
+  };
+  for (const part of ["href", "origin", "protocol", "host", "pathname", "search", "hash"])
+    Object.defineProperty(location, part, { get: () => url()[part] });
+  window.clearingPage = {
+    open,
+    get location() {
+      return location;
+    },
+    set location(href) {
+      open(href);
+    },
+    history: {
+      get state() {
+        return state;
+      },
+      pushState: keep("pushState"),
+      replaceState: keep("replaceState"),
+      go: (steps) => real.go(steps),
+      back: () => real.back(),
+    },
+  };
+}
+
 const out = mkdtempSync(join(tmpdir(), "clearing-preview-"));
 try {
   execFileSync("npx", ["expo", "export", "-p", "web", "--output-dir", out], {
     cwd: app,
     stdio: ["ignore", "ignore", "inherit"],
-    env: { ...process.env, EXPO_PUBLIC_PREVIEW: "1" },
+    env: { ...process.env, EXPO_PUBLIC_PREVIEW: "1", EXPO_NO_TELEMETRY: "1" },
   });
 
   const files = readdirSync(out, { recursive: true, withFileTypes: true })
@@ -41,15 +104,19 @@ try {
       used += 1;
       return JSON.stringify(`data:${TYPES[ext]};base64,${readFileSync(file).toString("base64")}`);
     });
+    // The page's own `location` can't be replaced, so the app is pointed at the other one.
+    for (const name of ["location", "history", "open"]) {
+      const before = code;
+      code = code.replace(new RegExp(`\\bwindow\\.${name}\\b`, "g"), `window.clearingPage.${name}`);
+      if (code === before) throw new Error(`Nothing uses window.${name} any more: see ownAddress.`);
+    }
     return `<script type="module">${code.replace(/<\/script/g, "<\\/script")}</script>`;
   });
 
-  // The page can be served from any address; the app always starts at its own first screen.
-  const start = `<script>try{history.replaceState(null,"","/")}catch(e){window.__clearingFixedAddress=true}</script>`;
   html = html
     .replace(/<title>[^<]*<\/title>/, "<title>Clearing preview</title>")
     .replace(/<link[^>]+rel="(?:icon|shortcut icon|manifest)"[^>]*>/g, "")
-    .replace("<body>", `<body>${start}`);
+    .replace("<body>", () => `<body><script>(${ownAddress})()</script>`);
   writeFileSync(target, html);
   console.log(`${target}: ${(html.length / 1e6).toFixed(1)} MB, ${used} files written in`);
 } finally {
