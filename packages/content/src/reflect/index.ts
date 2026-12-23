@@ -33,7 +33,7 @@ export const reflect = {
     /** The way on, when something went out already. */
     nothing: "Nothing came in",
     add: "Add something",
-    what: { label: "What was it?", help: "You don't have to name it.", placeholder: "A lamp" },
+    what: { label: "What was it?", placeholder: "You can skip this" },
     how: "How did it come in?",
     routes: {
       bought: "Bought",
@@ -58,7 +58,7 @@ export const reflect = {
     body: "If nothing did, that's fine too.",
     nothing: "Nothing went out",
     add: "Add something",
-    what: { label: "What was it?", help: "You don't have to name it.", placeholder: "Old papers" },
+    what: { label: "What was it?", placeholder: "You can skip this" },
     how: "Where did it go?",
     ways: {
       donate: "Donated",
@@ -69,6 +69,11 @@ export const reflect = {
       return: "Returned",
     } satisfies Record<WayOut, string>,
     fromSort: "from your sort",
+    /** A sort or a Maybe box the app filled in goes by its place, and the place is still there. */
+    piles: {
+      sort: (area: string) => (area ? `Things from ${area}` : "Things you sorted"),
+      maybeBox: (label: string) => (label ? `Maybe box: ${label}` : "A Maybe box"),
+    },
     /** Next to a pile that was to leave that day (core's `isPlanned`). */
     planned: "You planned for this to leave. Take it off the list if it's still at home.",
   },
@@ -77,7 +82,10 @@ export const reflect = {
   unnamed: "Something",
   addAnother: "Add another",
   changeItem: "Opens it so you can change it",
-  removeItem: (what: string) => `Remove ${what || "this"}`,
+  removeItem: (what: string) => `Take ${what || "this"} off the list`,
+  /** Stays where the line was, for a finger that slipped. */
+  removed: (what: string) => `Off the list: ${what}`,
+  putBack: "Put it back",
 
   felt: {
     title: (when: When) => (when === "today" ? "How did today feel?" : "How did yesterday feel?"),
@@ -128,8 +136,27 @@ export const reflect = {
     placeholder: "I'm learning, and this day was part of it",
     /** Over something they wrote before. */
     past: (date: string) => `You wrote this on ${date}`,
-    /** Folded away: one card from the library. */
+    /** Folded away, for someone too tired to write. */
     read: "Or read one instead",
+    /**
+     * One a night. The library's cards are for a thing in the hand ("even if you put this back"),
+     * and in the evening that would be a telling-off. These are true of any day, a slip or not.
+     */
+    readings: [
+      "You'd be gentle with a friend who told you about this day. You can have some of that too.",
+      "Holding on often starts as caring: about people, about memories, about waste. The caring can stay, whatever happens to the things.",
+      "You can want something and leave it. You can let something go and miss it. Both can be true at once.",
+      "Today is one day. It doesn't decide the next one.",
+      "Most homes fill up slowly, over years. It's fine for making room to take time too.",
+      "What you kept, you kept for a reason. You're allowed to have reasons.",
+      "Deciding takes effort, even about small things. If you're tired, that makes sense.",
+      "You don't have to explain today to anybody. You looked at it, and that's enough.",
+      "A full shelf says nothing about what kind of person you are.",
+      "Some days are for practice, and some are for getting through. Both count.",
+      "If today was hard, it was hard. You don't have to find the good in it.",
+      "Your home doesn't have to look like anyone else's. It has to work for you.",
+      "Nothing more has to be decided tonight. The rest will keep until morning.",
+    ] satisfies Lines,
   },
 
   day: {
@@ -189,11 +216,9 @@ export const reflect = {
   followOn: {
     /** Said straight after the closing line, as a quiet link. */
     help: { title: "Would it help to talk to someone?" },
-    reframes: {
-      title: "A thought for next time",
-      detail: "Short thoughts for when something is hard to pass up or let go.",
-    },
-  } satisfies Partial<Record<FollowOn["kind"], { title: string; detail?: string }>>,
+    /** Not "for next time": that would make a slip of the day they had. */
+    reframes: { title: "Some short thoughts to read" },
+  } satisfies Partial<Record<FollowOn["kind"], { title: string }>>,
 
   /** Opening a day that is already saved, or one too old to write. */
   editing: "You've written about this day. You can change it until the end of the next day.",

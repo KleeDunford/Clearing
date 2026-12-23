@@ -5,13 +5,15 @@ import type { Data, DateKey, ReflectionDraft, Visit } from "@clearing/core";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { Button, Icon, RowCard, T, Tap } from "@/components";
+import { Button, Icon, T, Tap } from "@/components";
+import type { IconName } from "@/components";
 import { Spot } from "@/components/art";
-import { Enter, Settle } from "@/components/motion";
+import { Settle } from "@/components/motion";
 import { useData } from "@/data";
 import { isVisitor, VisitorPortrait } from "@/screens/glade/art/characters";
 import { radius, space, useTheme } from "@/theme";
 import { Later } from "./later";
+import type { Go } from "./look-back";
 import { Quote } from "./quote";
 import { Spring } from "./spring";
 
@@ -32,7 +34,6 @@ export function Ending({
   visit: Visit | null;
 }) {
   const router = useRouter();
-  const { color } = useTheme();
   const data = useData();
   const brought = before ? rewardLine(rewardSummary(before, data)) : "";
   const { kind, route } = followOn(draft);
@@ -42,12 +43,7 @@ export function Ending({
       <T as="heading">{lineFor(reflect.closing.lines[closingFor(draft)], draft.id)}</T>
       {/* On a heavy evening this comes before anything else, and doesn't wait to be scrolled to. */}
       {kind === "help" && (
-        <Tap onPress={() => router.push("/help")} style={styles.help}>
-          <Icon name="life-buoy" color={color.brand} />
-          <T as="button" tone="brand" style={styles.helpText}>
-            {help.title}
-          </T>
-        </Tap>
+        <Also icon="life-buoy" label={help.title} onPress={() => router.push(route as Href)} />
       )}
       {brought ? (
         <View style={styles.clearing}>
@@ -55,9 +51,7 @@ export function Ending({
             <Spring />
           </Settle>
           <Later at={1100}>
-            <T tone="inkSoft" center>
-              {brought}
-            </T>
+            <T tone="inkSoft">{brought}</T>
           </Later>
           {visit && (
             <Later at={1700}>
@@ -71,16 +65,26 @@ export function Ending({
         </Settle>
       )}
       {kind === "reframes" && (
-        <Enter index={2}>
-          <RowCard
-            title={reframes.title}
-            detail={reframes.detail}
-            icon="message-circle"
-            onPress={() => router.push(route as Href)}
-          />
-        </Enter>
+        <Also
+          icon="message-circle"
+          label={reframes.title}
+          onPress={() => router.push(route as Href)}
+        />
       )}
     </>
+  );
+}
+
+/** One more place to go, said quietly: tonight is about what they wrote. */
+function Also({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  const { color } = useTheme();
+  return (
+    <Tap onPress={onPress} style={styles.also}>
+      <Icon name={icon} color={color.brand} />
+      <T as="button" tone="brand" style={styles.alsoText}>
+        {label}
+      </T>
+    </Tap>
   );
 }
 
@@ -106,23 +110,31 @@ function opening(text: string): string {
   return first.length < 30 && second ? `${first} ${second}` : first;
 }
 
-export function Goodnight({ visit, onDone }: { visit: Visit | null; onDone: () => void }) {
+export function Goodnight({
+  visit,
+  onDone,
+  go,
+}: {
+  visit: Visit | null;
+  onDone: () => void;
+  go: Go;
+}) {
   const router = useRouter();
-  if (!visit) return <Button label={reflect.closing.done} onPress={onDone} />;
+  if (!visit) return <Button label={reflect.closing.done} onPress={go(onDone)} />;
   return (
     <>
       <Button
         label={glade.visitors.listen(visit.visitorId)}
-        onPress={() => router.dismissTo("/glade")}
+        onPress={go(() => router.dismissTo("/glade"))}
       />
-      <Button label={reflect.closing.done} kind="quiet" onPress={onDone} />
+      <Button label={reflect.closing.done} kind="quiet" onPress={go(onDone)} />
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  help: { flexDirection: "row", alignItems: "center", gap: space.s, borderRadius: radius.field },
-  helpText: { flexShrink: 1 },
+  also: { flexDirection: "row", alignItems: "center", gap: space.s, borderRadius: radius.field },
+  alsoText: { flexShrink: 1 },
   clearing: { gap: space.l },
   guest: {
     flexDirection: "row",

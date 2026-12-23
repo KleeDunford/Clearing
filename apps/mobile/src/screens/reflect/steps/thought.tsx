@@ -1,9 +1,7 @@
-import { REFRAME_CARDS } from "@clearing/content/reframes";
 import { reflect } from "@clearing/content/reflect";
-import { isQuiet, lineFor, pastThought, rankReframes } from "@clearing/core";
-import type { Data, ReflectionDraft } from "@clearing/core";
+import { lineFor, pastThought } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
-import { Card, Field, More, T } from "@/components";
+import { Field, More, T } from "@/components";
 import { useData } from "@/data";
 import { font, space } from "@/theme";
 import { Quote } from "../quote";
@@ -14,9 +12,7 @@ const words = reflect.thought;
 
 /** One kinder thought: tonight's question, room to answer, and something to read. All optional. */
 export function ThoughtStep({ draft, edit }: LookBack) {
-  const data = useData();
-  const past = pastThought(data, draft.id);
-  const card = cardFor(data, draft);
+  const past = pastThought(useData(), draft.id);
   return (
     <>
       <T as="heading" style={styles.italic}>
@@ -37,25 +33,13 @@ export function ThoughtStep({ draft, edit }: LookBack) {
           <Quote numberOfLines={6}>{past.text}</Quote>
         </View>
       )}
-      {card && (
-        <More label={words.read}>
-          <Card>
-            <T as="heading">{card.title}</T>
-            <T>{card.body}</T>
-          </Card>
-        </More>
-      )}
+      <More label={words.read}>
+        <T as="heading" accessibilityRole="none">
+          {lineFor(words.readings, draft.id)}
+        </T>
+      </More>
     </>
   );
-}
-
-/** One of the few cards that fit this day best, and a different one each evening. */
-function cardFor(data: Data, draft: ReflectionDraft) {
-  const moment = draft.cameIn.length + draft.pauseIds.length ? "pause" : "sort";
-  const cards = isQuiet(draft) ? REFRAME_CARDS.filter((c) => c.moment === "any") : REFRAME_CARDS;
-  const wish = { moment, beliefs: draft.beliefs, route: draft.cameIn[0]?.route } as const;
-  const [first, ...rest] = rankReframes(cards, data, wish).slice(0, 5);
-  return first && lineFor([first, ...rest], draft.id);
 }
 
 const styles = StyleSheet.create({

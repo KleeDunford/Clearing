@@ -124,8 +124,21 @@ const wentOutFrom = (s: SortSession): WentOut => ({
 export const isPlanned = (data: Data, { sortId }: WentOut): boolean =>
   data.sorts[sortId ?? ""]?.letGoPlan?.done === false;
 
+/**
+ * What a line on the "went out" list goes by. A sort and a Maybe box are filled in under the name
+ * of a place, and the hall closet didn't leave the house: things from it did. Words the person
+ * wrote themselves, and the one thing of a first try, are the thing itself.
+ */
+export function pileOf(data: Data, { id, what, sortId }: WentOut): "sort" | "maybeBox" | null {
+  const sort = data.sorts[sortId ?? ""];
+  if (sort) return !sort.firstTry && sort.area === what ? "sort" : null;
+  const box = Object.values(data.maybeBoxes).find((b) => boxLine(b) === id);
+  return box?.label === what ? "maybeBox" : null;
+}
+
+const boxLine = (b: MaybeBox) => `maybe:${b.id}`;
 const boxWentOut = (b: MaybeBox): WentOut => ({
-  id: `maybe:${b.id}`,
+  id: boxLine(b),
   what: b.label,
   way: "donate",
   sortId: null,

@@ -12,17 +12,23 @@ const mockRouter = {
   push: jest.fn(),
   replace: jest.fn(),
 };
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+jest.mock("expo-router", () => ({ useFocusEffect: () => {}, useRouter: () => mockRouter }));
 jest.mock("expo-crypto", () => ({ randomUUID: () => "a-random-id" }));
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
+
+// Every look at the clock is a second later, so no two taps here are a double tap.
+let mockTime = new Date("2027-01-05T20:00:00").getTime();
+let mockStep = 1000;
+jest.mock("@/services/clock", () => ({ now: () => (mockTime += mockStep) }));
 
 const today = journalDateFor(now());
 const saved = () => store.getData().reflections[today];
 const press = (label: string) => fireEvent.press(screen.getByLabelText(label));
 
 beforeEach(async () => {
+  mockStep = 1000;
   await store.erase();
   jest.clearAllMocks();
 });
@@ -38,6 +44,38 @@ test("a quiet day is saved with one tap, and the spring fills", async () => {
   expect(screen.getByText(/the spring is full, and the robin has come to drink/)).toBeTruthy();
   await press("Listen to the robin");
   expect(mockRouter.dismissTo).toHaveBeenCalledWith("/glade");
+});
+
+test("the second half of a double tap doesn't skip the ending", async () => {
+  await render(<ReflectScreen date="today" />);
+  await press("Bought");
+  mockStep = 0;
+  await press("Save and stop here");
+  await press("That's all for now");
+  expect(mockRouter.dismissTo).not.toHaveBeenCalled();
+  mockStep = 1000;
+  await press("That's all for now");
+  expect(mockRouter.dismissTo).toHaveBeenCalledWith("/");
+});
+
+test("a line taken off by a slip of the finger can be put back where it was", async () => {
+  await render(<ReflectScreen date="today" />);
+  for (const [way, what] of [
+    ["Bought", "Yarn"],
+    ["Free", "Mugs"],
+  ] as const) {
+    await press(way);
+    await fireEvent.changeText(screen.getByLabelText("What was it?"), what);
+    await press("Add another");
+  }
+  await press("Take Yarn off the list");
+  expect(screen.queryByLabelText("Yarn. Bought")).toBeNull();
+  await fireEvent.press(screen.getByText("Put it back"));
+  await press("Save and stop here");
+  expect(saved()!.cameIn.map((t) => [t.what, t.route])).toEqual([
+    ["Yarn", "bought"],
+    ["Mugs", "free"],
+  ]);
 });
 
 test("something that came in brings the same reward, and is saved as it was written", async () => {

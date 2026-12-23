@@ -1,7 +1,7 @@
 import { history } from "@clearing/content/history";
 import { reflect } from "@clearing/content/reflect";
 import { beliefLabels } from "@clearing/content/reframes";
-import { deleteReflection } from "@clearing/core";
+import { deleteReflection, isQuiet } from "@clearing/core";
 import type { DateKey } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -12,6 +12,7 @@ import { Sketch } from "@/components/art";
 import { commit, store, useData, useToday } from "@/data";
 import { space } from "@/theme";
 import { weather } from "./drawings";
+import { wentOutName } from "./names";
 import { Quote } from "./quote";
 import { dateName } from "./when";
 
@@ -21,7 +22,8 @@ const words = history.day;
 export function DayPage({ date, onChange }: { date: DateKey; onChange?: () => void }) {
   const router = useRouter();
   const today = useToday();
-  const day = useData().reflections[date];
+  const data = useData();
+  const day = data.reflections[date];
   const [removing, setRemoving] = useState(false);
   // Gone for the moment between deleting it and leaving.
   if (!day) return <Screen back>{null}</Screen>;
@@ -34,25 +36,22 @@ export function DayPage({ date, onChange }: { date: DateKey; onChange?: () => vo
 
   return (
     <Screen title={dateName(date, today)} back backTo="/history">
-      <Part title={words.cameIn}>
-        {day.cameIn.length ? (
-          day.cameIn.map((t) => (
+      {isQuiet(day) && <T>{history.summary({ cameIn: [], wentOut: [] })}</T>}
+      {day.cameIn.length > 0 && (
+        <Part title={words.cameIn}>
+          {day.cameIn.map((t) => (
             <Line key={t.id} what={t.what} how={reflect.cameIn.routes[t.route]} />
-          ))
-        ) : (
-          <T>{words.nothingIn}</T>
-        )}
-        {day.urgesRidden > 0 && <T>{words.leftTimes(day.urgesRidden)}</T>}
-      </Part>
-      <Part title={words.wentOut}>
-        {day.wentOut.length ? (
-          day.wentOut.map((t) => (
-            <Line key={t.id} what={t.what} how={reflect.wentOut.ways[t.way]} />
-          ))
-        ) : (
-          <T>{words.nothingOut}</T>
-        )}
-      </Part>
+          ))}
+        </Part>
+      )}
+      {day.wentOut.length > 0 && (
+        <Part title={words.wentOut}>
+          {day.wentOut.map((t) => (
+            <Line key={t.id} what={wentOutName(data, t)} how={reflect.wentOut.ways[t.way]} />
+          ))}
+        </Part>
+      )}
+      {day.urgesRidden > 0 && <T>{words.leftTimes(day.urgesRidden)}</T>}
       {day.feelings.length > 0 && (
         <Part title={words.feelings}>
           <T>{sentenceOf(day.feelings.map((f) => reflect.felt.feelings[f]))}</T>

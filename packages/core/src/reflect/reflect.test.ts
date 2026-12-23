@@ -12,6 +12,7 @@ import {
   isPlanned,
   isQuiet,
   pastThought,
+  pileOf,
   reflectionsByMonth,
   reflectSteps,
   saveReflection,
@@ -181,6 +182,28 @@ test("a pile that was only planned is not called gone by someone who never saw t
   const early = applyChanges(d, saveReflection(d, draft, EVENING, "cameIn"));
   expect(early.reflections[DAY]!.wentOut.map((w) => w.what)).toEqual(["bag"]);
   expect(early.sorts.shelf!.letGoPlan!.done).toBe(false);
+});
+
+test("a pile goes by its place until the person says what it was", () => {
+  const d = data(
+    sort("Hall closet", { counts: { keep: 0, letGo: 3, maybe: 0 } }),
+    sort("A receipt", { counts: { keep: 0, letGo: 1, maybe: 0 }, firstTry: true }),
+    put("maybeBoxes", {
+      id: "box",
+      ...stamps,
+      label: "Attic",
+      outcome: "letGo",
+      revisitedAt: EVENING,
+    } as MaybeBox),
+  );
+  const { wentOut } = draftReflection(d, DAY, EVENING);
+  expect(Object.fromEntries(wentOut.map((w) => [w.what, pileOf(d, w)]))).toEqual({
+    "Hall closet": "sort",
+    "A receipt": null,
+    Attic: "maybeBox",
+  });
+  const own = wentOut.map((w) => pileOf(d, { ...w, what: "Old coats" }));
+  expect(own).toEqual([null, null, null]);
 });
 
 test("deleting a day removes that day and touches nothing else", () => {
