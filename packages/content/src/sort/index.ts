@@ -193,7 +193,7 @@ export const sortWords = {
     /** One row for all of it. */
     helpWith: {
       open: "Help with this",
-      detail: "When you’re stuck on one thing, and a few tips",
+      detail: "One thing you’re stuck on, a few tips, and what to be careful with",
       tipsTitle: "A few tips",
     },
     tips: [
