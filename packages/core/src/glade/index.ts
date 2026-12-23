@@ -114,10 +114,14 @@ function gift(glade: Glade, today: DateKey): Glade {
 
 /* ----------------------------------------------------------------- earning */
 
-/** Pays a journal date once, refills the spring, and draws the night's visitors. */
-export function rewardReflection(data: Data, date: DateKey, now: Ms): Change[] {
+/**
+ * Pays a journal date once, refills the spring, and draws the night's visitors. `writtenAt` is for a
+ * look-back that was left unfinished, and saved by itself when its day had closed.
+ */
+export function rewardReflection(data: Data, date: DateKey, now: Ms, writtenAt = now): Change[] {
   const today = journalDateFor(now);
-  if (date !== today && date !== addDays(today, -1)) return [];
+  const written = journalDateFor(writtenAt);
+  if (date !== written && date !== addDays(written, -1)) return [];
   if (data.ledger[`jg:${date}`]) return [];
 
   const old = gladeOf(data);

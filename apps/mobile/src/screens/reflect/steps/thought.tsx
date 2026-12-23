@@ -1,48 +1,80 @@
 import { reflect } from "@clearing/content/reflect";
-import { lineFor, pastThought } from "@clearing/core";
+import { dontShowAgain, kindBeforeThought, lineInTurn, pastThought } from "@clearing/core";
+import type { PastThought, ReflectionDraft } from "@clearing/core";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Field, More, T } from "@/components";
-import { useData } from "@/data";
-import { font, space } from "@/theme";
-import { Quote } from "../quote";
+import { Field, More, say, T, TickList, Written } from "@/components";
+import { commit, store, useData } from "@/data";
+import { GreyLink } from "@/screens/notebook/grey-link";
+import { now } from "@/services/clock";
+import { gap } from "@/theme";
 import type { LookBack } from "../use-look-back";
 import { dateName } from "../when";
 
 const words = reflect.thought;
+const KEEP = [{ value: "keep", label: words.keep }] as const;
 
-/** One kinder thought: tonight's question, room to answer, and something to read. All optional. */
+/** Tonight's question. It stays the same while they answer it. */
+export const useQuestion = (draft: ReflectionDraft) =>
+  lineInTurn(useData(), draft, words.questions, kindBeforeThought);
+
+/** One kinder thought: room to answer the question, and something to read. All of it is optional. */
 export function ThoughtStep({ draft, edit }: LookBack) {
-  const past = pastThought(useData(), draft.id);
+  const [past] = useState(() => pastThought(store.getData(), draft.id));
+  const [reading] = useState(() =>
+    lineInTurn(store.getData(), draft, () => words.readings, kindBeforeThought),
+  );
   return (
     <>
-      <T as="heading" style={styles.italic}>
-        {lineFor(words.prompts, draft.id)}
-      </T>
       <Field
-        label={words.label}
+        ruled
+        asked
+        label={words.over}
         placeholder={words.placeholder}
         value={draft.reframe}
         onChangeText={(reframe) => edit({ reframe })}
-        multiline
       />
-      {past && (
-        <View style={styles.past}>
-          <T as="small" tone="inkSoft">
-            {words.past(dateName(past.on, draft.id))}
-          </T>
-          <Quote numberOfLines={6}>{past.text}</Quote>
-        </View>
-      )}
+      {draft.reframe.trim() ? (
+        <TickList
+          label={words.over}
+          options={KEEP}
+          value={draft.keepThought ? ["keep"] : []}
+          onChange={(kept) => edit({ keepThought: kept.length > 0 })}
+        />
+      ) : null}
+      {past && <Kept past={past} date={draft.id} />}
       <More label={words.read}>
-        <T as="heading" accessibilityRole="none">
-          {lineFor(words.readings, draft.id)}
-        </T>
+        <Written>{reading}</Written>
       </More>
     </>
   );
 }
 
-const styles = StyleSheet.create({
-  italic: { fontFamily: font.serifItalic },
-  past: { gap: space.xs, marginTop: space.s },
-});
+/** Something they chose to read again, and the way to stop that, right next to it. */
+function Kept({ past, date }: { past: PastThought; date: string }) {
+  const [gone, setGone] = useState(false);
+  if (gone)
+    return (
+      <T as="small" tone="inkSoft">
+        {words.notAgainDone}
+      </T>
+    );
+  return (
+    <View style={styles.past}>
+      <T as="small" tone="inkSoft">
+        {words.past(dateName(past.on, date))}
+      </T>
+      <Written>{past.text}</Written>
+      <GreyLink
+        label={words.notAgain}
+        onPress={() => {
+          setGone(true);
+          say(words.notAgainDone);
+          void commit(dontShowAgain(store.getData(), past, now()));
+        }}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({ past: { gap: gap.overTitle, marginTop: gap.under } });

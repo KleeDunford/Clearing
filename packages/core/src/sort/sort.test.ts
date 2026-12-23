@@ -19,7 +19,6 @@ import {
   sortProgress,
   sortResume,
   sortSkip,
-  sortsOn,
   sortStep,
   sortSteps,
   sortStop,
@@ -329,14 +328,6 @@ test("going to another spot keeps what was done in the first", () => {
   // One that never got to the sorting leaves nothing behind.
   const early = applyChanges(ROOMS, keepDraft(ROOMS, "sort", start({ area: "Shelf" }), NOW));
   expect(list(applyChanges(early, putDownSort(early)), "sorts")).toEqual([]);
-});
-
-test("the sorts of a day in order", () => {
-  let data = sorted(ROOMS, "a", 0, { roomId: "hall" });
-  data = sorted(data, "b", 0.1, { roomId: "hall" });
-  data = sorted(data, "c", 1, { roomId: "garage" });
-  data = applyChanges(data, [put("sorts", { ...data.sorts["a"]!, id: "try", firstTry: true })]);
-  expect(sortsOn(data, TODAY).map((s) => s.id)).toEqual(["a", "b"]);
 });
 
 /* ------------------------------------------------------------------- the timer */

@@ -1,6 +1,6 @@
 import { glade, rewardLine, visitorWords } from "@clearing/content/glade";
 import { reflect } from "@clearing/content/reflect";
-import { closingFor, followOn, lineFor, rewardSummary } from "@clearing/core";
+import { followOn, lineInTurn, rewardSummary } from "@clearing/core";
 import type { Data, DateKey, ReflectionDraft, Visit } from "@clearing/core";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
@@ -41,7 +41,7 @@ export function Ending({
   const { help, reframes } = reflect.followOn;
   return (
     <>
-      <T as="heading">{lineFor(reflect.closing.lines[closingFor(draft)], draft.id)}</T>
+      <T as="heading">{lineInTurn(data, draft, reflect.closing.lines)}</T>
       {/* On a heavy evening this comes before anything else, and doesn't wait to be scrolled to. */}
       {kind === "help" && (
         <Also icon="life-buoy" label={help.title} onPress={() => router.push(route as Href)} />

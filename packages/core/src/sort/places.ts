@@ -105,9 +105,3 @@ export function markPlace(data: Data, sortId: Id, unfinished: boolean, now: Ms):
   const updatedAt = s.letGoPlan?.done ? s.updatedAt + 1 : now;
   return [put("sorts", { ...s, unfinished, updatedAt })];
 }
-
-/** The sorts of one day, in the order they were done, for its look-back. */
-export const sortsOn = (data: Data, date: DateKey): SortSession[] =>
-  sessions(data)
-    .filter((s) => s.journalDate === date)
-    .reverse();

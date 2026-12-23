@@ -3,7 +3,7 @@ import { makeId } from "@clearing/core";
 import type { CameIn } from "@clearing/core";
 import { randomUUID } from "expo-crypto";
 import { StyleSheet, View } from "react-native";
-import { Icon, T, Tap } from "@/components";
+import { Group, Icon, T, Tap } from "@/components";
 import { now } from "@/services/clock";
 import { radius, size, space, useTheme } from "@/theme";
 import { Things } from "../things";
@@ -48,21 +48,19 @@ function Tempted({ times, onChange }: { times: number; onChange: (times: number)
     </Tap>
   );
   return (
-    <View style={styles.tempted} role="group" accessibilityLabel={words.left.label}>
-      <T as="label">{words.left.label}</T>
-      <View style={styles.steps}>
+    <Group label={words.left.label}>
+      <View style={styles.steps} role="group" accessibilityLabel={words.left.label}>
         {step("minus", words.left.fewer, -1)}
         <T style={styles.said} accessibilityLiveRegion="polite">
           {words.left.said(times)}
         </T>
         {step("plus", words.left.more, 1)}
       </View>
-    </View>
+    </Group>
   );
 }
 
 const styles = StyleSheet.create({
-  tempted: { gap: space.m, marginTop: space.s },
   steps: { flexDirection: "row", alignItems: "center", gap: space.m },
   step: {
     width: size.target,

@@ -81,9 +81,6 @@ const said: unknown[] = [
   ["Workbench", ""].map((name) => sort.sortWords.guess.over(name, 2)),
   [0, 1, 12].map((minutes) => sort.startedWords.ask({ minutes })),
   [sort.startedWords.finished("Workbench"), sort.startedWords.gone("Workbench")],
-  [0, 600].flatMap((actualSeconds) =>
-    ["Workbench", ""].map((area) => sort.sortedLine({ area, actualSeconds })),
-  ),
   [0, 1, 12].map(sort.sortWords.sorting.pausedAt),
   [true, false].map(maybe.nextLabels),
   (["letGo", "keptSome", "waitMore"] as const).flatMap((outcome) =>
@@ -214,12 +211,4 @@ test("a small step down from a very hard one is not called calm, and a rise is n
 
 test("a bit of everything is first, and the other kinds are in the order of the ladder", () => {
   expect(Object.keys(sort.categoryLabels)).toEqual(["mixed", ...SORT_LADDER]);
-});
-
-test("a sort is told by its spot, or its room, or neither", () => {
-  const told = (area: string, seconds: number, room?: string) =>
-    sort.sortedLine({ area, actualSeconds: seconds }, room);
-  expect(told("Workbench", 600, "Garage")).toBe("You sorted “Workbench” for 10 minutes.");
-  expect(told("", 60, "Garage")).toBe("You sorted “Garage” for 1 minute.");
-  expect(told("", 0)).toBe("You started sorting.");
 });

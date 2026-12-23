@@ -1,29 +1,58 @@
-import { canReflectOn, isQuiet, reflectSteps, saveReflection, settingsOf } from "@clearing/core";
+import {
+  canReflectOn,
+  draftReflection,
+  isQuiet,
+  joinDay,
+  keepUnfinished,
+  openLookBack,
+  reflectSteps,
+  saveReflection,
+  settingsOf,
+  unfinishedDay,
+} from "@clearing/core";
 import type { Data, DateKey, ReflectionDraft, ReflectStep } from "@clearing/core";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
-import { keepHalf, openLookBack } from "./half-written";
+import { closeDays, holdOpen } from "./close-days";
 
-/** The words of a look-back, without the times it was made and saved. */
-const wordsOf = (draft: ReflectionDraft) =>
-  JSON.stringify({ ...draft, createdAt: undefined, updatedAt: undefined });
+/** What a look-back says, to compare two: without the times it was made and saved. */
+const wordsOf = (day: ReflectionDraft) =>
+  JSON.stringify([
+    [day.cameIn, day.wentOut].map((things) =>
+      things.map(({ id, what, ...way }) => [id, what, Object.values(way)]),
+    ),
+    [day.pauseIds, day.sortIds, day.boxIds ?? [], day.feelings, day.beliefs],
+    [day.urgesRidden, day.dayRating, day.learned, day.reframe, !!day.keepThought],
+  ]);
 
-/** Everything one evening's look-back remembers while it is being written. */
+/**
+ * Everything one evening's look-back remembers while it is being written. It is kept a moment after
+ * each change, as an unfinished day (core's reflect/unfinished), so no way of leaving loses a word.
+ * The same day can be open in another tab: what is written there is joined to it, never replaced.
+ */
 export function useLookBack(date: DateKey) {
-  const short = settingsOf(useData()).shortLookBack;
+  const data = useData();
+  const short = settingsOf(data).shortLookBack;
   const [opened] = useState(() => openLookBack(store.getData(), date, now()));
   const [draft, setDraft] = useState(opened.draft);
+  /** The day as it is on record, or as the app filled it in: leaving loses nothing beyond this. */
+  const [base, setBase] = useState(opened.base);
   const [step, setStep] = useState<ReflectStep | "done">(opened.step);
-  /** What is on record, or what the app filled in by itself: leaving loses nothing beyond this. */
-  const [settled, setSettled] = useState(wordsOf(opened.fresh));
+  const [seen, setSeen] = useState(opened.seen);
   /** Everything as it was before the first save, to tell what that save brought. */
   const [before, setBefore] = useState<Data | null>(null);
   const [quiet, setQuiet] = useState(false);
 
   const steps = reflectSteps(draft, { quiet, short });
   const at = step === "done" ? steps.length : Math.max(0, steps.indexOf(step));
-  const changed = wordsOf(draft) !== settled;
+  const changed = wordsOf(draft) !== wordsOf(base);
+  const savedQuiet = quiet && isQuiet(draft);
+
+  const goTo = (next: ReflectStep | "done") => {
+    setStep(next);
+    if (next !== "done" && !seen.includes(next)) setSeen([...seen, next]);
+  };
 
   // Someone who began before the day closed at 4 am can still finish it, as of when it was open.
   const lastOpen = useRef(now());
@@ -32,75 +61,103 @@ export function useLookBack(date: DateKey) {
     return lastOpen.current;
   };
 
-  const save = (next: ReflectionDraft, stoppedAt?: ReflectStep) => {
-    const data = store.getData();
+  const save = (next: ReflectionDraft) => {
+    const from = store.getData();
     const time = openTime();
-    if (!before) setBefore(data);
+    if (!before) setBefore(from);
     void commit([
-      ...saveReflection(data, next, time, stoppedAt),
-      ...keepHalf(data, date, null, time),
+      ...saveReflection(from, next, time, { base, seen }),
+      ...keepUnfinished(from, date, null, time),
     ]);
     const record = store.getData().reflections[date] ?? next;
-    setDraft(record);
-    setSettled(wordsOf(record));
+    common.current = null;
+    setBase(record);
+    return record;
   };
 
-  /* Half-written words are kept a moment after each change, and at once when the screen goes. */
-  const thrownAway = useRef(false);
+  /** What this tab last put in the unfinished day, or found there. */
+  const common = useRef<ReflectionDraft | null>(
+    unfinishedDay(store.getData(), date)?.draft ?? null,
+  );
+  const discarded = useRef(false);
   const keep = useEffectEvent(() => {
-    if (thrownAway.current || step === "done") return;
-    if (!changed && !store.getData().drafts.lookBack) return;
-    void commit(keepHalf(store.getData(), date, changed ? { draft, step } : null, openTime()));
+    if (discarded.current || step === "done") return;
+    // The one tap has saved this day, so what is added to it goes there too.
+    if (savedQuiet) return void (changed && save(draft));
+    const from = store.getData();
+    const there = unfinishedDay(from, date)?.draft;
+    if (!changed && !there) return;
+    // Another tab has written in it since.
+    const theirs = there && (!common.current || wordsOf(there) !== wordsOf(common.current));
+    const mine = theirs ? joinDay(common.current ?? base, draft, there) : draft;
+    if (theirs) setDraft(mine);
+    const half = wordsOf(mine) !== wordsOf(base) ? { draft: mine, base, step, seen } : null;
+    common.current = half && mine;
+    void commit(keepUnfinished(from, date, half, openTime()));
   });
   useEffect(() => {
     const timer = setTimeout(keep, 400);
     return () => clearTimeout(timer);
   }, [draft, step]);
-  useEffect(() => () => keep(), []);
+
+  // Saved somewhere else while it is open here: it goes on from there, with both.
+  const saved = data.reflections[date];
+  const joinSaved = useEffectEvent(() => {
+    if (!saved || wordsOf(saved) === wordsOf(base)) return;
+    const fresh = draftReflection(store.getData(), date, openTime());
+    setDraft(joinDay(base, draft, fresh));
+    setBase(fresh);
+  });
+  useEffect(() => joinSaved(), [saved]);
+
+  // The day isn't closed under their hands. It is when they go, if its time has come by then.
+  useEffect(() => {
+    const letGo = holdOpen(date);
+    return () => {
+      keep();
+      letGo();
+      closeDays();
+    };
+  }, [date]);
 
   return {
     draft,
     step,
+    seen,
     changed,
     before,
-    /** The day was saved with one tap, and the question left is how it was. */
-    quiet: quiet && isQuiet(draft),
-    short,
-    progress: (at + 1) / (steps.length + 1),
+    /** The day was saved with one tap, and all that is left is extra. */
+    quiet: savedQuiet,
+    progress: { at: Math.min(at + 1, steps.length), of: steps.length },
+    last: at === steps.length - 1,
     edit: (patch: Partial<ReflectionDraft>) => setDraft({ ...draft, ...patch }),
-    next: () => setStep(steps[at + 1] ?? "done"),
+    next: () => goTo(steps[at + 1] ?? "done"),
     back:
       at > 0
         ? () => {
             setQuiet(false);
-            setStep(steps[at - 1]!);
+            goTo(steps[at - 1]!);
           }
         : undefined,
     /** Nothing came in, nothing went out: saved with this one tap. */
     saveQuiet: () => {
-      save(draft);
+      setDraft(save(draft));
       setQuiet(true);
-      setStep("day");
+      goTo("day");
     },
     /** A quiet day with more to it goes the long way after all. */
     writeMore: () => {
       setQuiet(false);
-      setStep("felt");
-    },
-    /** Answers the question after a quiet day: that day is on record, so the answer goes there too. */
-    rate: (dayRating: ReflectionDraft["dayRating"]) => {
-      const next = { ...draft, dayRating };
-      if (quiet) save(next);
-      else setDraft(next);
+      goTo("felt");
     },
     finish: () => {
-      save(draft, step === "done" ? undefined : step);
-      setStep("done");
+      if (changed || !before) setDraft(save(draft));
+      goTo("done");
     },
-    /** Leaves without saving, and forgets what was half-written. */
+    /** Leaves without saving, and forgets what was unfinished. */
     discard: () => {
-      thrownAway.current = true;
-      void commit(keepHalf(store.getData(), date, null, openTime()));
+      discarded.current = true;
+      void commit(keepUnfinished(store.getData(), date, null, openTime()));
     },
   };
 }

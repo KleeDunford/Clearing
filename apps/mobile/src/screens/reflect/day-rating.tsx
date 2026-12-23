@@ -1,10 +1,9 @@
 import { reflect } from "@clearing/content/reflect";
 import type { Reflection } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
-import { Icon, T, Tap } from "@/components";
-import { Sketch } from "@/components/art";
+import { chosenLook, T, Tap, Tick, useGroupKeys } from "@/components";
+import { Weather } from "@/components/art";
 import { radius, space, useTheme } from "@/theme";
-import { weather } from "./drawings";
 
 type Rating = NonNullable<Reflection["dayRating"]>;
 const RATINGS: Rating[] = [1, 2, 3, 4, 5];
@@ -21,8 +20,9 @@ export function DayRating({
   onChange: (value: Reflection["dayRating"]) => void;
 }) {
   const { color } = useTheme();
+  const group = useGroupKeys();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.list}>
+    <View ref={group} accessibilityRole="radiogroup" accessibilityLabel={label}>
       {RATINGS.map((n) => {
         const on = n === value;
         return (
@@ -35,17 +35,15 @@ export function DayRating({
             accessibilityLabel={words[n]}
             style={[
               styles.row,
-              {
-                backgroundColor: on ? color.brandWash : "transparent",
-                borderColor: on ? color.brand : "transparent",
-              },
+              chosenLook(color, on),
+              !on && { backgroundColor: "transparent", borderColor: "transparent" },
             ]}
           >
-            <Sketch drawing={weather[n]} size={48} />
+            <Weather day={n} size={48} />
             <T as={on ? "strong" : "body"} style={styles.word}>
               {words[n]}
             </T>
-            {on && <Icon name="check" color={color.brand} />}
+            {on && <Tick />}
           </Tap>
         );
       })}
@@ -54,14 +52,14 @@ export function DayRating({
 }
 
 const styles = StyleSheet.create({
-  list: { gap: space.xs },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: space.l,
-    minHeight: 64,
+    minHeight: 58,
     borderRadius: radius.field,
-    borderWidth: 1.5,
+    // It reaches past the words, so the drawings stand in line with the title.
+    marginHorizontal: -space.m,
     paddingHorizontal: space.m,
   },
   word: { flex: 1 },

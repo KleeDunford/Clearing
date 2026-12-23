@@ -4,7 +4,7 @@ import type { DateKey } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, Empty, Screen } from "@/components";
-import { store, useNow } from "@/data";
+import { store, useData, useNow } from "@/data";
 import { now } from "@/services/clock";
 import { DayPage } from "./day-page";
 import { WriteLookBack } from "./look-back";
@@ -27,9 +27,11 @@ function Day({ date: asked }: { date: string }) {
     store.getData().reflections[date] ? "read" : canReflectOn(date, now()) ? "write" : "closed",
   );
   const [rereading] = useState(view === "read");
+  // Left unfinished, and saved as it closed: that can come a moment after this page.
+  const savedNow = !!useData().reflections[date];
   const leave = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
-  if (view === "read")
+  if (view === "read" || (view === "closed" && savedNow))
     return (
       <DayPage
         date={date}
@@ -46,8 +48,8 @@ function Day({ date: asked }: { date: string }) {
     );
   const { title, body, button } = reflect.tooOld;
   return (
-    <Screen back>
-      <Empty art="notebook" title={title} body={body}>
+    <Screen back title={title}>
+      <Empty art="notebook" body={body}>
         <Button label={button} onPress={() => router.replace("/reflect/today")} />
       </Empty>
     </Screen>

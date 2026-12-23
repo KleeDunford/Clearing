@@ -3,7 +3,7 @@ import type { Id } from "@clearing/core";
 import { notebookWords } from "@clearing/content/notebook";
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
-import { Field, PhotoField } from "@/components";
+import { Field, PhotoField, say } from "@/components";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { deletePhoto } from "@/services/photos";
@@ -28,6 +28,7 @@ export function MemoryForm({ id }: { id: Id }) {
     const input = { id: before?.id ?? makeId(now(), randomUUID()), item, sentence, photoId };
     const old = savedPhoto !== photoId ? [savedPhoto] : [];
     void commit(addMemory(store.getData(), input, now())).then(() => deleteOnceSaved(old));
+    say(notebookWords.saved);
     leave();
   };
   /** A photo added on this page and never saved has nowhere to belong. */
@@ -71,11 +72,11 @@ export function MemoryForm({ id }: { id: Id }) {
         onChangeText={setItem}
       />
       <Field
+        ruled
         label={words.sentenceLabel}
         placeholder={words.sentencePlaceholder}
         value={sentence}
         onChangeText={setSentence}
-        multiline
       />
       {before ? <TakeOut words={words.confirmDelete} onTakeOut={takeOut} /> : null}
     </FormPage>

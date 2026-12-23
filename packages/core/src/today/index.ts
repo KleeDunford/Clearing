@@ -6,7 +6,16 @@
 import { checkInDueOn } from "../check-in";
 import { currentLesson } from "../course";
 import type { Lesson } from "../course";
-import { applyChanges, list, patchMain, profileOf, put, safetyOf, settingsOf } from "../data";
+import {
+  applyChanges,
+  draftOf,
+  list,
+  patchMain,
+  profileOf,
+  put,
+  safetyOf,
+  settingsOf,
+} from "../data";
 import { dueMaybeBoxes } from "../maybe";
 import { onrampStarted, openSafetyProblems, practiceDates } from "../roadmap";
 import { roomInFocus, roomToRate } from "../rooms";
@@ -34,9 +43,10 @@ import type {
 export type TodayAction =
   | { kind: "welcome"; route: "/welcome"; started: boolean }
   | { kind: "lesson"; route: string; dayId: Id; started: boolean }
-  | { kind: "lookBack"; route: string; date: DateKey }
+  /** `started`: some of it is written and not saved yet. */
+  | { kind: "lookBack"; route: string; date: DateKey; started?: boolean }
   /** Yesterday can still be written until tonight's turnover. */
-  | { kind: "yesterday"; route: string; date: DateKey }
+  | { kind: "yesterday"; route: string; date: DateKey; started: boolean }
   /** Things they said they would decide on later, and the day has come. */
   | { kind: "waiting"; route: string; count: number; item: string | null }
   | { kind: "maybe"; route: string; count: number; item: string | null }
@@ -109,12 +119,20 @@ export function todayPlan(data: Data, now: Ms, days: readonly Lesson[]): TodayPl
   if (profile.audience === "supporter")
     return lesson[0] ? plan("day", lesson[0]) : plan("quiet", rest("tomorrow"));
 
-  const lookBack: TodayAction = { kind: "lookBack", route: `/reflect/${today}`, date: today };
+  const lookBack: TodayAction = {
+    kind: "lookBack",
+    route: `/reflect/${today}`,
+    date: today,
+    started: startedOn(data, today),
+  };
   const lookedBack = Boolean(data.reflections[today]);
 
   const due = dueActions(data, today);
   const evening = isEvening(data, now);
   const actions = (list: Due[]) => list.map((d) => d.action);
+  // Words they left behind come before anything new: their page is open until tonight.
+  const lastNight = yesterday(data, today);
+  const unfinished = lastNight.filter((a) => a.kind === "yesterday" && a.started);
 
   // The first day: the first lesson, then the look-back it teaches, then nothing. Something they
   // put off is still mentioned when its day comes, under the one thing to do.
@@ -122,7 +140,7 @@ export function todayPlan(data: Data, now: Ms, days: readonly Lesson[]): TodayPl
   const taught = days.some((d) => d.audience === "me" && data.course[d.id]?.completedAt);
   const everLookedBack = Object.keys(data.reflections).length > 0;
   if (started === today || (!taught && !everLookedBack)) {
-    if (!taught && lesson[0]) return plan("first", lesson[0], actions(due));
+    if (!taught && lesson[0]) return plan("first", lesson[0], [...unfinished, ...actions(due)]);
     return lookedBack
       ? plan("done", rest("tomorrow"), evening ? [] : actions(due))
       : plan("first", lookBack, actions(due));
@@ -135,14 +153,20 @@ export function todayPlan(data: Data, now: Ms, days: readonly Lesson[]): TodayPl
 
   if (evening)
     return lookedBack
-      ? plan("done", rest("tomorrow"))
-      : plan("evening", lookBack, [...lead, ...lesson, ...waiting].slice(0, 2));
+      ? plan("done", rest("tomorrow"), unfinished)
+      : plan("evening", lookBack, [...lastNight, ...lead, ...lesson, ...waiting].slice(0, 2));
 
-  const open = [...lead, ...lesson, ...habitStep(data, today), ...actions(check.filter(fresh))];
+  const open = [
+    ...unfinished,
+    ...lead,
+    ...lesson,
+    ...habitStep(data, today),
+    ...actions(check.filter(fresh)),
+  ];
   if (lookedBack) return plan("done", rest("tomorrow"), [...open, ...waiting].slice(0, 3));
 
   const [first, ...others] = open;
-  const quieter = [...yesterday(data, today), ...others, ...waiting].slice(0, 2);
+  const quieter = [...(unfinished.length ? [] : lastNight), ...others, ...waiting].slice(0, 2);
   const lastUsed = [...datesUsed(data)].sort().at(-1) ?? today;
   const away = daysBetween(lastUsed, today) >= AWAY_DAYS;
   const mood = away ? "again" : first ? "day" : "quiet";
@@ -305,14 +329,22 @@ function checkIn(data: Data, today: DateKey): Due[] {
     : [];
 }
 
-/** Offered to someone who was here in the last two days, so a gap is never pointed out. */
+/**
+ * Offered to someone who was here in the last two days, so a gap is never pointed out. One they had
+ * started is always offered.
+ */
 function yesterday(data: Data, today: DateKey): TodayAction[] {
   const date = addDays(today, -1);
   const used = datesUsed(data);
-  return !data.reflections[date] && (used.has(date) || used.has(addDays(date, -1)))
-    ? [{ kind: "yesterday", route: `/reflect/${date}`, date }]
+  const started = startedOn(data, date);
+  return !data.reflections[date] && (started || used.has(date) || used.has(addDays(date, -1)))
+    ? [{ kind: "yesterday", route: `/reflect/${date}`, date, started }]
     : [];
 }
+
+/** Whether a look-back for this day was begun and left (see reflect/unfinished). */
+const startedOn = (data: Data, date: DateKey) =>
+  !!draftOf<Record<DateKey, unknown>>(data, "lookBack")?.[date];
 
 function datesUsed(data: Data): Set<DateKey> {
   return new Set([

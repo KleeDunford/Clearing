@@ -2,10 +2,11 @@ import { notebookWords } from "@clearing/content/notebook";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Empty, Icon, Screen, T, Tap } from "@/components";
+import { Button, Columns, Empty, Icon, Screen, spoken, T, Tap } from "@/components";
 import { useData } from "@/data";
 import { space, useTheme } from "@/theme";
 import { MemoryEntry, NoteEntry, WordsEntry } from "./entries";
+import { Example } from "./part-page";
 import { entryOf, notebookOf, pageOf, PARTS } from "./parts";
 import type { Notebook, Part } from "./parts";
 
@@ -14,19 +15,30 @@ export function FrontPage() {
   const router = useRouter();
   const notebook = notebookOf(useData());
   const empty = PARTS.every((part) => !notebook[part].length);
+  const parts = PARTS.filter((part) => !empty || part !== "memories").map((part) => (
+    <PartOfPage key={part} part={part} notebook={notebook} />
+  ));
   return (
-    <Screen back title={notebookWords.title} lede={empty ? undefined : notebookWords.lede}>
+    <Screen
+      back
+      wide={!empty}
+      title={notebookWords.title}
+      lede={empty ? undefined : notebookWords.lede}
+    >
       {empty ? (
-        <Empty art="notebook" title={notebookWords.lede} body={notebookWords.memories.help}>
+        <Empty
+          art="notebook"
+          title={notebookWords.lede}
+          body={notebookWords.memories.help}
+          example={<Example part="memories" />}
+        >
           <Button
             label={notebookWords.memories.add}
             onPress={() => router.push(entryOf("memories", "new"))}
           />
         </Empty>
       ) : null}
-      {PARTS.filter((part) => !empty || part !== "memories").map((part) => (
-        <PartOfPage key={part} part={part} notebook={notebook} />
-      ))}
+      {empty ? parts : <Columns flow>{parts}</Columns>}
     </Screen>
   );
 }
@@ -40,7 +52,7 @@ function PartOfPage({ part, notebook }: { part: Part; notebook: Notebook }) {
   return (
     <Tap
       onPress={() => router.push(pageOf(part))}
-      accessibilityLabel={`${title}. ${newest?.said || help}`}
+      accessibilityLabel={spoken(title, newest?.said || help)}
       style={[styles.part, { borderTopColor: color.line }]}
     >
       <View style={styles.heading}>
@@ -61,7 +73,7 @@ function newestOf(part: Part, notebook: Notebook): { shown: ReactNode; said: str
     return memory
       ? {
           shown: <MemoryEntry square memory={memory} tilt={-1} />,
-          said: [memory.item, memory.sentence].filter(Boolean).join(". "),
+          said: spoken(memory.item, memory.sentence),
         }
       : null;
   }
@@ -74,7 +86,7 @@ function newestOf(part: Part, notebook: Notebook): { shown: ReactNode; said: str
 }
 
 const styles = StyleSheet.create({
-  part: { borderTopWidth: 1, paddingTop: space.l, paddingBottom: space.s, gap: space.m },
+  part: { borderTopWidth: 1, paddingTop: space.l, paddingBottom: space.l, gap: space.m },
   heading: { flexDirection: "row", alignItems: "center", gap: space.s },
   title: { flex: 1 },
 });

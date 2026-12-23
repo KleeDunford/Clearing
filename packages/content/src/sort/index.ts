@@ -104,15 +104,6 @@ export const startedWords = {
   putBack: "Put it back",
 };
 
-/** One sort, for the look-back of its day and for its room. Pair with `sortNotes`. */
-export function sortedLine(sort: Pick<SortSession, "area" | "actualSeconds">, roomName?: string) {
-  const name = placeName(sort, roomName);
-  const what = name && ` “${name}”`;
-  const minutes = Math.round(sort.actualSeconds / 60);
-  return minutes < 1
-    ? `You started sorting${what}.`
-    : `You sorted${what} for ${minutesLabel(minutes)}.`;
-}
 /** What they wrote after a sort, each under the question it answers. */
 export const sortNotes = ({ hardest, easier }: Pick<SortSession, "hardest" | "easier">) =>
   [
