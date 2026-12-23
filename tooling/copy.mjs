@@ -27,6 +27,33 @@ const CODE_KEYS = new Set(
   ),
 );
 
+/** What each page is called, in the order a person meets the words. A new feature goes last. */
+const PAGES = {
+  onramp: "The welcome and the roadmap",
+  today: "Today",
+  "course-me": "The course",
+  reflect: "The look-back",
+  glade: "The clearing",
+  learn: "Learn",
+  pause: "The Pause",
+  reframes: "Thoughts for when you're stuck",
+  sort: "Sorting a small area",
+  maybe: "Maybe boxes",
+  rooms: "Rooms",
+  safety: "The safety list",
+  patterns: "Patterns",
+  "check-in": "The monthly check",
+  notebook: "The notebook",
+  history: "Past look-backs",
+  tools: "All tools",
+  share: "Sharing an update",
+  settings: "Settings, privacy and reminders",
+  help: "Help",
+  supporter: "For someone who cares about a person",
+  "course-supporter": "The course for people who care about someone",
+  kit: "Small words on every screen",
+};
+
 /* -------------------------------------------------- loading TypeScript modules */
 
 registerHooks({
@@ -51,11 +78,17 @@ registerHooks({
 
 /* ------------------------------------------------------------- finding the words */
 
+/** A route or a phone link is for the code. The label beside it has the number. */
+const isLink = (text) => /^(\/|tel:|sms:)/.test(text);
 const hasLetters = (text) => /\p{L}/u.test(text);
 
 /** A code field whose value is one name, or a list of them. `value` is written as code. */
 const isCode = (key, value) =>
   CODE_KEYS.has(key) && /^(["'][\w/.-]*["']|[\w.]+|\[[^{]*\])$/.test(value);
+
+/** Fields named after an article: `thingWords(id).the` is {the thing}. */
+const article = (name, of) =>
+  /^(a|the)$/.test(name) && `${name} ${/part/i.test(of) ? "place" : "thing"}`;
 
 /** What a value in a template is, in words: `WEEKDAYS[h.weekday]` is {weekday}. */
 function placeholder(node) {
@@ -63,7 +96,8 @@ function placeholder(node) {
   if (ts.isIdentifier(node)) return label(node.text);
   if (ts.isParenthesizedExpression(node)) return placeholder(node.expression);
   if (ts.isTemplateExpression(node)) return template(node);
-  if (ts.isPropertyAccessExpression(node)) return label(node.name.text);
+  if (ts.isPropertyAccessExpression(node))
+    return article(node.name.text, node.expression.getText()) || label(node.name.text);
   if (ts.isElementAccessExpression(node)) {
     const key = placeholder(node.argumentExpression);
     return hasLetters(key) ? key : placeholder(node.expression);
@@ -144,7 +178,7 @@ function list(key, value, depth, seen) {
   const pad = "  ".repeat(depth);
   const name = `${pad}- **${label(key)}:**`;
   if (typeof value === "string") {
-    return hasLetters(value) && !value.startsWith("/") ? [`${name} ${inline(value)}`] : [];
+    return hasLetters(value) && !isLink(value) ? [`${name} ${inline(value)}`] : [];
   }
   if (typeof value === "function") {
     const lines = linesOf(value).map(inline);
@@ -193,12 +227,12 @@ function featureFile(feature, module) {
     .filter((file) => file.endsWith(".ts") && !/\.test\.ts$|(^|[\\/])types\.ts$/.test(file))
     .flatMap((file) => wordsIn(readFileSync(join(SRC, feature, file), "utf8")))
     .map(inline)
-    .filter((text) => !text.startsWith("/") && !printed.some((line) => line.endsWith(` ${text}`)));
+    .filter((text) => !isLink(text) && !printed.some((line) => line.endsWith(` ${text}`)));
   if (rest.length) {
     const lines = [...new Set(rest)].map((text) => `- ${text}`);
     sections.push(`## Pieces used inside the lines above\n\n${lines.join("\n")}`);
   }
-  return page(sentenceCase(label(feature)), feature, sections);
+  return page(PAGES[feature] ?? sentenceCase(label(feature)), feature, sections);
 }
 
 const page = (title, feature, sections) =>
@@ -211,7 +245,7 @@ const page = (title, feature, sections) =>
 /* ---------------------------------------------------------------- the course */
 
 const KINDS = { insight: "Idea", howTo: "How to", practice: "Try it" };
-const COURSES = { me: "The course", supporter: "The course for people who care about someone" };
+const COURSES = ["me", "supporter"].map((audience) => [audience, PAGES[`course-${audience}`]]);
 
 function block(b) {
   switch (b.type) {
@@ -269,7 +303,7 @@ function courseDay(day) {
 
 function courseFiles(module) {
   const days = Object.values(module.COURSE_DAYS).sort((a, b) => a.number - b.number);
-  return Object.entries(COURSES).flatMap(([audience, title]) => {
+  return COURSES.flatMap(([audience, title]) => {
     const own = days.filter((day) => day.audience === audience);
     return own.length ? [[`course-${audience}.md`, page(title, "course", own.map(courseDay))]] : [];
   });
@@ -288,12 +322,32 @@ if (unknown.length)
 // A full run starts clean, so a feature that was removed leaves no page behind.
 if (!wanted.length) rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
+const written = [];
 for (const feature of wanted.length ? wanted : all) {
   const module = await import(pathToFileURL(join(SRC, feature, "index.ts")).href);
   const pages =
     feature === "course" ? courseFiles(module) : [[`${feature}.md`, featureFile(feature, module)]];
   for (const [file, text] of pages) {
     writeFileSync(join(OUT, file), text);
+    written.push(file);
     console.log(`docs/copy/${file}`);
   }
+}
+
+/** Where to start reading. The page names come from the pages, so a new feature shows up here. */
+if (!wanted.length) {
+  const order = Object.keys(PAGES);
+  const place = (file) => (order.indexOf(file.slice(0, -3)) + 1 || order.length + 1) - 1;
+  const lines = written
+    .sort((a, b) => place(a) - place(b))
+    .map(
+      (file) => `1. [${readFileSync(join(OUT, file), "utf8").split("\n", 1)[0].slice(2)}](${file})`,
+    );
+  const about = [
+    "# Every word in the app",
+    "The pages are in the order a person meets them. `pnpm copy` makes them from `packages/content`, so change the words there.",
+    "A bold name at the start of a line says where the words go. The words after it are what a person reads. The app fills in the parts in {curly brackets}.",
+    lines.join("\n"),
+  ];
+  writeFileSync(join(OUT, "README.md"), `${about.join("\n\n")}\n`);
 }

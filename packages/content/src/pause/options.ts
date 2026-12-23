@@ -10,7 +10,6 @@ export function toOptions<V extends string>(labels: Labels<V>) {
 export const flowWords = {
   next: "Next",
   skip: "Skip",
-  progress: (step: number, steps: number) => `Step ${step} of ${steps}`,
   /** Asked when an unfinished one was kept. Each flow has its own title for it. */
   resume: {
     body: "You stopped part of the way through. You can go on from there, or start over.",

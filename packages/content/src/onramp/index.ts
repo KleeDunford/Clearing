@@ -28,8 +28,6 @@ export const onramp = {
   nav: {
     continue: "Continue",
     skip: "Skip this",
-    back: "Back",
-    progress: (step: number, total: number) => `Step ${step} of ${total}`,
     stop: {
       title: "Stop for now?",
       body: "Your answers are kept. You can pick up from here next time.",
@@ -59,7 +57,7 @@ export const onramp = {
         },
         {
           title: "Your notes stay with you",
-          text: "They're kept on this phone or computer. They go nowhere unless you turn on backup or share them yourself.",
+          text: "They're kept on this phone or computer. They go nowhere unless you back them up or share them yourself.",
         },
       ],
       button: "Continue",
@@ -111,10 +109,10 @@ export const onramp = {
     title: "Which room matters most to you?",
     body: "One is enough for now. You can add more later.",
     kinds: fromRooms("name"),
-    name: { label: "What do you call it?", placeholder: "For example, the back room" },
+    name: { label: "What do you call it?", placeholder: "Such as the back room" },
     purposeTitle: "What would you like to use it for?",
     purposes: fromRooms("purposes"),
-    own: { label: "Or write it yourself", placeholder: "For example, bake with my grandson" },
+    own: { label: "Or write it yourself", placeholder: "Such as baking bread" },
   },
 
   comesIn: {
@@ -174,7 +172,7 @@ export const onramp = {
   tryGuess: {
     title: "Try one small thing",
     body: "Pick one thing within reach. Something easy, like a receipt or an empty box. This takes about two minutes.",
-    thing: { label: "What is it? You can skip this.", placeholder: "For example, an old receipt" },
+    thing: { label: "What is it? You can skip this.", placeholder: "Such as an old receipt" },
     /** Saved as the thing's name when they leave the box blank. */
     unnamed: "One small thing",
     question: "How uncomfortable do you think it will be to decide about it?",

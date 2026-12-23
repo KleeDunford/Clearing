@@ -85,7 +85,7 @@ export const sortWords = {
     title: "Pick one small area",
     help: "One bag, one shelf, one corner of a table. Small is the right size.",
     areaLabel: "Where?",
-    areaPlaceholder: "For example, a drawer",
+    areaPlaceholder: "Such as a drawer",
     roomLabel: "Which room is it in?",
     categoryLabel: "What kind of things?",
     change: "Change",
@@ -157,9 +157,9 @@ export const sortWords = {
     /** Under the title, over the questions. */
     intro: "A few words for later. Skip it if you're tired.",
     hardestLabel: "What was hardest?",
-    hardestPlaceholder: "For example, a blue cup",
+    hardestPlaceholder: "Such as a blue cup",
     easierLabel: "What was easier than you expected?",
-    easierPlaceholder: "For example, odd socks",
+    easierPlaceholder: "Such as odd socks",
     beliefsLabel: "What made it hard? Pick any that fit.",
   },
   plan: {

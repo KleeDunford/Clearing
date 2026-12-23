@@ -65,7 +65,7 @@ test.each(VISITOR_NAMES)("the story of %s has every part, short enough to read t
 test("the words keep to the house rules", () => {
   expect(all.length).toBeGreaterThan(300);
   const banned =
-    /\b(just|simply|only|should|clutter\w*|hoard\w*|junk|mess|messy|dirty|lazy|addict\w*|fail\w*|journey|empower\w*|unlock\w*|missed you|hurry up|streak)\b|[!—–]|\p{Extended_Pictographic}/iu;
+    /\b(just|simply|only|should|clutter\w*|hoard\w*|junk|mess|messy|dirty|lazy|addict\w*|fail\w*|journey|empower\w*|unlock\w*|missed you|hurry up|streak|glade|sessions?)\b|[!—–]|\p{Extended_Pictographic}/iu;
   expect(all.filter((s) => banned.test(s))).toEqual([]);
 });
 

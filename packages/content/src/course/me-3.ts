@@ -78,7 +78,7 @@ export const me3: CourseDay = {
             { value: "responsibility", label: "It would be a waste" },
           ],
           reply:
-            "Clearing uses this to choose which thoughts to offer you first when you're stuck. It may be different for the next thing.",
+            "Clearing uses this to choose which thoughts to show you first when something tempts you. It may be different for the next thing.",
         },
       ],
       button: "Continue",

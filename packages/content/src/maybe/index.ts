@@ -46,9 +46,9 @@ export const maybeWords = {
   form: {
     title: "A new Maybe box",
     labelLabel: "What do you want to call it?",
-    labelPlaceholder: "For example, spare cables",
+    labelPlaceholder: "Such as spare cables",
     whereLabel: "Where are you putting it?",
-    wherePlaceholder: "For example, the closet",
+    wherePlaceholder: "Such as the closet",
     dateLabel: "When do you want to be asked about it?",
     month: "In 30 days",
     ownDate: "Pick a day",

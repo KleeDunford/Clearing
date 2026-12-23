@@ -189,7 +189,7 @@ export const safetyWords = {
   intro: {
     title: "Let's look at staying safe at home",
     body: "Eleven short questions. If something needs fixing, you'll get a few first steps and who to call.",
-    privacy: "Your answers stay on this device unless you turn on backup.",
+    privacy: "Your answers stay on this device unless you back them up.",
     skip: "Skip any question, or stop whenever you like. Each answer is saved as you go.",
     button: "Start",
   },
@@ -287,7 +287,7 @@ export const safetyWords = {
       water: "There may be trouble with the water in your home.",
       bathroom: "Part of your bathroom can't be used right now.",
       housing: "Your place to live may be at risk.",
-      distress: "At your last monthly check, your home was weighing on you.",
+      distress: "At your last monthly check, your home was heavy on your mind.",
       life: "At your last monthly check, daily life was hard.",
     } satisfies Record<SupportReason, string>,
     body: "Some of this is easier, and safer, with someone beside you.",

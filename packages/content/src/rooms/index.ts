@@ -207,7 +207,7 @@ export const roomWords = {
       label: "What do you call it?",
       help: "So you can tell it from the others. You can leave it empty.",
       field: "Its name",
-      placeholder: "For example, the back room",
+      placeholder: "Such as the back room",
     },
     purpose: {
       title: "What do you want it for?",

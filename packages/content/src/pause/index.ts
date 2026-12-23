@@ -108,7 +108,7 @@ export const pauseWords = {
     title: "What is it?",
     help: "A word or two is plenty. You can leave this blank.",
     itemLabel: "The thing",
-    itemPlaceholder: "For example, a lamp",
+    itemPlaceholder: "Such as a lamp",
     placeLabel: "Where are you?",
     routeLabel: "How would it come in?",
     priceLabel: "Price",
@@ -125,7 +125,7 @@ export const pauseWords = {
       unsure: { label: "I'm not sure" },
     } satisfies Labels<PauseAnswer>,
     spotLabel: "The spot",
-    spotPlaceholder: "For example, hall hook",
+    spotPlaceholder: "Such as the hall hook",
   },
   questions: {
     title: "A few quick questions",

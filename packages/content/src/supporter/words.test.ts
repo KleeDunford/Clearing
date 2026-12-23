@@ -19,7 +19,7 @@ const cards = SUPPORTER_DAYS.flatMap((d) => d.cards);
 
 test("plain words: none of the ones the brief rules out", () => {
   const never =
-    /\b(hoarders?|clutter\w*|junk|mess|messy|dirty|lazy|addict\w*|failures?|should|just|simply|only|journey|empower\w*|unlock your)\b|[!—]|\p{Extended_Pictographic}/iu;
+    /\b(hoarders?|clutter\w*|junk|mess|messy|dirty|lazy|addict\w*|failures?|should|just|simply|only|journey|empower\w*|unlock your|glade|sessions?)\b|[!—]|\p{Extended_Pictographic}/iu;
   expect(all.length).toBeGreaterThan(300);
   expect(all.filter((s) => never.test(s))).toEqual([]);
 });

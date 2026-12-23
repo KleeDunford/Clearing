@@ -1,0 +1,154 @@
+# Today
+
+The words are in `packages/content/src/today`. This page is made from them by `pnpm copy`, so change them there.
+
+## Today
+
+- **hello:**
+  - **morning:**
+    - Good morning
+    - Hello
+    - Good to see you
+  - **midday:**
+    - Hello
+    - Hello there
+    - Good to see you
+  - **afternoon:**
+    - Good afternoon
+    - Hello
+    - Good to see you
+  - **evening:**
+    - Good evening
+    - Hello
+    - Good to see you
+  - **night:**
+    - Hello
+    - Hello there
+    - Good to see you
+- **line:**
+  - **first:**
+    - One thing today. The rest can wait.
+    - Start here. There's no hurry.
+  - **day:**
+    - One small thing is plenty for today.
+    - Here's one thing you could do today.
+    - A little practice is enough. So is a rest.
+    - Small is the right size.
+  - **evening:**
+    - Two minutes, then the day is done.
+    - Whatever today was like, it belongs here.
+    - Time to put the day down.
+    - Hard day or easy day, it all counts the same.
+  - **again:**
+    - Start anywhere you like.
+    - Everything is where you left it.
+    - One small thing is enough to begin with.
+  - **quiet:**
+    - All quiet for now.
+    - The rest of the day is yours.
+    - No hurry about anything.
+  - **done:**
+    - You looked at your day. Now it can rest.
+    - That's plenty. Put your feet up.
+    - Your day has a place now, and you can leave it there.
+    - You did what you came to do.
+- **action:**
+  - Find where to start
+  - Your answers are kept. Pick up where you stopped.
+  - A few short questions. You can skip nearly all of them.
+  - Keep going
+  - Begin
+  - Your next lesson
+  - You're part of the way through. Pick up where you stopped.
+  - A short lesson, about {minutes} minutes.
+  - Keep going
+  - Start the lesson
+  - Look back on today
+  - What came in, what went out, how it felt. One tap on a quiet day.
+  - Look back
+  - Write about yesterday
+  - It's still open today, if you'd like to.
+  - Open yesterday
+  - Some things you were waiting on
+  - Still thinking about it: {item}
+  - Something you were waiting on
+  - You gave yourself time. Now you can decide, or wait longer.
+  - Look at them
+  - Decide
+  - Some Maybe boxes are ready
+  - Your Maybe box: {item}
+  - A Maybe box is ready
+  - One question for each: did you need anything from it?
+  - One question: did you need anything from it?
+  - See the boxes
+  - Open the question
+  - Has your let-go pile left?
+  - {From: {item}.}{way}
+  - Your monthly check
+  - Five short questions about how things are at home. There's no score.
+  - Start the check
+  - Nothing you need to do
+  - Your look-back will be here tonight.
+  - Done for today
+  - There's nothing else you need to do. Rest counts too.
+- **let go:**
+  - **left:** It has left
+  - **tomorrow:** Ask me tomorrow
+  - **kept:** I'm keeping it
+  - **said:**
+    - **left:** Written down: it has left.
+    - **tomorrow:** Clearing will ask again tomorrow.
+    - **kept:** It stays. You decided.
+  - **undo:** Undo
+- **more title:** If you'd like to do more
+- **help now:**
+  - **title:** Right now
+  - **items:**
+    - **tempted:**
+      - **title:** Something is tempting me
+      - **detail:** Take a Pause before you decide
+    - **sort:**
+      - **title:** I want to sort a small area
+      - **detail:** One spot, a few minutes
+    - **stuck:**
+      - **title:** I'm stuck on one thing
+      - **detail:** Find a thought that helps
+- **visitors:**
+  - {first} and others
+  - {first} and {second}
+  - {who}{who} came by the clearing
+- **help:** Help
+- **links:**
+  - **tools:** All tools
+  - **settings:** Settings
+- **suggestion:**
+  - Something on your safety list still needs a look.
+  - Your look-backs show things coming in on several days lately.
+  - A few times lately, there wasn't a spot for something new.
+  - Your last two sorts felt hard. Smaller spots, more often, may feel easier.
+  - Would you like to change your roadmap?
+  - {reason} You could put this first: {habit}.
+  - Put it first
+  - Leave it as it is
+  - Done. First on your roadmap: {habit}.
+
+## Pieces used inside the lines above
+
+- It was going to be donated.
+- It was going to someone else.
+- It was going in the recycling.
+- It was going in the trash.
+- It was going to be sold.
+- It was going back.
+- Today's step: one Pause
+- If something tempts you, start here before you decide. You can still take it.
+- Start a Pause
+- Today's step: one small area
+- A bag, a shelf or a corner. Ten minutes, and you can stop sooner.
+- Pick an area
+- Today's step: a spot for one thing
+- Pick one thing you're keeping and choose where it lives.
+- Open your room
+- Today's step: a clear way
+- Look at one door, path or heater. Moving things aside is enough.
+- Open the safety list

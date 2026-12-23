@@ -48,7 +48,7 @@ export const notebookWords = {
     help: "A photo and a sentence can hold what a thing means to you, whether the thing stays or goes.",
     add: "Add a memory",
     itemLabel: "What is it?",
-    itemPlaceholder: "For example, Mom's pan",
+    itemPlaceholder: "Such as Mom's pan",
     sentenceLabel: "One sentence about it",
     sentencePlaceholder: "For example, soup every Sunday, windows steamed up",
     missing: "Add a photo or a few words to save this.",

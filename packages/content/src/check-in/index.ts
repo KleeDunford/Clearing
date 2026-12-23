@@ -107,7 +107,7 @@ export const checkInWords = {
   intro: {
     title: "How has this month been?",
     body: "Five questions about the last month. There are no right answers and there is no score. Over time, you can see what is changing.",
-    privacy: "Your answers stay on this device unless you turn on backup.",
+    privacy: "Your answers stay on this device unless you back them up.",
     stop: "You can stop at any time and come back to it.",
     button: "Start",
   },
@@ -135,9 +135,9 @@ export const checkInWords = {
   /** On a reason from `checkInWorry`. Offered beside "Done", never in its place. */
   help: {
     title: "You don't have to carry this alone",
-    distress: "It sounds like this has been weighing on you. Talking to someone can help.",
-    life: "It sounds like daily life has been hard. There are people who help with this at home.",
-    both: "It sounds like this has been weighing on you and getting in the way of daily life. There are people to talk to, and people who help with this at home.",
+    distress: "Your answers say this has been heavy lately. Talking to someone can help.",
+    life: "Your answers say daily life has been hard. There are people who help with this at home.",
+    both: "Your answers say this has been heavy, and it gets in the way of daily life. There are people to talk to, and people who help with this at home.",
     button: "See who can help",
   },
   trend: {

@@ -1,0 +1,119 @@
+# The monthly check
+
+The words are in `packages/content/src/check-in`. This page is made from them by `pnpm copy`, so change them there.
+
+## Check in words
+
+- **title:** Monthly check
+- **due:**
+  - **title:** Your monthly check
+  - **detail:** Five questions, about two minutes
+- **intro:**
+  - **title:** How has this month been?
+  - **body:** Five questions about the last month. There are no right answers and there is no score. Over time, you can see what is changing.
+  - **privacy:** Your answers stay on this device unless you back them up.
+  - **stop:** You can stop at any time and come back to it.
+  - **button:** Start
+- **resume:**
+  - **body:** You stopped part of the way through. You can go on from there, or start over.
+  - **carry on:** Go on from there
+  - **start over:** Start over
+  - **title:** You started this check {started on}
+- **questions:**
+  - **space:**
+    - **name:** Room to live in
+    - **question:** This past month, how much room to live did your home give you?
+    - **answers:**
+      - **0:** Plenty. I use my rooms the way I like.
+      - **1:** Enough, with a few tight spots.
+      - **2:** About half of it works for me.
+      - **3:** Not much. I work around things most of the day.
+      - **4:** Hardly any. Most rooms are too full to use.
+    - **change:**
+      - **easier:** You have more room to live in than in {since}.
+      - **same:** Your room to live in is about the same as in {since}.
+      - **harder:** You have less room to live in than in {since}.
+  - **letting go:**
+    - **name:** Letting go
+    - **question:** When you thought about letting something go, how did it feel?
+    - **answers:**
+      - **0:** Mostly fine.
+      - **1:** A small tug, and then it passed.
+      - **2:** Hard, but some of the time I could.
+      - **3:** Very hard. Most of the time I put it off.
+      - **4:** Too hard to try right now.
+    - **change:**
+      - **easier:** Letting go feels easier than in {since}.
+      - **same:** Letting go feels about the same as in {since}.
+      - **harder:** Letting go feels harder than in {since}.
+  - **bringing in:**
+    - **name:** Bringing things in
+    - **question:** How often did something come home that you had no plan or place for?
+    - **answers:**
+      - **0:** Once, or not at all.
+      - **1:** A few times.
+      - **2:** About once a week.
+      - **3:** Several times a week.
+      - **4:** Most days.
+    - **change:**
+      - **easier:** Less comes in without a plan than in {since}.
+      - **same:** About as much comes in without a plan as in {since}.
+      - **harder:** More comes in without a plan than in {since}.
+  - **distress:**
+    - **name:** On your mind
+    - **question:** How heavily did your home and your things sit on your mind?
+    - **answers:**
+      - **0:** Lightly. It rarely came up.
+      - **1:** A little heavy now and then.
+      - **2:** Heavy on some days.
+      - **3:** Heavy on most days.
+      - **4:** Heavy nearly all the time.
+    - **change:**
+      - **easier:** Your home sits lighter on your mind than in {since}.
+      - **same:** Your home sits on your mind about as much as in {since}.
+      - **harder:** Your home sits heavier on your mind than in {since}.
+  - **life:**
+    - **name:** Everyday life
+    - **question:** How often did your things get in the way of cooking, sleeping, seeing people or going out?
+    - **answers:**
+      - **0:** Not at all.
+      - **1:** Once or twice.
+      - **2:** Some weeks more than others.
+      - **3:** Most days, in some way.
+      - **4:** Every day, in many ways.
+    - **change:**
+      - **easier:** Your things get in the way less than in {since}.
+      - **same:** Your things get in the way about as much as in {since}.
+      - **harder:** Your things get in the way more than in {since}.
+- **next:** Next
+- **note:**
+  - **title:** Anything you want to remember about this month?
+  - **label:** A few words
+  - **help:** Optional. For you to read later.
+  - **button:** Save
+- **saved:**
+  - **title:** Saved
+  - **first:** This is your starting point. Clearing will offer the next one in about a month.
+  - **later:** Thank you for taking the time. Your answers are kept here.
+  - **see all:** See it month by month
+  - **button:** Done
+- **help:**
+  - **title:** You don't have to carry this alone
+  - **distress:** Your answers say this has been heavy lately. Talking to someone can help.
+  - **life:** Your answers say daily life has been hard. There are people who help with this at home.
+  - **both:** Your answers say this has been heavy, and it gets in the way of daily life. There are people to talk to, and people who help with this at home.
+  - **button:** See who can help
+- **trend:**
+  - **title:** Month by month
+  - **about:** Each question by itself, from your first check to your latest.
+  - **waiting:** After {1 more monthly check/{more} more monthly checks}, you can see here what has changed.
+  - **small:** Small ups and downs are part of any month, so they count as about the same.
+  - **axis:**
+    - **top:** Easier
+    - **bottom:** Harder
+  - **row:** {date}: {answer}
+- **past:**
+  - **title:** Your checks
+  - **next:** The next one is offered around {on}.
+  - **again:** Do a check now
+  - **change today:** Change today's answers
