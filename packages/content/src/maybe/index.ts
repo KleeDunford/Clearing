@@ -17,6 +17,15 @@ export const maybeWords = {
   title: "Maybe boxes",
   lede: "For things you're not sure about. Close the box, write a date on it, and see if you need it before then.",
   add: "Start a Maybe box",
+  change: "Change it",
+  /** For a box made by mistake. */
+  remove: "Take this box out",
+  confirmRemove: {
+    title: "Take this box out?",
+    body: "It goes from this app, and you won't be asked about it. The real box stays where you put it.",
+    yes: "Take it out",
+    no: "Keep it",
+  },
   dueTitle: "Ready to look at",
   waitingTitle: "Waiting",
   decidedTitle: "Decided",
@@ -35,30 +44,32 @@ export const maybeWords = {
   /** A new box. The Sort session uses the same fields. */
   form: {
     title: "A new Maybe box",
-    labelLabel: "What's in it?",
+    labelLabel: "What do you want to call it?",
     labelPlaceholder: "For example, spare cables",
     whereLabel: "Where are you putting it?",
     wherePlaceholder: "For example, top of the hall closet",
     dateLabel: "When do you want to be asked about it?",
     month: "In 30 days",
     ownDate: "Pick a day",
-    dateError: "Pick a day after today.",
-    tip: "Write the date on the outside, big enough to read from the door.",
+    tip: "Write this on the outside, big enough to read from the door.",
     save: "Save the box",
-    saved: "The box is saved. You don't have to think about it until then.",
+    savedTitle: "The box is saved",
+    saved: "You don't have to think about it until then.",
   },
 
   /** The day it comes up. */
   revisit: {
     title: (label: string) => (label ? `Your Maybe box: ${label}` : "Your Maybe box"),
     where: (where: string) => `You put it here: ${where}`,
+    /** On a box whose day hasn't come. */
+    early: "Look at it now",
     neededLabel: "Have you needed anything from it?",
     neededHelp: "Answer before you open it.",
     nextLabel: "What happens to it now?",
     noteLabel: "Anything you noticed?",
     dateLabel: "When do you want to be asked again?",
     save: "Save",
-    missing: "Pick one to finish.",
+    missing: "Pick whichever is closest.",
     notNow: "Not today",
   },
   /** For a link to a box that is not on this device. */
@@ -70,12 +81,26 @@ export const maybeWords = {
   done: "Done",
 };
 
+const daysWaited = ({ journalDate, revisitedAt }: Pick<MaybeBox, "journalDate" | "revisitedAt">) =>
+  revisitedAt === null ? 0 : daysBetween(journalDate, journalDateFor(revisitedAt));
+
+/** One line about a decided box, for the list. */
+export function maybeDecidedLine(box: MaybeBox): string {
+  const days = daysWaited(box);
+  const found = box.neededAnything
+    ? " You used something from it."
+    : days > 1
+      ? ` ${days} days without needing it.`
+      : "";
+  return `${maybeWords.outcome[box.outcome ?? "letGo"]}.${found}`;
+}
+
 /** What they found out, said plainly. Keeping it and letting it go are both answers. */
 export function maybeFinish(
   box: Pick<MaybeBox, "outcome" | "neededAnything" | "journalDate" | "revisitedAt" | "revisitOn">,
 ): { title: string; body: string } {
-  const { outcome, neededAnything, journalDate, revisitedAt, revisitOn } = box;
-  const days = revisitedAt === null ? 0 : daysBetween(journalDate, journalDateFor(revisitedAt));
+  const { outcome, neededAnything, revisitOn } = box;
+  const days = daysWaited(box);
   const without =
     days > 1 ? `You went ${days} days without needing it` : "You haven't needed anything from it";
   if (outcome === "waitMore")

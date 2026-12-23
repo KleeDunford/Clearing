@@ -121,7 +121,9 @@ export function sortSteps(draft: SortDraft): SortStep[] {
 }
 
 export const sortStep = (draft: SortDraft): SortStep => stepOf(draft.trail);
-export const sortProgress = (draft: SortDraft): number => progressOf(sortSteps(draft), draft.trail);
+/** Out of every step there could be, so naming a pile never moves it backward. */
+export const sortProgress = (draft: SortDraft): number =>
+  progressOf(sortSteps({ ...draft, piles: ["letGo", "maybe"] }), draft.trail);
 
 /**
  * The guess is the one answer a session needs: without it there is nothing to compare. The plan and

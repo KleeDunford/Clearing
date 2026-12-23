@@ -2,7 +2,7 @@
  * The Maybe box (S7): "not sure yet" things go in a real box with a date. On the date the app asks
  * once whether anything was needed from it. Whatever the answer, it is the person's own evidence.
  */
-import { list, put } from "../data";
+import { list, put, remove } from "../data";
 import { addDays, isDateKey, journalDateFor } from "../time";
 import type { Change, Data, DateKey, Id, MaybeBox, Ms } from "../types";
 
@@ -90,3 +90,10 @@ export function revisitMaybeBox(data: Data, id: Id, answer: MaybeAnswer, now: Ms
     }),
   ];
 }
+
+/**
+ * Takes out a box made by mistake. The session it came from keeps its own record: nothing about
+ * the practice, or what it earned, changes.
+ */
+export const deleteMaybeBox = (data: Data, id: Id): Change[] =>
+  data.maybeBoxes[id] ? [remove("maybeBoxes", id)] : [];

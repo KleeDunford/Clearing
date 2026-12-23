@@ -32,8 +32,8 @@ export const categoryLabels: Labels<SortCategory> = {
 };
 export const pileLabels: Labels<SortPile> = {
   keep: { label: "Keep", detail: "It has a place to live." },
-  letGo: { label: "Let go", detail: "Donate, give, recycle or throw out." },
-  maybe: { label: "Maybe", detail: "Not sure yet. It goes in a box with a date." },
+  letGo: { label: "Let go", detail: "Donate, give, recycle or trash." },
+  maybe: { label: "Maybe", detail: "Not sure yet. A box with a date." },
 };
 export const wayLabels: Labels<WayOut> = {
   donate: { label: "Donate it" },
@@ -89,26 +89,23 @@ export const sortWords = {
     areaPlaceholder: "For example, the kitchen drawer",
     roomLabel: "Which room is it in?",
     categoryLabel: "What kind of things?",
+    change: "Change",
     minutesLabel: "About how long?",
     anyKind: "That's an idea, not a rule. Pick whatever suits you today.",
   },
   guess: {
-    title: "How uncomfortable will it be?",
-    help: "Take a guess. Afterward, you can see how close it was.",
+    title: "Guess how it will feel",
+    help: "How uncomfortable will it be? Afterward, you can see how close you were.",
     ratingLabel: "Your guess",
     low: "not at all",
     high: "the most I can imagine",
     missing: "Pick a number to start. A rough guess is fine.",
     next: "Start sorting",
   },
+  /** Up for ten minutes or more, and read from a step away. */
   sorting: {
     title: "One thing at a time",
-    steps: [
-      "Pick up one thing. The easiest one you can see is a good start.",
-      "Decide: keep, let go or maybe.",
-      "Put it in its pile, and pick up the next.",
-    ],
-    pilesTitle: "The piles",
+    how: "Pick up the easiest thing you can see. Which pile?",
     tipsTitle: "If it helps",
     tips: [
       "For each thing you keep, ask where it will live.",
@@ -116,24 +113,31 @@ export const sortWords = {
       "If you go around in circles on something, it's a Maybe. Put it in the box and move on.",
       "Feeling bad for a while is normal. It tends to rise, and then ease.",
     ],
-    timeLabel: "Time so far",
     timeSpoken: (minutes: number) =>
       minutes < 1
         ? "Less than a minute so far"
         : `${minutes} ${minutes === 1 ? "minute" : "minutes"} so far`,
-    pauseTime: "Pause the time",
-    startTime: "Start the time again",
+    pausedAt: (minutes: number) =>
+      minutes < 1 ? "Paused" : `Paused at ${minutes} ${minutes === 1 ? "minute" : "minutes"}`,
+    pauseTime: "Pause",
+    startTime: "Start again",
     /** Appears quietly once the planned time has gone by. No sound. */
     timeReached: "You've done the time you picked. Stop here, or keep going if you want to.",
-    anyTime: "You can stop at any point. A short session counts the same as a long one.",
     stuck: "I'm stuck on one thing",
     done: "I'm done sorting",
+    tooMuch: {
+      open: "It's too much right now",
+      title: "You can stop here",
+      body: "Put down whatever is in your hand. Nothing else has to be decided today, and stopping now counts the same as finishing.",
+      stop: "Stop for today",
+      stay: "Wait a minute, then go on",
+    },
   },
   after: {
     title: "How was it?",
-    help: "Think back to the hardest moment, then notice how you are now.",
-    peakLabel: "How uncomfortable was the hardest moment?",
-    endLabel: "How uncomfortable is it right now?",
+    help: "How uncomfortable did it get, and how is it now?",
+    peakLabel: "The hardest moment",
+    endLabel: "Right now",
     low: "not at all",
     high: "the most I can imagine",
     pilesLabel: "Which piles do you have? Pick any that fit.",
@@ -142,18 +146,24 @@ export const sortWords = {
     stillHard: "That's a lot to be feeling. Take your time. There's help here if you want it.",
     helpLink: "See ways to get help",
   },
+  /** On the drawing of the guess against what happened. */
+  gap: {
+    guess: "Your guess",
+    hardest: "Hardest moment",
+    now: "Right now",
+  },
   notes: {
     title: "What did you notice?",
-    help: "A few words for later. Skip it if you're tired.",
+    /** Under the drawing, over the questions. */
+    intro: "A few words for later. Skip it if you're tired.",
     hardestLabel: "What was hardest?",
     hardestPlaceholder: "For example, the blue bowl",
     easierLabel: "What was easier than you expected?",
     easierPlaceholder: "For example, the odd socks",
     beliefsLabel: "What made it hard? Pick any that fit.",
-    helpedLabel: "Did one of these thoughts help?",
   },
   plan: {
-    title: "Where does the let-go pile go?",
+    title: "The let-go pile",
     help: "A pile by the door has a way of coming back in. Pick how it leaves, and when.",
     wayLabel: "How does it leave?",
     whenLabel: "When?",
@@ -161,12 +171,11 @@ export const sortWords = {
     tomorrow: "Tomorrow",
     week: "In a week",
     ownDate: "Pick a day",
-    dateError: "Pick a day, or choose no plan for now.",
     next: "Save the plan",
     skip: "No plan for now",
   },
   maybe: {
-    title: "Give the Maybe box a date",
+    title: "The Maybe box",
     help: "Close it, write the date on it, and put it out of the way. You'll be asked about it once, on that day.",
     next: "Save the box",
     skip: "No box this time",

@@ -1,0 +1,137 @@
+import { addDays, maybeRevisitDate, revisitMaybeBox } from "@clearing/core";
+import type { DateKey, MaybeAnswer, MaybeBox } from "@clearing/core";
+import { maybeFinish, maybeWords, neededLabels, nextLabels } from "@clearing/content/maybe";
+import { flowWords, toOptions } from "@clearing/content/pause";
+import { useState } from "react";
+import { Button, ChoiceList, Field, Flow, T } from "@/components";
+import { Spot } from "@/components/art";
+import { Enter, Settle } from "@/components/motion";
+import { commit, store, useToday } from "@/data";
+import { now } from "@/services/clock";
+import { DateChoice } from "./date-choice";
+
+const words = maybeWords.revisit;
+type Step = "needed" | "next" | "finish";
+
+/**
+ * The day a box comes up. First what they already know without opening it, then what happens to it.
+ * Nothing is saved before the end, and leaving earlier leaves the box as it was.
+ */
+export function Look({
+  box,
+  onChange,
+  onLeave,
+}: {
+  box: MaybeBox;
+  onChange: () => void;
+  onLeave: () => void;
+}) {
+  const today = useToday();
+  const [step, setStep] = useState<Step>("needed");
+  const [asked, setAsked] = useState(false);
+  const [needed, setNeeded] = useState<"no" | "yes" | null>(null);
+  const [next, setNext] = useState<MaybeAnswer["next"] | null>(null);
+  const [until, setUntil] = useState<DateKey>(maybeRevisitDate(today));
+  const [note, setNote] = useState(box.note);
+
+  const go = (to: Step) => {
+    setAsked(false);
+    setStep(to);
+  };
+  const save = () => {
+    if (!needed || !next) return setAsked(true);
+    const answer = { needed: needed === "yes", next, revisitOn: until, note };
+    void commit(revisitMaybeBox(store.getData(), box.id, answer, now()));
+    go("finish");
+  };
+  const missing = asked ? (
+    <T center accessibilityLiveRegion="polite">
+      {words.missing}
+    </T>
+  ) : null;
+
+  if (step === "needed")
+    return (
+      <Flow
+        step={step}
+        progress={0}
+        onBack={onLeave}
+        action={{ icon: "edit-2", label: maybeWords.change, onPress: onChange }}
+        title={words.title(box.label)}
+        help={box.where ? words.where(box.where) : undefined}
+        footer={
+          <>
+            {missing}
+            <Button label={flowWords.next} onPress={() => (needed ? go("next") : setAsked(true))} />
+            <Button kind="quiet" label={words.notNow} onPress={onLeave} />
+          </>
+        }
+      >
+        <Spot name="box" size={120} />
+        <T as="heading">{words.neededLabel}</T>
+        <T tone="inkSoft">{words.neededHelp}</T>
+        <ChoiceList
+          label={words.neededLabel}
+          options={toOptions(neededLabels)}
+          value={needed}
+          onChange={setNeeded}
+        />
+      </Flow>
+    );
+
+  if (step === "next")
+    return (
+      <Flow
+        step={step}
+        progress={0.5}
+        onBack={() => go("needed")}
+        onClose={onLeave}
+        title={words.nextLabel}
+        footer={
+          <>
+            {missing}
+            <Button label={words.save} onPress={save} />
+          </>
+        }
+      >
+        <ChoiceList
+          label={words.nextLabel}
+          options={toOptions(nextLabels)}
+          value={next}
+          onChange={setNext}
+        />
+        {next === "waitMore" ? (
+          <Enter style={{ gap: 12 }}>
+            <T as="label">{words.dateLabel}</T>
+            <DateChoice
+              label={words.dateLabel}
+              choices={[{ value: maybeRevisitDate(today), label: maybeWords.form.month }]}
+              ownLabel={maybeWords.form.ownDate}
+              min={addDays(today, 1)}
+              value={until}
+              onChange={setUntil}
+            />
+          </Enter>
+        ) : null}
+        <Field label={words.noteLabel} value={note} onChangeText={setNote} multiline />
+      </Flow>
+    );
+
+  const { title, body } = maybeFinish(box);
+  return (
+    <Flow
+      step={step}
+      progress={1}
+      onClose={onLeave}
+      above={
+        <Settle>
+          <Spot name="box" size={140} />
+        </Settle>
+      }
+      title={title}
+      footer={<Button label={maybeWords.done} onPress={onLeave} />}
+    >
+      <T>{body}</T>
+    </Flow>
+  );
+}

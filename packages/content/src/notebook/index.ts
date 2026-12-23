@@ -18,6 +18,14 @@ export const photoWords = {
   unreadable: "That photo couldn't be added. You can try another, or go on without one.",
 };
 
+/** Asked when a page they were writing on is closed before it is saved: here, and for a Maybe box. */
+export const unsavedWords = {
+  title: "Leave without saving?",
+  body: "What you wrote on this page will be gone.",
+  leave: "Leave without saving",
+  stay: "Keep writing",
+};
+
 const confirmDelete = {
   title: "Take this out?",
   body: "It will be gone from your notebook. You can't undo this.",
@@ -33,6 +41,8 @@ export const notebookWords = {
   save: "Save",
   cancel: "Cancel",
   remove: "Take it out",
+  /** Under a long list, for the next few. */
+  older: "Turn to older pages",
   confirmDelete,
 
   memories: {
