@@ -49,16 +49,19 @@ const ICON = 0.84;
 // Android cuts the icon to a shape of its own: what matters stays inside the middle two thirds.
 const SAFE = 0.62;
 
+/** As large as the sharpest Android phone draws them: 108 points for an icon, 180 as it opens. */
+const [ANDROID, SPLASH] = [432, 720];
+
 const images = [
   { name: "icon", size: 1024, body: wood + scaled(ICON, small(artDark)), solid: true },
   { name: "store-icon", size: 512, body: wood + scaled(ICON, small(artDark)), solid: true },
-  { name: "android-icon-foreground", size: 1024, body: scaled(SAFE, small(artDark)) },
-  { name: "android-icon-background", size: 1024, body: wood, solid: true },
-  { name: "android-icon-monochrome", size: 1024, body: scaled(SAFE, plain("#FFFFFF")) },
+  { name: "android-icon-foreground", size: ANDROID, body: scaled(SAFE, small(artDark)) },
+  { name: "android-icon-background", size: ANDROID, body: wood, solid: true },
+  { name: "android-icon-monochrome", size: ANDROID, body: scaled(SAFE, plain("#FFFFFF")) },
   // Android shows this one as a flat shape, whatever its colour.
   { name: "notification-icon", size: 96, body: scaled(1, plain("#FFFFFF")) },
-  { name: "splash-icon", size: 1024, body: small(artLight) },
-  { name: "splash-icon-dark", size: 1024, body: small(artDark) },
+  { name: "splash-icon", size: SPLASH, body: small(artLight) },
+  { name: "splash-icon-dark", size: SPLASH, body: small(artDark) },
   {
     // At 16 pixels only two trees and the light between them are left.
     name: "favicon",
