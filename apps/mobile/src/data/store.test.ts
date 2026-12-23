@@ -153,6 +153,15 @@ test("after erasing, nothing old comes back and nothing new is lost", async () =
   expect(texts(await opened())).toEqual(["new"]);
 });
 
+test("once another tab has erased everything, nothing that was on its way is saved", async () => {
+  const store = await opened();
+  void store.commit([put("ownWords", words("half-written"))]);
+  store.stopSaving();
+  await store.commit([put("ownWords", words("as the page closes"))]);
+  expect(await kept("half-written")).toBeNull();
+  expect(await kept("as the page closes")).toBeNull();
+});
+
 test("erasing that fails gives everything back, and what was written since", async () => {
   const store = await opened();
   await store.commit([put("ownWords", words("old"))]);

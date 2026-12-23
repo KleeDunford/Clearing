@@ -39,6 +39,8 @@ export function followErase() {
   if (Platform.OS !== "web") return;
   // A browser tells every tab but the one that made the change.
   window.addEventListener("storage", ({ key, newValue }) => {
-    if (key === META_KEY && newValue === null) window.location.reload();
+    if (key !== META_KEY || newValue !== null) return;
+    store.stopSaving();
+    window.location.reload();
   });
 }

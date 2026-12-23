@@ -46,7 +46,13 @@ jest.mock("expo-notifications", () => ({
   cancelAllScheduledNotificationsAsync: async () => mockPhone.held.clear(),
 }));
 const mockNavigate = jest.fn();
-jest.mock("expo-router", () => ({ router: { navigate: (to: string) => mockNavigate(to) } }));
+const mockDismissTo = jest.fn();
+jest.mock("expo-router", () => ({
+  router: {
+    navigate: (to: string) => mockNavigate(to),
+    dismissTo: (to: string) => mockDismissTo(to),
+  },
+}));
 
 const words = {
   title: "Clearing",
@@ -213,8 +219,9 @@ test("a tap opens tonight's look-back, or last night's the next morning", async 
   expect(mockNavigate).toHaveBeenLastCalledWith("/reflect/2027-01-04");
   mockPhone.tap(tapOn("reminder/2026-12-20/1/1"));
   expect(mockNavigate).toHaveBeenLastCalledWith(`/reflect/${tonight}`);
+  // Today itself, and not a second one on top of a page that was left open.
   mockPhone.tap(tapOn(`nudge/${tonight}/1/1`));
-  expect(mockNavigate).toHaveBeenLastCalledWith("/");
+  expect(mockDismissTo).toHaveBeenLastCalledWith("/");
 });
 
 test("the tap that opened the app is answered once, though it arrives twice", async () => {

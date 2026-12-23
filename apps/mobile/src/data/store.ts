@@ -90,6 +90,13 @@ export function createStore() {
       return flush();
     },
     retry: flush,
+    /**
+     * Another tab has erased everything, and this one is about to start again. A page that keeps
+     * what is on it as it closes mustn't put it back.
+     */
+    stopSaving() {
+      state = { ...state, durable: false };
+    },
     async erase() {
       const { data } = state;
       const waiting = unsaved;
