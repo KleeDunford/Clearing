@@ -1,4 +1,3 @@
-import { reframeWords } from "@clearing/content/reframes";
 import type { Belief, ReframeCard } from "@clearing/core";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
@@ -6,6 +5,7 @@ import { T, Taped, Written } from "@/components";
 import { Spot } from "@/components/art";
 import type { SpotName } from "@/components/art";
 import { font, radius, space, useTheme } from "@/theme";
+import { FROM } from "./thoughts";
 import type { Thought } from "./thoughts";
 
 /** One drawing for each thing that makes it hard. */
@@ -20,13 +20,6 @@ const cardArt = (card: ReframeCard, about: readonly Belief[]): SpotName =>
   card.first
     ? "keep"
     : beliefArt[card.beliefs.find((b) => about.includes(b)) ?? card.beliefs[0] ?? "control"];
-
-const FROM = {
-  own: reframeWords.ownTitle,
-  rule: reframeWords.ruleTitle,
-  why: reframeWords.whyTitle,
-  evidence: reframeWords.evidenceTitle,
-} as const;
 
 /**
  * One thought, and as much paper as it has words. A card of the app's is a white card. Something

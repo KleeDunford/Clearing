@@ -1,10 +1,9 @@
-import { ownEvidence, ownReframes, sortReframes } from "@clearing/core";
+import { sortReframes } from "@clearing/core";
 import type { Belief, Id, SortDraft } from "@clearing/core";
 import { kitWords } from "@clearing/content/kit";
 import { toOptions } from "@clearing/content/pause";
 import {
   beliefLabels,
-  evidenceLine,
   REFRAME_CARDS,
   reframeWords,
   twoSidesWords,
@@ -17,6 +16,7 @@ import { Button, Line, Lines, LinkRow, Sheet, T, Written } from "@/components";
 import { StepSwap } from "@/components/motion";
 import { store, useToday } from "@/data";
 import { gap, space } from "@/theme";
+import { FROM, theirThoughts } from "../reframes/thoughts";
 import { CarefulWith } from "../safety/careful-with";
 
 const { sorting, stuck } = sortWords;
@@ -26,6 +26,8 @@ interface Thought {
   card: Id | null;
   key: string;
   from?: string;
+  /** Words they wrote themselves. */
+  own?: boolean;
   title?: string;
   body: string;
 }
@@ -77,22 +79,26 @@ export function HelpSheet({
       ? []
       : [
           KEEP,
-          ...ownReframes(data, beliefs).map((w) => ({
-            card: null,
-            key: w.id,
-            from: reframeWords.ownTitle,
-            body: w.text,
-          })),
-          ...ownEvidence(data, today, "sort").map((e) => ({
-            card: null,
-            key: e.kind,
-            from: reframeWords.evidenceTitle,
-            body: evidenceLine(e),
-          })),
+          ...theirThoughts(data, today, "sort", beliefs).flatMap((t) =>
+            t.kind === "card"
+              ? []
+              : [
+                  {
+                    card: null,
+                    key: t.id,
+                    from: FROM[t.kind],
+                    own: t.kind !== "evidence",
+                    body: t.text,
+                  },
+                ],
+          ),
           ...sortReframes(REFRAME_CARDS, data, {
             category: draft.category,
             beliefs: belief ? beliefs : draft.beliefs,
-          }).map((c) => ({ card: c.id, key: c.id, title: c.title, body: c.body })),
+          })
+            // KEEP says it in the words of a sort.
+            .filter((c) => !c.first)
+            .map((c) => ({ card: c.id, key: c.id, title: c.title, body: c.body })),
         ];
   const thought = thoughts.find((t) => !seen.includes(t.key));
 
@@ -186,7 +192,7 @@ function Help({ onStuck }: { onStuck: () => void }) {
   );
 }
 
-function OneThought({ thought: { from, title, body } }: { thought: Thought }) {
+function OneThought({ thought: { from, own, title, body } }: { thought: Thought }) {
   return (
     <View style={styles.thought}>
       {from ? (
@@ -195,7 +201,7 @@ function OneThought({ thought: { from, title, body } }: { thought: Thought }) {
         </T>
       ) : null}
       {title ? <T as="heading">{title}</T> : null}
-      {from === reframeWords.ownTitle ? <Written>{body}</Written> : <T>{body}</T>}
+      {own ? <Written>{body}</Written> : <T>{body}</T>}
     </View>
   );
 }

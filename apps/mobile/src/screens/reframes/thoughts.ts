@@ -1,4 +1,4 @@
-import { evidenceLine, REFRAME_CARDS } from "@clearing/content/reframes";
+import { evidenceLine, REFRAME_CARDS, reframeWords } from "@clearing/content/reframes";
 import {
   isForAnyone,
   ownEvidence,
@@ -19,6 +19,14 @@ export type Thought =
   /** What their own notes show. */
   | { kind: "evidence"; id: Id; text: string }
   | { kind: "card"; id: Id; card: ReframeCard };
+
+/** Where something of their own comes from, over the words. */
+export const FROM = {
+  own: reframeWords.ownTitle,
+  rule: reframeWords.ruleTitle,
+  why: reframeWords.whyTitle,
+  evidence: reframeWords.evidenceTitle,
+} as const;
 
 /** Enough to be heard, and few enough that a new thought is never far away. */
 const MOST_OF_THEIRS = 2;
