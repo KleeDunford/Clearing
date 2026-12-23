@@ -29,6 +29,8 @@ Checked on 2026-12-23 by an AI agent for B1, using web search and public pages. 
 
 No app called exactly "Clearing" was found in health, wellness or decluttering.
 
+**The nearest app by purpose** is [Unburied: Hoarding Support](https://apps.apple.com/app/id6790533679), a free iPhone app from 2026: lessons, daily check-ins, a private journal, and conversations with other people who hoard. Its name is nothing like ours. It says "hoarding" openly, which makes it easier to find and harder to have on a phone someone else might see.
+
 ### The trademark to look up first
 
 THE CLEARING (Reg. 4489201) covers "mental health services" and "clinical mental health counseling services". A self-help app for people who struggle with letting go is near enough that a lawyer should judge it. Two things suggest it may no longer be live:
@@ -36,7 +38,7 @@ THE CLEARING (Reg. 4489201) covers "mental health services" and "clinical mental
 - US registrations have to be [renewed every ten years](https://www.uspto.gov/trademarks/maintain/keeping-your-registration-alive), so this one was due by February 2024, or August 2024 with the grace period. The copy that was read, from October 2026, shows nothing filed after February 2020.
 - The treatment center that used the name is listed as [temporarily closed](https://recovery.com/the-clearing-washington/).
 
-Neither settles it. **Looking up serial number 85713932 in the USPTO's status search takes a minute and answers it.**
+Neither settles it, and a name still in use can have some protection in the US even after its registration ends. **Looking up serial number 85713932 in the USPTO's status search takes a minute and answers it.**
 
 ## Domains, by search only
 

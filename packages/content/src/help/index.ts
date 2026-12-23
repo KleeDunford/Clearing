@@ -73,7 +73,7 @@ const emergency: HelpResource = {
 const lifeline: HelpResource = {
   id: "988",
   name: "988 Lifeline",
-  what: "Someone to talk to about suicide, or any time it all feels like too much.",
+  what: "Someone to talk to about suicide, or about anything that feels too heavy right now.",
   note: "Free and private, day and night. In English and Spanish.",
   actions: [
     { kind: "call", label: "Call 988", spoken: "Call 9 8 8", href: "tel:988" },
@@ -124,11 +124,11 @@ const crisisTextLine: HelpResource = {
   checkedOn: CHECKED,
 };
 
-/** There is no national number for this. The source is one city's program, as an example. */
+/** There is no national number for this. What each department offers differs, so the words say "some". */
 const fireDepartment: HelpResource = {
   id: "fire-department",
   name: "Your local fire department",
-  what: "Some will visit for free, look for dangers with you and help with smoke alarms.",
+  what: "Some put up smoke alarms for free. Some will also visit and look for dangers with you.",
   note: "Use their everyday number, not 911. You can ask first what happens if they find a problem.",
   actions: [
     web(
@@ -136,7 +136,7 @@ const fireDepartment: HelpResource = {
       "https://usfa.fema.gov/prevention/home-fires/at-risk-audiences/hoarding",
     ),
   ],
-  source: "https://www.portland.gov/fire/your-safety/home-fire-safety-assessment-program",
+  source: "https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/",
   checkedOn: CHECKED,
 };
 
@@ -167,7 +167,7 @@ const legalAid: HelpResource = {
   id: "legal-aid",
   name: "LawHelp",
   what: "Free legal help from nonprofits, listed by state.",
-  note: "Each office decides who it can help. If you have a court date, tell them first.",
+  note: "Each office decides who it can help. If you have a court date, tell them that first.",
   actions: [web("Find free legal help", "https://www.lawhelp.org/find-help")],
   source: "https://www.lawhelp.org/find-help",
   checkedOn: CHECKED,
@@ -181,8 +181,8 @@ const housingCounselor: HelpResource = {
   actions: [
     {
       kind: "call",
-      label: "Call 800-569-4287",
-      spoken: "Call 8 0 0, 5 6 9, 4 2 8 7",
+      label: "Call 1-800-569-4287",
+      spoken: "Call 1, 8 0 0, 5 6 9, 4 2 8 7",
       href: "tel:+18005694287",
     },
     web("Find one near you", "https://www.consumerfinance.gov/find-a-housing-counselor/"),
@@ -262,8 +262,8 @@ const familyGuide: HelpResource = {
 const namiFamily: HelpResource = {
   id: "nami-family",
   name: "NAMI Family Caregiver HelpLine",
-  what: "Someone for you to talk to, when you care for a person who is struggling.",
-  note: "Free and private. Monday to Friday, 10 am to 10 pm Eastern time. When you call, press 4.",
+  what: "Someone for you to talk to, when a person you care about is struggling.",
+  note: "Run by the National Alliance on Mental Illness. Free and private. Monday to Friday, 10 am to 10 pm Eastern time. When you call, press 4.",
   actions: [
     {
       kind: "call",
@@ -294,7 +294,7 @@ const findAHelpline: HelpResource = {
 const animalHelp: HelpResource = {
   id: "aspca",
   name: "ASPCA: when there are too many animals",
-  what: "What to look for, and who to call.",
+  what: "Written for someone worried about another person's animals: what to look for, and who to call.",
   actions: [web("Read the guide", "https://www.aspca.org/helping-people-pets/animal-hoarding")],
   source: "https://www.aspca.org/helping-people-pets/animal-hoarding",
   checkedOn: CHECKED,
@@ -318,13 +318,13 @@ const sections: HelpSection[] = [
     id: "hardTime",
     title: "I'm having a very hard time",
     intro:
-      "If you're thinking about ending your life, or tonight feels like too much, talk to someone now. You don't have to be sure it's serious enough.",
+      "If you're thinking about ending your life, or it all feels like too much, talk to someone now. You don't have to be sure it's serious enough.",
     resources: [lifeline, crisisTextLine],
   },
   {
     id: "home",
     title: "My home isn't safe",
-    intro: "Safe comes first. It doesn't have to look any particular way.",
+    intro: "Safe comes first. Your home doesn't have to look any particular way.",
     tips: [
       "Clear one path from where you sleep to a door that opens.",
       "Keep things at least 3 feet from the stove and from heaters.",
@@ -336,10 +336,10 @@ const sections: HelpSection[] = [
     id: "housing",
     title: "I might lose my home",
     intro:
-      "A letter from a landlord, a court or the city is a reason to call someone, and it is easier early. You don't have to fix the home before you call.",
+      "A letter from a landlord, a court or the city is a good reason to call someone, and it's easier early. You don't have to fix the home before you call.",
     tips: [
       "Look for a date in the letter. If it's from a court, answer by that date, even if the home isn't ready.",
-      "You can ask for more time. In the US, hoarding can count as a disability, and landlords often have to make fair changes for one, such as more time to clear a room.",
+      "You can ask for more time. In the US, hoarding can count as a disability, and a landlord may have to give more time to someone who has one.",
       "Ask in writing, and keep a copy or a photo of what you send.",
     ],
     resources: [legalAid, housingCounselor, twoOneOne],
@@ -401,7 +401,7 @@ export const help = {
   intro: "People who can help, and how to reach them.",
   /** True because the screen saves nothing. Keep it that way. */
   privacy:
-    "Clearing doesn't keep a record of what you open here. Calls and texts still show in your phone's own history.",
+    "Clearing doesn't keep a record of what you open here. Calls, texts and websites can still show in your phone's own history.",
   jumpTitle: "What do you need?",
   sections,
   outsideUS: {
@@ -420,7 +420,7 @@ export const help = {
   notCare:
     "Clearing is self-help. It isn't medical care and doesn't replace it. For decisions about your health, talk to a doctor or therapist.",
   checked:
-    "We checked these numbers and links on December 23, 2026. If one doesn't work, call 211.",
+    "We looked up these numbers and links on December 23, 2026. If one has changed, call 211 and ask.",
   /** When the device has no phone, or nothing opens. */
-  cantOpen: "That didn't open on this device. You can use the number or name on any phone.",
+  cantOpen: "That didn't open on this device. You can use the number or address on another one.",
 };

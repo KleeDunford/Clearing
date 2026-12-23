@@ -4,14 +4,14 @@
 - **Three results matter most:** in a randomized trial close to what we are building, only 13% finished the course and clutter improved no more than on a waiting list (F13); arguing with a thought worked no better than noticing it (F22); and past suicidal thoughts were common enough that Help must always be near (F24).
 - **Still open:** seven references nobody here has read, no phone number has been dialed, and Clearing itself is untested. The app should go on saying so.
 
-Checked on 2026-12-23 by an AI agent, for A1 in `docs/design/system.md`. The corrected findings are in `evidence.md`; this file says what changed and why. Pages were read through a tool that fetches a page and answers questions about it, often from a stored copy. **Read the page itself before quoting anything word for word or using a number in public.**
+Checked on 2026-12-23 by an AI agent, for A1 in `docs/design/system.md`. The same day a second AI agent opened the sources behind most of the numbers again, with questions that didn't mention the first one's figures: C2, C4, C13, C15, C16, C19, C25, C27 to C32, C34, C36, C38, C39, C41, C43, C45, C46 and C48 to C50. The figures held. A few sentences were made more exact, and F26 is new. The corrected findings are in `evidence.md`; this file says what changed and why. Pages were read through a tool that fetches a page and answers questions about it, often from a stored copy. **Read the page itself before quoting anything word for word or using a number in public.**
 
 ## What was wrong, and what is right
 
 | Code | It said | The source says | In the app |
 |---|---|---|---|
 | F2 | 12 studies; more common than OCD. | 11 studies with 12 samples, 53,378 working-age adults, 2.5% (1.7 to 3.6%). The comparison with OCD had no source, so it is gone. | Use no figure. "Many people" is true. |
-| F3 | Starts at 11 to 15. | Between about 10 and 20. About a quarter of older adults in one study dated it after 40. The paper cited for "11 to 15" doesn't say that in its abstract. | Never "since childhood". |
+| F3 | Starts at 11 to 15. | The first signs come between about 10 and 20. About a quarter of older adults in one study dated it after 40. The paper cited for "11 to 15" doesn't say that in its abstract. | Never "since childhood". |
 | F4 | 80 to 90% acquire too much, in clinical samples. | 85% by their own account and 95% by relatives' account, in an internet survey where 93% of those answering were women. Only 7% over-collected free things alone. | Ask about bought and free things together. |
 | F5 | Families rate insight lower than the person does. | More than half of 558 relatives said the person had little or no insight. Taken from a thesis that reports it, because the paper would not open. | Don't try to persuade anyone they have a problem. |
 | F6 | About half have depression. | Between a third and over half in earlier work, 21% in a 2026 clinic study. About 3 in 10 have ADHD. | No figure. Short steps suit both. |
@@ -31,28 +31,21 @@ F1, F7, F8, F10, F15, F18, F19 and F20 held up. Their wording was tightened and 
 | Code | What was found | What it means for the app |
 |---|---|---|
 | F13 | _Making Space_ (2023, 73 people): a 16-session website beat a waitlist on hoarding severity but not on clutter. People did 7 sessions on average; 13% did all 16. A 2026 trial of a prototype app (99 people) found that short daily exercises about personal values beat a waitlist on clutter and distress, though writing did mostly as well. | Most people won't reach Day 10, so the best things come first. Show the person's own "why" often and briefly. |
+| F12 | Groups with ten home visits from trained volunteers beat a waitlist on clutter as well (41 people). | Company at home may be what moves clutter. Make it easy to ask someone to come and sit with you while you decide. |
 | F21 | People known to local services are older, poorer, more often men, and nearly always without a partner, compared with people in studies. About 8% asked for help themselves. | Work offline, on old phones, in large type. Never assume money, a car or family nearby. |
 | F22 | Being questioned about reasons for keeping things did no better than saying the thoughts aloud, and people went on to keep more. | Let people name the thought first. Then offer one reframe, as a question, that can be skipped. |
 | F23 | In 38 app trials, game elements changed neither mood nor how many people kept going. | The glade is there because it is kind. Nothing useful sits behind it. Don't call it proven. |
 | F24 | Of 99 adults with hoarding disorder, 16% had wished in the past month to be dead or not wake up, and 13% had attempted suicide at some time. | Help is one tap from Today, the look-back and anything that asks about distress. No screening or scoring: there is nobody here to act on an answer. |
 | F25 | Rooms change later than feelings and skills do. | Say so early, so week three isn't read as failure. |
+| F26 | Eight people described asking for help: shame, dread of someone seeing the home, fear of being reported, and few who would use the word "hoarder". | Say what to expect before each call. Nobody has to fix the home first. Keep the word out of the rest of the app. |
 | F19 | Higher hoarding scores went with more spending on loot boxes (1,049 players; a link, not a cause). | No shop, random items, rarity or sets in the glade. |
 
-### Is the app doing this already?
+### To look for in the finished app
 
-The merged code was read in part on 2026-12-23, at commit `3cd258d`: a search of the words, not a review of every screen.
+At commit `3cd258d` the words already followed the rest of this table. These two could not be seen yet, because the screens were being built:
 
-| Point | State |
-|---|---|
-| Tools open without finishing lessons | Decided (B10). |
-| "It eases", with no number of minutes | Yes: Day 4 "The pull often eases", Day 5 "It rises, and then it eases". |
-| The guess may turn out too low | Yes: Sort and Patterns both have words for "harder than you expected". |
-| Part of the way, not all of it | Yes: Days 9 and 10. |
-| Rooms lag behind | Yes: Day 1 says letting go often gets easier before the rooms look different. |
-| Says it hasn't been tested | Yes: Settings, About. |
-| A hard day leads to Help | The rule exists in `packages/core/src/reflect`. The Help screen itself was still a placeholder. |
-| One tap from Today to Help | Not confirmed. Look for it when the Today screen is built. |
-| "Why" shown again after the welcome | Not confirmed. |
+- Help is one tap from Today and from the evening look-back (F24).
+- The person's own "why" comes back after the welcome, often and briefly (F13).
 
 ## Sentences for the app
 
@@ -88,12 +81,12 @@ The words are in `packages/content/src/help/index.ts`. Each number was read on t
 | 988 | [988lifeline.org](https://988lifeline.org/) | 2026-12-23 | Call, text, chat; free; day and night |
 | Crisis Text Line | [crisistextline.org](https://www.crisistextline.org/text-us/) | 2026-12-23 | HOME to 741741; HOLA for Spanish; phone plan rates may apply |
 | Domestic Violence Hotline | [thehotline.org](https://www.thehotline.org/) | 2026-12-23 | 1-800-799-7233; START to 88788 |
-| Fire department | [US Fire Administration](https://usfa.fema.gov/prevention/home-fires/at-risk-audiences/hoarding), [Portland's program](https://www.portland.gov/fire/your-safety/home-fire-safety-assessment-program) | Live | 3 feet from heat, clear ways out. Portland shows that free visits exist; the app says "some" |
+| Fire department | US Fire Administration on [hoarding](https://usfa.fema.gov/prevention/home-fires/at-risk-audiences/hoarding) and [smoke alarms](https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/), [Portland's program](https://www.portland.gov/fire/your-safety/home-fire-safety-assessment-program) | Live | 3 feet from heat, clear ways out; test alarms every month with the button; some departments put alarms up for free, through their everyday number. Portland shows that free visits exist; the app says "some" |
 | Red Cross | [redcross.org](https://redcross.org/soundthealarm) | Live | Free visit and alarm, depending on area |
 | 211 | [211.org](https://211.org/about-us) | 2026-12-23 | Day and night, private, no name needed |
 | LawHelp | [lawhelp.org](https://www.lawhelp.org/find-help) | Live | Listed by state |
 | Housing counselor | [CFPB eviction page](https://www.consumerfinance.gov/housing/housing-insecurity/help-for-renters/what-to-do-if-youre-facing-eviction/), [CFPB finder](https://www.consumerfinance.gov/find-a-housing-counselor/) | Live; finder 2026-12-22 | 800-569-4287; often little or no cost |
-| Asking for more time | [Legal summary for the US aging agency, 2019 (PDF)](https://pfs2.acl.gov/strapib/assets/Eviction_Defense_2_0_Ch_Summary_Final_7a31662cd3.pdf) | Live; the document is from October 2019 | Hoarding can count as a disability; more time can be a fair change. **A housing lawyer needs to read this line in the app.** |
+| Asking for more time | [Legal summary for the US aging agency, 2019 (PDF)](https://pfs2.acl.gov/strapib/assets/Eviction_Defense_2_0_Ch_Summary_Final_7a31662cd3.pdf), [Virginia's fair housing leaflet](https://dpor.ar.virginia.gov/sites/default/files/Virginia%20Fair%20Housing/B493-VFH-Hoarders_Gen.pdf), [HUD's questions and answers](https://hud.gov/program_offices/fair_housing_equal_opp/reasonable_accommodations_and_modifications/faqs) | Live; the summary is from October 2019, the other two have no date | Hoarding can count as a disability; more time can be a fair change; danger still has to be dealt with at once; people can ask at any time, even during an eviction. **See the note below.** |
 | IOCDF site, directory, groups | [Directory guide](https://hoarding.iocdf.org/how-to-use-the-resource-directory/), [groups](https://hoarding.iocdf.org/supportgroups/) | Live | The search option is called "Hoarding Disorder (HD)" |
 | Task forces | [IOCDF list](https://hoarding.iocdf.org/hoarding-task-forces/) | 2026-12-23 | A list by state |
 | Eldercare Locator | [Contact page](https://eldercare.acl.gov/Public/About/Contact_Info/Index.aspx) | Copy with no date | 1-800-677-1116, Monday to Friday, 8 am to 9 pm Eastern |
@@ -101,8 +94,11 @@ The words are in `packages/content/src/help/index.ts`. Each number was read on t
 | Find A Helpline | [findahelpline.com](https://findahelpline.com/) | 2026-12-23 | More than 175 countries |
 | ASPCA | [Animal hoarding](https://www.aspca.org/helping-people-pets/animal-hoarding) | Live | Signs, and who to call |
 
-- **The two pages with no date are the likeliest to be out of date.** Ring them first.
-- Our own judgment, with no page behind it: pressing the smoke alarm's test button as the tip to give, asking a landlord in writing and keeping a copy, what a good answer from a therapist sounds like, and the order of the sections.
+- **The two pages with no date are the likeliest to be out of date.** Ring them first. The home page of the Eldercare Locator was changed on November 30, 2026 and gives the same number.
+- **A housing lawyer needs to read the line about more time.** HUD withdrew [eight](https://infobytes.orrick.com/2026-04-10/hud-withdraws-eight-fair-housing-guidance-documents-as-part-of-deregulatory-review/) and then [thirteen](https://www.govinfo.gov/content/pkg/FR-2026-07-17/html/2026-14432.htm) fair housing documents in 2026. The only ones on either list about changes for a disability are about animals, so nothing found contradicts the line. But the ground is moving, so check it again before launch. The app says a landlord "may have to", not "must".
+- **What to ask a therapist** follows the foundation's [own list](https://hoarding.iocdf.org/how-to-find-the-right-therapist/), including looking elsewhere if someone is annoyed by the questions.
+- **The ASPCA page speaks to a worried relative or neighbor**, not to the person with the animals, so the app says so.
+- Our own judgment, with no page behind it: "you don't have to get the home ready first", and the order of the sections.
 - Added beyond the brief: the Domestic Violence Hotline, because someone living with an angry person may open this screen. Left out: the Disaster Distress Helpline, which is for disasters.
 
 ## Licensing the three measures (Q4)

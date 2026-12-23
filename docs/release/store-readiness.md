@@ -2,7 +2,7 @@
 
 - **The app fits both stores' rules, as long as it stays self-help** and claims to treat nothing. No rule was found that would stop it.
 - **The slow part is paperwork.** Google wants a company account for health apps, and Apple says apps like this should come from a legal entity rather than one person. Settle that first: it decides the name people see, and some of it can't be undone.
-- **Four things in the app need attention before a store build.** They are listed first below.
+- **Three things in the app need attention before a store build.** They are listed first below.
 
 Checked on 2026-12-23 by an AI agent. This is information, not legal advice. Dates in brackets are the date of the page copy that was read; "live" means the page itself on 2026-12-23. Permissions and build settings are in `app-config.md`, and the name is in `name-check.md`.
 
@@ -12,10 +12,9 @@ Read in the merged code at commit `3cd258d`.
 
 |  | What | Why |
 |---|---|---|
-| 1 | **A new phone starts empty.** iPhone backups leave out everything typed into Clearing, because the storage library (AsyncStorage 2.2.0) excludes itself. On Android `allowBackup` is off. Found by reading the code, not by trying it on a phone. | Months of writing would be lost with the old phone, unless the person saved a backup file. The Privacy page says a phone's backup "can include what's in Clearing", and `app-config.md` assumes the same. Either the words or the settings need to change. Keep iPhone entries out of iCloud either way: [Apple forbids](https://developer.apple.com/app-store/review/guidelines/) storing personal health information there (5.1.3). |
+| 1 | **A new phone starts empty.** iPhone: the storage library (AsyncStorage 2.2.0) keeps everything typed out of the phone's backups. Photos are in them, and Clearing deletes them the first time it opens on the new phone, because nothing refers to them any more. Android: `allowBackup` is off, so nothing goes to Google. On [some makers' phones](https://developer.android.com/identity/data/autobackup) a direct copy from the old phone still works (2026-12-22). Found by reading the code, not by trying it. | Months of writing would be lost with the old phone, unless the person saved a backup file. The Privacy page says a phone's backup "can include what's in Clearing", and `app-config.md` assumes the same. Either the words or the settings need to change. Whichever it is, keep what people write out of iCloud: [Apple forbids](https://developer.apple.com/app-store/review/guidelines/) storing personal health information there (5.1.3). |
 | 2 | **App ids are not set.** | Nothing can be built for a phone, and they are permanent. |
 | 3 | **The iOS privacy file says Clearing collects an email address and writing.** | True only with the online copy, which is off. For a first version without it, take both out, or the file will disagree with "Data Not Collected". |
-| 4 | **The Help screen was still a placeholder** ("Not built yet"). | Being built now. Apple doesn't accept placeholders (2.1). |
 
 ## Which kind of launch
 
@@ -34,7 +33,7 @@ Read in the merged code at commit `3cd258d`.
 | Topic | What Apple asks | Where Clearing stands |
 |---|---|---|
 | Health claims | Medical apps get a closer look. Apps should remind people to check with a doctor (1.4.1) | About, Help and the welcome all say it is self-help and doesn't replace a doctor. Keep the listing the same. |
-| Finished app | No placeholders, and links that work (2.1) | See fix 4 |
+| Finished app | No placeholders, and links that work (2.1) | No screen may still say "Not built yet". Look before each build. |
 | Privacy policy | A link in App Store Connect **and** in the app (5.1.1) | In the app as a draft. **It needs a lawyer, and a public web address.** |
 | Support | A support address with an easy way to reach you (1.5) | **Missing.** Needs a web page and an email address. |
 | Who submits | Apps in healthcare, or that need sensitive information, should come from a legal entity, not an individual (5.1.1 ix) | **Owner decides.** A reviewer might not count a self-help app, but it is a real risk. |
@@ -90,7 +89,7 @@ Clearing's position: it helps people practice letting go and get their rooms bac
 | Draws on published research | Reduces symptoms, or any percentage |
 | Not tested in a study | Find out if you are a hoarder |
 
-"Hoarding" as a search keyword is a gray area. Ask the lawyer before using it.
+"Hoarding" as a search keyword is a gray area. Apple has accepted an app with it in the name, [Unburied: Hoarding Support](https://apps.apple.com/app/id6790533679) (live), which also says it isn't therapy or medical advice. That shows what Apple allows, not what the FDA would say. Ask the lawyer before using it.
 
 ## Health privacy law, if the online copy is turned on
 
@@ -152,6 +151,7 @@ For the owner to change and approve. Nothing here has been published.
 - **Name:** Clearing: Letting Things Go (27 of 30)
 - **Subtitle, Apple:** Small steps to more room (24 of 30)
 - **Short description, Google:** Small, kind steps for bringing less in and letting go, at your own pace. (72)
+- **Category:** Health & Fitness is the plain answer, and it brings the medical device question above. The nearest app, Unburied (`name-check.md`), is in Lifestyle.
 - **Closing lines, both stores:** Clearing is self-help. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. For decisions about your health, talk to a doctor or another health professional.
 - **Note to reviewers:** No sign-in is needed, and every tool opens from the start. One lesson opens each day, and the glade's visitors arrive overnight, so the first day shows part of the app. Entries stay on the device.
 

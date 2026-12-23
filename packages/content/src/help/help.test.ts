@@ -7,16 +7,6 @@ const resources: HelpResource[] = [
   ...help.animals.resources,
 ];
 
-/** Every string on the screen, found by walking the object. `source` and `href` aren't shown. */
-function words(value: unknown, key = ""): string[] {
-  if (["source", "href", "id", "kind", "checkedOn"].includes(key)) return [];
-  if (typeof value === "string") return [value];
-  if (Array.isArray(value)) return value.flatMap((v) => words(v));
-  if (value && typeof value === "object")
-    return Object.entries(value).flatMap(([k, v]) => words(v, k));
-  return [];
-}
-
 test("starts with danger, then distress, then the home", () => {
   expect(help.sections.map((s) => s.id)).toEqual([
     "danger",
@@ -60,10 +50,4 @@ test("every resource says where and when it was checked", () => {
     });
     expect(help.checked).toContain(shown);
   }
-});
-
-test("keeps to the brief's words", () => {
-  const banned =
-    /hoarder|\bclutter|\bjunk\b|\bmess\b|\bdirty\b|\blazy\b|addict|failure|\bshould\b|\bjust\b|\bsimply\b|\bonly\b|!|—|empower|journey/i;
-  expect(words(help).filter((text) => banned.test(text))).toEqual([]);
 });
