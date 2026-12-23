@@ -4,7 +4,10 @@ export const backup = {
   lede: "What you write lives on this device. A backup is a second copy, in case the device is lost or replaced.",
   save: {
     heading: "Save a backup file",
-    body: "Everything you've written goes into one file. You choose where to keep it: your files, a USB drive, or an email to yourself.",
+    body: "Everything you've written goes into one file. Photos and this device's settings don't. You choose where to keep it: your files, a USB drive, or an email to yourself.",
+    /** Shown in a browser: Safari clears a site's storage after seven days of use without a visit. */
+    browser:
+      "You're using Clearing in a browser. Some browsers erase what a site keeps when you haven't opened it for a week or so, so a file is worth having.",
     careful: "Anyone who opens the file can read it, so keep it somewhere private.",
     button: "Save a backup file",
     last: (date: string) => `Last file saved on ${date}`,
@@ -24,12 +27,15 @@ export const backup = {
     confirmButton: "Bring it in",
     cancel: "Go back",
     done: "Your backup is in. Everything from the file is here.",
+    /** Some records in the file could not be read (`dropped` in core/backup). */
+    donePartly: "Your backup is in. Part of the file couldn't be read, so that part was left out.",
     nothingNew: "Everything in that file was already here.",
+    /** Named after core/backup's BackupProblem. */
     problems: {
-      notBackup: "That isn't a Clearing backup file. Nothing has changed.",
-      tooNew:
+      notClearing: "That isn't a Clearing backup file. Nothing has changed.",
+      newerVersion:
         "That file comes from a newer version of Clearing. Update the app, then try again. Nothing has changed.",
-      unreadable: "That file is damaged and can't be read. Nothing has changed.",
+      damaged: "That file is damaged and can't be read. Nothing has changed.",
     },
   },
   photos: {

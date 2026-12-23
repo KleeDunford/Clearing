@@ -12,7 +12,7 @@ export const about = {
     {
       heading: "What it isn't",
       body: [
-        "Clearing is self-help. It isn't medical care or a medical device. It can't tell you whether you have a condition, and it doesn't replace a doctor or a therapist.",
+        "Clearing is self-help. It isn't medical care or a medical device. It can't tell you whether you have a condition, and it doesn't replace a doctor or a therapist. If you're worried about your health, please talk to one.",
         "If your home isn't safe, or things feel too heavy to carry, Help has people you can call.",
       ],
     },
@@ -25,7 +25,7 @@ export const about = {
     },
     {
       heading: "The name",
-      body: ["A clearing is an open place in a wood, where the light gets in. Room to live."],
+      body: ["A clearing is an open place in the woods, where the light gets in. Room to live."],
     },
   ],
   helpButton: "Open Help",

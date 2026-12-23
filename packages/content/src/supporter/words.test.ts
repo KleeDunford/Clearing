@@ -1,5 +1,6 @@
 /** House rules for the words in supporter/, share/, settings/ and the supporter's course. */
 import { COLLECTIONS } from "@clearing/core";
+import type { CollectionName } from "@clearing/core";
 import type { CourseCard } from "../course/types";
 import { SUPPORTER_DAYS } from "../course/supporter";
 import * as settings from "../settings";
@@ -70,9 +71,16 @@ describe("the supporter's course", () => {
   });
 });
 
-test("messages that get sent hold no numbers, links or blanks to fill", () => {
-  const sent = [...words(share.SHARE_TEMPLATES), ...words(supporter.ENCOURAGEMENT)];
-  expect(sent.filter((s) => /\d|https?:|www\.|[[\]{}_<>]/.test(s))).toEqual([]);
+test("messages that get sent hold no numbers, links, blanks to fill, or words from the app", () => {
+  const sent = [
+    ...Object.values(share.SHARE_TEMPLATES).flatMap((t) => [
+      t.message("today"),
+      t.message("yesterday"),
+    ]),
+    ...supporter.ENCOURAGEMENT.flatMap((group) => group.messages),
+  ];
+  const never = /\d|https?:|www\.|[[\]{}_<>]|clearing|look-back|sort session|maybe box|glade/i;
+  expect(sent.filter((s) => never.test(s))).toEqual([]);
 });
 
 test("reminders give nothing away on a lock screen, and fit on one", () => {
@@ -86,8 +94,29 @@ test("reminders give nothing away on a lock screen, and fit on one", () => {
 });
 
 test("the privacy page names everything the app stores", () => {
-  const covered = settings.KEPT.flatMap((k) => k.covers);
-  expect([...covered].sort()).toEqual([...COLLECTIONS].sort());
+  const kept = settings.privacy.sections[0]?.items?.join("\n") ?? "";
+  /** The words that cover each kind of record. A new kind needs a line here and on the page. */
+  const says: Record<CollectionName, string> = {
+    profile: "What you said when you started",
+    course: "your answers in the lessons",
+    reflections: "look-backs",
+    pauses: "pauses",
+    sorts: "sort sessions",
+    maybeBoxes: "Maybe boxes",
+    rooms: "Your rooms",
+    roomRatings: "how well you can use them",
+    safety: "safety list",
+    checkIns: "check-ins",
+    memories: "memories",
+    ownWords: "your own words",
+    thankYous: "thank-you notes",
+    glade: "The glade",
+    ledger: "seeds",
+    visits: "visitors",
+    settings: "Your settings",
+  };
+  expect(Object.keys(says).sort()).toEqual([...COLLECTIONS].sort());
+  for (const text of [...Object.values(says), "Photos"]) expect(kept).toContain(text);
 });
 
 test("times and days read the way people say them", () => {
@@ -108,5 +137,8 @@ test("times and days read the way people say them", () => {
   ]);
   expect(reminders.summary("20:00", [0, 1, 2, 3, 4, 5, 6])).toBe("8:00 PM, every day");
   expect(reminders.summary("10:00", [6])).toBe("10:00 AM, Saturdays");
-  expect(reminders.nudge.suggestion(6, "midday")).toContain("around midday on Saturdays");
+  const { suggestion } = reminders.nudge;
+  expect(suggestion(6, "morning")).toContain("on Saturdays and in the morning.");
+  expect(suggestion(0, null)).toContain("most on Sundays.");
+  expect(suggestion(null, "midday")).toContain("most around midday.");
 });

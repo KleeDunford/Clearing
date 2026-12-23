@@ -23,11 +23,13 @@ export function daysLabel(weekdays: readonly number[]): string {
     : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
-/** "on Saturday mornings", "around midday on Saturdays". */
-function dayAndPart(weekday: number, part: DayPart): string {
-  const day = DAYS[weekday] ?? "";
-  return part === "midday" ? `around midday on ${day}s` : `on ${day} ${part}s`;
-}
+const PARTS: Record<DayPart, string> = {
+  morning: "in the morning",
+  midday: "around midday",
+  afternoon: "in the afternoon",
+  evening: "in the evening",
+  night: "late at night",
+};
 
 export const reminders = {
   title: "Reminders",
@@ -39,9 +41,16 @@ export const reminders = {
   nudge: {
     title: "Daytime nudge",
     detail: "For a time of day when wanting things is strongest",
-    /** From their own look-backs. An offer: nothing is on until they say yes. */
-    suggestion: (weekday: number, part: DayPart) =>
-      `Your look-backs show you often want things ${dayAndPart(weekday, part)}. Would a nudge help then?`,
+    /**
+     * What stands out in their own notes (core `whenItComesIn`): a weekday, a part of the day, or
+     * both. Those are counted apart, so this never claims "Saturday mornings". It is an offer:
+     * nothing is on until they say yes.
+     */
+    suggestion: (weekday: number | null, part: DayPart | null) => {
+      const day = weekday === null ? "" : `on ${DAYS[weekday]}s`;
+      const when = [day, part ? PARTS[part] : ""].filter(Boolean).join(" and ");
+      return `From what you've written down, things tempt you most ${when}. Would a nudge help then?`;
+    },
     accept: "Yes, remind me then",
     decline: "No, thank you",
   },
@@ -64,14 +73,6 @@ export const reminders = {
   },
   browser:
     "Reminders need the Clearing app on a phone. If you use a browser, a daily alarm on your phone works well too.",
-  /** Offered once the evening habit has settled (P3). */
-  fewer: {
-    title: "You may not need this every day",
-    body: "You've looked back on most evenings lately. That habit is yours now. Would you like fewer reminders?",
-    some: "Three evenings a week",
-    none: "Turn it off",
-    keep: "Keep it as it is",
-  },
 };
 
 function lowerFirst(text: string): string {
@@ -93,7 +94,7 @@ export const notifications = {
     "There's a light on in the glade.",
     "One small moment from today. Any moment will do.",
     "Time to put today to bed.",
-    "How did today go? A few words is fine.",
+    "What will you remember from today?",
     "Before you sleep: a breath, and a look back.",
     "Good day, hard day, plain day. All welcome here.",
   ],

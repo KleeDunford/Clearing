@@ -1,15 +1,18 @@
 /**
  * Which updates to offer first on the Share screen: the ones that are true today or yesterday.
+ * Bringing something in is offered on the same terms as leaving it (P12).
+ *
  * It returns names and a day, never records, so no item, note, number or photo can travel into a
  * message by accident. Every update is always offered: people practice without logging it too.
  */
-import { addDays } from "../time";
+import { addDays, journalDateFor } from "../time";
 import type { Data, DateKey } from "../types";
 
 export const SHARE_IDS = [
   "lookBack",
   "sorted",
   "leftBehind",
+  "cameIn",
   "company",
   "notNow",
   "handsOff",
@@ -27,12 +30,18 @@ export interface ShareIdea {
 
 export function shareIdeas(data: Data, today: DateKey): ShareIdea[] {
   const yesterday = addDays(today, -1);
+  const reflections = Object.values(data.reflections);
+  /** The days something was decided this way, at once or after waiting. */
+  const decided = (result: "left" | "took") =>
+    Object.values(data.pauses).flatMap((p) => {
+      if (p.outcome === result) return p.journalDate;
+      return p.waitResult === result ? journalDateFor(p.updatedAt) : [];
+    });
   const dates: Partial<Record<ShareId, DateKey[]>> = {
-    lookBack: Object.keys(data.reflections),
+    lookBack: reflections.map((r) => r.id),
     sorted: Object.values(data.sorts).map((s) => s.journalDate),
-    leftBehind: Object.values(data.pauses)
-      .filter((p) => p.outcome === "left")
-      .map((p) => p.journalDate),
+    leftBehind: decided("left"),
+    cameIn: [...decided("took"), ...reflections.filter((r) => r.cameIn.length).map((r) => r.id)],
   };
   const ideas = SHARE_IDS.map((id): ShareIdea => {
     const on = dates[id] ?? [];

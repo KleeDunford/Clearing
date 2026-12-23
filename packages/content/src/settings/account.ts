@@ -4,11 +4,11 @@ export const account = {
   lede: "You don't need an account to use Clearing. It does one job: it keeps a copy of your entries online.",
   copied: {
     heading: "What is copied",
-    body: "What you write: look-backs, pauses, sort sessions, rooms, check-ins, your notebook, your lessons and the glade.",
+    body: "Everything you write in Clearing, your answers in the lessons, and the glade.",
     never: "Photos and this device's settings are never copied.",
   },
   /** Builds with no online backup set up. */
-  unavailable: "This version of Clearing has no online copy. A backup file does the same job.",
+  unavailable: "This version of Clearing has no online copy. You can save a backup file instead.",
   email: {
     label: "Email address",
     help: "We'll email you a code to sign in. There is no password.",
@@ -29,6 +29,12 @@ export const account = {
     wrongCode: "That code didn't work. Check the numbers, or ask for a new one.",
     tooMany: "That's a lot of tries in a short time. Wait a few minutes, then ask for a new code.",
     full: "Your online copy is full, so new entries aren't copied. Everything is safe on this device, and a backup file still saves all of it.",
+    /** Another device has a newer Clearing, and this one can't read what it wrote. */
+    newerVersion:
+      "Another device of yours has a newer version of Clearing. Update the app here to go on copying. Everything is safe on this device.",
+    /** For the online copy and the account. A lost reply can't tell us whether it was deleted. */
+    notDeleted:
+      "We couldn't tell whether it was deleted. Everything on this device is still here. Check your connection, then try again.",
     offline: "There's no connection right now. Everything is safe on this device.",
     unknown: "That didn't work. Nothing on this device has changed. Please try again.",
   },
@@ -71,6 +77,5 @@ export const account = {
     confirm: "Delete account",
     cancel: "Keep my account",
     done: "Your account and its online copy are deleted. Everything on this device is still here.",
-    failed: "That didn't work, so nothing was deleted. Check your connection and try again.",
   },
 };

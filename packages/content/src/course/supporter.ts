@@ -65,7 +65,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         blocks: [
           {
             type: "text",
-            text: "When rooms can't be used any more, and it causes harm or distress, doctors may call it hoarding disorder. It's a recognized condition, and there is help for it.",
+            text: "When letting go is so hard that rooms can't be used, and it causes harm or distress, doctors may call it hoarding disorder. It's a recognized condition, and there is help for it.",
           },
           {
             type: "text",
@@ -149,7 +149,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
       {
         id: "supporter-1-c6",
         kind: "insight",
-        title: "Two minds about it",
+        title: "Of two minds",
         spot: "wave",
         blocks: [
           {
@@ -259,7 +259,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "text",
-            text: "This is easier to agree on, too. You're asking to move things, not to lose them.",
+            text: "This is often easier to agree on, too. You're asking to move things, not to lose them.",
           },
         ],
         button: "Continue",
@@ -461,7 +461,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "text",
-            text: "After a clean-out nobody asked for, trust goes, and the rooms often fill up again. Deciding is still as hard as it was before.",
+            text: "A clean-out nobody asked for can end their trust in you, and the rooms often fill up again. Deciding is still as hard as it was before.",
           },
         ],
         button: "Continue",
@@ -606,7 +606,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
               { value: "everyTime", label: "Bringing it up on every visit" },
               { value: "none", label: "None of these" },
             ],
-            reply: "One is enough. It gets easier when you have something else ready to say.",
+            reply: "One is enough, and none is fine. It helps to have something else ready to say.",
           },
           { type: "tool", route: "/share", label: "Find the words" },
         ],
@@ -680,7 +680,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             id: "limits",
             left: "I'm glad to",
             right: "I can't",
-            help: "A few words on each side. Nobody else sees this.",
+            help: "A few words on each side. This is for you, not for them.",
           },
         ],
         button: "Continue",
@@ -715,6 +715,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             type: "items",
             items: [
               "a child or a frail person isn't safe or cared for",
+              "they talk about not wanting to live",
               "the way out is blocked, or things could catch fire",
               "there's no working toilet, water or heat",
               "there are more animals than anyone can care for",
@@ -727,7 +728,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           { type: "tool", route: "/help", label: "Open Help" },
         ],
         button: "Continue",
-        evidence: ["F15"],
+        evidence: ["F6", "F15"],
       },
       {
         id: "supporter-4-c6",
@@ -743,7 +744,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             type: "items",
             items: [
               "If it's safe to, tell them first: “I'm worried about the stove, so I'm going to ask for advice.”",
-              "Call the people whose job it is: a doctor, the fire department, or the local office for children or older adults.",
+              "Call the people whose job it is: a doctor, the fire department, or local services for children or older adults.",
               "Ask that they be part of every decision they can be.",
             ],
           },
@@ -759,7 +760,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         blocks: [
           {
             type: "text",
-            text: "A warning from a landlord or the city can sit unopened, because opening it is frightening. Offer to read it together.",
+            text: "A letter from a landlord or the city can be too frightening to open. Offer to read it together.",
           },
           {
             type: "items",

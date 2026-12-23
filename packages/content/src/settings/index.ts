@@ -44,6 +44,14 @@ export const settings = {
     },
     taps: { title: "Small vibrations", detail: "A light tap from the phone when you press." },
   },
+  lookBack: {
+    heading: "Your evening look-back",
+    /** Settings.shortLookBack. Core's needless/ offers it once the habit has settled. */
+    short: {
+      title: "Shorter look-back",
+      detail: "Three things: what came in, what went out, and how the day felt.",
+    },
+  },
   home: {
     heading: "At home",
     discreet: {
@@ -52,7 +60,8 @@ export const settings = {
         "Names of things and your notes stay off the Today screen. Good if other people see your screen.",
     },
   },
-  audience: {
+  /** Profile.audience, so a wrong choice in the first run can be undone. */
+  who: {
     heading: "Who Clearing is for",
     options: audiences,
     help: "You can switch any time. Everything you've written stays.",
@@ -61,11 +70,7 @@ export const settings = {
     heading: "More",
     reminders: { title: "Reminders", off: "Off" },
     backup: { title: "Backup", detail: "Keep a copy of what you've written" },
-    account: {
-      title: "Account",
-      signedOut: "Optional. You don't need one.",
-      signedIn: (email: string) => email,
-    },
+    account: { title: "Account", signedOut: "Optional. You don't need one." },
     privacy: { title: "Privacy", detail: "What is kept, where, and who can see it" },
     about: { title: "About Clearing", detail: "What it is, and what it isn't" },
     help: { title: "Help", detail: "People to call, and what to do if a home isn't safe" },
@@ -75,8 +80,9 @@ export const settings = {
     button: "Erase everything",
     title: "Erase everything on this device?",
     body: "This deletes all you've written, your photos, your rooms, the glade and your settings. It can't be undone. Backup files you saved elsewhere are not touched.",
-    /** Added when they are signed in. */
-    signedIn: "Your online copy is not touched either. You can delete it in Account.",
+    /** Added when they are signed in. Erasing signs them out first, or the copy would come back. */
+    signedIn:
+      "You'll be signed out here. Your online copy stays, and signing in again brings it back. To delete that too, go to Account first.",
     backupFirst: "Save a backup file first",
     confirm: "Erase everything",
     cancel: "Keep it all",

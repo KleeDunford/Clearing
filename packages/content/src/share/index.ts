@@ -3,6 +3,7 @@
  *
  * The message box is the whole of what is sent: no link, no picture, no item names, no amounts.
  * The day is the one thing the app fills in (core/share says which). Nothing is saved.
+ * The messages are read by someone who may never have seen Clearing, so they use no app words.
  */
 import type { ShareDay, ShareId } from "@clearing/core/share";
 
@@ -46,17 +47,22 @@ export const SHARE_TEMPLATES: Record<ShareId, ShareTemplate> = {
   lookBack: {
     title: "I did my look-back",
     message: (day) =>
-      `I did my evening look-back ${day}. You don't need to do anything. I wanted someone to know.`,
+      `I took a few minutes ${day} to look back on my day. You don't need to do anything. I wanted someone to know.`,
   },
   sorted: {
     title: "I did a sort session",
     message: (day) =>
-      `I did a sort session ${day}. It was hard, and I did it. Ask me how it felt, if you like. Please don't ask how much went.`,
+      `I spent some time sorting ${day}. That isn't easy for me, and I did it. Ask me how it felt, if you like. Please don't ask how much went.`,
   },
   leftBehind: {
     title: "I left something behind",
     message: (day) =>
-      `I saw something I really wanted ${day}, and I left it where it was. I'm telling you because it wasn't easy.`,
+      `There was something I really wanted, and ${day} I decided to leave it. I'm telling you because it wasn't easy.`,
+  },
+  cameIn: {
+    title: "Something came in",
+    message: (day) =>
+      `Something new came into my home ${day}. I wrote it down, and now I'm telling you. I don't need advice. It helps to say it out loud.`,
   },
   company: {
     title: "I'd like company while I sort",
@@ -71,6 +77,6 @@ export const SHARE_TEMPLATES: Record<ShareId, ShareTemplate> = {
   handsOff: {
     title: "Please don't touch my things",
     message: () =>
-      "Please don't move or throw out any of my things, even to help. When that happens I stop feeling safe, and letting go gets harder. Here is what does help: ask me before you touch anything, keep me company while I sort, and help me carry out what I've decided on.",
+      "Please don't move or throw out any of my things, even to help. When that happens I stop feeling safe, and letting go gets harder. Here is what does help: ask me before you touch anything, keep me company while I sort, and help me carry out what I've chosen to let go.",
   },
 };

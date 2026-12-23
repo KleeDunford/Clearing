@@ -70,11 +70,11 @@ export const PHRASEBOOK: Moment[] = [
       },
       {
         instead: "It's even worse than last time.",
-        say: "Where's a good spot for us to sit?",
+        say: "I brought coffee. Want to sit outside for a bit?",
       },
       {
         instead: "What happened in here?",
-        say: "Looks like there's been a lot going on. How are you doing?",
+        say: "I've been thinking about you. How are you doing?",
       },
       {
         instead: "I can't bring the kids here.",
@@ -112,7 +112,7 @@ export const PHRASEBOOK: Moment[] = [
   {
     id: "newThing",
     title: "When something new comes in",
-    tip: "It's already here. Ask about the day, not the bag.",
+    tip: "It's already here, so there's nothing to win. Be curious instead.",
     pairs: [
       {
         instead: "What did you buy now?",
@@ -124,7 +124,7 @@ export const PHRASEBOOK: Moment[] = [
       },
       {
         instead: "You promised you'd stop.",
-        say: "Was it a rough day? I'm not mad. I'd like to hear about it.",
+        say: "Rough day? Come and sit down. Tell me about it.",
       },
       {
         instead: "I saw this and got it for you.",
@@ -177,7 +177,7 @@ export const PHRASEBOOK: Moment[] = [
   {
     id: "no",
     title: "When they say no",
-    tip: "A no today isn't a no forever. They'll remember how you took it.",
+    tip: "A no today isn't a no forever. Taking it well keeps the door open.",
     pairs: [
       {
         instead: "Fine. I won't ask again.",
