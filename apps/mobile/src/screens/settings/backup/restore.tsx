@@ -5,7 +5,8 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Icon, Notice, T } from "@/components";
 import { Spot } from "@/components/art";
-import { commit, store } from "@/data";
+import { commit, store, useStoreState } from "@/data";
+import { NotDurable } from "@/screens/today/not-durable";
 import { pickBackupFile } from "@/services/backup-file";
 import { now } from "@/services/clock";
 import { tap } from "@/services/haptics";
@@ -72,9 +73,11 @@ export function BringIn({
   onCancel: () => void;
 }) {
   const { color } = useTheme();
-  function bringIn() {
-    void commit(importChanges(store.getData(), file.backup, now()));
-    tap("done");
+  const [busy, setBusy] = useState(false);
+  async function bringIn() {
+    setBusy(true);
+    await commit(importChanges(store.getData(), file.backup, now()));
+    if (!store.getState().saveFailed) tap("done");
     onDone();
   }
   return (
@@ -90,21 +93,24 @@ export function BringIn({
         ))}
       </View>
       {file.joins && <T>{words.joins}</T>}
-      <Button label={words.confirmButton} onPress={bringIn} />
-      <Button kind="secondary" label={words.cancel} onPress={onCancel} />
+      <Button label={words.confirmButton} busy={busy} onPress={() => void bringIn()} />
+      <Button kind="secondary" label={words.cancel} disabled={busy} onPress={onCancel} />
     </>
   );
 }
 
 export function BroughtIn({ file, welcome }: { file: ChosenFile; welcome: boolean }) {
   const router = useRouter();
+  // The note over every screen has the button that tries again. This page changes when it works.
+  const { saveFailed } = useStoreState();
   return (
     <>
       <View style={styles.picture}>
         <Spot name="notebook" size={160} />
       </View>
-      <T as="title">{words.doneTitle}</T>
-      <T>{file.dropped ? words.donePartly : words.done}</T>
+      <T as="title">{saveFailed ? words.notSavedTitle : words.doneTitle}</T>
+      <T>{saveFailed ? words.notSaved : file.dropped ? words.donePartly : words.done}</T>
+      <NotDurable />
       {!file.joins && <T>{words.settings}</T>}
       {/* The welcome sees that it is over and leads on to Today, so it isn't left behind it. */}
       <Button label={words.today} onPress={() => router.dismissTo(welcome ? "/welcome" : "/")} />

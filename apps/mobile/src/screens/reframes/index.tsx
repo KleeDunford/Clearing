@@ -29,11 +29,11 @@ type Page =
   | { name: "all" };
 
 /** Where this moment came from, so that going back returns there even after a reload. */
-const CAME_FROM: Record<string, Href> = {
-  pause: "/pause",
-  sort: "/sort",
-  patterns: "/patterns",
-};
+const CAME_FROM = new Map<string | undefined, Href>([
+  ["pause", "/pause"],
+  ["sort", "/sort"],
+  ["patterns", "/patterns"],
+]);
 const isBelief = (value: unknown): value is Belief =>
   typeof value === "string" && Object.hasOwn(beliefLabels, value);
 
@@ -71,7 +71,7 @@ export function ReframesScreen() {
     open({ name: "helped", belief: about, thought });
   };
   const leave = () =>
-    router.canGoBack() ? router.back() : router.replace(CAME_FROM[from ?? ""] ?? "/");
+    router.canGoBack() ? router.back() : router.replace(CAME_FROM.get(from) ?? "/");
   const goBack = () => {
     if (trail.length === 1) return leave();
     setBackward(true);

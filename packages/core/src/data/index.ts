@@ -45,8 +45,11 @@ export const COLLECTIONS = [
 /** Never leave the device, even with sync on: settings describe it, and drafts are half a thought. */
 export const DEVICE_ONLY: readonly CollectionName[] = ["settings", "drafts"];
 
+/** Without JavaScript's own names in it, so that a link to /room/constructor finds no room. */
+const records = (from?: object): object => Object.assign(Object.create(null) as object, from);
+
 export function emptyData(): Data {
-  return Object.fromEntries(COLLECTIONS.map((c) => [c, {}])) as unknown as Data;
+  return Object.fromEntries(COLLECTIONS.map((c) => [c, records()])) as unknown as Data;
 }
 
 /** Typed helper so a rule can write `put("pauses", record)`. */
@@ -64,7 +67,7 @@ export function applyChanges(data: Data, changes: readonly Change[]): Data {
   const copied = new Set<CollectionName>();
   for (const { collection, id, value } of changes) {
     if (!copied.has(collection)) {
-      (next as Record<CollectionName, unknown>)[collection] = { ...next[collection] };
+      (next as Record<CollectionName, unknown>)[collection] = records(next[collection]);
       copied.add(collection);
     }
     const target = next[collection] as Record<Id, unknown>;

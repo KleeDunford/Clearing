@@ -85,9 +85,11 @@ export function PauseFlow({ first }: { first: PauseDraft }) {
   /** Leaving it, waiting and taking it all come through here. Gives back what it brought. */
   const write = (): string => {
     const before = store.getData();
-    void commit([...savePause(before, draft, now()), ...endDraft()]);
+    const saving = commit([...savePause(before, draft, now()), ...endDraft()]);
     const oldPhoto = before.pauses[draft.id]?.photoId;
-    if (oldPhoto && oldPhoto !== draft.photoId) deletePhoto(oldPhoto);
+    // Until this is saved, what is on the device still points at the old photo.
+    if (oldPhoto && oldPhoto !== draft.photoId)
+      void saving.then(() => store.getState().saveFailed || deletePhoto(oldPhoto));
     return rewardLine(rewardSummary(before, store.getData()));
   };
   const save = () => {

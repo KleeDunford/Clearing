@@ -1,8 +1,11 @@
 import { outcomeLabels, pauseFinishDone, pauseWords, waitingWords } from "@clearing/content/pause";
 import { list, newPauseDraft, savePause } from "@clearing/core";
 import type { PauseDraft } from "@clearing/core";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { commit, store } from "@/data";
+import { deletePhoto } from "@/services/photos";
+import { PauseFlow } from "./flow";
 import { PauseScreen } from "./index";
 import { WaitingScreen } from "./waiting";
 
@@ -13,6 +16,10 @@ jest.mock("react-native-safe-area-context", () => ({
 jest.mock("expo-router", () => ({
   ...jest.requireActual<object>("@/testing/router"),
   useRouter: () => mockRouter,
+}));
+jest.mock("@/services/photos", () => ({
+  ...jest.requireActual<object>("@/services/photos"),
+  deletePhoto: jest.fn(),
 }));
 let mockNow = 0;
 jest.mock("@/services/clock", () => ({
@@ -66,6 +73,28 @@ it("saves what is on screen when they come back to it and close", async () => {
   await fireEvent.press(screen.getByLabelText("Close"));
   expect(pauses()).toMatchObject([{ outcome: "took" }]);
   expect(mockRouter.back).toHaveBeenCalled();
+});
+
+it("lets go of a replaced photo only once the new one is saved", async () => {
+  const draft: PauseDraft = {
+    ...newPauseDraft(mockNow, "lamp"),
+    outcome: "left",
+    photoId: "old",
+    trail: ["choice"],
+  };
+  const { multiSet } = jest.mocked(AsyncStorage);
+  const works = multiSet.getMockImplementation()!;
+  for (const saves of [false, true]) {
+    multiSet.mockImplementation(works);
+    await store.commit(savePause(store.getData(), draft, mockNow));
+    if (!saves) multiSet.mockRejectedValue(new Error("no space left"));
+    const shown = await render(<PauseFlow first={{ ...draft, photoId: "new" }} />);
+    await press(words.choice.save);
+    expect(pauses()).toMatchObject([{ photoId: "new" }]);
+    if (saves) expect(deletePhoto).toHaveBeenCalledWith("old");
+    else expect(deletePhoto).not.toHaveBeenCalled();
+    await shown.unmount();
+  }
 });
 
 it("keeps their place when the screen goes away", async () => {

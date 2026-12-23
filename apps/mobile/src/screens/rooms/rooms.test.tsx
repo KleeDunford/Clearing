@@ -52,6 +52,11 @@ it("adds a room with a purpose and one safe step, and a second tap on Save adds 
   expect(mockRouter.replace).toHaveBeenLastCalledWith(`/room/${rooms[0]!.id}`);
 });
 
+it("says a room isn't there for any made-up address", async () => {
+  await render(<RoomScreen id="constructor" />);
+  screen.getByText(roomWords.room.missing.title);
+});
+
 it("offers only ideas that aren't on the list, and a second tap takes one back", async () => {
   const [first, second] = roomWords.kinds.kitchen.steps;
   const room = { id: "k", name: "Kitchen", kind: "kitchen" as const, purpose: "", steps: [first!] };

@@ -32,6 +32,15 @@ test("changes apply together and leave other collections alone", () => {
   expect(applyChanges(a, [remove("ownWords", "a")]).ownWords).toEqual({});
 });
 
+test("a made-up id in a link finds nothing, whatever JavaScript calls its own", () => {
+  const changed = applyChanges(emptyData(), [remove("rooms", "x")]);
+  for (const id of ["constructor", "toString", "__proto__", "hasOwnProperty"])
+    for (const { rooms } of [emptyData(), changed]) {
+      expect(rooms[id]).toBeUndefined();
+      expect(id in rooms).toBe(false);
+    }
+});
+
 test("a single record is created from its default the first time it is edited", () => {
   const d = applyChanges(emptyData(), [
     patchMain(emptyData(), "profile", { why: "Have my sister to stay" }, 5),
