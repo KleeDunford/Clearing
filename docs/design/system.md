@@ -2,6 +2,8 @@
 
 Phase 1 design, 2026-12-01. Evidence codes (F1…) and citations (C1…) are in `docs/research/evidence.md`; Dashwood's mechanics are in `docs/reference/dashwood-carryover.md`.
 
+**This is the first design, kept for its reasons.** The app is built. Where it differs, `docs/build/BRIEF.md` and `docs/decisions/0001-build-choices.md` win. The D codes in section 7 belong to this document and are not the ones in the decisions list, which also holds what became of Q1 to Q7.
+
 Codes in this doc: **L** loop stages, **S** features, **I** incentive rules, **X** safety rules, **D** design decisions (proposed), **O** options, **R** risks, **Q** open questions, **A** next actions.
 
 ## 1. The goal in one sentence

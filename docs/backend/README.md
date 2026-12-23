@@ -51,9 +51,9 @@ Steps 1, 3 and 6 may cost money: see below.
    EXPO_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
    EXPO_PUBLIC_SUPABASE_ANON_KEY=<the publishable key>
    ```
-   Locally they go in `apps/mobile/.env` (see `.env.example`). They are not secrets: anyone can read them in the app, and the access rules are what protect people. **Never put the secret or `service_role` key here.**
+   On your own computer they go in `apps/mobile/.env` (see `.env.example`). A build made by EAS never sees that file, so put them in the Expo project too: expo.dev → the project → Project settings → Environment variables, for `production` and `preview`, as plain text. They are not secrets: anyone can read them in the app, and the access rules are what protect people. **Never put the secret or `service_role` key here.**
 7. **Try it** with two devices and an address you own: sign in on both, write on one, open the other. Then delete the account in the app, and check that the user and the rows are gone in the dashboard. Nothing here has run on a real project yet, so this is its first real test. If every copy fails, look at the database logs: `push_records` reads `auth.sessions`, which the tests could only imitate.
-8. **Update the privacy policy and the store privacy answers** before anyone else gets that build. See the next section.
+8. **Update the privacy policy and the store privacy answers** before anyone else gets that build. The in-app Privacy page and Apple's privacy file change by themselves with the two values. The public web page and the forms in both stores don't (`docs/release/store-readiness.md`).
 
 To turn it off again, make a build without the two values. The online copies stay until you delete them or the project.
 

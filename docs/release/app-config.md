@@ -4,12 +4,12 @@ What `apps/mobile/app.json` and `apps/mobile/eas.json` say, why, and what the ow
 
 ## The owner decides
 
-| What                                                                     | Why it waits                                                                                                                                                                                                                                       |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **App ids**: `ios.bundleIdentifier` and `android.package` in `app.json`. | They can't be changed after the app is in a store: a new id is a new app, and nobody's data moves to it. Pick a domain you own and will keep, for example `com.yourdomain.clearing` for both. Nothing can be built for a phone until they are set. |
-| **Expo account**: run `eas init` in `apps/mobile`.                       | It links the app to an account and writes `extra.eas.projectId`.                                                                                                                                                                                   |
-| **Apple's encryption question**, asked at the first upload.              | It is your statement to Apple. Clearing has no encryption of its own: it uses HTTPS and the phone's own keychain. To answer it once, add `"config": { "usesNonExemptEncryption": false }` under `ios`.                                             |
-| **Privacy answers in both store consoles.**                              | They have to match the app and the Privacy page. See below.                                                                                                                                                                                        |
+| What                                                                     | Why it waits                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **App ids**: `ios.bundleIdentifier` and `android.package` in `app.json`. | They can't be changed after the first upload to a store: a new id is a new app, and nobody's data moves to it. Pick a domain you own and will keep, for example `com.yourdomain.clearing` for both. Nothing can be built for a phone until they are set. |
+| **Expo account**: run `eas init` in `apps/mobile`.                       | It links the app to an account and writes `extra.eas.projectId`.                                                                                                                                                                                         |
+| **Apple's encryption question**, asked at the first upload.              | It is your statement to Apple. Clearing has no encryption of its own: it uses HTTPS and the phone's own keychain. To answer it once, add `"config": { "usesNonExemptEncryption": false }` under `ios`.                                                   |
+| **Privacy answers in both store consoles.**                              | They have to match the app and the Privacy page. See below.                                                                                                                                                                                              |
 
 ## Permissions
 
@@ -34,24 +34,28 @@ In Android's own list these are `POST_NOTIFICATIONS`, `CAMERA` and `WRITE_EXTERN
 - `expo-notifications` has `enableRemoteNotifications: false`. Reminders are set on the phone. There is no push server, and iOS gets no push entitlement.
 - On Android a reminder can come some minutes late. Being exact needs a permission meant for alarm clocks, and an evening reminder doesn't.
 - No background modes on iOS.
-- `expo-secure-store` has `configureAndroidBackup: false`. Its default rules would leave everything but preferences out of Android's own backups, so a new phone would start empty. The one thing in secure storage is the sign-in. A new phone can't read that, so they sign in again.
+- **The phone's own backups leave out what people write, so a new phone starts empty.** A backup file (Settings, Backup) brings the words over. The Privacy page says both.
+  - Android: `allowBackup` is false, so nothing goes to Google. Some makers' phones still copy an app's data when a new phone is set up next to the old one.
+  - iPhone: AsyncStorage, which holds the records, keeps itself out of iCloud and computer backups (`RCTAsyncStorageExcludeFromBackup`, on by default). Leave it that way: [Apple doesn't allow](https://developer.apple.com/app-store/review/guidelines/) personal health information in iCloud (5.1.3).
+  - Photos are files in the app's documents folder, so an iPhone's backup can hold them. On a new iPhone they arrive without the records they belong to, and `removeOrphans()` deletes the ones older than a day the first time the app opens.
+- `expo-secure-store` has `configureAndroidBackup: false`. It would add rules for a backup that is off. The one thing in secure storage is the sign-in, and only when the online copy is on.
 - Android draws the small notification icon from the white shape in `assets/images/notification-icon.png`, in the app's green.
 
 ## iOS privacy manifest
 
 `ios.privacyManifests` repeats the reasons listed by the installed libraries (React Native, AsyncStorage, and Expo's file system, application, constants, notifications and system UI), because Apple doesn't read them all from the libraries. After adding a library, look for a `PrivacyInfo.xcprivacy` in it and copy in any new reason.
 
-It also says that Clearing collects an email address and the person's own writing, linked to them and never used for tracking. That is true only for people who turn on the online copy. If Clearing ships without accounts, take both out.
+**What it says is collected follows the build.** `app.json` says nothing is, which is true with the online copy off. When a build has the two Supabase values, `app.config.js` adds four kinds: email address, user id, health, and other things people write. All are linked to the person and none is used for tracking. Those are the same answers as in `store-readiness.md`, and they have to stay the same. To see what a build would say: `npx expo config --json` in `apps/mobile`.
 
 ## Builds (`eas.json`)
 
-| Profile       | What it is for                                                                                                                                            |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `development` | A debug build that loads the app from your computer: an Android phone or the iOS simulator.                                                               |
-| `preview`     | A build to hand to testers by link. Its clock can be moved forward (`EXPO_PUBLIC_PREVIEW`), to walk through several days. Never send this one to a store. |
-| `production`  | For the stores. The build number goes up by itself.                                                                                                       |
+| Profile       | What it is for                                                                                                                                                                      |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `development` | A debug build that loads the app from your computer: an Android phone or the iOS simulator.                                                                                         |
+| `preview`     | A build to try by link. Settings has preview tools at the end (`EXPO_PUBLIC_PREVIEW`): jump to another day, or fill in three weeks of example days. Never send this one to a store. |
+| `production`  | For the stores. The build number goes up by itself.                                                                                                                                 |
 
-Nothing in the file is secret. Signing keys are made and kept by EAS the first time you build.
+Nothing in the file is secret, and nothing in it starts by itself: a build or an upload happens only when someone signed in to the Expo account types the command. Signing keys are made and kept by EAS the first time you build. The steps are in `checklist.md`.
 
 ## If the web app is put online
 

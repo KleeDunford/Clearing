@@ -1,33 +1,46 @@
 # Clearing
 
-A self-help companion for people who hoard, and for the people who live with them. It adapts Dashwood's system (a short course, a pause before acquiring, reframing, a nightly reflection and a gentle incentive loop) to hoarding disorder, and grounds every feature in the research on what helps: cognitive behavioural therapy for hoarding, the *Buried in Treasures* self-help programme, motivational interviewing and harm reduction.
+A self-help app for people who find it hard to let things go, and for the people who care about them. It takes the system behind Dashwood (a short course, a pause before bringing something in, a second look at the thought behind it, an evening look-back and a gentle place that grows with practice) and rebuilds it around what research says helps with hoarding.
 
-Clearing is not a treatment, a diagnosis or a substitute for a clinician. It is built to sit alongside one, or to help someone get started when no clinician is available.
+Clearing is not a treatment or a diagnosis, and doesn't replace a clinician. It works beside one, or helps someone begin when none is available.
 
 ## Status
 
-The app is built and can be tried in a browser. It is not in any store, and nobody with lived experience has tested it yet. What is left before launch, and what only the owner can do, is in [docs/release](docs/release).
+**The app is built and runs in a browser. It has never run on a phone, and it is not in any store.** Nobody who has lived with hoarding has tried it yet, and nobody who treats it has read it.
+
+- **Kody, start here:** [docs/release/checklist.md](docs/release/checklist.md), every step from here to the stores.
+- **Agents, start here:** [AGENTS.md](AGENTS.md).
+
+What a person writes stays on their device. An online copy exists as an option and is switched off.
+
+## Try it
 
 ```
-corepack enable && pnpm install
+corepack enable && pnpm install --frozen-lockfile
 pnpm web        # the app in a browser
-pnpm verify     # lint, types and tests
+pnpm verify     # everything CI checks
+node tooling/preview.mjs clearing.html    # the whole app in one file, to open or send
 ```
 
-Everything a person writes stays on their device. An online copy exists as an option and is switched off.
+It needs the Node version in `.nvmrc`.
 
 ## Documents
 
 | Doc | What it is |
 |---|---|
+| [docs/release/checklist.md](docs/release/checklist.md) | From here to the app stores, step by step |
+| [docs/release/phone-test.md](docs/release/phone-test.md), [readers.md](docs/release/readers.md) | What to try on a real phone, and who should read the app before launch |
+| [docs/release/store-readiness.md](docs/release/store-readiness.md), [app-config.md](docs/release/app-config.md), [name-check.md](docs/release/name-check.md) | Store rules and answers, build settings, and the name |
+| [docs/decisions](docs/decisions/0001-build-choices.md) | Every choice nobody has confirmed, and the ones that need an answer |
 | [docs/build/BRIEF.md](docs/build/BRIEF.md) | The principles, the word rules and how the code fits together |
-| [docs/decisions](docs/decisions) | Choices made along the way, and which ones still need the owner |
-| [docs/copy](docs/copy) | Every word in the app, for reading and marking up |
-| [docs/research/evidence.md](docs/research/evidence.md) | What the research says about hoarding disorder and what helps, as coded findings (F1…) with citations |
-| [docs/reference/dashwood-carryover.md](docs/reference/dashwood-carryover.md) | Dashwood's mechanics, and what Clearing keeps, changes or drops |
-| [docs/design/system.md](docs/design/system.md) | The growth loop, the features, how they intersect, the incentive rules, safety, decisions, risks and open questions |
-| [docs/design/course-outline.md](docs/design/course-outline.md) | Draft course outline, day by day |
+| [docs/copy](docs/copy) | Every word in the app, for reading and marking up. `pnpm copy` writes it |
+| [docs/design/course-outline.md](docs/design/course-outline.md) | The course, day by day |
+| [docs/design/glade-rules.md](docs/design/glade-rules.md) | How the glade and its visitors work, with the numbers |
+| [docs/design/system.md](docs/design/system.md) | The first design: why each part exists. Where it differs from the app, the app is right |
+| [docs/research](docs/research/evidence.md) | What the research says (F1 and on), how it was checked, and where the safety facts come from |
+| [docs/reference/dashwood-carryover.md](docs/reference/dashwood-carryover.md) | What came from Dashwood, and what was changed or left out |
+| [docs/backend](docs/backend/README.md) | Backup files, and the online copy: how it works, how to turn it on, what it costs |
 
 ## Why the name
 
-Dashwood's world is a wood with a garden. A clearing is the open space you make in a crowded wood, where light gets in and things can grow. It names the goal (room to live) without putting the word "hoarding" on someone's home screen.
+Dashwood's world is a wood with a garden. A clearing is the open space in a crowded wood, where light gets in and things can grow. It names the goal (room to live) without putting the word "hoarding" on someone's home screen.

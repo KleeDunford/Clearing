@@ -9,7 +9,8 @@
  *   await app.shot("/some/pause.png");                 (viewport; pass { full: true } for the page)
  *   await app.close();                                 (throws if the page logged an error)
  *
- * `records` seeds the database: [["profile", {id: "main", …}], ["sorts", {…}], …].
+ * `now` is the time on the wall in the page, which is in New York. Add a zone ("…Z", "…-08:00") to
+ * mean an exact moment. `records` seeds the database: [["profile", {id: "main", …}], …].
  */
 import { createServer } from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -47,6 +48,15 @@ export function serve(dir) {
   );
 }
 
+const ZONE = "America/New_York";
+/** Without a zone, JavaScript would read the time in the zone of the machine this runs on. */
+function momentOf(now) {
+  if (typeof now !== "string" || /(Z|[+-]\d\d:?\d\d)$/.test(now)) return new Date(now);
+  const utc = new Date(now.includes("T") ? `${now}Z` : now);
+  const inZone = new Date(`${utc.toLocaleString("en-US", { timeZone: ZONE })} UTC`);
+  return new Date(2 * utc.getTime() - inZone.getTime());
+}
+
 export async function launch({
   dir,
   now,
@@ -66,10 +76,10 @@ export async function launch({
     reducedMotion: reducedMotion ? "reduce" : "no-preference",
     hasTouch: true,
     locale: "en-US",
-    timezoneId: "America/New_York",
+    timezoneId: ZONE,
   });
   const page = await context.newPage();
-  if (now) await page.clock.install({ time: new Date(now) });
+  if (now) await page.clock.install({ time: momentOf(now) });
   const errors = [];
   page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
   page.on("console", (m) => m.type() === "error" && errors.push(`console: ${m.text()}`));

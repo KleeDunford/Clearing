@@ -1,136 +1,54 @@
-# Clearing course outline (draft)
+# The course
 
-Draft for Kody's review, 2026-12-01. Same format as Dashwood's `docs/course/outline.md`: days, modules, numbered cards, and a kind for each card (insight, how-to, practice). Day 1 is required; each later day unlocks the next morning and stays optional. The order follows *Buried in Treasures* (F12, D6). Each day ends by unlocking or upgrading a tool (system.md S2). All wording here is ours, not quoted from any book (R5).
+The course as written, one line a day. The lessons themselves are in `packages/content/src/course`, and `docs/copy/course-me.md` and `course-supporter.md` hold them for reading. The first plan, from 2026-12-01, is in this file's history. The findings behind each card (F1…) are named on the card in the code.
 
-## Day 1 · How Clearing works
+## How it works
 
-*Required. Goal, slips, the five steps, the evening habit.*
+- **One new lesson a day, four to seven minutes.** The next one opens the following day, and a day ends at 4 AM. Nothing expires, and a lesson can be read again.
+- **Only Day 1 is asked for.** It teaches one habit: the evening look-back. Everything after it can be left.
+- **Days 1 and 2 are the same for everyone.** Then comes the lesson for the person's biggest difficulty, from the welcome's questions, and then the rest in order. Lessons already started keep their place.
+- **No lesson locks a tool.** Every tool works from the first minute. A lesson shows a tool and ends by offering to open it.
+- **No answer is wrong.** Most cards ask something. A reply explains, and never marks.
+- **Some answers are used later:** their "why", how things come in, the kinds of pull, a thought in their own words, and a rule of their own.
 
-### What to expect
-1. Goal: room for the life you want, not an empty house (insight)
-2. Change is slow, and slips are part of it (insight)
-3. You decide, always: nothing is forced (insight)
+## For the person
 
-### The five steps
-1. Awareness: learn your patterns (insight)
-2. Intervention: pause before something comes in (insight)
-3. Reframing: see the object differently (insight)
-4. Practice: small, regular letting go (insight)
-5. Reflection: each evening, look back kindly (insight)
+| Day | Title                     | What they can do after it                                                                    | Habit                              | Opens                   |
+| --- | ------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------- | ----------------------- |
+| 1   | Looking back each evening | Look back on a day in about two minutes. A slip counts the same as a good day.               | Look back each evening             | Look-back               |
+| 2   | Your why                  | Name what they want the room for, and pick a room to start with. Mixed feelings are allowed. |                                    | Rooms                   |
+| 3   | Why letting go is hard    | Tell which of four pulls a thing has: a feeling, a memory, control, or not wanting waste.    |                                    | Look-back               |
+| 4   | Bringing less in          | Stop for a moment when something tempts them. Taking it stays allowed.                       | Pause before bringing something in | Pause                   |
+| 5   | Practicing letting go     | Sort one small area for a short time, with a guess before and a check after.                 | Practice letting go                | Sort                    |
+| 6   | Thinking it through       | Look again at the thought that keeps a thing where it is, and say it their own way.          |                                    | Stuck on one thing      |
+| 7   | A home for what stays     | Give the things they use a place they can find again.                                        | Give what stays a home             | Rooms                   |
+| 8   | Safe at home              | Find the one or two things that would make home safer. Nothing has to leave.                 | Keep the way clear                 | Safety list             |
+| 9   | Getting support           | Ask for the help they'd welcome, and turn down the other kind.                               |                                    | Help, Share             |
+| 10  | Keeping it going          | Know their early signs, and what to do in a bad week. Needing the app less is good news.     |                                    | Patterns, monthly check |
 
-### Your evening reflection
-1. What came in, what went out (how-to)
-2. Honest days earn the same as good days (insight)
-3. The Clearing: your spring refills when you reflect (how-to)
-4. Try it: write tonight's reflection (practice)
+Day 3 is the one lesson that says "hoarding", and says it kindly.
 
-*Unlocks: evening reflection, the Clearing.*
+## For someone who cares about them
 
-## Day 2 · Your why
+| Day | Title                  | What they can do after it                                                          |
+| --- | ---------------------- | ---------------------------------------------------------------------------------- |
+| 1   | What is going on       | Hear the reason behind "I need this", and know what is and isn't theirs to change. |
+| 2   | What helps             | Help without deciding for them, and make one small offer.                          |
+| 3   | What backfires         | Put down one of four habits that feel like help and make it harder.                |
+| 4   | Looking after yourself | Say a limit kindly, and know when to bring in more help.                           |
 
-*Values, ambivalence, the room that matters (F5).*
+## Changed since the first plan
 
-1. What would a clear room let you do? (practice)
-2. Mixed feelings are normal (insight)
-3. Reasons to change, reasons to stay the same (practice)
-4. Safety first: exits, kitchen, bed (insight)
-5. Pick your first room goal (how-to)
+| First plan                                                 | Now                                                                            | Why                                                        |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| Day 1 taught the five steps, the reflection and the glade. | Day 1 teaches the look-back.                                                   | D15 in [the decisions](../decisions/0001-build-choices.md) |
+| Tools unlocked on Days 1, 4, 5, 6 and 10.                  | Everything is open from the start.                                             | D16                                                        |
+| One order for everyone.                                    | The biggest difficulty comes third.                                            | D17                                                        |
+| Modeled on _Buried in Treasures_.                          | Our own course. The order of ideas is close, because the research is the same. | D2                                                         |
+| Inviting a support person was for later.                   | Four lessons for them, and messages to send.                                   | D1                                                         |
 
-*Unlocks: room goals and the safety plan (S9).*
+## If you change it
 
-## Day 3 · Understanding hoarding
-
-*Why it's hard, without blame (F7, F8, F17).*
-
-1. Why letting go feels so hard (insight)
-2. Four kinds of attachment: feelings, memories, control, not wasting (insight)
-3. Which sound like you? (practice)
-4. Avoidance keeps the cycle going (insight)
-5. Why big clean-outs backfire (insight)
-6. Small steps change the brain's alarm (insight)
-
-*Unlocks: belief tags in the reflection.*
-
-## Day 4 · Bringing less in
-
-*Acquiring triggers and the Pause (F4, F16).*
-
-1. Bought, free, gifted, found: it all counts (insight)
-2. Your triggers: places, times, feelings (practice)
-3. The Pause questions (how-to)
-4. Where will it live? Space cost (insight)
-5. Urges fade in 20–30 minutes (insight) + Ride the wave (how-to)
-6. Example: the free lamp on the curb (practice)
-7. You can always take it; log it honestly (insight)
-8. Practice trip: go, look, leave empty-handed (practice)
-
-*Unlocks: the Pause (S3).*
-
-## Day 5 · Practising letting go
-
-*Exposure basics and the Sort session (F10, F11, F14).*
-
-1. Discomfort rises, then falls (insight)
-2. Predict, then check (insight)
-3. Start small: one bag, easy things (how-to)
-4. Four piles: keep, let go, maybe, decided (how-to)
-5. A home for every keep (how-to)
-6. The let-go pile leaves today (how-to)
-7. Practice: sort a quick category with photos (practice)
-8. Your first 10-minute Sort session (practice)
-
-*Unlocks: the Sort session (S4) and the Maybe box (S7).*
-
-## Day 6 · Thinking it through
-
-*Reframing beliefs about objects (F7).*
-
-1. Thoughts are guesses, not facts (insight)
-2. "Just in case": how often did the case come? (insight)
-3. Memories live in you; try a photo and a sentence (how-to)
-4. Waste: unused for years, or used by someone today? (insight)
-5. All-or-nothing thinking (insight)
-6. Keeping vs letting go: write both sides (practice)
-7. The item, or the life you want? (insight)
-
-*Unlocks: the full reframing library (S5).*
-
-## Day 7 · A home for what stays
-
-*Organising and limits (F8, F14).*
-
-1. Categories make decisions lighter (insight)
-2. The container is the limit (insight)
-3. Paper: three trays and a date (how-to)
-4. Practice: plan homes for one category (practice)
-
-## Day 8 · Safe at home
-
-*Harm reduction (F15).*
-
-1. Paths, exits and stairs (how-to)
-2. Kitchen and bathroom working (how-to)
-3. Fire safety: heaters, alarms, outlets (how-to)
-4. Safer counts as progress (insight)
-
-## Day 9 · Getting support
-
-*Family, friends, professionals (F12, F18).*
-
-1. Who could help, and how? (practice)
-2. Helpers follow your decisions (insight)
-3. Finding a clinician or group (how-to)
-4. Invite a support person (how-to, Phase 2+)
-
-## Day 10 · Keeping it going
-
-*Awareness, Insights and slips.*
-
-1. Insights: your triggers and beliefs (how-to)
-2. Predicted vs actual discomfort: your own evidence (how-to)
-3. Which reframes work for you (how-to)
-4. Slips: notice, reflect, restart (insight)
-5. Your personal rules (practice)
-6. The monthly self-check (how-to)
-
-*Unlocks: Insights in full (S6), monthly self-check (S10).*
+- A card's `id` must not change once people have the app: their answers are saved under it.
+- A card that rests on a finding names its code from `docs/research/evidence.md`. [What the app may say](../research/verification-2026-12.md#sentences-for-the-app) is in the check of the research.
+- Run `pnpm copy` afterward, so the reading copy matches.
