@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import type { ReactNode } from "react";
 import { BackHandler, Platform } from "react-native";
 import { StepSwap } from "./motion";
@@ -39,14 +40,17 @@ export function Flow({
   if (shown.step !== step) setShown({ step, progress, back: progress < shown.progress });
 
   const goBack = onBack ?? onClose;
-  useEffect(() => {
-    if (!goBack || Platform.OS === "web") return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      goBack();
-      return true;
-    });
-    return () => sub.remove();
-  }, [goBack]);
+  // Only while this flow is in front: a screen opened from it has its own way back.
+  useFocusEffect(
+    useCallback(() => {
+      if (!goBack || Platform.OS === "web") return;
+      const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+        goBack();
+        return true;
+      });
+      return () => sub.remove();
+    }, [goBack]),
+  );
 
   return (
     <Screen {...screen} back={onBack} onClose={onClose} progress={progress}>

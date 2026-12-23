@@ -11,6 +11,7 @@ jest.mock("react-native-safe-area-context", () => ({
 }));
 jest.mock("expo-router", () => ({
   useRouter: () => mockRouter,
+  useFocusEffect: () => {},
   Stack: { Screen: () => null },
 }));
 const DAY = 86_400_000;

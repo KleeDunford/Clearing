@@ -14,6 +14,7 @@ jest.mock("react-native-safe-area-context", () => ({
 jest.mock("expo-router", () => ({
   useRouter: () => mockRouter,
   useLocalSearchParams: () => mockParams,
+  useFocusEffect: () => {},
 }));
 let mockNow = 0;
 jest.mock("@/services/clock", () => ({ now: () => mockNow }));
