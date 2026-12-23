@@ -1,35 +1,40 @@
 import { roomWords } from "@clearing/content/rooms";
-import { archiveRoom } from "@clearing/core";
+import { archiveRoom, latestRating } from "@clearing/core";
 import type { Room } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { Button, Notice, Screen, T } from "@/components";
+import { Button, Columns, Heading, LinkRow, Notice, Screen, Sections, T } from "@/components";
 import { Spot } from "@/components/art";
-import { commit, store } from "@/data";
+import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
-import { space } from "@/theme";
+import { gap } from "@/theme";
+import { useDay } from "./dates";
 import { ROOM_ART } from "./drawings";
-import { Ratings } from "./ratings";
+import { SortingHere, WrittenHere } from "./kept-here";
 import { Steps } from "./steps";
 
-/** One room: what it is for, the next small steps, and how it has been working. */
+/** One room: what it is for, how it is now, the next small step, and what they did and wrote here. */
 export function RoomPage({ room }: { room: Room }) {
   const router = useRouter();
   const words = roomWords.room;
+  const day = useDay();
+  const last = latestRating(useData(), room.id);
   const edit = () => router.push(`/room/${room.id}?edit=1`);
   return (
-    <Screen back backTo="/rooms">
+    <Screen back backTo="/rooms" wide>
       <View style={styles.head}>
-        <View style={styles.name}>
-          <Spot name={ROOM_ART[room.kind]} size={84} />
-          {room.purpose ? (
-            <T as="strong" tone="inkSoft" style={styles.nameText}>
-              {room.name}
-            </T>
-          ) : null}
-        </View>
-        <T as="title">{room.purpose || room.name}</T>
+        <Spot name={ROOM_ART[room.kind]} size={140} trim />
+        <Heading
+          over={room.purpose ? room.name : undefined}
+          title={room.purpose || room.name}
+        />
         {room.purpose ? null : <Button kind="secondary" label={words.noPurpose} onPress={edit} />}
+        <LinkRow
+          boxed
+          title={words.history}
+          detail={last ? words.use(last.use, day(last.journalDate)) : words.rate}
+          onPress={() => router.push(`/room/${room.id}?rate=room`)}
+        />
       </View>
 
       {room.archived ? (
@@ -43,15 +48,16 @@ export function RoomPage({ room }: { room: Room }) {
         </Notice>
       ) : null}
 
-      <Steps room={room} />
-      <Ratings room={room} />
-      <Button kind="quiet" icon="edit-2" label={roomWords.edit.title} onPress={edit} />
+      <Columns>
+        <Steps room={room} />
+        <Sections>
+          <SortingHere room={room} />
+          <WrittenHere room={room} />
+          <Button kind="quiet" icon="edit-2" label={roomWords.edit.title} onPress={edit} />
+        </Sections>
+      </Columns>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  head: { gap: space.s },
-  name: { flexDirection: "row", alignItems: "flex-end", gap: space.m },
-  nameText: { flex: 1, paddingBottom: space.s },
-});
+const styles = StyleSheet.create({ head: { gap: gap.under } });

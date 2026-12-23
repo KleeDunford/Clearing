@@ -90,7 +90,7 @@ Each one is labeled as a guess in the code.
 | D37  | **A Maybe box** waits 30 days. **"Wait"** on a Pause suggests tomorrow.                                                                                                                           | Easy         |
 | D38  | **Patterns** shows a chart after 3 rated sessions, 5 days with a feeling or a reason, or 8 days for times and places.                                                                             | Easy         |
 | D39  | **Needing it less.** After about 20 look-backs in 28 days the app offers fewer reminders, and later a shorter look-back or the next habit. It doesn't offer this in a month when things are hard. | Easy         |
-| D40  | **The first monthly check** comes after 28 days, and then every 28.                                                                                                                                   | Easy         |
+| D40  | **The first monthly check** comes after 28 days, and then every 28.                                                                                                                               | Easy         |
 
 ## Look and tone
 

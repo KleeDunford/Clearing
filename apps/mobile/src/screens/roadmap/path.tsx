@@ -1,11 +1,13 @@
 import { onramp } from "@clearing/content/onramp";
+import { roomWords } from "@clearing/content/rooms";
 import type { HabitKey, RoadmapStep } from "@clearing/core";
 import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import Svg, { Line } from "react-native-svg";
-import { Button, Card, Icon, T, Tap } from "@/components";
+import { Button, Card, Icon, Mover, say, T } from "@/components";
 import { Enter } from "@/components/motion";
+import { useChanged } from "@/components/steady";
 import { radius, space, useRoom, useTheme } from "@/theme";
 
 const words = onramp.roadmap;
@@ -31,6 +33,8 @@ export function Path({
   onMove: (habit: HabitKey, by: -1 | 1) => void;
 }) {
   const [ordering, setOrdering] = useState(false);
+  // The second half of a double tap would move the habit that has just come under the finger.
+  useChanged(steps.map((s) => s.habit).join());
   const at = steps.findIndex((s) => s.habit === now);
   const last = steps.length - 1;
   const line = (step: RoadmapStep) => {
@@ -46,7 +50,7 @@ export function Path({
         if (ordering)
           return (
             <Stop key={step.habit} n={i + 1} here={i === at} last={i === last}>
-              <Movable habit={step.habit} onMove={onMove} top={i === 0} bottom={i === last} />
+              <Movable habit={step.habit} onMove={onMove} at={i} of={steps.length} />
             </Stop>
           );
         if (i === at)
@@ -118,39 +122,32 @@ function Open({ step, tonight }: { step: RoadmapStep; tonight?: boolean }) {
   );
 }
 
+/** A habit that can change places, while they are changing the order. */
 function Movable({
   habit,
   onMove,
-  top,
-  bottom,
+  at,
+  of,
 }: {
   habit: HabitKey;
   onMove: (habit: HabitKey, by: -1 | 1) => void;
-  top: boolean;
-  bottom: boolean;
+  at: number;
+  of: number;
 }) {
   const { title } = words.habits[habit];
+  const move = (by: -1 | 1) => () => {
+    onMove(habit, by);
+    say(roomWords.order.moved(title, at + by + 1, of));
+  };
   return (
     <View style={styles.movable}>
-      <T as="strong" style={styles.name}>
-        {title}
-      </T>
-      <Tap
-        onPress={() => onMove(habit, -1)}
-        disabled={top}
-        accessibilityLabel={words.reorder.up(title)}
-        style={styles.arrow}
-      >
-        <Icon name="arrow-up" />
-      </Tap>
-      <Tap
-        onPress={() => onMove(habit, 1)}
-        disabled={bottom}
-        accessibilityLabel={words.reorder.down(title)}
-        style={styles.arrow}
-      >
-        <Icon name="arrow-down" />
-      </Tap>
+      <Mover
+        name={title}
+        up={words.reorder.up(title)}
+        down={words.reorder.down(title)}
+        onUp={at > 0 ? move(-1) : undefined}
+        onDown={at < of - 1 ? move(1) : undefined}
+      />
     </View>
   );
 }
@@ -229,17 +226,6 @@ const styles = StyleSheet.create({
   },
   later: { paddingBottom: space.m },
   stop: { gap: 2, paddingTop: 7, paddingBottom: space.xl, minHeight: 64 },
-  name: { flex: 1, paddingTop: 7 },
-  movable: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    paddingBottom: space.l,
-    minHeight: 68,
-  },
-  arrow: {
-    marginTop: -4,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.pill,
-  },
+  // The name stands beside the number.
+  movable: { marginTop: -12, paddingBottom: space.s },
 });
