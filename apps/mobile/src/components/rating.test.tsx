@@ -2,6 +2,7 @@ import { kitWords } from "@clearing/content/kit";
 import type { Rating10 } from "@clearing/core";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { useState } from "react";
+import { StyleSheet } from "react-native";
 import { fillGlass } from "@/testing/glass";
 import { levelAt } from "./art/glass";
 import { RatingTen } from "./index";
@@ -42,8 +43,9 @@ it("stops at the foot and at the rim, and says what they stand for", async () =>
 it("a finger fills it to where it is, and sliding on says each number once", async () => {
   await render(<Question />);
   const touch = (name: string, down: number) =>
-    fireEvent(glass(), name, { nativeEvent: { locationY: down * glassHeight() } });
-  const glassHeight = () => [glass().props.style].flat(3).find((s) => s?.height)!.height as number;
+    fireEvent(glass(), name, { nativeEvent: { locationY: 6 + down * (glassHeight() - 12) } });
+  // Six more above the drawing and under it, for a finger that is not exact.
+  const glassHeight = () => StyleSheet.flatten(glass().props.style).height as number;
   await touch("responderGrant", 0.4);
   await touch("responderMove", 0.41);
   await touch("responderMove", 0);

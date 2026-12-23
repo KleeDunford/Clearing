@@ -94,6 +94,8 @@ export const type = {
   small: { family: font.sans, size: 16, line: 24 },
   label: { family: font.sansBold, size: 16, line: 22 },
   number: { family: font.serif, size: 44, line: 50 },
+  /** What somebody wrote. The lines are as far apart as the rules of a notebook. */
+  written: { family: font.serifItalic, size: 23, line: 34 },
 } as const;
 export type TypeRole = keyof typeof type;
 

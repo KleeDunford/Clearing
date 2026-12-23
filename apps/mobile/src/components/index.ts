@@ -20,3 +20,4 @@ export { useReveal } from "./reveal";
 export * from "./screen";
 export * from "./sheet";
 export * from "./text";
+export { Written } from "./writing";

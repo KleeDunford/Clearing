@@ -38,9 +38,11 @@ const noStrays = { textWrap: "pretty" } as object;
  * greeting doesn't push the page off a small phone.
  */
 const SERIF_GROWS = 0.6;
+const isSerif = (as: TypeRole) =>
+  type[as].family === font.serif || type[as].family === font.serifItalic;
 /** What the text-size setting does to one kind of text. */
 export const scaleOf = (as: TypeRole, textScale: number) =>
-  type[as].family === font.serif ? 1 + (textScale - 1) * SERIF_GROWS : textScale;
+  isSerif(as) ? 1 + (textScale - 1) * SERIF_GROWS : textScale;
 
 /** All text in the app. Sizes follow the text-size setting; headings are announced as headings. */
 export function T({ as = "body", tone = "ink", center, style, ...rest }: TProps) {
@@ -66,7 +68,7 @@ export function T({ as = "body", tone = "ink", center, style, ...rest }: TProps)
       ref={stepTitle && heading ? stepTitle : undefined}
       {...rest}
       style={[
-        t.family !== font.serif && roomy,
+        !isSerif(as) && roomy,
         Platform.OS === "web" && (heading ? evenLines : noStrays),
         base,
         style,

@@ -65,7 +65,8 @@ function Sheet({
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginTop: space.m, marginHorizontal: space.xs },
+  // A note, not a banner: on a wide page it keeps the width of a piece of paper.
+  wrap: { width: "100%", maxWidth: 440, marginTop: space.m, paddingHorizontal: space.xs },
   paper: { borderRadius: 4, borderWidth: 1, padding: space.s + 2 },
   tape: {
     position: "absolute",

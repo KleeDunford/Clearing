@@ -10,7 +10,7 @@ import type {
   ViewProps,
 } from "react-native";
 import { tap } from "@/services/haptics";
-import { gap, radius, size, space, type, useRoom, useTheme } from "@/theme";
+import { gap, radius, size, type, useRoom, useTheme } from "@/theme";
 import { Glass, GLASS_SHAPE, levelAt } from "./art/glass";
 import { Icon } from "./icon";
 import { isDoubleTap, useShownAt } from "./steady";
@@ -38,15 +38,15 @@ interface Ends {
 
 export function RatingTen({ low, high, ...glass }: GlassProps & Ends) {
   const room = useRoom();
-  const height = heightIn(room.height, 196);
-  // Large words need the room beside the glass more than the number needs it.
+  // Large words need more of the room beside the glass, and more height between rim and foot.
+  const height = heightIn(room.height, 196, 116 * room.scale);
   const column = room.scale > 1.1 ? 176 : 204;
   return (
     <View style={styles.single}>
       <OneGlass {...glass} low={low} high={high} height={height} seed={3} column={column} />
       {/* The glass is narrower than the buttons under it, and the words start where it ends. */}
       <View
-        style={[styles.ends, { height, marginLeft: (height * GLASS_SHAPE - column) / 2 }]}
+        style={[styles.ends, { height, marginLeft: (height * GLASS_SHAPE - column) / 2 + 6 }]}
         aria-hidden
       >
         <End scale={room.scale}>{high}</End>
@@ -101,8 +101,8 @@ export function RatingPair({
   );
 }
 
-const heightIn = (room: number, most: number) =>
-  Math.round(Math.min(most, Math.max(124, room * 0.24)));
+const heightIn = (room: number, most: number, least = 124) =>
+  Math.round(Math.min(most, Math.max(124, least, room * 0.24)));
 
 /** What the rim or the foot stands for, with a dash pointing at it. */
 function End({ scale, children }: { scale: number; children: string }) {
@@ -144,7 +144,8 @@ function OneGlass({ value, onChange, label, low, high, height, seed, column }: O
     onChange(level);
   };
   const step = (by: 1 | -1) => change(value === null ? FIRST : value + by);
-  const touch = (e: GestureResponderEvent) => change(levelAt(e.nativeEvent.locationY / height));
+  const touch = (e: GestureResponderEvent) =>
+    change(levelAt((e.nativeEvent.locationY - OVER) / height));
 
   const onKeyDown: ViewProps["onKeyDown"] = (e) => {
     const { key } = e.nativeEvent;
@@ -205,9 +206,10 @@ function OneGlass({ value, onChange, label, low, high, height, seed, column }: O
         onResponderMove={touch}
         style={[
           styles.glass,
-          { height, width: height * GLASS_SHAPE + 2 * REACH },
+          { height: height + 2 * OVER, width: height * GLASS_SHAPE + 2 * REACH },
           Platform.OS === "web" && (styles.web as object),
-          focused && ({ outline: `3px solid ${color.gold}`, outlineOffset: 2 } as object),
+          // Close around the glass, clear of the words beside it.
+          focused && ({ outline: `3px solid ${color.gold}`, outlineOffset: -OVER } as object),
         ]}
       >
         <View style={styles.still}>
@@ -262,8 +264,10 @@ function StepButton({ by, done, onPress }: { by: 1 | -1; done: boolean; onPress:
 /** As wide as the buttons and the number between them. */
 const NARROW = 142;
 const STEPS = 50;
-/** How far past the drawing a finger still counts. */
+const UNDER = 2;
+/** How far past the drawing a finger still counts, at its sides and at its rim and foot. */
 const REACH = 12;
+const OVER = 6;
 
 const styles = StyleSheet.create({
   single: {
@@ -272,7 +276,7 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: size.control,
   },
-  ends: { flexShrink: 1, justifyContent: "space-between" },
+  ends: { flexShrink: 1, justifyContent: "space-between", marginTop: OVER },
   end: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
   dash: { width: 10, height: 1.5 },
   endWords: { flexShrink: 1 },
@@ -289,11 +293,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "space-between",
     marginHorizontal: -20,
-    marginBottom: STEPS + space.s,
+    marginBottom: STEPS + UNDER + OVER,
   },
   titled: { width: NARROW, gap: gap.under },
-  one: { alignItems: "center", gap: space.s },
-  glass: { alignItems: "center", borderRadius: radius.field },
+  one: { alignItems: "center", gap: UNDER },
+  glass: { alignItems: "center", justifyContent: "center", borderRadius: radius.field },
   still: { pointerEvents: "none" },
   web: { cursor: "pointer", touchAction: "none", userSelect: "none" } as object,
   steps: {

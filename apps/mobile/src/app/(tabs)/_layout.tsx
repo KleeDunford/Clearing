@@ -94,9 +94,10 @@ export default function TabsLayout() {
                   allowFontScaling={false}
                   center={!desk && !flat}
                   style={[
-                    { fontSize: size, lineHeight: size + 5 },
+                    { fontSize: size, lineHeight: size + 5, flexShrink: 0 },
                     // Past the padding of its button, so no name is cut short.
-                    !desk && !flat && { width: size * LONGEST },
+                    !desk && !flat && { width: size * LONGEST, maxWidth: size * LONGEST },
+                    !desk && !flat && bar < 64 && { marginTop: -3 },
                     desk ? { marginLeft: space.m } : flat && { marginLeft: space.s },
                   ]}
                 >
