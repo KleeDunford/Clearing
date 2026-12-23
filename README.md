@@ -6,12 +6,23 @@ Clearing is not a treatment, a diagnosis or a substitute for a clinician. It is 
 
 ## Status
 
-Phase 1: design. No code yet.
+The app is built and can be tried in a browser. It is not in any store, and nobody with lived experience has tested it yet. What is left before launch, and what only the owner can do, is in [docs/release](docs/release).
+
+```
+corepack enable && pnpm install
+pnpm web        # the app in a browser
+pnpm verify     # lint, types and tests
+```
+
+Everything a person writes stays on their device. An online copy exists as an option and is switched off.
 
 ## Documents
 
 | Doc | What it is |
 |---|---|
+| [docs/build/BRIEF.md](docs/build/BRIEF.md) | The principles, the word rules and how the code fits together |
+| [docs/decisions](docs/decisions) | Choices made along the way, and which ones still need the owner |
+| [docs/copy](docs/copy) | Every word in the app, for reading and marking up |
 | [docs/research/evidence.md](docs/research/evidence.md) | What the research says about hoarding disorder and what helps, as coded findings (F1…) with citations |
 | [docs/reference/dashwood-carryover.md](docs/reference/dashwood-carryover.md) | Dashwood's mechanics, and what Clearing keeps, changes or drops |
 | [docs/design/system.md](docs/design/system.md) | The growth loop, the features, how they intersect, the incentive rules, safety, decisions, risks and open questions |
