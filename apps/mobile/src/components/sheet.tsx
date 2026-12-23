@@ -4,9 +4,9 @@ import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, View } f
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { radius, size, space, useTheme } from "@/theme";
 import { Button } from "./button";
+import { Reveal } from "./reveal";
 import { Icon } from "./icon";
 import { Tap } from "./pressable";
-import { Reveal } from "./reveal";
 import { T } from "./text";
 
 /** A panel from the bottom. Closes with the X, the back gesture, or a tap outside. */
