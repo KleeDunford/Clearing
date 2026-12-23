@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import type { ReactNode } from "react";
-import { BackHandler } from "react-native";
+import { BackHandler, Platform } from "react-native";
 import { StepSwap } from "./motion";
 import { Screen } from "./screen";
 import type { ScreenProps } from "./screen";
@@ -13,6 +14,8 @@ export interface FlowProps extends Pick<ScreenProps, "onClose" | "action" | "foo
   progress: number;
   /** The step before this one. Leave out on the first step: back then closes the flow. */
   onBack?: () => void;
+  /** Over the title: a drawing, or a short line such as "Question 2 of 6". */
+  above?: ReactNode;
   title: string;
   help?: string;
   children?: ReactNode;
@@ -27,6 +30,7 @@ export function Flow({
   progress,
   onBack,
   onClose,
+  above,
   title,
   help,
   children,
@@ -36,18 +40,22 @@ export function Flow({
   if (shown.step !== step) setShown({ step, progress, back: progress < shown.progress });
 
   const goBack = onBack ?? onClose;
-  useEffect(() => {
-    if (!goBack) return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      goBack();
-      return true;
-    });
-    return () => sub.remove();
-  }, [goBack]);
+  // Only while this flow is in front: a screen opened from it has its own way back.
+  useFocusEffect(
+    useCallback(() => {
+      if (!goBack || Platform.OS === "web") return;
+      const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+        goBack();
+        return true;
+      });
+      return () => sub.remove();
+    }, [goBack]),
+  );
 
   return (
     <Screen {...screen} back={onBack} onClose={onClose} progress={progress}>
       <StepSwap stepKey={step} direction={shown.back ? "back" : "forward"}>
+        {above}
         <T as="title">{title}</T>
         {help ? <T tone="inkSoft">{help}</T> : null}
         {children}
