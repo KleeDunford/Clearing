@@ -39,7 +39,7 @@ export function ThoughtsStep({ draft, set }: StepProps) {
 
   return (
     <StepSwap stepKey={at} style={styles.step}>
-      <ThoughtPage thought={page} />
+      <ThoughtPage thought={page} about={draft.beliefs} />
       <View style={styles.actions}>
         {page.kind === "own" || page.kind === "card" ? (
           <Chips
@@ -74,5 +74,5 @@ export function ThoughtsStep({ draft, set }: StepProps) {
 const styles = StyleSheet.create({
   step: { gap: space.m },
   actions: { alignItems: "flex-start", gap: space.xs },
-  another: { marginLeft: -space.xl },
+  another: { paddingHorizontal: 0 },
 });

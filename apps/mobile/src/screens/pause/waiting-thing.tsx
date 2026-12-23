@@ -25,7 +25,7 @@ export function WaitingThing({ pause, before, today }: ThingProps) {
     <Card>
       <View style={styles.name}>
         <T as="heading">{nameOf(pause)}</T>
-        {pause.waitUntil === before.waitUntil && before.waitUntil ? (
+        {before.waitUntil && !isAnswered(pause, before) ? (
           <T as="small" tone="inkSoft">
             {words.chosen(before.waitUntil, today)}
           </T>
@@ -110,7 +110,12 @@ function Deciding({ pause, before, today }: ThingProps) {
       <T as="strong">{words.ask}</T>
       <Button kind="secondary" label={words.left} onPress={() => decide("left")} />
       <Button kind="secondary" label={words.took} onPress={() => decide("took")} />
-      <Button kind="quiet" label={words.longer} onPress={() => setPicking(true)} />
+      <Button
+        kind="quiet"
+        label={words.longer}
+        onPress={() => setPicking(true)}
+        style={styles.longer}
+      />
       <Sheet open={picking} onClose={() => setPicking(false)} title={words.longer}>
         <WaitDay
           today={today}
@@ -132,5 +137,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: space.m, paddingVertical: space.m },
   words: { flex: 1, gap: 2 },
   answers: { gap: space.m },
-  undo: { alignSelf: "flex-start", marginLeft: -space.xl },
+  longer: { paddingHorizontal: space.s },
+  undo: { alignSelf: "flex-start", paddingHorizontal: 0 },
 });

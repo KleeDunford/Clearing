@@ -83,6 +83,8 @@ export function evidenceLine(e: Evidence): string {
 /** The two-sided list. */
 export const twoSidesWords = {
   title: "Keep it or let it go?",
+  /** Where the list is offered. */
+  detail: "Write down both sides",
   help: "Write a few reasons on each side. Be fair to both.",
   sides: {
     keep: {
@@ -96,6 +98,7 @@ export const twoSidesWords = {
       starters: ["I'd get the space back", "Someone else could use it", "I'd forgotten I had it"],
     },
   } satisfies Record<Side, { label: string; placeholder: string; starters: string[] }>,
+  reasonLabel: "A reason",
   add: "Add",
   remove: (reason: string) => `Take out: ${reason}`,
   empty: "Nothing here yet",

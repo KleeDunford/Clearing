@@ -3,10 +3,11 @@ import { addReason, NO_REASONS, removeReason } from "@clearing/core";
 import type { DateKey, Side, TwoSides } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { Button, Field, Icon, Screen, T, Tap } from "@/components";
+import { Button, Field, Icon, T, Tap } from "@/components";
 import { Enter } from "@/components/motion";
 import { useToday } from "@/data";
 import { radius, space, useTheme } from "@/theme";
+import { Heading } from "./heading";
 
 /** Held for the day while the app is open, so going to look at the thing loses nothing. Never stored. */
 let held: { day: DateKey; sides: TwoSides } | null = null;
@@ -17,7 +18,7 @@ const SIDES: readonly Side[] = ["keep", "letGo"];
 const WIDE = 600;
 
 /** Keep it or let it go: two lists, treated the same. Nothing here counts or compares them. */
-export function TwoSided({ onBack }: { onBack: () => void }) {
+export function TwoSided() {
   const today = useToday();
   const [sides, setSides] = useState(() => (held?.day === today ? held.sides : NO_REASONS));
   const wide = useWindowDimensions().width >= WIDE;
@@ -27,7 +28,8 @@ export function TwoSided({ onBack }: { onBack: () => void }) {
   };
   const some = sides.keep.length + sides.letGo.length > 0;
   return (
-    <Screen title={words.title} lede={words.help} back={onBack}>
+    <>
+      <Heading title={words.title} lede={words.help} />
       <View style={wide ? styles.wide : styles.narrow}>
         {SIDES.map((side) => (
           <SideList
@@ -51,7 +53,7 @@ export function TwoSided({ onBack }: { onBack: () => void }) {
       {some ? (
         <Button kind="quiet" label={words.startOver} onPress={() => change(NO_REASONS)} />
       ) : null}
-    </Screen>
+    </>
   );
 }
 
@@ -99,19 +101,26 @@ function SideList({
           ))}
         </View>
       ) : null}
-      <Field
-        label={label}
-        placeholder={placeholder}
-        value={text}
-        onChangeText={setText}
-        onSubmitEditing={add}
-        submitBehavior="submit"
-        returnKeyType="done"
-        maxLength={160}
-      />
-      <Button kind="secondary" label={words.add} onPress={add} disabled={!text.trim()} />
+      <View style={styles.write}>
+        <View style={styles.box}>
+          <Field
+            label={words.reasonLabel}
+            // Both sides say "A reason" to the eye. A screen reader hears which side it is.
+            accessibilityLabel={label}
+            accessibilityLabelledBy={undefined}
+            placeholder={placeholder}
+            value={text}
+            onChangeText={setText}
+            onSubmitEditing={add}
+            submitBehavior="submit"
+            returnKeyType="done"
+            maxLength={160}
+          />
+        </View>
+        <Button kind="secondary" label={words.add} onPress={add} disabled={!text.trim()} />
+      </View>
       {ideas.length ? (
-        <View style={styles.ideas}>
+        <View>
           {ideas.map((idea) => (
             <Tap key={idea} onPress={() => onAdd(idea)} style={styles.idea}>
               <Icon name="plus" size={20} color={color.brand} />
@@ -135,6 +144,8 @@ const styles = StyleSheet.create({
   reason: { flexDirection: "row", alignItems: "center", paddingVertical: space.xs },
   words: { flex: 1 },
   icon: { alignItems: "center", justifyContent: "center" },
-  ideas: {},
+  // The button drops under the box when there is little room, as with large text.
+  write: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end", gap: space.s },
+  box: { flexGrow: 1, flexShrink: 1, flexBasis: 220 },
   idea: { flexDirection: "row", alignItems: "center", gap: space.s },
 });

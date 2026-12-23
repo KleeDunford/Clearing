@@ -1,5 +1,5 @@
 import { evidenceLine, REFRAME_CARDS } from "@clearing/content/reframes";
-import { ownEvidence, ownReframes, profileOf } from "@clearing/core";
+import { ownEvidence, ownReframes, profileOf, rankReframes } from "@clearing/core";
 import type { Belief, Data, DateKey, Id, ReframeCard } from "@clearing/core";
 
 /** Is the thing not theirs yet, or already at home? Some cards fit one and not the other. */
@@ -37,6 +37,25 @@ export function theirThoughts(
 }
 
 export const cardThought = (card: ReframeCard): Thought => ({ kind: "card", id: card.id, card });
+
+/** Theirs, then every card about this reason. After a card picked by name, the others like it. */
+export function dealThoughts(
+  data: Data,
+  today: DateKey,
+  moment: Moment,
+  belief: Belief,
+  first?: Id,
+): Thought[] {
+  const picked = first ? cardById(first) : undefined;
+  const cards = rankReframes(REFRAME_CARDS, data, {
+    moment,
+    beliefs: [belief],
+    exclude: picked ? [picked.id] : [],
+  }).filter((card) => card.beliefs.includes(belief));
+  return picked
+    ? [picked, ...cards].map(cardThought)
+    : [...theirThoughts(data, today, moment, [belief]), ...cards.map(cardThought)];
+}
 
 export const cardById = (id: Id): ReframeCard | undefined =>
   REFRAME_CARDS.find((card) => card.id === id);

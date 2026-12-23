@@ -2,7 +2,7 @@ import { pauseWords } from "@clearing/content/pause";
 import type { PauseDraft } from "@clearing/core";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Button, Photo, T } from "@/components";
 import { Enter } from "@/components/motion";
 import { space, type, useTheme } from "@/theme";
@@ -20,6 +20,8 @@ const AWAKE = "pause-ride";
 export function RideStep({ draft, lines }: { draft: PauseDraft; lines: readonly string[] }) {
   const { calm, textScale } = useTheme();
   const [at, setAt] = useState(0);
+  // On a short screen everything gets smaller, so the words stay in sight.
+  const short = useWindowDimensions().height < 760;
   const last = at === lines.length - 1;
 
   useEffect(() => {
@@ -36,8 +38,10 @@ export function RideStep({ draft, lines }: { draft: PauseDraft; lines: readonly 
 
   return (
     <View style={styles.ride}>
-      {draft.photoId ? <Photo id={draft.photoId} item={draft.item.trim()} height={170} /> : null}
-      <Wave height={draft.photoId ? 150 : 210} />
+      {draft.photoId ? (
+        <Photo id={draft.photoId} item={draft.item.trim()} height={short ? 110 : 170} />
+      ) : null}
+      <Wave height={(draft.photoId ? 150 : 250) * (short ? 0.65 : 1)} />
       <View
         accessibilityLiveRegion="polite"
         style={{ minHeight: 4 * type.heading.line * textScale }}
@@ -60,5 +64,5 @@ export function RideStep({ draft, lines }: { draft: PauseDraft; lines: readonly 
 
 const styles = StyleSheet.create({
   ride: { gap: space.l },
-  another: { alignSelf: "flex-start", marginLeft: -space.xl },
+  another: { alignSelf: "flex-start", paddingHorizontal: 0 },
 });

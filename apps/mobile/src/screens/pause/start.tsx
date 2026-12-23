@@ -2,30 +2,33 @@ import { lengthLabels, pauseWords, waitingWords } from "@clearing/content/pause"
 import { waitingList } from "@clearing/core";
 import type { PauseLength } from "@clearing/core";
 import { useRouter } from "expo-router";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Button, Icon, Screen, T, Tap } from "@/components";
 import { Spot } from "@/components/art";
 import type { SpotName } from "@/components/art";
 import { useData, useToday } from "@/data";
 import { radius, space, useTheme } from "@/theme";
 
-const LENGTHS: { length: PauseLength; art: SpotName }[] = [
-  { length: "quick", art: "bag" },
-  { length: "full", art: "scales" },
-  { length: "trip", art: "path" },
-];
+export const lengthArt: Record<PauseLength, SpotName> = {
+  quick: "bag",
+  full: "scales",
+  trip: "path",
+};
+const LENGTHS = Object.keys(lengthArt) as PauseLength[];
 
 /** One tap on a length and they are in: the person may be standing in the store. */
 export function Start({ onStart }: { onStart: (length: PauseLength) => void }) {
   const router = useRouter();
-  const { color } = useTheme();
+  const { color, textScale } = useTheme();
+  // Words before pictures, when large text leaves little room for both.
+  const tight = useWindowDimensions().width < 360 * textScale;
   const waiting = waitingList(useData(), useToday()).length > 0;
   const { title, lede, lengthLabel } = pauseWords.start;
   return (
     <Screen title={title} lede={lede} back>
       <View style={styles.list}>
         <T as="strong">{lengthLabel}</T>
-        {LENGTHS.map(({ length, art }) => {
+        {LENGTHS.map((length) => {
           const { label, detail } = lengthLabels[length];
           return (
             <Tap
@@ -40,7 +43,7 @@ export function Start({ onStart }: { onStart: (length: PauseLength) => void }) {
                   : { backgroundColor: color.card, borderColor: color.line },
               ]}
             >
-              <Spot name={art} size={72} />
+              <Spot name={lengthArt[length]} size={tight ? 48 : 72} />
               <View style={styles.words}>
                 <T as="heading" accessibilityRole={undefined}>
                   {label}

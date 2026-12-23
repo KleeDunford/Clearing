@@ -73,16 +73,17 @@ const painted = STRIPS.map(({ edge, fine }, i) => {
   };
 });
 
-/** `height` is for a phone. Where the screen is wide, the whole wave grows to reach both sides. */
+/** From one side of the screen to the other, at any height. */
 export const Wave = memo(function Wave({ height }: { height: number }) {
   const { isDark, calm } = useTheme();
   const art = isDark ? artDark : artLight;
   const id = useId().replace(/\W/g, "");
   const across = Math.min(useWindowDimensions().width, size.page + 2 * MARGIN);
-  const scale = Math.max(height / TALL, across / (WIDE - 60));
+  const down = height / TALL;
+  const along = Math.max(down, across / (WIDE - 60));
   return (
     <View
-      style={[styles.sea, { height: TALL * scale }]}
+      style={[styles.sea, { height }]}
       aria-hidden
       importantForAccessibility="no-hide-descendants"
     >
@@ -91,16 +92,20 @@ export const Wave = memo(function Wave({ height }: { height: number }) {
           key={i}
           style={[
             styles.strip,
-            { width: WIDE * scale, height: (TALL + 20) * scale, marginLeft: (-WIDE * scale) / 2 },
+            {
+              width: WIDE * along,
+              height: (TALL + 20) * down,
+              marginLeft: (-WIDE * along) / 2,
+            },
             calm
-              ? { transform: [{ translateX: rest.x * scale }, { translateY: rest.y * scale }] }
+              ? { transform: [{ translateX: rest.x * along }, { translateY: rest.y * down }] }
               : {
                   animationName: {
                     from: {
-                      transform: [{ translateX: -move.x * scale }, { translateY: move.y * scale }],
+                      transform: [{ translateX: -move.x * along }, { translateY: move.y * down }],
                     },
                     to: {
-                      transform: [{ translateX: move.x * scale }, { translateY: 0 }],
+                      transform: [{ translateX: move.x * along }, { translateY: 0 }],
                     },
                   },
                   animationDuration: move.ms,
@@ -110,7 +115,12 @@ export const Wave = memo(function Wave({ height }: { height: number }) {
                 },
           ]}
         >
-          <Svg width="100%" height="100%" viewBox={`0 0 ${WIDE} ${TALL + 20}`}>
+          <Svg
+            width="100%"
+            height="100%"
+            viewBox={`0 0 ${WIDE} ${TALL + 20}`}
+            preserveAspectRatio="none"
+          >
             <Defs>
               <LinearGradient
                 id={`${id}${i}`}

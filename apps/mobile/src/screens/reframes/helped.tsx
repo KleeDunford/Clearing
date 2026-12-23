@@ -3,12 +3,13 @@ import { addOwnWords, makeId, ownReframes } from "@clearing/core";
 import type { Belief } from "@clearing/core";
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
-import { Button, Field, Notice, Screen, T } from "@/components";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { Button, Field, Notice, T } from "@/components";
 import { Spot } from "@/components/art";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { space } from "@/theme";
+import { Heading } from "./heading";
 import type { Thought } from "./thoughts";
 
 /** Saves a thought to the notebook, once: the same words twice would be read twice. */
@@ -24,12 +25,10 @@ export function keepWords(text: string, belief: Belief | null) {
 export function Helped({
   thought,
   belief,
-  onBack,
   onDone,
 }: {
   thought: Thought;
   belief: Belief;
-  onBack: () => void;
   onDone: () => void;
 }) {
   const words = reframeWords.helped;
@@ -38,6 +37,8 @@ export function Helped({
   const [saved, setSaved] = useState(() =>
     ownReframes(store.getData()).some((w) => w.text === title),
   );
+  // On a short screen the drawing would push the words out of sight.
+  const roomy = useWindowDimensions().height >= 760;
   const canKeep = thought.kind === "card" && !saved;
   const keep = () => {
     keepWords(text, belief);
@@ -49,22 +50,13 @@ export function Helped({
     onDone();
   };
   return (
-    <Screen
-      back={onBack}
-      title={words.title}
-      lede={words.body}
-      footer={
-        <>
-          {canKeep ? (
-            <Button label={reframeWords.save} onPress={keep} disabled={!text.trim()} />
-          ) : null}
-          <Button kind={canKeep ? "secondary" : "primary"} label={words.done} onPress={done} />
-        </>
-      }
-    >
-      <View style={styles.art}>
-        <Spot name="notebook" size={130} />
-      </View>
+    <>
+      <Heading title={words.title} lede={words.body} />
+      {roomy ? (
+        <View style={styles.art}>
+          <Spot name="notebook" size={130} />
+        </View>
+      ) : null}
       {canKeep ? (
         <Field
           label={words.ownLabel}
@@ -79,8 +71,17 @@ export function Helped({
           <T>{`“${text.trim()}”`}</T>
         </Notice>
       ) : null}
-    </Screen>
+      <View style={styles.buttons}>
+        {canKeep ? (
+          <Button label={reframeWords.save} onPress={keep} disabled={!text.trim()} />
+        ) : null}
+        <Button kind={canKeep ? "secondary" : "primary"} label={words.done} onPress={done} />
+      </View>
+    </>
   );
 }
 
-const styles = StyleSheet.create({ art: { alignItems: "center", paddingVertical: space.m } });
+const styles = StyleSheet.create({
+  art: { alignItems: "center", paddingVertical: space.m },
+  buttons: { gap: space.s, marginTop: "auto", paddingTop: space.l },
+});

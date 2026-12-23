@@ -1,9 +1,10 @@
-import { pauseWords } from "@clearing/content/pause";
+import { lengthLabels, pauseWords } from "@clearing/content/pause";
 import type { PauseDraft } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { Button, Photo, Screen, T } from "@/components";
 import { Spot } from "@/components/art";
 import { space } from "@/theme";
+import { lengthArt } from "./start";
 
 /** They stopped half-way last time. Nothing was lost: go on from there, or start fresh. */
 export function Resume({
@@ -30,12 +31,14 @@ export function Resume({
       }
     >
       <View style={styles.what}>
-        {draft.photoId ? <Photo id={draft.photoId} item={item} /> : <Spot name="bag" size={150} />}
-        {item ? (
-          <T as="heading" accessibilityRole={undefined} center>
-            {item}
-          </T>
-        ) : null}
+        {draft.photoId ? (
+          <Photo id={draft.photoId} item={item} />
+        ) : (
+          <Spot name={lengthArt[draft.length]} size={150} />
+        )}
+        <T as="heading" accessibilityRole={undefined} center>
+          {item || lengthLabels[draft.length].label}
+        </T>
       </View>
     </Screen>
   );

@@ -4,28 +4,24 @@ import { ownReframes, reframesThatHelped } from "@clearing/core";
 import type { Belief, ReframeCard } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Field, Icon, Screen, Sheet, T, Tap } from "@/components";
+import { Button, Field, Icon, Sheet, T, Tap } from "@/components";
 import { Spot } from "@/components/art";
 import { useData } from "@/data";
 import { space, useTheme } from "@/theme";
+import { Heading } from "./heading";
 import { keepWords } from "./helped";
 import { beliefArt } from "./thought-page";
 import { cardById } from "./thoughts";
 
 /** The whole library as an index: theirs, what helped before, then a part for each reason. */
-export function AllThoughts({
-  onBack,
-  onPick,
-}: {
-  onBack: () => void;
-  onPick: (card: ReframeCard) => void;
-}) {
+export function AllThoughts({ onPick }: { onPick: (card: ReframeCard) => void }) {
   const data = useData();
   const [writing, setWriting] = useState(false);
   const own = ownReframes(data);
   const helped = reframesThatHelped(data).flatMap(({ id }) => cardById(id) ?? []);
   return (
-    <Screen title={reframeWords.allTitle} back={onBack}>
+    <>
+      <Heading title={reframeWords.allTitle} />
       <View style={styles.part}>
         <T as="heading">{reframeWords.ownTitle}</T>
         {own.map(({ id, text }) => (
@@ -60,7 +56,7 @@ export function AllThoughts({
         </View>
       ))}
       <WriteOwn open={writing} onClose={() => setWriting(false)} />
-    </Screen>
+    </>
   );
 }
 

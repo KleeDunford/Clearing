@@ -15,22 +15,39 @@ export const beliefArt: Record<Belief, SpotName> = {
   responsibility: "seedling",
 };
 
-const art = (thought: Thought): SpotName =>
+const art = (thought: Thought, about: readonly Belief[]): SpotName =>
   thought.kind === "card"
-    ? beliefArt[thought.card.beliefs[0] ?? "control"]
+    ? beliefArt[thought.card.beliefs.find((b) => about.includes(b)) ?? thought.card.beliefs[0]!]
     : ({ own: "notebook", why: "lamp", evidence: "calendar" } as const)[thought.kind];
 
-/** One thought on one sheet of paper, large and quiet. */
-export function ThoughtPage({ thought }: { thought: Thought }) {
+/**
+ * One thought on one sheet of paper, large and quiet. `about` is what they said makes it hard, and
+ * picks the drawing. `tall` fills the screen it has to itself.
+ */
+export function ThoughtPage({
+  thought,
+  about,
+  tall,
+}: {
+  thought: Thought;
+  about: readonly Belief[];
+  tall?: boolean;
+}) {
   const { color, textScale } = useTheme();
   const reading = {
     fontFamily: font.serif,
-    fontSize: 21 * textScale,
-    lineHeight: 32 * textScale,
+    fontSize: (tall ? 22 : 20) * textScale,
+    lineHeight: (tall ? 34 : 30) * textScale,
   };
   return (
-    <View style={[styles.page, { backgroundColor: color.card, borderColor: color.line }]}>
-      <Spot name={art(thought)} size={88} />
+    <View
+      style={[
+        styles.page,
+        tall && styles.tall,
+        { backgroundColor: color.card, borderColor: color.line },
+      ]}
+    >
+      <Spot name={art(thought, about)} size={tall ? 112 : 84} />
       {thought.kind === "card" ? (
         <>
           <T as="title">{thought.card.title}</T>
@@ -55,6 +72,7 @@ export function ThoughtPage({ thought }: { thought: Thought }) {
 }
 
 const styles = StyleSheet.create({
+  tall: { flexGrow: 1, gap: space.l },
   page: {
     borderRadius: radius.card,
     borderWidth: 1,
