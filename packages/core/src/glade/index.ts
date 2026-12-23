@@ -67,10 +67,14 @@ export { chaptersHeard } from "./visits";
 
 const nextClosedPart = (areas: readonly AreaId[]) => PARTS.find((p) => !areas.includes(p));
 
-/** Pays a journal date once, refills the spring, and draws the night's visitors. */
-export function rewardReflection(data: Data, date: DateKey, now: Ms): Change[] {
+/**
+ * Pays a journal date once, refills the spring, and draws the night's visitors. `writtenAt` is for a
+ * look-back that was left unfinished, and saved by itself when its day had closed.
+ */
+export function rewardReflection(data: Data, date: DateKey, now: Ms, writtenAt = now): Change[] {
   const today = journalDateFor(now);
-  if (date !== today && date !== addDays(today, -1)) return [];
+  const written = journalDateFor(writtenAt);
+  if (date !== written && date !== addDays(written, -1)) return [];
   if (data.ledger[`jg:${date}`]) return [];
 
   const steps = unpaidSteps(data, "journal", journalDays(data) + 1);

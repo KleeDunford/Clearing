@@ -1,5 +1,5 @@
 import type { Lesson } from "../course";
-import { applyChanges, emptyData, patchMain, put } from "../data";
+import { applyChanges, emptyData, keepDraft, patchMain, put } from "../data";
 import { finishOnramp, keepOnramp, newOnramp } from "../roadmap";
 import { addRoom, rateRoom } from "../rooms";
 import type {
@@ -177,7 +177,27 @@ test("the check comes after a week, then every four weeks", () => {
 test("yesterday is offered after a day of use, never after a gap", () => {
   const d = with_(settled(), lookBack("2027-01-08"));
   expect(kinds(d, "2027-01-10T09:00:00")).toContain("yesterday");
+  expect(kinds(d, "2027-01-10T20:00:00")).toContain("yesterday");
   expect(kinds(d, "2027-01-20T09:00:00")).toEqual(["again", "step", "lookBack"]);
+});
+
+test("words left in yesterday's look-back lead the day, and are never out of sight before it closes", () => {
+  const half = (date: string) => keepDraft(emptyData(), "lookBack", { [date]: {} }, 1);
+  const d = with_(settled(), ...half("2027-01-08"));
+  const plan = (x: Data, when: string) => todayPlan(x, at(when), days);
+  expect(plan(d, "2027-01-09T09:00:00").primary).toMatchObject({
+    kind: "yesterday",
+    date: "2027-01-08",
+    started: true,
+  });
+  expect(plan(d, "2027-01-09T20:00:00").primary).toMatchObject({
+    kind: "lookBack",
+    started: false,
+  });
+  expect(kinds(d, "2027-01-09T20:00:00")).toEqual(["evening", "lookBack", "yesterday"]);
+  expect(kinds(with_(d, lookBack("2027-01-09")), "2027-01-09T21:00:00")).toContain("yesterday");
+  expect(kinds(d, "2027-01-10T09:00:00")).not.toContain("yesterday");
+  expect(plan(d, "2027-01-08T21:00:00").primary).toMatchObject({ kind: "lookBack", started: true });
 });
 
 test("discreet mode keeps names off the first screen", () => {

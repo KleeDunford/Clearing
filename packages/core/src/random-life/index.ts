@@ -84,16 +84,24 @@ import type { PauseDraft } from "../pause";
 import { draw } from "../random";
 import {
   canReflectOn,
+  closeLookBacks,
   closingFor,
   deleteReflection,
+  dontShowAgain,
   draftReflection,
   followOn,
   guessAndEnd,
+  keepUnfinished,
+  openDays,
+  openLookBack,
   pastThought,
   pileOf,
+  REFLECT_STEPS,
   reflectionsByMonth,
   reflectSteps,
   saveReflection,
+  takeOutLine,
+  unfinishedDay,
 } from "../reflect";
 import {
   addMemory,
@@ -337,7 +345,8 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
   const lookBack = () => {
     const today = journalDateFor(now);
     const date = chance(0.2) ? addDays(today, -1) : today;
-    let d = draftReflection(data, date, now);
+    const { base, draft } = openLookBack(data, date, now);
+    let d = draft;
     if (chance(0.3))
       d = {
         ...d,
@@ -355,6 +364,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
         feelings: some(FEELINGS),
         beliefs: some(BELIEFS),
         reframe: text(),
+        keepThought: chance(0.5),
         learned: text(),
         urgesRidden: upTo(3),
         dayRating: one([1, 2, 3, 4, 5, null] as const),
@@ -362,13 +372,49 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     d.wentOut.forEach((w) => pileOf(data, w));
     [guessAndEnd(data, d), pastThought(data, date), closingFor(d), followOn(d)].forEach(freeze);
     const steps = reflectSteps(d, { short: chance(0.2) });
-    const stoppedAt = chance(0.2) ? one(steps) : undefined;
+    const seen = steps.slice(0, 1 + upTo(steps.length - 1));
+    if (chance(0.2)) {
+      const half = { draft: d, base, seen, step: seen.at(-1)! };
+      return twice(() => keepUnfinished(data, date, half, now));
+    }
     const before = data;
-    twice(() => saveReflection(data, d, now, stoppedAt));
+    const save = () => [
+      ...saveReflection(data, d, now, { base, seen }),
+      ...keepUnfinished(data, date, null, now),
+    ];
+    twice(save);
     must(!!data.reflections[date], "a look-back that was written is there");
     const summary = rewardSummary(before, data);
     if (!before.ledger[`jg:${date}`]) must(summary.seeds > 0, "a new day's look-back pays");
-    if (chance(0.05)) twice(() => deleteReflection(data, date));
+    if (chance(0.05)) twice(() => deleteReflection(data, date, now));
+    const written = list(data, "reflections");
+    if (written.length && chance(0.1)) {
+      const { id: any, cameIn } = one(written);
+      const lines = [{ in: "learned" }, { in: "reframe" }] as const;
+      const [thing] = cameIn;
+      const line = thing && chance(0.5) ? ({ in: "cameIn", id: thing.id } as const) : one(lines);
+      twice(() => takeOutLine(data, any, line, now));
+    }
+    const past = pastThought(data, date);
+    if (past && chance(0.1)) twice(() => dontShowAgain(data, past, now));
+  };
+  /** The app does this at every start: whatever was left on a day that has closed is saved. */
+  const closeDays = () => {
+    const left = Object.keys(draftOf<object>(data, "lookBack") ?? {})
+      .filter((date) => date < addDays(journalDateFor(now), -1))
+      .map((date) => ({ date, half: unfinishedDay(data, date)! }));
+    twice(() => closeLookBacks(data, now));
+    for (const { date, half } of left) {
+      const { learned = "", cameIn = [] } = data.reflections[date] ?? {};
+      must(learned.includes(half.draft.learned.trim()), `what was written on ${date} is kept`);
+      const there = cameIn.map((t) => t.id);
+      must(
+        half.draft.cameIn.every((t) => there.includes(t.id)),
+        `what came in on ${date} is kept`,
+      );
+      must(!unfinishedDay(data, date), `${date} is saved once`);
+      must(!!data.ledger[`jg:${date}`], `${date} pays like any other`);
+    }
   };
 
   const answer = (d: PauseDraft): PauseDraft => {
@@ -680,6 +726,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     did.push(`${name} at ${new Date(now).toString().slice(0, 24)}`);
     try {
       if (step === 0 && !profileOf(data).onrampDoneAt) welcome();
+      closeDays();
       act();
       check(data, now, joined);
       if (step % 40 === 39) checkBackup(data, now);
@@ -835,6 +882,7 @@ export function check(data: Data, now: Ms, joined = false) {
     ownEvidence(data, today),
     roomToRate(data, today),
     shareIdeas(data, today),
+    openDays(data, now),
     safetySteps(data),
     supportNeeded(data),
     suggestSession(data, now),

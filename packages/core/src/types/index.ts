@@ -228,6 +228,8 @@ export interface OwnWords extends Stamped {
   kind: "reframe" | "rule";
   text: string;
   belief: Belief | null;
+  /** They asked not to be shown this one again of an evening. It stays in the notebook. */
+  notAgain?: boolean;
 }
 
 /* --------------------------------------------------------------- reflection */
@@ -235,13 +237,15 @@ export interface OwnWords extends Stamped {
 export interface CameIn {
   id: Id;
   what: string;
-  route: Route;
+  /** Null while nobody has said how. */
+  route: Route | null;
   pauseId: Id | null;
 }
 export interface WentOut {
   id: Id;
   what: string;
-  way: WayOut;
+  /** Null while nobody has said where it went. */
+  way: WayOut | null;
   sortId: Id | null;
 }
 
@@ -251,12 +255,16 @@ export interface Reflection extends Stamped {
   wentOut: WentOut[];
   pauseIds: Id[];
   sortIds: Id[];
+  /** Maybe boxes the app has put on the "went out" list once, also when they were taken off it. */
+  boxIds?: Id[];
   urgesRidden: number;
   feelings: Feeling[];
   beliefs: Belief[];
-  /** One reframe, in their own words. Optional. */
+  /** One kinder thought, in their own words. Optional. */
   reframe: string;
-  /** What discomfort taught them today. Optional. */
+  /** They chose to be shown that thought again on other evenings. Without it, it stays in its day. */
+  keepThought?: boolean;
+  /** What they wanted to remember about the day: a note, about anything at all. Optional. */
   learned: string;
   /** 1 hard … 5 good. */
   dayRating: 1 | 2 | 3 | 4 | 5 | null;

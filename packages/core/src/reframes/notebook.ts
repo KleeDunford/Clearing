@@ -21,6 +21,7 @@ export function addOwnWords(data: Data, input: OwnWordsInput, now: Ms): Change[]
   const before = data.ownWords[input.id];
   return [
     put("ownWords", {
+      ...before,
       id: input.id,
       createdAt: before?.createdAt ?? now,
       updatedAt: now,
