@@ -110,6 +110,10 @@ export interface Settings extends Stamped {
   discreet: boolean;
   /** The evening look-back shows only what came in, what went out and how the day felt. */
   shortLookBack?: boolean;
+  /** When a backup file was last made on this device. */
+  backedUpAt?: Ms;
+  /** They said no to a daytime nudge built from their own notes: not offered again before this date. */
+  nudgeAskAgain?: DateKey;
   /** For each kind of "you may need less of this" offer: not before this date. See needless/. */
   lessAskAgain?: Partial<Record<LessKind, DateKey>>;
 }

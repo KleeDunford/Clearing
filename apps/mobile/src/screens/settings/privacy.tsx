@@ -1,9 +1,57 @@
+import { privacy } from "@clearing/content/settings";
+import type { PrivacySection } from "@clearing/content/settings";
+import { StyleSheet, View } from "react-native";
 import { Screen, T } from "@/components";
+import { isSyncConfigured } from "@/services/sync";
+import { space, useTheme } from "@/theme";
+import { Section } from "./parts/section";
 
+/** The privacy page. What it says about accounts is left out of a version that has none. */
 export function PrivacyScreen() {
   return (
-    <Screen title="Privacy" back>
-      <T>Not built yet.</T>
+    <Screen title={privacy.title} lede={privacy.lede} back backTo="/settings">
+      {privacy.sections
+        .filter((section) => isSyncConfigured || !section.account)
+        .map((section) => (
+          <Part key={section.heading} section={section} />
+        ))}
+      <T as="small" tone="inkQuiet">
+        {privacy.updated}
+      </T>
     </Screen>
   );
 }
+
+function Part({ section }: { section: PrivacySection }) {
+  const { color } = useTheme();
+  const { heading, body = [], items = [], after = [], accountItem } = section;
+  const listed = accountItem && isSyncConfigured ? [...items, accountItem] : items;
+  return (
+    <Section heading={heading}>
+      {body.map((line) => (
+        <T key={line}>{line}</T>
+      ))}
+      {listed.length > 0 && (
+        <View role="list" style={styles.items}>
+          {listed.map((line) => (
+            <View key={line} role="listitem" style={styles.item}>
+              <T aria-hidden style={{ color: color.brand }}>
+                •
+              </T>
+              <T style={styles.words}>{line}</T>
+            </View>
+          ))}
+        </View>
+      )}
+      {after.map((line) => (
+        <T key={line}>{line}</T>
+      ))}
+    </Section>
+  );
+}
+
+const styles = StyleSheet.create({
+  items: { gap: space.s },
+  item: { flexDirection: "row", gap: space.m },
+  words: { flex: 1 },
+});

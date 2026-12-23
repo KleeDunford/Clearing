@@ -33,7 +33,7 @@ const PARTS: Record<DayPart, string> = {
 
 export const reminders = {
   title: "Reminders",
-  lede: "None are on unless you turn them on.",
+  lede: "Quiet notes from your phone. None are on unless you turn them on.",
   evening: {
     title: "Evening reminder",
     detail: "A quiet nudge to look back at your day",
@@ -54,8 +54,26 @@ export const reminders = {
     accept: "Yes, remind me then",
     decline: "No, thank you",
   },
-  time: "Time",
-  days: { label: "Days", short: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], names: DAYS },
+  /** The line that opens the time and the days. */
+  change: "Change the time or days",
+  time: {
+    label: "Time",
+    hourLater: "One hour later",
+    hourEarlier: "One hour earlier",
+    minutesLater: "15 minutes later",
+    minutesEarlier: "15 minutes earlier",
+    am: "AM",
+    pm: "PM",
+    /** Read out in place of the letters. */
+    morning: "AM, before noon",
+    evening: "PM, after noon",
+  },
+  days: {
+    label: "Days",
+    short: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    names: DAYS,
+    every: "Every day",
+  },
   noDays: "Pick at least one day, or turn this off.",
   /** One line for the Settings list: "8:00 PM, every day". */
   summary: (time: string, weekdays: readonly number[]) =>
@@ -65,10 +83,10 @@ export const reminders = {
     detail: "Reminders can show on your lock screen, so they never say what Clearing is about.",
   },
   permission: {
-    /** Before the phone's own question. */
-    ask: "Your phone will ask if Clearing can send notifications. Say yes to get this reminder.",
-    blockedTitle: "Your phone is blocking this",
-    blocked: "Notifications are off for Clearing. You can turn them on in your phone's settings.",
+    /** Shown until the phone has asked its own question. */
+    ask: "The first time, your phone will ask if Clearing can send notifications. Say yes to get them.",
+    blockedTitle: "Notifications are off for Clearing",
+    blocked: "Your phone won't show a reminder until you turn them on in its settings.",
     open: "Open phone settings",
   },
   browser:

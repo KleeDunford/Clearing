@@ -10,11 +10,10 @@ export * from "./reminders";
 interface Choice<V extends string> {
   value: V;
   label: string;
-  detail?: string;
 }
 
 const themes: Choice<ThemeChoice>[] = [
-  { value: "system", label: "Same as this device" },
+  { value: "system", label: "Same as device" },
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
 ];
@@ -23,70 +22,90 @@ const sizes: Choice<TextSize>[] = [
   { value: "large", label: "Large" },
   { value: "larger", label: "Larger" },
 ];
-const audiences: Choice<Audience>[] = [
-  { value: "me", label: "For me", detail: "Letting go and bringing less in, at my own pace" },
-  {
-    value: "supporter",
-    label: "For someone I care about",
-    detail: "Short lessons on how to help them",
-  },
-];
 
 export const settings = {
   title: "Settings",
+  /** Written inside each switch, so its state never rests on color. */
+  switch: { on: "On", off: "Off" },
+  pages: {
+    help: { title: "Help", detail: "People to call or text" },
+    /** The detail is the times that are on: reminders.summary. */
+    reminders: { title: "Reminders", off: "Off", browser: "These need a phone" },
+    /** The detail is when the last file was made: backup.save.last. */
+    backup: { title: "Backup", never: "Keep a copy of your words" },
+    account: {
+      title: "Account",
+      signedOut: "Optional. You don't need one.",
+      /** Signed in, and something stops the online copy. */
+      attention: "Needs a look",
+    },
+    privacy: { title: "Privacy" },
+    about: { title: "About Clearing" },
+  },
   look: {
     heading: "How it looks",
     theme: { label: "Colors", options: themes },
     size: { label: "Text size", options: sizes, sample: "This is how words will look." },
     lessMovement: {
       title: "Less movement",
-      detail: "Screens change without sliding, and the glade stays still.",
+      detail: "Pages fade instead of sliding, and pictures stay still.",
     },
     taps: { title: "Small vibrations", detail: "A light tap from the phone when you press." },
   },
-  lookBack: {
-    heading: "Your evening look-back",
+  daily: {
+    heading: "Day to day",
     /** Settings.shortLookBack. Core's needless/ offers it once the habit has settled. */
     short: {
       title: "Shorter look-back",
       detail: "Three things: what came in, what went out, and how the day felt.",
     },
-  },
-  home: {
-    heading: "At home",
     discreet: {
       title: "Hide details on Today",
-      detail:
-        "Names of things and your notes stay off the Today screen. Good if other people see your screen.",
+      detail: "Names of things and your notes stay off it, in case other people see your screen.",
     },
   },
   /** Profile.audience, so a wrong choice in the first run can be undone. */
   who: {
     heading: "Who Clearing is for",
-    options: audiences,
-    help: "You can switch any time. Everything you've written stays.",
-  },
-  more: {
-    heading: "More",
-    reminders: { title: "Reminders", off: "Off" },
-    backup: { title: "Backup", detail: "Keep a copy of what you've written" },
-    account: { title: "Account", signedOut: "Optional. You don't need one." },
-    privacy: { title: "Privacy", detail: "What is kept, where, and who can see it" },
-    about: { title: "About Clearing", detail: "What it is, and what it isn't" },
-    help: { title: "Help", detail: "People to call, and what to do if a home isn't safe" },
+    now: {
+      me: "It's set up for you.",
+      supporter: "It's set up for helping someone you care about.",
+    } satisfies Record<Audience, string>,
+    /** The button that changes to the other one. */
+    change: {
+      me: "I'm here to help someone else",
+      supporter: "I want to use it for myself",
+    } satisfies Record<Audience, string>,
+    /** Asked before changing, named after what it changes to. */
+    ask: {
+      supporter: {
+        title: "Change to helping someone else?",
+        body: "You'll see short lessons on how to help them. Your own tools are put away and your reminders stop. Everything you've written stays, and you can change back any time.",
+      },
+      me: {
+        title: "Change to using it for yourself?",
+        body: "Your own tools and lessons come back, with everything you've written. You can change back any time.",
+        /** The first time, there is no plan yet. */
+        first:
+          "There are a few questions first, so it fits you. Your lessons on helping someone stay, and you can change back any time.",
+      },
+    },
+    confirm: "Change",
   },
   erase: {
     heading: "Start over",
+    detail: "This deletes everything Clearing keeps on this device. You'll be asked first.",
     button: "Erase everything",
     title: "Erase everything on this device?",
     body: "This deletes all you've written, your photos, your rooms, the glade and your settings. It can't be undone. Backup files you saved elsewhere are not touched.",
-    /** Added when they are signed in. Erasing signs them out first, or the copy would come back. */
+    /** Added when they are signed in. Erasing signs them out, or the copy would come back. */
     signedIn:
       "You'll be signed out here. Your online copy stays, and signing in again brings it back. To delete that too, go to Account first.",
     backupFirst: "Save a backup file first",
     confirm: "Erase everything",
     cancel: "Keep it all",
-    done: "Everything on this device is erased.",
+    done: "Everything on this device is erased",
+    doneButton: "Go to the start",
     failed: "That didn't work, so some of it may still be here. Please try again.",
   },
 };

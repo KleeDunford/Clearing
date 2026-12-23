@@ -1,9 +1,44 @@
-import { Screen, T } from "@/components";
+import { about } from "@clearing/content/settings";
+import Constants from "expo-constants";
+import { useRouter } from "expo-router";
+import { StyleSheet, View } from "react-native";
+import { Button, Screen, T } from "@/components";
+import { Mark } from "@/components/art";
+import { space } from "@/theme";
+import { Section } from "./parts/section";
 
 export function AboutScreen() {
+  const router = useRouter();
+  const version = Constants.expoConfig?.version;
   return (
-    <Screen title="About" back>
-      <T>Not built yet.</T>
+    <Screen back backTo="/settings">
+      <View style={styles.mark}>
+        <Mark size={104} />
+      </View>
+      <T as="title" center>
+        {about.title}
+      </T>
+      {about.sections.map(({ heading, body }) => (
+        <Section key={heading} heading={heading}>
+          {body.map((line) => (
+            <T key={line}>{line}</T>
+          ))}
+        </Section>
+      ))}
+      <Button
+        kind="secondary"
+        icon="life-buoy"
+        label={about.helpButton}
+        onPress={() => router.push("/help")}
+        style={styles.help}
+      />
+      {version ? (
+        <T as="small" tone="inkQuiet" center>
+          {about.version(version)}
+        </T>
+      ) : null}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({ mark: { alignItems: "center" }, help: { marginTop: space.l } });
