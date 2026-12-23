@@ -17,6 +17,7 @@ import type {
   Glade,
   HabitKey,
   Id,
+  LaterQuestions,
   LedgerKind,
   LessKind,
   PauseAnswer,
@@ -26,6 +27,7 @@ import type {
   RoomKind,
   RoomStep,
   Route,
+  Safety,
   SafetyAnswer,
   SafetyItem,
   Settings,
@@ -36,6 +38,7 @@ import type {
   WentOut,
 } from "../types";
 
+type SafetyStepDone = NonNullable<NonNullable<Safety["stepsDone"]>[SafetyItem]>[number];
 type Check = (value: unknown) => boolean;
 type OptionalCheck = Check & { optional: true };
 /** A check for every field of T. One that may be missing has to be wrapped in optional(). */
@@ -209,6 +212,7 @@ const SHAPES: { [C in Checked]: Check } = {
     roadmapAskedOn: optional(day),
     settled: optional(list(habit)),
     helped: optional(list(ref)),
+    asked: optional(map(word<LaterQuestions>({ habits: true, home: true }), day)),
   }),
   // Never in a file and never sent: this check is for the app's own storage.
   settings: shape<Settings>({
@@ -225,6 +229,7 @@ const SHAPES: { [C in Checked]: Check } = {
     unreadableSeen: optional(between(0, 1_000_000)),
     nudgeAskAgain: optional(day),
     askedOn: optional(day),
+    reminderOffered: optional(day),
     lessAskAgain: optional(
       map(word<LessKind>({ fewerReminders: true, shorterLookBack: true, nextHabit: true }), day),
     ),
@@ -260,6 +265,8 @@ const SHAPES: { [C in Checked]: Check } = {
     waitUntil: maybe(day),
     waitResult: maybe(word({ left: true, took: true })),
     practiceTrip: flag,
+    endedUp: optional(word({ hasPlace: true, notYet: true, leftAgain: true, skipped: true })),
+    decidedOn: optional(day),
   }),
   sorts: shape<SortSession>({
     ...stamped,
@@ -283,6 +290,7 @@ const SHAPES: { [C in Checked]: Check } = {
     maybeBoxId: maybe(ref),
     stoppedEarly: flag,
     firstTry: flag,
+    unfinished: optional(flag),
   }),
   maybeBoxes: shape<Collections["maybeBoxes"]>({
     ...stamped,
@@ -343,6 +351,8 @@ const SHAPES: { [C in Checked]: Check } = {
     ...single,
     answers: map(safetyItem, safetyAnswer),
     fixedAt: map(safetyItem, time),
+    stepsDone: optional(map(safetyItem, list(shape<SafetyStepDone>({ text, doneAt: time })))),
+    notToday: optional(day),
   }),
   checkIns: shape<Collections["checkIns"]>({
     ...stamped,

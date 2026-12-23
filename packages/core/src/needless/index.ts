@@ -8,7 +8,7 @@
 import { checkInsOf, checkInWorry } from "../check-in";
 import { list, patchMain, profileOf, safetyOf, settingsOf } from "../data";
 import { average } from "../insights/pattern";
-import { SAFETY_ITEMS } from "../safety";
+import { openSafetyProblems, URGENT } from "../roadmap/habits";
 import { addDays, daysBetween, journalDateFor, weekdayOf } from "../time";
 import type { Change, Data, DateKey, HabitKey, LessKind, Ms, Rating10 } from "../types";
 
@@ -16,7 +16,13 @@ const FOUR_WEEKS = 28;
 const EIGHT_WEEKS = 56;
 /** "Most evenings": about five in seven. */
 const mostEvenings = (days: number) => (days * 5) / 7;
-const MIN_PRACTICE: Record<"pause" | "sort" | "place", number> = { pause: 8, sort: 4, place: 4 };
+/** How often in four weeks. The look-back is one of the five habits, so it settles like the others. */
+const MIN_PRACTICE: Record<Exclude<HabitKey, "safe">, number> = {
+  reflect: 12,
+  pause: 8,
+  sort: 4,
+  place: 4,
+};
 /** At or below this on average, the pull or the discomfort has eased by the end. */
 const EASED = 4;
 
@@ -76,20 +82,26 @@ function shorterLookBack(data: Data, today: DateKey): LessOffer | null {
 
 function nextHabit(data: Data, today: DateKey): LessOffer | null {
   const { roadmap, settled: done = [], roadmapAskedOn } = profileOf(data);
-  // The roadmap can also change in other ways. One question about it a month is enough.
-  if (roadmapAskedOn && inWindow(roadmapAskedOn, today)) return null;
   // The first habit they haven't called settled is the one being built now.
   const open = roadmap.filter((habit) => !done.includes(habit));
   const settled = open[0];
   if (!settled || !hasSettled(data, settled, today)) return null;
+  // The roadmap can also change in other ways. One question about it a month is enough, but
+  // someone who has cleared the way since then has nothing to wait for.
+  const fixed = Object.values(safetyOf(data).fixedAt).map((at) => journalDateFor(at));
+  const news = settled === "safe" && fixed.some((date) => date >= (roadmapAskedOn ?? date));
+  if (roadmapAskedOn && inWindow(roadmapAskedOn, today) && !news) return null;
   const next = open.find((habit) => !hasSettled(data, habit, today)) ?? null;
   return { kind: "nextHabit", settled, next };
 }
 
 function hasSettled(data: Data, habit: HabitKey, today: DateKey): boolean {
   switch (habit) {
-    case "reflect":
-      return lookBackDates(data, today, FOUR_WEEKS).length >= mostEvenings(FOUR_WEEKS);
+    case "reflect": {
+      const dates = lookBackDates(data, today, FOUR_WEEKS);
+      const recent = dates.map((journalDate) => ({ journalDate }));
+      return regular(recent, today, MIN_PRACTICE.reflect);
+    }
     case "pause": {
       const recent = list(data, "pauses").filter((p) => inWindow(p.journalDate, today));
       return regular(recent, today, MIN_PRACTICE.pause) && eased(recent.map((p) => p.urgeAfter));
@@ -106,8 +118,10 @@ function hasSettled(data: Data, habit: HabitKey, today: DateKey): boolean {
       return regular(done, today, MIN_PRACTICE.place);
     }
     case "safe": {
-      const { answers } = safetyOf(data);
-      return SAFETY_ITEMS.every((item) => answers[item] === "ok" || answers[item] === "na");
+      const { answers, fixedAt } = safetyOf(data);
+      const fine = URGENT.every((item) => answers[item] === "ok" || answers[item] === "na");
+      const fixed = URGENT.some((item) => fixedAt[item]);
+      return !openSafetyProblems(data).length && (fine || fixed);
     }
   }
 }

@@ -17,10 +17,8 @@ export const CHECK_IN_QUESTIONS: readonly CheckInQuestionId[] = [
 ];
 export type CheckInAnswer = 0 | 1 | 2 | 3 | 4;
 
-/** Four weeks, so it falls on the same weekday each time. */
+/** Four weeks, so it falls on the same weekday each time. The first one waits as long: it asks about a month. */
 const EVERY_DAYS = 28;
-/** The first one waits a week, so the first days stay about the evening look-back. */
-const FIRST_AFTER_DAYS = 7;
 const MIN_MONTHS = 3;
 /** One step on a five-step scale is ordinary up and down. Two is a change. A guess (P11). */
 const REAL_CHANGE = 2;
@@ -56,7 +54,7 @@ export function checkInDueOn(data: Data): DateKey | null {
   if (audience !== "me" || onrampDoneAt === null) return null;
   const last = checkInsOf(data).at(-1);
   if (last) return addDays(last.journalDate, EVERY_DAYS);
-  return addDays(journalDateFor(onrampDoneAt), FIRST_AFTER_DAYS);
+  return addDays(journalDateFor(onrampDoneAt), EVERY_DAYS);
 }
 
 /** Whether to offer it. The check itself is always open. */

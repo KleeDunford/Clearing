@@ -93,7 +93,12 @@ export interface Profile extends Stamped {
   settled?: HabitKey[];
   /** Thoughts they said help, outside a Pause or a Sort: "<journalDate>:<reframe id>", oldest first. */
   helped?: string[];
+  /** The short questions left for the second and third day: when each was answered or put away. */
+  asked?: Partial<Record<LaterQuestions, DateKey>>;
 }
+
+/** `habits`: what gets in the way. `home`: how things come in, and the rest of the safety questions. */
+export type LaterQuestions = "habits" | "home";
 
 export type ThemeChoice = "system" | "light" | "dark";
 export type TextSize = "normal" | "large" | "larger";
@@ -120,6 +125,8 @@ export interface Settings extends Stamped {
   nudgeAskAgain?: DateKey;
   /** The day they last answered one of the gentle questions at the foot of Today. One a day at most. */
   askedOn?: DateKey;
+  /** The day the evening reminder was offered on Today. It is offered once. */
+  reminderOffered?: DateKey;
   /** For each kind of "you may need less of this" offer: not before this date. See needless/. */
   lessAskAgain?: Partial<Record<LessKind, DateKey>>;
 }
@@ -173,7 +180,13 @@ export interface PauseRecord extends Stamped {
   waitResult: "left" | "took" | null;
   /** A practice trip: go, look, leave empty-handed (non-acquiring exposure, F10). */
   practiceTrip: boolean;
+  /** It came home with no empty spot for it. What they said a week later, asked once. */
+  endedUp?: EndedUp | "skipped";
+  /** The day of `waitResult`, for a record that has changed since. Read it with `decidedOn`. */
+  decidedOn?: DateKey;
 }
+/** Where a thing that came home without a spot is now. */
+export type EndedUp = "hasPlace" | "notYet" | "leftAgain";
 
 export interface SortSession extends Stamped {
   journalDate: DateKey;
@@ -200,6 +213,8 @@ export interface SortSession extends Stamped {
   stoppedEarly: boolean;
   /** The one-item try in the onramp. */
   firstTry: boolean;
+  /** There is more to do in this spot, so it is offered again: see sort/places. */
+  unfinished?: boolean;
 }
 
 export interface MaybeBox extends Stamped {
@@ -322,6 +337,10 @@ export interface Safety extends Stamped {
   answers: Partial<Record<SafetyItem, SafetyAnswer>>;
   /** When each problem was marked fixed. */
   fixedAt: Partial<Record<SafetyItem, Ms>>;
+  /** The first steps they have done for a problem, in the words they saw. */
+  stepsDone?: Partial<Record<SafetyItem, { text: string; doneAt: Ms }[]>>;
+  /** They said "not today" on this day, so Today leaves it alone until the next one. */
+  notToday?: DateKey;
 }
 
 /** Monthly self-check: five questions of our own, 0 to 4 each. A trend, never a label (S10). */

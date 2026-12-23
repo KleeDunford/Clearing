@@ -1,7 +1,7 @@
 /**
  * The habit roadmap: five habits, biggest sticking point first. Never a score or a type (P5).
- * It starts from the first run's answers, the person can reorder it at any time, and their own
- * notes can lead to one gentle suggestion now and then.
+ * It starts from what they said when the app was new, the person can reorder it at any time, and
+ * their own notes can lead to one gentle suggestion now and then.
  *
  * Every number in LIMITS is a guess that nobody has tested yet (P11).
  */
@@ -21,7 +21,7 @@ import type {
 /** The order for someone with no sticking point yet: the evening look-back comes first. */
 export const HABITS: readonly HabitKey[] = ["reflect", "pause", "sort", "place", "safe"];
 
-/** The six plain questions of the first run, in the order they are asked. */
+/** Six plain questions, asked on the second day, in this order. */
 export const STICKING_POINTS = [
   "incoming",
   "deciding",
@@ -42,11 +42,24 @@ const HABIT_FOR: Record<StickingPoint, HabitKey> = {
   unaware: "reflect",
 };
 
-/** Between equal answers, a safe way through the home goes first (X1, D7). */
-const TIE_ORDER: readonly HabitKey[] = ["safe", "pause", "sort", "place", "reflect"];
+/**
+ * Between equal answers. "Keep the way clear" comes last here: when everything is hard, that alone
+ * says nothing about danger. An answer about safety does, and it goes before all of these.
+ */
+const TIE_ORDER: readonly HabitKey[] = ["pause", "sort", "place", "reflect", "safe"];
 
-/** What could block a way out, cause a fall or start a fire puts "safe" first, whatever else. */
-const URGENT: readonly SafetyItem[] = ["exits", "paths", "stairs", "stove", "heaters", "alarms"];
+/**
+ * What could block a way out, cause a fall or start a fire, most pressing first. A "no" to one of
+ * these puts "safe" first, whatever else they said (X1).
+ */
+export const URGENT: readonly SafetyItem[] = [
+  "exits",
+  "paths",
+  "stairs",
+  "stove",
+  "heaters",
+  "alarms",
+];
 
 const LIMITS = {
   /** Days after the first run, and after the last change or offer, before suggesting anything. */
@@ -96,17 +109,25 @@ export function buildRoadmap({ sticking, safety }: RoadmapAnswers): RoadmapStep[
     .map(({ habit, reason }) => ({ habit, reason }));
 }
 
-/** The saved roadmap in the person's order, with the reason for each habit. */
-export function roadmapOf(data: Data): RoadmapStep[] {
-  const profile = profileOf(data);
-  const sticking = Object.fromEntries(
+/** What they have answered so far of the six questions. */
+export function stickingOf(data: Data): RoadmapAnswers["sticking"] {
+  const { answers } = profileOf(data);
+  return Object.fromEntries(
     STICKING_POINTS.flatMap((p) => {
-      const answer = profile.answers[p];
+      const answer = answers[p];
       return typeof answer === "string" && answer in WEIGHT ? [[p, answer]] : [];
     }),
-  ) as RoadmapAnswers["sticking"];
-  const reasons = buildRoadmap({ sticking, safety: safetyOf(data).answers });
-  return profile.roadmap.map((habit) => ({
+  );
+}
+
+/** The roadmap their answers lead to, with the reason for each habit. */
+export const roadmapFromAnswers = (data: Data): RoadmapStep[] =>
+  buildRoadmap({ sticking: stickingOf(data), safety: safetyOf(data).answers });
+
+/** The saved roadmap in the person's order, with the reason for each habit. */
+export function roadmapOf(data: Data): RoadmapStep[] {
+  const reasons = roadmapFromAnswers(data);
+  return profileOf(data).roadmap.map((habit) => ({
     habit,
     reason: reasons.find((r) => r.habit === habit)?.reason ?? "next",
   }));
@@ -132,6 +153,31 @@ export function reorderRoadmap(data: Data, order: readonly HabitKey[], now: Ms):
   ];
 }
 
+/** The habit being built now: the first that hasn't settled. Null once all of them have. */
+export function habitInFocus(data: Data): HabitKey | null {
+  const { roadmap, settled = [] } = profileOf(data);
+  return roadmap.find((h) => !settled.includes(h)) ?? null;
+}
+
+/**
+ * "This one feels settled." Theirs to say, at any time and about any habit. Nothing is closed by
+ * it: the roadmap goes on to the next one, and they can take it back.
+ */
+export function settleHabit(data: Data, habit: HabitKey, settled: boolean, now: Ms): Change[] {
+  const others = (profileOf(data).settled ?? []).filter((h) => h !== habit);
+  return [
+    patchMain(
+      data,
+      "profile",
+      {
+        settled: settled ? [...others, habit] : others,
+        roadmapAskedOn: journalDateFor(now),
+      },
+      now,
+    ),
+  ];
+}
+
 /* ---------------------------------------------------------- their own notes */
 
 /** The days someone practised a habit. What happened on those days makes no difference. */
@@ -153,44 +199,44 @@ export function practiceDates(data: Data, habit: HabitKey): Set<DateKey> {
       return new Set([
         ...steps(true),
         ...Object.values(safetyOf(data).fixedAt).map((at) => journalDateFor(at)),
+        ...Object.values(safetyOf(data).stepsDone ?? {}).flatMap((done) =>
+          done.map((s) => journalDateFor(s.doneAt)),
+        ),
       ]);
   }
 }
 
-/** Safety problems they named and have not fixed. A fix changes the answer to "ok". */
+/** Pressing safety problems they named and have not fixed. A fix changes the answer to "ok". */
 export function openSafetyProblems(data: Data): SafetyItem[] {
   const { answers } = safetyOf(data);
-  return (Object.keys(answers) as SafetyItem[]).filter((item) => answers[item] === "problem");
+  return URGENT.filter((item) => answers[item] === "problem");
 }
 
 export interface RoadmapSuggestion {
   /** The habit to put first. */
   habit: HabitKey;
-  reason: "wayNotClear" | "cameIn" | "noSpot" | "hardToDecide";
+  reason: "cameIn" | "noSpot" | "hardToDecide";
 }
 
 /**
  * At most one suggestion, and never more than one a month, when their own notes point to a
  * different first habit. Days without notes are never a reason. (Moving on from a habit that has
- * settled is a separate offer, made elsewhere.)
+ * settled is a separate offer, made in needless/. Something unsafe at home needs no suggestion: it
+ * has a place of its own on Today until it is fixed.)
  */
 export function suggestRoadmapChange(data: Data, today: DateKey): RoadmapSuggestion | null {
   const profile = profileOf(data);
-  const { settled = [], roadmapAskedOn: asked, onrampDoneAt } = profile;
-  const focus = profile.roadmap.find((h) => !settled.includes(h));
+  const { roadmapAskedOn: asked, onrampDoneAt } = profile;
   if (profile.audience !== "me" || !profile.roadmap.length || !onrampDoneAt) return null;
   if (daysBetween(journalDateFor(onrampDoneAt), today) < LIMITS.settleIn) return null;
   if (asked && daysBetween(asked, today) < LIMITS.askAgain) return null;
   const sign = strongestSign(data, today);
-  return sign && sign.habit !== focus ? sign : null;
+  return sign && sign.habit !== habitInFocus(data) ? sign : null;
 }
 
 function strongestSign(data: Data, today: DateKey): RoadmapSuggestion | null {
   const recent = (date: DateKey, days: number = LIMITS.window) =>
     date <= today && daysBetween(date, today) < days;
-  if (openSafetyProblems(data).some((item) => URGENT.includes(item)))
-    return { habit: "safe", reason: "wayNotClear" };
-
   const cameIn = list(data, "reflections").filter(
     (r) => r.cameIn.length && recent(r.id, LIMITS.cameInWindow),
   );

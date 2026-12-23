@@ -1,4 +1,4 @@
-import { applyChanges, emptyData, patchMain, profileOf, put, settingsOf } from "../data";
+import { applyChanges, emptyData, patchMain, profileOf, put, safetyOf } from "../data";
 import { addDays } from "../time";
 import type { Data, HabitKey, PauseRecord, Reflection, SortSession } from "../types";
 import {
@@ -21,7 +21,9 @@ import {
   openOnramp,
   reorderRoadmap,
   roadmapOf,
+  STICKING_POINTS,
   stepsFor,
+  stopOnramp,
   suggestRoadmapChange,
 } from ".";
 import type { OnrampDraft } from ".";
@@ -50,8 +52,10 @@ describe("the roadmap", () => {
     expect(habits({})).toEqual([...HABITS]);
   });
 
-  test("safety wins a tie, and a real danger wins outright", () => {
-    expect(habits({ sticking: { incoming: "often", gettingAround: "often" } })[0]).toBe("safe");
+  test("only an answer about safety puts safety first, not everything being hard", () => {
+    const often = Object.fromEntries(STICKING_POINTS.map((p) => [p, "often" as const]));
+    expect(habits({ sticking: often })).toEqual(["pause", "sort", "place", "reflect", "safe"]);
+    expect(habits({ sticking: { gettingAround: "often", incoming: "sometimes" } })[0]).toBe("safe");
     expect(
       buildRoadmap({
         sticking: { incoming: "often", gettingAround: "sometimes" },
@@ -82,7 +86,7 @@ describe("the first run", () => {
     expect(d.rooms).toEqual({});
   });
 
-  test("every question but the first can be skipped, and the reminder is asked last", () => {
+  test("every question but the first can be skipped", () => {
     let draft = newOnramp();
     expect(canContinue(draft)).toBe(false);
     expect(onrampSkip(draft)).toBe(draft);
@@ -94,55 +98,25 @@ describe("the first run", () => {
       draft = canSkip(draft.step) ? onrampSkip(draft) : onrampNext(draft);
       seen.push(draft.step);
     }
-    expect(seen).toEqual([
-      "about",
-      "wishes",
-      "room",
-      "comesIn",
-      "sticking",
-      "tryGuess",
-      "roadmap",
-      "reminder",
-    ]);
+    expect(seen).toEqual(["about", "tryThing", "hope", "room", "safety"]);
     const d = applyChanges(emptyData(), finishOnramp(emptyData(), draft, NOW));
     expect(profileOf(d).roadmap).toEqual([...HABITS]);
     expect(d.sorts).toEqual({});
-    expect(d.settings).toEqual({});
-  });
-
-  test("the safety check appears when getting around is hard", () => {
-    expect(stepsFor(me({ sticking: { gettingAround: "rarely" } }))).not.toContain("safety");
-    expect(stepsFor(me({ sticking: { gettingAround: "sometimes" } }))).toContain("safety");
-  });
-
-  test("skipping the rest of the questions keeps the ones they answered", () => {
-    const draft = me({ step: "sticking", sticking: { gettingAround: "often" } });
-    const next = onrampSkip(draft);
-    expect(next).toMatchObject({ step: "safety", sticking: { gettingAround: "often" } });
-    expect(onrampSkip({ ...next, safety: { exits: "problem" } }).safety).toEqual({
-      exits: "problem",
-    });
+    expect(d.safety).toEqual({});
   });
 
   test("progress never goes back and its total never grows", () => {
-    const firstTry = { thing: "", decision: null, end: null, startedAt: NOW, endedAt: null };
-    let draft = me({ sticking: { gettingAround: "often" } });
+    const guess = { thing: "", decision: null, end: null, startedAt: NOW, endedAt: null };
+    let draft = me();
     const seen = [onrampProgress(draft)];
     while (!isLastOnrampStep(draft)) {
-      if (draft.step === "tryGuess") draft = { ...draft, firstTry: { ...firstTry, predicted: 4 } };
-      if (draft.step === "tryRate") draft = { ...draft, firstTry: { ...draft.firstTry!, end: 4 } };
+      if (draft.step === "tryThing") draft = { ...draft, firstTry: { ...guess, predicted: 4 } };
+      if (draft.step === "tryDecide")
+        draft = { ...draft, firstTry: { ...draft.firstTry!, decision: "keep", end: 4 } };
       seen.push(onrampProgress((draft = onrampNext(draft))));
     }
-    expect(seen.map((p) => p.step)).toEqual([1, 2, 3, 4, 5, 6, 6, 7, 7, 7, 7, 8, 9]);
-    expect(new Set(seen.map((p) => p.total))).toEqual(new Set([9]));
-  });
-
-  test("a browser can't send a reminder, so none is offered", () => {
-    const draft = { ...openOnramp(emptyData(), false), audience: "me" as const };
-    expect(stepsFor(draft).at(-1)).toBe("roadmap");
-    // The kept draft follows the device it is opened on.
-    const kept = applyChanges(emptyData(), keepOnramp(emptyData(), draft, NOW));
-    expect(stepsFor(openOnramp(kept)).at(-1)).toBe("reminder");
+    expect(seen.map((p) => p.at)).toEqual([1, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(new Set(seen.map((p) => p.of))).toEqual(new Set([8]));
   });
 
   test("the small try grows step by step, and can be left or walked back", () => {
@@ -150,23 +124,22 @@ describe("the first run", () => {
     let draft = me({ step: "tryGuess", firstTry: { ...guess, predicted: 6 } });
     draft = onrampNext(draft);
     expect(draft.step).toBe("tryDecide");
-    expect(onrampSkip(draft)).toMatchObject({ step: "roadmap", firstTry: null });
-    draft = onrampNext({ ...draft, firstTry: { ...draft.firstTry!, decision: "keep" } });
-    expect(onrampSkip(draft).step).toBe("roadmap");
+    expect(onrampSkip(draft)).toMatchObject({ step: "hope", firstTry: null });
+    // How it feels now may be left out. Then there is nothing to show next to the guess.
+    draft = { ...draft, firstTry: { ...draft.firstTry!, decision: "keep" } };
+    expect(onrampNext(draft).step).toBe("hope");
     draft = onrampNext({ ...draft, firstTry: { ...draft.firstTry!, end: 2 } });
     expect(draft.step).toBe("tryResult");
     expect(firstTryResult(draft)).toBe("easier");
-    expect(onrampBack(draft).step).toBe("tryRate");
+    expect(onrampBack(draft).step).toBe("tryDecide");
   });
 
   test("everything they said is saved, and finishing twice makes nothing twice", () => {
     const draft = me({
-      step: "reminder",
+      step: "safety",
       values: ["Cook a real meal"],
       room: { kind: "kitchen", name: "Kitchen", purpose: " Cook at the stove " },
-      acquires: ["free"],
-      sticking: { gettingAround: "often" },
-      safety: { exits: "problem" },
+      safety: "problem",
       firstTry: {
         thing: "Receipt",
         predicted: 6,
@@ -175,18 +148,17 @@ describe("the first run", () => {
         startedAt: NOW - 90_000,
         endedAt: NOW,
       },
-      reminder: "20:00",
     });
     const once = applyChanges(emptyData(), finishOnramp(emptyData(), draft, NOW));
     const twice = applyChanges(once, finishOnramp(once, draft, NOW + 5000));
     for (const d of [once, twice]) {
       expect(profileOf(d)).toMatchObject({
         why: "Cook a real meal",
-        acquires: ["free"],
         onrampDoneAt: NOW,
         acknowledgedAt: NOW,
-        answers: { gettingAround: "often" },
+        answers: {},
       });
+      expect(safetyOf(d).answers).toEqual({ paths: "problem" });
       expect(roadmapOf(d)[0]).toEqual({ habit: "safe", reason: "safetyAnswer" });
       expect(Object.values(d.rooms)).toEqual([
         expect.objectContaining({ id: profileOf(d).firstRoomId, purpose: "Cook at the stove" }),
@@ -194,13 +166,12 @@ describe("the first run", () => {
       expect(Object.values(d.sorts)).toEqual([
         expect.objectContaining({ firstTry: true, predicted: 6, end: 2, actualSeconds: 90 }),
       ]);
-      expect(settingsOf(d).reminder).toMatchObject({ on: true, time: "20:00" });
     }
   });
 
   test("picking another room later makes a new one and leaves the first with its steps", () => {
     const pick = (kind: "kitchen" | "bedroom") =>
-      me({ room: { kind, name: kind, purpose: "" }, step: "reminder" });
+      me({ room: { kind, name: kind, purpose: "" }, step: "safety" });
     let d = applyChanges(emptyData(), finishOnramp(emptyData(), pick("kitchen"), NOW));
     const [kitchen] = Object.values(d.rooms);
     const steps = [{ id: "s", text: "Clear the stove", safety: true, doneAt: null }];
@@ -220,6 +191,26 @@ describe("the first run", () => {
     d = applyChanges(d, finishOnramp(d, me(), later));
     expect(profileOf(d)).toMatchObject({ onrampDoneAt: later, acknowledgedAt: NOW });
     expect(profileOf(d).roadmap).toHaveLength(5);
+  });
+
+  test("stopping for now counts what they said, and they can come back to the rest", () => {
+    const draft = me({ step: "room", values: ["Eat at the table"] });
+    let d = applyChanges(emptyData(), stopOnramp(emptyData(), draft, NOW));
+    expect(profileOf(d)).toMatchObject({ onrampDoneAt: NOW, why: "Eat at the table" });
+    expect(openOnramp(d)).toEqual(draft);
+    // The next day they finish it. The first day stays the first day.
+    const next = { ...openOnramp(d), safety: "problem" as const };
+    d = applyChanges(d, finishOnramp(d, next, NOW + 86_400_000));
+    expect(profileOf(d)).toMatchObject({ onrampDoneAt: NOW, why: "Eat at the table" });
+    expect(profileOf(d).roadmap[0]).toBe("safe");
+    expect(onrampStarted(d)).toBe(false);
+  });
+
+  test("something can't wait: from the very first screen, with nothing said", () => {
+    const d = applyChanges(emptyData(), stopOnramp(emptyData(), newOnramp(), NOW));
+    expect(profileOf(d)).toMatchObject({ audience: "me", onrampDoneAt: NOW, acknowledgedAt: null });
+    expect(profileOf(d).roadmap).toEqual([...HABITS]);
+    expect(openOnramp(d).step).toBe("who");
   });
 
   test("closing half-way keeps the draft, and finishing clears it", () => {
@@ -286,12 +277,6 @@ describe("suggesting a change", () => {
         TODAY,
       ),
     ).toBeNull();
-  });
-
-  test("a home that isn't safe comes before anything else", () => {
-    let d = cameIn(start(all), dates(4));
-    d = applyChanges(d, [patchMain(d, "safety", { answers: { exits: "problem" } }, NOW)]);
-    expect(suggestRoadmapChange(d, TODAY)?.habit).toBe("safe");
   });
 
   test("a habit they had settled comes back into focus if they say yes", () => {

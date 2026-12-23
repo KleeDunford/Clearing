@@ -35,9 +35,28 @@ const say = (d: Data, yes: boolean, now = NOW) => {
   return applyChanges(d, (yes ? applyLess : declineLess)(d, offer, now));
 };
 
-test("nothing is offered before four weeks of mostly looking back", () => {
+test("nothing is offered before some weeks of practice", () => {
   expect(needItLess(emptyData(), TODAY)).toBeNull();
-  expect(needItLess(person(["reflect"], 19), TODAY)).toBeNull();
+  expect(needItLess(person([], 19), TODAY)).toBeNull();
+  // Every evening for two weeks is a good start, and not yet a habit.
+  expect(needItLess(person(["reflect"], 14), TODAY)).toBeNull();
+  expect(needItLess(person(["reflect"], 15), TODAY)?.kind).toBe("nextHabit");
+});
+
+test("clearing the way settles it at once, and a problem still open never does", () => {
+  const start = applyChanges(person(["safe", "sort"], 0), [
+    patchMain(emptyData(), "profile", { roadmap: ["safe", "sort"], roadmapAskedOn: TODAY }, 1),
+  ]);
+  const answer = (d: Data, item: "paths" | "exits", said: "problem" | "ok") =>
+    applyChanges(d, answerSafety(d, item, said, NOW));
+  expect(needItLess(start, TODAY)).toBeNull();
+  const open = answer(answer(start, "paths", "problem"), "exits", "problem");
+  expect(needItLess(answer(open, "paths", "ok"), TODAY)).toBeNull();
+  expect(needItLess(answer(answer(open, "paths", "ok"), "exits", "ok"), TODAY)).toEqual({
+    kind: "nextHabit",
+    settled: "safe",
+    next: "sort",
+  });
 });
 
 test("reminders thin out where the habit is strongest, and stay where it is weakest", () => {

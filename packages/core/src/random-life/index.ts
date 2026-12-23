@@ -21,6 +21,7 @@ import {
   makeId,
   patchMain,
   profileOf,
+  safetyOf,
   SCHEMA_VERSION,
   settingsOf,
 } from "../data";
@@ -109,21 +110,30 @@ import {
   reframesThatHelped,
 } from "../reframes";
 import {
+  answerComesIn,
+  answerLaterSafety,
   answerRoadmapSuggestion,
+  answerSticking,
   canContinue,
   canSkip,
+  closeLater,
   finishOnramp,
   HABITS,
   isLastOnrampStep,
   keepOnramp,
+  laterQuestions,
+  LATER_SAFETY,
   moveHabit,
   onrampBack,
   onrampNext,
+  onrampProgress,
   onrampSkip,
   openOnramp,
   reorderRoadmap,
   roadmapOf,
+  settleHabit,
   STICKING_POINTS,
+  stopOnramp,
   suggestRoadmapChange,
 } from "../roadmap";
 import type { OnrampDraft } from "../roadmap";
@@ -158,7 +168,16 @@ import {
 } from "../sort";
 import type { SortDraft, SortPile } from "../sort";
 import { addDays, DAY_MS, HOUR_MS, journalDateFor, MINUTE_MS } from "../time";
-import { answerLetGo, roomToAskAbout, todayPlan, undoLetGo, withAskedOn } from "../today";
+import {
+  answerLetGo,
+  leaveSafetyToday,
+  roomToAskAbout,
+  sayWhereItIs,
+  todayPlan,
+  undoLetGo,
+  unsayWhereItIs,
+  withAskedOn,
+} from "../today";
 import type {
   Belief,
   Change,
@@ -290,18 +309,14 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
   /* ------------------------------------------------------- what a person can do */
 
   const welcome = () => {
-    let d: OnrampDraft = openOnramp(data, chance(0.7));
+    let d: OnrampDraft = openOnramp(data);
     for (let i = 0; i < 40; i++) {
       pass();
       if (d.step === "who") d = { ...d, audience: chance(0.95) ? "me" : "supporter" };
-      if (d.step === "wishes") d = { ...d, values: some(["Cook", "Rest", "Host"]), why: text() };
+      if (d.step === "hope") d = { ...d, values: some(["Cook", "Rest", "Host"]), why: text() };
       if (d.step === "room")
         d = { ...d, room: chance(0.7) ? { kind: one(ROOM_KINDS), name: "A", purpose: "" } : null };
-      if (d.step === "comesIn") d = { ...d, acquires: some(ROUTES) };
-      if (d.step === "sticking")
-        for (const p of STICKING_POINTS)
-          d = { ...d, sticking: { ...d.sticking, [p]: one(["often", "sometimes", "rarely"]) } };
-      if (d.step === "safety") d = { ...d, safety: { exits: one(["ok", "problem", "unsure"]) } };
+      if (d.step === "safety") d = { ...d, safety: one(["ok", "problem", "unsure"]) };
       if (d.step === "tryGuess")
         d = {
           ...d,
@@ -316,10 +331,17 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
         };
       const t = d.firstTry;
       if (d.step === "tryDecide" && t)
-        d = { ...d, firstTry: { ...t, decision: one(["keep", "letGo", "maybe"]), endedAt: now } };
-      if (d.step === "tryRate" && t) d = { ...d, firstTry: { ...t, end: rating() } };
-      if (d.step === "roadmap" && chance(0.3)) d = { ...d, order: moveHabit(HABITS, "sort", -1) };
-      if (d.step === "reminder") d = { ...d, reminder: "20:30" };
+        d = {
+          ...d,
+          firstTry: {
+            ...t,
+            decision: one(["keep", "letGo", "maybe"]),
+            end: rating(),
+            endedAt: now,
+          },
+        };
+      const { at, of } = onrampProgress(d);
+      must(at >= 1 && at <= of, "the welcome never counts past its end");
       if (isLastOnrampStep(d)) {
         const done = d;
         return twice(() => finishOnramp(data, done, now));
@@ -329,8 +351,10 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
       else if (canContinue(d) || d.step === "who") d = onrampNext(d);
       else d = onrampSkip(d);
       if (chance(0.5)) commit(keepOnramp(data, d, now));
-      // Closed half-way, and opened again another day.
+      // Closed half-way and opened again another day, or stopped for now.
       if (chance(0.03)) return;
+      const half = d;
+      if (chance(0.03)) return twice(() => stopOnramp(data, half, now));
     }
   };
 
@@ -645,6 +669,31 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     const patch = { discreet: chance(0.5), reminder: { ...reminder, on: chance(0.8) } };
     twice(() => [patchMain(data, "settings", patch, now)]);
   };
+  /** The short questions of the second and third day, and what else is answered on Today itself. */
+  const onToday = () => {
+    const which = laterQuestions(data, today());
+    if (which) {
+      if (which === "habits")
+        for (const p of some(STICKING_POINTS))
+          twice(() => answerSticking(data, p, one(["often", "sometimes", "rarely"]), now));
+      else {
+        if (chance(0.5)) twice(() => answerComesIn(data, some(ROUTES), now));
+        for (const item of some(LATER_SAFETY))
+          twice(() => answerLaterSafety(data, item, one(["ok", "problem", "unsure", "na"]), now));
+      }
+      if (chance(0.2)) return; // Left half-way.
+      twice(() => closeLater(data, which, chance(0.7), now));
+      must(laterQuestions(data, today()) === null, "one set of questions a day");
+    }
+    for (const a of todayPlan(data, now, DAYS).more) {
+      if (a.kind === "safety" && chance(0.5)) twice(() => leaveSafetyToday(data, now));
+      if (a.kind === "endedUp") {
+        twice(() => sayWhereItIs(data, a.pauseId, one(["hasPlace", "leftAgain", "skipped"]), now));
+        if (chance(0.3)) twice(() => unsayWhereItIs(data, a.pauseId, now));
+      }
+    }
+    if (chance(0.2)) twice(() => settleHabit(data, one(HABITS), chance(0.7), now));
+  };
   const safety = () => {
     const item = one(SAFETY_ITEMS);
     const said = one(["ok", "problem", "unsure", "na"] as const);
@@ -668,6 +717,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     ["notebook", 2, notebook],
     ["inTheGlade", 3, inTheGlade],
     ["plans", 1, plans],
+    ["onToday", 1, onToday],
     ["safety", 0.5, safety],
     ["checkIn", 0.3, checkIn],
   ];
@@ -806,7 +856,12 @@ export function check(data: Data, now: Ms, joined = false) {
   for (const room of activeRooms(data))
     must(stepsInOrder(room).length === room.steps.length, "every step is on the list");
   const plan = todayPlan(data, now, DAYS);
+  const doors = [plan.primary, ...plan.more, ...plan.helpNow].flatMap((a) => a.route ?? []);
+  must(new Set(doors).size === doors.length, "Today has one door to each place");
+  must(plan.more.length <= 3, "Today is never a long list");
   for (const a of [plan.primary, ...plan.more]) {
+    if (a.kind === "safety")
+      must(safetyOf(data).answers[a.item] === "problem", "Today asks about a real problem");
     if (a.kind === "waiting")
       must(a.count === waiting.filter((w) => w.due).length, "Today counts the waiting things");
     if (a.kind === "maybe")

@@ -1,90 +1,124 @@
 /**
- * What Today shows: one main action, a few quieter ones, and the always-there help. It looks at
+ * What Today shows: one thing that leads, a few quiet rows, and help for this minute. It looks at
  * the time of day and at what is waiting. When there is nothing to do it says so, and that is a
  * finished day, not an empty one (P2, P3).
+ *
+ * The rows come in one order: the safety step while there is one, what they left half-done, what is
+ * due, a short question, and then what else there is. There are never more than three.
  */
 import { checkInDueOn } from "../check-in";
 import { currentLesson } from "../course";
 import type { Lesson } from "../course";
-import { applyChanges, list, patchMain, profileOf, put, safetyOf, settingsOf } from "../data";
+import { applyChanges, list, patchMain, profileOf, put, settingsOf } from "../data";
 import { dueMaybeBoxes } from "../maybe";
-import { onrampStarted, openSafetyProblems, practiceDates } from "../roadmap";
-import { roomInFocus, roomToRate } from "../rooms";
-import {
-  addDays,
-  DAY_CUTOFF_HOUR,
-  dayNumber,
-  dayPartFor,
-  daysBetween,
-  journalDateFor,
-} from "../time";
+import { closingFor } from "../reflect";
+import { laterQuestions, onrampStarted, practiceDates } from "../roadmap";
+import { roomToRate } from "../rooms";
+import { addDays, DAY_CUTOFF_HOUR, dayPartFor, daysBetween, journalDateFor } from "../time";
 import type {
   Change,
   Data,
   DateKey,
   DayPart,
-  HabitKey,
   Id,
+  LaterQuestions,
   Ms,
   Room,
+  SafetyItem,
   SortSession,
   WayOut,
 } from "../types";
+import { lookBackBegun, nameFor, placeLeft, withoutASpot } from "./half-done";
+import type { PlaceLeft } from "./half-done";
+import { safetyOnToday } from "./safe-way";
+import { theirNext } from "./theirs";
+import type { TheirAction } from "./theirs";
+
+export { sayWhereItIs, unsayWhereItIs } from "./half-done";
+export { lineFor } from "./lines";
+export { leaveSafetyToday, nextSafetyStep, safetyOnToday } from "./safe-way";
 
 export type TodayAction =
   | { kind: "welcome"; route: "/welcome"; started: boolean }
+  /** Something unsafe at home, until it is fixed. It is answered in place, or on its own page. */
+  | { kind: "safety"; route: string; item: SafetyItem }
   | { kind: "lesson"; route: string; dayId: Id; started: boolean }
-  | { kind: "lookBack"; route: string; date: DateKey }
+  /** `started`: some of it is written and not saved yet. */
+  | { kind: "lookBack"; route: string; date: DateKey; started: boolean }
   /** Yesterday can still be written until tonight's turnover. */
-  | { kind: "yesterday"; route: string; date: DateKey }
+  | { kind: "yesterday"; route: string; date: DateKey; started: boolean }
+  /** A spot they were sorting, with more to do. */
+  | ({ kind: "place" } & PlaceLeft)
   /** Things they said they would decide on later, and the day has come. */
   | { kind: "waiting"; route: string; count: number; item: string | null }
   | { kind: "maybe"; route: string; count: number; item: string | null }
   /** A let-go pile that was to leave by today. No screen of its own: see `answerLetGo`. */
   | { kind: "letGo"; route: null; sortId: Id; way: WayOut; item: string | null }
-  | { kind: "step"; route: string; habit: Exclude<HabitKey, "reflect"> }
+  /** It came home a week ago with no spot for it. No screen of its own: see `sayWhereItIs`. */
+  | { kind: "endedUp"; route: null; pauseId: Id; item: string | null }
+  /** A few short questions. `setup` is the welcome they stopped half-way. */
+  | { kind: "questions"; route: string; which: LaterQuestions | "setup" }
+  | TheirAction
   | { kind: "checkIn"; route: "/check-in" }
   | { kind: "rest"; route: null; until: "evening" | "tomorrow" };
 
 /** The one-line tone under the greeting. */
-export type TodayMood = "first" | "day" | "evening" | "again" | "quiet" | "done";
+export type TodayMood = "first" | "day" | "evening" | "again" | "quiet" | "done" | "hard";
 
 /** "Something is tempting me", "sort a small area", "stuck on one thing" (P6). */
 export const HELP_NOW = [
   { kind: "tempted", route: "/pause" },
   { kind: "sort", route: "/sort" },
   { kind: "stuck", route: "/reframes" },
+  { kind: "talk", route: "/help?need=talk" },
 ] as const;
+type HelpNow = (typeof HELP_NOW)[number];
+/** On a hard day there is nothing to start, and someone to talk to. */
+const ON_A_HARD_DAY: readonly HelpNow["kind"][] = ["tempted", "talk"];
+const ON_ANY_DAY: readonly HelpNow["kind"][] = ["tempted", "sort", "stuck"];
 
 export interface TodayPlan {
   dayPart: DayPart;
   mood: TodayMood;
   primary: TodayAction;
-  /**
-   * At most three, in order of use. Until the first lesson and look-back it holds only what they
-   * put off themselves and is due now, and once the evening is done it is empty.
-   */
+  /** At most three, in order of use. On a hard day at most the look-back. */
   more: TodayAction[];
-  helpNow: readonly (typeof HELP_NOW)[number][];
+  helpNow: readonly HelpNow[];
 }
 
 const EVENING = "18:00";
-/** A guess: how long without a note before the greeting starts fresh. */
-const AWAY_DAYS = 5;
-/** Something due leads the screen on its day and the next. After that it waits quietly. */
-const LEAD_DAYS = 1;
+/** The numbers here are guesses that nobody has tested (P11). */
+const LIMITS = {
+  /** How long without a note before the greeting starts fresh. */
+  awayDays: 5,
+  /** Something due leads the screen on its day and the next. After that it waits quietly. */
+  leadDays: 1,
+  rows: 3,
+  /** How long Today holds out the rest of a welcome they stopped. */
+  setupDays: 3,
+  /** A sort that ended this uncomfortable makes a hard day. */
+  hardAt: 7,
+} as const;
 
 export function todayPlan(data: Data, now: Ms, days: readonly Lesson[]): TodayPlan {
   const profile = profileOf(data);
   const today = journalDateFor(now);
-  const dayPart = dayPartFor(now);
-  const plan = (mood: TodayMood, primary: TodayAction, more: TodayAction[] = []): TodayPlan => ({
-    dayPart,
-    mood,
-    primary,
-    more,
-    helpNow: profile.audience === "me" ? HELP_NOW : [],
-  });
+  const mine = profile.audience === "me";
+  const plan = (mood: TodayMood, primary: TodayAction, rows: TodayAction[] = []): TodayPlan => {
+    const more = rows.slice(0, LIMITS.rows);
+    const kinds = mood === "hard" ? ON_A_HARD_DAY : ON_ANY_DAY;
+    // One door to a place: an open sort is on its own row, by name.
+    const sorting = more.some((a) => a.kind === "place" && a.open);
+    return {
+      dayPart: dayPartFor(now),
+      mood,
+      primary,
+      more,
+      helpNow: mine
+        ? HELP_NOW.filter(({ kind }) => kinds.includes(kind) && !(sorting && kind === "sort"))
+        : [],
+    };
+  };
   const rest = (until: "evening" | "tomorrow"): TodayAction => ({
     kind: "rest",
     route: null,
@@ -92,7 +126,7 @@ export function todayPlan(data: Data, now: Ms, days: readonly Lesson[]): TodayPl
   });
 
   // No roadmap yet also means someone who came as a supporter and has switched since.
-  if (!profile.onrampDoneAt || (profile.audience === "me" && !profile.roadmap.length))
+  if (!profile.onrampDoneAt || (mine && !profile.roadmap.length))
     return plan("first", { kind: "welcome", route: "/welcome", started: onrampStarted(data) });
 
   const next = currentLesson(data, days, profile.audience, today);
@@ -106,47 +140,102 @@ export function todayPlan(data: Data, now: Ms, days: readonly Lesson[]): TodayPl
         },
       ]
     : [];
-  if (profile.audience === "supporter")
-    return lesson[0] ? plan("day", lesson[0]) : plan("quiet", rest("tomorrow"));
+  if (!mine) return lesson[0] ? plan("day", lesson[0]) : plan("quiet", rest("tomorrow"));
 
-  const lookBack: TodayAction = { kind: "lookBack", route: `/reflect/${today}`, date: today };
-  const lookedBack = Boolean(data.reflections[today]);
-
-  const due = dueActions(data, today);
   const evening = isEvening(data, now);
-  const actions = (list: Due[]) => list.map((d) => d.action);
-
-  // The first day: the first lesson, then the look-back it teaches, then nothing. Something they
-  // put off is still mentioned when its day comes, under the one thing to do.
-  const started = journalDateFor(profile.onrampDoneAt);
-  const taught = days.some((d) => d.audience === "me" && data.course[d.id]?.completedAt);
-  const everLookedBack = Object.keys(data.reflections).length > 0;
-  if (started === today || (!taught && !everLookedBack)) {
-    if (!taught && lesson[0]) return plan("first", lesson[0], actions(due));
+  const lookedBack = Boolean(data.reflections[today]);
+  const lookBack: TodayAction = {
+    kind: "lookBack",
+    route: `/reflect/${today}`,
+    date: today,
+    started: !lookedBack && lookBackBegun(data, today),
+  };
+  if (hardDay(data, today))
     return lookedBack
-      ? plan("done", rest("tomorrow"), evening ? [] : actions(due))
-      : plan("first", lookBack, actions(due));
+      ? plan("hard", rest("tomorrow"))
+      : plan("hard", rest(evening ? "tomorrow" : "evening"), [lookBack]);
+
+  const item = safetyOnToday(data, today);
+  const safety: TodayAction[] = item
+    ? [{ kind: "safety", route: `/safety?item=${item}`, item }]
+    : [];
+  const due = dueActions(data, today);
+  const isFresh = (d: Due) => daysBetween(d.since, today) <= LIMITS.leadDays;
+  const actions = (list: Due[]) => list.map((d) => d.action);
+  const ask = questions(data, today);
+
+  const learned = days.filter((d) => d.audience === "me" && data.course[d.id]?.completedAt);
+  const firstDay = journalDateFor(profile.onrampDoneAt) === today;
+  if (firstDay) {
+    const quiet = [...actions(due), ...ask];
+    if (lookedBack) return plan("done", rest("tomorrow"), evening ? safety : [...safety, ...quiet]);
+    const first = safety[0] ?? (learned.length ? undefined : lesson[0]);
+    if (first) return plan("first", first, quiet);
+    return evening
+      ? plan("first", lookBack, quiet)
+      : plan("quiet", rest("evening"), [...quiet, lookBack]);
   }
 
+  const left = [...yesterday(data, today), ...placeAction(data, today)];
   const check = checkIn(data, today);
-  const fresh = (d: Due) => daysBetween(d.since, today) <= LEAD_DAYS;
-  const lead = actions(due.filter(fresh));
-  const waiting = actions([...due, ...check].filter((d) => !fresh(d)));
+  const waiting = actions([...due, ...check].filter((d) => !isFresh(d)));
 
+  // Until the first lesson or look-back, the first lesson is the one thing to do.
+  if (!learned.length && !Object.keys(data.reflections).length && lesson[0])
+    return plan("first", lesson[0], [...safety, ...left, ...actions(due), ...ask]);
+
+  const fresh = actions(due.filter(isFresh));
   if (evening)
     return lookedBack
-      ? plan("done", rest("tomorrow"))
-      : plan("evening", lookBack, [...lead, ...lesson, ...waiting].slice(0, 2));
+      ? plan("done", rest("tomorrow"), [...safety, ...yesterday(data, today)])
+      : plan("evening", lookBack, [
+          ...safety,
+          ...left,
+          ...fresh,
+          ...ask,
+          ...lesson,
+          ...actions(check.filter(isFresh)),
+          ...waiting,
+        ]);
 
-  const open = [...lead, ...lesson, ...habitStep(data, today), ...actions(check.filter(fresh))];
-  if (lookedBack) return plan("done", rest("tomorrow"), [...open, ...waiting].slice(0, 3));
+  // The lessons lead while there are any. One a day is plenty, so nothing takes its place then.
+  const allRead = learned.length === days.filter((d) => d.audience === "me").length;
+  const readToday = learned.some((d) => journalDateFor(data.course[d.id]!.completedAt!) === today);
+  const theirs = allRead && !readToday ? theirNext(data, today) : null;
+  const open = [
+    ...fresh,
+    ...lesson,
+    ...actions(check.filter(isFresh)),
+    ...(theirs ? [theirs] : []),
+  ];
+  if (lookedBack)
+    return plan("done", rest("tomorrow"), [...safety, ...left, ...ask, ...open, ...waiting]);
 
-  const [first, ...others] = open;
-  const quieter = [...yesterday(data, today), ...others, ...waiting].slice(0, 2);
+  // With nothing else to lead, the safety step does.
+  const [first = safety[0], ...others] = open;
+  const begun = lookBack.started ? [lookBack] : [];
+  const rows = [
+    ...safety,
+    ...begun,
+    ...left,
+    ...others.filter((a) => fresh.includes(a)),
+    ...ask,
+    ...others.filter((a) => !fresh.includes(a)),
+    ...waiting,
+    ...(lookBack.started ? [] : [lookBack]),
+  ].filter((a) => a !== first);
   const lastUsed = [...datesUsed(data)].sort().at(-1) ?? today;
-  const away = daysBetween(lastUsed, today) >= AWAY_DAYS;
-  const mood = away ? "again" : first ? "day" : "quiet";
-  return plan(mood, first ?? rest("evening"), [...quieter, lookBack]);
+  const away = daysBetween(lastUsed, today) >= LIMITS.awayDays;
+  return plan(away ? "again" : first ? "day" : "quiet", first ?? rest("evening"), rows);
+}
+
+/** They said today was hard, or a sort ended hard. Then nothing asks for anything. */
+function hardDay(data: Data, today: DateKey): boolean {
+  const written = data.reflections[today];
+  if (written) return closingFor(written) === "hard";
+  return list(data, "sorts").some(
+    (s) => s.journalDate === today && !s.firstTry && (s.end ?? 0) >= LIMITS.hardAt,
+  );
 }
 
 /** Evening starts at six, or at their reminder if that is an earlier afternoon time. */
@@ -201,6 +290,12 @@ export function roomToAskAbout(data: Data, today: DateKey): Room | null {
   return roomToRate(data, today);
 }
 
+/** The evening reminder is offered once, after a first look-back. It is always in Settings. */
+export function reminderToOffer(data: Data): boolean {
+  const { reminder, reminderOffered } = settingsOf(data);
+  return !reminder.on && !reminderOffered && Object.keys(data.reflections).length > 0;
+}
+
 /** What an answer to a gentle question changes, and the day of it, so nothing else is asked today. */
 export function withAskedOn(data: Data, changes: readonly Change[], now: Ms): Change[] {
   const after = applyChanges(data, changes);
@@ -214,8 +309,7 @@ interface Due {
 }
 
 function dueActions(data: Data, today: DateKey): Due[] {
-  // In a shared home, names can stay off the first screen anyone sees.
-  const name = (text: string) => (settingsOf(data).discreet ? null : text.trim() || null);
+  const name = (text: string) => nameFor(data, text);
   const due: Due[] = [];
 
   const waits = list(data, "pauses")
@@ -268,34 +362,38 @@ function dueActions(data: Data, today: DateKey): Due[] {
         item: name(pile.area),
       },
     });
+
+  const homeless = withoutASpot(data, today);
+  // It has waited a week already, so it never leads: any day is as good as another.
+  if (homeless)
+    due.push({
+      since: homeless.journalDate,
+      action: {
+        kind: "endedUp",
+        route: null,
+        pauseId: homeless.id,
+        item: name(homeless.item),
+      },
+    });
   return due;
 }
 
 const latestFirst = (a: { since: DateKey }, b: { since: DateKey }) =>
   a.since === b.since ? 0 : a.since < b.since ? 1 : -1;
 
-/**
- * One small step for the habit in focus: the first on the roadmap that hasn't settled, with a day
- * off after each day of practice. The evening look-back has no daytime step: the evening is it.
- */
-function habitStep(data: Data, today: DateKey): TodayAction[] {
-  const profile = profileOf(data);
-  const habit = profile.roadmap.find((h) => !profile.settled?.includes(h));
-  if (!habit || habit === "reflect") return [];
-  const practised = practiceDates(data, habit);
-  if (practised.has(today) || practised.has(addDays(today, -1))) return [];
-  if (habit === "safe") {
-    const checked = Object.keys(safetyOf(data).answers).length > 0;
-    if (checked && !openSafetyProblems(data).length) return [];
-  }
-  const room = roomInFocus(data);
-  const route = {
-    pause: "/pause",
-    sort: "/sort",
-    place: room ? `/room/${room.id}` : "/rooms",
-    safe: "/safety",
-  }[habit];
-  return [{ kind: "step", route, habit }];
+/** The rest of the welcome for the first days, and then the two short sets of questions. */
+function questions(data: Data, today: DateKey): TodayAction[] {
+  const { onrampDoneAt } = profileOf(data);
+  const since = daysBetween(journalDateFor(onrampDoneAt ?? 0), today);
+  if (onrampStarted(data) && since < LIMITS.setupDays)
+    return [{ kind: "questions", route: "/welcome", which: "setup" }];
+  const which = laterQuestions(data, today);
+  return which ? [{ kind: "questions", route: `/welcome?ask=${which}`, which }] : [];
+}
+
+function placeAction(data: Data, today: DateKey): TodayAction[] {
+  const place = placeLeft(data, today);
+  return place ? [{ kind: "place", ...place }] : [];
 }
 
 function checkIn(data: Data, today: DateKey): Due[] {
@@ -305,12 +403,16 @@ function checkIn(data: Data, today: DateKey): Due[] {
     : [];
 }
 
-/** Offered to someone who was here in the last two days, so a gap is never pointed out. */
+/**
+ * Offered until its page closes, to someone who was here in the last two days, so a gap is never
+ * pointed out. One they had begun is always offered.
+ */
 function yesterday(data: Data, today: DateKey): TodayAction[] {
   const date = addDays(today, -1);
   const used = datesUsed(data);
-  return !data.reflections[date] && (used.has(date) || used.has(addDays(date, -1)))
-    ? [{ kind: "yesterday", route: `/reflect/${date}`, date }]
+  const started = lookBackBegun(data, date);
+  return !data.reflections[date] && (started || used.has(date) || used.has(addDays(date, -1)))
+    ? [{ kind: "yesterday", route: `/reflect/${date}`, date, started }]
     : [];
 }
 
@@ -322,10 +424,4 @@ function datesUsed(data: Data): Set<DateKey> {
     ...list(data, "course").map((c) => journalDateFor(c.updatedAt)),
     journalDateFor(profileOf(data).onrampDoneAt ?? 0),
   ]);
-}
-
-/** Picks one of several lines by date, so words change daily and never repeat two days running. */
-export function lineFor<T>(lines: readonly [T, ...T[]], date: DateKey): T {
-  const n = lines.length;
-  return lines[((dayNumber(date) % n) + n) % n] ?? lines[0];
 }

@@ -99,7 +99,7 @@ export function draftReflection(data: Data, date: DateKey, now: Ms): ReflectionD
 /** The day a Pause was settled. Null while something is still waiting. */
 function endedOn(p: PauseRecord): DateKey | null {
   if (p.outcome !== "waiting") return p.journalDate;
-  return p.waitResult ? journalDateFor(p.updatedAt) : null;
+  return p.waitResult ? (p.decidedOn ?? journalDateFor(p.updatedAt)) : null;
 }
 
 /** The day a let-go pile left. One planned for the day of the sort counts as gone; later waits. */

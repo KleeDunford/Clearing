@@ -51,14 +51,15 @@ test("Help is pointed to when it is hard now, or clearly harder than before", ()
   expect(checkInWorry(months([0, 0, 0, 3, 4], [0, 0, 0, 1, 1]))).toEqual([]);
 });
 
-test("offered a week after the start, then every four weeks; a second go replaces the day", () => {
+test("offered four weeks after the start, then every four weeks; a second go replaces the day", () => {
   const today = journalDateFor(START);
   expect(checkInDue(emptyData(), today)).toBe(false);
   let d = applyChanges(emptyData(), [
     patchMain(emptyData(), "profile", { onrampDoneAt: START }, START),
   ]);
   expect(checkInDue(d, addDays(today, 6))).toBe(false);
-  expect(checkInDue(d, addDays(today, 7))).toBe(true);
+  expect(checkInDue(d, addDays(today, 27))).toBe(false);
+  expect(checkInDue(d, addDays(today, 28))).toBe(true);
 
   const answers = { space: 1, lettingGo: 1, bringingIn: 1, distress: 1, life: 1 } as const;
   d = applyChanges(d, saveCheckIn(d, { answers, note: "" }, START));
