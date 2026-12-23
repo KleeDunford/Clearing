@@ -23,6 +23,7 @@ export {
   parseBackup,
   PORTABLE,
   readRecord,
+  readStored,
   type Backup,
   type BackupProblem,
   type ParsedBackup,

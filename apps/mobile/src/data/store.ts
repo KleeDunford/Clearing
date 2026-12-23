@@ -5,14 +5,14 @@
  */
 import { applyChanges, emptyData } from "@clearing/core";
 import type { Change, Data } from "@clearing/core";
-import { eraseEverything, loadAll, saveChanges } from "./storage";
+import { eraseEverything, loadAll, saveChanges, unreadCount } from "./storage";
 
 export interface StoreState {
   data: Data;
   ready: boolean;
   durable: boolean;
-  /** Something saved here couldn't be read. It is left where it is, and so are the photos. */
-  unreadable: boolean;
+  /** How many saved records couldn't be read. They are left where they are, and so are the photos. */
+  unreadable: number;
   saveFailed: boolean;
 }
 export type CommitListener = (changes: readonly Change[]) => void;
@@ -22,7 +22,7 @@ export function createStore() {
     data: emptyData(),
     ready: false,
     durable: true,
-    unreadable: false,
+    unreadable: 0,
     saveFailed: false,
   };
   let unsaved: Change[] = [];
@@ -42,7 +42,9 @@ export function createStore() {
       unsaved = [];
       try {
         await saveChanges(batch);
-        if (state.saveFailed) set({ saveFailed: false });
+        const unreadable = unreadCount();
+        if (state.saveFailed || state.unreadable !== unreadable)
+          set({ saveFailed: false, unreadable });
       } catch {
         unsaved = [...batch, ...unsaved];
         set({ saveFailed: true });
@@ -64,8 +66,8 @@ export function createStore() {
       return () => void commitListeners.delete(listener);
     },
     async load() {
-      const { data, durable, unreadable } = await loadAll();
-      set({ data, durable, unreadable: unreadable.length > 0, ready: true });
+      const { data, durable } = await loadAll();
+      set({ data, durable, unreadable: unreadCount(), ready: true });
     },
     /** Applies and saves. Resolves once saved, or once the save has failed and is queued. */
     commit(changes: readonly Change[], options: { remote?: boolean } = {}): Promise<void> {
@@ -88,7 +90,7 @@ export function createStore() {
         set({ data });
         throw error;
       }
-      set({ unreadable: false, saveFailed: false });
+      set({ unreadable: 0, saveFailed: false });
     },
   };
 }

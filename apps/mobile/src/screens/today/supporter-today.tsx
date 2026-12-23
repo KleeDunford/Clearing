@@ -12,6 +12,7 @@ import { useData, useToday } from "@/data";
 import { LinkRow } from "@/screens/tools/link-row";
 import { space } from "@/theme";
 import { NotDurable } from "./not-durable";
+import { Unreadable } from "./unreadable";
 import { useRoom } from "./use-room";
 
 /** Today for someone who cares about a person who finds it hard to let go. */
@@ -22,6 +23,7 @@ export function SupporterToday() {
     <Screen title={words.title} lede={words.lede} testID="today">
       <View style={styles.page}>
         <NotDurable />
+        <Unreadable />
         <Lesson />
         <View>
           <LinkRow first {...say} onPress={() => router.push("/share")} />

@@ -114,6 +114,8 @@ export interface Settings extends Stamped {
   shortLookBack?: boolean;
   /** When a backup file was last made on this device. */
   backedUpAt?: Ms;
+  /** They have put away the note about this many records that couldn't be read. More brings it back. */
+  unreadableSeen?: number;
   /** They said no to a daytime nudge built from their own notes: not offered again before this date. */
   nudgeAskAgain?: DateKey;
   /** The day they last answered one of the gentle questions at the foot of Today. One a day at most. */

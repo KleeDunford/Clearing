@@ -1,4 +1,5 @@
 import { kitWords } from "@clearing/content/kit";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { store, useStoreState } from "@/data";
@@ -11,22 +12,35 @@ import { T } from "./text";
  * header, so Back and Close can always be reached.
  */
 export function SaveProblem() {
-  const { saveFailed } = useStoreState();
+  return useStoreState().saveFailed ? <Problem /> : null;
+}
+
+/** Long enough to see that the button did something. */
+const SEEN = 600;
+
+function Problem() {
   const { color } = useTheme();
   const insets = useSafeAreaInsets();
-  if (!saveFailed) return null;
+  const [tried, setTried] = useState<"no" | "trying" | "again">("no");
+  const retry = async () => {
+    setTried("trying");
+    await Promise.all([store.retry(), new Promise((resolve) => setTimeout(resolve, SEEN))]);
+    setTried("again");
+  };
+  const { title, body, again, button } = kitWords.notSaved;
   return (
     <View
       accessibilityLiveRegion="assertive"
       style={[styles.place, { top: insets.top + size.button + space.xs }]}
     >
       <View style={[styles.box, { backgroundColor: color.card, borderColor: color.clay }]}>
-        <T as="strong">{kitWords.notSaved.title}</T>
-        <T as="small">{kitWords.notSaved.body}</T>
+        <T as="strong">{title}</T>
+        <T as="small">{tried === "again" ? again : body}</T>
         <Button
-          label={kitWords.notSaved.button}
+          label={button}
           kind="secondary"
-          onPress={() => void store.retry()}
+          busy={tried === "trying"}
+          onPress={() => void retry()}
         />
       </View>
     </View>

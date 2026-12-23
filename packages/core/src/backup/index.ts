@@ -41,10 +41,23 @@ export type Migration = (collection: CollectionName, record: unknown) => unknown
 export type Migrations = Readonly<Record<number, Migration>>;
 /**
  * Empty while SCHEMA_VERSION is 1. When a stored shape changes, bump SCHEMA_VERSION and add the
- * step here. Backup files and synced records use it already; the app's own storage
- * (apps/mobile/src/data/storage.ts) needs to call `readRecord` with the version it saved.
+ * step here. Backup files, synced records and the records on this device all go through it. A step
+ * leaves a record it has already changed as it is: an upgrade that was cut off is done again.
  */
 export const MIGRATIONS: Migrations = {};
+
+/** Brings a record up to today's shape, without checking it. Throws where a step does. */
+function upgrade(
+  collection: CollectionName,
+  value: unknown,
+  schema: number,
+  migrations = MIGRATIONS,
+  current = SCHEMA_VERSION,
+): unknown {
+  let record = value;
+  for (let v = schema; v < current; v++) record = migrations[v]?.(collection, record) ?? record;
+  return record;
+}
 
 /** Brings a record up to today's shape and checks it. Null when it can't be read. */
 export function readRecord<C extends CollectionName>(
@@ -55,11 +68,32 @@ export function readRecord<C extends CollectionName>(
   current = SCHEMA_VERSION,
 ): Collections[C] | null {
   try {
-    let record = value;
-    for (let v = schema; v < current; v++) record = migrations[v]?.(collection, record) ?? record;
+    const record = upgrade(collection, value, schema, migrations, current);
     return isRecord(collection, record) ? record : null;
   } catch {
     return null; // A migration met something it didn't expect.
+  }
+}
+
+/**
+ * The same for a record on this device. Settings and drafts never leave it and have no shape to
+ * check, so for those an id is enough.
+ */
+export function readStored(
+  collection: CollectionName,
+  value: unknown,
+  schema: number,
+  migrations = MIGRATIONS,
+  current = SCHEMA_VERSION,
+): Collections[CollectionName] | null {
+  if (!DEVICE_ONLY.includes(collection))
+    return readRecord(collection, value, schema, migrations, current);
+  try {
+    const record = upgrade(collection, value, schema, migrations, current);
+    const { id } = (record ?? {}) as { id?: unknown };
+    return typeof id === "string" ? (record as Collections["settings" | "drafts"]) : null;
+  } catch {
+    return null;
   }
 }
 

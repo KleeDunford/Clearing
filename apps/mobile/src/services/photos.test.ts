@@ -99,9 +99,9 @@ test("cleaning up removes only old photos that nothing mentions", async () => {
     put("memories", { id: "m", createdAt: 1, updatedAt: 1, photoId: used } as Memory),
     put("profile", { id: "main", answers: { draft: JSON.stringify({ inDraft }) } } as never),
   ]);
-  const loaded = { data, ready: true, durable: true, unreadable: false, saveFailed: false };
+  const loaded = { data, ready: true, durable: true, unreadable: 0, saveFailed: false };
   // One of these could belong to a record that didn't load.
-  removeOrphans({ ...loaded, unreadable: true });
+  removeOrphans({ ...loaded, unreadable: 1 });
   removeOrphans({ ...loaded, durable: false });
   expect(photoIds()).toHaveLength(4);
 

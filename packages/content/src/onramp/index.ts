@@ -36,6 +36,8 @@ export const onramp = {
     body: "Clearing is for anyone who finds it hard to let things go and wants more room to live.",
     me: "For me",
     supporter: "For someone I care about",
+    /** A quiet link, for a new phone or an erased one. */
+    backup: "I have a backup to bring back",
   },
 
   about: {

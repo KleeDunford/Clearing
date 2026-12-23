@@ -26,6 +26,14 @@ export const backup = {
     /** Dull on purpose: it may sit in a shared folder. */
     fileName: (date: string) => `clearing-backup-${date}.json`,
   },
+  /** Over the rest of the page while something saved can't be read. The title is `kitWords.unreadable`. */
+  unreadable: {
+    body: "It hasn't been deleted. It's still on this device, but the app can't read it.",
+    /** Left out when there is nothing to save. */
+    save: "Save a backup file now. It will hold everything the app can still read. Keep your older files too.",
+    bring:
+      "If you have an older backup file, bring it back. It fills in what's missing and keeps what's here.",
+  },
   restore: {
     heading: "Bring back a backup",
     body: "Choose a file you saved before. You'll see what's in it before anything changes.",
