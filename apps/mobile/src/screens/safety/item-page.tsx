@@ -1,5 +1,6 @@
+import type { HelpAction } from "@clearing/content/help";
 import { safetyWords } from "@clearing/content/safety";
-import { activeRooms, answerSafety, safetySteps } from "@clearing/core";
+import { activeRooms, answerSafety, finishSteps, reopenSteps, safetySteps } from "@clearing/core";
 import type { SafetyItem } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -10,10 +11,11 @@ import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 import { tap } from "@/services/haptics";
 import { space, useTheme } from "@/theme";
+import { Actions } from "../help/actions";
+import { canCall } from "../help/device";
 import { useLeave } from "../rooms/leave";
-import { AddToRoomSheet } from "./add-to-room";
+import { AddToRoomSheet, stepsLeft } from "./add-to-room";
 import { CarefulWith } from "./careful-with";
-import { PhoneButton } from "./phone-button";
 
 /** These are about a letter or an alarm. There is no pile to be careful with. */
 const NOTHING_TO_MOVE: readonly SafetyItem[] = ["housing", "alarms"];
@@ -25,20 +27,31 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
   const { color } = useTheme();
   const data = useData();
   const [adding, setAdding] = useState(false);
-  const [addedTo, setAddedTo] = useState<string | null>(null);
-  const [fixedNow, setFixedNow] = useState(false);
+  /** When they marked it fixed, in this visit. */
+  const [fixedAt, setFixedAt] = useState<number | null>(null);
   const words = safetyWords.items[item];
   const state = safetySteps(data).find((s) => s.item === item)!.state;
   const open = state === "problem" || state === "unsure" || state === "unanswered";
-  const room = addedTo ? data.rooms[addedTo] : null;
+  const rooms = activeRooms(data);
+  const left = stepsLeft(rooms, words.fixes);
+  /** The room where some of these steps wait, also when they come back another day. */
+  const room = rooms.find((r) => stepsLeft([r], words.fixes).length < words.fixes.length);
   const change = () => router.push(`/safety?ask=${item}`);
 
   // The button at the bottom becomes another one.
   useChanged(state);
   const markFixed = (fixed: boolean) => {
     tap(fixed ? "done" : "choice");
-    void commit(answerSafety(store.getData(), item, fixed ? "ok" : "problem", now()));
-    setFixedNow(fixed);
+    const before = store.getData();
+    const at = now();
+    // The steps they put in a room for this are done with too, until they take it back.
+    const steps = fixed
+      ? finishSteps(before, words.fixes, at)
+      : fixedAt
+        ? reopenSteps(before, words.fixes, fixedAt, at)
+        : [];
+    void commit([...answerSafety(before, item, fixed ? "ok" : "problem", at), ...steps]);
+    setFixedAt(fixed ? at : null);
   };
 
   return (
@@ -53,7 +66,7 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
         ) : (
           <>
             {/* Down here, because this is where they are looking when they mark it. */}
-            {fixedNow && state === "fixed" ? (
+            {fixedAt && state === "fixed" ? (
               <View accessibilityLiveRegion="polite" style={styles.fixed}>
                 <Icon name="check-circle" color={color.brand} />
                 <T as="strong" tone="brand" style={styles.shrink}>
@@ -62,7 +75,7 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
               </View>
             ) : null}
             <Button label={safetyWords.item.back} onPress={leave} />
-            {fixedNow && state === "fixed" ? (
+            {fixedAt && state === "fixed" ? (
               <Button kind="quiet" label={safetyWords.item.undo} onPress={() => markFixed(false)} />
             ) : null}
           </>
@@ -102,7 +115,7 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
                 <T style={styles.words}>{fix}</T>
               </View>
             ))}
-            {!open ? null : room ? (
+            {open && room ? (
               <>
                 <View accessibilityLiveRegion="polite">
                   <Notice kind="good">{safetyWords.addToRoom.added(room.name)}</Notice>
@@ -113,11 +126,12 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
                   onPress={() => router.push(`/room/${room.id}`)}
                 />
               </>
-            ) : activeRooms(data).length ? (
+            ) : null}
+            {open && rooms.length && left.length ? (
               <Button
-                kind="secondary"
+                kind={room ? "quiet" : "secondary"}
                 icon="plus"
-                label={safetyWords.addToRoom.button}
+                label={room ? safetyWords.addToRoom.more : safetyWords.addToRoom.button}
                 onPress={() => setAdding(true)}
               />
             ) : null}
@@ -126,7 +140,8 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
           <View style={styles.section}>
             <T as="heading">{safetyWords.callTitle}</T>
             <T>{words.call}</T>
-            {words.phone ? <PhoneButton {...words.phone} /> : null}
+            {/* The number is in the words above, for a device that can't call. */}
+            {words.phone && canCall() ? <Actions actions={[call(words.phone)]} /> : null}
           </View>
         </>
       )}
@@ -137,15 +152,18 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
         )}
         <HelpLink />
       </View>
-      <AddToRoomSheet
-        item={item}
-        open={adding}
-        onClose={() => setAdding(false)}
-        onAdded={setAddedTo}
-      />
+      <AddToRoomSheet item={item} open={adding} onClose={() => setAdding(false)} />
     </Screen>
   );
 }
+
+/** The same button as in Help: it shows the number to use on any phone if nothing opens. */
+const call = ({ label, number }: { label: string; number: string }): HelpAction => ({
+  kind: "call",
+  label,
+  spoken: label.includes(number) ? label : `${label}, ${number}`,
+  href: `tel:${number}`,
+});
 
 const styles = StyleSheet.create({
   head: { gap: space.xs },

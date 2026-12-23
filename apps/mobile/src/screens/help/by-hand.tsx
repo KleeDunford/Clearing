@@ -13,6 +13,9 @@ export function ByHand({ action, canCopy = true }: { action: HelpAction; canCopy
   const [result, setResult] = useState<"copied" | "copyFailed" | null>(null);
   const what = plainly(action);
   const isNumber = action.kind !== "web";
+  const before = action.label.endsWith(what)
+    ? action.label.slice(0, -what.length).trim()
+    : action.label;
   const copied = result === "copied";
   return (
     <View>
@@ -23,7 +26,7 @@ export function ByHand({ action, canCopy = true }: { action: HelpAction; canCopy
           style={styles.words}
         >
           {/* "Text HOME to" is quieter than the number, and wraps before it, never inside it. */}
-          {isNumber ? <T tone="inkSoft">{action.label.replace(what, "").trim()}</T> : null}
+          {isNumber ? <T tone="inkSoft">{before}</T> : null}
           <T
             as={!isNumber ? "body" : what.length > 6 ? "heading" : "title"}
             accessibilityRole="text"

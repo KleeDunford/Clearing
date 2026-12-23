@@ -141,5 +141,7 @@ test("answers the app uses elsewhere are in the app's own terms", () => {
     if (block.savesTo === "beliefs") expect(beliefs).toEqual(expect.arrayContaining(values));
     if (block.savesTo === "profile.acquires")
       expect(routes).toEqual(expect.arrayContaining(values));
+    // The times for these are in core/course.
+    if (block.savesTo === "reminder.time") expect(values).toEqual(["dinner", "tv", "bed", "see"]);
   }
 });

@@ -1,9 +1,10 @@
-import type { CourseDay, ToolRoute } from "@clearing/content/course";
+import type { CourseDay } from "@clearing/content/course";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Button, Flow, HelpLink, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Settle } from "@/components/motion";
+import { useOpen } from "@/screens/tools/use-open";
 import { space } from "@/theme";
 import { drawingSize, footerTool, LessonCard } from "./card";
 import { Ending, EndingFooter, useEndingTitle } from "./ending";
@@ -15,6 +16,7 @@ import { useSortGame } from "./use-sort-game";
 /** Plays one lesson, a card at a time. Every question can be left: the main button moves on. */
 export function LessonPlayer({ day }: { day: CourseDay }) {
   const router = useRouter();
+  const open = useOpen();
   const { index, answers, answer, type, goTo, finish, finished, rereading } = useLesson(day);
   const card = day.cards[index]!;
   const game = useSortGame(card, answers, answer);
@@ -77,10 +79,10 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
               finish();
               if (rereading) leave();
             }}
-            onTool={(route: ToolRoute) => {
+            onTool={(route) => {
+              // Coming back from the tool leads to the end of the lesson, and what opens tomorrow.
               finish();
-              // In place of the lesson, so coming back from the tool doesn't lead here again.
-              router.replace(route);
+              open(route);
             }}
           />
         ) : (
@@ -96,7 +98,7 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
         answers={answers}
         onAnswer={answer}
         onType={type}
-        onTool={(route) => router.push(route)}
+        onTool={open}
         game={game}
       />
     </Flow>

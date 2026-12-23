@@ -229,6 +229,7 @@ The words are in `packages/content/src/safety`. This page is made from them by `
   - **back:** Back to my list
 - **add to room:**
   - **button:** Add these steps to a room
+  - **more:** Add more of these steps
   - **title:** Add steps to a room
   - **room:** Which room?
   - **steps:** Which steps?

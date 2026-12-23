@@ -2,7 +2,7 @@
  * Rooms and what they are for (S9). The one number is how well the person can use a room, never how
  * much is in it.
  */
-import { applyChanges, list, makeId, put } from "../data";
+import { applyChanges, list, makeId, profileOf, put } from "../data";
 import { rewardRoomBetter } from "../glade";
 import { daysBetween, journalDateFor } from "../time";
 import type {
@@ -39,6 +39,12 @@ export function activeRooms(data: Data): Room[] {
   return list(data, "rooms")
     .filter((r) => !r.archived)
     .sort((a, b) => a.order - b.order);
+}
+
+/** The room they are starting with: the one they chose, or the first on their list. */
+export function roomInFocus(data: Data): Room | null {
+  const chosen = data.rooms[profileOf(data).firstRoomId ?? ""];
+  return chosen && !chosen.archived ? chosen : (activeRooms(data)[0] ?? null);
 }
 
 export function archivedRooms(data: Data): Room[] {
@@ -188,6 +194,33 @@ export function toggleStep(data: Data, roomId: Id, stepId: Id, now: Ms): Change[
       s.id === stepId ? { ...s, doneAt: s.doneAt === null ? now : null } : s,
     ),
   }));
+}
+
+/** Ticks off every waiting step with one of these texts, in any room. */
+export function finishSteps(data: Data, texts: readonly string[], now: Ms): Change[] {
+  return markSteps(data, texts, null, now, now);
+}
+
+/** Takes `finishSteps` back: only the ticks it made, at that moment. */
+export function reopenSteps(data: Data, texts: readonly string[], done: Ms, now: Ms): Change[] {
+  return markSteps(data, texts, done, null, now);
+}
+
+function markSteps(
+  data: Data,
+  texts: readonly string[],
+  from: Ms | null,
+  doneAt: Ms | null,
+  now: Ms,
+): Change[] {
+  const hit = (s: Room["steps"][number]) => s.doneAt === from && texts.includes(s.text);
+  return activeRooms(data)
+    .filter((room) => room.steps.some(hit))
+    .flatMap((room) =>
+      change(data, room.id, now, () => ({
+        steps: room.steps.map((s) => (hit(s) ? { ...s, doneAt } : s)),
+      })),
+    );
 }
 
 /**

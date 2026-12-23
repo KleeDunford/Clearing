@@ -13,6 +13,7 @@ import type { SortDraft, SortStep } from "@clearing/core";
 import { sortWords } from "@clearing/content/sort";
 import { randomUUID } from "expo-crypto";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import type { Href } from "expo-router";
 import { useCallback, useState } from "react";
 import type { ComponentType } from "react";
 import { Flow } from "@/components";
@@ -61,7 +62,7 @@ export function SortScreen() {
   return (
     <>
       {draft ? (
-        <Session first={draft} />
+        <Session first={draft} home={room ? `/room/${room}` : "/"} />
       ) : kept ? (
         <Resume
           draft={kept}
@@ -84,12 +85,13 @@ function keptSession(): SortDraft | null {
   return { ...draft, timer: stopTimer(draft.timer, data.drafts.sort!.updatedAt) };
 }
 
-function Session({ first }: { first: SortDraft }) {
+/** `home` is where closing it leads after a reload, when there is nothing to go back to. */
+function Session({ first, home }: { first: SortDraft; home: Href }) {
   const router = useRouter();
   const today = useToday();
   const leave = useCallback(
-    () => (router.canGoBack() ? router.back() : router.replace("/")),
-    [router],
+    () => (router.canGoBack() ? router.back() : router.replace(home)),
+    [router, home],
   );
   const session = useSortSession(first, leave);
   const [closing, setClosing] = useState(false);

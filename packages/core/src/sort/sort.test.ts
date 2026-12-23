@@ -1,4 +1,5 @@
 import { applyChanges, emptyData, list, put } from "../data";
+import { addRoom } from "../rooms";
 import { DAY_MS, HOUR_MS, MINUTE_MS } from "../time";
 import type { Data, SortCategory, SortSession } from "../types";
 import {
@@ -53,6 +54,17 @@ test("the short way: where, guess, sort, how it was, done", () => {
   expect(sortStep(d)).toBe("done");
   const [session] = saveSort(emptyData(), d, NOW + 9 * MINUTE_MS);
   expect(session?.value).toMatchObject({ actualSeconds: 180, letGoPlan: null, peak: 4, end: 2 });
+});
+
+test("the first sort comes with their first room picked, the later ones with none", () => {
+  const kitchen = { id: "k", name: "Kitchen", kind: "kitchen", purpose: "" } as const;
+  const data = applyChanges(emptyData(), addRoom(emptyData(), kitchen, 1));
+  const roomIn = (d: Data) => newSortDraft(d, NOW, "a").roomId;
+  expect(roomIn(emptyData())).toBeNull();
+  expect(roomIn(data)).toBe("k");
+  const after = (firstTry: boolean) =>
+    applyChanges(data, [put("sorts", { id: "s", firstTry } as SortSession)]);
+  expect([roomIn(after(true)), roomIn(after(false))]).toEqual(["k", null]);
 });
 
 test("the plan and the Maybe box appear only when there is something for them", () => {

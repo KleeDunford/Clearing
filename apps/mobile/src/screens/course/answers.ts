@@ -1,13 +1,13 @@
 import type { CardBlock, CourseDay } from "@clearing/content/course";
-import { chosenBeliefs, profileOf } from "@clearing/core";
+import { chosenBeliefs, profileOf, roomInFocus } from "@clearing/core";
 import type { Data, LessonAnswers } from "@clearing/core";
 
 export type Answer = LessonAnswers[string];
 export type Block<K extends CardBlock["type"]> = Extract<CardBlock, { type: K }>;
 
-/** The kind of the room they chose in the welcome, if this question has it as an answer. */
+/** The kind of the room they are starting with, if this question has it as an answer. */
 function firstRoom(data: Data, block: Block<"pick">): Answer | undefined {
-  const kind = data.rooms[profileOf(data).firstRoomId ?? ""]?.kind;
+  const kind = roomInFocus(data)?.kind;
   return block.options.find((o) => o.value === kind)?.value;
 }
 
@@ -28,6 +28,9 @@ function known(data: Data, block: Block<"pick" | "write">): Answer | null {
     case "ownWords.rule":
     case "ownWords.reframe":
       return data.ownWords[`course:${block.id}`]?.text ?? "";
+    // What they said here stays what they said: the app may not have a room or a time like it.
+    case "profile.firstRoom":
+    case "reminder.time":
     case undefined:
       return null;
   }

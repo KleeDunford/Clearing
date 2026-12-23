@@ -5,13 +5,14 @@
  * The shortest way through is where, guess, sort, how it was, done. Stopping early, letting
  * nothing go and letting a lot go are all saved the same way and earn the same (I4).
  */
-import { applyChanges, makeId, put, remove } from "../data";
+import { applyChanges, list, makeId, put, remove } from "../data";
 import { rewardPractice } from "../glade";
 import { canAskOn, createMaybeBox, maybeRevisitDate } from "../maybe";
 import { goBack, goNext, goTo, progressOf, stepOf } from "../pause/trail";
 import type { Trail } from "../pause/trail";
 import { rankReframes } from "../reframes";
 import type { ReframeCard } from "../reframes";
+import { roomInFocus } from "../rooms";
 import { addDays, isDateKey, journalDateFor, MINUTE_MS } from "../time";
 import type {
   Belief,
@@ -75,7 +76,7 @@ export interface SortDraft {
 
 export type SortPrefill = Partial<Pick<SortDraft, "area" | "roomId" | "category" | "minutes">>;
 
-/** Starts on the suggested kind and length, both theirs to change. */
+/** Starts on the suggested kind and length, and the first one in their first room. All can change. */
 export function newSortDraft(
   data: Data,
   now: Ms,
@@ -83,12 +84,13 @@ export function newSortDraft(
   prefill: SortPrefill = {},
 ): SortDraft {
   const { category, minutes } = suggestSession(data, now);
+  const sorted = list(data, "sorts").some((s) => !s.firstTry);
   return {
     id: makeId(now, entropy),
     startedAt: now,
     trail: ["area"],
     area: prefill.area ?? "",
-    roomId: prefill.roomId ?? null,
+    roomId: prefill.roomId ?? (sorted ? null : (roomInFocus(data)?.id ?? null)),
     category: prefill.category ?? category,
     minutes: prefill.minutes ?? minutes,
     predicted: null,

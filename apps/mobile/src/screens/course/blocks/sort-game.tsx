@@ -1,7 +1,7 @@
 import { lessonWords } from "@clearing/content/learn";
 import { StyleSheet, View } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
-import { Button, Icon, T, Tap } from "@/components";
+import { Button, Icon, T, Tap, useReveal } from "@/components";
 import { Enter, StepSwap } from "@/components/motion";
 import { ScrollToTop } from "@/components/step";
 import { radius, space, useTheme } from "@/theme";
@@ -19,6 +19,7 @@ export function SortGameTable({ game }: { game: SortGame }) {
   // Lower on a small phone, so that what is said about a thing stays in sight.
   const minHeight = four || short ? 76 : 104;
   useAnnounce(pile ? block.things[at]?.note : undefined);
+  const note = useReveal(!!pile);
   if (game.over) return <Piles game={game} />;
   const thing = block.things[at]!;
   return (
@@ -46,7 +47,7 @@ export function SortGameTable({ game }: { game: SortGame }) {
           />
         ))}
       </View>
-      <View accessibilityLiveRegion="polite">
+      <View ref={note} accessibilityLiveRegion="polite">
         {pile ? (
           <Enter key={at}>
             <T>{thing.note}</T>

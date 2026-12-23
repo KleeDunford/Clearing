@@ -1,4 +1,5 @@
-import { applyChanges, emptyData, patchMain, profileOf } from "../data";
+import { applyChanges, emptyData, patchMain, profileOf, settingsOf } from "../data";
+import { addRoom, roomInFocus } from "../rooms";
 import type { Data, HabitKey } from "../types";
 import { chosenBeliefs, courseOrder, currentLesson, dayStatus, finishDay, saveCard } from ".";
 import type { Lesson } from ".";
@@ -96,6 +97,8 @@ describe("answers copied to the rest of the app", () => {
     { type: "pick", id: "kinds", savesTo: "beliefs" },
     { type: "write", id: "why", savesTo: "profile.why" },
     { type: "write", id: "rule", savesTo: "ownWords.rule" },
+    { type: "pick", id: "room", savesTo: "profile.firstRoom" },
+    { type: "pick", id: "when", savesTo: "reminder.time" },
   ]);
   const save = (d: Data, answers: Parameters<typeof saveCard>[3], now = 50) =>
     applyChanges(d, saveCard(d, day, 0, answers, now));
@@ -125,6 +128,26 @@ describe("answers copied to the rest of the app", () => {
     // Written again somewhere else, and cleared here a second time.
     const again = applyChanges(cleared, [patchMain(cleared, "profile", { why: "To paint" }, 60)]);
     expect(profileOf(save(again, { why: "" })).why).toBe("");
+  });
+
+  test("the room they pick becomes the one to start with, if they have one like it", () => {
+    const room = (id: string, kind: "kitchen" | "bedroom", now: number) => (d: Data) =>
+      applyChanges(d, addRoom(d, { id, kind, name: id, purpose: "" }, now));
+    const d = room("b", "bedroom", 2)(room("a", "kitchen", 1)(emptyData()));
+    expect(roomInFocus(d)?.id).toBe("a");
+    const bedroom = save(d, { room: "bedroom" });
+    expect(roomInFocus(bedroom)?.id).toBe("b");
+    for (const other of ["bathroom", "unsure", ""])
+      expect(roomInFocus(save(bedroom, { room: other }))?.id).toBe("b");
+  });
+
+  test("when they could look back sets the time a reminder starts from, not one that is on", () => {
+    const d = save(emptyData(), { when: "bed" });
+    expect(settingsOf(d).reminder).toMatchObject({ on: false, time: "22:00" });
+    expect(settingsOf(save(d, { when: "see" })).reminder.time).toBe("22:00");
+    const reminder = { ...settingsOf(d).reminder, on: true, time: "18:30" };
+    const on = applyChanges(d, [patchMain(d, "settings", { reminder }, 60)]);
+    expect(settingsOf(save(on, { when: "tv" })).reminder).toEqual(reminder);
   });
 
   test("own words are one record per question: written, edited, removed", () => {

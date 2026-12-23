@@ -11,7 +11,11 @@ import type { StepProps } from "../flow";
 const words = pauseWords.item;
 
 /** What it is and where they are. Thinking it through also asks how it comes in, its price and a photo. */
-export function ItemStep({ draft, set }: StepProps) {
+export function ItemStep({
+  draft,
+  set,
+  onAdding,
+}: StepProps & { onAdding: (adding: boolean) => void }) {
   const full = draft.length === "full";
   const [price, setPrice] = useState(draft.price === null ? "" : String(draft.price));
   /** A free thing has no price, so nothing asks for one and nothing typed before stays behind. */
@@ -29,6 +33,7 @@ export function ItemStep({ draft, set }: StepProps) {
       savedId={savedId}
       item={draft.item.trim()}
       onChange={(photoId) => set({ photoId })}
+      onBusy={onAdding}
     />
   );
   const priceWrong = price.trim() !== "" && parsePrice(price) === null;
