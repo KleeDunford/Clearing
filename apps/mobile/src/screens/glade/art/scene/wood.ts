@@ -7,7 +7,7 @@ import {
   leaf,
   line,
   many,
-  pen,
+  oval,
   seeded,
   sides,
   sketch,
@@ -19,7 +19,7 @@ import {
 import type { Tone } from "./palette";
 
 /** How near a thing is decides its paints, how strong its ink is and how big its leaves are. */
-export type Depth = "farthest" | "far" | "orchard" | "middle" | "near";
+type Depth = "farthest" | "far" | "orchard" | "middle";
 
 const PAINT: Record<
   Depth,
@@ -57,54 +57,57 @@ const PAINT: Record<
     barkShade: "barkShade",
     ink: "ink",
   },
-  near: {
-    leaf: "leafNear",
-    shade: "shadeNear",
-    light: "lightNear",
-    bark: "bark",
-    barkShade: "barkShade",
-    ink: "ink",
-  },
 };
-const LEAF: Record<Depth, number> = { farthest: 4, far: 4.5, orchard: 3.2, middle: 6.5, near: 9 };
+const LEAF: Record<Depth, number> = { farthest: 4, far: 4.5, orchard: 3.2, middle: 6.5 };
 
 /** A place in an oval. */
-export function inOval([x, y, rx, ry]: Oval, r: Random, reach = 1): Point {
+function inOval([x, y, rx, ry]: Oval, r: Random, reach = 1): Point {
   const a = r() * Math.PI * 2;
   const k = Math.sqrt(r()) * reach;
   return [x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k];
 }
 
+/** A loose blot of wet paint, no two alike. */
+const blot = (x: number, y: number, size: number, r: Random) =>
+  closed(
+    oval(0, 0, size * between(r, 0.8, 1.5), size * between(r, 0.6, 1.15), 7).map(
+      ([a, b]): Point => {
+        const k = between(r, 0.55, 1.35);
+        return [Math.round(x + a * k), Math.round(y + b * k)];
+      },
+    ),
+  );
+
 /**
- * Leaves, painted in sprays: a few loose wet dabs for the mass, then small dabs fanning out and
- * down from the middle of each spray. Sprays that face the light get the light paint, the ones
- * underneath the dark one, and the sky is left showing between them. Last, the pen picks out one
- * leaf in eight.
+ * Leaves, painted in sprays. First loose wet blots for the mass, darker where the light does not
+ * reach. Then small dabs fanning out and down from the middle of each spray: those that face the
+ * light get the light paint, the ones underneath the dark one, and the sky is left showing between
+ * them. Last, the pen picks out one leaf in eight.
  */
 export function foliage(masses: readonly Oval[], depth: Depth, key: string, amount = 1): Mark[] {
   const r = seeded(key);
   const p = PAINT[depth];
   const size = LEAF[depth];
-  const d = { mass: "", shade: "", leaf: "", light: "", ink: "" };
+  const d = { mass: "", under: "", shade: "", leaf: "", light: "", ink: "" };
   for (const o of masses) {
-    const sprays = Math.max(2, Math.round(((o[2] * o[3]) / (size * size * 2.6)) * amount));
+    const sprays = Math.max(2, Math.round(((o[2] * o[3]) / (size * size * 2.9)) * amount));
     for (let i = 0; i < sprays; i++) {
       const [cx, cy] = inOval(o, r);
       const lit =
         -((cy - o[1]) / o[3]) * 0.75 - ((cx - o[0]) / o[2]) * 0.2 + between(r, -0.45, 0.45);
-      for (let j = 0; j < 3; j++)
-        d.mass += dab(
-          cx + between(r, -1.6, 0.6) * size,
-          cy + between(r, -0.8, 1) * size,
-          size * between(r, 2, 3.4),
-          size * between(r, 1, 1.9),
-          between(r, -0.5, 0.9),
+      for (let j = 0; j < 2; j++)
+        d.mass += blot(
+          cx + between(r, -1.3, 1.3) * size,
+          cy + between(r, -0.7, 0.7) * size,
+          size * between(r, 0.8, 1.5),
+          r,
         );
-      for (let j = 0; j < 9; j++) {
+      if (lit < 0.15) d.under += blot(cx, cy + size * 0.4, size * between(r, 0.8, 1.5), r);
+      for (let j = 0; j < 8; j++) {
         const angle = between(r, -0.7, 3.8);
-        const away = size * between(r, 0.2, 1.9);
+        const away = size * between(r, 0.2, 2.1);
         const [x, y] = [cx + Math.cos(angle) * away * 1.25, cy + Math.sin(angle) * away * 0.85];
-        const len = size * between(r, 0.6, 1.35);
+        const len = size * between(r, 0.5, 1.2);
         const v = lit - Math.sin(angle) * 0.35 + between(r, -0.3, 0.3);
         const turn = angle + (Math.cos(angle) > 0 ? 0.35 : -0.35) + between(r, -0.4, 0.4);
         d[v > 0.3 ? "light" : v < -0.2 ? "shade" : "leaf"] += dab(
@@ -118,15 +121,15 @@ export function foliage(masses: readonly Oval[], depth: Depth, key: string, amou
       }
     }
   }
-  const fine = depth !== "middle" && depth !== "near";
   return [
-    { d: d.mass, fill: p.shade, opacity: 0.45 },
+    { d: d.mass, fill: p.leaf, opacity: 0.42 },
+    { d: d.under, fill: p.shade, opacity: 0.4 },
     { d: d.shade, fill: p.shade, opacity: 0.6 },
     { d: d.leaf, fill: p.leaf, opacity: 0.85 },
-    { d: d.light, fill: p.light, opacity: 0.85 },
+    { d: d.light, fill: p.light, opacity: 0.8 },
     ...(depth === "farthest"
       ? []
-      : [{ d: d.ink, edge: p.ink, edgeWidth: 0.5, edgeOpacity: fine ? 0.4 : 0.6 }]),
+      : [{ d: d.ink, edge: p.ink, edgeWidth: 0.5, edgeOpacity: depth === "middle" ? 0.6 : 0.4 }]),
   ];
 }
 
@@ -158,133 +161,112 @@ export function bush(masses: readonly Oval[], depth: Depth, key: string): Mark[]
 }
 
 export interface Trunk {
-  key: string;
   /** From the ground up. */
   spine: readonly Point[];
   width: number;
   /** Branches, each from its fork outward, with its own thickness at the fork. */
   limbs?: readonly { spine: readonly Point[]; width: number }[];
-  depth: Depth;
 }
 
-/** Bark: pale on the side the light comes from, two washes on the other, a broken fine outline. */
-export function trunk({ key, spine, width, limbs = [], depth }: Trunk): Mark[] {
+const band = (a: readonly Point[], b: readonly Point[]) => closed([...a, ...[...b].reverse()]);
+
+/**
+ * Trees standing at one depth, all in the same few paths. Bark is a pale wash with darker ones
+ * laid over the side away from the light, then the pen: a broken outline, long cracks that follow
+ * the trunk, and hatching round its dark side.
+ */
+export function trunks(list: readonly Trunk[], depth: Depth, key: string): Mark[] {
   const r = seeded(key);
   const p = PAINT[depth];
   const far = depth === "far";
-  // Far trunks thin away into their leaves; near ones run off the top of the page.
-  const wide = (t: number) =>
-    width *
-    (1 - (far ? 0.75 : 0.42) * t + 1.1 * Math.max(0, 1 - t / 0.09) ** 2) *
-    between(r, 0.96, 1.05);
-  const [outer, inner] = sides(spine, wide, far ? 22 : 15);
-  // The open middle is where the light is, so that side of every trunk is the pale one.
-  const [left, right] = spine[0]![0] < 400 ? [outer, inner] : [inner, outer];
-  const arms = limbs.map((l) =>
-    sides(l.spine, (t) => l.width * (1 - 0.95 * t) * between(r, 0.88, 1.12), 12),
-  );
-  const band = (a: readonly Point[], b: readonly Point[]) => closed([...a, ...[...b].reverse()]);
-  // `right` is the light side. How far across the trunk: 0 at the light side, 1 at the dark.
-  const across = (i: number, k: number): Point => {
-    const [a, b] = [right[i]!, left[i]!];
-    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-  };
-  const dark = (k: number, wobble: number) =>
-    band(
-      left.map((_, i) => across(i, k + between(r, -wobble, wobble))),
-      left.map((_, i) => across(i, 1.03)),
+  const d = { foot: "", bark: "", half: "", dark: "", rim: "", moss: "", ink: "", grass: "" };
+  for (const { spine, width, limbs = [] } of list) {
+    // A tree that ends on the page thins away into its leaves; the others run off the top.
+    const thins = spine[spine.length - 1]![1] > 0 ? 0.88 : 0.42;
+    const wide = (t: number) =>
+      width * (1 - thins * t + 1.1 * Math.max(0, 1 - t / 0.09) ** 2) * between(r, 0.95, 1.06);
+    const [outer, inner] = sides(spine, wide, far ? 16 : 11);
+    // The open middle is where the light is, so that side of every trunk is the pale one.
+    const [dark, light] = spine[0]![0] < 400 ? [outer, inner] : [inner, outer];
+    const arms = limbs.map((l) =>
+      sides(l.spine, (t) => l.width * (1 - 0.95 * t) * between(r, 0.88, 1.12), 12),
     );
-  const under = arms
-    .map((arm) => (arm[0][1]![1] > arm[1][1]![1] ? arm : ([arm[1], arm[0]] as const)))
-    .map(([low, high]) =>
+    /** A place across the trunk, `i` steps up it: 0 at the light side, 1 at the dark. */
+    const across = (i: number, k: number): Point => {
+      const [a, b] = [light[Math.min(i, light.length - 1)]!, dark[Math.min(i, dark.length - 1)]!];
+      return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+    };
+    const shaded = (from: number, wobble: number) =>
       band(
-        low.map((q, i): Point => [(q[0] + high[i]![0]) / 2, (q[1] + high[i]![1]) / 2]),
-        low,
-      ),
-    )
-    .join("");
-  const marks: Mark[] = [
-    {
-      d: leaf(spine[0]![0] - width * 1.7, spine[0]![1] + 1, width * 3.4, width * 0.42, 0),
-      fill: "grassDeep",
-      opacity: 0.45,
-    },
-    {
-      d: band(outer, inner) + arms.map(([a, b]) => band(a, b)).join(""),
-      fill: p.bark,
-      opacity: 0.95,
-    },
-    { d: dark(0.36, 0.12), fill: p.barkShade, opacity: 0.22 },
-    { d: dark(0.68, 0.14) + under, fill: p.barkShade, opacity: 0.34 },
-    {
-      d: band(
-        right,
-        right.map((_, i) => across(i, between(r, 0.08, 0.2))),
-      ),
-      fill: "rim",
-      opacity: 0.5,
-    },
-  ];
-  if (far) {
-    marks.push({ d: sketch(left, 0.7, r) + sketch(right, 0.5, r), fill: p.ink, opacity: 0.6 });
-    return marks;
-  }
-  const rows = left.length - 1;
-  const inPlace = (i: number) => Math.max(0, Math.min(rows, i));
-  marks.push(
-    {
-      d: many(Math.round(rows * 1.3), () => {
-        const i = Math.floor(r() * rows * 0.6);
-        const [x, y] = across(i, between(r, 0.1, 0.95));
-        return dab(x, y, width * between(r, 0.12, 0.3), width * 0.12, between(r, -1.9, -1.2));
-      }),
-      fill: "moss",
-      opacity: 0.4,
-    },
-    {
-      d:
-        sketch(right, 0.9, r) +
-        sketch(left, 1.25, r) +
-        // A branch is only outlined once it is clear of the trunk.
-        arms.map(([a, b]) => sketch(a.slice(2), 1.1, r) + sketch(b.slice(2), 0.7, r)).join("") +
-        // Long cracks that follow the trunk, closer together toward the dark side.
-        many(Math.round(width * 0.6), () => {
-          const i = Math.floor(r() * (rows - 2));
-          const k = 1 - r() ** 1.5 * 0.92;
-          const long = 2 + Math.floor(r() * 3);
-          return sketch(
-            Array.from({ length: long }, (_, j) =>
-              across(inPlace(i + j), k + between(r, -0.035, 0.035)),
-            ),
-            0.55,
-            r,
-            3,
-          );
-        }) +
-        many(Math.round(rows * 2), () => {
-          const i = Math.floor(r() * rows);
-          const q = across(i, between(r, 0.72, 0.84));
-          return pen([q, [q[0] + (left[i]![0] - right[i]![0]) * 0.15, q[1] - 2.5]], 0.5, r, 6);
-        }),
-      fill: p.ink,
-      opacity: 0.78,
-    },
+        dark.map((_, i) => across(i, from + between(r, -wobble, wobble))),
+        dark.map((_, i) => across(i, 1.03)),
+      );
+    const [x, y] = spine[0]!;
+    d.foot += leaf(x - width * 1.7, y + 1, width * 3.4, width * 0.42, 0);
+    d.bark += band(outer, inner);
+    d.half += shaded(0.4, 0.2);
+    d.dark += shaded(0.7, 0.18);
+    d.rim += band(
+      light,
+      light.map((_, i) => across(i, between(r, 0.04, 0.2))),
+    );
+    d.ink += sketch(light, far ? 0.5 : 0.9, r) + sketch(dark, far ? 0.7 : 1.25, r);
+    for (const [a, b] of arms) {
+      d.bark += band(a, b);
+      const low = a[1]![1] > b[1]![1] ? a : b;
+      const mid = a.map((q, i): Point => [(q[0] + b[i]![0]) / 2, (q[1] + b[i]![1]) / 2]);
+      d.dark += band(mid, low);
+      // A branch is only outlined once it is clear of the trunk.
+      if (!far) d.ink += sketch(a.slice(2), 1, r) + sketch(b.slice(2), 0.7, r);
+    }
+    const rows = dark.length - 1;
+    const side = Math.sign(dark[0]![0] - light[0]![0]);
+    // Hatching in loose groups, with bare bark between them.
+    for (let i = 0; i < rows; i++) {
+      if (r() < 0.25) continue;
+      const lines = Math.round(between(r, 2, far ? 3 : 5));
+      for (let j = 0; j < lines; j++) {
+        const [hx, hy] = across(i, between(r, 0.98, 1.02));
+        const long = width * (1 - 0.4 * (i / rows)) * between(r, 0.16, 0.42);
+        const up = hy - (j * 11) / lines;
+        d.ink += dab(hx, up, long, 0.55, side > 0 ? Math.PI + 0.25 : -0.25);
+      }
+    }
+    if (far) continue;
+    d.moss += many(Math.round(rows * 1.3), () => {
+      const [mx, my] = across(Math.floor(r() * rows * 0.6), between(r, 0.1, 0.95));
+      return dab(mx, my, width * between(r, 0.12, 0.3), width * 0.12, between(r, -1.9, -1.2));
+    });
+    d.ink += many(Math.round(width * 0.6), () => {
+      const from = Math.floor(r() * (rows - 2));
+      const k = 1 - r() ** 1.5 * 0.92;
+      const crack = Array.from({ length: 3 + Math.floor(r() * 3) }, (_, j) =>
+        across(from + j, k + between(r, -0.035, 0.035)),
+      );
+      return sketch(crack, 0.55, r, 3);
+    });
     // Grass at its foot, so that it grows out of the ground.
-    {
-      d: tufts(
-        Math.round(4 + width * 0.35),
-        5 + width * 0.24,
-        (q) => [
-          spine[0]![0] + between(q, -1, 1) * width * 1.05,
-          spine[0]![1] + between(q, 0, width * 0.14 + 1),
-        ],
-        r,
-      ),
-      fill: "grassDeep",
-      opacity: 0.9,
-    },
-  );
-  return marks;
+    d.grass += tufts(
+      Math.round(4 + width * 0.35),
+      5 + width * 0.24,
+      (q) => [x + between(q, -1, 1) * width * 1.05, y + between(q, 0, width * 0.14 + 1)],
+      r,
+    );
+  }
+  return [
+    { d: d.foot, fill: "grassDeep", opacity: 0.45 },
+    { d: d.bark, fill: p.bark, opacity: 0.95 },
+    { d: d.half, fill: p.barkShade, opacity: 0.24 },
+    { d: d.dark, fill: p.barkShade, opacity: 0.32 },
+    { d: d.rim, fill: "rim", opacity: far ? 0.35 : 0.45 },
+    { d: d.ink, fill: p.ink, opacity: far ? 0.6 : 0.78 },
+    ...(far
+      ? []
+      : ([
+          { d: d.moss, fill: "moss", opacity: 0.4 },
+          { d: d.grass, fill: "grassDeep", opacity: 0.9 },
+        ] satisfies Mark[])),
+  ];
 }
 
 /** Fronds of a fern fanning out from (x, y). */

@@ -47,15 +47,18 @@ describe("the picture", () => {
   it("stays light enough for an older phone", () => {
     for (const phase of ["dawn", "day", "dusk", "night"] as const) {
       const light = [SKY, AIR, GROUND_LIGHT, BEAMS, LAMP, EDGES].flatMap((l) => l[phase]);
-      for (const areas of [["glade"], EVERYTHING]) {
-        const marks = [...all(areas), ...light, ...flowers(BEDS)];
-        // A fade is a gradient and its stops as well as the path.
-        const nodes = marks.reduce(
-          (n, m) => n + (typeof m.fill === "object" ? 2 + m.fill.stops.length : 1),
-          0,
-        );
-        expect(nodes).toBeLessThan(480);
-      }
+      for (const areas of [["glade"], EVERYTHING])
+        for (const wide of [false, true]) {
+          const marks = [...all(areas, true, wide), ...light, ...flowers(BEDS)];
+          // A fade is a gradient and its stops as well as the path.
+          const nodes = marks.reduce(
+            (n, m) => n + (typeof m.fill === "object" ? 2 + m.fill.stops.length : 1),
+            0,
+          );
+          expect(nodes).toBeLessThan(420);
+          const letters = marks.reduce((n, m) => n + m.d.length, 0);
+          expect(letters).toBeLessThan(wide ? 1_000_000 : 750_000);
+        }
     }
   });
 
@@ -67,34 +70,53 @@ describe("the picture", () => {
     }
   });
 
-  it("ignores a flower it does not know and wraps a patch it does not have", () => {
-    expect(flowers([{ kind: "tulips", patch: 0 }])).toEqual([]);
-    expect(flowers([{ kind: "poppies", patch: FLOWER_PATCHES.length }])).toEqual(
-      flowers([{ kind: "poppies", patch: 0 }]),
-    );
+  it("wraps a patch it does not have, and leaves out what a damaged backup might hold", () => {
+    const poppies = (patch: number) => flowers([{ kind: "poppies", patch }]);
+    expect(poppies(FLOWER_PATCHES.length)).toEqual(poppies(0));
+    expect(poppies(-1)).toEqual(poppies(FLOWER_PATCHES.length - 1));
+    for (const patch of [NaN, Infinity, 1.5]) expect(poppies(patch)).toEqual([]);
+    for (const kind of ["tulips", "", "constructor"])
+      expect(flowers([{ kind, patch: 0 }])).toEqual([]);
   });
 });
 
 describe("the places", () => {
-  it("has five spots, and five places to stand before anything is opened or added", () => {
+  it("has five spots, and places to stand that need nothing opened", () => {
     expect(SPOTS).toHaveLength(5);
-    expect(placesFor(["glade"]).every((p) => !p.needs)).toBe(true);
+    expect(placesFor(["glade"]).map((p) => p.id)).toEqual(["left", "right", "spring", "front"]);
     expect(placesFor(EVERYTHING)).toEqual(VISITOR_PLACES);
     expect(VISITOR_PLACES.length).toBeGreaterThanOrEqual(5);
   });
 
-  it("keeps everyone inside the safe part, and big enough to tap on a phone", () => {
+  it("keeps everyone inside the safe part, and easy to tap on a phone", () => {
     const check = (list: typeof SPOTS, base: number) => {
       for (const spot of list) {
         const half = (base * spot.scale) / 2;
         expect(spot.x - half).toBeGreaterThanOrEqual(SAFE.left);
         expect(spot.x + half).toBeLessThanOrEqual(SAFE.right);
         expect(spot.y).toBeLessThanOrEqual(SAFE.bottom);
-        expect(boxAt(spot, base, 390, 560).size).toBeGreaterThanOrEqual(48);
+        const { size, reach } = boxAt(spot, base * 0.36, 320, 460);
+        expect(size + reach * 2).toBeGreaterThanOrEqual(48);
       }
     };
     check(SPOTS, THING_SIZE);
     check(VISITOR_PLACES, VISITOR_SIZE);
+  });
+
+  it("stands a drawing on its feet", () => {
+    const [spot] = SPOTS;
+    const box = boxAt(spot!, 100, 390, 560, 0.9);
+    expect(box.top + box.size * 0.9).toBeCloseTo(toScreen(spot!, 390, 560).y);
+    expect(box.left + box.size / 2).toBeCloseTo(toScreen(spot!, 390, 560).x);
+  });
+
+  it("grows no flowers up in front of a thing, which is always drawn over them", () => {
+    for (const spot of SPOTS)
+      for (const patch of FLOWER_PATCHES.filter((p) => p.y > spot.y)) {
+        const reach = 46 * patch.scale + (THING_SIZE * spot.scale) / 2;
+        const top = patch.y - 39 * patch.scale;
+        expect(Math.abs(patch.x - spot.x) > reach || top > spot.y).toBe(true);
+      }
   });
 
   it("covers any box from the middle", () => {
@@ -143,7 +165,20 @@ describe("GladeScene", () => {
   });
 
   it("waits for a size", async () => {
-    await render(<GladeScene {...props} width={0} height={0} />);
-    expect(screen.toJSON()).toBeNull();
+    for (const [width, height] of [
+      [0, 0],
+      [390, 0],
+      [0, 560],
+    ] as const) {
+      const view = await render(<GladeScene {...props} width={width} height={height} />);
+      expect(screen.toJSON()).toBeNull();
+      await view.unmount();
+    }
+  });
+
+  it("survives flowers with names it could trip over", async () => {
+    const odd = [{ kind: 'a:"b",c', patch: 0 }];
+    await render(<GladeScene {...props} flowers={odd} />);
+    expect(screen.toJSON()).not.toBeNull();
   });
 });
