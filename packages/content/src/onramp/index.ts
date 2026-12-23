@@ -236,7 +236,7 @@ export const onramp = {
     settle: "This one feels settled",
     /** Under a habit that is. */
     settled: "You said this one feels settled.",
-    unsettle: "Work on this one again",
+    unsettle: "Work on this again",
     /** Said once, in place of the button that was tapped. */
     said: {
       settled: "Good. You can always come back to it.",

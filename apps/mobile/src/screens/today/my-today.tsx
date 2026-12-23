@@ -31,8 +31,9 @@ const CLOSE: readonly TodayAction["kind"][] = [
   "letGo",
   "endedUp",
 ];
-const isClose = (a: TodayAction) =>
-  CLOSE.includes(a.kind) || (a.kind === "lookBack" && !!a.started);
+/** Tonight's look-back too, once some of it is written or the evening has come. */
+const isClose = (a: TodayAction, evening: boolean) =>
+  CLOSE.includes(a.kind) || (a.kind === "lookBack" && (evening || !!a.started));
 /** More than this on one page is a list to get through. A question asked now and then waits. */
 const PLENTY = 6;
 const ROWS_BEFORE_VISITORS = 3;
@@ -51,8 +52,9 @@ export function MyToday() {
   // The day is written, or it was a hard one: the place itself, and nothing to start.
   const written = !!data.reflections[date];
   const resting = plan.mood === "done" || plan.mood === "hard";
-  const close = plan.more.filter(isClose);
-  const rest = plan.more.filter((a) => !isClose(a));
+  const evening = plan.dayPart === "evening";
+  const close = plan.more.filter((a) => isClose(a, evening));
+  const rest = plan.more.filter((a) => !isClose(a, evening));
   // Who came by waits for a page with room: about seven things are enough for one look.
   const visits = plan.more.length < ROWS_BEFORE_VISITORS ? glade.unseen : [];
   const things = 1 + plan.more.length + plan.helpNow.length + (visits.length ? 1 : 0);

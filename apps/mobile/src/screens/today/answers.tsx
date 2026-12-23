@@ -183,6 +183,13 @@ export function putAway({ which }: Of<"questions">, data: Data): Answer {
 const styles = StyleSheet.create({
   answers: { gap: space.s },
   // The button brings enough air of its own.
-  said: { flexDirection: "row", alignItems: "center", gap: space.s, marginVertical: -space.xs },
-  words: { flex: 1 },
+  said: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: space.s,
+    marginVertical: -space.xs,
+  },
+  // With big words the button goes under them.
+  words: { flexGrow: 1, flexShrink: 1, flexBasis: 200 },
 });

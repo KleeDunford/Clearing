@@ -99,6 +99,7 @@ function Said({ children, onUndo }: { children: string | null; onUndo: () => voi
 }
 
 const styles = StyleSheet.create({
-  said: { flexDirection: "row", alignItems: "center", gap: space.s },
-  words: { flex: 1 },
+  said: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.s },
+  // With big words the button goes under them.
+  words: { flexGrow: 1, flexShrink: 1, flexBasis: 200 },
 });
