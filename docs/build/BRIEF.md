@@ -1,0 +1,86 @@
+# Build brief
+
+Read this first, then your work package. It is the contract between everyone building Clearing. The *why* is in `docs/design/system.md` (features S1–S13, rewards I1–I7, safety X1–X6) and `docs/research/evidence.md` (F1–F20). Where this brief or `docs/decisions/0001-build-choices.md` differs from the design, this brief wins.
+
+Dashwood (`/home/user/Dashwood`, read-only) is the reference for patterns. Copy an idea, not a file, unless the file is pure rules. Never edit it.
+
+## 1. Principles (from Kody's second brain)
+
+| Code | Principle | What it means here |
+|---|---|---|
+| P1 | Show value before asking for anything | No account, email, price, permission or reminder prompt before the person has got something useful. |
+| P2 | Lead with one thing on day one | Day 1 teaches the evening look-back and nothing else. Every screen has one main action. |
+| P3 | Help now, build habits later, need it less | Tools always open. Reminders thin out as habits settle, and the app says so with pride. Never tries to increase time in the app. |
+| P4 | Reflection, reframing, habits, course and incentives feed each other | Finishing something always leads to the next useful thing. The parts working together matters more than stopping cheats. |
+| P5 | A habit roadmap, not a personality type | Results are "the habits to build, biggest sticking point first". Never a type, score or label. |
+| P6 | Organise around the person's real decision | "Something is tempting me", "I want to sort a small area", "I'm stuck on one thing". Not "Pauses" and "Sessions". |
+| P7 | Clear and usable before pretty | If a look makes it harder to read, the look goes. |
+| P8 | Plain, functional copy, approved line by line | Words say what the thing does. All of them live in `packages/content` so Kody can read and change them in one place. |
+| P9 | Don't add what can't be kept up | Nothing that needs a moderator, a server to run, or content that goes stale. |
+| P10 | Plan for store review; ask for the least access; work offline; no lock-in | No health claims. A permission is asked for at the moment it is used. Everything works with no connection. Data can be exported. |
+| P11 | Keep guesses labelled as guesses | A choice nobody has tested says so in code comments or docs. Never invent a fact, number, quote or testimonial. |
+| P12 | Reward the practice, never the things thrown out | Same reward for a slip and a win. No item counts, no streaks, nothing ever lost. |
+| P13 | Fewest steps | Every optional question can be skipped. Pre-fill what the app already knows. |
+
+## 2. The person
+
+Aged 40 to 75, often tired or low, often ashamed, may read slowly, may have shaky hands, may share a home with someone who is angry about the clutter. They may be crying when they open it. They have been lectured before.
+
+## 3. Words
+
+- Plain English, US spelling, reading age about 11. Short sentences. Second person. Sentence case.
+- Say "things", "came in", "let go", "room to live". Never say hoarder, hoarding disorder (except in the course day that explains it and in Help), clutter as an insult, junk (except "junk mail"), mess, dirty, lazy, addict, failure, should, just, simply, only.
+- Never praise throwing away and never scold bringing in or keeping. "You decided" is praise. "You kept it" is a fact.
+- A slip is information. "Something came in. You wrote it down. That's the habit."
+- No exclamation marks, no emoji, no em dashes, no "journey", "empower", "unlock your". No guilt ("we missed you"), no urgency, no countdowns.
+- No claims that Clearing treats, cures, or is proven. No statistics in the app unless the research package has checked it at the source.
+- Don't name or quote *Buried in Treasures* or any test instrument in the app.
+- Every string a person can see or hear, including accessibility labels specific to a screen, comes from `packages/content/src/<feature>/index.ts`, exported as plain objects and small functions for anything with a number or a name in it. Screens contain no sentences.
+
+## 4. Always true
+
+- They can always keep, always take, always skip, always stop, always go back. Closing a flow half-way keeps a draft or says clearly that nothing was saved.
+- Rewards never depend on what was logged. No code path compares amounts, counts items or shows a total of things discarded as an achievement.
+- Nothing is ever lost for being away. No streak, no "you missed".
+- Help (`/help`) can be reached from Today, from the settings, and from any screen that asks about distress or danger, before and after the welcome.
+- Photos never leave the device, and are not in backup files or sync. The app says so where a photo is added.
+- Nothing personal is ever sent anywhere unless the person turns on backup or shares it themselves. There is no analytics or crash reporting in this build.
+
+## 5. How the code fits together
+
+```
+packages/core      Rules. Pure TypeScript, no dependencies, no clock, no Math.random, no words a person reads.
+packages/content   Words and course cards. Pure data. May import types from core.
+apps/mobile/src    app/ routes only · screens/ one folder per feature · components/ shared kit
+                   data/ store and hooks · services/ device features · theme/
+supabase           Optional backup. The app runs without it.
+```
+
+- **Data.** `packages/core/src/types/index.ts` is the whole database. Read it before anything else. You may add an optional field or a union member that your feature needs (say so in your report); don't rename or remove.
+- **Writing.** Rules are functions `(data, input, now) => Change[]`. Screens call `commit(rule(store.getData(), input, now()))` once per user action, so everything from that action saves together. To chain rules, apply the first result with `applyChanges` before calling the second.
+- **Reading.** `const data = useData()`, then core selectors. `useToday()`, `useNow()` for time. Never `Date.now()` outside `services/clock.ts`.
+- **Ids.** `makeId(now, entropy)`, with entropy from `expo-crypto`'s `randomUUID()` in the app.
+- **Look.** Only `useTheme()` colours and the kit in `components/`. Read the kit files: `Screen` (with `footer`, `progress`, `back`, `onClose`), `T`, `Button`, `RowCard`, `Card`, `ChoiceList`, `Chips`, `RatingTen`, `Field`, `Notice`, `Sheet`, `Confirm`, `Tap`, `Icon`. No hex codes in screens, except in `art/` files. If the kit lacks something two features need, tell the orchestrator in your report; if one feature needs it, keep it in that feature's folder.
+- **Accessibility.** Text 16 or more, body 18; targets 48; contrast 4.5:1; never colour alone; labels on every control; focus moves to the new step's title in a flow; works at text size "larger" and at 320 px wide, in light and dark, and with reduced motion.
+- **Works on** iOS, Android and web. Guard native-only calls. No `Alert.alert` (it does nothing on web): use `Confirm`.
+- **Files** in kebab-case, one feature per folder, styles at the bottom, tests beside the file. Comments explain why, in plain words.
+
+## 6. How to work
+
+- You have your own git worktree. Work only in the paths your package lists as yours. If you need a change elsewhere, make the smallest possible one and report it.
+- Tests: core rules get real unit tests of the rules that matter (rewards can't be paid twice, a slip earns the same, nothing is lost), not of every line. Screens get one test of the main path with `@testing-library/react-native` if it earns its keep; the browser walk-through matters more.
+- Check with `npx tsc -p packages/core`, `npx tsc -p packages/content`, `npx tsc --noEmit -p apps/mobile`, `npx eslint <your paths>`, and `npx jest <your files>` from the package folder. Format with `npx prettier --write <your files>`.
+- Screens: export the web app (`cd apps/mobile && npx expo export -p web --output-dir <a folder outside the repo>`, about 20 seconds), drive it with `tooling/web.mjs`, and **look at the screenshots** in light, dark, at 320 px wide and with larger text. Fix what looks wrong. A screen nobody has looked at is not finished.
+- Commit to your worktree's branch with a clear message ending with the attribution lines you were given. Commit only your files (`git add <paths>`). Don't push, don't open a pull request, don't touch other worktrees.
+- Never commit screenshots, build output or `.env` files.
+- Your final message is data for the orchestrator: what works, what you did not do, contracts others need (function signatures, routes and params), changes outside your paths, and anything you guessed.
+
+## 7. Shared names
+
+- **Visitors:** `robin`, `hedgehog`, `rabbit`, `heron`, `fox`, `owl`, `deer`, `otter`, `traveler`.
+- **Things in the glade:** `basket`, `lantern`, `stool`, `stoneDish`, `windChime`, `teapot`, `umbrella`, `kite`.
+- **Parts of the clearing:** `glade` (always open), `pond`, `stream`, `orchard`, `hilltop`.
+- **Flowers:** `bluebells`, `primroses`, `poppies`, `heather`.
+- **Course days:** `me-1` … `me-10`, `supporter-1` … `supporter-4`.
+- **Habits** (`HabitKey`): `reflect` look back each evening · `pause` pause before bringing something in · `sort` practise letting go · `place` give what stays a home · `safe` keep the way clear.
+- **Routes:** `/` Today, `/learn`, `/rooms`, `/patterns`, `/glade`, `/welcome`, `/tools`, `/course/[id]`, `/pause`, `/pause/waiting`, `/sort`, `/maybe`, `/maybe/[id]`, `/reframes`, `/reflect/[date]`, `/history`, `/notebook`, `/room/[id]` (`new` to add one), `/safety`, `/check-in`, `/help`, `/share`, `/settings`, `/settings/reminders|backup|privacy|about|account`.

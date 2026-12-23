@@ -1,0 +1,44 @@
+import { profileOf } from "@clearing/core";
+import { Tabs } from "expo-router";
+import { Icon } from "@/components";
+import type { IconName } from "@/components";
+import { useData } from "@/data";
+import { font, useTheme } from "@/theme";
+
+const TABS: { name: string; title: string; icon: IconName; supporter: boolean }[] = [
+  { name: "index", title: "Today", icon: "sun", supporter: true },
+  { name: "learn", title: "Learn", icon: "book-open", supporter: true },
+  { name: "rooms", title: "Rooms", icon: "home", supporter: false },
+  { name: "patterns", title: "Patterns", icon: "bar-chart-2", supporter: false },
+  { name: "glade", title: "Clearing", icon: "feather", supporter: false },
+];
+
+export default function TabsLayout() {
+  const { color, textScale } = useTheme();
+  const supporter = profileOf(useData()).audience === "supporter";
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: color.brand,
+        tabBarInactiveTintColor: color.inkQuiet,
+        tabBarLabelStyle: { fontFamily: font.sansBold, fontSize: 13 * Math.min(textScale, 1.15) },
+        tabBarStyle: { backgroundColor: color.card, borderTopColor: color.line, minHeight: 64 },
+        tabBarItemStyle: { minHeight: 56 },
+        sceneStyle: { backgroundColor: color.page },
+      }}
+    >
+      {TABS.map((tab) => (
+        <Tabs.Screen
+          key={tab.name}
+          name={tab.name}
+          options={{
+            title: tab.title,
+            href: supporter && !tab.supporter ? null : undefined,
+            tabBarIcon: ({ color: tint }) => <Icon name={tab.icon} color={String(tint)} />,
+          }}
+        />
+      ))}
+    </Tabs>
+  );
+}

@@ -1,0 +1,398 @@
+/**
+ * Every record Clearing stores. This file is the contract between the rules (packages/core),
+ * the words (packages/content) and the screens (apps/mobile).
+ *
+ * All data lives on the person's device first. Each record is small, has its own id, and carries
+ * `updatedAt`, so storage, backup files and optional sync all treat it the same way.
+ */
+
+export type Id = string;
+/** A journal date, YYYY-MM-DD. The day turns over at 4 am local time (see time/). */
+export type DateKey = string;
+/** Milliseconds since the epoch. */
+export type Ms = number;
+/** A 0 to 10 rating: 0 is none, 10 is the most I can imagine. */
+export type Rating10 = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+
+export interface Stamped {
+  id: Id;
+  createdAt: Ms;
+  updatedAt: Ms;
+}
+
+/* --------------------------------------------------------------- vocabulary */
+
+/** The four kinds of belief that drive saving (evidence.md F7). */
+export type Belief = "emotional" | "memory" | "control" | "responsibility";
+
+/** How something comes into the home. Free things count as much as bought ones (F4). */
+export type Route = "bought" | "free" | "gift" | "found";
+
+export type Place =
+  "shop" | "online" | "thrift" | "curbside" | "freeTable" | "person" | "home" | "other";
+
+export type Feeling =
+  | "calm"
+  | "hopeful"
+  | "proud"
+  | "tired"
+  | "lonely"
+  | "anxious"
+  | "sad"
+  | "bored"
+  | "overwhelmed"
+  | "irritated";
+
+export type DayPart = "morning" | "midday" | "afternoon" | "evening" | "night";
+
+export type SortCategory =
+  | "rubbish"
+  | "packaging"
+  | "junkMail"
+  | "expiredFood"
+  | "papers"
+  | "clothes"
+  | "kitchen"
+  | "books"
+  | "craft"
+  | "electronics"
+  | "gifts"
+  | "keepsakes"
+  | "mixed";
+
+/** Where a let-go thing goes. */
+export type WayOut = "donate" | "giveTo" | "recycle" | "bin" | "sell" | "return";
+
+/* --------------------------------------------------- the person and the plan */
+
+/** Who opened the app: the person themselves, or someone who cares about them (Q2). */
+export type Audience = "me" | "supporter";
+
+/** The five habits of the roadmap. The biggest sticking point comes first. */
+export type HabitKey = "reflect" | "pause" | "sort" | "place" | "safe";
+
+/** Singleton, id "main". */
+export interface Profile extends Stamped {
+  audience: Audience;
+  /** What a clear room would let them do, in their words or picked from a list. */
+  values: string[];
+  why: string;
+  /** Which routes things usually come in by. */
+  acquires: Route[];
+  /** Onramp answers, by question id. */
+  answers: Record<string, string | number | string[]>;
+  /** The roadmap: every habit, biggest sticking point first. Empty before the onramp is done. */
+  roadmap: HabitKey[];
+  firstRoomId: Id | null;
+  onrampDoneAt: Ms | null;
+  /** Set when the person first sees the "this is self-help, not treatment" screen. */
+  acknowledgedAt: Ms | null;
+}
+
+export type ThemeChoice = "system" | "light" | "dark";
+export type TextSize = "normal" | "large" | "larger";
+
+/** Singleton, id "main". Stays on this device: never synced. */
+export interface Settings extends Stamped {
+  theme: ThemeChoice;
+  textSize: TextSize;
+  reduceMotion: boolean;
+  haptics: boolean;
+  /** Evening reminder. `time` is "HH:MM", 24-hour. `weekdays` 0 = Sunday. */
+  reminder: { on: boolean; time: string; weekdays: number[] };
+  /** A daytime nudge at a time the person's own reflections show is tempting. Off by default. */
+  nudge: { on: boolean; time: string; weekdays: number[] };
+  /** Hide item names and notes on the Today screen, for shared homes. */
+  discreet: boolean;
+}
+
+/* ------------------------------------------------------------------- course */
+
+/** One per course day, id "me-1" … or "supporter-1" … */
+export interface CourseProgress extends Stamped {
+  cardIndex: number;
+  /** Highest card reached, so a finished day can be browsed freely. */
+  furthest: number;
+  answers: Record<string, string | number | string[]>;
+  completedAt: Ms | null;
+}
+
+/* ----------------------------------------------------- practice: Pause, Sort */
+
+export type PauseQuestionId = "alreadyHave" | "useSoon" | "whereLive" | "getLater" | "helpsGoal";
+export type PauseAnswer = "yes" | "no" | "unsure";
+export type PauseVerdict = "needed" | "notNeeded" | "between";
+export type PauseOutcome = "left" | "waiting" | "took";
+
+export interface PauseRecord extends Stamped {
+  journalDate: DateKey;
+  item: string;
+  photoId: Id | null;
+  place: Place;
+  route: Route;
+  price: number | null;
+  answers: Partial<Record<PauseQuestionId, PauseAnswer>>;
+  /** The exact spot it would live in, if they could name one. */
+  homeSpot: string;
+  verdict: PauseVerdict | null;
+  /** True when the person changed the suggested verdict. Always allowed. */
+  verdictChanged: boolean;
+  beliefs: Belief[];
+  feeling: Feeling | null;
+  reframesSeen: Id[];
+  reframeHelped: Id | null;
+  urgeBefore: Rating10 | null;
+  urgeAfter: Rating10 | null;
+  messageToSelf: string;
+  outcome: PauseOutcome;
+  /** For "waiting": when the app asks again, and what they decided then. */
+  waitUntil: DateKey | null;
+  waitResult: "left" | "took" | null;
+  /** A practice trip: go, look, leave empty-handed (non-acquiring exposure, F10). */
+  practiceTrip: boolean;
+}
+
+export interface SortSession extends Stamped {
+  journalDate: DateKey;
+  /** One bag, one shelf, one surface. In their words. */
+  area: string;
+  roomId: Id | null;
+  category: SortCategory;
+  plannedMinutes: number;
+  actualSeconds: number;
+  /** Discomfort: the guess before, the highest during, and at the end (F11). */
+  predicted: Rating10;
+  peak: Rating10 | null;
+  end: Rating10 | null;
+  /** Optional, never scored, never ranked (I4). */
+  counts: { keep: number; letGo: number; maybe: number } | null;
+  beliefs: Belief[];
+  hardest: string;
+  easier: string;
+  reframeHelped: Id | null;
+  letGoPlan: { way: WayOut; when: DateKey; done: boolean } | null;
+  maybeBoxId: Id | null;
+  /** Stopped before the timer. Counts exactly the same. */
+  stoppedEarly: boolean;
+  /** The one-item try in the onramp. */
+  firstTry: boolean;
+}
+
+export interface MaybeBox extends Stamped {
+  journalDate: DateKey;
+  label: string;
+  where: string;
+  revisitOn: DateKey;
+  sortId: Id | null;
+  /** Null until the app has asked. */
+  neededAnything: boolean | null;
+  outcome: "letGo" | "keptSome" | "waitMore" | null;
+  revisitedAt: Ms | null;
+  note: string;
+}
+
+/** "Take a photo and write one sentence." The photo stays on this device (X4). */
+export interface Memory extends Stamped {
+  journalDate: DateKey;
+  item: string;
+  sentence: string;
+  photoId: Id | null;
+}
+
+/** A reframe in the person's own words, or a personal rule from Day 10. */
+export interface OwnWords extends Stamped {
+  kind: "reframe" | "rule";
+  text: string;
+  belief: Belief | null;
+}
+
+/* --------------------------------------------------------------- reflection */
+
+export interface CameIn {
+  id: Id;
+  what: string;
+  route: Route;
+  pauseId: Id | null;
+}
+export interface WentOut {
+  id: Id;
+  what: string;
+  way: WayOut;
+  sortId: Id | null;
+}
+
+/** One per journal date; `id` is the date. A quiet day is still a full reflection. */
+export interface Reflection extends Stamped {
+  cameIn: CameIn[];
+  wentOut: WentOut[];
+  pauseIds: Id[];
+  sortIds: Id[];
+  urgesRidden: number;
+  feelings: Feeling[];
+  beliefs: Belief[];
+  /** One reframe, in their own words. Optional. */
+  reframe: string;
+  /** What discomfort taught them today. Optional. */
+  learned: string;
+  /** 1 hard … 5 good. */
+  dayRating: 1 | 2 | 3 | 4 | 5 | null;
+}
+
+/* ---------------------------------------------------- rooms, safety, check-in */
+
+export type RoomKind =
+  | "kitchen"
+  | "bedroom"
+  | "bathroom"
+  | "living"
+  | "hall"
+  | "dining"
+  | "office"
+  | "garage"
+  | "outside"
+  | "other";
+
+export interface RoomStep {
+  id: Id;
+  text: string;
+  safety: boolean;
+  doneAt: Ms | null;
+}
+
+export interface Room extends Stamped {
+  name: string;
+  kind: RoomKind;
+  /** What the room is for: "cook dinner at the stove". */
+  purpose: string;
+  steps: RoomStep[];
+  order: number;
+  archived: boolean;
+}
+
+/** 1: can't be used for its purpose … 5: works the way I want. Our own scale (Q4). */
+export type RoomUse = 1 | 2 | 3 | 4 | 5;
+
+export interface RoomRating extends Stamped {
+  roomId: Id;
+  journalDate: DateKey;
+  use: RoomUse;
+  note: string;
+}
+
+export type SafetyItem =
+  | "exits"
+  | "paths"
+  | "stairs"
+  | "stove"
+  | "heaters"
+  | "alarms"
+  | "outlets"
+  | "bathroom"
+  | "bed"
+  | "water"
+  | "housing";
+export type SafetyAnswer = "ok" | "problem" | "unsure" | "na";
+
+/** Singleton, id "main". */
+export interface Safety extends Stamped {
+  answers: Partial<Record<SafetyItem, SafetyAnswer>>;
+  /** When each problem was marked fixed. */
+  fixedAt: Partial<Record<SafetyItem, Ms>>;
+}
+
+/** Monthly self-check: five questions of our own, 0 to 4 each. A trend, never a label (S10). */
+export type CheckInQuestionId = "space" | "lettingGo" | "bringingIn" | "distress" | "life";
+export interface CheckIn extends Stamped {
+  journalDate: DateKey;
+  answers: Record<CheckInQuestionId, 0 | 1 | 2 | 3 | 4>;
+  note: string;
+}
+
+/* -------------------------------------------------------- the glade (rewards) */
+
+export type LedgerKind =
+  "welcome" | "journal" | "stamp" | "journalMilestone" | "practiceMilestone" | "spend";
+
+/**
+ * Seeds. The balance is always the sum of the ledger. Ids are derived from what was earned
+ * ("jg:2027-01-05"), so an edit, a retry or a second device can never pay twice (I2).
+ */
+export interface LedgerEntry extends Stamped {
+  kind: LedgerKind;
+  amount: number;
+  journalDate: DateKey;
+}
+
+export type VisitorId = string;
+export type ThingId = string;
+export type AreaId = string;
+
+/** One visit to the glade; id "<journalDate>:<visitorId>". */
+export interface Visit extends Stamped {
+  journalDate: DateKey;
+  visitorId: VisitorId;
+  /** Which part of the visitor's story this visit told. */
+  chapter: number;
+  /** A thing the visitor offers, or asks for. Null on most visits. */
+  offer: { kind: "gives" | "asks"; thingId: ThingId } | null;
+  /** "declined" is celebrated exactly like the others: it is practice (I5). */
+  offerResult: "accepted" | "declined" | "passedOn" | null;
+  seenAt: Ms | null;
+}
+
+/** Singleton, id "main". */
+export interface Glade extends Stamped {
+  /** Fixed number of spots. An open spot is what brings visitors (I5). */
+  spots: (ThingId | null)[];
+  /** The spring stays full through this journal date. */
+  springUntil: DateKey | null;
+  /** Parts of the clearing that are open. Never closes again (I3, I6). */
+  areas: AreaId[];
+  /** Seasonal flowers: temporary by design, and always described that way. */
+  flowers: { kind: string; plantedOn: DateKey; until: DateKey }[];
+  /** A meal set out for one visitor, who will come next. */
+  meal: { visitorId: VisitorId; setOn: DateKey } | null;
+  /** Makes the nightly draw differ between people and stay the same across retries. */
+  salt: string;
+}
+
+export interface ThankYou extends Stamped {
+  journalDate: DateKey;
+  visitorId: VisitorId;
+  thingId: ThingId;
+  text: string;
+}
+
+/* --------------------------------------------------------- the whole database */
+
+export interface Collections {
+  profile: Profile;
+  settings: Settings;
+  course: CourseProgress;
+  pauses: PauseRecord;
+  sorts: SortSession;
+  maybeBoxes: MaybeBox;
+  memories: Memory;
+  ownWords: OwnWords;
+  reflections: Reflection;
+  rooms: Room;
+  roomRatings: RoomRating;
+  safety: Safety;
+  checkIns: CheckIn;
+  ledger: LedgerEntry;
+  visits: Visit;
+  glade: Glade;
+  thankYous: ThankYou;
+}
+export type CollectionName = keyof Collections;
+
+/** Everything the app knows, in memory. Read it with the selectors in data/. */
+export type Data = { [C in CollectionName]: Record<Id, Collections[C]> };
+
+/**
+ * One write. Rules in core never touch storage: they take `Data` and return a list of changes,
+ * and the app's store applies them in one step. `value: null` deletes.
+ */
+export type Change = {
+  [C in CollectionName]: { collection: C; id: Id; value: Collections[C] | null };
+}[CollectionName];

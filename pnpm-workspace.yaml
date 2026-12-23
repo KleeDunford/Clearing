@@ -1,0 +1,21 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "supabase"
+
+# Expo expects a flat node_modules.
+nodeLinker: hoisted
+
+# Dependency install scripts stay off unless listed here with a reason.
+onlyBuiltDependencies: []
+ignoredBuiltDependencies:
+  - "@parcel/watcher"
+
+catalog:
+  typescript: ~6.0.3
+  jest: ~30.5.2
+  ts-jest: ^29.4.11
+  "@types/jest": 30.0.0
+  react: 19.3.0
+  react-dom: 19.3.0
+  react-native: 0.88.2

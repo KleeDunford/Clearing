@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Clearing",
+    "slug": "clearing",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "clearing",
+    "userInterfaceStyle": "automatic",
+    "web": {
+      "output": "single",
+      "name": "Clearing",
+      "themeColor": "#F7F3E8",
+      "backgroundColor": "#F7F3E8"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "plugins": ["expo-router", "expo-font", "expo-status-bar"],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
