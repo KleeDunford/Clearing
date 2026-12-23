@@ -6,12 +6,14 @@ import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Button, Field, Icon, T, Tap } from "@/components";
 import { Enter } from "@/components/motion";
 import { useToday } from "@/data";
+import { onErase } from "@/services/forget";
 import { radius, space, useTheme } from "@/theme";
 import { Heading } from "./heading";
 
 /** Held for the day while the app is open, so going to look at the thing loses nothing. Never stored. */
 let held: { day: DateKey; sides: TwoSides } | null = null;
 const hold = (day: DateKey, sides: TwoSides) => (held = { day, sides });
+onErase(() => (held = null));
 
 const SIDES: readonly Side[] = ["keep", "letGo"];
 /** Room for the two sides to stand next to each other. */

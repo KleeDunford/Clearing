@@ -34,9 +34,25 @@ create table public.records (
 alter sequence public.records_seq owned by public.records.seq;
 create index records_by_seq on public.records (user_id, seq);
 
+-- Whose records this sign-in may touch, or null.
+--
+-- Clearing signs people in with a code sent to their address, and has no passwords. Supabase's own
+-- sign-up is open to anyone, though, and takes a password with somebody else's address. Once the
+-- owner of that address signs in with a code, such a password may work too (reported, and not tried
+-- on a real project). So a sign-in made with a password opens nothing.
+create function public.records_owner() returns uuid
+language sql stable security invoker set search_path = ''
+as $$
+  select case
+    when auth.jwt() -> 'amr' @> '[{"method": "password"}]' or auth.jwt() -> 'amr' @> '["password"]'
+      then null
+    else auth.uid()
+  end
+$$;
+
 alter table public.records enable row level security;
 create policy "People read their own records" on public.records
-  for select to authenticated using (user_id = (select auth.uid()));
+  for select to authenticated using (user_id = (select public.records_owner()));
 
 -- Nobody writes to the table directly, and nobody signed out reaches any of it. Supabase projects
 -- differ in what they grant by default, so everything is taken away first.
@@ -51,7 +67,7 @@ as $$
   with page as (
     select collection, id, data, schema, updated_at, deleted, seq
     from public.records
-    where user_id = (select auth.uid()) and seq > p_after
+    where user_id = (select public.records_owner()) and seq > p_after
     order by seq
     limit greatest(1, least(p_limit, 500))
   )
@@ -75,7 +91,7 @@ create function public.push_records(p_rows jsonb) returns jsonb
 language plpgsql security definer set search_path = ''
 as $$
 declare
-  v_user uuid := auth.uid();
+  v_user uuid := public.records_owner();
   v_now bigint := floor(extract(epoch from clock_timestamp()) * 1000);
   v_before bigint;
   v_after bigint;
@@ -162,7 +178,7 @@ create function public.delete_my_records() returns integer
 language plpgsql security definer set search_path = ''
 as $$
 declare
-  v_user uuid := auth.uid();
+  v_user uuid := public.records_owner();
   v_count integer;
 begin
   if v_user is null then
@@ -175,9 +191,11 @@ begin
 end
 $$;
 
+revoke all on function public.records_owner() from public, anon, authenticated, service_role;
 revoke all on function public.pull_records(bigint, integer) from public, anon, authenticated, service_role;
 revoke all on function public.push_records(jsonb) from public, anon, authenticated, service_role;
 revoke all on function public.delete_my_records() from public, anon, authenticated, service_role;
+grant execute on function public.records_owner() to authenticated;
 grant execute on function public.pull_records(bigint, integer) to authenticated;
 grant execute on function public.push_records(jsonb) to authenticated;
 grant execute on function public.delete_my_records() to authenticated;

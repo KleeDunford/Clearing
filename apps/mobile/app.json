@@ -92,7 +92,7 @@
       "allowBackup": false
     },
     "plugins": [
-      "expo-router",
+      ["expo-router", { "sitemap": false }],
       "expo-font",
       "expo-status-bar",
       [
@@ -110,8 +110,8 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Clearing uses the camera when you choose to take a photo. The photo stays on this device.",
-          "photosPermission": "Clearing sees the photo you pick and no others. It stays on this device.",
+          "cameraPermission": "Clearing uses the camera when you choose to take a photo. It never sends the photo anywhere.",
+          "photosPermission": "Clearing sees the photo you pick and no others. It never sends the photo anywhere.",
           "microphonePermission": false
         }
       ],

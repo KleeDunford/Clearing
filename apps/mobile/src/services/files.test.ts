@@ -4,6 +4,8 @@ import * as Sharing from "expo-sharing";
 import { store } from "@/data/store";
 import { clearBackupCopies, pickBackupFile, saveBackupFile } from "./backup-file";
 import { eraseAll } from "./erase";
+import { onErase } from "./forget";
+import { clearPickedCopies, deletePhoto, keepPhoto, photoUri } from "./photo-files";
 import { deleteAllPhotos } from "./photos";
 import { clearReminders } from "./reminders";
 
@@ -22,6 +24,11 @@ jest.mock("expo-file-system", () => {
       return mockDisk.get(this.uri)?.length ?? 0;
     }
     create() {}
+    move = async (to: Entry) => {
+      if (mockLocked) throw new Error("no room");
+      mockDisk.set(to.uri, mockDisk.get(this.uri)!);
+      mockDisk.delete(this.uri);
+    };
     delete() {
       if (mockLocked) throw new Error("locked");
       for (const k of [...mockDisk.keys()]) if (k.startsWith(this.uri)) mockDisk.delete(k);
@@ -70,9 +77,32 @@ test("picking a backup gives its text and leaves no copy behind", async () => {
   expect(await pickBackupFile()).toEqual({ status: "failed" });
 });
 
+test("copies the phone made for a photo or a picked file are cleared away, and nothing else", async () => {
+  for (const name of ["ImagePicker/a.jpg", "ImageManipulator/b.jpg", "DocumentPicker/c.json"])
+    mockDisk.set(`cache/${name}`, "x");
+  mockDisk.set("cache/ExponentAsset-1.ttf", "a font");
+  clearPickedCopies();
+  expect([...mockDisk.keys()]).toEqual(["cache/ExponentAsset-1.ttf"]);
+});
+
+test("a photo's id from a backup file can't point outside the photos", async () => {
+  mockDisk.set("cache/ImageManipulator/1.jpg", "picture");
+  await keepPhoto("abc-1", { uri: "cache/ImageManipulator/1.jpg", width: 1, height: 1 });
+  expect([...mockDisk.keys()]).toEqual(["docs/photos/abc-1.jpg"]);
+  expect(photoUri("abc-1")).toBe("docs/photos/abc-1.jpg");
+
+  mockDisk.set("docs/photos/../other.jpg", "not a photo of ours");
+  expect(photoUri("../other")).toBeNull();
+  deletePhoto("../other");
+  expect(mockDisk.has("docs/photos/../other.jpg")).toBe(true);
+});
+
 test("erasing tries every part, and says so when one of them fails", async () => {
   const erase = jest.spyOn(store, "erase").mockResolvedValue();
+  let held = "I might need it one day";
+  onErase(() => (held = ""));
   expect(await eraseAll()).toBe("erased");
+  expect(held).toBe("");
   erase.mockRejectedValueOnce(new Error("disk"));
   expect(await eraseAll()).toBe("failed");
   expect(clearReminders).toHaveBeenCalledTimes(2);

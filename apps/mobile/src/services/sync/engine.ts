@@ -25,6 +25,8 @@ export const SAVED_KEY = "clearing/sync";
 /** Long enough that one evening's writing goes in a few trips, short enough not to be forgotten. */
 const AFTER_COMMIT_MS = 4_000;
 const RETRY_MS = 60_000;
+/** How long erasing waits for the server to hear of it. The sign-in here goes either way. */
+const GOODBYE_MS = 5_000;
 /** Coming back to the app sooner than this doesn't ask again. */
 const FRESH_MS = 60_000;
 
@@ -180,11 +182,15 @@ export function createSync({ store, now, open, clearSession }: Deps) {
     else await AsyncStorage.removeItem(SAVED_KEY).catch(() => {});
   }
 
-  async function signOut(remember = true) {
-    await stop(remember);
-    await open()
+  /** Ends the sign-in on the server too, if it can be reached. */
+  const endSession = () =>
+    open()
       .then((remote) => remote.signOut("here"))
       .catch(() => {});
+
+  async function signOut() {
+    await stop();
+    await endSession();
     // With no connection the sign-in may still be here. Someone may also have signed in meanwhile.
     if (!account && !held) await clearSession().catch(() => {});
   }
@@ -260,13 +266,6 @@ export function createSync({ store, now, open, clearSession }: Deps) {
           void sync();
         }
       });
-      let hadRecords = !isEmpty(store.getData());
-      store.subscribe(() => {
-        const hasRecords = !isEmpty(store.getData());
-        // Everything on this device was erased. The sign-in goes too; the online copy stays.
-        if (account && hadRecords && !hasRecords) void signOut(false);
-        hadRecords = hasRecords;
-      });
       const saved = await readSaved();
       // An iPhone keeps a sign-in after the app is deleted. Put back, the app starts without it.
       if (!saved?.signedIn) return void clearSession().catch(() => {});
@@ -318,7 +317,22 @@ export function createSync({ store, now, open, clearSession }: Deps) {
     syncNow: sync,
 
     /** Works offline. Everything stays on this device, and in the online copy. */
-    signOut: () => signOut(),
+    signOut,
+
+    /**
+     * For "Erase everything". The sign-in goes, and so does an address waiting for its code, or an
+     * account waiting for an answer; the online copy stays. Copying has stopped by the time this
+     * returns its promise. Fails if the sign-in may still be here.
+     */
+    async forget(): Promise<void> {
+      const signedIn = account ?? held;
+      await stop(false);
+      if (signedIn) {
+        const enough = new Promise((done) => setTimeout(done, GOODBYE_MS));
+        await Promise.race([endSession(), enough]);
+      }
+      await clearSession();
+    },
 
     /** Signs out the other devices, so none of them puts the copy back, and then deletes it. */
     deleteOnlineCopy: once(() =>

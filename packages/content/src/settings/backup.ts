@@ -76,7 +76,7 @@ export const backup = {
   },
   photos: {
     heading: "What happens to photos",
-    body: "Photos stay on this device and are never part of a backup. On a new device, the words you wrote about a photo come back and the picture doesn't.",
+    body: "Clearing never sends your photos anywhere, and a backup file leaves them out. On a new device, the words you wrote about a photo come back and the picture doesn't.",
     tip: "If a picture matters to you, keep one in your phone's own photo album too.",
   },
   online: {

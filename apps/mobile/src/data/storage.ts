@@ -7,7 +7,8 @@ import type { Change, CollectionName, Data } from "@clearing/core";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const PREFIX = "clearing/r/";
-const META_KEY = "clearing/meta";
+/** Always there once the app has started, and gone only when everything is erased. */
+export const META_KEY = "clearing/meta";
 
 const keyOf = (collection: string, id: string) => `${PREFIX}${collection}/${id}`;
 

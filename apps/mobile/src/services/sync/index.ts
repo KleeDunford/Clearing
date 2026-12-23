@@ -42,6 +42,10 @@ export function startSync(): void {
   if (isSyncConfigured) void sync.start();
 }
 
+/** Part of "Erase everything". A build without an online copy has nobody to sign out. */
+export const forgetAccount = (): Promise<void> =>
+  isSyncConfigured ? sync.forget() : Promise.resolve();
+
 /** Where sync stands, kept up to date. */
 export function useSync(): SyncStatus {
   return useSyncExternalStore(sync.subscribe, sync.getStatus, sync.getStatus);
