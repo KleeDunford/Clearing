@@ -77,7 +77,8 @@ export function exportData(data: Data, now: Ms, appVersion: string): Backup {
 export function parseBackup(text: string): ParsedBackup {
   let file: Partial<Backup> | null;
   try {
-    file = JSON.parse(text) as Partial<Backup> | null;
+    // Some editors put an invisible mark at the start of a file they save.
+    file = JSON.parse(text.replace(/^\uFEFF/, "")) as Partial<Backup> | null;
   } catch {
     // Not even JSON. If it still says it is ours, it was cut off on the way.
     return { ok: false, problem: text.includes(`"${FORMAT}"`) ? "damaged" : "notClearing" };

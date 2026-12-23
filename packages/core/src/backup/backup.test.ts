@@ -77,6 +77,7 @@ test("a backup brings everything to an empty device, except settings", () => {
 
 test("bringing in the same file again changes nothing", () => {
   expect(importChanges(mine, opened(file()).backup, NOW)).toEqual([]);
+  expect(opened(`\uFEFF${file()}`).dropped).toBe(0); // Saved again by a text editor.
 });
 
 test("the newer version of a record wins, and nothing is deleted", () => {
@@ -150,7 +151,9 @@ test("records that could crash the app are left out and counted; the rest come i
     { ...good, item: undefined },
     { ...good, item: { toString: 1 } },
     { ...good, journalDate: "2027-02-31" },
+    { ...good, id: "a\u0000b" },
     { ...good, createdAt: 1e300 },
+    { ...good, updatedAt: 5.5 },
     { ...good, place: "constructor" },
     { ...good, beliefs: "memory" },
     { ...good, answers: { alreadyHave: "perhaps" } },

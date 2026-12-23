@@ -156,7 +156,7 @@ export function receive(state: SyncState, data: Data, rows: readonly SyncRow[], 
     sent = without(sent, key);
     seen[key] = at;
 
-    // What to do with ours: "take" theirs, or keep ours, which will then be sent.
+    // From here, a record left alone while `waiting` differs from `seen`, so it will be sent.
     if (mine && theirs && waiting && collection !== "ledger" && !sameContent(mine, theirs)) {
       // The server has our earlier write; only the reply went missing. Ours is simply newer.
       if (lost) continue;
@@ -280,7 +280,7 @@ export function settle(
  * them (storage was damaged, or a save failed), or may have been unreadable. Then forget having
  * seen them and read everything again.
  */
-export function recover(state: SyncState, data: Data): SyncState {
+export function recoverSync(state: SyncState, data: Data): SyncState {
   const missing = Object.keys(state.seen).filter(
     (key) => !(key in state.gone) && !recordIn(data, ...split(key)),
   );
@@ -338,5 +338,3 @@ export async function runSync({ server, getState, setState, getData, commit, sav
   }
   throw new Error("Sync did not settle");
 }
-
-export { combineRecords } from "./combine";

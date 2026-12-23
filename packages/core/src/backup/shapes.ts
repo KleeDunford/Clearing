@@ -44,8 +44,8 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 const text: Check = (v) => typeof v === "string" && v.length <= 50_000;
 const flag: Check = (v) => typeof v === "boolean";
 const number: Check = (v) => typeof v === "number" && Number.isFinite(v);
-/** A moment JavaScript can turn into a date. */
-const time: Check = (v) => number(v) && (v as number) >= 0 && (v as number) <= 8.64e15;
+/** A moment JavaScript can turn into a date, in whole milliseconds. */
+const time: Check = (v) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 8.64e15;
 const day: Check = isDateKey;
 const between =
   (low: number, high: number): Check =>
@@ -351,9 +351,15 @@ const SHAPES: { [C in Synced]: Check } = {
   }),
 };
 
-/** Records are looked up by id in plain objects, so "constructor" and friends can't be ids. */
+/**
+ * Records are looked up by id in plain objects, so "constructor" and friends can't be ids. Nor can
+ * control characters and half emoji, which the online copy could not store.
+ */
 const isId = (id: unknown): id is Id =>
-  typeof id === "string" && id.length > 0 && id.length <= 200 && !(id in Object.prototype);
+  typeof id === "string" &&
+  id.length <= 200 &&
+  !(id in Object.prototype) &&
+  !/^$|[\u0000-\u001f\ud800-\udfff]/.test(id);
 
 /** Nothing in types/ is nested deeper than this. Stops a file built to exhaust the phone. */
 const MAX_DEPTH = 6;

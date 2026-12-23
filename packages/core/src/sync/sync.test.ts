@@ -1,7 +1,15 @@
 import { applyChanges, emptyData, gladeOf, patchMain, put, remove, SCHEMA_VERSION } from "../data";
 import { draw, pick } from "../random";
 import type { Change, Data, LedgerEntry, Reflection, Room } from "../types";
-import { BATCH, newSyncState, NewerVersionError, nextBatch, noteCommit, recover, runSync } from ".";
+import {
+  BATCH,
+  newSyncState,
+  NewerVersionError,
+  nextBatch,
+  noteCommit,
+  recoverSync,
+  runSync,
+} from ".";
 import type { SyncServer, SyncState } from ".";
 import { fakeServer } from "./fake-server";
 import { PSQL, psqlServer } from "./psql-server";
@@ -326,7 +334,7 @@ test("a record that vanished from the device comes back from the online copy", a
   await phone.sync();
   const before = phone.data;
   phone.data = emptyData(); // Not something the person did.
-  phone.state = recover(phone.state, phone.data);
+  phone.state = recoverSync(phone.state, phone.data);
   await phone.sync();
   expect(phone.data).toEqual(before);
 });
@@ -338,7 +346,7 @@ test("rows from a newer app stop the sync; unreadable ones are left alone and tr
   const phone = new Device("phone", server, () => NOW);
   await phone.sync();
   expect(phone.data.rooms).toEqual({});
-  expect(recover(phone.state, phone.data).cursor).toBe(0);
+  expect(recoverSync(phone.state, phone.data).cursor).toBe(0);
   await server.push([{ ...row, id: "r2", data: { id: "r2" }, schema: SCHEMA_VERSION + 1 }]);
   await expect(phone.sync()).rejects.toThrow(NewerVersionError);
 });

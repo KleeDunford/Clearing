@@ -10,7 +10,7 @@ import {
   NewerVersionError,
   noteCommit,
   PORTABLE,
-  recover,
+  recoverSync,
   runSync,
 } from "@clearing/core";
 import type { Data, Ms, SyncState } from "@clearing/core";
@@ -261,7 +261,7 @@ export function createSync({ store, now, open, clearSession }: Deps) {
       const saved = await readSaved();
       if (!saved?.signedIn) return;
       account = saved.account;
-      state = recover({ ...newSyncState(), ...saved.state }, store.getData());
+      state = recoverSync({ ...newSyncState(), ...saved.state }, store.getData());
       set({ email: account.email, lastSyncedAt: saved.lastSyncedAt });
       await sync();
     },
