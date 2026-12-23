@@ -70,7 +70,7 @@ export function SortingStep({ draft, edit, move }: StepProps) {
 function useButtons() {
   const { width, height } = useRoom();
   const beside = height < 460 && width >= 560;
-  return { beside, apart: height < 480 && !beside };
+  return { beside, apart: height < 520 && !beside };
 }
 
 export const sortingButtons = (step: StepProps) => ({ footer: <SortingButtons {...step} /> });

@@ -16,10 +16,8 @@ const words = sortWords.done;
 /** From the saved record, so the last screen can't say anything the notebook doesn't. */
 export function finishOf(draft: SortDraft, today: DateKey) {
   const saved = store.getData().sorts[draft.id]!;
-  // They came here from the middle of it and have said nothing more.
-  const rest = !draft.trail.includes("after") && !!saved.unfinished;
   // The record holds the end as the hardest moment when that was higher. The words can say so.
-  return sortFinish({ ...saved, peak: draft.peak }, draft.piles, today, rest);
+  return sortFinish({ ...saved, peak: draft.peak }, draft.piles, today, draft.tooMuch);
 }
 
 /**
@@ -33,7 +31,8 @@ export function FinishStep({ draft, reward, move }: StepProps) {
   const lines = [...body];
   const care = offerHelp ? lines.pop() : undefined;
   const line = went && howItWentLine(went);
-  const offer = !draft.trail.includes("after")
+  const rated = draft.trail.includes("after");
+  const offer = !rated
     ? "after"
     : draft.hardest || draft.easier || draft.beliefs.length
       ? null
@@ -57,7 +56,8 @@ export function FinishStep({ draft, reward, move }: StepProps) {
         </View>
       ) : null}
       <View style={styles.extra}>
-        {placeName(draft, room) ? (
+        {/* Too much, and nothing said since: the spot is kept, and there is nothing to decide. */}
+        {placeName(draft, room) && (rated || !draft.tooMuch) ? (
           <TickList
             label={words.unfinished}
             options={[{ value: "more", label: words.unfinished, detail: words.unfinishedDetail }]}

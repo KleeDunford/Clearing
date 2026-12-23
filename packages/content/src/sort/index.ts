@@ -164,6 +164,9 @@ export const sortWords = {
     added: (name: string) => `“${name}” added.`,
   },
   guess: {
+    /** Over the title: "Workbench, 10 minutes". */
+    over: (name: string, minutes: number) =>
+      [name, minutesLabel(minutes)].filter(Boolean).join(", "),
     title: "Guess how it will feel",
     help: "How uncomfortable will it be? Afterward, you can see how close you were.",
     ratingLabel: "Your guess",

@@ -73,6 +73,7 @@ const said: unknown[] = [
   [0, 1, 12].map(sort.sortWords.sorting.timeSpoken),
   [1, 12].map(sort.sortWords.sorting.timeReached.title),
   sort.sortWords.area.size(10, "mixed"),
+  ["Workbench", ""].map((name) => sort.sortWords.guess.over(name, 2)),
   sort.sortWords.addRoom.added("Garage"),
   [0, 1, 12].map((minutes) => sort.startedWords.ask({ minutes })),
   [sort.startedWords.finished("Workbench"), sort.startedWords.gone("Workbench")],

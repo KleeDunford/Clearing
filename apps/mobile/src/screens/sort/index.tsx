@@ -50,9 +50,6 @@ const STEPS: Record<SortStep, { Body: ComponentType<StepProps>; buttons: Buttons
   done: { Body: FinishStep, buttons: finishButtons },
   notes: { Body: NotesStep, buttons: notesButtons },
 };
-/** Where the spot's name stands over the title: while they are about to work on it, or do. */
-const NAMED: readonly SortStep[] = ["guess", "sorting"];
-
 /**
  * /sort. `?room=<id>` starts it in one room, `?area=` with the spot filled in, and `?again=<id>` in
  * the spot of an earlier sort, on the last page before the clock (`startedPlaces` in core).
@@ -120,7 +117,13 @@ function Session({ first, home }: { first: SortDraft; home: Href }) {
   const { title: ended, help: orGoOn } = sortWords.sorting.timeReached;
   useTimeUp(reached, `${ended(draft.minutes)}. ${orGoOn}`);
 
-  const room = draft.roomId ? store.getData().rooms[draft.roomId]?.name : undefined;
+  const name = placeName(draft, store.getData().rooms[draft.roomId ?? ""]?.name);
+  const over =
+    step === "guess"
+      ? sortWords.guess.over(name, draft.minutes)
+      : step === "sorting"
+        ? name || undefined
+        : undefined;
   const heading: { title: string; help?: string } =
     step === "done"
       ? { title: finishOf(draft, today).title }
@@ -136,7 +139,7 @@ function Session({ first, home }: { first: SortDraft; home: Href }) {
         onBack={step === "area" ? undefined : () => move(sortBack)}
         onClose={() => (session.asksBeforeClosing() ? setClosing(true) : session.close())}
         above={step === "done" ? <FinishArt /> : undefined}
-        over={NAMED.includes(step) ? placeName(draft, room) || undefined : undefined}
+        over={over}
         title={heading.title}
         help={heading.help}
         {...buttons(session.step)}

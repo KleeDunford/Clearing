@@ -13,12 +13,16 @@ export const PILES: readonly { pile: SortPile; art: SpotName }[] = [
   { pile: "maybe", art: "maybe" },
 ];
 
-/** Whether three piles fit side by side with their names under them, and how large they can be. */
+/**
+ * Whether three piles fit side by side with their names under them (`boxed`: inside a frame each),
+ * and how large they can be.
+ */
 export function usePiles() {
   const { width, scale } = useRoom();
   const across = Math.min(width * scale, size.page) - 2 * size.margin;
   return {
     beside: width >= 236,
+    boxed: width >= 280,
     drawing: Math.round(Math.min(148, (across - 2 * space.s) / 3)),
   };
 }

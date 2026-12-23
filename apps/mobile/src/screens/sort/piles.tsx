@@ -11,7 +11,7 @@ import type { StepProps } from "./session";
 /** The same three piles they had in front of them, to tick. Which, never how many. */
 export function PilesStep({ draft: { piles }, edit }: StepProps) {
   const { color } = useTheme();
-  const { beside, drawing } = usePiles();
+  const { boxed: beside, drawing } = usePiles();
   const toggle = (pile: SortPile) =>
     edit({ piles: piles.includes(pile) ? piles.filter((p) => p !== pile) : [...piles, pile] });
   return (

@@ -81,6 +81,8 @@ export interface SortDraft {
   boxed?: boolean;
   /** There is more to do in this spot. Theirs to change at the end. */
   unfinished?: boolean;
+  /** They stopped because it was too much. The last page is quieter for it. */
+  tooMuch?: boolean;
 }
 
 export type SortPrefill = Partial<Pick<SortDraft, "area" | "roomId" | "category" | "minutes">> & {
@@ -241,7 +243,7 @@ export const sortToEnd = (draft: SortDraft, now: Ms): SortDraft =>
   arrive(draft, goTo(draft.trail, "done"), now);
 /** "It's too much right now", "Stop for today": to the end, and nothing is asked. The spot is kept. */
 export const sortStop = (draft: SortDraft, now: Ms): SortDraft =>
-  sortToEnd({ ...draft, unfinished: true }, now);
+  sortToEnd({ ...draft, unfinished: true, tooMuch: true }, now);
 /** Something offered at the end. Going on from it, or back, leads to the end again. */
 export const sortOpen = (
   draft: SortDraft,
