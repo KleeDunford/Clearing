@@ -122,8 +122,9 @@ export function SeedsPage({
     setPicked(null);
   };
   const chosen = choices.find((c) => c.kind === kind);
-  // The birds come without a choice to make.
-  const id = chosen?.options?.length === 0 ? "" : picked;
+  // The birds come without a choice to make, and one path left is no choice either.
+  const id =
+    chosen?.options && chosen.options.length < 2 ? (chosen.options[0]?.value ?? "") : picked;
   /** One of these at a time, so a second tap can't spend twice. */
   const plant = () => {
     if (!chosen || id === null) return;
@@ -161,7 +162,7 @@ export function SeedsPage({
               <PictureChoice
                 label={glade[chosen.kind].title}
                 options={chosen.options}
-                value={picked}
+                value={id}
                 onChange={setPicked}
                 picture={(option, size) => <Picture kind={chosen.kind} id={option} size={size} />}
               />
