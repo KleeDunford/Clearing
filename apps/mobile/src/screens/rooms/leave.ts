@@ -1,12 +1,21 @@
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { BackHandler, Platform } from "react-native";
 
-/** Goes back to where the person came from, or to `home` when the page was opened from a link. */
+/**
+ * Goes back to where the person came from, or to `home` when the page was opened from a link.
+ * Once: a double tap while the page slides away must not go back two pages.
+ */
 export function useLeave(home: Href): () => void {
   const router = useRouter();
-  return () => (router.canGoBack() ? router.back() : router.replace(home));
+  const left = useRef(false);
+  return () => {
+    if (left.current) return;
+    left.current = true;
+    if (router.canGoBack()) router.back();
+    else router.replace(home);
+  };
 }
 
 /** What the phone's own back button does while `on`. Browsers have no such button. */

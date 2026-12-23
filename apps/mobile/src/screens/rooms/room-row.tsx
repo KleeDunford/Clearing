@@ -2,7 +2,7 @@ import { roomWords } from "@clearing/content/rooms";
 import { latestRating, stepsInOrder } from "@clearing/core";
 import type { Room } from "@clearing/core";
 import { useRouter } from "expo-router";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Icon, T, Tap } from "@/components";
 import { Spot } from "@/components/art";
 import { useData } from "@/data";
@@ -22,7 +22,9 @@ export function RoomRow({
   last?: boolean;
 }) {
   const router = useRouter();
-  const { color } = useTheme();
+  const { color, textScale } = useTheme();
+  // On a narrow phone with large text, the words need the room more than the drawing does.
+  const art = useWindowDimensions().width / textScale > 300 ? 68 : 44;
   const rating = latestRating(useData(), room.id);
   const use = rating && roomWords.card.use(rating.use);
   const step = stepsInOrder(room).find((s) => s.doneAt === null);
@@ -34,7 +36,7 @@ export function RoomRow({
       style={styles.row}
     >
       <View style={styles.art}>
-        <Spot name={ROOM_ART[room.kind]} size={ART} />
+        <Spot name={ROOM_ART[room.kind]} size={art} />
       </View>
       <View style={styles.words}>
         {room.purpose ? (
@@ -64,7 +66,7 @@ export function RoomRow({
         <Tap
           onPress={() => router.push(`/room/${room.id}?rate=rooms`)}
           accessibilityLabel={roomWords.rate.ask(room.name)}
-          style={[styles.ask, { backgroundColor: color.brandWash }]}
+          style={[styles.ask, { backgroundColor: color.brandWash, marginLeft: art + space.m }]}
         >
           <T as="label" tone="brand">
             {roomWords.rate.ask()}
@@ -75,7 +77,6 @@ export function RoomRow({
   );
 }
 
-const ART = 68;
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: space.m, paddingVertical: space.l },
   art: { paddingTop: 2 },
@@ -83,7 +84,6 @@ const styles = StyleSheet.create({
   ask: {
     alignSelf: "flex-start",
     justifyContent: "center",
-    marginLeft: ART + space.m,
     marginBottom: space.l,
     paddingHorizontal: space.l,
     paddingVertical: space.s,

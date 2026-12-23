@@ -44,7 +44,7 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
         state === "problem" ? (
           <Button icon="check" label={safetyWords.item.fixed} onPress={markFixed} />
         ) : open ? (
-          <Button label={safetyWords.item.change} onPress={change} />
+          <Button label={safetyWords.item.looked} onPress={change} />
         ) : (
           <>
             {/* Down here, because this is where they are looking when they mark it. */}
@@ -83,7 +83,7 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
       {state === "na" ? null : (
         <>
           <View style={styles.section}>
-            <T as="heading">{open ? safetyWords.fixesTitle : safetyWords.keepTitle}</T>
+            <T as="heading">{open ? safetyWords.fixesTitle : safetyWords.fixesLaterTitle}</T>
             {words.fixes.map((fix, i) => (
               <View key={fix} style={styles.fix}>
                 <T as="heading" tone="brand" accessibilityRole="text" style={styles.number}>

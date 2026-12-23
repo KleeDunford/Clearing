@@ -43,7 +43,7 @@ export function SafetyList() {
           <Button label={words.start} onPress={() => router.push(`/safety?item=${first.item}`)} />
         </Card>
       ) : null}
-      {problems.length ? <Group label={words.state.problem} steps={problems} /> : null}
+      {problems.length ? <Group label={words.then} steps={problems} /> : null}
       {unsure.length ? <Group label={words.state.unsure} steps={unsure} /> : null}
       {unasked.length ? (
         <View style={styles.group}>
@@ -122,6 +122,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
+    alignContent: "center",
     gap: space.s,
     minHeight: 60,
     paddingVertical: space.s,

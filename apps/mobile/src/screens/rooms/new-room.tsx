@@ -20,6 +20,8 @@ export function NewRoom() {
   const router = useRouter();
   const leave = useLeave("/rooms");
   const words = roomWords.form;
+  // Made once, so a double tap on Save can't add the room twice.
+  const [id] = useState(() => makeId(now(), randomUUID()));
   const [step, setStep] = useState<Step>("kind");
   const [kind, setKind] = useState<RoomKind | null>(null);
   const [name, setName] = useState("");
@@ -47,11 +49,9 @@ export function NewRoom() {
 
   const save = () => {
     if (!kind) return;
-    const at = now();
-    const id = makeId(at, randomUUID());
     const steps = roomWords.kinds[kind].steps.filter((s) => picked.includes(s.text));
     void commit(
-      addRoom(store.getData(), { id, kind, name: name.trim() || usual, purpose, steps }, at),
+      addRoom(store.getData(), { id, kind, name: name.trim() || usual, purpose, steps }, now()),
     );
     router.replace(`/room/${id}`);
   };

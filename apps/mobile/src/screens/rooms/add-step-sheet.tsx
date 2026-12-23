@@ -20,15 +20,8 @@ export function AddStepSheet({
   open: boolean;
   onClose: () => void;
 }) {
-  return (
-    <Sheet open={open} onClose={onClose} title={roomWords.room.addStep.open}>
-      <AddStep room={room} onClose={onClose} />
-    </Sheet>
-  );
-}
-
-function AddStep({ room, onClose }: { room: Room; onClose: () => void }) {
   const words = roomWords.room.addStep;
+  // Kept here, so half a sentence is still there when the sheet is opened again.
   const [own, setOwn] = useState("");
   const waiting = (text: string) => room.steps.find((s) => s.doneAt === null && s.text === text);
   const add = (text: string, safety: boolean) => {
@@ -43,11 +36,11 @@ function AddStep({ room, onClose }: { room: Room; onClose: () => void }) {
   );
   const ideas = [...suggested, ...written];
   const addOwn = () => {
-    add(own, false);
+    if (own.trim()) add(own, false);
     setOwn("");
   };
   return (
-    <>
+    <Sheet open={open} onClose={onClose} title={words.open}>
       <View>
         <T as="label">{words.ideas}</T>
         <CheckList label={words.ideas}>
@@ -81,8 +74,14 @@ function AddStep({ room, onClose }: { room: Room; onClose: () => void }) {
         />
         {own.trim() ? <Button kind="secondary" label={words.button} onPress={addOwn} /> : null}
       </View>
-      <Button label={words.close} onPress={onClose} />
-    </>
+      <Button
+        label={words.close}
+        onPress={() => {
+          addOwn();
+          onClose();
+        }}
+      />
+    </Sheet>
   );
 }
 

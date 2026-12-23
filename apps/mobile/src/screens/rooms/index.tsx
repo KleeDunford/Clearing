@@ -24,12 +24,12 @@ export function RoomsScreen() {
 
   return (
     <Screen title={roomWords.title} lede={rooms.length === 1 ? roomWords.intro : undefined}>
+      <SafetyRow />
       {rooms.length === 0 ? (
         <Empty art="window" title={roomWords.empty.title} body={roomWords.empty.body}>
           <Button label={roomWords.empty.button} onPress={() => router.push("/room/new")} />
         </Empty>
       ) : null}
-      <SafetyRow />
       {rooms.length ? (
         <>
           <View>

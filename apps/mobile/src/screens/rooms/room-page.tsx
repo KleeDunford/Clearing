@@ -18,11 +18,7 @@ export function RoomPage({ room }: { room: Room }) {
   const words = roomWords.room;
   const edit = () => router.push(`/room/${room.id}?edit=1`);
   return (
-    <Screen
-      back
-      backTo="/rooms"
-      action={{ icon: "edit-2", label: roomWords.edit.title, onPress: edit }}
-    >
+    <Screen back backTo="/rooms">
       <View style={styles.head}>
         <View style={styles.name}>
           <Spot name={ROOM_ART[room.kind]} size={84} />
@@ -49,6 +45,7 @@ export function RoomPage({ room }: { room: Room }) {
 
       <Steps room={room} />
       <Ratings room={room} />
+      <Button kind="quiet" icon="edit-2" label={roomWords.edit.title} onPress={edit} />
     </Screen>
   );
 }

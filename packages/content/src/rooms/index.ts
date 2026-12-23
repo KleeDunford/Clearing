@@ -223,7 +223,7 @@ export const roomWords = {
     save: "Save this room",
     leave: {
       title: "Leave without saving?",
-      body: "What you've filled in here isn't saved yet.",
+      body: "What you filled in isn't saved yet.",
       confirm: "Leave",
       cancel: "Stay here",
     },
@@ -239,7 +239,7 @@ export const roomWords = {
 
   room: {
     /** When a room has no purpose yet. */
-    noPurpose: "What would you like to do in this room?",
+    noPurpose: "Choose what it's for",
     steps: "Small steps",
     safety: "Safer first",
     /** Shown with the steps. The full list is `careful` in content/safety. */
@@ -256,7 +256,7 @@ export const roomWords = {
       close: "Done",
     },
     stepDone: "One step done. Stop here or do another. Both are fine.",
-    allDone: "Every step here is done. Try the room out for what it's for.",
+    allDone: "Every step here is done. Try the room out.",
     sort: "Sort a small area in here",
     history: "How it's working",
     earlier: "Earlier ratings",

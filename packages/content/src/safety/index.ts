@@ -203,7 +203,7 @@ export const safetyWords = {
   whyTitle: "Why it matters",
   fixesTitle: "First steps",
   /** Over the same steps, once it is fixed or fine. */
-  keepTitle: "To keep it that way",
+  fixesLaterTitle: "If that changes",
   callTitle: "When to call someone",
   skip: "Skip this one",
   next: "Next",
@@ -214,7 +214,7 @@ export const safetyWords = {
   /** Shown before any fix. The first line is always in view, the rest unfolds. */
   careful: {
     title: "Before you move anything",
-    first: "Keep your feet on clear floor. Never climb on a pile, or lean on one.",
+    first: "Keep your feet on clear floor. Never climb or lean on a pile.",
     more: "More ways to stay steady",
     items: [
       "Take things from the top of a pile.",
@@ -240,11 +240,13 @@ export const safetyWords = {
       if (problems > 1)
         return `${problems} things to fix. Start with the first one. The rest can wait their turn.`;
       return open === 0
-        ? "Nothing on your list needs fixing right now."
+        ? "Nothing needs fixing right now."
         : `Nothing to fix so far, with ${open} still to look at.`;
     },
     /** The button on the first problem. */
     start: "See the first steps",
+    /** Over the other problems. */
+    then: "Then, when you're ready",
     carryOn: "Carry on with the questions",
     settled: "Fixed or fine",
     again: "Go through the questions again",
@@ -255,6 +257,8 @@ export const safetyWords = {
     fixed: "Mark as fixed",
     fixedNote: "Your home is safer than it was.",
     change: "Change my answer",
+    /** On something they weren't sure about. Asks its question again. */
+    looked: "I've had a look",
     back: "Back to my list",
   },
 

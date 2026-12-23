@@ -1,0 +1,68 @@
+import { roomWords } from "@clearing/content/rooms";
+import { addRoom, applyChanges, emptyData, gladeOf, latestRating, rateRoom } from "@clearing/core";
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import { commit, store } from "@/data";
+import { now } from "@/services/clock";
+import { RoomScreen } from "./room";
+
+const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
+let mockParams: Record<string, string> = {};
+jest.mock("expo-router", () => ({
+  useRouter: () => mockRouter,
+  useLocalSearchParams: () => mockParams,
+}));
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
+
+const DAY = 86_400_000;
+const press = (name: string | RegExp, role = "button") =>
+  fireEvent.press(screen.getByRole(role as "button", { name }));
+
+beforeEach(async () => {
+  jest.clearAllMocks();
+  mockParams = {};
+  await store.erase();
+});
+
+it("adds a room with a purpose and one safe step, and a second tap on Save adds nothing", async () => {
+  await render(<RoomScreen id="new" />);
+  await press("Kitchen", "radio");
+  await press("Next");
+  await press("Cook dinner at the stove", "radio");
+  await press("Next");
+  await press("Save this room");
+  await press("Save this room");
+
+  const rooms = Object.values(store.getData().rooms);
+  expect(rooms).toHaveLength(1);
+  expect(rooms[0]).toMatchObject({ name: "Kitchen", purpose: "Cook dinner at the stove" });
+  expect(rooms[0]!.steps).toMatchObject([{ safety: true, doneAt: null }]);
+  expect(mockRouter.replace).toHaveBeenLastCalledWith(`/room/${rooms[0]!.id}`);
+});
+
+it("says a better room opened a path, says a harder one kindly, and keeps the path", async () => {
+  const then = now() - 9 * DAY;
+  const room = { id: "k", name: "Kitchen", kind: "kitchen" as const, purpose: "Cook dinner" };
+  const start = applyChanges(emptyData(), addRoom(emptyData(), room, then));
+  await commit([...addRoom(emptyData(), room, then), ...rateRoom(start, "k", 2, "", then)]);
+  mockParams = { rate: "room" };
+  await render(<RoomScreen id="k" />);
+
+  await press(roomWords.rate.levels[4], "radio");
+  await press("Save");
+  expect(screen.getByText(roomWords.rate.saved.better.title)).toBeTruthy();
+  expect(screen.getByText(/there's a path to the pond now/)).toBeTruthy();
+
+  await press("Back");
+  await press(roomWords.rate.levels[1], "radio");
+  await press("Save");
+  expect(screen.getByText(roomWords.rate.saved.harder.body)).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText(roomWords.rate.note.label), "Boxes came");
+  await press("Done");
+
+  expect(latestRating(store.getData(), "k")).toMatchObject({ use: 1, note: "Boxes came" });
+  expect(gladeOf(store.getData()).areas).toContain("pond");
+  expect(mockRouter.back).toHaveBeenCalledTimes(1);
+});
