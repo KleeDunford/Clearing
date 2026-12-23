@@ -333,8 +333,13 @@ export type AreaId = string;
 export interface Visit extends Stamped {
   journalDate: DateKey;
   visitorId: VisitorId;
-  /** Which part of the visitor's story this visit told. */
+  /** Which part of the visitor's story this visit told, from 0. */
   chapter: number;
+  /**
+   * Set when the visitor came for company and told no chapter: a running count that picks one of
+   * their small lines. `chapter` is then the part they will tell next.
+   */
+  line?: number;
   /** A thing the visitor offers, or asks for. Null on most visits. */
   offer: { kind: "gives" | "asks"; thingId: ThingId } | null;
   /** "declined" is celebrated exactly like the others: it is practice (I5). */
@@ -350,6 +355,8 @@ export interface Glade extends Stamped {
   springUntil: DateKey | null;
   /** Parts of the clearing that are open. Never closes again (I3, I6). */
   areas: AreaId[];
+  /** Room improvements that have already opened a part: "<roomId>:<journalDate>". */
+  roomsRewarded?: string[];
   /** Seasonal flowers: temporary by design, and always described that way. */
   flowers: { kind: string; plantedOn: DateKey; until: DateKey }[];
   /** A meal set out for one visitor, who will come next. */
