@@ -7,7 +7,21 @@ The words are in `packages/content/src/kit`. This page is made from them by `pnp
 - **back:** Back
 - **close:** Close
 - **go back:** Go back
+- **next:** Continue
+- **skip:** Skip
+- **example:** An example
+- **glass:**
+  - **hint:** Tap the glass
+  - **none:** Not answered yet
+  - **of:** {level} of 10{end/, {end}}
 - **progress:** Progress
+- **step:** Step {at} of {of}
+- **page title:** {page} · {app}
+- **pages:**
+  - **room:** A room
+  - **maybe:** Maybe box
+  - **thought:** Stuck on one thing
+- **main pages:** Main pages
 - **help:** Help
 - **tabs:**
   - **today:** Today
