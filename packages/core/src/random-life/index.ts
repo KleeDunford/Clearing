@@ -269,6 +269,11 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     const before = data;
     data = applyChanges(data, freeze(changes));
     checkRewards(before, data);
+    // It says whether two records with one id are the same one: see `pick` in backup.
+    for (const { collection, id, value } of changes) {
+      const old = before[collection][id];
+      must(!old || !value || old.createdAt === value.createdAt, `${collection}/${id} is as old`);
+    }
     return changes;
   };
   /** Doing the same thing twice in a row is what a shaky hand does. It must pay once. */
