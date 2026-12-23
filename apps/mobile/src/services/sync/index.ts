@@ -19,12 +19,15 @@ const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 export const isSyncConfigured = !!url && !!key;
 
+// The value is written out here, not `url`, so that a build without it leaves the library out.
+const loadClient = process.env.EXPO_PUBLIC_SUPABASE_URL ? () => import("./client") : null;
+
 let remote: Remote | null = null;
 async function open(): Promise<Remote> {
-  if (!url || !key) throw new Error("Sync is not set up in this build");
+  if (!url || !key || !loadClient) throw new Error("Sync is not set up in this build");
   if (!remote) {
     // In a browser this is a separate download, so it needs a connection the first time.
-    const client = await import("./client").catch(() => {
+    const client = await loadClient().catch(() => {
       throw new SyncError("offline");
     });
     remote ??= client.connect(url, key);
