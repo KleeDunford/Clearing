@@ -30,3 +30,6 @@ export function startTimer(timer: SortTimer, now: Ms): SortTimer {
 export function stopTimer(timer: SortTimer, now: Ms): SortTimer {
   return { startedAt: null, counted: sortedFor(timer, now) };
 }
+/** Running, and not for so long that the phone must have been put down and forgotten. */
+export const isCounting = (timer: SortTimer, now: Ms): boolean =>
+  timer.startedAt !== null && now - timer.startedAt < LONGEST_STRETCH;

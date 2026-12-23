@@ -5,7 +5,7 @@
  * The shortest way through is where, guess, sort, how it was, done. Stopping early, letting
  * nothing go and letting a lot go are all saved the same way and earn the same (I4).
  */
-import { applyChanges, list, makeId, put, remove } from "../data";
+import { applyChanges, makeId, put, remove } from "../data";
 import { rewardPractice } from "../glade";
 import { canAskOn, createMaybeBox, maybeRevisitDate } from "../maybe";
 import { goBack, goNext, goTo, progressOf, stepOf } from "../pause/trail";

@@ -60,7 +60,7 @@ function newestOf(part: Part, notebook: Notebook): { shown: ReactNode; said: str
     const [memory] = notebook.memories;
     return memory
       ? {
-          shown: <MemoryEntry memory={memory} tilt={-1} />,
+          shown: <MemoryEntry square memory={memory} tilt={-1} />,
           said: [memory.item, memory.sentence].filter(Boolean).join(". "),
         }
       : null;

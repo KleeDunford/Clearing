@@ -1,12 +1,13 @@
 import {
   draftOf,
   dropDraft,
-  LONGEST_STRETCH,
+  isCounting,
   newSortDraft,
   sortBack,
   sortProgress,
   sortResume,
   sortStep,
+  stopTimer,
 } from "@clearing/core";
 import type { SortDraft, SortStep } from "@clearing/core";
 import { sortWords } from "@clearing/content/sort";
@@ -51,9 +52,11 @@ export function SortScreen() {
     const roomId = room && data.rooms[room] ? room : null;
     return newSortDraft(data, now(), randomUUID(), { roomId, area: area ?? "" });
   };
-  const [kept] = useState(() => draftOf<SortDraft>(store.getData(), "sort"));
+  const [kept] = useState(keptSession);
   // Still counting means the phone closed the app while they were sorting: straight back to it.
-  const [draft, setDraft] = useState(() => (kept ? stillSorting(kept) : fresh()));
+  const [draft, setDraft] = useState(() =>
+    !kept ? fresh() : isCounting(kept.timer, now()) ? kept : null,
+  );
 
   if (kept && !draft)
     return (
@@ -69,9 +72,12 @@ export function SortScreen() {
   return draft && <Session first={draft} />;
 }
 
-function stillSorting(draft: SortDraft): SortDraft | null {
-  const { startedAt } = draft.timer;
-  return startedAt !== null && now() - startedAt < LONGEST_STRETCH ? draft : null;
+/** The one left half-way. If its time was never stopped, it stops where the app was last seen. */
+function keptSession(): SortDraft | null {
+  const data = store.getData();
+  const draft = draftOf<SortDraft>(data, "sort");
+  if (!draft || isCounting(draft.timer, now())) return draft;
+  return { ...draft, timer: stopTimer(draft.timer, data.drafts.sort!.updatedAt) };
 }
 
 function Session({ first }: { first: SortDraft }) {

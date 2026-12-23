@@ -40,6 +40,8 @@ it("writes a rule from an idea, changed to their own words", async () => {
   const field = screen.getByLabelText(rule.textLabel);
   expect(field.props.value).toBe(rule.ideas[1]);
   await fireEvent.changeText(field, "One comes in, two go out.");
+  // Their own words can't be written over by a stray tap on an idea.
+  expect(screen.queryByText(rule.ideas[0]!)).toBeNull();
   await press(save);
   expect(list(store.getData(), "ownWords")).toMatchObject([
     { kind: "rule", text: "One comes in, two go out." },

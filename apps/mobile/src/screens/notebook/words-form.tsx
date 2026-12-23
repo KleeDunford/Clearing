@@ -57,7 +57,7 @@ export function WordsForm({ id, kind }: { id: Id; kind: OwnWords["kind"] }) {
           />
         </View>
       ) : null}
-      {kind === "rule" && !before ? <Ideas onPick={setText} /> : null}
+      {kind === "rule" && !before ? <Ideas text={text} onPick={setText} /> : null}
       {before ? (
         <TakeOut
           onTakeOut={() => {
@@ -70,15 +70,18 @@ export function WordsForm({ id, kind }: { id: Id; kind: OwnWords["kind"] }) {
   );
 }
 
-/** The ones they haven't made theirs yet. Tapping one writes it in the box, to keep or to change. */
-function Ideas({ onPick }: { onPick: (text: string) => void }) {
+/**
+ * The ones they haven't made theirs yet. Tapping one writes it in the box, to keep or to change.
+ * They go away once the box holds words of their own, so that a stray tap can't write over them.
+ */
+function Ideas({ text, onPick }: { text: string; onPick: (text: string) => void }) {
   const { color } = useTheme();
   const { ideas, ideasLabel } = notebookWords.rule;
   const [left] = useState(() => {
     const made = Object.values(store.getData().ownWords).map((rule) => rule.text);
     return ideas.filter((idea) => !made.includes(idea));
   });
-  if (!left.length) return null;
+  if (!left.length || (text.trim() && !left.includes(text))) return null;
   return (
     <View>
       <T as="label">{ideasLabel}</T>
@@ -86,10 +89,12 @@ function Ideas({ onPick }: { onPick: (text: string) => void }) {
         <Tap
           key={idea}
           onPress={() => onPick(idea)}
+          accessibilityState={{ selected: idea === text }}
+          aria-pressed={idea === text}
           style={[styles.idea, { borderBottomColor: color.line }]}
         >
           <T style={styles.ideaText}>{idea}</T>
-          <Icon name="plus" size={20} color={color.brand} />
+          <Icon name={idea === text ? "check" : "plus"} size={20} color={color.brand} />
         </Tap>
       ))}
     </View>

@@ -61,7 +61,7 @@ export function AreaStep({ draft, edit }: StepProps) {
           onChange={([minutes]) => minutes && edit({ minutes })}
         />
       </Question>
-      <T tone="inkSoft">{asSuggested ? suggestionLine(suggested) : words.anyKind}</T>
+      {asSuggested ? <T tone="inkSoft">{suggestionLine(suggested)}</T> : null}
     </View>
   );
 }

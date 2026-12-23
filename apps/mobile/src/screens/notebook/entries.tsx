@@ -68,7 +68,7 @@ function Entry({
 /** Most photos from a phone are taller than wide. Shown in their own shape, nobody loses their head. */
 const TALLEST = 3 / 4;
 const WIDEST = 3 / 2;
-function useShape(uri: string | null) {
+function useShape(uri: string | null, tallest: number) {
   const [shape, setShape] = useState(4 / 3);
   useEffect(() => {
     if (!uri) return;
@@ -77,21 +77,21 @@ function useShape(uri: string | null) {
       uri,
       (width, height) => {
         if (wanted && width && height)
-          setShape(Math.min(WIDEST, Math.max(TALLEST, width / height)));
+          setShape(Math.min(WIDEST, Math.max(tallest, width / height)));
       },
       () => {},
     );
     return () => {
       wanted = false;
     };
-  }, [uri]);
+  }, [uri, tallest]);
   return shape;
 }
 
 /** The photo with square corners, as a print has. */
-function Print({ id, item }: { id: Id; item: string }) {
+function Print({ id, item, tallest }: { id: Id; item: string; tallest: number }) {
   const uri = usePhoto(id);
-  const aspectRatio = useShape(uri);
+  const aspectRatio = useShape(uri, tallest);
   // The shared Photo says so when it isn't on this device.
   if (!uri) return <Photo id={id} item={item} />;
   return (
@@ -108,10 +108,13 @@ function Print({ id, item }: { id: Id; item: string }) {
 export function MemoryEntry({
   memory,
   tilt,
+  square,
   onPress,
 }: {
   memory: Memory;
   tilt: number;
+  /** On the front page, where a tall photo would push everything else away. */
+  square?: boolean;
   onPress?: () => void;
 }) {
   const { item, sentence, photoId } = memory;
@@ -121,9 +124,11 @@ export function MemoryEntry({
       onPress={onPress}
       above={
         photoId ? (
-          <Taped tilt={tilt}>
-            <Print id={photoId} item={item} />
-          </Taped>
+          <View style={styles.photo}>
+            <Taped tilt={tilt}>
+              <Print id={photoId} item={item} tallest={square ? 1 : TALLEST} />
+            </Taped>
+          </View>
         ) : null
       }
     >
@@ -166,6 +171,8 @@ const styles = StyleSheet.create({
   entry: { gap: space.m, paddingVertical: space.s },
   row: { flexDirection: "row", alignItems: "flex-start", gap: space.m },
   words: { flex: 1, gap: space.xs },
+  // A print, not a poster, on a tablet or a computer.
+  photo: { width: "100%", maxWidth: 420 },
   print: { width: "100%" },
   note: { flexDirection: "row", alignItems: "flex-start", gap: space.l, paddingVertical: space.s },
 });

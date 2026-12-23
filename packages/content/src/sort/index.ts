@@ -54,7 +54,7 @@ const wayPhrase: Record<WayOut, string> = {
 };
 export const minutesLabel = (minutes: number) => `${minutes} minutes`;
 
-/** Why this session is on offer. It is an offer: `sortWords.area.anyKind` always goes with it. */
+/** Why this session is on offer. It is an offer: once they pick something else, it goes away. */
 export function suggestionLine({ category, minutes, reason }: SortSuggestion): string {
   const kind = categoryLabels[category].label.toLowerCase();
   switch (reason) {
@@ -91,7 +91,6 @@ export const sortWords = {
     categoryLabel: "What kind of things?",
     change: "Change",
     minutesLabel: "About how long?",
-    anyKind: "That's an idea, not a rule. Pick whatever suits you today.",
   },
   guess: {
     title: "Guess how it will feel",

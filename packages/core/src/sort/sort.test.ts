@@ -4,6 +4,7 @@ import type { Data, SortCategory, SortSession } from "../types";
 import {
   canContinueSort,
   discomfortGap,
+  isCounting,
   LONGEST_STRETCH,
   NEW_TIMER,
   newSortDraft,
@@ -172,6 +173,9 @@ test("time counts through a closed app, stops when they stop, and never runs all
   expect(sortedFor(t, NOW + HOUR_MS + MINUTE_MS)).toBe(6 * MINUTE_MS);
   expect(sortedFor(startTimer(NEW_TIMER, NOW), NOW + DAY_MS)).toBe(LONGEST_STRETCH);
   expect(sortedFor(startTimer(NEW_TIMER, NOW), NOW - MINUTE_MS)).toBe(0);
+  expect(isCounting(reopened, NOW + HOUR_MS)).toBe(true);
+  expect(isCounting(reopened, NOW + DAY_MS)).toBe(false);
+  expect(isCounting(NEW_TIMER, NOW)).toBe(false);
 });
 
 test("going back from the sorting stops the clock, and coming again carries on", () => {
