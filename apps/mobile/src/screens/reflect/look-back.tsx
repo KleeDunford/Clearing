@@ -38,10 +38,9 @@ export function WriteLookBack({
 }) {
   const book = useLookBack(date);
   const { step } = book;
+  const data = useData();
   const when = useWhen(date);
   const [leaving, setLeaving] = useState(false);
-
-  const data = useData();
 
   const page = () => {
     if (step === "done") {
@@ -88,6 +87,7 @@ export function WriteLookBack({
           label={nav.leave.leave}
           kind="quiet"
           onPress={() => {
+            setLeaving(false);
             book.discard();
             onLeave();
           }}

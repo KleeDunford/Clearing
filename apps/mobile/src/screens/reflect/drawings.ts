@@ -6,17 +6,13 @@ import type { Reflection } from "@clearing/core";
 import type { Drawing } from "@/components/art";
 import { oval } from "@/components/art/ink";
 
-const cloud =
-  (x: number, y: number) =>
-  ([dx, dy]: readonly [number, number]) =>
-    `${x + dx} ${y + dy}`;
-const CLOUD = [
-  [0, 0], [-12, -3], [-15, -15], [-5, -23], [4, -23], [6, -38], [20, -46], [34, -42], [41, -32],
-  [54, -36], [66, -28], [67, -17], [77, -15], [80, -4], [70, 0],
-] as const; // prettier-ignore
+const CLOUD =
+  "0 0 -12 -3 -15 -15 -5 -23 4 -23 6 -38 20 -46 34 -42 41 -32 54 -36 66 -28 67 -17 77 -15 80 -4 70 0";
 /** A cloud with its flat underside starting at this point. */
-const cloudAt = (x: number, y: number) =>
-  `M${cloud(x, y)(CLOUD[0])}R${CLOUD.slice(1).map(cloud(x, y)).join(" ")}Z`;
+const cloudAt = (x: number, y: number) => {
+  const [first, second, ...rest] = CLOUD.split(" ").map((n, i) => Number(n) + (i % 2 ? y : x));
+  return `M${first} ${second}R${rest.join(" ")}Z`;
+};
 
 /** A day is like weather: nobody's fault, and never the same for long. */
 export const weather: Record<NonNullable<Reflection["dayRating"]>, Drawing> = {
