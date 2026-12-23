@@ -30,6 +30,7 @@ export function MaybeFixed({
     marked && marked.for === answer && safetyOf(data).answers[marked.item] === "ok" ? marked : null;
   useSay(done && words.fixedNote);
   const offer = useReveal(!!item);
+  const after = useReveal(!!done);
 
   const mark = (which: SafetyItem, at: number | null) => {
     tap(at ? "done" : "choice");
@@ -47,7 +48,7 @@ export function MaybeFixed({
 
   if (item)
     return (
-      <View ref={offer} style={styles.offer}>
+      <View key="offer" ref={offer} style={styles.offer}>
         <Button
           kind="secondary"
           icon="check"
@@ -58,7 +59,7 @@ export function MaybeFixed({
     );
   if (!done) return null;
   return (
-    <View style={styles.offer}>
+    <View key="done" ref={after} style={styles.offer}>
       <View style={styles.fixed}>
         <Icon name="check-circle" color={color.brand} />
         <T as="strong" tone="brand" style={styles.shrink}>

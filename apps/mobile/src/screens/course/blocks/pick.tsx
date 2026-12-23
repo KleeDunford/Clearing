@@ -1,6 +1,7 @@
 import { lessonWords } from "@clearing/content/learn";
 import { whenItComesIn } from "@clearing/core";
 import type { Data, DateKey, Place } from "@clearing/core";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { ChoiceList, Chips, T, TickList, useReveal, useSay } from "@/components";
 import { Enter } from "@/components/motion";
@@ -30,7 +31,10 @@ export function Pick(props: PickProps) {
   const { block, value, told, onChange } = props;
   const data = useData();
   const today = useToday();
+  const [before] = useState(value);
   if (block.savesTo === "profile.firstRoom") return <RoomPick {...props} />;
+  // What they said another day is only shown. An answer they give now is answered.
+  const said = told && value === before ? undefined : replyTo(block, value, data, today);
   const one = asText(value);
   const safety =
     block.savesTo === "safety.paths" || block.savesTo === "safety.alarms" ? block.savesTo : null;
@@ -55,7 +59,7 @@ export function Pick(props: PickProps) {
           label={block.question}
         />
       )}
-      <Reply text={replyTo(block, value, data, today)} />
+      <Reply text={said} />
       {safety ? <MaybeFixed savesTo={safety} answer={one} /> : null}
     </View>
   );

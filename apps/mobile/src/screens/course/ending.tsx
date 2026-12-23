@@ -5,8 +5,8 @@ import { courseOrder, isEvening, journalDateFor, nextLesson } from "@clearing/co
 import { useRouter } from "expo-router";
 import { Flow, T } from "@/components";
 import { Plate } from "@/components/art";
-import { Settle } from "@/components/motion";
 import { useData, useNow } from "@/data";
+import { usePicture } from "./picture";
 
 const words = lessonWords.ending;
 const LOOK_BACK = "/reflect/today";
@@ -24,8 +24,19 @@ export function Ending({ day, onDone }: { day: CourseDay; onDone: () => void }) 
   // They have been offered it already if it was this lesson's own tool.
   const offered = day.cards.at(-1)!.blocks.some((b) => b.type === "tool" && b.route === LOOK_BACK);
   const offer = lookBack && !offered && isEvening(data, now);
-  const tonight = lookBack && !offer ? <T>{words.tonight}</T> : null;
+  const tonight = lookBack && !offer ? words.tonight : null;
   const done = { label: words.done, onPress: onDone };
+
+  const title = next
+    ? tomorrow.title
+    : finished.title(courseOrder(data, days, day.audience).length);
+  const lines = next
+    ? [day.closing, tonight, tomorrow.detail(next.title)]
+    : [day.closing, words.stay, tonight];
+  const blocks = lines
+    .filter((text) => text !== null)
+    .map((text) => ({ type: "text", text }) as const);
+  const picture = usePicture()(title, blocks, offer ? 2 : 1);
 
   return (
     <Flow
@@ -33,16 +44,14 @@ export function Ending({ day, onDone }: { day: CourseDay; onDone: () => void }) 
       progress={{ at: day.cards.length, of: day.cards.length }}
       onClose={onDone}
       over={day.title}
-      title={next ? tomorrow.title : finished.title(courseOrder(data, days, day.audience).length)}
+      title={title}
       next={offer ? { label: words.lookBack, onPress: () => router.replace(LOOK_BACK) } : done}
       skip={offer ? done : undefined}
     >
-      <Settle>
-        <Plate name={next ? "cup" : "seedling"} />
-      </Settle>
-      <T>{day.closing}</T>
-      {next ? tonight : <T>{words.stay}</T>}
-      {next ? <T>{tomorrow.detail(next.title)}</T> : tonight}
+      {picture ? <Plate name={next ? "cup" : "seedling"} height={picture} /> : null}
+      {blocks.map(({ text }) => (
+        <T key={text}>{text}</T>
+      ))}
     </Flow>
   );
 }

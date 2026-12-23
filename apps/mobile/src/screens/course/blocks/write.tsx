@@ -88,31 +88,34 @@ function Already({ data, block }: { data: Data; block: Block<"write"> }) {
 export function TwoSides({ block, value, onChange }: Props<Block<"twoSides">>) {
   const wide = useWindowDimensions().width >= 620;
   const [left = "", right = ""] = asList(value);
+  const sides = [
+    { label: block.left, text: left, change: (text: string) => onChange([text, right]) },
+    { label: block.right, text: right, change: (text: string) => onChange([left, text]) },
+  ];
+  const fields = sides.map(({ label, text, change }) => (
+    <View key={label} style={[styles.known, wide && styles.side]}>
+      {wide ? null : <Question>{label}</Question>}
+      <Field ruled asked label={label} value={text} onChangeText={change} />
+    </View>
+  ));
   return (
     <View style={styles.wrap}>
       {block.help ? <T tone="inkSoft">{block.help}</T> : null}
-      <View style={[styles.sides, wide && styles.wide]}>
-        <View style={[styles.known, wide && styles.side]}>
-          <Question>{block.left}</Question>
-          <Field
-            ruled
-            asked
-            label={block.left}
-            value={left}
-            onChangeText={(text) => onChange([text, right])}
-          />
+      {wide ? (
+        <View style={styles.known}>
+          {/* In a row of their own, so that both pages start at the same height. */}
+          <View style={[styles.beside, styles.labels]}>
+            {sides.map(({ label }) => (
+              <View key={label} style={styles.side}>
+                <Question>{label}</Question>
+              </View>
+            ))}
+          </View>
+          <View style={styles.beside}>{fields}</View>
         </View>
-        <View style={[styles.known, wide && styles.side]}>
-          <Question>{block.right}</Question>
-          <Field
-            ruled
-            asked
-            label={block.right}
-            value={right}
-            onChangeText={(text) => onChange([left, text])}
-          />
-        </View>
-      </View>
+      ) : (
+        <View style={styles.sides}>{fields}</View>
+      )}
     </View>
   );
 }
@@ -124,6 +127,7 @@ const styles = StyleSheet.create({
   change: { alignSelf: "flex-start", paddingHorizontal: 0 },
   wrap: { gap: space.m },
   sides: { gap: gap.group },
-  wide: { flexDirection: "row" },
+  beside: { flexDirection: "row", gap: gap.group },
+  labels: { alignItems: "flex-end" },
   side: { flex: 1 },
 });

@@ -26,10 +26,12 @@ export function useLesson(day: CourseDay) {
   });
   const [index, setIndex] = useState(opened.index);
   const [answers, setAnswers] = useState(opened.answers);
+  const [told, setTold] = useState(opened.told);
   const [finished, setFinished] = useState(false);
 
   // Only what they touched is saved. A box that came filled in and was left alone changes nothing.
   const touched = useRef<LessonAnswers>({});
+  const changed = useRef(new Set<string>());
   const place = useRef(opened.index);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -49,6 +51,7 @@ export function useLesson(day: CourseDay) {
       if (Object.keys(given).length) keep(given);
     };
     const change = (id: string, value: Answer) => {
+      changed.current.add(id);
       touched.current = { ...touched.current, [id]: value };
       setAnswers((all) => ({ ...all, [id]: value }));
     };
@@ -67,6 +70,8 @@ export function useLesson(day: CourseDay) {
       goTo(card: number) {
         place.current = card;
         setIndex(card);
+        // What they changed is their answer from here on, and no longer what the app knew.
+        setTold((all) => new Set([...all].filter((id) => !changed.current.has(id))));
         if (opened.rereading) save();
         else keep(take());
       },
@@ -91,6 +96,5 @@ export function useLesson(day: CourseDay) {
     };
   }, [actions]);
 
-  const { told, rereading } = opened;
-  return { index, answers, told, finished, rereading, ...actions };
+  return { index, answers, told, finished, rereading: opened.rereading, ...actions };
 }
