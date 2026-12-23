@@ -58,7 +58,7 @@ The principles themselves (P1 to P13 in `docs/build/BRIEF.md`) come from Kody's 
 | D23  | B14 | Visitors sometimes **offer** a thing. "No, thank you" is met as warmly as yes. It is gentle practice at not taking, and it could also feed collecting. | No offers.                                         | Easy: one number.                     |
 | D24  |     | A few stories are sad. The traveler's is about his wife's coat, and the otter's is about her mother.                                                   | Lighter stories only.                              | Medium: new text for two of the nine. |
 | D25  |     | One new part of a story each evening. Someone who looks back every night hears them all in about 11 weeks.                                             | Add a visitor later, or a second round of stories. | Medium for each visitor.              |
-| D26  |     | Prices, milestones and how often visitors come were tried on invented people only ([the numbers](../design/glade-rules.md)).                           |                                                    | Easy: one table.                      |
+| D26  |     | Prices, gifts, the tin of 20 seeds and how often visitors come were tried on invented people only ([the numbers](../design/glade-rules.md)).           |                                                    | Easy: one table.                      |
 
 ## Safety: read these with an expert
 
@@ -88,7 +88,7 @@ Each one is labeled as a guess in the code.
 | D35  | **Sorting** starts with two minutes, then ten. It goes from trash to keepsakes, one step harder after two calm endings (4 or less of 10), and one step easier after a very hard one (8 or more).  | Easy         |
 | D36  | **The Pause** says "you need it" only with a use for it within a month, a place for it, and none like it at home. Two answers against say "you don't". The person can always change it.           | Easy         |
 | D37  | **A Maybe box** waits 30 days. **"Wait"** on a Pause suggests tomorrow.                                                                                                                           | Easy         |
-| D38  | **Patterns** shows a chart after 3 rated sessions, 5 days with a feeling or a reason, or 8 days for times and places.                                                                             | Easy         |
+| D38  | **Patterns** says something when it clearly stands out: 3 rated sessions, 5 days with a feeling or a reason, 8 days for times and places, and 3 weeks of notes to name a weekday.                 | Easy         |
 | D39  | **Needing it less.** After about 20 look-backs in 28 days the app offers fewer reminders, and later a shorter look-back or the next habit. It doesn't offer this in a month when things are hard. | Easy         |
 | D40  | **The first monthly check** comes after 7 days, then every 28.                                                                                                                                    | Easy         |
 

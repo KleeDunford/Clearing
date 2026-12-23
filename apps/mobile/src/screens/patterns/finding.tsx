@@ -68,8 +68,8 @@ function leadsTo(f: Found): { icon: IconName; href: Href } {
   }
 }
 
-/** The most rows a small drawing holds: enough to see the longest beside the next ones. */
-const ROWS = 4;
+/** The most rows a small drawing holds, and the least: one bar by itself compares with nothing. */
+const ROWS = { most: 4, least: 2 };
 
 function Drawing({ finding: f }: { finding: Exclude<Found, { code: "helped" }> }) {
   const { label, said } = words;
@@ -169,7 +169,9 @@ function Counted<K extends string>({
   label: (key: K) => string;
   all?: boolean;
 }) {
-  const shown = all ? counts : counts.filter((c) => c.count > 0).slice(0, ROWS);
+  const shown = all
+    ? counts
+    : counts.filter((c, i) => c.count > 0 || i < ROWS.least).slice(0, ROWS.most);
   return (
     <Chart
       rows={shown.map((c) => words.said.days(label(c.key), c.count))}
