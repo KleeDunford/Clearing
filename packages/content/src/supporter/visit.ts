@@ -97,5 +97,4 @@ export const visitWords = {
     putDown: "What I’m leaving at home",
     done: "Put it on one page",
   },
-  saved: "Saved.",
 };

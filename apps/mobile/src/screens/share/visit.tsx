@@ -121,6 +121,10 @@ function Write({ start, onDone }: { start: VisitPage; onDone: () => void }) {
     },
     [],
   );
+  const finish = () => {
+    save();
+    onDone();
+  };
   // Leaving by any door keeps what was typed, and so does putting the phone down.
   useEffect(() => {
     const away = AppState.addEventListener("change", (state) => state !== "active" && save());
@@ -134,16 +138,9 @@ function Write({ start, onDone }: { start: VisitPage; onDone: () => void }) {
     <Screen
       title={ask.title}
       lede={ask.lede}
-      back
-      footer={
-        <Button
-          label={ask.done}
-          onPress={() => {
-            save();
-            onDone();
-          }}
-        />
-      }
+      // Opened from their page, so that's where back goes.
+      back={hasVisitPage(start) ? finish : true}
+      footer={<Button label={ask.done} onPress={finish} />}
     >
       <Groups>
         <Field
