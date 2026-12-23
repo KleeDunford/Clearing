@@ -32,8 +32,14 @@ export function useSortSession(first: SortDraft, onLeave: () => void) {
   const [draft, setDraft] = useState(first);
   const [saved, setSaved] = useState(false);
   const [reward, setReward] = useState("");
-  /** For the times the screen goes away without asking: a swipe, or the phone closing the app. */
-  const latest = useRef({ draft, over: false });
+  /**
+   * For the times the screen goes away without asking: a swipe, or the phone closing the app.
+   * "changed" is a saved session they went back into and wrote on.
+   */
+  const latest = useRef<{ draft: SortDraft; is: "open" | "saved" | "changed" | "left" }>({
+    draft,
+    is: "open",
+  });
 
   const show = (next: SortDraft) => {
     latest.current.draft = next;
@@ -43,7 +49,7 @@ export function useSortSession(first: SortDraft, onLeave: () => void) {
   const save = (next: SortDraft) => {
     const before = store.getData();
     void commit([...saveSort(before, next, now()), ...dropDraft(before, "sort")]);
-    latest.current.over = true;
+    latest.current.is = "saved";
     if (saved) return;
     setSaved(true);
     setReward(rewardLine(rewardSummary(before, store.getData())));
@@ -59,7 +65,10 @@ export function useSortSession(first: SortDraft, onLeave: () => void) {
 
   useEffect(() => {
     const place = latest.current;
-    const keepPlace = () => !place.over && hasBegun(place.draft) && keep(place.draft);
+    const keepPlace = () => {
+      if (place.is === "changed") void commit(saveSort(store.getData(), place.draft, now()));
+      if (place.is === "open" && hasBegun(place.draft)) keep(place.draft);
+    };
     // The timer goes on counting while the phone is in a pocket, so it is kept running here.
     const sub = AppState.addEventListener("change", (state) => state !== "active" && keepPlace());
     return () => {
@@ -70,14 +79,17 @@ export function useSortSession(first: SortDraft, onLeave: () => void) {
   }, []);
 
   const leave = useCallback(() => {
-    latest.current.over = true;
+    latest.current.is = "left";
     onLeave();
   }, [onLeave]);
 
   return {
     step: {
       draft,
-      edit: (patch) => show({ ...draft, ...patch }),
+      edit: (patch) => {
+        if (saved) latest.current.is = "changed";
+        show({ ...draft, ...patch });
+      },
       move,
       reward,
       leave,

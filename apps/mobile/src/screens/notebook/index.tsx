@@ -1,8 +1,11 @@
 import { useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { store } from "@/data";
 import { FrontPage } from "./front-page";
 import { MemoryForm } from "./memory-form";
 import { PartPage } from "./part-page";
 import { isPart } from "./parts";
+import type { OwnPart } from "./parts";
 import { WordsForm } from "./words-form";
 
 /**
@@ -14,5 +17,15 @@ export function NotebookScreen() {
   const { part, entry } = useLocalSearchParams<{ part?: string; entry?: string }>();
   if (!isPart(part)) return <FrontPage />;
   if (!entry || part === "thankYous") return <PartPage part={part} />;
-  return part === "memories" ? <MemoryForm id={entry} /> : <WordsForm id={entry} kind={part} />;
+  return <Entry key={entry} part={part} id={entry} />;
+}
+
+/** A link to an entry that was taken out, or is on another device, opens the pages instead. */
+function Entry({ part, id }: { part: OwnPart; id: string }) {
+  const [known] = useState(() => {
+    const { memories, ownWords } = store.getData();
+    return id === "new" || id in (part === "memories" ? memories : ownWords);
+  });
+  if (!known) return <PartPage part={part} />;
+  return part === "memories" ? <MemoryForm id={id} /> : <WordsForm id={id} kind={part} />;
 }

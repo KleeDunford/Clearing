@@ -70,14 +70,19 @@ export function WordsForm({ id, kind }: { id: Id; kind: OwnWords["kind"] }) {
   );
 }
 
-/** Tapping one writes it in the box, to keep or to change. */
+/** The ones they haven't made theirs yet. Tapping one writes it in the box, to keep or to change. */
 function Ideas({ onPick }: { onPick: (text: string) => void }) {
   const { color } = useTheme();
   const { ideas, ideasLabel } = notebookWords.rule;
+  const [left] = useState(() => {
+    const made = Object.values(store.getData().ownWords).map((rule) => rule.text);
+    return ideas.filter((idea) => !made.includes(idea));
+  });
+  if (!left.length) return null;
   return (
     <View>
       <T as="label">{ideasLabel}</T>
-      {ideas.map((idea) => (
+      {left.map((idea) => (
         <Tap
           key={idea}
           onPress={() => onPick(idea)}

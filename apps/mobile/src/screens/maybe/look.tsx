@@ -21,10 +21,13 @@ type Step = "needed" | "next" | "finish";
 export function Look({
   box,
   onChange,
+  onBack,
   onLeave,
 }: {
   box: MaybeBox;
   onChange: () => void;
+  /** To the box's own page, when they came from there. */
+  onBack: () => void;
   onLeave: () => void;
 }) {
   const today = useToday();
@@ -57,7 +60,7 @@ export function Look({
       <Flow
         step={step}
         progress={0}
-        onBack={onLeave}
+        onBack={onBack}
         action={{ icon: "edit-2", label: maybeWords.change, onPress: onChange }}
         title={words.title(box.label)}
         help={box.where ? words.where(box.where) : undefined}
@@ -65,7 +68,7 @@ export function Look({
           <>
             {ask(needed)}
             <Button label={flowWords.next} onPress={() => (needed ? go("next") : setAsked(true))} />
-            <Button kind="quiet" label={words.notNow} onPress={onLeave} />
+            <Button kind="quiet" label={words.notNow} onPress={onBack} />
           </>
         }
       >
@@ -100,7 +103,7 @@ export function Look({
       >
         <ChoiceList
           label={words.nextLabel}
-          options={toOptions(nextLabels)}
+          options={toOptions(nextLabels(needed === "yes"))}
           value={next}
           onChange={setNext}
         />

@@ -39,7 +39,12 @@ export function MaybeRevisitScreen({ id }: { id: string }) {
       {view === "change" ? (
         <BoxForm box={box} onSaved={(b) => setView(start(b))} onLeave={() => setView(start(box))} />
       ) : view === "look" ? (
-        <Look box={box} onChange={() => setView("change")} onLeave={leave} />
+        <Look
+          box={box}
+          onChange={() => setView("change")}
+          onBack={() => (due(box) ? leave() : setView("page"))}
+          onLeave={leave}
+        />
       ) : (
         <BoxPage
           box={box}

@@ -36,10 +36,8 @@ const confirmDelete = {
 export const notebookWords = {
   title: "Notebook",
   lede: "Things worth keeping that take up no room.",
-  add: "Add",
   edit: "Change it",
   save: "Save",
-  cancel: "Cancel",
   remove: "Take it out",
   /** Under a long list, for the next few. */
   older: "Turn to older pages",
@@ -50,7 +48,7 @@ export const notebookWords = {
     help: "A photo and a sentence can hold what a thing means to you, whether the thing stays or goes.",
     add: "Add a memory",
     itemLabel: "What is it?",
-    itemPlaceholder: "For example, Mom's saucepan",
+    itemPlaceholder: "Such as Mom's teacup",
     sentenceLabel: "One sentence about it",
     sentencePlaceholder: "For example, soup every Sunday, windows steamed up",
     missing: "Add a photo or a few words to save this.",

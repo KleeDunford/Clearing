@@ -1,0 +1,66 @@
+import { addMemory, list } from "@clearing/core";
+import { notebookWords, unsavedWords } from "@clearing/content/notebook";
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import { store } from "@/data";
+import { deletePhoto } from "@/services/photos";
+import { NotebookScreen } from "./index";
+
+const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
+let mockParams: Record<string, string> = {};
+jest.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
+jest.mock("expo-router", () => ({
+  useRouter: () => mockRouter,
+  useLocalSearchParams: () => mockParams,
+  Stack: { Screen: () => null },
+}));
+jest.mock("@/services/photos", () => ({
+  ...jest.requireActual("@/services/photos"),
+  deletePhoto: jest.fn(),
+}));
+
+const { memories, rule, confirmDelete, save } = notebookWords;
+const press = (label: string) => fireEvent.press(screen.getByText(label));
+const at = new Date("2027-01-05T10:00:00").getTime();
+
+beforeEach(async () => {
+  jest.clearAllMocks();
+  await store.erase();
+  const pan = { id: "pan", item: "Mom's saucepan", sentence: "Soup every Sunday.", photoId: "p1" };
+  await store.commit(addMemory(store.getData(), pan, at));
+});
+
+it("writes a rule from an idea, changed to their own words", async () => {
+  mockParams = { part: "rule", entry: "new" };
+  await render(<NotebookScreen />);
+  await press(save);
+  screen.getByText(rule.missing);
+  await press(rule.ideas[1]!);
+  const field = screen.getByLabelText(rule.textLabel);
+  expect(field.props.value).toBe(rule.ideas[1]);
+  await fireEvent.changeText(field, "One comes in, two go out.");
+  await press(save);
+  expect(list(store.getData(), "ownWords")).toMatchObject([
+    { kind: "rule", text: "One comes in, two go out." },
+  ]);
+});
+
+it("asks before a memory or a change is lost, and deletes the photo only with the memory", async () => {
+  mockParams = { part: "memories", entry: "pan" };
+  const shown = await render(<NotebookScreen />);
+  await fireEvent.changeText(screen.getByLabelText(memories.itemLabel), "A saucepan");
+  await fireEvent.press(screen.getByLabelText("Back"));
+  await press(unsavedWords.leave);
+  expect(store.getData().memories.pan).toMatchObject({ item: "Mom's saucepan", photoId: "p1" });
+  expect(deletePhoto).not.toHaveBeenCalled();
+  await shown.unmount();
+
+  await render(<NotebookScreen />);
+  await press(notebookWords.remove);
+  screen.getByText(memories.confirmDelete.body);
+  const buttons = screen.getAllByText(confirmDelete.yes);
+  await fireEvent.press(buttons[buttons.length - 1]!);
+  expect(store.getData().memories).toEqual({});
+  expect(deletePhoto).toHaveBeenCalledWith("p1");
+});

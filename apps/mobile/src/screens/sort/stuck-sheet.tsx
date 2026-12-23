@@ -68,7 +68,7 @@ export function StuckSheet({
   return (
     <Sheet open={open} onClose={onClose} title={reframeWords.title}>
       <StepSwap stepKey={thought?.key ?? "none"}>
-        {thought ? <OneThought {...thought} /> : <T>{reframeWords.noneFit}</T>}
+        {thought ? <OneThought thought={thought} /> : <T>{reframeWords.noneFit}</T>}
       </StepSwap>
       {thought ? (
         <>
@@ -107,7 +107,7 @@ export function StuckSheet({
   );
 }
 
-function OneThought({ from, title, body }: Thought) {
+function OneThought({ thought: { from, title, body } }: { thought: Thought }) {
   const { textScale } = useTheme();
   const written = {
     fontFamily: font.serifItalic,
