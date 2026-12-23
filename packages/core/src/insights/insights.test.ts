@@ -1,8 +1,9 @@
 import {
   feelingsAround,
+  findings,
   guessVsReal,
   headline,
-  practiceOverTime,
+  howItEased,
   roomsOverTime,
   whatHelped,
   whatPulls,
@@ -11,7 +12,7 @@ import {
 import { standsOut } from "./pattern";
 import { applyChanges, emptyData, put } from "../data";
 import { rateRoom, addRoom } from "../rooms";
-import { addDays, weekdayOf } from "../time";
+import { addDays } from "../time";
 import type { Change, Data, DateKey, PauseRecord, Reflection, SortSession } from "../types";
 
 const TODAY = "2027-03-20"; // a Saturday
@@ -117,11 +118,20 @@ describe("the guess and what happened", () => {
     expect(guessVsReal(d)).toMatchObject({
       ready: true,
       easier: 1,
-      same: 1,
       harder: 1,
       averageGap: 0.3,
-      averageFall: null,
     });
+  });
+
+  test("how it eased needs no guess, and everything is about the last six", () => {
+    const d = having(
+      ...Array.from({ length: 9 }, (_, i) =>
+        sort(ago(20 - i), { predicted: null, peak: i < 3 ? 9 : 5, end: i % 2 ? 5 : 3 }),
+      ),
+    );
+    expect(guessVsReal(d)).toMatchObject({ ready: false, have: 0 });
+    expect(howItEased(d)).toMatchObject({ ready: true, eased: 3, averageFall: 1 });
+    expect(howItEased(having(sort(ago(1), { end: null })))).toMatchObject({ have: 0 });
   });
 });
 
@@ -130,44 +140,57 @@ describe("when things come in", () => {
     const busy = Array.from({ length: 10 }, () => pause(ago(0)));
     const one = whenItComesIn(having(...busy), TODAY);
     expect(one.place).toEqual({ ready: false, unit: "placeDays", have: 1, need: 8 });
-    const spread = [1, 2, 3, 4, 5, 6, 8].map((i) => pause(ago(i)));
-    const { weekday, route } = whenItComesIn(having(...busy, ...spread), TODAY);
+    const spread = [1, 2, 3, 4, 5, 8, 15].map((i) => pause(ago(i)));
+    const { weekday } = whenItComesIn(having(...busy, ...spread), TODAY);
     expect(weekday).toMatchObject({ ready: true, known: 8, top: null });
-    expect(route).toMatchObject({ counts: [{ key: "bought", count: 8 }] });
   });
 
-  test("place and time come from Pauses, and days without them are counted as missing", () => {
+  test("place and time come from Pauses, and a day that doesn't say isn't guessed at", () => {
     const pauses = Array.from({ length: 8 }, (_, i) =>
-      pause(ago(i * 7), i < 6 ? {} : { place: "online" }, i < 6 ? "10:00" : "20:00"),
+      pause(ago(i * 7), i < 7 ? {} : { place: "online" }, i < 7 ? "10:00" : "20:00"),
     );
     const d = having(
       ...pauses,
       pause(ago(4), { placeSkipped: true }),
       lookBack(ago(3), { cameIn: [thing(), thing()] }),
       lookBack(ago(2), { urgesRidden: 1 }),
+      lookBack(ago(1)),
     );
-    const { place, dayPart, weekday, route } = whenItComesIn(d, TODAY);
-    expect(place).toMatchObject({ ready: true, known: 8, missing: 3, top: "thrift" });
-    expect(dayPart).toMatchObject({ ready: true, known: 9, missing: 2, top: "morning" });
-    expect(weekday).toMatchObject({ ready: true, known: 11, missing: 0, top: 6 });
-    // No place means the route was never asked, so it isn't called "bought".
-    expect(route).toMatchObject({
-      known: 9,
-      missing: 2,
-      counts: [
-        { key: "bought", count: 8 },
-        { key: "free", count: 1 },
-      ],
+    const { place, dayPart, weekday } = whenItComesIn(d, TODAY);
+    expect(place).toMatchObject({ ready: true, known: 8, top: "thrift" });
+    expect(dayPart).toMatchObject({ ready: true, known: 9, top: "morning" });
+    expect(weekday).toMatchObject({ ready: true, known: 11, top: 6 });
+  });
+
+  test("a weekday waits for three weeks of notes", () => {
+    const d = having(...Array.from({ length: 12 }, (_, i) => pause(ago(i + 1))));
+    expect(whenItComesIn(d, TODAY).weekday).toEqual({
+      ready: false,
+      unit: "weeks",
+      have: 2,
+      need: 3,
     });
   });
 
+  test("someone who mostly writes on Saturdays isn't told it is Saturdays", () => {
+    // Tempted on four of eight Saturdays, and on half of the few other days they wrote about.
+    const d = having(
+      ...Array.from({ length: 12 }, (_, i) => (i % 2 ? lookBack(ago(i * 7)) : pause(ago(i * 7)))),
+      pause(ago(3)),
+      lookBack(ago(10)),
+      pause(ago(19)),
+      lookBack(ago(26)),
+    );
+    expect(whenItComesIn(d, TODAY).weekday).toMatchObject({ ready: true, known: 8, top: null });
+  });
+
   test("a pause at 1 am belongs to the evening before, and to the night", () => {
-    const late = [0, 1, 2, 3, 4, 5, 6, 7].map((i) =>
+    const late = [0, 1, 2, 3, 4, 5, 7, 14].map((i) =>
       pause(ago(i), { createdAt: at(ago(i - 1), "01:00") }),
     );
     const { dayPart, weekday } = whenItComesIn(having(...late), TODAY);
     expect(dayPart).toMatchObject({ top: "night" });
-    expect(weekday).toMatchObject({ counts: { 6: { key: 6, count: 2 } } });
+    expect(weekday).toMatchObject({ counts: { 6: { key: 6, count: 3 } } });
   });
 
   test("somewhere else is not a place that stands out", () => {
@@ -188,9 +211,12 @@ describe("when things come in", () => {
 
   test("a near tie has no leader", () => {
     const of = (...counts: number[]) => standsOut(counts.map((count, key) => ({ key, count })));
-    expect(of(4, 3)).toBeNull();
-    expect(of(2)).toBeNull();
-    expect(of(1, 5, 2)).toBe(1);
+    expect(of(3, 1)).toBeNull();
+    expect(of(3)).toBeNull();
+    expect(of(6, 4)).toBeNull();
+    expect(of(8, 5)).toBeNull();
+    expect(of(4)).toBe(0);
+    expect(of(1, 8, 3)).toBe(1);
     expect(of()).toBeNull();
   });
 });
@@ -201,18 +227,12 @@ test("beliefs are counted once a day, however often they are stored", () => {
     lookBack(ago(i), { beliefs: i === 1 ? ["responsibility", "memory"] : ["responsibility"] }),
   ]);
   const d = having(...days, sort(ago(60), { beliefs: ["control"] }));
-  expect(whatPulls(d, TODAY, 30)).toMatchObject({
+  expect(whatPulls(d, TODAY)).toMatchObject({
     ready: true,
-    days: 5,
+    days: 6,
     top: "responsibility",
-    counts: [
-      { key: "responsibility", count: 5 },
-      { key: "memory", count: 1 },
-      { count: 0 },
-      { count: 0 },
-    ],
+    counts: [{ key: "responsibility", count: 5 }, { count: 1 }, { count: 1 }, { count: 0 }],
   });
-  expect(whatPulls(d, TODAY, 90)).toMatchObject({ days: 6 });
 });
 
 test("reframes that helped are listed most often first", () => {
@@ -252,18 +272,6 @@ test("a day they left something behind is a day something tempted them", () => {
   expect(feelingsAround(d, TODAY)).toMatchObject({ ready: true, days: 5, otherDays: 1 });
 });
 
-test("weeks without practice are not in the answer at all", () => {
-  const d = having(lookBack(ago(0)), pause(ago(1)), sort(ago(30)), lookBack(ago(90)));
-  const p = practiceOverTime(d);
-  expect(p).toMatchObject({ ready: true, total: 3 });
-  expect(p.ready && p.weeks.map((w) => [w.lookBacks, w.practice])).toEqual([
-    [1, 0],
-    [0, 1],
-    [1, 1],
-  ]);
-  expect(p.ready && p.weeks.every((w) => weekdayOf(w.start) === 0)).toBe(true);
-});
-
 test("a room's line needs three ratings; its latest is there from the first", () => {
   let d = having(
     ...addRoom(
@@ -277,29 +285,89 @@ test("a room's line needs three ratings; its latest is there from the first", ()
   expect(roomsOverTime(d)[0]).toMatchObject({ latest: 2, line: { ready: false, have: 2 } });
   d = applyChanges(d, rateRoom(d, "r", 3, "", at(ago(6))));
   expect(roomsOverTime(d)[0]!.line).toMatchObject({ ready: true, from: 2, to: 3 });
-  expect(headline(d, TODAY)).toEqual([{ code: "roomBetter", roomId: "r", from: 2, to: 3 }]);
+  const better = { code: "roomBetter", roomId: "r", from: 2, to: 3, uses: [2, 2, 3] };
+  expect(findings(d, TODAY)).toEqual([better]);
+  expect(findings(d, addDays(TODAY, 40))).toEqual([]);
 });
 
-describe("the headline", () => {
-  test("says nothing until something is ready", () => {
-    expect(headline(emptyData(), TODAY)).toEqual([]);
-    expect(headline(having(sort(ago(1)), pause(ago(1))), TODAY)).toEqual([]);
+describe("what is worth saying", () => {
+  const codes = (d: Data, today = TODAY) => findings(d, today).map((f) => f.code);
+
+  test("nothing, until something is ready", () => {
+    expect(findings(emptyData(), TODAY)).toEqual([]);
+    expect(findings(having(sort(ago(1)), pause(ago(1))), TODAY)).toEqual([]);
   });
 
-  test("one thing they can do, one thing to notice, and today's weekday comes first", () => {
+  test("one of each kind first, and today's weekday before the place", () => {
     const d = having(
       ...[1, 2, 3].map((i) => sort(ago(i))),
-      ...Array.from({ length: 8 }, (_, i) => pause(ago(i * 7))),
+      ...Array.from({ length: 8 }, (_, i) => pause(ago(i * 7), { beliefs: ["control"] })),
     );
-    expect(headline(d, TODAY)).toEqual([
-      { code: "easier", easier: 3, of: 3 },
-      { code: "weekday", weekday: 6, isToday: true },
-    ]);
-    expect(headline(d, addDays(TODAY, 1))[1]).toEqual({ code: "place", place: "thrift" });
+    expect(codes(d)).toEqual(["easier", "weekday", "belief", "eased", "place", "dayPart"]);
+    expect(findings(d, TODAY)[1]).toMatchObject({ weekday: 6, isToday: true });
+    expect(codes(d, addDays(TODAY, 1)).slice(0, 2)).toEqual(["easier", "place"]);
+    expect(headline(d, TODAY)).toEqual(findings(d, TODAY).slice(0, 2));
   });
 
-  test("when guesses were too hopeful, it says nothing false", () => {
+  test("when guesses were too hopeful it says so, after how it eased", () => {
     const d = having(...[1, 2, 3].map((i) => sort(ago(i), { predicted: 2, peak: 6, end: 2 })));
-    expect(headline(d, TODAY)[0]).toEqual({ code: "falls", by: 4 });
+    expect(findings(d, TODAY)).toMatchObject([
+      { code: "eased", times: 3, by: 4 },
+      { code: "harder", times: 3, by: 4 },
+    ]);
+  });
+
+  test("two of three times is not yet a pattern", () => {
+    const d = having(
+      ...[1, 2, 3].map((i) => sort(ago(i), { predicted: i < 3 ? 8 : 3, peak: 4, end: null })),
+    );
+    expect(findings(d, TODAY)).toEqual([]);
+  });
+});
+
+describe("notes with no pattern in them", () => {
+  /** The same chances every time, without a clock or a die: a small mixing function. */
+  const chance = (seed: number) => {
+    const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  const LIVES = 200;
+  const named = (life: (seed: number) => Change[], code: string) => {
+    let times = 0;
+    for (let i = 0; i < LIVES; i++)
+      if (findings(having(...life(i * 1000)), TODAY).some((f) => f.code === code)) times++;
+    return times / LIVES;
+  };
+  const days = Array.from({ length: 84 }, (_, i) => i);
+
+  test.each([0.25, 0.5, 0.75])("tempted on any day alike (%d): seldom a weekday", (often) => {
+    const every = (s: number) =>
+      days.map((i) =>
+        chance(s + i) < often ? lookBack(ago(i), { urgesRidden: 1 }) : lookBack(ago(i)),
+      );
+    const onlyThen = (s: number) =>
+      days.flatMap((i) => (chance(s + i) < often ? [pause(ago(i))] : []));
+    expect(named(every, "weekday")).toBeLessThan(0.05);
+    expect(named(onlyThen, "weekday")).toBeLessThan(0.07);
+  });
+
+  test("a feeling that has nothing to do with it is seldom named", () => {
+    const feelings = ["tired", "lonely", "calm", "sad"] as const;
+    const life = (s: number) =>
+      days.map((i) =>
+        lookBack(ago(i), {
+          urgesRidden: chance(s + i) < 0.4 ? 1 : 0,
+          feelings: [feelings[Math.floor(chance(s + i + 500) * 4)]!],
+        }),
+      );
+    expect(named(life, "feeling")).toBeLessThan(0.07);
+  });
+
+  test("and a real one is found: tempted on most Saturdays, seldom else", () => {
+    const life = (s: number) =>
+      days.map((i) =>
+        lookBack(ago(i), { urgesRidden: chance(s + i) < (i % 7 ? 0.2 : 0.85) ? 1 : 0 }),
+      );
+    expect(named(life, "weekday")).toBeGreaterThan(0.6);
   });
 });
