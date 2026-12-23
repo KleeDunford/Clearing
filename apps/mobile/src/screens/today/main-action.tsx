@@ -48,16 +48,18 @@ export function MainAction({
   return (
     <Enter key={action.kind === "letGo" ? action.sortId : action.kind}>
       <Card style={[styles.card, tight && styles.tight]}>
-        <View style={styles.top}>
-          <View style={[styles.words, styles.beside]}>
-            {label ? (
-              <T as="label" tone="brand">
-                {label}
-              </T>
-            ) : null}
-            <T as="heading">{title}</T>
+        <View style={styles.words}>
+          {label ? (
+            <T as="label" tone="brand">
+              {label}
+            </T>
+          ) : null}
+          <View style={styles.top}>
+            <T as="heading" style={styles.title}>
+              {title}
+            </T>
+            {drawn && <Spot name={drawingFor(action)} size={84} />}
           </View>
-          {drawn && <Spot name={drawingFor(action)} size={84} />}
         </View>
         {/* A safety step is never cut short. With no room for all of it, it's read on its own page. */}
         {tight && label ? null : <T tone="inkSoft">{detail}</T>}
@@ -80,7 +82,7 @@ const styles = StyleSheet.create({
   card: { gap: space.l },
   tight: { gap: space.m },
   top: { flexDirection: "row", alignItems: "center", gap: space.m },
-  beside: { flex: 1 },
+  title: { flex: 1 },
   words: { gap: space.xs },
   rest: { alignItems: "center", gap: space.m, paddingVertical: space.s },
 });
