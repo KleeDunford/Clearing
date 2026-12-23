@@ -1,13 +1,13 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { Icon, T, Tap } from "@/components";
+import { chosenLook, T, Tap, Tick, useGroupKeys } from "@/components";
 import { radius, size, space, useTheme } from "@/theme";
 
 /** Three side by side need about this much room at the regular text size. */
 const ROOM = 330;
 
-/** Pick one from a few, each with a small picture of what it does. */
+/** Pick one from a few, each with a small picture of what it does. `label` is read out. */
 export function Tiles<V extends string>({
   label,
   options,
@@ -25,10 +25,11 @@ export function Tiles<V extends string>({
   // The width of a plain screen, until the real one is known.
   const [width, setWidth] = useState(Math.min(useWindowDimensions().width - 44, size.page));
   const across = width / textScale >= ROOM;
+  const group = useGroupKeys();
   return (
-    <View style={styles.wrap} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-      <T as="label">{label}</T>
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       <View
+        ref={group}
         accessibilityRole="radiogroup"
         accessibilityLabel={label}
         style={[styles.tiles, across && styles.across]}
@@ -43,23 +44,14 @@ export function Tiles<V extends string>({
               accessibilityState={{ checked: on }}
               aria-checked={on}
               accessibilityLabel={o.label}
-              style={[
-                styles.tile,
-                across ? styles.tall : styles.wide,
-                {
-                  backgroundColor: on ? color.brandWash : color.card,
-                  borderColor: on ? color.brand : color.lineStrong,
-                },
-              ]}
+              style={[styles.tile, across ? styles.tall : styles.wide, chosenLook(color, on)]}
             >
               <View style={styles.picture}>{picture(o.value)}</View>
               <T as="label" center={across} style={!across && styles.grow}>
                 {o.label}
               </T>
               {/* The room for the tick is always there, so nothing moves when it does. */}
-              <View style={[styles.tick, on && { backgroundColor: color.brand }]}>
-                {on && <Icon name="check" size={16} color={color.onBrand} />}
-              </View>
+              <View style={styles.tick}>{on && <Tick />}</View>
             </Tap>
           );
         })}
@@ -69,10 +61,9 @@ export function Tiles<V extends string>({
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: space.s },
   tiles: { gap: space.s },
   across: { flexDirection: "row" },
-  tile: { borderRadius: radius.field, borderWidth: 1.5, alignItems: "center" },
+  tile: { borderRadius: radius.field, alignItems: "center" },
   tall: {
     flex: 1,
     gap: space.s,
@@ -89,11 +80,5 @@ const styles = StyleSheet.create({
   },
   picture: { height: 40, minWidth: 44, alignItems: "center", justifyContent: "center" },
   grow: { flex: 1 },
-  tick: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  tick: { width: 24, height: 24 },
 });

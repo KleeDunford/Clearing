@@ -1,7 +1,7 @@
 import { reminders } from "@clearing/content/settings";
 import { EVERY_DAY } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
-import { Icon, T, Tap } from "@/components";
+import { chosenLook, T, Tap, Tick } from "@/components";
 import { radius, space, useTheme } from "@/theme";
 
 const { days: words } = reminders;
@@ -63,20 +63,13 @@ function Day({
       accessibilityState={{ checked: on }}
       aria-checked={on}
       accessibilityLabel={spoken}
-      style={[
-        styles.day,
-        {
-          minWidth: 60 * textScale,
-          backgroundColor: on ? color.brand : color.card,
-          borderColor: on ? color.brand : color.lineStrong,
-        },
-      ]}
+      style={[styles.day, chosenLook(color, on), { minWidth: 60 * textScale }]}
     >
-      <T as="label" tone={on ? "onBrand" : "ink"} center>
+      <T as="label" center>
         {label}
       </T>
       <View style={[styles.tick, { borderColor: on ? "transparent" : color.lineStrong }]}>
-        {on && <Icon name="check" size={16} color={color.onBrand} />}
+        {on && <Tick size={20} />}
       </View>
     </Tap>
   );
@@ -92,7 +85,6 @@ const styles = StyleSheet.create({
     paddingVertical: space.s,
     paddingHorizontal: 2,
     borderRadius: radius.field,
-    borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
     gap: space.xs,

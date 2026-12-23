@@ -1,33 +1,25 @@
-import { useState } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated from "react-native-reanimated";
-import { Icon, T, Tap } from "@/components";
-import { arrive } from "@/components/motion/timing";
+import { ChoiceMark, T, Tap } from "@/components";
 import { tap } from "@/services/haptics";
-import { motion, space, useTheme } from "@/theme";
+import { space, type, useTheme } from "@/theme";
 
 /**
- * A line on a checklist. Tapping ticks it and tapping again takes the tick away, so a slip of the
- * finger costs nothing. The line stays where it is.
+ * A step on a list. In rooms and on the safety list a tick means one thing: done. Tapping again
+ * takes it away, and the line stays where it is.
  */
 export function CheckRow({
   on,
   label,
   onChange,
-  quietWhenOn,
   last,
 }: {
   on: boolean;
   label: string;
   onChange: (on: boolean) => void;
-  /** For things to do: the words step back once they are done. */
-  quietWhenOn?: boolean;
   last?: boolean;
 }) {
-  const { color, calm } = useTheme();
-  // The tick draws itself in when it is made, not when the page opens.
-  const [touched, setTouched] = useState(false);
+  const { color, textScale } = useTheme();
   return (
     <Tap
       accessibilityRole="checkbox"
@@ -36,30 +28,15 @@ export function CheckRow({
       accessibilityLabel={label}
       haptic={false}
       onPress={() => {
-        tap(on || !quietWhenOn ? "choice" : "done");
-        setTouched(true);
+        tap(on ? "choice" : "done");
         onChange(!on);
       }}
       style={[styles.row, !last && { borderBottomWidth: 1, borderBottomColor: color.line }]}
     >
-      <Animated.View
-        style={[
-          styles.ring,
-          {
-            borderColor: on ? color.brand : color.lineStrong,
-            backgroundColor: on ? color.brand : color.card,
-            transitionProperty: ["backgroundColor", "borderColor"],
-            transitionDuration: calm ? 0 : motion.calm,
-          },
-        ]}
-      >
-        {on && (
-          <Animated.View style={touched && arrive(calm, { scale: 0.4, y: -3, ms: 420 })}>
-            <Icon name="check" size={20} color={color.onBrand} />
-          </Animated.View>
-        )}
-      </Animated.View>
-      <T tone={on && quietWhenOn ? "inkSoft" : "ink"} style={styles.words}>
+      <View style={{ height: type.body.line * textScale, justifyContent: "center" }}>
+        <ChoiceMark kind="any" on={on} />
+      </View>
+      <T tone={on ? "inkSoft" : "ink"} style={styles.words}>
         {label}
       </T>
     </Tap>
@@ -77,13 +54,5 @@ export function CheckList({ label, children }: { label: string; children: ReactN
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: space.m, paddingVertical: space.m, minHeight: 56 },
-  ring: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    borderWidth: 2,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  words: { flex: 1, paddingTop: 1 },
+  words: { flex: 1 },
 });

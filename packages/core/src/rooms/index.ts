@@ -73,6 +73,58 @@ export function stepsInOrder(room: Room): RoomStep[] {
   ];
 }
 
+/** One small area they have begun to sort. */
+export interface StartedArea {
+  /** In their words. Empty when they didn't say. */
+  area: string;
+  /** All the time they gave it so far, over every session. */
+  seconds: number;
+  lastOn: DateKey;
+}
+
+/** What they have begun to sort in a room, latest first. The same area is there once. */
+export function startedIn(data: Data, roomId: Id): StartedArea[] {
+  const areas = new Map<string, StartedArea>();
+  for (const s of list(data, "sorts").reverse()) {
+    if (s.roomId !== roomId || s.firstTry) continue;
+    const area = s.area.trim();
+    const key = area.toLowerCase();
+    const known = areas.get(key);
+    if (known) known.seconds += s.actualSeconds;
+    else areas.set(key, { area, seconds: s.actualSeconds, lastOn: s.journalDate });
+  }
+  return [...areas.values()];
+}
+
+/** Something they wrote about a room: with a rating, or after sorting there. */
+export interface RoomNote {
+  id: string;
+  on: DateKey;
+  text: string;
+  /** What they were sorting. Null for a note about how the room is working. */
+  area: string | null;
+}
+
+/** Every word they wrote about a room, newest first. */
+export function notesIn(data: Data, roomId: Id): RoomNote[] {
+  const rated = ratingsOf(data, roomId).map((r) => ({
+    at: r.createdAt,
+    note: { id: r.id, on: r.journalDate, text: r.note, area: null },
+  }));
+  const sorted = list(data, "sorts")
+    .filter((s) => s.roomId === roomId)
+    .flatMap((s) =>
+      [s.hardest, s.easier].map((text, i) => ({
+        at: s.createdAt,
+        note: { id: `${s.id}:${i}`, on: s.journalDate, text, area: s.area.trim() },
+      })),
+    );
+  return [...rated, ...sorted]
+    .filter(({ note }) => note.text.trim())
+    .sort((a, b) => b.at - a.at)
+    .map(({ note }) => note);
+}
+
 export type RoomChange = "first" | "better" | "same" | "harder";
 
 /** The latest rating against the one before it. Null when the room has never been rated. */
@@ -179,6 +231,12 @@ export function addStep(
   return change(data, roomId, now, (room) => ({
     steps: [...room.steps, { id: step.id, text, safety: step.safety, doneAt: null }],
   }));
+}
+
+/** Puts back a step that was taken off, as it was. */
+export function putStepBack(data: Data, roomId: Id, step: RoomStep, now: Ms): Change[] {
+  if (data.rooms[roomId]?.steps.some((s) => s.id === step.id)) return [];
+  return change(data, roomId, now, (room) => ({ steps: [...room.steps, step] }));
 }
 
 export function removeStep(data: Data, roomId: Id, stepId: Id, now: Ms): Change[] {

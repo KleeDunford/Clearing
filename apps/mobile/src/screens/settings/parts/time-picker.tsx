@@ -1,6 +1,6 @@
 import { clockLabel, reminders as words } from "@clearing/content/settings";
 import { StyleSheet, View } from "react-native";
-import { Icon, T, Tap } from "@/components";
+import { chosenLook, Icon, T, Tap, Tick, useGroupKeys } from "@/components";
 import { radius, space, type, useTheme } from "@/theme";
 
 const DAY = 24 * 60;
@@ -16,6 +16,7 @@ export function addMinutes(time: string, minutes: number): string {
 /** Big buttons an hour or a quarter of an hour at a time. Nothing to drag, spin or type. */
 export function TimePicker({ time, onChange }: { time: string; onChange: (time: string) => void }) {
   const { color } = useTheme();
+  const halves = useGroupKeys();
   const afternoon = time >= "12:00";
   const [hour = "", minutes = ""] = clockLabel(time).split(/[: ]/);
   const move = (by: number) => () => onChange(addMinutes(time, by));
@@ -40,7 +41,7 @@ export function TimePicker({ time, onChange }: { time: string; onChange: (time: 
           up={{ label: words.time.minutesLater, onPress: move(15) }}
           down={{ label: words.time.minutesEarlier, onPress: move(-15) }}
         />
-        <View accessibilityRole="radiogroup" style={styles.halves}>
+        <View ref={halves} accessibilityRole="radiogroup" style={styles.halves}>
           <Half
             on={!afternoon}
             label={words.time.am}
@@ -110,17 +111,11 @@ function Half({
       accessibilityState={{ checked: on }}
       aria-checked={on}
       accessibilityLabel={spoken}
-      style={[
-        styles.half,
-        {
-          backgroundColor: on ? color.brand : color.card,
-          borderColor: on ? color.brand : color.lineStrong,
-        },
-      ]}
+      style={[styles.half, chosenLook(color, on)]}
     >
-      <T as="strong" tone={on ? "onBrand" : "ink"} center>
-        {label}
-      </T>
+      {/* The room for the tick is always there. */}
+      <View style={styles.tick}>{on && <Tick size={20} />}</View>
+      <T as="strong">{label}</T>
     </Tap>
   );
 }
@@ -147,12 +142,13 @@ const styles = StyleSheet.create({
   },
   halves: { gap: space.s, marginLeft: space.s },
   half: {
-    minWidth: 60,
+    flexDirection: "row",
+    gap: space.xs,
     minHeight: 60,
     paddingHorizontal: space.s,
     borderRadius: radius.field,
-    borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
   },
+  tick: { width: 20, height: 20 },
 });

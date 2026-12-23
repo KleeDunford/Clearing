@@ -12,6 +12,7 @@ import type {
   Data,
   HabitKey,
   Ms,
+  Profile,
   Rating10,
   Room,
   Route,
@@ -221,6 +222,9 @@ export function keepOnramp(data: Data, draft: OnrampDraft, now: Ms): Change[] {
     ),
   ];
 }
+
+/** The answers of a welcome that is over: without the draft of one. */
+export const withoutOnramp = ({ [DRAFT_KEY]: _draft, ...answers }: Profile["answers"]) => answers;
 
 export const onrampStarted = (data: Data) => DRAFT_KEY in profileOf(data).answers;
 

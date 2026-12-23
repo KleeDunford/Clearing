@@ -3,7 +3,7 @@ import { EVERY_DAY, settingsOf } from "@clearing/core";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Icon, Notice, T, Tap } from "@/components";
+import { Button, Icon, Notice, T, Tap, useSay } from "@/components";
 import { useData } from "@/data";
 import { setReminder } from "@/services/reminders";
 import type { ReminderChoice, ReminderKind } from "@/services/reminders";
@@ -53,6 +53,8 @@ export function Reminder({
     if (result.status === "denied") await result.openSettings();
   }
 
+  const summary = words.summary(choice.time, choice.weekdays);
+  useSay(choice.on && open ? summary : null);
   const text = kind === "reminder" ? words.evening : words.nudge;
   return (
     <View style={[styles.wrap, { borderBottomColor: color.line }]}>
@@ -66,8 +68,8 @@ export function Reminder({
       {choice.on ? (
         <>
           <View>
-            <T as="heading" accessibilityRole="none" accessibilityLiveRegion="polite">
-              {words.summary(choice.time, choice.weekdays)}
+            <T as="heading" accessibilityRole="none">
+              {summary}
             </T>
             <Tap
               onPress={() => setOpen(!open)}

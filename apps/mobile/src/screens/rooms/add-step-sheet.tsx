@@ -4,103 +4,113 @@ import type { Room } from "@clearing/core";
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Field, Sheet, T } from "@/components";
+import { Button, Field, Group, say, Sheet } from "@/components";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
-import { space } from "@/theme";
-import { CheckList, CheckRow } from "./check-row";
+import { gap } from "@/theme";
+import { StepIdeas } from "./step-ideas";
 
-interface Props {
+/**
+ * A step of one's own, and ideas for this kind of room, in one list. Each is on the room's list as
+ * soon as it says "Added". Words that were still in the box when the sheet closes go on it too, and
+ * `onKept` says which step they became.
+ */
+export function AddStepSheet({
+  room,
+  open,
+  onClose,
+  onKept,
+}: {
   room: Room;
   open: boolean;
   onClose: () => void;
-}
-
-/** Ideas for this kind of room to tick, and a place to write a step of one's own. */
-export function AddStepSheet(props: Props) {
-  // Kept here, so half a sentence is still there when the sheet is opened again.
+  onKept: (stepId: string) => void;
+}) {
+  const words = roomWords.room.addStep;
   const [own, setOwn] = useState("");
+  // Their own words come first and stay there, also when they are taken off again. The ideas are the
+  // ones that weren't on the list yet when the sheet opened, so no line moves under a finger.
+  const [written, setWritten] = useState<string[]>([]);
+  const [already, setAlready] = useState<readonly string[]>([]);
+  const [shown, setShown] = useState(false);
+  const waiting = room.steps.filter((s) => s.doneAt === null).map((s) => s.text);
+  if (shown !== open) {
+    setShown(open);
+    setWritten([]);
+    setAlready(waiting);
+  }
+  const ideas = roomWords.kinds[room.kind].steps.filter((s) => !already.includes(s.text));
+
+  const add = (text: string) => {
+    const at = now();
+    const id = makeId(at, randomUUID());
+    const safety = ideas.some((s) => s.text === text && s.safety);
+    void commit(addStep(store.getData(), room.id, { id, text, safety }, at));
+    return id;
+  };
+  const takeOff = (text: string) => {
+    const step = room.steps.find((s) => s.doneAt === null && s.text === text);
+    if (step) void commit(removeStep(store.getData(), room.id, step.id, now()));
+  };
+  const addOwn = () => {
+    const text = own.trim();
+    setOwn("");
+    if (!text) return null;
+    say(words.added);
+    if (waiting.includes(text)) return null;
+    if (!written.includes(text) && !ideas.some((s) => s.text === text))
+      setWritten([text, ...written]);
+    return add(text);
+  };
+  const close = (pressed: boolean) => () => {
+    const kept = addOwn();
+    if (kept && !pressed) onKept(kept);
+    onClose();
+  };
+  const list = (label: string, steps: string[]) => (
+    <StepIdeas
+      label={label}
+      steps={steps}
+      added={waiting}
+      onChange={(text, on) => (on ? add(text) : takeOff(text))}
+    />
+  );
+
   return (
-    <Sheet open={props.open} onClose={props.onClose} title={roomWords.room.addStep.open}>
-      <AddStep {...props} own={own} setOwn={setOwn} />
+    <Sheet
+      open={open}
+      onClose={close(false)}
+      title={words.open}
+      buttons={<Button label={words.close} onPress={close(true)} />}
+    >
+      <View style={styles.wrap}>
+        <View style={styles.own}>
+          <Field
+            label={words.label}
+            help={words.help}
+            value={own}
+            onChangeText={setOwn}
+            onSubmitEditing={addOwn}
+            returnKeyType="done"
+            maxLength={160}
+          />
+          {own.trim() ? <Button kind="secondary" label={words.button} onPress={addOwn} /> : null}
+          {written.length ? list(words.label, written) : null}
+        </View>
+        {ideas.length ? (
+          <Group label={words.ideas}>
+            {list(
+              words.ideas,
+              ideas.map((s) => s.text),
+            )}
+          </Group>
+        ) : null}
+      </View>
     </Sheet>
   );
 }
 
-function AddStep({
-  room,
-  onClose,
-  own,
-  setOwn,
-}: Props & { own: string; setOwn: (own: string) => void }) {
-  const words = roomWords.room.addStep;
-  const waiting = room.steps.filter((s) => s.doneAt === null);
-  // On the room's page a tick means done. Here it means added, so steps that were on the list
-  // before the sheet opened stay out of it: ticked, they would look finished.
-  const [already] = useState(() => new Set(waiting.map((s) => s.text)));
-  const suggested = roomWords.kinds[room.kind].steps.filter((s) => !already.has(s.text));
-  // What they write shows under the ideas, ticked, so it is plain that it went in.
-  const written = waiting.filter(
-    (s) => !already.has(s.text) && !suggested.some((idea) => idea.text === s.text),
-  );
-  const ideas = [...suggested, ...written];
-
-  const add = (text: string, safety: boolean) => {
-    const at = now();
-    const id = makeId(at, randomUUID());
-    void commit(addStep(store.getData(), room.id, { id, text, safety }, at));
-  };
-  const addOwn = () => {
-    if (own.trim()) add(own, false);
-    setOwn("");
-  };
-
-  return (
-    <>
-      {ideas.length ? (
-        <View>
-          <T as="label">{words.ideas}</T>
-          <CheckList label={words.ideas}>
-            {ideas.map(({ text, safety }, i) => {
-              const step = waiting.find((s) => s.text === text);
-              return (
-                <CheckRow
-                  key={text}
-                  on={!!step}
-                  label={text}
-                  last={i === ideas.length - 1}
-                  onChange={(on) => {
-                    if (on) add(text, safety);
-                    else if (step)
-                      void commit(removeStep(store.getData(), room.id, step.id, now()));
-                  }}
-                />
-              );
-            })}
-          </CheckList>
-        </View>
-      ) : null}
-      <View style={styles.own}>
-        <Field
-          label={words.label}
-          help={words.help}
-          value={own}
-          onChangeText={setOwn}
-          onSubmitEditing={addOwn}
-          returnKeyType="done"
-          maxLength={160}
-        />
-        {own.trim() ? <Button kind="secondary" label={words.button} onPress={addOwn} /> : null}
-      </View>
-      <Button
-        label={words.close}
-        onPress={() => {
-          addOwn();
-          onClose();
-        }}
-      />
-    </>
-  );
-}
-
-const styles = StyleSheet.create({ own: { gap: space.s } });
+const styles = StyleSheet.create({
+  wrap: { gap: gap.group },
+  own: { gap: gap.under },
+});

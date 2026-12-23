@@ -7,6 +7,8 @@ import {
   editRoom,
   finishSteps,
   latestRating,
+  notesIn,
+  putStepBack,
   rateRoom,
   ratingsOf,
   removeStep,
@@ -14,13 +16,14 @@ import {
   reorderRooms,
   roomChange,
   roomToRate,
+  startedIn,
   stepsInOrder,
   toggleStep,
 } from ".";
-import { applyChanges, emptyData, patchMain } from "../data";
+import { applyChanges, emptyData, patchMain, put } from "../data";
 import { rewardRoomBetter } from "../glade";
 import { DAY_MS, journalDateFor } from "../time";
-import type { Change, Data, RoomUse } from "../types";
+import type { Change, Data, RoomUse, SortSession } from "../types";
 
 jest.mock("../glade", () => ({ rewardRoomBetter: jest.fn(() => []) }));
 
@@ -96,6 +99,68 @@ test("steps that are done with are ticked off in every room, and older ticks kee
   expect(finishSteps(after, texts, day(6))).toEqual([]);
   const back = run(after, (d) => reopenSteps(d, texts, day(5), day(6)));
   expect(back.rooms.a!.steps.map((s) => s.doneAt)).toEqual([null, day(2)]);
+});
+
+test("a step that was taken off can be put back as it was, once", () => {
+  const add = (d: Data) => addStep(d, "a", { id: "1", text: "Call Ann", safety: false }, day(1));
+  const d = run(home("a"), add, (d) => toggleStep(d, "a", "1", day(2)));
+  const step = d.rooms.a!.steps[0]!;
+  const off = run(d, (d) => removeStep(d, "a", "1", day(3)));
+  const back = run(
+    off,
+    (d) => putStepBack(d, "a", step, day(4)),
+    (d) => putStepBack(d, "a", step, day(5)),
+  );
+  expect(back.rooms.a!.steps).toEqual([step]);
+});
+
+const sorted = (id: string, n: number, more: Partial<SortSession>): SortSession => ({
+  id,
+  createdAt: day(n),
+  updatedAt: day(n),
+  journalDate: on(n),
+  area: "",
+  roomId: "a",
+  category: "mixed",
+  plannedMinutes: 10,
+  actualSeconds: 60,
+  predicted: null,
+  peak: null,
+  end: null,
+  counts: null,
+  beliefs: [],
+  hardest: "",
+  easier: "",
+  reframeHelped: null,
+  letGoPlan: null,
+  maybeBoxId: null,
+  stoppedEarly: false,
+  firstTry: false,
+  ...more,
+});
+
+test("a room knows what was begun in it, and what was written about it", () => {
+  const d = run(
+    home("a", "b"),
+    () => [
+      put("sorts", sorted("1", 1, { area: "Workbench", actualSeconds: 180 })),
+      put("sorts", sorted("2", 2, { area: "Top drawer", hardest: "Dad's tape measure" })),
+      put("sorts", sorted("3", 3, { area: " workbench ", easier: "The jars" })),
+      put("sorts", sorted("4", 4, { area: "Hall shelf", roomId: "b" })),
+      put("sorts", sorted("5", 5, { area: "A cup", firstTry: true })),
+    ],
+    (d) => rateRoom(d, "a", 2, "I can reach the light", day(6)),
+    (d) => rateRoom(d, "a", 3, " ", day(7)),
+  );
+  expect(startedIn(d, "a")).toEqual([
+    { area: "workbench", seconds: 240, lastOn: on(3) },
+    { area: "Top drawer", seconds: 60, lastOn: on(2) },
+  ]);
+  expect(notesIn(d, "a").map((n) => [n.text, n.area, n.on])).toEqual([
+    ["I can reach the light", null, on(6)],
+    ["The jars", "workbench", on(3)],
+    ["Dad's tape measure", "Top drawer", on(2)],
+  ]);
 });
 
 test("a room that isn't there can't be changed or rated", () => {

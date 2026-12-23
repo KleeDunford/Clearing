@@ -2,11 +2,10 @@ import { settings as words } from "@clearing/content/settings";
 import { settingsOf } from "@clearing/core";
 import type { Settings, TextSize, ThemeChoice } from "@clearing/core";
 import { Platform, StyleSheet, Text, View } from "react-native";
-import { T } from "@/components";
+import { Group, Groups, Section, T } from "@/components";
 import { useData } from "@/data";
-import { dark, font, light, radius, space, TEXT_SCALE, useTheme } from "@/theme";
+import { dark, font, light, radius, TEXT_SCALE, useTheme } from "@/theme";
 import { Rows, SwitchRow } from "./parts/rows";
-import { Section } from "./parts/section";
 import { Tiles } from "./parts/tiles";
 
 const { look } = words;
@@ -15,23 +14,27 @@ const { look } = words;
 export function Look({ change }: { change: (patch: Partial<Settings>) => void }) {
   const settings = settingsOf(useData());
   return (
-    <Section heading={look.heading}>
-      <Tiles
-        label={look.size.label}
-        options={look.size.options}
-        value={settings.textSize}
-        onChange={(textSize) => change({ textSize })}
-        picture={(size) => <Letters size={size} />}
-      />
-      <T style={styles.sample}>{look.size.sample}</T>
-      <Tiles
-        label={look.theme.label}
-        options={look.theme.options}
-        value={settings.theme}
-        onChange={(theme) => change({ theme })}
-        picture={(theme) => <Paper theme={theme} />}
-      />
-      <View style={styles.rows}>
+    <Section title={look.heading}>
+      <Groups>
+        <Group label={look.size.label}>
+          <Tiles
+            label={look.size.label}
+            options={look.size.options}
+            value={settings.textSize}
+            onChange={(textSize) => change({ textSize })}
+            picture={(size) => <Letters size={size} />}
+          />
+          <T>{look.size.sample}</T>
+        </Group>
+        <Group label={look.theme.label}>
+          <Tiles
+            label={look.theme.label}
+            options={look.theme.options}
+            value={settings.theme}
+            onChange={(theme) => change({ theme })}
+            picture={(theme) => <Paper theme={theme} />}
+          />
+        </Group>
         <Rows>
           <SwitchRow
             {...look.lessMovement}
@@ -47,7 +50,7 @@ export function Look({ change }: { change: (patch: Partial<Settings>) => void })
             />
           )}
         </Rows>
-      </View>
+      </Groups>
     </Section>
   );
 }
@@ -83,8 +86,6 @@ function Paper({ theme }: { theme: ThemeChoice }) {
 }
 
 const styles = StyleSheet.create({
-  rows: { marginTop: space.m },
-  sample: { marginBottom: space.m },
   paper: {
     width: 52,
     height: 38,

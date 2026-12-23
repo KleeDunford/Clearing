@@ -30,7 +30,7 @@ export const settings = {
   pages: {
     help: { title: "Help", detail: "People to call or text" },
     /** The detail is the times that are on: reminders.summary. */
-    reminders: { title: "Reminders", off: "Off", browser: "These need a phone" },
+    reminders: { title: "Reminders", off: "Off", browser: "These work in the phone app" },
     /** The detail is when the last file was made: backup.save.last. */
     backup: { title: "Backup", never: "Keep a copy of your words" },
     account: {

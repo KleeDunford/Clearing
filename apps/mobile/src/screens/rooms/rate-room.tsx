@@ -12,11 +12,12 @@ import {
 import type { Room, RoomChange, RoomUse } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Button, ChoiceList, Field, Flow, T } from "@/components";
+import { Button, ChoiceList, Field, Flow, Line, Lines, More, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Settle } from "@/components/motion";
-import { commit, store } from "@/data";
+import { commit, store, useData, useToday } from "@/data";
 import { now } from "@/services/clock";
+import { useDay } from "./dates";
 import { ROOM_ART } from "./drawings";
 import { useLeave } from "./leave";
 
@@ -64,11 +65,11 @@ export function RateRoom({ room, fromRoom }: { room: Room; fromRoom: boolean }) 
     return (
       <Flow
         step="rate"
-        progress={0.5}
+        progress={{ at: 1, of: 2 }}
         title={words.question}
         help={words.about(room.name, room.purpose)}
         onClose={leave}
-        footer={<Button label={words.button} disabled={!use} onPress={save} />}
+        next={{ label: words.button, onPress: save, needs: !use && words.needs }}
       >
         <ChoiceList
           label={words.question}
@@ -76,6 +77,7 @@ export function RateRoom({ room, fromRoom }: { room: Room; fromRoom: boolean }) 
           value={use}
           onChange={setUse}
         />
+        <Before room={room} />
       </Flow>
     );
 
@@ -83,23 +85,20 @@ export function RateRoom({ room, fromRoom }: { room: Room; fromRoom: boolean }) 
   return (
     <Flow
       step="saved"
-      progress={1}
+      progress={{ at: 2, of: 2 }}
       title={title}
       help={body}
       onBack={then(() => setSaved(null))}
       onClose={then(leave)}
-      footer={
-        <>
-          <Button label={words.done} onPress={then(leave)} />
-          {/* From the room itself, "done" already leads to its steps. */}
-          {fromRoom ? null : (
-            <Button
-              kind="quiet"
-              label={words.pickStep}
-              onPress={then(() => router.replace(`/room/${room.id}`))}
-            />
-          )}
-        </>
+      next={{ label: words.done, onPress: then(leave) }}
+      // From the room itself, "done" already leads to its steps.
+      skip={
+        fromRoom
+          ? undefined
+          : {
+              label: words.pickStep,
+              onPress: then(() => router.replace(`/room/${room.id}`)),
+            }
       }
     >
       <Settle>
@@ -126,5 +125,32 @@ export function RateRoom({ room, fromRoom }: { room: Room; fromRoom: boolean }) 
         />
       ) : null}
     </Flow>
+  );
+}
+
+/** What they answered on other days, newest first and folded away: seen first, it could sway this one. */
+function Before({ room }: { room: Room }) {
+  const today = useToday();
+  const day = useDay();
+  const before = ratingsOf(useData(), room.id)
+    .filter((r) => r.journalDate !== today)
+    .reverse();
+  if (!before.length) return null;
+  const { before: label, levels } = roomWords.rate;
+  return (
+    <More label={label}>
+      <Lines label={label}>
+        {before.map((r) => (
+          <Line
+            key={r.id}
+            quiet
+            title={levels[r.use]}
+            detail={[day(r.journalDate), r.note.trim() && `“${r.note.trim()}”`]
+              .filter(Boolean)
+              .join("\n")}
+          />
+        ))}
+      </Lines>
+    </More>
   );
 }

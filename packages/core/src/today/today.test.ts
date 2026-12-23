@@ -165,11 +165,11 @@ test("a small step has a day off after practice, and then there is nothing until
   expect(todayPlan(d, at("2027-01-08T09:00:00"), days).primary).toMatchObject({ until: "evening" });
 });
 
-test("the check comes after a week, then every four weeks", () => {
+test("the check comes after four weeks, then every four weeks", () => {
   const { checkIns: _none, ...rest } = settled();
   const unchecked = { ...rest, checkIns: {} };
-  expect(kinds(unchecked, "2027-01-07T09:00:00")).not.toContain("checkIn");
-  expect(kinds(unchecked, "2027-01-08T09:00:00")).toContain("checkIn");
+  expect(kinds(unchecked, "2027-01-28T09:00:00")).not.toContain("checkIn");
+  expect(kinds(unchecked, "2027-01-29T09:00:00")).toContain("checkIn");
   expect(kinds(settled(), "2027-02-03T09:00:00")).not.toContain("checkIn");
   expect(kinds(settled(), "2027-02-04T09:00:00")).toContain("checkIn");
 });

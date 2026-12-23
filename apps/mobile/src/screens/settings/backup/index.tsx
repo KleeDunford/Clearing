@@ -4,14 +4,13 @@ import { settingsOf } from "@clearing/core";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, More, Notice, Screen, T } from "@/components";
+import { Button, Columns, Heading, More, Notice, Screen, Section, T } from "@/components";
 import { StepSwap } from "@/components/motion";
 import { useData, useStoreState } from "@/data";
 import { NotDurable } from "@/screens/today/not-durable";
 import { isSyncConfigured, useSync } from "@/services/sync";
 import { space } from "@/theme";
 import { calendarDay, HERE, useSaveFile } from "../parts/save-file";
-import { Section } from "../parts/section";
 import { hasEntries } from "./contents";
 import { BringIn, BroughtIn, Choose } from "./restore";
 import type { ChosenFile } from "./restore";
@@ -28,7 +27,11 @@ export function BackupScreen() {
   const [step, setStep] = useState<Step>({ at: "home" });
   const home = () => setStep({ at: "home" });
   return (
-    <Screen back={step.at === "home" ? true : home} backTo={welcome ? "/welcome" : "/settings"}>
+    <Screen
+      back={step.at === "home" ? true : home}
+      backTo={welcome ? "/welcome" : "/settings"}
+      wide={step.at === "home"}
+    >
       <StepSwap stepKey={step.at} direction={step.at === "home" ? "back" : "forward"}>
         {step.at === "home" && <Home onFile={(file) => setStep({ at: "file", file })} />}
         {step.at === "file" && (
@@ -49,17 +52,18 @@ function Home({ onFile }: { onFile: (file: ChosenFile) => void }) {
   const started = hasEntries(useData());
   return (
     <>
-      <T as="title">{words.title}</T>
-      <T tone="inkSoft">{words.lede}</T>
+      <Heading title={words.title} lede={words.lede} />
       <NotDurable />
       <CantOpen started={started} />
-      {started && <Save />}
-      <Choose first={!started} onFile={onFile} />
+      <Columns>
+        {started && <Save />}
+        <Choose first={!started} onFile={onFile} />
+        {isSyncConfigured && <Online />}
+      </Columns>
       <More label={words.photos.heading}>
         <T>{words.photos.body}</T>
         <T>{words.photos.tip}</T>
       </More>
-      {isSyncConfigured && <Online />}
     </>
   );
 }
@@ -85,8 +89,7 @@ function Save() {
   const { state, save } = useSaveFile();
   const { save: text } = words;
   return (
-    <Section heading={text.heading}>
-      <T>{text.body}</T>
+    <Section title={text.heading} note={text.body}>
       <Button
         icon="download"
         label={text.button}
@@ -116,8 +119,7 @@ function Online() {
   const on = state !== "signedOut" && state !== "codeSent";
   const { online } = words;
   return (
-    <Section heading={online.heading}>
-      <T>{on ? online.on : online.body}</T>
+    <Section title={online.heading} note={on ? online.on : online.body}>
       <Button
         kind="secondary"
         label={on ? online.manage : online.button}

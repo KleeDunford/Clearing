@@ -1,9 +1,22 @@
 import { roomWords } from "@clearing/content/rooms";
-import { addRoom, applyChanges, emptyData, gladeOf, latestRating, rateRoom } from "@clearing/core";
+import { safetyWords } from "@clearing/content/safety";
+import {
+  activeRooms,
+  addRoom,
+  answerSafety,
+  applyChanges,
+  emptyData,
+  gladeOf,
+  latestRating,
+  rateRoom,
+  safetyStepsLeft,
+} from "@clearing/core";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
+import { RoomsScreen } from ".";
 import { RoomScreen } from "./room";
+import { RoomPicker } from "./room-picker";
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
 const mockNavigation = { setOptions: jest.fn() };
@@ -27,6 +40,8 @@ jest.mock("@/services/clock", () => ({
 }));
 
 const DAY = 86_400_000;
+const words = roomWords.room;
+const ROOM = { id: "k", name: "Kitchen", kind: "kitchen" as const, purpose: "Cook dinner" };
 const press = (name: string | RegExp, role = "button") =>
   fireEvent.press(screen.getByRole(role as "button", { name }));
 
@@ -39,9 +54,9 @@ beforeEach(async () => {
 it("adds a room with a purpose and one safe step, and a second tap on Save adds nothing", async () => {
   await render(<RoomScreen id="new" />);
   await press("Kitchen", "radio");
-  await press("Next");
+  await press("Continue");
   await press("Cook dinner at the stove", "radio");
-  await press("Next");
+  await press("Continue");
   await press("Save this room");
   await press("Save this room");
 
@@ -63,14 +78,82 @@ it("offers only ideas that aren't on the list, and a second tap takes one back",
   await commit(addRoom(emptyData(), room, now()));
   await render(<RoomScreen id="k" />);
   await press(roomWords.room.addStep.open);
-  // Once, on the room's own page. A tick in the panel would look like a step that is done.
-  expect(screen.getAllByRole("checkbox", { name: first!.text })).toHaveLength(1);
+  // It is the next step on the page, and not something to add once more.
+  expect(screen.queryByRole("checkbox", { name: first!.text })).toBeNull();
 
   const texts = () => store.getData().rooms.k!.steps.map((s) => s.text);
   await press(second!.text, "checkbox");
   expect(texts()).toEqual([first!.text, second!.text]);
   await fireEvent.press(screen.getAllByRole("checkbox", { name: second!.text }).at(-1)!);
   expect(texts()).toEqual([first!.text]);
+});
+
+it("keeps words that were in the box when the panel closed, and puts back what was taken off", async () => {
+  await commit(addRoom(emptyData(), ROOM, now()));
+  await render(<RoomScreen id="k" />);
+  await press(words.addStep.open);
+  await fireEvent.changeText(screen.getByLabelText(words.addStep.label), "Fix the blue lamp");
+  await press("Close");
+  const texts = () => store.getData().rooms.k!.steps.map((s) => s.text);
+  expect(texts()).toEqual(["Fix the blue lamp"]);
+
+  await press(new RegExp(words.takeOff));
+  expect(texts()).toEqual([]);
+  await press(new RegExp(words.putBack));
+  expect(texts()).toEqual(["Fix the blue lamp"]);
+});
+
+it("ticks the next step off here and on the safety list, and takes a slip back", async () => {
+  const [step] = safetyWords.items.stove.fixes;
+  await commit(addRoom(emptyData(), { ...ROOM, steps: [{ text: step!, safety: true }] }, now()));
+  await commit(answerSafety(store.getData(), "stove", "problem", now()));
+  await render(<RoomScreen id="k" />);
+  const left = () => safetyStepsLeft(store.getData(), "stove", safetyWords.items.stove.fixes);
+  const done = () => store.getData().rooms.k!.steps[0]!.doneAt !== null;
+
+  await press(words.didIt);
+  screen.getByText(words.allDone);
+  expect([done(), left().includes(step!)]).toEqual([true, false]);
+  await press(words.undo);
+  expect([done(), left().includes(step!)]).toEqual([false, true]);
+});
+
+it("shows what was started and written here, and goes on with it", async () => {
+  await commit(addRoom(emptyData(), ROOM, now()));
+  const rated = rateRoom(store.getData(), "k", 2, "Boxes on the stove", now());
+  await commit(rated);
+  await render(<RoomScreen id="k" />);
+  screen.getByText("Boxes on the stove");
+  await press(words.sorting.start);
+  expect(mockRouter.push).toHaveBeenLastCalledWith("/sort?room=k");
+});
+
+it("moves a room with its arrow", async () => {
+  await commit(addRoom(emptyData(), ROOM, now()));
+  await commit(addRoom(store.getData(), { ...ROOM, id: "h", name: "Hall", kind: "hall" }, now()));
+  await render(<RoomsScreen />);
+  await press(roomWords.order.button);
+  await press(roomWords.order.up("Hall"));
+  expect(activeRooms(store.getData()).map((r) => r.name)).toEqual(["Hall", "Kitchen"]);
+});
+
+it("adds a room where one is asked for, and picks it", async () => {
+  await commit(addRoom(emptyData(), ROOM, now()));
+  const onChange = jest.fn();
+  await render(<RoomPicker value={null} onChange={onChange} />);
+  await press(roomWords.picker.another);
+  await press("Garage or basement", "radio");
+  await press(roomWords.picker.add);
+  const added = activeRooms(store.getData()).find((r) => r.kind === "garage")!;
+  expect(onChange).toHaveBeenLastCalledWith(added.id);
+
+  // A second kitchen needs a name of its own.
+  await press(roomWords.picker.another);
+  await fireEvent.press(screen.getAllByRole("radio", { name: "Kitchen" }).at(-1)!);
+  await press(roomWords.picker.add);
+  await fireEvent.changeText(screen.getByLabelText(roomWords.form.name.field), "Back kitchen");
+  await press(roomWords.picker.add);
+  expect(activeRooms(store.getData()).map((r) => r.name)).toContain("Back kitchen");
 });
 
 it("says a better room opened a path, says a harder one kindly, and keeps the path", async () => {

@@ -1,13 +1,12 @@
-import { safetyWords } from "@clearing/content/safety";
-import { activeRooms, addStep, applyChanges, makeId } from "@clearing/core";
-import type { Change, Room, RoomKind, SafetyItem } from "@clearing/core";
+import { safetyWords as words } from "@clearing/content/safety";
+import { activeRooms, addStep, applyChanges, makeId, safetyStepsLeft } from "@clearing/core";
+import type { Change, Id, Room, RoomKind, SafetyItem } from "@clearing/core";
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
-import { View } from "react-native";
-import { Button, Chips, Sheet, T } from "@/components";
+import { Button, Group, Groups, say, Sheet, TickList } from "@/components";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
-import { CheckList, CheckRow } from "../rooms/check-row";
+import { RoomPicker } from "../rooms/room-picker";
 
 /** The kind of room each thing is most likely about, to have it picked already. */
 const LIKELY: Partial<Record<SafetyItem, RoomKind>> = {
@@ -36,22 +35,19 @@ export const stepsLeft = (rooms: readonly Room[], fixes: readonly string[]) =>
   );
 
 /** Puts some of the first steps on a room's own list, so they come up where the work is. */
-export function AddToRoomSheet(props: Props) {
-  return (
-    <Sheet open={props.open} onClose={props.onClose} title={safetyWords.addToRoom.title}>
-      <AddToRoom {...props} />
-    </Sheet>
-  );
-}
-
-function AddToRoom({ item, onClose }: Props) {
-  const words = safetyWords.addToRoom;
+export function AddToRoomSheet({ item, open, onClose }: Props) {
   const rooms = activeRooms(useData());
-  const [fixes] = useState(() => stepsLeft(rooms, safetyWords.items[item].fixes));
-  const [roomId, setRoomId] = useState(
-    () => (rooms.find((r) => r.kind === LIKELY[item]) ?? rooms[0])?.id ?? null,
-  );
-  const [picked, setPicked] = useState<string[]>(() => fixes.slice(0, 1));
+  const [fixes, setFixes] = useState<string[]>([]);
+  const [roomId, setRoomId] = useState<Id | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [shown, setShown] = useState(false);
+  if (shown !== open) {
+    setShown(open);
+    const left = safetyStepsLeft(store.getData(), item, stepsLeft(rooms, words.items[item].fixes));
+    setFixes([...left]);
+    setPicked(left.slice(0, 1));
+    setRoomId(rooms.find((r) => r.kind === LIKELY[item])?.id ?? null);
+  }
   const room = rooms.find((r) => r.id === roomId);
 
   const save = () => {
@@ -60,55 +56,42 @@ function AddToRoom({ item, onClose }: Props) {
     const data = store.getData();
     const changes = fixes
       .filter((f) => picked.includes(f))
-      .reduce<Change[]>(
-        (done, text) => [
-          ...done,
-          ...addStep(
-            applyChanges(data, done),
-            room.id,
-            { id: makeId(at, randomUUID()), text, safety: true },
-            at,
-          ),
-        ],
-        [],
-      );
+      .reduce<Change[]>((done, text) => {
+        const step = { id: makeId(at, randomUUID()), text, safety: true };
+        return [...done, ...addStep(applyChanges(data, done), room.id, step, at)];
+      }, []);
     void commit(changes);
+    say(words.addToRoom.added(room.name));
     onClose();
   };
 
+  const { title, needs } = words.addToRoom;
   return (
-    <>
-      {rooms.length > 1 ? (
-        <>
-          <T as="label">{words.room}</T>
-          <Chips
-            single
-            label={words.room}
-            options={rooms.map((r) => ({ value: r.id, label: r.name }))}
-            value={roomId ? [roomId] : []}
-            onChange={([id]) => id && setRoomId(id)}
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={title}
+      buttons={
+        <Button
+          label={words.addToRoom.save(room?.name ?? "")}
+          needs={(!room || !picked.length) && needs}
+          onPress={save}
+        />
+      }
+    >
+      <Groups>
+        <Group label={words.addToRoom.room}>
+          <RoomPicker value={roomId} onChange={setRoomId} />
+        </Group>
+        <Group label={words.addToRoom.steps}>
+          <TickList
+            label={words.addToRoom.steps}
+            options={fixes.map((fix) => ({ value: fix, label: fix }))}
+            value={picked}
+            onChange={setPicked}
           />
-        </>
-      ) : null}
-      <View>
-        <T as="label">{words.steps}</T>
-        <CheckList label={words.steps}>
-          {fixes.map((fix, i) => (
-            <CheckRow
-              key={fix}
-              on={picked.includes(fix)}
-              label={fix}
-              last={i === fixes.length - 1}
-              onChange={(on) => setPicked(on ? [...picked, fix] : picked.filter((f) => f !== fix))}
-            />
-          ))}
-        </CheckList>
-      </View>
-      <Button
-        label={words.save(room?.name ?? "")}
-        disabled={!room || !picked.length}
-        onPress={save}
-      />
-    </>
+        </Group>
+      </Groups>
+    </Sheet>
   );
 }

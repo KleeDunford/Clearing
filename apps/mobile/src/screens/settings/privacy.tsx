@@ -2,21 +2,22 @@ import { privacy } from "@clearing/content/settings";
 import type { PrivacySection } from "@clearing/content/settings";
 import { profileOf } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
-import { Screen, T } from "@/components";
+import { Screen, Section, Sections, T } from "@/components";
 import { useData } from "@/data";
 import { isSyncConfigured } from "@/services/sync";
 import { space, useTheme } from "@/theme";
-import { Section } from "./parts/section";
 
 /** The privacy page. What it says about accounts is left out of a version that has none. */
 export function PrivacyScreen() {
   return (
     <Screen title={privacy.title} lede={privacy.lede} back backTo="/settings">
-      {privacy.sections
-        .filter((section) => isSyncConfigured || !section.account)
-        .map((section) => (
-          <Part key={section.heading} section={section} />
-        ))}
+      <Sections>
+        {privacy.sections
+          .filter((section) => isSyncConfigured || !section.account)
+          .map((section) => (
+            <Part key={section.heading} section={section} />
+          ))}
+      </Sections>
       <T as="small" tone="inkQuiet">
         {privacy.updated}
       </T>
@@ -31,7 +32,7 @@ function Part({ section }: { section: PrivacySection }) {
   const mine = (helping && supporter) || items;
   const listed = accountItem && isSyncConfigured ? [...mine, accountItem] : mine;
   return (
-    <Section heading={heading}>
+    <Section title={heading}>
       {body.map((line) => (
         <T key={line}>{line}</T>
       ))}

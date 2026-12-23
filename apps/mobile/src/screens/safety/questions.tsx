@@ -2,7 +2,7 @@ import { safetyWords } from "@clearing/content/safety";
 import { answerSafety, SAFETY_ITEMS, safetyOf } from "@clearing/core";
 import type { SafetyAnswer, SafetyItem } from "@clearing/core";
 import { useState } from "react";
-import { Button, ChoiceList, Flow, HelpLink, More, T } from "@/components";
+import { ChoiceList, Flow, HelpLink, More, T, useSay } from "@/components";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 import { useLeave } from "../rooms/leave";
@@ -34,23 +34,20 @@ export function SafetyQuestions({ which }: { which: "all" | "rest" | SafetyItem 
     ...(words.none ? [{ value: "na" as const, label: words.none }] : []),
   ];
   const end = items.length === 1 ? safetyWords.done : safetyWords.finish;
-  const label = !answer ? safetyWords.skip : last ? end : safetyWords.next;
+  const go = () => (last ? leave() : setAt(at + 1));
+  const noted = answer === "problem" || answer === "unsure" ? safetyWords.noted : null;
+  useSay(noted);
 
   return (
     <Flow
       step={item}
-      progress={(at + 1) / Math.max(items.length, 1)}
+      progress={{ at: at + 1, of: Math.max(items.length, 1) }}
       title={words.question}
       help={words.help}
       onBack={at > 0 ? () => setAt(at - 1) : undefined}
       onClose={leave}
-      footer={
-        <Button
-          label={label}
-          kind={answer ? "primary" : "secondary"}
-          onPress={() => (last ? leave() : setAt(at + 1))}
-        />
-      }
+      next={{ label: last ? end : undefined, onPress: go, needs: !answer && safetyWords.needs }}
+      skip={go}
     >
       <ChoiceList
         label={words.question}
@@ -58,11 +55,7 @@ export function SafetyQuestions({ which }: { which: "all" | "rest" | SafetyItem 
         value={answer}
         onChange={(next) => commit(answerSafety(store.getData(), item, next, now()))}
       />
-      {answer === "problem" || answer === "unsure" ? (
-        <T tone="inkSoft" accessibilityLiveRegion="polite">
-          {safetyWords.noted}
-        </T>
-      ) : null}
+      {noted ? <T tone="inkSoft">{noted}</T> : null}
       <More label={safetyWords.whyTitle}>
         <T tone="inkSoft">{words.why}</T>
       </More>

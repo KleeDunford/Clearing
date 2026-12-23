@@ -1,13 +1,20 @@
 import { checkInWords } from "@clearing/content/check-in";
-import { CHECK_IN_QUESTIONS, checkInDueOn, checkInsOf, checkInTrend } from "@clearing/core";
+import {
+  CHECK_IN_QUESTIONS,
+  checkInChanges,
+  checkInDueOn,
+  checkInsOf,
+  checkInTrend,
+} from "@clearing/core";
 import type { CheckIn, CheckInTrend, Data, DateKey } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
-import { Button, Screen, T } from "@/components";
+import { Button, Screen, Section, Sections, T } from "@/components";
 import { space } from "@/theme";
 import { Chart } from "../patterns/charts/chart";
 import { LevelLine } from "../patterns/charts/level-line";
 import { dayName, dayShort, monthName } from "../patterns/dates";
-import { Fold, Section } from "../patterns/section";
+import { Fold } from "../patterns/section";
+import { Changes } from "./changes";
 import { HelpOffer } from "./help-offer";
 
 const { trend: words, past, questions } = checkInWords;
@@ -25,14 +32,23 @@ export function PastChecks({
   const checks = checkInsOf(data);
   const trend = checkInTrend(data);
   const next = checkInDueOn(data);
+  const changed = checkInChanges(data);
+  const since = changed ? dayName(changed.since, today) : "";
   return (
     <Screen
       title={checkInWords.title}
-      lede={trend.ready ? undefined : words.waiting(trend.need - trend.have)}
+      lede={
+        changed
+          ? checkInWords.changed.title(since)
+          : checks.length === 1
+            ? checkInWords.saved.first
+            : undefined
+      }
       back
     >
-      <View style={styles.page}>
+      <Sections>
         <HelpOffer data={data} />
+        {changed ? <Changes {...changed} since={since} /> : null}
         {trend.ready && <Questions trend={trend} today={today} />}
         <Section title={past.title}>
           <View>
@@ -59,23 +75,22 @@ export function PastChecks({
             onPress={onCheck}
           />
         </Section>
-      </View>
+      </Sections>
     </Screen>
   );
 }
 
 function Questions({ trend, today }: { trend: CheckInTrend; today: DateKey }) {
   const { points, since } = trend;
-  const open = (trend.questions.find((q) => q.change !== "same") ?? trend.questions[0]!).id;
   return (
-    <Section title={words.title} summary={words.about}>
+    <Section title={words.title} note={words.about}>
       <View>
         {trend.questions.map(({ id, change }, i) => (
           <Fold
             key={id}
             title={questions[id].name}
-            finding={words.change(id, change, monthName(since, today))}
-            startOpen={id === open}
+            // What is much the same as at the start is left to the drawing.
+            finding={change === "same" ? "" : words.change(id, change, monthName(since, today))}
             first={i === 0}
           >
             <Chart
@@ -98,9 +113,6 @@ function Questions({ trend, today }: { trend: CheckInTrend; today: DateKey }) {
           </Fold>
         ))}
       </View>
-      <T as="small" tone="inkSoft">
-        {words.small}
-      </T>
     </Section>
   );
 }
@@ -122,6 +134,5 @@ function Answers({ check }: { check: CheckIn }) {
 }
 
 const styles = StyleSheet.create({
-  page: { gap: space.xxl, paddingTop: space.s },
   answers: { gap: space.m },
 });
