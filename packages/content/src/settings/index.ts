@@ -76,8 +76,7 @@ export const settings = {
     title: "Erase everything on this device?",
     body: "This deletes all you've written, your photos, your rooms, the glade and your settings. It can't be undone. Backup files you saved elsewhere are not touched.",
     /** Added when they are signed in. */
-    signedIn:
-      "Your online copy is not touched either. To delete that, go to Account and choose Delete account.",
+    signedIn: "Your online copy is not touched either. You can delete it in Account.",
     backupFirst: "Save a backup file first",
     confirm: "Erase everything",
     cancel: "Keep it all",

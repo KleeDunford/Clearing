@@ -28,6 +28,7 @@ export const account = {
   problems: {
     wrongCode: "That code didn't work. Check the numbers, or ask for a new one.",
     tooMany: "That's a lot of tries in a short time. Wait a few minutes, then ask for a new code.",
+    full: "Your online copy is full, so new entries aren't copied. Everything is safe on this device, and a backup file still saves all of it.",
     offline: "There's no connection right now. Everything is safe on this device.",
     unknown: "That didn't work. Nothing on this device has changed. Please try again.",
   },
@@ -39,7 +40,7 @@ export const account = {
     sync: {
       title: "Keep a copy online",
       on: "New entries are copied when you're connected.",
-      off: "Nothing new is copied. What's already online stays there until you delete your account.",
+      off: "Nothing new is copied. What's already online stays there until you delete it.",
       last: (when: string) => `Last copied ${when}`,
       working: "Copying…",
       waiting: "Waiting for a connection. Everything is safe on this device.",
@@ -53,6 +54,15 @@ export const account = {
     body: "Everything stays on this device, and the copy online stays where it is. New entries won't be copied until you sign in again.",
     confirm: "Sign out",
     cancel: "Stay signed in",
+  },
+  /** Empties the online copy and turns copying off. The account stays. */
+  removeCopy: {
+    button: "Delete the online copy",
+    title: "Delete the online copy?",
+    body: "This deletes what's kept online and turns copying off. Your account stays, and so does everything on this device.",
+    confirm: "Delete the online copy",
+    cancel: "Keep it",
+    done: "The online copy is deleted. Everything on this device is still here.",
   },
   remove: {
     button: "Delete account",

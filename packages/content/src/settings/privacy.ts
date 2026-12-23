@@ -1,6 +1,7 @@
 /**
  * DRAFT for a lawyer to review before launch. Written to be true of the app as built, in plain
- * words. Still needed for a published policy: who runs Clearing, and how to contact them.
+ * words. Still needed for a published policy: who runs Clearing, how to contact them, and how long
+ * the database company's own backups keep a deleted copy.
  *
  * `covers` ties each line of "What Clearing keeps" to the stored records it describes. A test
  * fails when something new is stored and this page doesn't say so.
@@ -88,7 +89,7 @@ export const privacy: {
       heading: "How to delete everything",
       items: [
         "On this device: go to Settings and choose Erase everything. Deleting the app from a phone does it too.",
-        "Online: go to Settings, then Account, and choose Delete account. That deletes the copy and your email address.",
+        "Online: go to Settings, then Account. You can delete the online copy, or the whole account with your email address.",
         "Backup files and messages you sent are wherever you put them. Clearing can't reach those.",
       ],
     },
