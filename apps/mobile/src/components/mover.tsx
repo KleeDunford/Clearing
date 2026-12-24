@@ -1,9 +1,10 @@
 import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
-import { motion, radius, size, space, useTheme } from "@/theme";
+import { motion, radius, size, space, useRoom, useTheme } from "@/theme";
 import { Icon } from "./icon";
 import { Tap } from "./pressable";
 import { T } from "./text";
+import { widestWord } from "./word-width";
 
 export interface MoverProps {
   name: string;
@@ -24,6 +25,7 @@ export interface MoverProps {
  */
 export function Mover({ name, up, down, onUp, onDown, here }: MoverProps) {
   const { color, calm } = useTheme();
+  const { scale } = useRoom();
   return (
     <View style={styles.row}>
       <Animated.View
@@ -36,11 +38,13 @@ export function Mover({ name, up, down, onUp, onDown, here }: MoverProps) {
           },
         ]}
       />
-      <T as="strong" style={styles.name}>
+      <T as="strong" style={[styles.name, { flexBasis: widestWord(name, "strong") * scale }]}>
         {name}
       </T>
-      <Arrow icon="arrow-up" label={up} onPress={onUp} />
-      <Arrow icon="arrow-down" label={down} onPress={onDown} />
+      <View style={styles.arrows}>
+        <Arrow icon="arrow-up" label={up} onPress={onUp} />
+        <Arrow icon="arrow-down" label={down} onPress={onDown} />
+      </View>
     </View>
   );
 }
@@ -70,6 +74,8 @@ function Arrow({
 const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
+    // Where a word of the name would be cut beside the arrows, they stand under it.
+    flexWrap: "wrap",
     alignItems: "center",
     gap: space.s + 2,
     paddingVertical: space.s,
@@ -84,7 +90,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.field,
     pointerEvents: "none",
   },
-  name: { flex: 1 },
+  name: { flexGrow: 1, flexShrink: 1 },
+  arrows: { flexDirection: "row", gap: space.s + 2, marginLeft: "auto" },
   arrow: {
     width: size.target,
     height: size.target,
