@@ -3,6 +3,7 @@ import { addRoom } from "../rooms";
 import { DAY_MS, HOUR_MS, MINUTE_MS } from "../time";
 import type { Data, Ms, SortCategory, SortSession } from "../types";
 import {
+  answerLeaving,
   canContinueSort,
   howItWent,
   isCounting,
@@ -11,14 +12,17 @@ import {
   markPlace,
   NEW_TIMER,
   newSortDraft,
+  offersAnother,
   pilesSaid,
   putDownSort,
+  restsFromRoom,
   restsFromSorting,
   saveSort,
   sortBack,
   sortedFor,
   sortMinutes,
   sortNext,
+  sortNotice,
   sortOpen,
   sortProgress,
   sortResume,
@@ -26,11 +30,12 @@ import {
   sortStep,
   sortSteps,
   sortStop,
-  sortToEnd,
   startedPlaces,
   startTimer,
+  stillLeaving,
   stopTimer,
   suggestSession,
+  UNTIL_I_STOP,
 } from ".";
 import type { SortDraft } from ".";
 
@@ -53,15 +58,17 @@ const save = (data: Data, draft: SortDraft, now: Ms) =>
 
 /* ------------------------------------------------------------------- the flow */
 
-test("two presses from the first page to the sorting, and one from there to the end", () => {
+test("where the piles go comes before how it was, and skipping that skips nothing else", () => {
   let d = start();
   expect(sortStep(d)).toBe("area");
   d = sortNext(d, NOW);
   d = sortNext({ ...d, predicted: 6 }, NOW);
   expect(sortStep(d)).toBe("sorting");
   d = sortNext(d, NOW + 3 * MINUTE_MS);
+  expect(sortStep(d)).toBe("piles");
+  d = sortNext(d, NOW + 3 * MINUTE_MS);
   expect(sortStep(d)).toBe("after");
-  d = sortToEnd({ ...d, peak: 4, end: 2 }, NOW + 4 * MINUTE_MS);
+  d = sortSkip({ ...d, peak: 4, end: 2 }, NOW + 4 * MINUTE_MS);
   expect(sortStep(d)).toBe("done");
   const [session] = saveSort(emptyData(), d, NOW + 9 * MINUTE_MS);
   expect(session?.value).toMatchObject({
@@ -86,11 +93,12 @@ test("a sort starts at a bit of everything, and the first one in their first roo
 });
 
 test("the plan and the Maybe box have a page only when there is something for them", () => {
-  const short = ["area", "guess", "sorting", "after", "piles", "done"];
+  const short = ["area", "guess", "sorting", "piles", "after", "done"];
   expect(sortSteps(start({ piles: ["keep"] }))).toEqual(short);
-  expect(sortSteps(start({ piles: ["letGo", "maybe"] })).slice(5)).toEqual([
+  expect(sortSteps(start({ piles: ["letGo", "maybe"] })).slice(4)).toEqual([
     "plan",
     "maybe",
+    "after",
     "done",
   ]);
 });
@@ -114,18 +122,53 @@ test("it was too much: straight to the end, nothing asked, and the spot is remem
   expect(rests(sorted(data, "next", 0, { area: "Desk" }))).toEqual([false, false, false]);
 });
 
+test("a room where it was too much has that day and the next to itself", () => {
+  const too = { area: "Under the bed", roomId: "garage", tooMuch: true, unfinished: true };
+  const data = sorted(ROOMS, "a", 0, too);
+  const rests = (d: Data, room: string) =>
+    ["2027-01-05", "2027-01-06", "2027-01-07"].map((day) => restsFromRoom(d, room, day));
+  expect(rests(data, "garage")).toEqual([true, true, false]);
+  expect(rests(data, "hall")).toEqual([false, false, false]);
+  // Sorting somewhere else doesn't end it, and going back there by themselves does.
+  const other = sorted(data, "b", 0, { area: "Coats", roomId: "hall" });
+  expect(rests(other, "garage")).toEqual([true, true, false]);
+  expect(rests(sorted(data, "b", 0, { area: "Desk", roomId: "garage" }), "garage")).toEqual([
+    false,
+    false,
+    false,
+  ]);
+});
+
+test("another one is offered by day, and never after too much or a very hard one", () => {
+  const at = (time: string) => new Date(`2027-01-05T${time}`).getTime();
+  const offered = (time: string, patch: Partial<SortDraft> = {}) =>
+    offersAnother(start(patch), at(time));
+  const day = ["04:00:00", "09:55:00", "20:59:00"].map((time) => offered(time));
+  expect(day).toEqual([true, true, true]);
+  expect(["21:00:00", "23:30:00", "02:00:00"].map((time) => offered(time))).toEqual([
+    false,
+    false,
+    false,
+  ]);
+  expect(offered("09:55:00", { tooMuch: true })).toBe(false);
+  expect(offered("09:55:00", { end: 8 })).toBe(false);
+  expect(offered("09:55:00", { end: 7 })).toBe(true);
+});
+
 test("what is opened from the end leads back to it, and the bar stays full", () => {
   const ended = sortStop(start({ trail: ["area", "guess", "sorting"] }), NOW);
   const full = { at: 8, of: 8 };
-  let d = sortOpen(ended, "after", NOW);
-  expect([sortStep(d), sortProgress(d)]).toEqual(["after", full]);
+  let d = sortOpen(ended, "piles", NOW);
+  expect([sortStep(d), sortProgress(d)]).toEqual(["piles", full]);
   expect(sortStep(sortBack(d, NOW))).toBe("done");
-  d = sortNext(d, NOW);
-  expect(sortStep(d)).toBe("piles");
   d = sortNext({ ...d, piles: ["maybe"] }, NOW);
   expect(sortStep(d)).toBe("maybe");
   d = sortNext(d, NOW);
-  expect(sortStep(d)).toBe("done");
+  expect(sortStep(d)).toBe("after");
+  // A few words are written from there, and belong to it.
+  const early = sortOpen(start({ trail: ["area", "guess", "sorting", "after"] }), "notes", NOW);
+  expect([sortStep(early), sortProgress(early)]).toEqual(["notes", { at: 7, of: 8 }]);
+  expect(sortStep(sortBack(early, NOW))).toBe("after");
   d = sortOpen(d, "notes", NOW);
   expect([sortStep(d), sortProgress(d)]).toEqual(["notes", full]);
   d = sortNext(d, NOW);
@@ -135,7 +178,7 @@ test("what is opened from the end leads back to it, and the bar stays full", () 
 });
 
 const PILES = {
-  trail: ["area", "guess", "sorting", "after", "piles"],
+  trail: ["area", "guess", "sorting", "piles"],
   predicted: 5,
   area: "Hall shelf",
   category: "junkMail",
@@ -159,19 +202,19 @@ test("the plan and the Maybe box come filled in, and are there once they are sav
 test("no box means no box, also after looking at the page again", () => {
   const plan = sortNext(start({ ...PILES, trail: [...PILES.trail], piles: [...PILES.piles] }), NOW);
   const nothing = (d: SortDraft) => {
-    const data = save(emptyData(), sortToEnd(d, NOW), NOW);
+    const data = save(emptyData(), d, NOW);
     expect(list(data, "maybeBoxes")).toEqual([]);
     expect(list(data, "sorts")).toMatchObject([{ letGoPlan: null, maybeBoxId: null }]);
   };
   // "No plan for now", then "No box this time".
   const box = sortSkip(plan, NOW);
   expect(sortStep(box)).toBe("maybe");
-  const done = sortSkip(box, NOW);
-  expect(sortStep(done)).toBe("done");
-  nothing(done);
-  // Back through both pages to how it was, and "Finish here".
-  let back = done;
-  while (sortStep(back) !== "after") back = sortBack(back, NOW);
+  const after = sortSkip(box, NOW);
+  expect(sortStep(after)).toBe("after");
+  nothing(sortSkip(after, NOW));
+  // Back through both pages to the sorting.
+  let back = after;
+  while (sortStep(back) !== "sorting") back = sortBack(back, NOW);
   nothing(back);
   // Having been on the page is not an answer to it.
   nothing(plan);
@@ -237,6 +280,46 @@ test("saving again corrects the same records, even after the pile has gone", () 
   expect(list(data, "maybeBoxes")).toEqual([]);
 });
 
+test("a pile can leave in more than one way, and each part keeps its own plan", () => {
+  const d = start({
+    predicted: 5,
+    area: "Closet",
+    piles: ["letGo"],
+    what: "Clothes",
+    plan: { way: "donate", when: "2027-01-06" },
+    others: [
+      { what: " One dress ", way: "return", when: "2027-01-09", backBy: "2027-01-10" },
+      { what: "Torn shirts", way: "bin", when: TODAY },
+    ],
+    planned: true,
+  });
+  const data = save(emptyData(), d, NOW);
+  expect(data.sorts[d.id]).toMatchObject({ letGoPlan: { way: "donate" }, letGoWhat: "Clothes" });
+  expect(data.sorts[d.id]!.alsoLeaves).toEqual([
+    {
+      what: "One dress",
+      plan: { way: "return", when: "2027-01-09", done: false, backBy: "2027-01-10" },
+    },
+    { what: "Torn shirts", plan: { way: "bin", when: TODAY, done: false } },
+  ]);
+  expect(stillLeaving(data).map((l) => l.what)).toEqual(["Torn shirts", "Clothes", "One dress"]);
+  // Saved again after one of them has gone, it stays gone.
+  const ref = stillLeaving(data)[0]!;
+  const gone = applyChanges(data, answerLeaving(data, ref, "left", NOW));
+  expect(stillLeaving(save(gone, d, NOW + 1)).map((l) => l.what)).toEqual(["Clothes", "One dress"]);
+  // No plan for the pile, no plan for a part of it.
+  expect(stillLeaving(save(emptyData(), { ...d, planned: false }, NOW))).toEqual([]);
+  // Put down for a week: none of them can leave on a day that is over.
+  const later = sortResume({ ...d, trail: ["area", "plan"] }, NOW + 7 * DAY_MS);
+  expect([later.plan, ...later.others!].map((p) => p!.when)).toEqual(Array(3).fill("2027-01-12"));
+});
+
+test("new things go back to the store, unless they say something else", () => {
+  const d = start({ trail: ["area", "guess", "sorting", "piles"], piles: ["letGo"] });
+  expect(sortNext({ ...d, category: "newThings" }, NOW).plan!.way).toBe("return");
+  expect(sortNext(d, NOW).plan!.way).toBeNull();
+});
+
 test("the record says which piles there were, and what was in the one that goes", () => {
   const d = start({
     predicted: 5,
@@ -296,7 +379,7 @@ function sorted(data: Data, id: string, day: number, patch: Partial<SortDraft>):
   const at = NOW + day * DAY_MS;
   const sorting = { trail: ["area", "guess", "sorting"] as SortDraft["trail"] };
   const timer = { startedAt: null, counted: 3 * MINUTE_MS };
-  return save(data, sortToEnd({ ...start(sorting), id, timer, ...patch }, at), at);
+  return save(data, { ...start(sorting), id, timer, ...patch }, at);
 }
 
 test("a spot that was left is remembered by its name and room, until they finish it", () => {
@@ -440,6 +523,22 @@ test("going on with a sort that was put down is a fresh start, and no time is lo
   expect(saveSort(emptyData(), d, later + HOUR_MS)[0]?.value).toMatchObject({ actualSeconds: 300 });
 });
 
+test("the page says when the time is up, and once it has been an hour, whatever they picked", () => {
+  const after = (minutes: number, picked: number) =>
+    sortNotice(start({ minutes: picked }), minutes * MINUTE_MS);
+  expect([after(24, 25), after(25, 25), after(59, 25), after(60, 25)]).toEqual([
+    null,
+    "time",
+    "time",
+    "hour",
+  ]);
+  expect([after(59, UNTIL_I_STOP), after(60, UNTIL_I_STOP)]).toEqual([null, "hour"]);
+  // Until they stop is never too early to stop, and coming back to it is not two minutes.
+  const open = start({ predicted: 3, minutes: UNTIL_I_STOP, earlier: 5 * MINUTE_MS });
+  expect(sortMinutes(open)).toBe(UNTIL_I_STOP);
+  expect(saveSort(emptyData(), open, NOW)[0]?.value).toMatchObject({ stoppedEarly: false });
+});
+
 test("a session put down for days goes on from there, with no day that has already gone", () => {
   const later = NOW + 40 * DAY_MS;
   const plan = { way: "sell", when: TODAY } as const;
@@ -509,6 +608,8 @@ test("one step at a time, after two bearable endings at the same step", () => {
   expect(twice("keepsakes", 25, 1)).toEqual([25, "again"]);
   expect(twice("mixed", 10, 1)).toEqual([15, "longer"]);
   expect(twice("mixed", 25, 1)).toEqual([25, "again"]);
+  expect(twice("mixed", UNTIL_I_STOP, 1)).toEqual([UNTIL_I_STOP, "again"]);
+  expect(next(history(["mixed", UNTIL_I_STOP, 9]))).toEqual([25, "gentler"]);
 });
 
 test("someone who finishes before the time is not offered more of it", () => {

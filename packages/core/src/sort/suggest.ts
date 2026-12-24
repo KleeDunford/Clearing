@@ -22,6 +22,7 @@ export const SORT_LADDER: readonly SortCategory[] = [
   "packaging",
   "expiredFood",
   "clothes",
+  "newThings",
   "kitchen",
   "papers",
   "books",
@@ -34,6 +35,8 @@ export const SORT_LADDER: readonly SortCategory[] = [
 ];
 export const FIRST_TRY_MINUTES = 2;
 export const SORT_MINUTES = [10, 15, 25] as const;
+/** "Until I stop" is a number like the others: a whole day, which nobody gets to. */
+export const UNTIL_I_STOP = 24 * 60;
 
 /** Discomfort at the end of a session, 0 to 10. The peak can be high: coming down is the point. */
 export const BEARABLE_END = 4;

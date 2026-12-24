@@ -76,6 +76,8 @@ export type SortCategory =
   | "furniture"
   | "gifts"
   | "keepsakes"
+  /** Parcels, and things that were never used: they can still go back. */
+  | "newThings"
   | "mixed";
 
 /** Where a let-go thing goes. `putOut`: posted for free, or out at the curb with a sign. */
@@ -92,8 +94,18 @@ export interface LeavingPlan {
   done: boolean;
   /** The day it left. A record from before this was kept goes by its last change. */
   leftOn?: DateKey;
-  /** They said "ask me tomorrow" on this day, so nothing asks again before the next one. */
+  /** They said "not today" on this day, so nothing asks again before the next one. */
   notToday?: DateKey;
+  /** For something that goes back to a store: the last day it can, if they know it. */
+  backBy?: DateKey;
+}
+
+/** Part of a let-go pile that leaves another way than the rest of it. */
+export interface OtherWay {
+  /** What it is, in their words. */
+  what: string;
+  /** Null once they have kept it after all. */
+  plan: LeavingPlan | null;
 }
 
 /* --------------------------------------------------- the person and the plan */
@@ -284,6 +296,8 @@ export interface SortSession extends Stamped {
   letGoPlan: LeavingPlan | null;
   /** What was in the let-go pile, in a word or two of theirs. */
   letGoWhat?: string;
+  /** The parts of that pile that leave another way. */
+  alsoLeaves?: OtherWay[];
   /** The piles they said they had. Left out when they didn't say. */
   piles?: SortPile[];
   maybeBoxId: Id | null;
@@ -315,6 +329,8 @@ export interface MaybeBox extends Stamped {
   notToday?: DateKey;
   /** For a box they let go: it leaves the same way as a let-go pile. */
   letGoPlan?: LeavingPlan | null;
+  /** At the last look they took something out and kept it, and the rest leaves or waits. */
+  tookOut?: boolean;
 }
 
 /** "Take a photo and write one sentence." The photo stays on this device (X4). */

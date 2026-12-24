@@ -18,6 +18,8 @@ export const NEW_TIMER: SortTimer = { startedAt: null, counted: 0 };
  * record says two hours, not a whole night. A guess, not tested.
  */
 export const LONGEST_STRETCH = 2 * HOUR_MS;
+/** The page notices an hour of sorting once, whatever they had picked. */
+export const HOUR_IN = HOUR_MS;
 
 /** Milliseconds sorted so far. */
 export function sortedFor(timer: SortTimer, now: Ms): Ms {

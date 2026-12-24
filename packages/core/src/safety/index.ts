@@ -9,6 +9,8 @@ import { finishSteps, reopenSteps } from "../rooms";
 import { journalDateFor } from "../time";
 import type { Change, Data, DateKey, Ms, Safety, SafetyAnswer, SafetyItem } from "../types";
 
+export * from "./letter";
+
 /** The order they are asked in, and the order problems are listed in: fire and ways out first. */
 export const SAFETY_ITEMS: readonly SafetyItem[] = [
   "exits",

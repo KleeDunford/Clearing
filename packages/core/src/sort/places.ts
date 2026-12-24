@@ -151,6 +151,18 @@ export function restsFromSorting(data: Data, today: DateKey): boolean {
   return last?.leaveAlone === "tooMuch" && daysBetween(last.journalDate, today) < REST_DAYS;
 }
 
+/** The day they stopped in a room because it was too much, and the one after. A guess (P11). */
+const ROOM_RESTS_DAYS = 2;
+
+/**
+ * A room where their last sort was too much has a day's rest: nothing brings up any other job in it
+ * either. What is unsafe is not a job like the others, and going there by themselves is always open.
+ */
+export function restsFromRoom(data: Data, roomId: Id, today: DateKey): boolean {
+  const last = sessions(data).find((s) => s.roomId === roomId);
+  return last?.leaveAlone === "tooMuch" && daysBetween(last.journalDate, today) < ROOM_RESTS_DAYS;
+}
+
 /**
  * The X beside a spot that is offered: nothing brings it up again until they have sorted there once
  * more. It stays where they pick an area and in its room. `alone` false takes that back. `sortId` as
