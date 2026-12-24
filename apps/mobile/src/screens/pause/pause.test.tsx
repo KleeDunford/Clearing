@@ -1,6 +1,5 @@
 import { kitWords } from "@clearing/content/kit";
 import {
-  choiceTitle,
   lengthLabels,
   noNameAt,
   outcomeLabels,
@@ -248,7 +247,7 @@ it("asks one question on a page, about money where it costs any, and never needs
   await press("Continue");
   await press("No");
   await press("Continue");
-  screen.getByText(choiceTitle(null));
+  screen.getByText("Your answers go both ways");
   screen.getByText(words.verdict.reasons.cantPay);
 });
 

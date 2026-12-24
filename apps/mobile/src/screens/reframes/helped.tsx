@@ -40,7 +40,7 @@ export function Helped({
   };
   return (
     <Screen
-      title={kept === null ? words.title : reframeWords.saved}
+      title={kept === null ? words.title : reframeWords.written.title}
       back={onBack}
       footer={
         <>

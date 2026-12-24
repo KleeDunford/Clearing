@@ -1,6 +1,6 @@
 import { maybeWords } from "@clearing/content/maybe";
 import { waitingWords as words } from "@clearing/content/pause";
-import { comesUpOn, whatsWaiting } from "@clearing/core";
+import { comesUpOn, isDueBox, whatsWaiting } from "@clearing/core";
 import type { Data, Id, Leaving, PauseRecord, WaitingThing } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -79,7 +79,11 @@ export function WaitingScreen() {
                 <Line
                   key={box.id}
                   title={box.label || maybeWords.noName}
-                  detail={maybeWords.opensOn(comesUpOn(box), today)}
+                  detail={
+                    isDueBox(box, today)
+                      ? maybeWords.dueTitle
+                      : maybeWords.opensOn(comesUpOn(box), today)
+                  }
                   onPress={() => router.push(`/maybe/${box.id}`)}
                 />
               ))}

@@ -91,7 +91,8 @@ export function FinishStep({ draft, set, earned }: StepProps & { earned: string 
 /** What it was and where, for their notes. It is saved as they write, so Done is still one tap. */
 function Notes({ draft, set }: StepProps) {
   const waits = draft.outcome === "waiting";
-  const words = waits ? pauseWords.notes.waiting : pauseWords.notes;
+  const { notes } = pauseWords;
+  const words = waits ? notes.waiting : draft.outcome === "took" ? notes.took : notes;
   const { item, place } = draft;
   useSaved(() => {
     const saved = store.getData().pauses[draft.id];

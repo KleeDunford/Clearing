@@ -294,7 +294,7 @@ export const today = {
     said: {
       left: "Written down: it has left.",
       tomorrow: "That’s fine. It will be here tomorrow.",
-      kept: "It stays. You decided.",
+      kept: "It stays.",
     },
   },
 

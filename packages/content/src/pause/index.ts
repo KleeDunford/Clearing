@@ -174,13 +174,13 @@ export const pauseWords = {
       useSoon: "You’d use it in the next month.",
       hasSpot: "There’s an empty spot for it.",
       noneLikeIt: "You don’t have one like it.",
-      helpsGoal: "It would help with what the room is for.",
+      helpsGoal: "It would help with the room.",
       haveOne: "You already have something like it.",
       notSoon: "You don’t expect to use it in the next month.",
       noSpot: "There’s no empty spot for it yet.",
       canGetLater: "You could get one later.",
       cantGetLater: "You don’t think you could get one later.",
-      notGoal: "It wouldn’t help with what the room is for.",
+      notGoal: "It wouldn’t help with the room.",
       canPay: "You can pay for it without borrowing.",
       cantPay: "You’d have to borrow to pay for it.",
       replacesLost: "It would replace something you lost.",
@@ -246,6 +246,12 @@ export const pauseWords = {
     itemLabel: "What was it?",
     itemHelp: "You can leave this blank.",
     placeLabel: "Where were you?",
+    /** When it is coming home, it isn't in the past. */
+    took: {
+      itemLabel: "What is it?",
+      itemHelp: "You can leave this blank.",
+      placeLabel: "Where were you?",
+    },
     /** When it can wait, the thing is still there. */
     waiting: {
       itemLabel: "What is it?",

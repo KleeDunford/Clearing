@@ -7,7 +7,7 @@ import { StyleSheet, View } from "react-native";
 import { Button, T, Taped, useSay, Written } from "@/components";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
-import { gap, space } from "@/theme";
+import { space } from "@/theme";
 
 const words = pauseWords.ruleOffer;
 
@@ -48,7 +48,7 @@ export function RuleToKeep({ pauseId }: { pauseId: Id }) {
 }
 
 const styles = StyleSheet.create({
-  offer: { gap: gap.under, marginTop: space.l },
+  offer: { gap: space.m, marginTop: space.l },
   paper: { padding: space.l },
   button: { alignSelf: "flex-start" },
 });
