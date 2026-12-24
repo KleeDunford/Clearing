@@ -1,6 +1,5 @@
 import { applyChanges, emptyData, patchMain, profileOf, safetyOf, settingsOf } from "../data";
 import { activeRooms, addRoom, addStep, roomInFocus } from "../rooms";
-import { answerSafety } from "../safety";
 import type { Data, HabitKey, Profile } from "../types";
 import {
   chosenBeliefs,

@@ -5,15 +5,7 @@
  * gap costs nothing: the next one waits where it was. Core never imports the course itself, so
  * callers pass the days in; `CourseDay` from the content package fits `Lesson` as it is.
  */
-import {
-  applyChanges,
-  makeId,
-  patchMain,
-  profileOf,
-  put,
-  remove,
-  settingsOf,
-} from "../data";
+import { applyChanges, makeId, patchMain, profileOf, put, remove, settingsOf } from "../data";
 import { habitInFocus, roadmapOf } from "../roadmap/habits";
 import type { RoadmapReason } from "../roadmap/habits";
 import { activeRooms, addRoom, editRoom, ratingsOf, roomInFocus, ROOM_KINDS } from "../rooms";

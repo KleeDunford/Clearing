@@ -72,6 +72,7 @@ These are common sense for an older person working alone, chosen to be the safer
 - Never climb on a pile or lean on one; take things from the top; leave anything heavy or above shoulder height for when someone is there.
 - Answer a landlord's or the city's letter with a short note.
 - Clear stairs from the bottom up, and sit down to do it if that is steadier.
+- For a path that is blocked, moving things to one side or into another room is enough, and boxes can stay closed.
 - Clear a doorway's width in front of a door, and a path wide enough to walk without turning sideways.
 - 3 feet is "about one big step".
 - Let a space heater or a fire cool before moving things near it.

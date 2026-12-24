@@ -25,7 +25,8 @@ const kinds: Record<RoomKind, Kind> = {
       "Make tea without moving things first",
     ],
     steps: [
-      safe("With the burners off and cool, take everything off the stovetop and out of the oven."),
+      safe("With the burners off and cool, take everything off the stovetop."),
+      safe("With the oven off and cool, take everything out of it."),
       safe("Move paper, bags and towels 3 feet back from the stove."),
       safe("Clear the floor in front of the stove, so you can stand there steadily."),
       step("Clear one piece of counter, the size of a cutting board."),

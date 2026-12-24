@@ -3,8 +3,9 @@ import { putStepBack, removeStep, stepsInOrder } from "@clearing/core";
 import type { Id, Room, RoomStep } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { StyleSheet, View } from "react-native";
+import type { TextInstance } from "react-native";
 import { Button, Card, Icon, LinkRow, More, say, Section, T, Tick } from "@/components";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
@@ -180,13 +181,21 @@ function StepDone({
   );
 }
 
-/** A tick, "Step done", and the step it was. */
-export function Done({ title, children }: { title: string; children: ReactNode }) {
+/** A tick, "Step done", and the step it was. `heading` is for moving focus there. */
+export function Done({
+  title,
+  heading,
+  children,
+}: {
+  title: string;
+  heading?: Ref<TextInstance>;
+  children: ReactNode;
+}) {
   return (
     <View style={styles.done}>
       <View style={styles.doneTitle}>
         <Tick size={30} />
-        <T as="heading" style={styles.words}>
+        <T ref={heading} as="heading" style={styles.words}>
           {title}
         </T>
       </View>
