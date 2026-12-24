@@ -57,7 +57,7 @@ export function PauseFlow({
   /** Null until it is saved. Then what it brought to the clearing. */
   earned: string | null;
   onEarned: (line: string) => void;
-  /** Back from the first step of a longer one, to the page that opens it. */
+  /** Back from the first step of a trip, to the page that opens it. */
   onStart: () => void;
 }) {
   const router = useRouter();
@@ -197,7 +197,11 @@ export function PauseFlow({
         progress={progress ?? 0}
         bar={progress !== null}
         order={draft.trail.length}
-        onBack={draft.trail.length > 1 ? () => onDraft(pauseBack(draft)) : onStart}
+        onBack={
+          draft.trail.length > 1 || draft.length === "full"
+            ? () => onDraft(pauseBack(draft))
+            : onStart
+        }
         onClose={quick ? undefined : close}
         title={title}
         help={help}

@@ -34,7 +34,7 @@ import {
 } from ".";
 import type { PauseDraft } from ".";
 import { draftReflection } from "../reflect";
-import { addOwnWords } from "../reframes";
+import { addOwnWords, deleteOwnWords } from "../reframes";
 import { DAY_MS } from "../time";
 
 const NOW = new Date("2027-01-05T15:00:00").getTime();
@@ -134,8 +134,14 @@ test("quick opens up into full without asking the same thing twice, and Back is 
   expect(pauseStep(d)).toBe("item");
   expect(questionsLeft(d)).not.toContain("whereLive");
   expect(questionsLeft(newPauseDraft(NOW, "a", { length: "full" }))).toContain("whereLive");
-  // The first page has asked it, also when they left it open there.
-  expect(questionsLeft({ ...d, answers: {} })).toContain("whereLive");
+  // Left open on the first page, it is asked here, and stays here once it is answered.
+  const open = pauseInFull(newPauseDraft(NOW, "a"));
+  expect(questionsLeft({ ...open, answers: { whereLive: "yes" } })).toContain("whereLive");
+  expect(pauseBack({ ...open, item: "Kettle" })).toMatchObject({
+    length: "quick",
+    trail: ["spot"],
+    item: "Kettle",
+  });
   d = pauseNext(pauseTalk(pauseNext(pauseNext(d))));
   const back: string[] = [];
   for (; d.trail.length > 1; d = pauseBack(d)) back.push(`${pauseStep(d)} ${d.length} ${d.talk}`);
@@ -237,6 +243,10 @@ test("over the choices: their rule, their answer, their hope, what a Pause showe
   // An emptied home has a spot for everything. What it stands in for comes first there.
   const back = { answers: { whereLive: "yes", replacesLost: "yes" } } as const;
   expect(at(data, back)).toEqual(["rule", "lost"]);
+  // And their hope isn't set against it, on either way.
+  data = applyChanges(data, deleteOwnWords(data, "r2"));
+  expect(at(data, back)).toEqual(["lost"]);
+  expect(at(data, { length: "full", answers: { ...told, replacesLost: "yes" } })).toEqual([]);
   expect(at(data, needed)).toEqual([]);
   expect(at(data, { ...no, length: "trip" })).toEqual([]);
 });

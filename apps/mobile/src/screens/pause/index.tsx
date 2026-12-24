@@ -35,6 +35,8 @@ export function PauseScreen() {
   const unfinished = draftOf<PauseDraft>(useData(), "pause");
   // A quick one is never kept: it is two taps from the start.
   const kept = unfinished?.length === "quick" ? null : unfinished;
+  /** They came back to the first page from it a moment ago, and what they typed came along. */
+  const sameOne = kept?.id === draft.id;
 
   const leave = () => {
     // They came all the way back from the last page. What they see is what stays saved.
@@ -66,10 +68,12 @@ export function PauseScreen() {
       {view === "start" ? (
         <Start
           draft={draft}
-          kept={kept}
+          kept={sameOne ? null : kept}
           onDraft={setDraft}
           onCarryOn={begin}
-          onLong={(length) => (kept ? setAsked(length) : beginLong(length))}
+          onLong={(length) =>
+            kept && !(sameOne && length === "full") ? setAsked(length) : beginLong(length)
+          }
           onBack={leave}
         />
       ) : view === "flow" ? (

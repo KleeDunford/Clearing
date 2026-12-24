@@ -179,6 +179,9 @@ export const pauseNext = (draft: PauseDraft): PauseDraft => ({
 /** The way they came, all the way to the first page. */
 export function pauseBack(draft: PauseDraft): PauseDraft {
   const [first, ...rest] = draft.trail;
+  // The longer way opens from the first page. What they typed goes back there with them.
+  if (draft.length === "full" && !rest.length)
+    return { ...draft, length: "quick", trail: ["spot"] };
   const trail: Trail<PauseStep> = [first, ...rest.slice(0, -1)];
   // Back over "I still want it", and then over "Think it through".
   const talk = draft.talk && trail.includes("urge");
@@ -192,11 +195,14 @@ export const pauseToChoice = (draft: PauseDraft): PauseDraft => ({
   trail: goTo(draft.trail, "choice"),
 });
 
-/** "Think it through": from quick to full, keeping every answer. */
+/**
+ * "Think it through": from quick to full, keeping every answer. With its one question left open,
+ * the first page is no part of the way they came, and `questionsLeft` asks it.
+ */
 export function pauseInFull(draft: PauseDraft): PauseDraft {
-  return draft.length === "quick"
-    ? { ...draft, length: "full", trail: goTo(draft.trail, "item") }
-    : draft;
+  if (draft.length !== "quick") return draft;
+  const said = draft.answers.whereLive !== undefined;
+  return { ...draft, length: "full", trail: said ? goTo(draft.trail, "item") : ["item"] };
 }
 
 /** "I still want it": the pull itself, and then the same choice again. */
@@ -205,11 +211,9 @@ export const pauseTalk = (draft: PauseDraft): PauseDraft =>
     ? draft
     : { ...draft, talk: true, trail: goTo(draft.trail, "urge") };
 
-/** What the page of questions asks: all of them, without the one the first page asked. */
-export function questionsLeft(draft: PauseDraft): PauseQuestionId[] {
-  const asked = draft.trail[0] === "spot" && draft.answers.whereLive !== undefined;
-  return PAUSE_QUESTIONS.filter((q) => !asked || q !== "whereLive");
-}
+/** What the page of questions asks: all of them, without the one they answered on the first page. */
+export const questionsLeft = (draft: PauseDraft): PauseQuestionId[] =>
+  PAUSE_QUESTIONS.filter((q) => q !== "whereLive" || draft.trail[0] !== "spot");
 
 /** On a trip there is nothing to wait for: it ends with empty hands or with something in them. */
 export function pauseChoices(draft: PauseDraft): PauseOutcome[] {

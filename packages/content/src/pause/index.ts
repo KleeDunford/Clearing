@@ -259,7 +259,7 @@ const spotLine = (answer: PauseAnswer, spot: string) =>
     unsure: "You weren’t sure where it would live.",
   })[answer];
 
-const LOST = "You said it would replace something you lost. Wanting that back makes sense.";
+const LOST = "You said it would replace something you lost.";
 
 /**
  * What stands over the three choices: something of theirs, under a small label, or one plain line.

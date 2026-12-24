@@ -35,7 +35,11 @@ export function pauseHelp(data: Data, draft: PauseDraft, today: DateKey): PauseH
   if (draft.length === "trip" || sureOfIt(draft)) return [];
   const { place } = draft;
   const rule = ruleFor(data, "pause", place && { place, route: routeOf(draft) });
-  const { whereLive: answer, replacesLost } = pauseVerdict(draft) ? {} : answersOf(draft);
+  const { whereLive, replacesLost } = answersOf(draft);
+  // Said back below only while the page doesn't list all their answers.
+  const told = !!pauseVerdict(draft);
+  // It stands in for something they lost. Nothing but a rule of their own is set against that.
+  const lost = replacesLost === "yes";
   const purpose = purposeWhere(data, draft.homeSpot);
   const hope = hopeOf(data);
   const before = ownEvidence(data, today, "pause").find(
@@ -43,12 +47,12 @@ export function pauseHelp(data: Data, draft: PauseDraft, today: DateKey): PauseH
   );
   const all: (PauseHelp | false | null | undefined)[] = [
     rule && { kind: "rule", id: rule.id, text: rule.text },
-    replacesLost === "yes" && { kind: "lost" },
-    answer && { kind: "spot", answer, spot: draft.homeSpot.trim() },
-    purpose ?? (hope !== "" && { kind: "hope", text: hope }),
-    before && { kind: "before", evidence: before },
+    lost && !told && { kind: "lost" },
+    !lost && !told && whereLive && { kind: "spot", answer: whereLive, spot: draft.homeSpot.trim() },
+    !lost && (purpose ?? (hope !== "" && { kind: "hope", text: hope })),
+    !lost && before && { kind: "before", evidence: before },
   ];
-  return all.filter((h) => !!h).slice(0, pauseVerdict(draft) ? MOST_WITH_ANSWERS : MOST);
+  return all.filter((h) => !!h).slice(0, told ? MOST_WITH_ANSWERS : MOST);
 }
 
 /** What they want the room for that they named: "kitchen shelf, left side" is in the kitchen. */

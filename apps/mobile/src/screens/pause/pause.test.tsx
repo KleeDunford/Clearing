@@ -204,6 +204,29 @@ it("says when a price can’t be read, and takes a comma for the point", async (
   expect(pauses()).toMatchObject([{ price: 12.5 }]);
 });
 
+it("goes back to the first page from the long way with what they typed, and on again with it", async () => {
+  await render(<PauseScreen />);
+  await press(lengthLabels.full.label);
+  await fireEvent.changeText(screen.getByLabelText(words.item.itemLabel), "Kettle");
+  await fireEvent.press(screen.getByLabelText("Back"));
+  screen.getByText(words.start.title);
+  // It is the one they were in a moment ago, not "one before".
+  expect(screen.queryByText(words.start.carryOn)).toBeNull();
+  await press(lengthLabels.full.label);
+  expect(screen.getByLabelText(words.item.itemLabel).props.value).toBe("Kettle");
+});
+
+it("leaves a question on the page once it is answered", async () => {
+  await render(<PauseScreen />);
+  await press(lengthLabels.full.label);
+  await press("Continue");
+  const ask = words.questions.ask;
+  await fireEvent.press(screen.getAllByText("Yes")[0]!);
+  screen.getByText(ask.whereLive);
+  screen.getByLabelText(words.spot.spotLabel);
+  screen.getByText(ask.replacesLost);
+});
+
 it("stops at the choice once the answers are in, and goes on to the pull only when asked", async () => {
   await render(<PauseScreen />);
   await press(lengthLabels.full.label);
