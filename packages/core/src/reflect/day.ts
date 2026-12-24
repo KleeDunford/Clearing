@@ -13,7 +13,6 @@ import type {
   Change,
   Data,
   DateKey,
-  Id,
   MaybeBox,
   Ms,
   PauseRecord,
@@ -21,6 +20,7 @@ import type {
   SortSession,
   WentOut,
 } from "../types";
+import { closingFor } from "./after";
 import { joinDay } from "./join";
 import type { ReflectionDraft } from "./join";
 
@@ -28,7 +28,10 @@ import type { ReflectionDraft } from "./join";
 export const REFLECT_STEPS = ["cameIn", "wentOut", "day", "felt", "thought"] as const;
 export type ReflectStep = (typeof REFLECT_STEPS)[number];
 
-/** Today and yesterday can be written or changed. Older days can be read. */
+/**
+ * What came in and went out can be written for today and yesterday. Older days can be read, and
+ * their own words there can always be changed: see `changeWords`.
+ */
 export function canReflectOn(date: DateKey, now: Ms): boolean {
   const today = journalDateFor(now);
   return date === today || date === addDays(today, -1);
@@ -60,8 +63,12 @@ export const blankDay = (date: DateKey): ReflectionDraft => ({
 export function draftReflection(data: Data, date: DateKey, now: Ms): ReflectionDraft {
   const saved = data.reflections[date];
   const draft: ReflectionDraft = saved ? { ...saved } : blankDay(date);
-  if (!canReflectOn(date, now)) return draft;
+  return canReflectOn(date, now) ? withWhatCame(data, draft) : draft;
+}
 
+/** The day with everything they told the app about it, and that it doesn't have yet. */
+function withWhatCame<Day extends ReflectionDraft>(data: Data, draft: Day): Day {
+  const date = draft.id;
   // Something settled on one day and looked back on once is not brought in again on another.
   const others = list(data, "reflections").filter((r) => r.id !== date);
   const pausesSeen = new Set([...draft.pauseIds, ...others.flatMap((r) => r.pauseIds)]);
@@ -106,6 +113,52 @@ export function draftReflection(data: Data, date: DateKey, now: Ms): ReflectionD
     urgesRidden: draft.urgesRidden + ridden.length,
     beliefs: [...new Set([...draft.beliefs, ...reasons])],
   };
+}
+
+/** The day without some of the lines the app put on it, and as if it had never put them there. */
+function withoutFilledIn<Day extends ReflectionDraft>(day: Day, lines: readonly WentOut[]): Day {
+  if (!lines.length) return day;
+  const offeredAgain = (id: string) =>
+    lines.some((w) => w.sortId === id || w.id === BOX + id || w.id === ROOM + id);
+  return {
+    ...day,
+    wentOut: day.wentOut.filter((w) => !lines.includes(w)),
+    sortIds: day.sortIds.filter((id) => !offeredAgain(id)),
+    boxIds: (day.boxIds ?? []).filter((id) => !offeredAgain(id)),
+  };
+}
+
+/**
+ * A saved day the way to read it: with what they told the app about that day after they had looked
+ * back on it. What was to leave and nobody has said it did stays out.
+ */
+export function dayToRead(data: Data, date: DateKey): Reflection | null {
+  const saved = data.reflections[date];
+  if (!saved) return null;
+  const full = withWhatCame(data, saved);
+  const planned = full.wentOut.filter((w) => !saved.wentOut.includes(w) && isPlanned(data, w));
+  // Why something was hard is theirs to say, on the page that asks.
+  return { ...withoutFilledIn(full, planned), beliefs: saved.beliefs };
+}
+
+/** All of them, newest first. Only a day that something was added to is worked out again. */
+export function daysToRead(data: Data): Reflection[] {
+  const days = Object.keys(data.reflections)
+    .sort()
+    .reverse()
+    .map((id) => data.reflections[id]!);
+  const pauses = new Set(days.flatMap((d) => d.pauseIds));
+  const boxes = new Set(days.flatMap((d) => d.boxIds ?? []));
+  const piles = new Set(days.flatMap((d) => d.wentOut.map((w) => w.sortId)));
+  const added = new Set([
+    ...list(data, "pauses").flatMap((p) => [
+      pauses.has(p.id) ? null : endedOn(p),
+      boxes.has(p.id) ? null : p.letGoPlan?.leftOn,
+    ]),
+    ...list(data, "sorts").map((s) => (piles.has(s.id) ? null : leftOn(s))),
+    ...list(data, "maybeBoxes").map((b) => (boxes.has(b.id) ? null : boxLeftOn(b))),
+  ]);
+  return days.map((day) => (added.has(day.id) ? dayToRead(data, day.id)! : day));
 }
 
 /** The day a Pause was settled. Null while something is still waiting. */
@@ -188,13 +241,17 @@ const roomWentOut = ({ id, letGoWhat = "" }: PauseRecord): WentOut => ({
  * The steps for this day. The tap on "nothing came in, nothing went out" saves the day as it is, so
  * it really is one tap. The one page left is then how the day was (`quiet`), and what they put on it
  * is saved with it. `short` is the person's own setting. Every step can save and stop.
+ *
+ * After a hard day there is no question for a kinder thought: what they are asked has an end, and
+ * the last page has one line to read.
  */
 export function reflectSteps(
   draft: ReflectionDraft,
   { quiet = false, short = false }: { quiet?: boolean; short?: boolean } = {},
 ): readonly ReflectStep[] {
   if (quiet && isQuiet(draft)) return ["cameIn", "day"];
-  return short ? ["cameIn", "wentOut", "day"] : REFLECT_STEPS;
+  if (short) return ["cameIn", "wentOut", "day"];
+  return closingFor(draft) === "hard" ? ["cameIn", "wentOut", "day", "felt"] : REFLECT_STEPS;
 }
 
 /** Nothing came in and nothing went out, as far as the page still says: see `thingsTakenOut`. */
@@ -217,18 +274,17 @@ export function beliefsIntroduced(data: Data): boolean {
   );
 }
 
-/** That day's latest practice where they both guessed and rated the end, to show next to it. */
-export function guessAndEnd(
-  data: Data,
-  draft: ReflectionDraft,
-): { guess: number; end: number } | null {
-  const rated = draft.sortIds.flatMap((id) => {
+/**
+ * That day's latest sort with something to say about how it felt, to show beside how they were. Not
+ * on a hard day: then the numbers read like a test they got wrong.
+ */
+export function sortFelt(data: Data, draft: ReflectionDraft): SortSession | null {
+  if (closingFor(draft) === "hard") return null;
+  const felt = draft.sortIds.flatMap((id) => {
     const s = data.sorts[id];
-    return s && s.journalDate === draft.id && s.predicted !== null && s.end !== null
-      ? [{ guess: s.predicted, end: s.end }]
-      : [];
+    return s && s.journalDate === draft.id && (s.peak ?? s.end) !== null ? [s] : [];
   });
-  return rated.at(-1) ?? null;
+  return felt.at(-1) ?? null;
 }
 
 /* ------------------------------------------------------------------ saving */
@@ -246,9 +302,10 @@ export interface SaveOptions {
  * Saves the look-back and its reward together. Whatever was saved for this day since they opened it
  * is joined to it, never replaced (see `joinDay`).
  *
- * What the app filled in on a page they never saw is left off, and offered again another time: a
- * let-go pile, a Maybe box, a reason. A pile that stays on the "went out" list is marked as gone, so
- * Today doesn't ask about it again. Returns nothing for a day that is read-only.
+ * What the app filled in on a page they never saw, and they haven't said themselves, is left off and
+ * offered again another time: a pile that was to leave, a reason. A pile that stays on the "went
+ * out" list is marked as gone, so Today doesn't ask about it again. Returns nothing for a day whose
+ * page has closed.
  */
 export function saveReflection(
   data: Data,
@@ -259,12 +316,13 @@ export function saveReflection(
   if (!canReflectOn(draft.id, now)) return [];
   const saved = data.reflections[draft.id];
   const fresh = draftReflection(data, draft.id, now);
-  const day = saved ? joinDay(base ?? fresh, draft, fresh) : draft;
-  const unseen = seen.includes("wentOut")
-    ? []
-    : day.wentOut.filter((w) => FILLED.test(w.id) && !saved?.wentOut.some((x) => x.id === w.id));
-  const offeredAgain = (id: string) =>
-    unseen.some((w) => w.sortId === id || w.id === BOX + id || w.id === ROOM + id);
+  const joined = saved ? joinDay(base ?? fresh, draft, fresh) : draft;
+  const unseen = (w: WentOut) =>
+    FILLED.test(w.id) && isPlanned(data, w) && !saved?.wentOut.some((x) => x.id === w.id);
+  const day = withoutFilledIn(
+    joined,
+    seen.includes("wentOut") ? [] : joined.wentOut.filter(unseen),
+  );
   const tidy = <T extends { what: string }>(items: T[]) =>
     items.map((item) => ({ ...item, what: item.what.trim() }));
   const reframe = day.reframe.trim();
@@ -272,9 +330,8 @@ export function saveReflection(
   const record: Reflection = {
     ...rest,
     cameIn: tidy(day.cameIn),
-    wentOut: tidy(day.wentOut.filter((w) => !unseen.includes(w))),
-    sortIds: day.sortIds.filter((id) => !offeredAgain(id)),
-    boxIds: (day.boxIds ?? []).filter((id) => !offeredAgain(id)),
+    wentOut: tidy(day.wentOut),
+    boxIds: day.boxIds ?? [],
     beliefs: seen.includes("felt") ? day.beliefs : (saved?.beliefs ?? []),
     reframe,
     learned: day.learned.trim(),
@@ -302,40 +359,6 @@ export function saveReflection(
 
 /** A line the app filled in, by its id. */
 const FILLED = /^(sort|maybe|room):/;
-
-/** Something they wrote that shows on a day: the name of a thing, a note, a thought, a sort's words. */
-export type OwnLine =
-  { in: "learned" | "reframe" } | { in: "cameIn" | "wentOut" | "hardest" | "easier"; id: Id };
-
-/** Takes out one line of their own words, from any day. The rest of the day stays. */
-export function takeOutLine(data: Data, date: DateKey, line: OwnLine, now: Ms): Change[] {
-  if (line.in === "hardest" || line.in === "easier") {
-    const sort = data.sorts[line.id];
-    // Barely later than its last change: the day its pile left is read from that (`leftOn`).
-    return sort ? [put("sorts", { ...sort, [line.in]: "", updatedAt: sort.updatedAt + 1 })] : [];
-  }
-  const day = data.reflections[date];
-  if (!day) return [];
-  const without = <T extends { id: Id }>(things: T[]) =>
-    "id" in line ? things.filter((t) => t.id !== line.id) : things;
-  const patch: Partial<Reflection> =
-    line.in === "learned"
-      ? { learned: "" }
-      : line.in === "reframe"
-        ? { reframe: "", keepThought: false }
-        : line.in === "cameIn"
-          ? { cameIn: without(day.cameIn), thingsTakenOut: true }
-          : { wentOut: without(day.wentOut), thingsTakenOut: true };
-  return [put("reflections", { ...day, ...patch, updatedAt: now })];
-}
-
-/** Puts back the line that was taken out last: `before` is the record it was in. */
-export function putLineBack(data: Data, before: Reflection | SortSession, now: Ms): Change[] {
-  if ("cameIn" in before)
-    return data.reflections[before.id] ? [put("reflections", { ...before, updatedAt: now })] : [];
-  const sort = data.sorts[before.id];
-  return sort ? [put("sorts", { ...before, updatedAt: sort.updatedAt + 1 })] : [];
-}
 
 /** The sorting they did on a day, for its page. The one small thing of a first try is on its list. */
 export const sortsOn = (data: Data, date: DateKey): SortSession[] =>

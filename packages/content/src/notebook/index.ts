@@ -27,7 +27,10 @@ const confirmDelete = {
 
 export const notebookWords = {
   title: "Your notebook",
-  lede: "Things worth keeping that take up no room.",
+  /** On its first page, before there is anything in it. */
+  blank: "Your days and memories go here, in your own words.",
+  /** After a hard day, in the place of the words themselves: nobody walks into those. */
+  covered: "What you wrote is on this page.",
   edit: "Change it",
   save: "Save",
   saved: "Saved.",
@@ -35,8 +38,6 @@ export const notebookWords = {
   removed: "Deleted.",
   /** Under a long list, for the next few. */
   older: "Turn to older pages",
-  /** Over the empty part of the notebook. */
-  nothing: "Nothing here yet",
   confirmDelete,
 
   memories: {
@@ -58,7 +59,8 @@ export const notebookWords = {
   },
   reframe: {
     title: "In your own words",
-    help: "Thoughts that have helped you. They’ll come up first when you’re stuck.",
+    /** Those from the evenings are here too, and come back of an evening. */
+    help: "Thoughts that help. Now and then one comes back, in the evening or when you’re stuck.",
     add: "Write a thought down",
     textLabel: "The thought",
     textPlaceholder: "For example, she’d laugh at me for keeping the lid",

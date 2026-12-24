@@ -1,17 +1,20 @@
+import { kitWords } from "@clearing/content/kit";
 import { reflect } from "@clearing/content/reflect";
-import { makeId } from "@clearing/core";
+import { leftThere, makeId, stillWaiting } from "@clearing/core";
 import type { CameIn } from "@clearing/core";
 import { randomUUID } from "expo-crypto";
-import { StyleSheet, View } from "react-native";
-import { Group, Icon, T, Tap } from "@/components";
+import { AddPills, Group, List, say } from "@/components";
+import { useData } from "@/data";
+import { onLine } from "@/screens/history/facts";
 import { now } from "@/services/clock";
-import { radius, size, space, useTheme } from "@/theme";
+import { ThingLine } from "../thing-line";
 import { Things } from "../things";
 import type { LookBack } from "../use-look-back";
 
 const words = reflect.cameIn;
 
-export function CameInStep({ draft, edit }: LookBack) {
+export function CameInStep(book: LookBack) {
+  const { draft, edit } = book;
   return (
     <>
       <Things
@@ -27,49 +30,55 @@ export function CameInStep({ draft, edit }: LookBack) {
           route,
           pauseId: null,
         })}
-        source={(thing) => (thing.pauseId ? words.fromPause : null)}
+        source={(thing) => (thing.pauseId ? words.fromEarlier : null)}
       />
-      <Tempted times={draft.urgesRidden} onChange={(urgesRidden) => edit({ urgesRidden })} />
+      <LeftThere {...book} />
     </>
   );
 }
 
-/** Things that tempted them and stayed where they were. */
-function Tempted({ times, onChange }: { times: number; onChange: (times: number) => void }) {
-  const { color } = useTheme();
-  const step = (icon: "minus" | "plus", label: string, by: number) => (
-    <Tap
-      onPress={() => onChange(times + by)}
-      disabled={times + by < 0 || times + by > 99}
-      accessibilityLabel={label}
-      style={[styles.step, { backgroundColor: color.card, borderColor: color.lineStrong }]}
-    >
-      <Icon name={icon} />
-    </Tap>
-  );
+/**
+ * Things they wanted and left where they were, or are still waiting to decide about. What they told
+ * the app that day is there already. The question has no answer until they give one.
+ */
+function LeftThere({ draft, edit }: LookBack) {
+  const data = useData();
+  const { known, others } = leftThere(data, draft);
+  const waiting = stillWaiting(data, draft.id);
+  const { urgesRidden } = draft;
+  const { label, add, addMore, left, waiting: waits } = words.left;
+  const some = known.length + waiting.length + others > 0;
   return (
-    <Group label={words.left.label}>
-      <View style={styles.steps} role="group" accessibilityLabel={words.left.label}>
-        {step("minus", words.left.fewer, -1)}
-        <T style={styles.said} accessibilityLiveRegion="polite">
-          {words.left.said(times)}
-        </T>
-        {step("plus", words.left.more, 1)}
-      </View>
+    <Group label={label}>
+      {some ? (
+        <List label={label}>
+          {known.map((p) => (
+            <ThingLine key={p.id} what={onLine(p.item)} how={left} />
+          ))}
+          {waiting.map((p) => (
+            <ThingLine key={p.id} what={onLine(p.item)} how={waits} />
+          ))}
+          {Array.from({ length: others }, (_, i) => (
+            <ThingLine
+              key={i}
+              what={reflect.unnamed}
+              how={left}
+              onRemove={() => {
+                edit({ urgesRidden: urgesRidden - 1 });
+                say(reflect.removed(reflect.unnamed));
+              }}
+            />
+          ))}
+        </List>
+      ) : null}
+      <AddPills
+        label={label}
+        options={[{ value: "left", label: some ? addMore : add }]}
+        onAdd={() => {
+          edit({ urgesRidden: urgesRidden + 1 });
+          say(kitWords.added(left));
+        }}
+      />
     </Group>
   );
 }
-
-const styles = StyleSheet.create({
-  steps: { flexDirection: "row", alignItems: "center", gap: space.m },
-  step: {
-    width: size.target,
-    height: size.target,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  /** Keeps the plus where it is as the words change, and gives way on a narrow screen. */
-  said: { flexBasis: 160, flexShrink: 1 },
-});

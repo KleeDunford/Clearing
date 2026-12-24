@@ -4,36 +4,46 @@ import { hash } from "../random";
 import { ownReframes } from "../reframes";
 import { journalDateFor } from "../time";
 import { lineFor } from "../today";
-import type { Change, Data, DateKey, Id, Ms, Reflection } from "../types";
+import type { Belief, Change, Data, DateKey, Feeling, Id, Ms } from "../types";
 import type { ReflectionDraft } from "./join";
 
 /** Which closing words fit. Every kind is as warm as the others, and none is better. */
 export type ReflectClosing = "hard" | "cameIn" | "practice" | "quiet" | "usual";
 
-const HEAVY = ["sad", "overwhelmed", "anxious", "lonely"];
+const HEAVY: readonly Feeling[] = ["sad", "angry", "ashamed", "lonely", "anxious", "overwhelmed"];
+/** In what order to offer them after a hard day. "Calm" and "Proud" first would not have listened. */
+export const FEELINGS_AFTER_A_HARD_DAY: readonly Feeling[] = [
+  ...HEAVY,
+  ...(["tired", "irritated", "bored", "calm", "hopeful", "proud"] as const),
+];
 const heavyFeelings = (r: ReflectionDraft) => r.feelings.filter((f) => HEAVY.includes(f)).length;
 
 export function closingFor(r: ReflectionDraft): ReflectClosing {
   if ((r.dayRating !== null && r.dayRating <= 2) || (r.dayRating === null && heavyFeelings(r) > 1))
     return "hard";
   if (r.cameIn.length) return "cameIn";
-  if (r.wentOut.length || r.sortIds.length || r.pauseIds.length || r.urgesRidden) return "practice";
-  return r.feelings.length || r.reframe || r.learned ? "usual" : "quiet";
+  // What somebody else took was no decision of theirs, and nothing they practiced.
+  if (
+    r.wentOut.some(({ way }) => way !== "others") ||
+    r.sortIds.length ||
+    r.pauseIds.length ||
+    r.urgesRidden
+  )
+    return "practice";
+  return r.wentOut.length || r.feelings.length || r.reframe || r.learned ? "usual" : "quiet";
 }
 
 /** The same before the kinder thought is written, so that its question stays while they answer. */
 export const kindBeforeThought = (r: ReflectionDraft) => closingFor({ ...r, reframe: "" });
 
-/** One thing to go on to, and it can always be left for another day. */
-export type FollowOn = { kind: "help" | "reframes" | "glade"; route: string };
-
-export function followOn(r: ReflectionDraft): FollowOn {
-  if (r.dayRating === 1 || (heavyFeelings(r) > 1 && (r.dayRating ?? 1) <= 3))
-    return { kind: "help", route: "/help?need=talk" };
-  // One kind thought about the day, at once. Nothing to pick first.
-  if (r.cameIn.length || r.beliefs.length || closingFor(r) === "hard")
-    return { kind: "reframes", route: "/reframes?from=reflect" };
-  return { kind: "glade", route: "/glade" };
+/**
+ * Whether to offer them somebody to talk to at the end: after both hard kinds of day, and after a
+ * middling one that felt heavy. People say "a bit hard" out of pride. It goes by what they picked
+ * and never by what they wrote.
+ */
+export function mayWantToTalk(r: ReflectionDraft): boolean {
+  if (r.dayRating !== null && r.dayRating <= 2) return true;
+  return heavyFeelings(r) > 1 && (r.dayRating ?? 1) <= 3;
 }
 
 /* ---------------------------------------------------------- words in their turn */
@@ -43,7 +53,8 @@ export function followOn(r: ReflectionDraft): FollowOn {
  * gone longest without, so none comes back before every other line that would fit has been used: with
  * thirty lines for each kind of day, that is a month of evenings. It follows from the look-backs
  * before this one, never from chance, so it is the same line each time this day is opened.
- * `kindOf` is what the line goes by, for one that comes before the whole day is written.
+ * `kindOf` is what the line goes by, for one that comes before the whole day is written. Blank for
+ * a kind of day that has no lines.
  */
 export function lineInTurn(
   data: Data,
@@ -87,24 +98,43 @@ export interface PastThought {
   from: { collection: "reflections" | "ownWords"; id: Id };
 }
 
+/** A thought they kept to read again: from an evening, or put in the notebook. */
+export interface KeptThought extends PastThought {
+  /** What it helps with, for one from the notebook. */
+  belief: Belief | null;
+  /** They asked not to be shown it. It stays in the notebook. */
+  notAgain: boolean;
+}
+
 /**
- * Something they wrote on another day and chose to keep for reading again, or put in their notebook.
- * A different one each evening, as far as there are any. What was written and not kept never comes
- * back by itself: people are cruelest to themselves in a box like that one.
+ * Everything they chose to keep in their own words, newest first: the notebook's page. A thought
+ * they wrote of an evening and didn't keep isn't here. People are cruelest to themselves in a box
+ * like that one.
  */
+export function keptThoughts(data: Data): KeptThought[] {
+  const evenings = list(data, "reflections").flatMap((r): KeptThought[] =>
+    r.keepThought && r.reframe
+      ? [
+          {
+            ...{ text: r.reframe, on: r.id, belief: null, notAgain: false },
+            from: { collection: "reflections", id: r.id },
+          },
+        ]
+      : [],
+  );
+  const notebook = ownReframes(data).map((w): KeptThought => ({
+    ...{ text: w.text, on: journalDateFor(w.createdAt), belief: w.belief },
+    notAgain: !!w.notAgain,
+    from: { collection: "ownWords", id: w.id },
+  }));
+  return [...notebook, ...evenings].sort((a, b) => (a.on < b.on ? 1 : a.on > b.on ? -1 : 0));
+}
+
+/** One of those from another day, a different one each evening, as far as there are any. */
 export function pastThought(data: Data, date: DateKey): PastThought | null {
-  const notes = [
-    ...list(data, "reflections")
-      .filter((r) => r.keepThought)
-      .map((r) => ({ text: r.reframe, on: r.id, from: { collection: "reflections", id: r.id } })),
-    ...ownReframes(data)
-      .filter((w) => !w.notAgain)
-      .map((w) => ({
-        text: w.text,
-        on: journalDateFor(w.createdAt),
-        from: { collection: "ownWords", id: w.id },
-      })),
-  ].filter((note) => note.text && note.on !== date) as PastThought[];
+  const notes = keptThoughts(data)
+    .filter((note) => !note.notAgain && note.on !== date)
+    .map(({ text, on, from }): PastThought => ({ text, on, from }));
   const [first, ...rest] = notes;
   return first ? lineFor([first, ...rest], date) : null;
 }
@@ -131,15 +161,4 @@ export function showAgain(data: Data, { from }: Pick<PastThought, "from">, now: 
   return day && !day.keepThought
     ? [put("reflections", { ...day, keepThought: true, updatedAt: now })]
     : [];
-}
-
-/** Every look-back, newest month first and newest day first. `month` is "YYYY-MM". */
-export function reflectionsByMonth(data: Data): { month: string; days: Reflection[] }[] {
-  const months: { month: string; days: Reflection[] }[] = [];
-  for (const id of Object.keys(data.reflections).sort().reverse()) {
-    const month = id.slice(0, 7);
-    if (months.at(-1)?.month !== month) months.push({ month, days: [] });
-    months.at(-1)!.days.push(data.reflections[id]!);
-  }
-  return months;
 }

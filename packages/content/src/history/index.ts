@@ -3,23 +3,40 @@
 export const history = {
   title: "Your look-backs",
   empty: {
-    title: "Nothing here yet",
     body: "Look back on a day, and you’ll find it here.",
     button: "Look back on today",
     /** The pale sample under it. */
     example: {
       words: "Found Dad’s tape measure in the blue drawer.",
-      came: ["a library book"],
+      came: "A library book",
     },
   },
 
-  /** Under a date, on a line of their own. "Out: some things from “the hall closet”, a lamp". */
-  cameIn: (things: string[]) => `In: ${names(things)}`,
-  wentOut: (things: string[]) => `Out: ${names(things)}`,
-  quiet: "Nothing came in or went out",
+  /** In the margin, wherever a day is read. The things stand beside it, each on a line of its own. */
+  cameIn: "In",
+  wentOut: "Out",
+  /** After three things, in a list of days. */
+  more: "and more",
+  /** Nothing in and nothing out, on the day's own page. */
+  quiet: "Nothing came in or went out.",
+  /** The same in the list. Days in a row share a line: "16 and 17", "two quiet days". */
+  quietDay: "A quiet day",
+  quietDays: (first: number, last: number) => ({
+    dates: last - first === 1 ? `${first} and ${last}` : `${first} to ${last}`,
+    said: `${NUMBERS[last - first + 1] ?? last - first + 1} quiet days`,
+  }),
   /** A day they practiced on. In the person's own words, and it can be blank. */
   sorted: (minutes: number, area: string) =>
-    `You sorted${minutes ? ` for ${spelled(minutes)}` : ""}${area ? `: “${area}”` : ""}`,
+    `You sorted${minutes ? ` for ${minutes === 1 ? "a minute" : `${NUMBERS[minutes] ?? minutes} minutes`}` : ""}${area ? `: “${area}”` : ""}`,
+  /** Things they wanted and left where they were: those with a name, and how many without. */
+  leftThere: (names: string[], others: number) => {
+    if (!names.length)
+      return others === 1
+        ? "You wanted something, and left it there."
+        : "You wanted some things, and left them there.";
+    const named = names.map((name) => `“${name}”`);
+    return `You left ${joined(others ? [...named, "something else"] : named)} there.`;
+  },
 
   /** Days that can still be written, in their place in the list. */
   open: {
@@ -30,14 +47,6 @@ export const history = {
 
   /** One day's page. */
   day: {
-    cameIn: "In",
-    wentOut: "Out",
-    /** After the name of a thing: "Blue lamp, bought". */
-    how: (way: string) => `, ${way.toLowerCase()}`,
-    leftTimes: (n: number) =>
-      n === 1
-        ? "Something tempted you, and you left it behind."
-        : `Something tempted you ${n === 2 ? "twice" : `${n} times`}, and you left it behind.`,
     hardest: "What was hardest",
     easier: "What was easier",
     /** `feelings` are the words from the look-back: "You felt tired and proud." */
@@ -46,8 +55,12 @@ export const history = {
     thought: "Your kinder thought",
   },
 
+  /** Their own words, on any day. What came in and went out on a closed day stays to read. */
   edit: "Change what you wrote",
-  /** One line of their own words, on any day. The rest of the day stays. */
+  /** While the day is open, that is the look-back itself. This is what they wrote after sorting. */
+  editNotes: "Change your sorting notes",
+  wrote: "What you wrote",
+  /** One line of the day, on any day. The rest of it stays. */
   takeOut: {
     button: "Take out a line",
     help: "Press the X next to a line. The rest of the day stays.",
@@ -67,21 +80,11 @@ export const history = {
   removed: "That look-back is deleted.",
 };
 
-/** Three names at most, the way they would stand in a sentence: "A lamp" becomes "a lamp". */
-function names(things: string[]): string {
-  const shown = things.slice(0, 3).map((thing) => inside(thing.trim()) || "something");
-  return things.length > 3 ? `${shown.join(", ")} and more` : shown.join(", ");
-}
-
-/** A small word at the start loses its capital. Any other word could be somebody's name. */
-const inside = (thing: string) =>
-  thing.replace(/^(A|An|The|My|Our|Some|Two|Three|Four|Things|Old|New)\b/, (word) =>
-    word.toLowerCase(),
-  );
+/** A thing on a line of its own starts with a capital. "iPad" and "eBay" know better. */
+export const onItsLine = (thing: string) =>
+  /^\p{Ll}\p{Lu}/u.test(thing) ? thing : thing.charAt(0).toUpperCase() + thing.slice(1);
 
 const joined = (words: string[]) =>
   words.length > 1 ? `${words.slice(0, -1).join(", ")} and ${words.at(-1)}` : (words[0] ?? "");
 
-const NUMBERS = ["", "a", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
-const spelled = (minutes: number) =>
-  `${NUMBERS[minutes] ?? minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+const NUMBERS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];

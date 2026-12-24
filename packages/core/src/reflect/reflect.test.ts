@@ -6,23 +6,21 @@ import {
   beliefsIntroduced,
   canReflectOn,
   closingFor,
+  dayToRead,
+  daysToRead,
   deleteReflection,
   dontShowAgain,
   draftReflection,
-  followOn,
-  guessAndEnd,
   isPlanned,
   isQuiet,
   lineInTurn,
+  mayWantToTalk,
   pastThought,
   pileOf,
-  putLineBack,
-  reflectionsByMonth,
   reflectSteps,
   saveReflection,
   showAgain,
-  saysQuiet,
-  takeOutLine,
+  sortFelt,
 } from ".";
 
 jest.mock("../glade", () => ({ rewardReflection: jest.fn(() => []) }));
@@ -96,7 +94,9 @@ test("a day fills itself in from Pauses, Sorts and Maybe boxes", () => {
   ]);
   expect(draft.urgesRidden).toBe(1);
   expect(draft.sortIds).toHaveLength(3);
-  expect(guessAndEnd(d, draft)).toEqual({ guess: 7, end: 3 });
+  expect(sortFelt(d, draft)).toMatchObject({ predicted: 7, end: 3 });
+  // Not on a hard day.
+  expect(sortFelt(d, { ...draft, dayRating: 2 })).toBeNull();
 });
 
 test("how something came in is left open when they never said", () => {
@@ -236,7 +236,7 @@ test("a later pile shows up on the day it left, once", () => {
   d = save(d, next, NEXT_DAY);
   expect(draftReflection(d, DAY, NEXT_DAY).wentOut).toEqual([]);
   // Its guess belongs to the day of the sort.
-  expect(guessAndEnd(d, next)).toBeNull();
+  expect(sortFelt(d, next)).toBeNull();
 });
 
 test("what the app filled in is not saved by someone who never saw it, and comes again", () => {
@@ -262,8 +262,10 @@ test("what the app filled in is not saved by someone who never saw it, and comes
     ["shelf", true],
     ["Hall box", true],
   ]);
+  // The bag went: they said so themselves. The rest is only planned.
   const early = applyChanges(d, saveReflection(d, draft, EVENING, { seen: ["cameIn"] }));
-  expect(early.reflections[DAY]).toMatchObject({ wentOut: [], beliefs: [], sortIds: [] });
+  expect(early.reflections[DAY]).toMatchObject({ beliefs: [], sortIds: ["bag"], boxIds: [] });
+  expect(early.reflections[DAY]!.wentOut.map((w) => w.what)).toEqual(["bag"]);
   expect(early.sorts.shelf!.letGoPlan!.done).toBe(false);
   const again = draftReflection(early, DAY, EVENING + 1000);
   expect(again.wentOut.map((w) => w.what)).toEqual(["bag", "shelf", "Hall box"]);
@@ -288,9 +290,9 @@ test("what left to make room for something is on the list of that day, once", ()
   ]);
   const saved = applyChanges(d, saveReflection(d, { ...day, wentOut: [] }, EVENING));
   expect(draftReflection(saved, DAY, EVENING).wentOut).toEqual([]);
-  // On a page they never saw, it is offered again another time.
+  // They said it left, so it is on the day even when they stop before the page that lists it.
   const unseen = applyChanges(d, saveReflection(d, day, EVENING, { seen: ["cameIn"] }));
-  expect(unseen.reflections[DAY]!.wentOut).toEqual([]);
+  expect(unseen.reflections[DAY]!.wentOut).toHaveLength(1);
   expect(draftReflection(unseen, DAY, EVENING).wentOut).toHaveLength(1);
 });
 
@@ -344,36 +346,6 @@ test("deleting a day removes that day and touches nothing else", () => {
   const gone = { collection: "reflections", id: DAY, value: null };
   expect(deleteReflection(d, DAY, EVENING)).toEqual([gone]);
   expect(deleteReflection(d, "2027-01-01", EVENING)).toEqual([]);
-});
-
-test("one line of their own can be taken out of a closed day, and the rest stays", () => {
-  const thing = (id: string) => ({ id, what: id, route: "free" as const, pauseId: null });
-  let d = save(data(sort("drawer", { hardest: "Her letters", updatedAt: EVENING })), {
-    ...draftReflection(emptyData(), DAY, EVENING),
-    cameIn: [thing("lamp"), thing("mug")],
-    learned: "Carol called",
-    reframe: "I am a silly old woman",
-    keepThought: true,
-  });
-  const later = EVENING + 30 * 86_400_000;
-  const out = (line: Parameters<typeof takeOutLine>[2]) => {
-    d = applyChanges(d, takeOutLine(d, DAY, line, later));
-  };
-  out({ in: "reframe" });
-  expect(d.reflections[DAY]).toMatchObject({ reframe: "", learned: "Carol called" });
-  expect(pastThought(d, "2027-02-04")).toBeNull();
-  out({ in: "cameIn", id: "lamp" });
-  expect(d.reflections[DAY]!.cameIn.map((c) => c.id)).toEqual(["mug"]);
-  // The last one can be put back, and an empty list doesn't claim that nothing came in.
-  const before = d.reflections[DAY]!;
-  out({ in: "cameIn", id: "mug" });
-  expect(saysQuiet(d.reflections[DAY]!)).toBe(false);
-  d = applyChanges(d, putLineBack(d, before, later));
-  expect(d.reflections[DAY]!.cameIn.map((c) => c.id)).toEqual(["mug"]);
-  out({ in: "hardest", id: "drawer" });
-  expect(d.sorts.drawer!.hardest).toBe("");
-  // The day a pile left is read from its last change, so that stays the same day.
-  expect(new Date(d.sorts.drawer!.updatedAt).getDate()).toBe(new Date(EVENING).getDate());
 });
 
 test("kinds of reason stay hidden until they have been explained", () => {
@@ -451,37 +423,63 @@ test("a line isn't used again before every other line that fits has been", () =>
   expect(lineInTurn(d, d.reflections[evenings[40]!]!, pool)).toBe(said[40]);
 });
 
-test("closing words fit the day, and a hard day leads to help", () => {
+test("closing words fit the day, and a hard day offers somebody to talk to", () => {
   const quiet = draftReflection(emptyData(), DAY, EVENING);
   const slip = {
     ...quiet,
     cameIn: [{ id: "a", what: "x", route: "free" as const, pauseId: null }],
   };
   expect(closingFor(slip)).toBe("cameIn");
-  expect(followOn(slip).kind).toBe("reframes");
   expect(closingFor({ ...slip, dayRating: 1 })).toBe("hard");
-  // One kind thought about the day, with nothing to pick first.
-  expect(followOn({ ...quiet, dayRating: 2 })).toEqual({
-    kind: "reframes",
-    route: "/reframes?from=reflect",
-  });
-  // To people to talk to, not to 911.
-  expect(followOn({ ...slip, dayRating: 1 })).toEqual({ kind: "help", route: "/help?need=talk" });
-  expect(followOn({ ...quiet, feelings: ["sad", "lonely"] }).kind).toBe("help");
-  expect(followOn({ ...quiet, feelings: ["sad", "lonely"], dayRating: 3 }).kind).toBe("help");
-  expect(followOn({ ...quiet, feelings: ["sad", "lonely"], dayRating: 4 }).kind).toBe("glade");
   expect(closingFor({ ...quiet, urgesRidden: 1 })).toBe("practice");
-  expect(followOn(quiet).kind).toBe("glade");
+  expect(mayWantToTalk(quiet)).toBe(false);
+  expect(mayWantToTalk(slip)).toBe(false);
+  // Both hard kinds of day, and a middling one that felt heavy.
+  for (const dayRating of [1, 2] as const)
+    expect(mayWantToTalk({ ...quiet, dayRating })).toBe(true);
+  const heavy = { ...quiet, feelings: ["angry" as const, "ashamed" as const] };
+  expect(closingFor(heavy)).toBe("hard");
+  expect(mayWantToTalk(heavy)).toBe(true);
+  expect(mayWantToTalk({ ...heavy, dayRating: 3 })).toBe(true);
+  expect(mayWantToTalk({ ...heavy, dayRating: 4 })).toBe(false);
 });
 
-test("history lists every look-back, newest first", () => {
-  const d = data(
-    ...["2026-12-30", "2027-01-02", "2027-01-05"].map((id) =>
-      put("reflections", { id, ...stamps } as Collections["reflections"]),
-    ),
-  );
-  expect(reflectionsByMonth(d).map((m) => [m.month, m.days.map((r) => r.id)])).toEqual([
-    ["2027-01", ["2027-01-05", "2027-01-02"]],
-    ["2026-12", ["2026-12-30"]],
+test("a hard day is asked for no kinder thought", () => {
+  const hard = { ...draftReflection(emptyData(), DAY, EVENING), dayRating: 1 as const };
+  expect(reflectSteps(hard)).toEqual(["cameIn", "wentOut", "day", "felt"]);
+});
+
+test("what somebody else took is on the list, and nothing they practiced", () => {
+  const others = {
+    ...draftReflection(emptyData(), DAY, EVENING),
+    wentOut: [{ id: "a", what: "Her coats", way: "others" as const, sortId: null }],
+  };
+  expect(closingFor(others)).toBe("usual");
+  expect(closingFor({ ...others, dayRating: 1 })).toBe("hard");
+  expect(save(emptyData(), others).reflections[DAY]!.wentOut[0]!.way).toBe("others");
+});
+
+test("what they do after the look-back is on the day too, and what is planned isn't", () => {
+  let d = save(data(pause("lamp", {})));
+  expect(dayToRead(d, DAY)).toEqual(d.reflections[DAY]);
+  d = applyChanges(d, [
+    pause("rug", { outcome: "took", route: "gift" }),
+    pause("vase", { outcome: "left" }),
+    sort("drawer", { letGoPlan: { way: "bin", when: DAY, done: true, leftOn: DAY } }),
+    sort("shelf", { letGoPlan: { way: "donate", when: DAY, done: false } }),
+    sort("desk", { counts: { keep: 2, letGo: 1, maybe: 0 } }),
   ]);
+  const day = dayToRead(d, DAY)!;
+  expect(day.cameIn.map((c) => [c.what, c.route])).toEqual([["rug", "gift"]]);
+  expect(day.wentOut.map((w) => w.what)).toEqual(["drawer"]);
+  expect(day.urgesRidden).toBe(2);
+  // Also when the day is long over, and in the list of days.
+  d = applyChanges(d, [
+    put("reflections", { ...d.reflections[DAY]!, id: "2027-01-02", pauseIds: [], sortIds: [] }),
+  ]);
+  expect(daysToRead(d).map((r) => [r.id, r.wentOut.length])).toEqual([
+    [DAY, 1],
+    ["2027-01-02", 0],
+  ]);
+  expect(dayToRead(d, "2026-01-01")).toBeNull();
 });

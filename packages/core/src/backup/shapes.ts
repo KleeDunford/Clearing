@@ -118,6 +118,8 @@ const feeling = word<Feeling>({
   lonely: true,
   anxious: true,
   sad: true,
+  angry: true,
+  ashamed: true,
   bored: true,
   overwhelmed: true,
   irritated: true,
@@ -139,7 +141,7 @@ const category = word<SortCategory>({
   keepsakes: true,
   mixed: true,
 });
-const way = word<WayOut>({
+const ways = {
   donate: true,
   giveTo: true,
   putOut: true,
@@ -147,7 +149,9 @@ const way = word<WayOut>({
   bin: true,
   sell: true,
   return: true,
-});
+} as const;
+const way = word<WayOut>(ways);
+const wentWay = word<NonNullable<WentOut["way"]>>({ ...ways, others: true });
 const pile = word<SortPile>({ keep: true, letGo: true, maybe: true });
 const habit = word<HabitKey>({ reflect: true, pause: true, sort: true, place: true, safe: true });
 const pauseQuestion = word<PauseQuestionId>({
@@ -351,7 +355,7 @@ const SHAPES: { [C in Checked]: Check } = {
     ...stamped,
     id: day,
     cameIn: list(shape<CameIn>({ id: ref, what: text, route: maybe(route), pauseId: maybe(ref) })),
-    wentOut: list(shape<WentOut>({ id: ref, what: text, way: maybe(way), sortId: maybe(ref) })),
+    wentOut: list(shape<WentOut>({ id: ref, what: text, way: maybe(wentWay), sortId: maybe(ref) })),
     pauseIds: list(ref),
     sortIds: list(ref),
     boxIds: optional(list(ref)),

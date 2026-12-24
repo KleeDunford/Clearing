@@ -1,7 +1,9 @@
+import { kitWords } from "@clearing/content/kit";
 import { reflect } from "@clearing/content/reflect";
 import { useState } from "react";
 import { StyleSheet } from "react-native";
-import { AddPills, Button, Group, List, useReveal } from "@/components";
+import { AddPills, Button, Group, List, say, useReveal } from "@/components";
+import { onLine } from "@/screens/history/facts";
 import { ThingForm } from "./thing-form";
 import { TakenOff, ThingLine } from "./thing-line";
 
@@ -15,6 +17,8 @@ export interface ThingsProps<Thing extends { id: string; what: string }, Way ext
   wayOf: (thing: Thing) => Way | null;
   withWay: (thing: Thing, way: Way | null) => Thing;
   make: (way: Way) => Thing;
+  /** A way that nothing more is asked about: what somebody else did. The line can still be named. */
+  noMore?: Way;
   /** What a line is called, when that is more than its own words. */
   nameOf?: (thing: Thing) => string;
   /** Where a line came from, when the app filled it in. */
@@ -32,6 +36,7 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
   wayOf,
   withWay,
   make,
+  noMore,
   nameOf = (thing) => thing.what.trim(),
   source,
   note,
@@ -51,7 +56,8 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
   const add = (way: Way) => {
     const thing = make(way);
     onChange([...things, thing]);
-    setOpenId(thing.id);
+    if (way === noMore) say(kitWords.added(ways[way]));
+    else setOpenId(thing.id);
   };
   const remove = (thing: Thing) => {
     const said = thing.what.trim() || source(thing);
@@ -69,6 +75,7 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
         onWhat={(what) => change({ ...thing, what })}
         ways={options}
         way={wayOf(thing)}
+        askWay={!noMore || wayOf(thing) !== noMore}
         onWay={(way) => change(withWay(thing, way))}
         onDone={() => setOpenId(null)}
         onRemove={() => remove(thing)}
@@ -76,7 +83,7 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
     ) : (
       <ThingLine
         key={thing.id}
-        what={nameOf(thing) || reflect.unnamed}
+        what={onLine(nameOf(thing))}
         how={[waySaid(thing), source(thing)].filter(Boolean).join(", ")}
         note={note?.(thing)}
         onOpen={() => setOpenId(thing.id)}
@@ -90,7 +97,7 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
       onChange([...things.slice(0, at), thing, ...things.slice(at)]);
       setTaken(null);
     };
-    const what = nameOf(thing) || reflect.unnamed;
+    const what = onLine(nameOf(thing));
     rows.splice(at, 0, <TakenOff key={`off-${thing.id}`} what={what} onPutBack={putBack} />);
   }
 

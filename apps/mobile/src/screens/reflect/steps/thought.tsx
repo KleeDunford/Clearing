@@ -26,6 +26,7 @@ export const useQuestion = (draft: ReflectionDraft) =>
 
 /** One kinder thought: room to answer the question, and something to read. All of it is optional. */
 export function ThoughtStep({ draft, edit }: LookBack) {
+  const question = useQuestion(draft);
   const [past] = useState(() => pastThought(store.getData(), draft.id));
   const [reading] = useState(() =>
     lineInTurn(store.getData(), draft, () => words.readings, kindBeforeThought),
@@ -35,8 +36,7 @@ export function ThoughtStep({ draft, edit }: LookBack) {
       <Field
         multiline
         asked
-        label={words.over}
-        placeholder={words.placeholder}
+        label={question}
         value={draft.reframe}
         onChangeText={(reframe) => edit({ reframe })}
       />

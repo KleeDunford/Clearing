@@ -19,12 +19,20 @@ const day = (date: string, kind: ReflectClosing) => ({
   learned: kind === "usual" ? "Rain" : "",
 });
 
+test("a quiet day gets no closing words, and a hard one no question", () => {
+  expect(closingLines("quiet")).toEqual([]);
+  expect(thoughtQuestions("hard")).toEqual([]);
+});
+
 describe.each(Object.entries(pools))("%s", (_name, linesFor) => {
-  test.each(KINDS)("has more than a month of lines for a day like %s", (kind) => {
-    const lines = linesFor(kind);
-    expect(lines.length).toBeGreaterThan(31);
-    expect(new Set(lines).size).toBe(lines.length);
-  });
+  test.each(KINDS.filter((kind) => linesFor(kind).length))(
+    "has more than a month of lines for a day like %s",
+    (kind) => {
+      const lines = linesFor(kind);
+      expect(lines.length).toBeGreaterThan(31);
+      expect(new Set(lines).size).toBe(lines.length);
+    },
+  );
 
   test("none comes back within a month, on days of every kind", () => {
     const reflections: Record<string, object> = {};
@@ -35,6 +43,8 @@ describe.each(Object.entries(pools))("%s", (_name, linesFor) => {
       said.push(lineInTurn({ reflections } as unknown as Data, today, linesFor));
       reflections[date] = { ...today, createdAt: i, updatedAt: i };
     }
-    said.forEach((line, i) => expect(said.slice(Math.max(0, i - 31), i)).not.toContain(line));
+    said.forEach((line, i) => {
+      if (line) expect(said.slice(Math.max(0, i - 31), i)).not.toContain(line);
+    });
   });
 });

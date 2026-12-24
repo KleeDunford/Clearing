@@ -58,6 +58,8 @@ export const feelingLabels: Labels<Feeling> = {
   lonely: { label: "Lonely" },
   anxious: { label: "Anxious" },
   sad: { label: "Sad" },
+  angry: { label: "Angry" },
+  ashamed: { label: "Ashamed" },
   bored: { label: "Bored" },
   overwhelmed: { label: "Overwhelmed" },
   irritated: { label: "Irritated" },

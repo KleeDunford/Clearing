@@ -1,4 +1,4 @@
-import type { Id, Memory, OwnWords, ThankYou } from "@clearing/core";
+import type { Id, KeptThought, Memory, OwnWords, ThankYou } from "@clearing/core";
 import { glade } from "@clearing/content/glade";
 import { notebookWords, photoWords } from "@clearing/content/notebook";
 import { beliefLabels } from "@clearing/content/reframes";
@@ -7,7 +7,9 @@ import type { ReactNode } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { Icon, Photo, spoken, T, Tap, Taped, Written } from "@/components";
 import { Spot } from "@/components/art";
+import { useToday } from "@/data";
 import { isVisitor, VisitorPortrait } from "@/screens/glade/art/characters";
+import { dateName } from "@/screens/reflect/when";
 import { usePhoto } from "@/services/photos";
 import { space, useTheme } from "@/theme";
 
@@ -86,17 +88,48 @@ export function MemoryEntry({
   );
 }
 
-/** A thought or a rule, on the lines of a page. */
-export function WordsEntry({ words, onPress }: { words: OwnWords; onPress?: () => void }) {
-  const when = words.belief ? beliefLabels[words.belief].label : null;
+/** A rule, on the lines of a page. */
+export const RuleEntry = ({ rule, onPress }: { rule: OwnWords; onPress?: () => void }) => (
+  <Words text={rule.text} onPress={onPress} />
+);
+
+/**
+ * A thought to read again. One from an evening has its date, and opens that day. One they asked not
+ * to see again says so: it can be shown again from its own page.
+ */
+export function ThoughtEntry({
+  thought: { text, belief, on, from, notAgain },
+  onPress,
+}: {
+  thought: KeptThought;
+  onPress?: () => void;
+}) {
+  const today = useToday();
+  const under = notAgain
+    ? notebookWords.reframe.putAside
+    : belief
+      ? beliefLabels[belief].label
+      : from.collection === "reflections" && dateName(on, today);
+  return <Words text={text} under={under} onPress={onPress} />;
+}
+
+function Words({
+  text,
+  under,
+  onPress,
+}: {
+  text: string;
+  under?: string | false;
+  onPress?: () => void;
+}) {
   return (
-    <Pressed label={spoken(words.text, when)} onPress={onPress}>
+    <Pressed label={spoken(text, under)} onPress={onPress}>
       <View style={styles.row}>
         <View style={styles.words}>
-          <Written ruled>{words.text}</Written>
-          {when ? (
+          <Written ruled>{text}</Written>
+          {under ? (
             <T as="small" tone="inkSoft">
-              {when}
+              {under}
             </T>
           ) : null}
         </View>

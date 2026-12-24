@@ -1,102 +1,142 @@
 import { history } from "@clearing/content/history";
 import { notebookWords } from "@clearing/content/notebook";
 import { patternWords } from "@clearing/content/patterns";
-import { formatDate } from "@clearing/core";
-import type { Data, Reflection } from "@clearing/core";
+import { openPage, ownWordsOn } from "@clearing/core";
+import type { Data } from "@clearing/core";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import {
-  Button,
-  Columns,
-  Empty,
-  Line,
-  Lines,
-  Screen,
-  spoken,
-  T,
-  Tap,
-  Taped,
-  Written,
-} from "@/components";
-import { Weather } from "@/components/art";
+import { Button, Columns, Line, Lines, scaleOf, Screen, T, Taped } from "@/components";
+import { Ruled } from "@/components/art";
 import type { SpotName } from "@/components/art";
 import { useData } from "@/data";
-import { ExampleRow, wordsOf } from "@/screens/history/day-row";
-import { space } from "@/theme";
-import { notebookOf, pageOf } from "./parts";
+import { DayPaper } from "@/screens/history/day-paper";
+import { gap, space, type, useTheme, useWide } from "@/theme";
+import { MemoryEntry } from "./entries";
+import { entryOf, notebookOf, pageOf } from "./parts";
+
+interface Row {
+  title: string;
+  /** The newest thing in it, in their own words. */
+  own?: string;
+  spot: SpotName;
+  to: Href;
+}
 
 /** The first page: the last day they wrote about, in their own words, and the way to the rest. */
 export function FrontPage() {
-  const router = useRouter();
   const data = useData();
-  const last = lastDay(data);
-  const { memories, reframe, rule, thankYous } = notebookWords;
-  const rows: { title: string; spot: SpotName; to: Href }[] = [
-    { title: history.title, spot: "notebook", to: "/history" },
-    { title: memories.title, spot: "photo", to: pageOf("memories") },
-    { title: reframe.title, spot: "page", to: pageOf("reframe") },
-    { title: rule.title, spot: "door", to: pageOf("rule") },
-    // The notes come from the clearing, so they have no row before there is one.
-    ...(notebookOf(data).thankYous.length
-      ? [{ title: thankYous.title, spot: "letter" as const, to: pageOf("thankYous") }]
-      : []),
-    { title: patternWords.title, spot: "calendar", to: "/patterns" },
-  ];
+  const router = useRouter();
+  const { wide } = useWide();
+  const book = notebookOf(data);
+  const page = openPage(data);
+  const [memory] = book.memories;
+  const blank = !page && Object.values(book).every((part) => !part.length);
+  // With no day yet the memory is the page. On a wide screen there is room for both.
+  const shown = memory && (wide || !page) ? memory : null;
+  if (blank) return <BlankPage />;
   return (
     <Screen title={notebookWords.title} wide>
       <Columns>
-        {last ? (
-          <LastDay day={last} />
-        ) : (
-          <Empty title={history.empty.title} body={history.empty.body} example={<ExampleRow />}>
-            <Button label={history.empty.button} onPress={() => router.push("/reflect/today")} />
-          </Empty>
-        )}
+        <View style={styles.papers}>
+          {page ? (
+            <DayPaper
+              day={page.day}
+              covered={page.covered}
+              onPress={() => router.push(`/reflect/${page.day.id}`)}
+            />
+          ) : null}
+          {shown ? (
+            <MemoryEntry
+              memory={shown}
+              tilt={page ? 1 : -1}
+              square
+              onPress={() => router.push(entryOf("memories", shown.id))}
+            />
+          ) : null}
+        </View>
         <Lines label={notebookWords.title}>
-          {rows.map(({ title, spot, to }) => (
-            <Line key={title} title={title} spot={spot} onPress={() => router.push(to)} />
-          ))}
+          {rowsOf(data, [shown?.sentence || shown?.item, page && ownWordsOn(page.day)]).map(
+            ({ title, own, spot, to }) => (
+              <Line
+                key={title}
+                title={title}
+                own={own}
+                spot={spot}
+                onPress={() => router.push(to)}
+              />
+            ),
+          )}
         </Lines>
       </Columns>
     </Screen>
   );
 }
 
-/** The newest day with a sentence of their own, or else the newest day. */
-function lastDay(data: Data): Reflection | undefined {
-  const days = Object.keys(data.reflections)
-    .sort()
-    .reverse()
-    .map((id) => data.reflections[id]!);
-  return days.find((day) => wordsOf(data, day).own) ?? days[0];
+/**
+ * The days first, then what they put in themselves, and Patterns last. A row has the newest words in
+ * it, unless they are on the page already (`shown`).
+ */
+function rowsOf(data: Data, shown: (string | null | undefined)[]): Row[] {
+  const { memories, reframe, rule, thankYous } = notebookWords;
+  const book = notebookOf(data);
+  const newest = (all: (string | undefined)[]) =>
+    all.find((words) => words && !shown.includes(words));
+  return [
+    { title: history.title, spot: "notebook", to: "/history" },
+    {
+      title: memories.title,
+      own: newest(book.memories.map(({ sentence, item }) => sentence || item)),
+      spot: "photo",
+      to: pageOf("memories"),
+    },
+    {
+      title: reframe.title,
+      own: newest(book.reframe.map(({ notAgain, text }) => (notAgain ? "" : text))),
+      spot: "page",
+      to: pageOf("reframe"),
+    },
+    {
+      title: rule.title,
+      own: newest(book.rule.map(({ text }) => text)),
+      spot: "door",
+      to: pageOf("rule"),
+    },
+    // The notes come from the clearing, so they have no row before there is one.
+    ...(book.thankYous.length
+      ? [{ title: thankYous.title, spot: "letter" as const, to: pageOf("thankYous") }]
+      : []),
+    { title: patternWords.title, spot: "calendar", to: "/patterns" },
+  ];
 }
 
-/** One day as a piece of paper taped into the notebook. It opens the day. */
-function LastDay({ day }: { day: Reflection }) {
+/** Nothing in it yet: a page that is theirs, and not a list of what is missing. */
+function BlankPage() {
   const router = useRouter();
-  const { own, facts } = wordsOf(useData(), day);
-  const date = formatDate(day.id);
+  const { textScale } = useTheme();
+  const { blank, memories } = notebookWords;
+  const line = type.written.line * scaleOf("written", textScale);
   return (
-    <Tap
-      onPress={() => router.push(`/reflect/${day.id}`)}
-      accessibilityLabel={spoken(date, own, ...facts)}
-    >
-      <Taped tilt={-1} style={styles.paper}>
-        <View style={styles.head}>
-          <T as="small" tone="inkSoft" style={styles.date}>
-            {date}
-          </T>
-          {day.dayRating ? <Weather day={day.dayRating} size={48} /> : null}
-        </View>
-        {own ? <Written>{own}</Written> : facts.map((fact) => <T key={fact}>{fact}</T>)}
+    <Screen title={notebookWords.title}>
+      <Taped tilt={-1} style={styles.blank}>
+        <Ruled line={line} least={5}>
+          <T as="written">{blank}</T>
+        </Ruled>
       </Taped>
-    </Tap>
+      <View style={styles.buttons}>
+        <Button label={history.empty.button} onPress={() => router.push("/reflect/today")} />
+        <Button
+          kind="quiet"
+          label={memories.add}
+          onPress={() => router.push(entryOf("memories", "new"))}
+        />
+      </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  paper: { padding: space.l, gap: space.s },
-  head: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 48 },
-  date: { flex: 1 },
+  papers: { gap: gap.group },
+  blank: { paddingHorizontal: space.xl, paddingVertical: space.xl },
+  buttons: { gap: space.s, marginTop: space.m },
 });

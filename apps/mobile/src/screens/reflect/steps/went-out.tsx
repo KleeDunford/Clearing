@@ -21,6 +21,7 @@ export function WentOutStep({ draft, edit }: LookBack) {
       wayOf={(thing) => thing.way}
       withWay={(thing, way) => ({ ...thing, way })}
       make={(way): WentOut => ({ id: makeId(now(), randomUUID()), what: "", way, sortId: null })}
+      noMore="others"
       nameOf={(thing) => wentOutName(data, thing)}
       source={(thing) => (thing.sortId && !pileOf(data, thing) ? words.fromSort : null)}
       note={(thing) => (isPlanned(data, thing) ? words.planned : null)}

@@ -7,7 +7,7 @@ import { Button, Empty, List, Screen, Written } from "@/components";
 import type { SpotName } from "@/components/art";
 import { useData, useIsLeft } from "@/data";
 import { space } from "@/theme";
-import { MemoryEntry, NoteEntry, WordsEntry } from "./entries";
+import { MemoryEntry, NoteEntry, RuleEntry, ThoughtEntry } from "./entries";
 import { entryOf, notebookOf } from "./parts";
 import type { OwnPart, Part } from "./parts";
 
@@ -34,15 +34,14 @@ export function PartPage({ part }: { part: Part }) {
       : {
           label: isLeft ? kitWords.draft.goOn : notebookWords[part].add,
           start: () => router.push(entryOf(part, "new")),
-          open: (id: string) => router.push(entryOf(part, id)),
         };
+  const open = (id: string) => () => router.push(entryOf(part as OwnPart, id));
 
   if (!entries.length)
     return (
       <Screen back backTo="/notebook" title={words.title}>
         <Empty
           art={ART[part]}
-          title={notebookWords.nothing}
           body={words.empty}
           example={part === "thankYous" ? undefined : <Example part={part} />}
         >
@@ -62,15 +61,20 @@ export function PartPage({ part }: { part: Part }) {
     >
       <List columns>
         {entries.slice(0, shown).map((entry, i) => (
-          <View key={entry.id} style={styles.entry}>
+          <View key={"from" in entry ? entry.from.id : entry.id} style={styles.entry}>
             {"sentence" in entry ? (
-              <MemoryEntry
-                memory={entry}
-                tilt={i % 2 ? 1 : -1}
-                onPress={() => write?.open(entry.id)}
+              <MemoryEntry memory={entry} tilt={i % 2 ? 1 : -1} onPress={open(entry.id)} />
+            ) : "from" in entry ? (
+              <ThoughtEntry
+                thought={entry}
+                onPress={
+                  entry.from.collection === "ownWords"
+                    ? open(entry.from.id)
+                    : () => router.push(`/reflect/${entry.on}`)
+                }
               />
             ) : "kind" in entry ? (
-              <WordsEntry words={entry} onPress={() => write?.open(entry.id)} />
+              <RuleEntry rule={entry} onPress={open(entry.id)} />
             ) : (
               <NoteEntry note={entry} />
             )}
