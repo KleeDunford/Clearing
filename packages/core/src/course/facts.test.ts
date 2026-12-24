@@ -1,4 +1,5 @@
 import { applyChanges, emptyData, patchMain, put } from "../data";
+import { blankDay } from "../reflect";
 import { addRoom } from "../rooms";
 import { SAFETY_ITEMS } from "../safety";
 import type { Data, Place, SortSession } from "../types";
@@ -6,6 +7,7 @@ import { lastGuess, lessonFact, lessonShows } from "./facts";
 
 const TODAY = "2027-01-20";
 const at = (iso: string) => new Date(iso).getTime();
+const NOW = at(`${TODAY}T10:00:00`);
 
 const sort = (id: string, now: number, ratings: Partial<SortSession>) => (d: Data) =>
   applyChanges(d, [
@@ -33,7 +35,7 @@ test("a block waits for its fact, or for there being none", () => {
   const none = emptyData();
   const garage = { id: "g", kind: "garage", name: "Garage", purpose: "" } as const;
   const room = applyChanges(none, addRoom(none, garage, 1));
-  const shows = (d: Data, block: Parameters<typeof lessonShows>[1]) => lessonShows(d, block, TODAY);
+  const shows = (d: Data, block: Parameters<typeof lessonShows>[1]) => lessonShows(d, block, NOW);
   expect(shows(none, { when: "room" })).toBe(false);
   expect(shows(none, { unless: "room" })).toBe(true);
   expect(shows(room, { when: "room" })).toBe(true);
@@ -57,15 +59,25 @@ test("the last guess is held against the hardest moment, and against nothing els
 test("the safety list is done when every question has an answer, whatever it is", () => {
   const answers = Object.fromEntries(SAFETY_ITEMS.map((item) => [item, "unsure"]));
   const d = applyChanges(emptyData(), [patchMain(emptyData(), "safety", { answers }, 1)]);
-  expect(lessonFact(d, "safetyDone", TODAY)).toBe(true);
-  expect(lessonFact(emptyData(), "safetyDone", TODAY)).toBe(false);
+  expect(lessonFact(d, "safetyDone", NOW)).toBe(true);
+  expect(lessonFact(emptyData(), "safetyDone", NOW)).toBe(false);
 });
 
 test("Patterns is asked about places only when it can answer", () => {
   const few = pausesAt(["curbside", "shop"]);
-  expect(lessonFact(few, "places", TODAY)).toBe(false);
-  expect(lessonFact(few, "patterns", TODAY)).toBe(false);
+  expect(lessonFact(few, "places", NOW)).toBe(false);
+  expect(lessonFact(few, "patterns", NOW)).toBe(false);
   const many = pausesAt(Array.from({ length: 9 }, () => "curbside"));
-  expect(lessonFact(many, "places", TODAY)).toBe(true);
-  expect(lessonFact(many, "patterns", TODAY)).toBe(false);
+  expect(lessonFact(many, "places", NOW)).toBe(true);
+  expect(lessonFact(many, "patterns", NOW)).toBe(false);
+});
+
+test("a lesson knows whether tonight is now, and whether the day is written already", () => {
+  const tonight = (d: Data, time: string) =>
+    (["evening", "lookedBack"] as const).map((fact) => lessonFact(d, fact, at(`${TODAY}T${time}`)));
+  expect(tonight(emptyData(), "10:00:00")).toEqual([false, false]);
+  expect(tonight(emptyData(), "19:37:00")).toEqual([true, false]);
+  const day = { ...blankDay(TODAY), createdAt: 1, updatedAt: 1 };
+  const written = applyChanges(emptyData(), [put("reflections", day)]);
+  expect(tonight(written, "19:37:00")).toEqual([false, true]);
 });

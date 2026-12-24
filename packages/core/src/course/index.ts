@@ -24,7 +24,11 @@ import type {
   RoomKind,
   Route,
 } from "../types";
+import type { LessonMoment } from "./again";
+import type { CardNeeds } from "./cards";
 
+export * from "./again";
+export * from "./cards";
 export * from "./next";
 
 /** The parts of a course card these rules read. */
@@ -39,7 +43,15 @@ export interface Lesson {
   audience: Audience;
   number: number;
   habit: HabitKey | null;
-  cards: readonly { id: string; blocks: readonly LessonBlock[] }[];
+  cards: readonly LessonCard[];
+}
+export interface LessonCard {
+  id: string;
+  blocks: readonly LessonBlock[];
+  /** An answer it speaks to. Without that, it isn't there: see `cardsFor`. */
+  needs?: CardNeeds;
+  /** What it goes with, once the lessons are read: see `pageAgain`. */
+  goesWith?: LessonMoment;
 }
 export type LessonAnswers = CourseProgress["answers"];
 
