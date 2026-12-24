@@ -1,16 +1,20 @@
 /** What Today says and draws for each thing someone could do. */
 import type { SpotName } from "@clearing/content";
 import { COURSE_DAYS } from "@clearing/content/course";
-import { patternWords } from "@clearing/content/patterns";
+import { onramp } from "@clearing/content/onramp";
+import { lessWords, patternWords } from "@clearing/content/patterns";
+import { roomWords } from "@clearing/content/rooms";
 import { safetyWords } from "@clearing/content/safety";
-import { today as words } from "@clearing/content/today";
-import { safetyStepsLeft } from "@clearing/core";
-import type { Data, SafetyItem, TodayAction } from "@clearing/core";
-import type { IconName } from "@/components";
+import { inShort, today as words } from "@clearing/content/today";
+import { safetyStepNow, safetyStepsLeft } from "@clearing/core";
+import type { Data, HelpNow, Offer, SafetyItem, TodayAction } from "@clearing/core";
 
-/** The step Today shows for something unsafe: the first of its fixes that they haven't done. */
-export const stepFor = (data: Data, item: SafetyItem): string | null =>
-  safetyStepsLeft(data, item, safetyWords.items[item].fixes)[0] ?? null;
+/** The step Today shows for something unsafe, and the one after it. Null once they are all done. */
+export function stepFor(data: Data, item: SafetyItem) {
+  const { fixes } = safetyWords.items[item];
+  const step = safetyStepNow(data, item, fixes);
+  return step && { ...step, next: safetyStepsLeft(data, item, fixes)[1] ?? null };
+}
 
 export function wordsFor(action: TodayAction, data: Data) {
   switch (action.kind) {
@@ -29,59 +33,118 @@ export function wordsFor(action: TodayAction, data: Data) {
       const room = show.code === "roomBetter" ? data.rooms[show.roomId]?.name : undefined;
       return words.action(action, { shows: patternWords.headline(show, room) });
     }
+    case "offer":
+      return { ...offerWords(action.offer), button: "" };
     default:
       return words.action(action);
   }
 }
 
-export function drawingFor(action: TodayAction): SpotName {
+export interface RowWords {
+  title: string;
+  detail?: string;
+  /** Where the detail says how a step begins: once the row is open, its number and all of it. */
+  whole?: { detail: string; text: string };
+}
+/** The same on a row, which has no label over it. */
+export function rowWordsFor(action: TodayAction, data: Data): RowWords {
+  const { label, title, detail } = wordsFor(action, data);
   switch (action.kind) {
-    case "welcome":
-      return "path";
-    case "safety":
-      return action.item === "alarms" ? "alarm" : action.item === "stove" ? "kettle" : "hall";
+    // How long it takes is enough here. Why this one is on the card.
     case "lesson":
-      return COURSE_DAYS[action.dayId]?.cards.find((card) => card.spot)?.spot ?? "notebook";
-    case "lookBack":
-      return "lamp";
-    case "yesterday":
-      return "calendar";
-    case "waiting":
-      return "bag";
+      return { title, detail: label };
     case "maybe":
-      return "box";
-    case "letGo":
-      return "door";
-    case "place":
-      return "drawer";
-    case "endedUp":
-    case "roomStep":
-      return "shelf";
-    case "questions":
-      return "path";
-    case "pattern":
-      return "notebook";
-    case "checkIn":
-      return "calendar";
-    case "rest":
-      return "cup";
+      return { title, detail: label ?? detail };
+    case "lookBack":
+      return { title, detail: action.started ? detail : undefined };
+    case "safety": {
+      const step = stepFor(data, action.item);
+      if (!step) return { title, detail };
+      const at = words.safety.at(step.at, step.of);
+      const whole = { detail: at, text: step.text };
+      return { title, detail: `${at}. ${inShort(step.text)}`, whole };
+    }
+    default:
+      return { title, detail };
   }
 }
 
-export const ICONS: Record<TodayAction["kind"], IconName> = {
-  welcome: "map",
-  safety: "shield",
-  lesson: "book-open",
-  lookBack: "moon",
-  yesterday: "edit-3",
-  waiting: "clock",
-  maybe: "package",
-  letGo: "log-out",
-  place: "archive",
-  endedUp: "map-pin",
-  roomStep: "home",
-  questions: "list",
-  pattern: "bar-chart-2",
+interface OfferWords {
+  label?: string;
+  title: string;
+  detail: string;
+  yes: string;
+  no: string;
+  /** Said after a yes. One that opens a page has nothing to say here. */
+  done?: string;
+}
+
+/** The one gentle question now and then: what it asks, and its two answers. */
+export function offerWords(offer: Offer): OfferWords {
+  const habit = (key: keyof typeof onramp.roadmap.habits) => onramp.roadmap.habits[key].title;
+  switch (offer.kind) {
+    case "reminder": {
+      const { body, ...rest } = words.reminder;
+      return { ...rest, detail: body };
+    }
+    case "suggestion":
+      return words.suggestion(offer.change.reason, habit(offer.change.habit));
+    case "again":
+      return words.suggestion("again", habit(offer.habit));
+    case "less": {
+      const { body, ...rest } = lessWords.offer(offer.less);
+      return { ...rest, label: lessWords.label, detail: body };
+    }
+    case "room":
+      return {
+        title: roomWords.rate.ask(offer.name),
+        detail: words.room.body,
+        yes: roomWords.room.rate,
+        no: words.room.no,
+      };
+  }
+}
+
+/** Null for something unsafe: each of those has a drawing of its own, in the safety screens. */
+export function drawingFor(action: TodayAction): SpotName | null {
+  switch (action.kind) {
+    case "safety":
+      return null;
+    case "lesson":
+      return COURSE_DAYS[action.dayId]?.cards.find((card) => card.spot)?.spot ?? "notebook";
+    case "offer":
+      return OFFERS[action.offer.kind];
+    default:
+      return SPOTS[action.kind];
+  }
+}
+const SPOTS: Record<Exclude<TodayAction["kind"], "safety" | "lesson" | "offer">, SpotName> = {
+  welcome: "path",
+  lookBack: "lamp",
+  yesterday: "calendar",
+  waiting: "priceTag",
+  maybe: "box",
+  letGo: "bundle",
+  place: "drawer",
+  endedUp: "shelf",
+  roomStep: "shelf",
+  questions: "path",
+  pattern: "closedNotebook",
+  backup: "closedNotebook",
   checkIn: "calendar",
-  rest: "coffee",
+  rest: "cup",
+};
+const OFFERS: Record<Offer["kind"], SpotName> = {
+  reminder: "phone",
+  suggestion: "path",
+  again: "path",
+  less: "tree",
+  room: "window",
+};
+
+export const HELP_SPOTS: Record<HelpNow["kind"], SpotName> = {
+  talk: "chairs",
+  tempted: "bag",
+  sort: "drawer",
+  stuck: "hands",
 };

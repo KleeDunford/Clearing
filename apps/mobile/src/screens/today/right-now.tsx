@@ -2,50 +2,72 @@ import { pauseWords } from "@clearing/content/pause";
 import { sortWords } from "@clearing/content/sort";
 import { today as words } from "@clearing/content/today";
 import { draftOf } from "@clearing/core";
-import type { TodayPlan } from "@clearing/core";
-import { LinkRow, Panel, Section } from "@/components";
-import type { IconName } from "@/components";
+import type { HelpNow } from "@clearing/core";
+import { StyleSheet, View } from "react-native";
+import { Icon, Section, spoken, T, Tap } from "@/components";
+import { Spot } from "@/components/art";
 import { useData } from "@/data";
-
-type Kind = TodayPlan["helpNow"][number]["kind"];
-const ICON: Record<Kind, IconName> = {
-  tempted: "shopping-bag",
-  sort: "archive",
-  stuck: "help-circle",
-  talk: "phone",
-};
+import { space, useRoom, useTheme } from "@/theme";
+import { HELP_SPOTS } from "./words";
 
 /**
- * Help for this minute: always here, always under the same names. One left half-way says so, and
+ * Help for this minute: always here, always under the same names, and on the first screen of a
+ * phone whatever else there is. So its rows are lower than others. One left half-way says so, and
  * asks there whether to go on or start over.
  */
 export function RightNow({
   items,
   onOpen,
 }: {
-  items: TodayPlan["helpNow"];
+  items: readonly HelpNow[];
   onOpen: (route: string) => void;
 }) {
   const data = useData();
+  const { color } = useTheme();
+  // On a narrow phone each name still has one line.
+  const narrow = useRoom().width < 375;
   if (!items.length) return null;
-  const halfway: Partial<Record<Kind, string>> = {
+  const halfway: Partial<Record<HelpNow["kind"], string>> = {
     tempted: draftOf(data, "pause") ? pauseWords.resume.title : undefined,
     sort: draftOf(data, "sort") ? sortWords.resume.title : undefined,
   };
   return (
     <Section title={words.helpNow.title}>
-      <Panel>
-        {items.map(({ kind, route }, i) => (
-          <LinkRow
-            key={kind}
-            first={i === 0}
-            icon={ICON[kind]}
-            title={words.helpNow.items[kind].title}
-            detail={halfway[kind]}
-            onPress={() => onOpen(route)}
-          />
-        ))}
-      </Panel>
+      <View role="list">
+        {items.map(({ kind, route }, i) => {
+          const [title, detail] = [words.helpNow.items[kind], halfway[kind]];
+          return (
+            <View
+              key={kind}
+              role="listitem"
+              style={i > 0 && { borderTopWidth: 1, borderTopColor: color.line }}
+            >
+              <Tap
+                onPress={() => onOpen(route)}
+                accessibilityLabel={spoken(title, detail)}
+                style={[styles.row, narrow && styles.close]}
+              >
+                <Spot name={HELP_SPOTS[kind]} size={narrow ? 36 : 40} />
+                <View style={styles.words}>
+                  <T as="strong">{title}</T>
+                  {detail ? (
+                    <T as="small" tone="inkSoft">
+                      {detail}
+                    </T>
+                  ) : null}
+                </View>
+                <Icon name="chevron-right" size={narrow ? 20 : 24} color={color.inkQuiet} />
+              </Tap>
+            </View>
+          );
+        })}
+      </View>
     </Section>
   );
 }
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", alignItems: "center", gap: space.m, paddingVertical: 4 },
+  close: { gap: space.s },
+  words: { flex: 1 },
+});

@@ -21,6 +21,7 @@ import type {
   LeavingPlan,
   LedgerKind,
   LessKind,
+  OnToday,
   PastVisit,
   PauseAnswer,
   PauseQuestionId,
@@ -253,6 +254,9 @@ const SHAPES: { [C in Checked]: Check } = {
     unreadableSeen: optional(between(0, 1_000_000)),
     nudgeAskAgain: optional(day),
     askedOn: optional(day),
+    onToday: optional(
+      map(ref, shape<OnToday>({ days: between(0, 1_000_000), last: day, back: optional(day) })),
+    ),
     reminderOffered: optional(day),
     lessAskAgain: optional(
       map(word<LessKind>({ fewerReminders: true, shorterLookBack: true, nextHabit: true }), day),

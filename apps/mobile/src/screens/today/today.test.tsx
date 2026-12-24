@@ -1,8 +1,9 @@
+import { hopeWords } from "@clearing/content/reframes";
 import { safetyWords } from "@clearing/content/safety";
 import { supporterToday } from "@clearing/content/supporter";
 import { today as words } from "@clearing/content/today";
 import { DAY_MS, patchMain, profileOf, put, safetyOf } from "@clearing/core";
-import type { SortSession } from "@clearing/core";
+import type { PauseRecord, SortSession } from "@clearing/core";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { setDoubleTap } from "@/components/steady";
 import { store } from "@/data";
@@ -67,7 +68,7 @@ it("answers the let-go pile in place, and takes an answer back", async () => {
   setDoubleTap(450);
   await press(words.letGo.kept);
   // The second tap of an unsteady hand lands on whatever took the question's place.
-  await press(words.helpNow.items.tempted.title);
+  await press(words.helpNow.items.tempted);
   expect(mockRouter.push).not.toHaveBeenCalled();
   setDoubleTap(0);
   expect(plan()).toBeNull();
@@ -83,7 +84,7 @@ it("answers the let-go pile in place, and takes an answer back", async () => {
 it("keeps the three doors for right now, whatever else is going on", async () => {
   await render(<TodayScreen />);
   const { tempted, sort, stuck } = words.helpNow.items;
-  for (const [{ title }, route] of [
+  for (const [title, route] of [
     [tempted, "/pause"],
     [sort, "/sort"],
     [stuck, "/reframes"],
@@ -100,37 +101,104 @@ const unsafe = () =>
     put("sorts", { ...pile, letGoPlan: null }),
     patchMain(store.getData(), "safety", { answers: { paths: "problem" } }, NOW),
   ]);
+const { fixes } = safetyWords.items.paths;
 
-it("keeps the safety step in sight, one step at a time, with a way to put it off", async () => {
+it("says what comes next after a safety step, and not on the button that was just pressed", async () => {
   await unsafe();
   await render(<TodayScreen />);
-  const [first, second] = safetyWords.items.paths.fixes;
   // It leads when nothing else does, and its answers are right there.
-  expect(screen.getByText(first!)).toBeTruthy();
+  expect(screen.getByText(fixes[0]!)).toBeTruthy();
   await press(words.safety.how);
   expect(mockRouter.push).toHaveBeenLastCalledWith("/safety?item=paths");
 
   await press(words.safety.did);
-  expect(screen.getByText(second!)).toBeTruthy();
-  await press(words.undo);
-  expect(screen.getByText(first!)).toBeTruthy();
-  expect(safetyOf(store.getData()).stepsDone).toEqual({ paths: [] });
+  expect(screen.getByText(words.safety.said.did(fixes[1]!))).toBeTruthy();
+  // A second press finds no button there, so it can't tick off a step nobody has read.
+  expect(screen.queryByRole("button", { name: words.safety.did })).toBeNull();
+  expect(safetyOf(store.getData()).stepsDone?.paths).toHaveLength(1);
+  // The next step waits on a row, and opens there.
+  const row = screen.getByRole("button", { name: new RegExp(`Step 2 of ${fixes.length}`) });
+  await fireEvent.press(row);
+  await press(words.safety.did);
+  expect(safetyOf(store.getData()).stepsDone?.paths).toHaveLength(2);
 
-  await press(words.safety.later);
-  expect(screen.queryByText(first!)).toBeNull();
-  expect(screen.getByText(words.safety.said.later)).toBeTruthy();
+  await press(words.undo);
+  expect(safetyOf(store.getData()).stepsDone?.paths).toHaveLength(1);
 });
 
-it("offers the short questions as one row, and puts them away for good with one tap", async () => {
+it("puts away what it offers with one X, for a week, and takes that back", async () => {
+  await unsafe();
+  await render(<TodayScreen />);
+  const [step] = fixes;
+  await press(
+    words.putAway.label(words.action({ kind: "safety", route: "", item: "paths" }).title),
+  );
+  expect(screen.queryByText(step!)).toBeNull();
+  expect(screen.getByText(words.putAway.said.safety)).toBeTruthy();
+  await press(words.undo);
+  expect(screen.getByText(step!)).toBeTruthy();
+});
+
+it("asks no more questions for a week after one X on a question about them", async () => {
   await store.commit([put("sorts", { ...pile, letGoPlan: null })]);
   await render(<TodayScreen />);
   const { title } = words.questions.home;
   expect(screen.getByText(title)).toBeTruthy();
-  await press(words.putAway(title));
+  await press(words.putAway.label(title));
   expect(screen.queryByText(title)).toBeNull();
-  expect(profileOf(store.getData()).asked).toEqual({ home: "2027-01-08" });
+  expect(screen.getByText(words.putAway.said.questions)).toBeTruthy();
+  // It isn't closed for good: they can still answer it another week.
+  expect(profileOf(store.getData()).asked).toBeUndefined();
   await press(words.undo);
   expect(screen.getByText(title)).toBeTruthy();
+});
+
+const thing = (id: string, item: string) =>
+  put("pauses", {
+    ...{ ...stamp(id), journalDate: "2027-01-07", item, photoId: null, place: "shop" },
+    ...{ route: "bought", price: null, answers: {}, homeSpot: "", verdict: null },
+    ...{ verdictChanged: false, beliefs: [], feeling: null, reframesSeen: [], reframeHelped: null },
+    ...{ urgeBefore: null, urgeAfter: null, messageToSelf: "", outcome: "waiting" },
+    ...{ waitUntil: "2027-01-08", waitResult: null, practiceTrip: false },
+  } as PauseRecord);
+
+it("asks about a thing they are waiting on right on the card, and takes the answer back", async () => {
+  await store.commit([put("sorts", { ...pile, letGoPlan: null }), thing("a", "Blue lamp")]);
+  await render(<TodayScreen />);
+  const result = () => store.getData().pauses.a!.waitResult;
+  expect(screen.getByText("Do you still want “Blue lamp”?")).toBeTruthy();
+  await press(words.waiting.left);
+  expect(result()).toBe("left");
+  await press(words.undo);
+  expect(result()).toBeNull();
+  await press(words.waiting.notToday);
+  expect(store.getData().pauses.a!.waitUntil).toBe("2027-01-09");
+});
+
+it("never hides what they said they'd come back to: it says how many, and opens them there", async () => {
+  const all = ["Lamp", "Chair", "Mug", "Radio", "Coat", "Vase"];
+  await store.commit([
+    put("sorts", { ...pile, letGoPlan: null }),
+    ...all.map((name) => thing(name, name)),
+  ]);
+  await render(<TodayScreen />);
+  const shown = () => all.filter((name) => screen.queryByText(`Do you still want “${name}”?`));
+  // One on the card and three rows.
+  expect(shown()).toHaveLength(4);
+  await press(words.waitingMore(2));
+  expect(shown()).toHaveLength(6);
+});
+
+it("shows their own words in the first days, and lets them take those away", async () => {
+  const why = "nothing. they took it all";
+  await store.commit([patchMain(store.getData(), "profile", { why, onrampDoneAt: NOW }, NOW)]);
+  await render(<TodayScreen />);
+  await fireEvent.press(screen.getByRole("button", { name: new RegExp(why) }));
+  await press(hopeWords.takeAway);
+  expect(profileOf(store.getData()).why).toBe("");
+  expect(screen.getByText(hopeWords.gone)).toBeTruthy();
+  await press(hopeWords.putBack);
+  expect(profileOf(store.getData()).why).toBe(why);
 });
 
 describe("for a supporter", () => {

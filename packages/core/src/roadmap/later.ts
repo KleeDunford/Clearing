@@ -48,6 +48,22 @@ export function homeQuestions(data: Data): HomeQuestion[] {
   ];
 }
 
+/** So many short questions of a kind go on one page. */
+const ON_A_PAGE = { habits: 3, home: 4 };
+
+/** The questions as the pages they come on. How things come in has more to read, and a page to itself. */
+export function laterPages(data: Data, which: LaterQuestions): (StickingPoint | HomeQuestion)[][] {
+  const open: (StickingPoint | HomeQuestion)[] =
+    which === "habits" ? [...STICKING_POINTS] : homeQuestions(data);
+  const short = open.filter((question) => question !== "comesIn");
+  const pages = Math.ceil(short.length / ON_A_PAGE[which]);
+  const size = Math.ceil(short.length / pages);
+  return [
+    ...(short.length < open.length ? [["comesIn" as const]] : []),
+    ...Array.from({ length: pages }, (_, i) => short.slice(i * size, (i + 1) * size)),
+  ];
+}
+
 const isOpen = (data: Data, which: LaterQuestions): boolean =>
   !profileOf(data).asked?.[which] &&
   (which === "habits"

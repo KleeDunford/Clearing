@@ -1,9 +1,9 @@
-/** The two-minute try: pick a thing, guess, decide and say how it feels, and see both glasses. */
+/** The two-minute try: pick a thing and guess, decide and say how it feels, and see both glasses. */
 import { onramp } from "@clearing/content/onramp";
 import { canContinue, firstTryResult } from "@clearing/core";
 import type { FirstTry } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
-import { Chips, Field, Group, RatingTen, T, useReveal } from "@/components";
+import { Chips, Group, RatingTen, T, useReveal } from "@/components";
 import { Enter } from "@/components/motion";
 import { now } from "@/services/clock";
 import { gap } from "@/theme";
@@ -12,7 +12,7 @@ import { Jars } from "./jars";
 import type { Step } from "./step";
 
 const fresh = (): FirstTry => ({
-  thing: "",
+  thing: onramp.tryThing.unnamed,
   predicted: null,
   decision: null,
   end: null,
@@ -22,53 +22,26 @@ const fresh = (): FirstTry => ({
 
 export const tryThing: Step = ({ draft, change, next, skip }) => {
   const words = onramp.tryThing;
-  const { unnamed } = words;
-  const thing = draft.firstTry?.thing ?? "";
-  const picked = () =>
-    next({
-      firstTry: {
-        ...(draft.firstTry ?? fresh()),
-        thing: thing.trim() || unnamed,
-        startedAt: now(),
-      },
-    });
+  const mine = draft.firstTry ?? fresh();
   return {
     above: <Drawing name="drawer" />,
     title: words.title,
     help: words.body,
     children: (
-      <Field
-        {...words.thing}
-        value={thing === unnamed ? "" : thing}
-        onChangeText={(text) =>
-          change({ firstTry: { ...(draft.firstTry ?? fresh()), thing: text } })
-        }
-        maxLength={60}
-        returnKeyType="done"
-        onSubmitEditing={picked}
-      />
+      <Group label={words.question}>
+        <RatingTen
+          {...onramp.discomfort}
+          value={mine.predicted}
+          onChange={(predicted) => change({ firstTry: { ...mine, predicted } })}
+          label={words.question}
+        />
+      </Group>
     ),
-    next: { label: words.button, onPress: picked },
-    skip,
-  };
-};
-
-export const tryGuess: Step = ({ draft, change, next, skip }) => {
-  const words = onramp.tryGuess;
-  const mine = draft.firstTry ?? fresh();
-  return {
-    over: mine.thing,
-    title: words.title,
-    children: (
-      <RatingTen
-        {...onramp.discomfort}
-        value={mine.predicted}
-        onChange={(predicted) => change({ firstTry: { ...mine, predicted } })}
-        label={words.title}
-      />
-    ),
-    next: { onPress: () => next(), needs: !canContinue(draft) && words.needs },
-    skip,
+    next: {
+      onPress: () => next({ firstTry: { ...mine, startedAt: now() } }),
+      needs: !canContinue(draft) && words.needs,
+    },
+    skip: { label: words.skip, onPress: skip },
   };
 };
 
@@ -81,7 +54,6 @@ export const tryDecide: Step = ({ draft, change, next, skip }) => {
   const words = onramp.tryDecide;
   const mine = draft.firstTry!;
   return {
-    over: mine.thing,
     title: words.title,
     help: words.body,
     children: (
@@ -136,7 +108,7 @@ function HowNow({
 export const tryResult: Step = ({ draft, next }) => {
   const { predicted, end } = draft.firstTry ?? {};
   const result = firstTryResult(draft);
-  const words = onramp.tryResult[result ?? "same"](predicted ?? 0, end ?? 0);
+  const words = onramp.tryResult[result ?? "same"];
   return {
     title: words.title,
     children: (
@@ -144,9 +116,6 @@ export const tryResult: Step = ({ draft, next }) => {
         <Jars guess={predicted ?? 0} end={end ?? 0} />
         <Enter index={5}>
           <T>{words.text}</T>
-        </Enter>
-        <Enter index={5}>
-          <T tone="inkSoft">{onramp.tryResult.note}</T>
         </Enter>
       </>
     ),

@@ -11,6 +11,7 @@ import {
   habitInFocus,
   HABITS,
   homeQuestions,
+  laterPages,
   laterQuestions,
   newOnramp,
   settleHabit,
@@ -43,6 +44,18 @@ test("nothing is asked again that has an answer, wherever it was given", () => {
     d = with_(d, answerSafety(d, item, "ok", NOW));
   expect(homeQuestions(d)).toEqual([]);
   expect(asked(d, 2)).toBe("habits");
+});
+
+test("the six come on two pages of three, and those about the home on two pages", () => {
+  const sizes = (d: Data, which: "habits" | "home") => laterPages(d, which).map((p) => p.length);
+  expect(sizes(started(), "habits")).toEqual([3, 3]);
+  expect(laterPages(started(), "home")).toEqual([
+    ["comesIn"],
+    ["exits", "stove", "heaters", "alarms"],
+  ]);
+  expect(sizes(started(null), "home")).toEqual([1, 3, 2]);
+  const said = with_(started(), answerComesIn(started(), ["gift"], NOW));
+  expect(sizes(said, "home")).toEqual([4]);
 });
 
 test("their answers decide the order, and putting it away changes nothing", () => {

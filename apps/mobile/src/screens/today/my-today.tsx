@@ -1,70 +1,115 @@
 import { ME_DAYS, SUPPORTER_DAYS } from "@clearing/content/course";
 import { today as words } from "@clearing/content/today";
-import { gladeView, journalDateFor, lineFor, todayPlan } from "@clearing/core";
+import {
+  gladeView,
+  hopeOf,
+  isPastMidnight,
+  isPutAway,
+  journalDateFor,
+  lineFor,
+  showsHope,
+  todayPlan,
+  withLeadAsRow,
+} from "@clearing/core";
 import type { TodayAction } from "@clearing/core";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { Columns, Screen, Section, Sections } from "@/components";
+import { useState } from "react";
+import { Platform, useWindowDimensions, View } from "react-native";
+import { Columns, LinkRow, Screen, Section } from "@/components";
 import { useData, useNow } from "@/data";
 import { Forest } from "@/screens/glade/art/forest";
 import { useLessonShown } from "@/screens/learn/use-lesson-shown";
 import { useOpen } from "@/screens/tools/use-open";
-import { gap, space, useRoom } from "@/theme";
+import { gap, space, useRoom, useWide } from "@/theme";
 import { useAnswers } from "./answers";
+import { useFits } from "./fit";
 import { Greeting } from "./greeting";
 import { Links } from "./links";
 import { MainAction, TIGHT } from "./main-action";
 import { NotDurable } from "./not-durable";
-import { Offer } from "./offer";
 import { RightNow } from "./right-now";
-import { Rows } from "./rows";
+import { Row, Ruled } from "./rows";
 import { Unreadable } from "./unreadable";
+import { useNoted } from "./use-noted";
 import { Visitors } from "./visitors";
+import { Wish } from "./wish";
 import { wordsFor } from "./words";
 
 const DAYS = [...ME_DAYS, ...SUPPORTER_DAYS];
+const HERE = { browser: Platform.OS === "web" };
+/** With fewer rows than this there is room to say who came by. */
+const ROWS = 3;
 
-/** What sits right under the main thing: something unsafe, half-done, or due. The rest comes last. */
-const CLOSE: readonly TodayAction["kind"][] = [
-  "safety",
-  "place",
-  "yesterday",
-  "waiting",
-  "maybe",
-  "letGo",
-  "endedUp",
-];
-/** Tonight's look-back too, once some of it is written or the evening has come. */
-const isClose = (a: TodayAction, evening: boolean) =>
-  CLOSE.includes(a.kind) || (a.kind === "lookBack" && (evening || !!a.started));
-/** More than this on one page is a list to get through. A question asked now and then waits. */
-const PLENTY = 6;
-const ROWS_BEFORE_VISITORS = 3;
+const keyOf = (a: TodayAction) => `${a.kind} ${"id" in a ? a.id : ""}`;
 
-/** Today: one thing to do, what is close to it, help for this minute, and a short rest. */
+/** Today: one thing that leads, help for this minute, and at most three quiet rows. */
 export function MyToday() {
   const data = useData();
   const now = useNow();
   const { height } = useWindowDimensions();
   const { scale, height: room } = useRoom();
-  const date = journalDateFor(now);
-  const plan = todayPlan(data, now, DAYS);
-  const { answerIn, said } = useAnswers();
+  const { wide } = useWide();
+  // On a phone the parts are closer, so that "Right now" is always on the first screen.
+  const between = wide ? gap.group : room < TIGHT ? space.l : 20;
   const open = useOpen();
-  useLessonShown([plan.primary, ...plan.more].find((a) => a.kind === "lesson")?.dayId);
+  const { answerIn, said } = useAnswers();
+  const [all, setAll] = useState(false);
+  const date = journalDateFor(now);
+  const plan = todayPlan(data, now, DAYS, HERE);
+  useNoted(plan);
+  const answered = said("main");
+  const { more, waiting } = answered ? withLeadAsRow(plan) : plan;
+  const { mood, primary, dayPart } = plan;
+  useLessonShown([primary, ...more].find((a) => a.kind === "lesson")?.dayId);
   const glade = gladeView(data, date);
+  const visits = more.length < ROWS && !isPutAway(data, "visitors", date) ? glade.unseen : [];
   // The day is written, or it was a hard one: the place itself, and nothing to start.
-  const written = !!data.reflections[date];
-  const resting = plan.mood === "done" || plan.mood === "hard";
-  const evening = plan.dayPart === "evening";
-  const close = plan.more.filter((a) => isClose(a, evening));
-  const rest = plan.more.filter((a) => !isClose(a, evening));
-  // Who came by waits for a page with room: about seven things are enough for one look.
-  const visits = plan.more.length < ROWS_BEFORE_VISITORS ? glade.unseen : [];
-  const things = 1 + plan.more.length + plan.helpNow.length + (visits.length ? 1 : 0);
-  const mayAsk = plan.mood !== "first" && plan.mood !== "hard" && things <= PLENTY;
-  // With nothing over it, the help for this minute moves up, so a wide page isn't empty on the left.
-  const bare = resting && written && !close.length && !said("main") && !said("rows");
+  const resting = mood === "done" || mood === "hard";
+  // Once the day is written, the title says so and there is no card.
+  const closed = resting && !!data.reflections[date];
+
+  const wish = mood === "day" && !plan.helpNow.some(({ kind }) => kind === "talk");
+  const hope = wish && showsHope(data, date) && !!hopeOf(data);
+  const fits = useFits({ rows: plan.helpNow.length, wish: hope });
   const rightNow = <RightNow items={plan.helpNow} onOpen={open} />;
+  const row = (action: TodayAction, i: number) => (
+    <Row
+      key={keyOf(action)}
+      action={action}
+      first={i === 0}
+      onOpen={open}
+      onAnswer={answerIn("rows")}
+    />
+  );
+  const alsoHere =
+    more.length || visits.length || said("rows") ? (
+      <Section title={words.moreTitle}>
+        {said("rows")}
+        <View role="list">
+          {more.map(row)}
+          <Visitors visits={visits} first={!more.length} onAnswer={answerIn("rows")} />
+          {waiting.length ? (
+            <Ruled>
+              <LinkRow
+                first
+                quiet
+                title={words.waitingMore(waiting.length)}
+                right={all ? "chevron-up" : "chevron-down"}
+                expanded={all}
+                onPress={() => setAll(!all)}
+              />
+            </Ruled>
+          ) : null}
+          {all ? waiting.map((action) => row(action, 1)) : null}
+        </View>
+      </Section>
+    ) : null;
+  const lead =
+    answered ??
+    (closed ? null : (
+      <MainAction action={primary} fits={fits} onOpen={open} onAnswer={answerIn("main")} />
+    ));
+  // In two columns the rows are beside the card and "Right now", which is there when there are none.
+  const beside = wide && !!lead && !alsoHere;
   return (
     <Screen
       testID="today"
@@ -79,55 +124,26 @@ export function MyToday() {
         ) : undefined
       }
     >
-      <View style={[styles.page, room < TIGHT && styles.tight]}>
+      <View style={{ gap: between }}>
         <Greeting
           date={date}
-          title={
-            resting && written
-              ? wordsFor(plan.primary, data).title
-              : lineFor(words.hello[plan.dayPart], date)
-          }
-          line={lineFor(words.line[plan.mood], date)}
-          always={resting && written}
-        />
+          when={isPastMidnight(now) ? words.still(date) : undefined}
+          title={closed ? wordsFor(primary, data).title : lineFor(words.hello[dayPart], date)}
+          line={mood === "day" ? undefined : lineFor(words.line[mood], date)}
+        >
+          {wish ? <Wish today={date} /> : null}
+        </Greeting>
         <NotDurable />
         <Unreadable />
-        <Columns>
-          {bare ? (
-            rightNow
-          ) : (
-            <View style={styles.column}>
-              {said("main")}
-              {/* Once the day is written, the title has said it. */}
-              {resting && written ? null : (
-                <MainAction action={plan.primary} onOpen={open} onAnswer={answerIn("main")} />
-              )}
-              {said("rows")}
-              <Rows actions={close} onOpen={open} onAnswer={answerIn("rows")} />
-            </View>
-          )}
-          <Sections>
-            {bare ? null : rightNow}
-            {rest.length || visits.length || said("rest") ? (
-              <Section title={words.moreTitle}>
-                {said("rest")}
-                <View>
-                  <Rows actions={rest} onOpen={open} onAnswer={answerIn("rest")} />
-                  <Visitors visits={visits} first={!rest.length} />
-                </View>
-              </Section>
-            ) : null}
-            {mayAsk && <Offer key={date} today={date} dayDone={resting} />}
-          </Sections>
+        <Columns between={between}>
+          <View style={{ gap: between }}>
+            {lead}
+            {beside ? null : rightNow}
+          </View>
+          {beside ? rightNow : (alsoHere ?? <View />)}
         </Columns>
         <Links />
       </View>
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  page: { gap: gap.group },
-  tight: { gap: space.l },
-  column: { gap: space.l },
-});

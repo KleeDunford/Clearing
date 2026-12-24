@@ -3,17 +3,19 @@
  */
 import { formatDate } from "@clearing/core";
 import type {
+  DateKey,
   DayPart,
   EndedUp,
   HELP_NOW,
   RoadmapSuggestion,
   SafetyItem,
+  SafetyStepNow,
   TodayAction,
   TodayMood,
   WayOut,
 } from "@clearing/core";
 import { learnWords } from "../learn";
-import { seenAt, waitingWords } from "../pause";
+import { noNameAt, waitingWords } from "../pause";
 import { pileWords, placeName, startedWords, wayPhrase } from "../sort";
 
 type Lines = [string, ...string[]];
@@ -32,8 +34,8 @@ interface About {
   minutes?: number;
   /** What that lesson is about, for when there is no more to say about why it is this one. */
   about?: string;
-  /** The next small step for something unsafe. */
-  step?: string | null;
+  /** The next small step for something unsafe, and where it is among the others. */
+  step?: SafetyStepNow | null;
   /** The sentence for a "pattern", from patterns/. */
   shows?: string;
 }
@@ -59,6 +61,10 @@ const safeWay: Partial<Record<SafetyItem, string>> = {
   alarms: "A smoke alarm that works",
 };
 
+/** "Clear the path. Boxes can stay closed." is "Clear the path." where there is one line for it. */
+export const inShort = (step: string) => step.split(/(?<=\.)\s/)[0] ?? step;
+const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+
 export const today = {
   hello: {
     morning: ["Good morning", "Hello", "Good to see you", "Hello again"],
@@ -68,40 +74,16 @@ export const today = {
     night: ["Hello", "Hello there", "Good to see you"],
   } satisfies Record<DayPart, Lines>,
 
+  /** Beside the date after midnight: their day ends when they sleep, not at twelve. */
+  still: (date: DateKey) => `Still ${formatDate(date, { weekday: "long" })} night`,
+
+  /** Under the greeting, on the days that ask for a kind word. On any other the card says enough. */
   line: {
-    first: ["One thing today. The rest can wait.", "Start here. There’s no hurry."],
-    day: [
-      "One small thing is plenty for today.",
-      "Here’s one thing you could do today.",
-      "A little practice is enough. So is a rest.",
-      "Small is the right size.",
-      "Ten minutes is a good amount.",
-      "You can stop at any point and it still counts.",
-      "Pick this, or something else, or nothing.",
-      "Slow is fine.",
-    ],
-    evening: [
-      "Two minutes, then the day is done.",
-      "Whatever today was like, it belongs here.",
-      "Time to put the day down.",
-      "Hard day or easy day, it all counts the same.",
-      "One line is plenty.",
-      "You don’t have to get it right. You’re the one who reads it.",
-      "What do you want to remember about today?",
-      "A quiet day takes one tap.",
-    ],
     again: [
       "Start anywhere you like.",
       "Everything is where you left it.",
       "One small thing is enough to begin with.",
       "There’s nothing to catch up on.",
-    ],
-    quiet: [
-      "All quiet for now.",
-      "The rest of the day is yours.",
-      "No hurry about anything.",
-      "Nothing is waiting on you here.",
-      "A good day for a cup of tea.",
     ],
     done: [
       "You looked at your day. Now it can rest.",
@@ -118,7 +100,7 @@ export const today = {
       "You don’t have to fix anything now.",
       "Eat something warm if you can. The rest can wait.",
     ],
-  } satisfies Record<TodayMood, Lines>,
+  } satisfies Record<Exclude<TodayMood, "day">, Lines>,
 
   action(
     action: TodayAction,
@@ -129,23 +111,25 @@ export const today = {
         return {
           title: "Find where to start",
           detail: action.started
-            ? "Your answers are kept. Pick up where you stopped."
+            ? "Your answers are kept."
             : "A few short questions. You can skip any of them.",
           button: action.started ? "Keep going" : "Begin",
         };
       case "safety":
         return {
-          label: today.safety.first,
+          label: step
+            ? `Safe comes first. ${today.safety.at(step.at, step.of)}`
+            : "Safe comes first",
           title: safeWay[action.item] ?? "One safe thing",
-          detail: step || "You’ve done the first steps. Is it all right now?",
-          button: "How to do this safely",
+          detail: step?.text ?? "You’ve done every step. Is it all right now?",
+          button: today.safety.how,
         };
       case "lesson":
         return {
           label: learnWords.now.open(minutes),
           title: lesson || "Your next lesson",
           detail: action.started
-            ? "You’re part of the way through. Pick up where you stopped."
+            ? "You’re part of the way through."
             : learnWords.why(action.reason) || about,
           button: action.started ? learnWords.resume : learnWords.start,
         };
@@ -153,12 +137,12 @@ export const today = {
         return action.started
           ? {
               title: "You started looking back on today",
-              detail: "What you wrote is here. Pick up where you stopped.",
+              detail: "What you wrote is here.",
               button: "Keep going",
             }
           : {
               title: "Look back on today",
-              detail: "What came in, what went out, how it felt. One tap on a quiet day.",
+              detail: "What came in, what went out, how it felt.",
               button: "Look back",
             };
       case "yesterday":
@@ -170,46 +154,39 @@ export const today = {
             }
           : {
               title: "Write about yesterday",
-              detail: "It’s still open today, if you’d like to.",
+              detail: "It’s still open today.",
               button: "Open yesterday",
             };
       case "place": {
         const name = placeName({ area: action.area ?? "" }, action.room ?? "");
+        const doing = action.running ? "You’re sorting" : "You started sorting";
         return {
-          title: name ? `You started sorting “${name}”` : "You started sorting",
+          title: name ? `${doing} “${name}”` : doing,
           detail: startedWords.soFar(action),
           button: "Go on",
         };
       }
-      case "waiting":
+      case "waiting": {
+        const { item, place, noSpot } = action;
+        // What stopped them that day is worth more than anything the app could say.
+        const known = [
+          item ? "" : `${noNameAt(place ?? null)}.`,
+          noSpot ? waitingWords.noSpot : "",
+        ];
         return {
-          title:
-            action.count > 1
-              ? "Some things you were waiting on"
-              : action.item
-                ? `Still thinking about it: ${action.item}`
-                : action.place
-                  ? `Still thinking about it: something ${seenAt[action.place]}`
-                  : "Something you were waiting on",
-          // What stopped them that day is worth more than anything the app could say.
-          detail: action.noSpot
-            ? waitingWords.noSpot
-            : "You gave yourself time. Now you can decide, or wait longer.",
-          button: action.count > 1 ? "Look at them" : "Decide",
+          title: item ? `Do you still want “${item}”?` : waitingWords.ask,
+          detail: known.filter(Boolean).join(" ") || "You gave it time.",
+          button: "",
         };
+      }
       case "maybe":
         return {
-          title:
-            action.count > 1
-              ? "Some Maybe boxes are ready"
-              : action.item
-                ? `Your Maybe box: ${action.item}`
-                : "A Maybe box is ready",
-          detail:
-            action.count > 1
-              ? "One question for each: did you need anything from it?"
-              : "One question: did you need anything from it?",
-          button: action.count > 1 ? "See the boxes" : "Open the question",
+          label: action.item ? "Your Maybe box" : undefined,
+          title: action.item
+            ? `Did you need anything from “${action.item}”?`
+            : "Did you need anything from your Maybe box?",
+          detail: "Answer before you open it.",
+          button: "",
         };
       case "letGo": {
         // One thing that makes room for another. Nobody asked which way it goes.
@@ -217,7 +194,7 @@ export const today = {
           return {
             title: action.what ? `Has “${action.what}” left?` : "Has it left?",
             detail: "It was going to make room for something you took home.",
-            button: today.letGo.left,
+            button: "",
           };
         const box = action.from === "maybeBox";
         const which = box
@@ -226,21 +203,21 @@ export const today = {
         return {
           title: box ? "Has your Maybe box left?" : "Has your let-go pile left?",
           detail: which ? `${which}, ${wayPhrase[action.way]}.` : wayOut[action.way],
-          button: today.letGo.left,
+          button: "",
         };
       }
       case "endedUp":
         return {
           title: action.item ? `Where did “${action.item}” end up?` : "Where did it end up?",
           detail: "There was no empty spot for it when it came home.",
-          button: today.endedUp.answers.hasPlace,
+          button: "",
         };
       case "questions":
         return today.questions[action.which];
       case "roomStep":
         return {
           title: action.step ?? "The next step in your room",
-          detail: `${action.room ? `A step you chose for “${action.room}”. ` : ""}Ten minutes is plenty.`,
+          detail: action.room ? `A step you chose for “${action.room}”.` : "A step you chose.",
           button: "Open the room",
         };
       case "pattern":
@@ -248,51 +225,82 @@ export const today = {
       case "checkIn":
         return {
           title: "Your monthly check",
-          detail: "Five short questions about how things are at home. There’s no score.",
+          detail: "Five short questions. There’s no score.",
           button: "Start the check",
         };
+      case "backup":
+        return {
+          title: "Save a backup file",
+          detail: "Some browsers clear what a site keeps.",
+          button: "Save a backup file",
+        };
+      // Its words come from the question it holds: see `offer`.
+      case "offer":
+        return { title: "", detail: "", button: "" };
       case "rest":
-        return action.until === "evening"
+        return action.until === "tomorrow"
           ? {
-              title: "Nothing you need to do",
-              detail: "Your look-back will be here tonight.",
+              title: "Done for today",
+              detail: "Rest counts too.",
               button: "",
             }
           : {
-              title: "Done for today",
-              detail: "There’s nothing else you need to do. Rest counts too.",
+              title: "The rest of the day is yours",
+              detail: action.until === "evening" ? "Your look-back will be here tonight." : "",
               button: "",
             };
     }
   },
 
+  /** The answers to "do you still want it?". It is a name on the thing until they say. */
+  waiting: {
+    left: "No, leave it",
+    took: "Yes, get it",
+    notToday: "Not today",
+    gone: waitingWords.gone,
+    said: {
+      left: waitingWords.done.left,
+      took: waitingWords.done.took,
+      gone: waitingWords.done.gone,
+      notToday: "That’s fine. It will be here tomorrow.",
+    },
+  },
+  /** The answers to a Maybe box. Either one opens its page, to say what happens to it. */
+  maybe: {
+    no: "No, nothing",
+    yes: "Yes, I did",
+    notToday: "Not today",
+    said: "That’s fine. It will be here tomorrow.",
+  },
+
   /** The answers to "has it left?", by core's `answerLeaving`. */
   letGo: {
     left: "It has left",
-    tomorrow: "Ask me tomorrow",
-    kept: "I’m keeping it",
+    tomorrow: "Not today",
+    kept: "I’ll keep it",
     /** Said once in place of the question, with a way back. */
     said: {
       left: "Written down: it has left.",
-      tomorrow: "Clearing will ask again tomorrow.",
+      tomorrow: "That’s fine. It will be here tomorrow.",
       kept: "It stays. You decided.",
     },
   },
 
-  /** The answers to a safety step, in place. There is always one that puts it off. */
+  /** The answers to a safety step, in place. */
   safety: {
-    /** Over the title of the card. */
-    first: "Safe comes first",
+    at: (at: number, of: number) => `Step ${at} of ${of}`,
     /** The step is done, and the next one takes its place. */
     did: "This is done",
-    /** Once every first step is done. */
+    /** Once every step is done. */
     fixed: "It’s all right now",
-    later: "Not today",
     how: "How to do this safely",
     said: {
-      did: "Good. That’s safer than it was.",
+      /** With the step that comes next, which is not on the button they have just pressed. */
+      did: (next: string | null) =>
+        next
+          ? `Good. Next, when you like: ${lower(inShort(next))}`
+          : "Good. That was the last step.",
       fixed: "Good. Your home is safer than it was.",
-      later: "That’s fine. It will be here tomorrow.",
     },
   },
 
@@ -316,7 +324,7 @@ export const today = {
   questions: {
     setup: {
       title: "Finish the first questions",
-      detail: "A room, a hope and a way out. You can skip any of them.",
+      detail: "A hope, a room and a way out.",
       button: "Keep going",
     },
     habits: {
@@ -330,23 +338,36 @@ export const today = {
       button: "Answer them",
     },
   },
-  /** Beside any of those, and for good. `what` is its title. */
-  putAway: (what: string) => `Don’t ask again: ${what}`,
-  putAwaySaid: "Clearing won’t ask that again.",
+  /** The X beside anything Clearing offers. `what` is its title. */
+  putAway: {
+    label: (what: string) => `Put this away: ${what}`,
+    said: {
+      week: "Put away for a week.",
+      /** About a question. The others wait as well. */
+      questions: "No more questions for a week.",
+      safety: "Put away for a week. It’s still on your safety list.",
+      place: "Put away. It’s still there when you sort.",
+      backup: "Put away. It’s under Settings, in Backup.",
+    },
+  },
+  /** After a no to a gentle question. */
+  noted: "That’s fine.",
   undo: "Undo",
 
   /** Over the quieter rows. */
   moreTitle: "Also here",
+  /** The last row, when more waits for an answer than fits. It opens them in place. */
+  waitingMore: (count: number) => (count === 1 ? "1 more is waiting" : `${count} more are waiting`),
   /** Not "help": that word is kept for /help. */
   helpNow: {
     title: "Right now",
     items: {
-      tempted: { title: "Something is tempting me", detail: "Take a Pause before you decide" },
-      sort: { title: "I want to sort a small area", detail: "One spot, a few minutes" },
-      stuck: { title: "I’m stuck on one thing", detail: "Find a thought that helps" },
-      /** On a hard day, in place of the two above it. */
-      talk: { title: "I’d like to talk to someone", detail: "People who answer day and night" },
-    } satisfies Record<(typeof HELP_NOW)[number]["kind"], { title: string; detail: string }>,
+      /** After a hard day, and for some days. */
+      talk: "I’d like to talk to someone",
+      tempted: "Something is tempting me",
+      sort: "I want to sort a small area",
+      stuck: "I’m stuck on one thing",
+    } satisfies Record<(typeof HELP_NOW)[number]["kind"], string>,
   },
   /** When somebody has come by and hasn't been heard yet. Each is like "the robin". */
   visitors([first = "", second, ...others]: readonly string[]) {
@@ -375,14 +396,15 @@ export const today = {
   },
 
   /** The one gentle suggestion about the roadmap. `habit` is the habit's title. */
-  suggestion(reason: RoadmapSuggestion["reason"], habit: string) {
-    const why: Record<RoadmapSuggestion["reason"], string> = {
+  suggestion(reason: RoadmapSuggestion["reason"] | "again", habit: string) {
+    const why: Record<typeof reason, string> = {
+      again: "You called it settled. In your last check it got harder.",
       cameIn: "Your look-backs show things coming in on several days lately.",
       noSpot: "A few times lately, there wasn’t a spot for something new.",
       hardToDecide: "Your last two sorts felt hard. Smaller spots, more often, may feel easier.",
     };
     return {
-      title: `Put this first? ${habit}`,
+      title: reason === "again" ? `Put this first again? ${habit}` : `Put this first? ${habit}`,
       detail: why[reason],
       yes: "Put it first",
       no: "Leave it as it is",

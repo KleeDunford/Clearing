@@ -23,7 +23,6 @@ const actions: TodayAction[] = [
       room: null,
       minutes: 3,
       running: started,
-      open: started,
     },
   ]),
   {
@@ -34,19 +33,19 @@ const actions: TodayAction[] = [
     room: "Den",
     minutes: 0,
     running: false,
-    open: true,
   },
   ...URGENT.map((item): TodayAction => ({ kind: "safety", route: "", item })),
   { kind: "endedUp", route: null, pauseId: "p", item: "table saw" },
   { kind: "endedUp", route: null, pauseId: "p", item: null },
   { kind: "roomStep", route: "", roomId: "r", room: "Den", step: "Clear one chair" },
   { kind: "roomStep", route: "", roomId: "r", room: null, step: null },
-  { kind: "waiting", route: "", count: 1, item: null },
-  { kind: "waiting", route: "", count: 1, item: "Blue lamp" },
-  { kind: "waiting", route: "", count: 2, item: null },
-  { kind: "maybe", route: "", count: 1, item: null },
-  { kind: "maybe", route: "", count: 1, item: "Hall closet" },
-  { kind: "maybe", route: "", count: 3, item: null },
+  { kind: "waiting", route: null, id: "w", item: null },
+  { kind: "waiting", route: null, id: "w", item: null, place: "curbside", noSpot: true },
+  { kind: "waiting", route: null, id: "w", item: "Blue lamp", mayBeGone: true },
+  { kind: "waiting", route: null, id: "w", item: "Blue lamp", noSpot: true },
+  { kind: "maybe", route: "", id: "b", item: null },
+  { kind: "maybe", route: "", id: "b", item: "Hall closet" },
+  { kind: "questions", route: "", which: "setup" },
   ...(["sort", "maybeBox"] as const).flatMap((from): TodayAction[] => [
     { kind: "letGo", route: null, from, id: "s", way: "donate", what: null, item: null },
     { kind: "letGo", route: null, from, id: "s", way: "sell", what: null, item: "Hall shelf" },
@@ -61,7 +60,9 @@ const actions: TodayAction[] = [
     },
   ]),
   { kind: "checkIn", route: "/check-in" },
+  { kind: "backup", route: "/settings/backup" },
   { kind: "rest", route: null, until: "evening" },
+  { kind: "rest", route: null, until: "nothing" },
   { kind: "rest", route: null, until: "tomorrow" },
 ];
 
@@ -76,7 +77,7 @@ function words(value: unknown): string[] {
 const { roadmap, about, ...onrampRest } = onramp;
 const { lede: _none, ...forSupporter } = about.supporter;
 const { why, ...roadmapRest } = roadmap;
-const { action, suggestion, visitors, ...todayRest } = today;
+const { action, suggestion, visitors, still, safety, ...todayRest } = today;
 const { cameIn, wentOut, felt, day, nav, thought, closing, ...reflectRest } = reflect;
 const whens = ["today", "yesterday"] as const;
 const kinds = ["hard", "cameIn", "practice", "quiet", "usual"] as const;
@@ -89,6 +90,7 @@ const all = [
   HABITS.map((habit) => why({ habit, reason: "next" }, true)),
   why({ habit: "sort", reason: "deciding" }, true),
   todayRest,
+  { ...safety, said: [safety.said.did("Move the rug. It slides."), safety.said.did(null)] },
   reflectRest,
   historyRest,
   tools,
@@ -99,7 +101,11 @@ const all = [
   whens.map(nav.leave.body),
   { ...thought, questions: kinds.map(thought.questions) },
   { ...closing, lines: kinds.map(closing.lines) },
-  actions.map((a) => action(a, { lesson: "Your why", about: "What it is about" })),
+  // What is answered in place has no button, and a day without a look-back nothing more to say.
+  actions.map((a) =>
+    Object.values(action(a, { lesson: "Your why" })).filter((words) => words !== ""),
+  ),
+  actions.map((a) => action(a, { step: { text: "Move the rug.", at: 2, of: 5 } }).title),
   action(
     {
       kind: "pattern",
@@ -108,7 +114,9 @@ const all = [
     },
     { shows: "S" },
   ),
-  (["cameIn", "noSpot", "hardToDecide"] as const).map((r) => suggestion(r, "Practice letting go")),
+  (["cameIn", "noSpot", "hardToDecide", "again"] as const).map((r) =>
+    suggestion(r, "Practice letting go"),
+  ),
   [1, 2, 3].map((n) => visitors(["the robin", "the fox", "the owl"].slice(0, n))),
   [leftThere([], 1), leftThere([], 2), leftThere(["Blue lamp"], 1)],
   [0, 1, 10, 25].flatMap((n) => [sorted(n, ""), sorted(n, "the yarn basket")]),
@@ -117,8 +125,14 @@ const all = [
 
 test("every line says something, whatever goes into it", () => {
   expect(all.length).toBeGreaterThan(300);
-  // The two resting states have no button.
-  expect(all.filter((w) => !w.trim() || /undefined|null|NaN|\[object/.test(w))).toEqual(["", ""]);
+  expect(all.filter((w) => !w.trim() || /undefined|null|NaN|\[object/.test(w))).toEqual([]);
+});
+
+test("a step that is done says what comes next in a few words, and after midnight it is still that day", () => {
+  expect(safety.said.did("Clear the path. Boxes can stay closed.")).toBe(
+    "Good. Next, when you like: clear the path.",
+  );
+  expect(still("2027-01-07")).toBe("Still Thursday night");
 });
 
 test("sentences are short enough to read when tired", () => {

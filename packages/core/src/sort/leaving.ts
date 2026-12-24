@@ -40,20 +40,16 @@ export function stillLeaving(data: Data): Leaving[] {
   return [...piles, ...boxes, ...makeRoom].sort((a, b) => daysBetween(b.plan.when, a.plan.when));
 }
 
-/** After its day and the next, it is asked about every so many days. A guess (P11). */
-const ASK_EVERY_DAYS = 3;
-
 /**
  * The day since when "Has it left?" is being asked, or null while it isn't. Never before the evening
- * of the day they picked: they may not have stood up yet. Then all of the next day, and after that
- * every third day, until there is an answer. "Ask me tomorrow" means tomorrow, morning included.
+ * of the day they picked: they may not have stood up yet. Then every day until there is an answer,
+ * and Today keeps it on a quiet row. "Not today" means tomorrow, morning included.
  */
 export function askedSince(plan: LeavingPlan, today: DateKey, evening: boolean): DateKey | null {
   const days = daysBetween(plan.when, today);
   if (plan.done || days < 0 || plan.notToday === today) return null;
   if (days === 0) return evening || plan.notToday ? today : null;
-  if (days === 1) return plan.when;
-  return (days - 1) % ASK_EVERY_DAYS === 0 ? today : null;
+  return plan.when;
 }
 
 /** What "Has it left?" is asked about now. `since` says how fresh the question is. */

@@ -17,6 +17,7 @@ import { useChanged } from "@/components/steady";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 import { space } from "@/theme";
+import { Again } from "./again";
 import { Path } from "./path";
 
 const words = onramp.roadmap;
@@ -66,6 +67,7 @@ export function RoadmapScreen() {
         {said &&
           (said.settled ? [words.said.settled, next].filter(Boolean).join(" ") : words.said.again)}
       </Said>
+      {fresh ? null : <Again />}
       <Path
         steps={steps}
         now={building}

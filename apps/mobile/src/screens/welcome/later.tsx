@@ -6,11 +6,10 @@ import {
   answerLaterSafety,
   answerSticking,
   closeLater,
-  homeQuestions,
+  laterPages,
   MAY_BE_MISSING,
   profileOf,
   safetyOf,
-  STICKING_POINTS,
   stickingOf,
 } from "@clearing/core";
 import type {
@@ -19,59 +18,45 @@ import type {
   HomeQuestion,
   HowOften,
   LaterQuestions,
+  LaterSafety,
   SafetyAnswer,
   StickingPoint,
 } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ChoiceList, Flow, HelpLink, TickList } from "@/components";
-import type { FlowProps } from "@/components";
+import { Chips, Flow, Group, Groups, TickList } from "@/components";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 import { tap } from "@/services/haptics";
 import { Drawing } from "./drawing";
 import { Thanks } from "./thanks";
 
-type View = Pick<FlowProps, "above" | "title" | "help" | "children"> & {
-  /** Whether there is an answer to go on with. */
-  answered: boolean;
-};
+type Question = StickingPoint | HomeQuestion;
 type Save = (rule: (data: Data) => Change[]) => void;
 
-const ART: Record<StickingPoint | HomeQuestion, SpotName> = {
-  incoming: "door",
-  deciding: "hands",
-  noPlace: "shelf",
-  gettingAround: "hall",
-  thread: "drawer",
-  unaware: "notebook",
-  comesIn: "bag",
-  paths: "path",
-  exits: "door",
-  stove: "kettle",
-  heaters: "armchair",
-  alarms: "alarm",
-};
+/** What has an answer already, whichever question it is. */
+function isAnswered(data: Data, question: Question): boolean {
+  if (question === "comesIn") return profileOf(data).acquires.length > 0;
+  return !!(
+    safetyOf(data).answers[question as LaterSafety] ?? stickingOf(data)[question as StickingPoint]
+  );
+}
 
-/** The short questions of the second and third day, one to a page. Every answer is saved at once. */
+/** The short questions of the second and third day, a few to a page. Each is saved at once. */
 export function Later({ which }: { which: LaterQuestions }) {
   const data = useData();
   const router = useRouter();
-  // What was open when they came. An answer doesn't take its question off the list.
-  const [questions] = useState<readonly (StickingPoint | HomeQuestion)[]>(() =>
-    which === "home" ? homeQuestions(store.getData()) : STICKING_POINTS,
-  );
+  // What was open when they came. An answer doesn't take its question off the page.
+  const [pages] = useState<Question[][]>(() => laterPages(store.getData(), which));
   const [at, setAt] = useState(() =>
-    which === "home"
-      ? 0
-      : Math.max(
-          0,
-          STICKING_POINTS.findIndex((point) => !stickingOf(store.getData())[point]),
-        ),
+    Math.max(
+      0,
+      pages.findIndex((page) => page.some((question) => !isAnswered(store.getData(), question))),
+    ),
   );
   const leave = () => (router.canGoBack() ? router.back() : router.replace("/"));
   const next = () => {
-    if (at < questions.length - 1) return setAt(at + 1);
+    if (at < pages.length - 1) return setAt(at + 1);
     tap("done");
     void commit(closeLater(store.getData(), which, true, now()));
     // Six answers put the habits in an order of their own, so that is what they see next.
@@ -80,29 +65,69 @@ export function Later({ which }: { which: LaterQuestions }) {
   };
   const save: Save = (rule) => void commit(rule(store.getData()));
 
-  const question = questions[at];
-  if (!question) return null;
-  const { answered, children, ...view } =
-    question === "comesIn"
-      ? comesIn(data, save)
-      : which === "home"
-        ? safety(question as Exclude<HomeQuestion, "comesIn">, data, save)
-        : sticking(question as StickingPoint, data, save);
+  const page = pages[at];
+  if (!page) return null;
+  const comesIn = page.includes("comesIn");
+  const { habits, home } = onramp;
+  const drawing: SpotName =
+    which === "habits" ? (at ? "drawer" : "door") : comesIn ? "bag" : "nightLight";
   return (
     <Flow
-      step={question}
-      progress={{ at: at + 1, of: questions.length }}
+      step={`${which} ${at}`}
+      progress={{ at: at + 1, of: pages.length }}
       onBack={at > 0 ? () => setAt(at - 1) : undefined}
       onClose={leave}
-      above={<Drawing name={ART[question]} />}
-      over={onramp[which].over}
-      {...view}
-      help={view.help ?? (at === 0 ? onramp[which].help : undefined)}
-      next={{ onPress: next, needs: !answered && onramp.needs }}
+      textSize
+      above={<Drawing name={drawing} />}
+      title={comesIn ? home.questions.comesIn : onramp[which].title}
+      help={comesIn ? home.comesIn.help : which === "habits" && !at ? habits.help : undefined}
+      next={{
+        onPress: next,
+        needs: !page.some((question) => isAnswered(data, question)) && onramp.needs,
+      }}
       skip={next}
     >
-      {children}
+      {comesIn ? (
+        <TickList
+          options={toOptions(home.comesIn.options)}
+          value={profileOf(data).acquires}
+          onChange={(routes) => save((d) => answerComesIn(d, routes, now()))}
+          label={home.questions.comesIn}
+        />
+      ) : which === "habits" ? (
+        <Habits points={page as StickingPoint[]} save={save} />
+      ) : (
+        <Safety items={page as LaterSafety[]} save={save} />
+      )}
     </Flow>
+  );
+}
+
+/** One short question and its answers, on a line. Pressed again, an answer stays. */
+function Ask<V extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  thanks,
+}: {
+  label: string;
+  options: { value: V; label: string }[];
+  value: V | undefined;
+  onChange: (value: V) => void;
+  thanks?: string | false;
+}) {
+  return (
+    <Group label={label}>
+      <Chips
+        single
+        label={label}
+        options={options}
+        value={value ? [value] : []}
+        onChange={([picked]) => picked && onChange(picked)}
+      />
+      {thanks === undefined ? null : <Thanks>{thanks}</Thanks>}
+    </Group>
   );
 }
 
@@ -111,61 +136,42 @@ const HOW_OFTEN = (Object.keys(onramp.habits.answers) as HowOften[]).map((value)
   label: onramp.habits.answers[value],
 }));
 
-function sticking(point: StickingPoint, data: Data, save: Save): View {
-  const title = onramp.habits.questions[point];
-  const value = stickingOf(data)[point] ?? null;
-  return {
-    title,
-    answered: value !== null,
-    children: (
-      <ChoiceList
-        options={HOW_OFTEN}
-        value={value}
-        onChange={(answer) => save((d) => answerSticking(d, point, answer, now()))}
-        label={title}
-      />
-    ),
-  };
-}
-
-function comesIn(data: Data, save: Save): View {
-  const { questions, comesIn } = onramp.home;
-  const { acquires } = profileOf(data);
-  return {
-    title: questions.comesIn,
-    help: comesIn.help,
-    answered: acquires.length > 0,
-    children: (
-      <TickList
-        options={toOptions(comesIn.options)}
-        value={acquires}
-        onChange={(routes) => save((d) => answerComesIn(d, routes, now()))}
-        label={questions.comesIn}
-      />
-    ),
-  };
-}
-
-function safety(item: Exclude<HomeQuestion, "comesIn">, data: Data, save: Save): View {
-  const { questions, answers, note, dangerHelp } = onramp.home;
-  const value = safetyOf(data).answers[item] ?? null;
-  const options = (Object.keys(answers) as SafetyAnswer[])
-    .filter((answer) => answer !== "na" || MAY_BE_MISSING.includes(item))
-    .map((answer) => ({ value: answer, label: answers[answer] }));
-  return {
-    title: questions[item],
-    answered: value !== null,
-    children: (
-      <>
-        <ChoiceList
-          options={options}
-          value={value}
-          onChange={(answer) => save((d) => answerLaterSafety(d, item, answer, now()))}
-          label={questions[item]}
+function Habits({ points, save }: { points: StickingPoint[]; save: Save }) {
+  const said = stickingOf(useData());
+  return (
+    <Groups>
+      {points.map((point) => (
+        <Ask
+          key={point}
+          label={onramp.habits.questions[point]}
+          options={HOW_OFTEN}
+          value={said[point]}
+          onChange={(answer) => save((d) => answerSticking(d, point, answer, now()))}
         />
-        <Thanks>{value === "problem" && note}</Thanks>
-        <HelpLink label={dangerHelp} />
-      </>
-    ),
-  };
+      ))}
+    </Groups>
+  );
+}
+
+function Safety({ items, save }: { items: LaterSafety[]; save: Save }) {
+  const { questions, answers, note } = onramp.home;
+  const said = safetyOf(useData()).answers;
+  // Once is enough for thanks.
+  const first = items.find((item) => said[item] === "problem");
+  return (
+    <Groups>
+      {items.map((item) => (
+        <Ask
+          key={item}
+          label={questions[item]}
+          options={(Object.keys(answers) as SafetyAnswer[])
+            .filter((answer) => answer !== "na" || MAY_BE_MISSING.includes(item))
+            .map((answer) => ({ value: answer, label: answers[answer] }))}
+          value={said[item]}
+          onChange={(answer) => save((d) => answerLaterSafety(d, item, answer, now()))}
+          thanks={item === first && note}
+        />
+      ))}
+    </Groups>
+  );
 }

@@ -17,7 +17,7 @@ export function ToolsScreen() {
   // Side by side on a wide page, with about as many lines in each.
   const half = Math.ceil(groups.length / 2);
   return (
-    <Screen title={tools.title} lede={tools.body} back wide>
+    <Screen title={tools.title} back wide>
       <Columns>
         <Sections>{groups.slice(0, half)}</Sections>
         <Sections>{groups.slice(half)}</Sections>

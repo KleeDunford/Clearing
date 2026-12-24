@@ -219,7 +219,17 @@ import {
 } from "../sort";
 import type { SortDraft } from "../sort";
 import { addDays, DAY_MS, HOUR_MS, journalDateFor, MINUTE_MS } from "../time";
-import { roomToAskAbout, sayWhereItIs, todayPlan, unsayWhereItIs, withAskedOn } from "../today";
+import {
+  answerOffer,
+  noteShown,
+  putAway,
+  roomToAskAbout,
+  sayWhereItIs,
+  todayPlan,
+  undoPutAway,
+  unsayWhereItIs,
+  withAskedOn,
+} from "../today";
 import type {
   Change,
   Data,
@@ -372,11 +382,11 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
       if (d.step === "room")
         d = { ...d, room: chance(0.7) ? { kind: one(ROOM_KINDS), name: "A", purpose: "" } : null };
       if (d.step === "safety") d = { ...d, safety: one(["ok", "problem", "unsure"]) };
-      if (d.step === "tryGuess")
+      if (d.step === "tryThing")
         d = {
           ...d,
           firstTry: {
-            thing: text(),
+            thing: "One small thing",
             predicted: rating(),
             decision: null,
             end: null,
@@ -851,8 +861,16 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
       twice(() => closeLater(data, which, chance(0.7), now));
       must(laterQuestions(data, today()) === null, "one set of questions a day");
     }
-    for (const a of todayPlan(data, now, DAYS).more) {
+    const { primary, more } = todayPlan(data, now, DAYS, { browser: chance(0.5) });
+    twice(() => noteShown(data, [primary, ...more], now));
+    for (const a of [primary, ...more]) {
       if (a.kind === "safety" && chance(0.5)) twice(() => safetyNotToday(data, now));
+      if (a.kind === "offer") twice(() => answerOffer(data, a.offer, chance(0.5), now));
+      if (chance(0.1)) {
+        const before = data;
+        twice(() => putAway(data, a, now));
+        if (chance(0.3)) twice(() => undoPutAway(data, a, before, now));
+      }
       if (a.kind === "endedUp") {
         twice(() => sayWhereItIs(data, a.pauseId, one(["hasPlace", "leftAgain", "skipped"]), now));
         if (chance(0.3)) twice(() => unsayWhereItIs(data, a.pauseId, now));
@@ -1036,13 +1054,29 @@ export function check(data: Data, now: Ms, joined = false) {
   const doors = [plan.primary, ...plan.more, ...plan.helpNow].flatMap((a) => a.route ?? []);
   must(new Set(doors).size === doors.length, "Today has one door to each place");
   must(plan.more.length <= 3, "Today is never a long list");
+  const promised = [plan.primary, ...plan.more, ...plan.waiting].filter(
+    (a) => a.kind === "waiting" || a.kind === "maybe",
+  );
+  must(
+    plan.mood === "hard" ||
+      plan.primary.kind === "welcome" ||
+      profileOf(data).audience !== "me" ||
+      promised.length === waiting.filter((w) => w.due).length + due.length,
+    "Today never hides what they said they would come back to",
+  );
   for (const a of [plan.primary, ...plan.more]) {
     if (a.kind === "safety")
       must(safetyOf(data).answers[a.item] === "problem", "Today asks about a real problem");
     if (a.kind === "waiting")
-      must(a.count === waiting.filter((w) => w.due).length, "Today counts the waiting things");
+      must(
+        waiting.some((w) => w.due && w.pause.id === a.id),
+        "Today asks about a thing whose time has come",
+      );
     if (a.kind === "maybe")
-      must(a.count === due.length, "Today counts the Maybe boxes that are due");
+      must(
+        due.some((b) => b.id === a.id),
+        "Today asks about a box whose day has come",
+      );
     if (a.kind === "letGo")
       must(
         stillLeaving(data).some((l) => l.id === a.id),
