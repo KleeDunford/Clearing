@@ -175,6 +175,8 @@ export interface Settings extends Stamped {
   reminderOffered?: DateKey;
   /** For each kind of "you may need less of this" offer: not before this date. See needless/. */
   lessAskAgain?: Partial<Record<LessKind, DateKey>>;
+  /** For each lesson put forward: on how many days since they last opened it, and the last one. */
+  lessonsShown?: Record<Id, { days: number; last: DateKey }>;
 }
 
 /** What the app can offer to thin out once a habit has settled. */

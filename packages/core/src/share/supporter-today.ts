@@ -47,7 +47,7 @@ export function supporterPlan<D extends Lesson>(
     stage === "today" ? visit : stage === "after" ? { kind: "after" } : (lesson ?? visit);
   const next = current
     ? undefined
-    : courseOrder(data, days, "supporter").find(
+    : courseOrder(data, days, "supporter", today).find(
         (day) => dayStatus(data, days, "supporter", day.id, today) === "tomorrow",
       );
   return {

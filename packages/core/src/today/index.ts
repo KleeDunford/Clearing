@@ -7,7 +7,7 @@
  * due, a short question, and then what else there is. There are never more than three.
  */
 import { checkInDueOn } from "../check-in";
-import { currentLesson } from "../course";
+import { currentLesson, nextLesson } from "../course";
 import type { Lesson, LessonReason } from "../course";
 import { applyChanges, list, patchMain, profileOf, settingsOf } from "../data";
 import { dueMaybeBoxes } from "../maybe";
@@ -226,7 +226,7 @@ export function todayPlan(data: Data, now: Ms, days: readonly Lesson[]): TodayPl
         ]);
 
   // The lessons lead while there are any. One a day is plenty, so nothing takes its place then.
-  const allRead = learned.length === days.filter((d) => d.audience === "me").length;
+  const allRead = !nextLesson(data, days, "me", today);
   const readToday = learned.some((d) => journalDateFor(data.course[d.id]!.completedAt!) === today);
   const theirs = allRead && !readToday ? theirNext(data, today) : null;
   const open = [

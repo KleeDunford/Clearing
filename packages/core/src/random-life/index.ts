@@ -13,7 +13,7 @@ import {
   checkInWorry,
   saveCheckIn,
 } from "../check-in";
-import { currentLesson, finishDay, saveCard } from "../course";
+import { currentLesson, finishDay, noteLessonShown, saveCard } from "../course";
 import type { Lesson } from "../course";
 import {
   applyChanges,
@@ -731,7 +731,9 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
   };
 
   const lesson = () => {
-    const next = currentLesson(data, DAYS, "me", today())?.day ?? one(DAYS);
+    const shown = currentLesson(data, DAYS, "me", today())?.day;
+    if (shown) twice(() => noteLessonShown(data, shown.id, now));
+    const next = shown ?? one(DAYS);
     const answers = {
       why: text(),
       wish: some(["cook", "host"]),
