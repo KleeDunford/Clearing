@@ -32,6 +32,7 @@ export function wordsFor(action: TodayAction, data: Data) {
     }
     case "safety":
       return words.action(action, { step: stepFor(data, action) });
+    case "visit":
     case "goingOut":
       return words.action(action, { on: journalDateFor(now()) });
     case "offer":
@@ -143,6 +144,8 @@ const SPOTS: Record<Exclude<TodayAction["kind"], "safety" | "lesson" | "offer">,
   maybe: "box",
   goingOut: "bundle",
   letGo: "bundle",
+  visit: "letter",
+  letterBack: "letter",
   letterWent: "letter",
   place: "drawer",
   endedUp: "shelf",

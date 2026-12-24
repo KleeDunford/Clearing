@@ -4,20 +4,21 @@
  * is a finished day, not an empty one (P2, P3).
  *
  * The first that applies leads: a sort that is running, and then nothing else is on the page; the
- * day after an inspection, how it went; a way out that isn't clear, or a step for a letter; what
- * they planned for today; a look-back left half-way; from late afternoon the look-back; and then the
- * lesson. The rows come in one order too: the look-back, the lesson, what waits for an answer,
- * something unsafe, and then the rest.
+ * day of an inspection; the day after it, how it went; a way out that isn't clear, or a step for a
+ * letter; what they planned for today; a look-back left half-way; from late afternoon the look-back;
+ * with a letter, a step in a room; and then the lesson. The rows come in one order too: the
+ * look-back, whoever is coming back, the lesson, what waits for an answer, something unsafe, and
+ * then the rest.
  */
 import { needsCopy } from "../backup/needs-copy";
 import { currentLesson, nextLesson } from "../course";
 import type { Lesson } from "../course";
-import { list, profileOf, safetyOf, settingsOf } from "../data";
+import { list, profileOf, settingsOf } from "../data";
 import { worthKnowing } from "../insights/headline";
 import type { RuleIdeas } from "../insights/headline";
 import { closingFor, unfinishedDay } from "../reflect";
 import { hopeOf, onrampStarted, practiceDates } from "../roadmap";
-import { letterToAskAbout, safetyForToday } from "../safety";
+import { letterComesBack, letterToAskAbout, letterWaits, safetyForToday, visitOn } from "../safety";
 import { restsFromSorting } from "../sort/places";
 import { addDays, dayPartFor, daysBetween, journalDateFor } from "../time";
 import type { Data, DateKey, Ms } from "../types";
@@ -29,7 +30,7 @@ import { isEvening, isLateAfternoon } from "./evening";
 import { placeLeft } from "./half-done";
 import { mayOffer } from "./offered";
 import { promisesDue } from "./promised";
-import { theirNext } from "./theirs";
+import { letterRoomToday, theirNext } from "./theirs";
 
 export { HELP_NOW } from "./actions";
 export type {
@@ -56,6 +57,7 @@ export { isEvening, isPastMidnight } from "./evening";
 export { mayComeByMail, notHereYet, sayWhereItIs, unsayWhereItIs, withoutASpot } from "./half-done";
 export { lineFor } from "./lines";
 export { isPutAway, noteShown, putAway, undoPutAway } from "./offered";
+export { roomForLetter } from "./theirs";
 
 /** The numbers here are guesses that nobody has tested (P11). */
 const LIMITS = {
@@ -122,7 +124,7 @@ export function todayPlan(
   const lookedBack = Boolean(data.reflections[today]);
   const evening = isEvening(data, now);
   const late = isLateAfternoon(data, now);
-  const hasLetter = safetyOf(data).answers.housing === "problem";
+  const hasLetter = letterWaits(data);
   const soFar = late && hasLetter ? soFarToday(data, today) : null;
   const lookBack: TodayAction = {
     kind: "lookBack",
@@ -131,7 +133,14 @@ export function todayPlan(
     started: !lookedBack && begun(data, today),
     ...(soFar ? { soFar } : null),
   };
-  if (isHard(data, today))
+  const inspection = visitOn(data, today);
+  const visit: TodayAction | null = inspection && {
+    kind: "visit",
+    route: "/safety/send",
+    ...inspection,
+  };
+  // Nobody has to do anything else after a hard sort. Somebody who comes today still comes.
+  if (isHard(data, today) && (lookedBack || !visit))
     return lookedBack
       ? plan("hard", rest("tomorrow"))
       : plan("hard", rest(evening ? "tomorrow" : "nothing"), [offered(lookBack)]);
@@ -142,9 +151,16 @@ export function todayPlan(
   const lastNight = offered(yesterday(data, today));
   const begunLastNight = lastNight?.kind === "yesterday" && lastNight.started ? lastNight : null;
 
+  const back = letterComesBack(data);
+  const comesBack: TodayAction | null = back && {
+    kind: "letterBack",
+    route: "/safety/letter?edit=new",
+    ...back,
+  };
   // The day is written. In the evening nothing else is held out: what they promised is there, and
   // words they left half-way, and the rest is for tomorrow.
-  if (lookedBack && evening) return plan("done", rest("tomorrow"), [...promises, begunLastNight]);
+  if (lookedBack && evening)
+    return plan("done", rest("tomorrow"), [comesBack, ...promises, begunLastNight]);
 
   const went = discreet ? null : letterToAskAbout(data, today);
   const howItWent: TodayAction | null = went?.day
@@ -178,8 +194,13 @@ export function todayPlan(
 
   const tonight = lookedBack ? null : offered(lookBack);
   const begunToday = tonight?.started ? tonight : null;
+  // Whoever comes to look at the home looks at the rooms too, so these are before the lessons.
+  const inRooms = offered(letterRoomToday(data, today));
   const rows = [
+    visit,
     late || begunToday ? tonight : null,
+    comesBack,
+    inRooms,
     lesson,
     ...promises,
     safety,
@@ -188,7 +209,7 @@ export function todayPlan(
     offered(place && { kind: "place" as const, ...place }),
     gentle ? null : askToday(data, today, { browser, dayDone: lookedBack }),
     copy && offered({ kind: "backup", route: "/settings/backup", afterGap: copy === "afterGap" }),
-    theirs,
+    inRooms ? null : theirs,
   ];
   if (lookedBack) return plan("done", rest("tomorrow"), rows);
 
@@ -197,6 +218,7 @@ export function todayPlan(
   // On the first evening they are only getting to know it, so the first lesson leads.
   const firstTime = here === 0 && !learned.length;
   const lead =
+    visit ??
     howItWent ??
     (late && didForHome && tonight ? null : urgent) ??
     planned ??
@@ -204,6 +226,7 @@ export function todayPlan(
     begunToday ??
     (late && !firstTime ? tonight : null) ??
     // With a letter the lessons are there to read, and none is put before the home.
+    (safety ? null : inRooms) ??
     (hasLetter && safety ? null : lesson) ??
     (late ? tonight : null) ??
     offered(safety) ??
@@ -211,7 +234,7 @@ export function todayPlan(
   const lastUsed = daysHere.at(-1) ?? today;
   const away = daysBetween(lastUsed, today) >= LIMITS.awayDays;
   // Nothing is said about finding everything as it was to somebody who has something due.
-  const isDue = !!howItWent || !!safety || !!promises.length;
+  const isDue = !!visit || !!howItWent || !!comesBack || !!safety || !!promises.length;
   return plan(
     away && !isDue ? "again" : "day",
     lead ?? rest(tonight ? "evening" : "nothing"),

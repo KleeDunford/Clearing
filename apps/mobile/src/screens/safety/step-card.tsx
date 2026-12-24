@@ -166,13 +166,21 @@ export function StepCard({
   );
 }
 
-/** For something they aren't sure about, or haven't been asked: its question, right here. */
-export function AskCard({ item, heading }: Props) {
+/**
+ * For something they aren't sure about, or haven't been asked: its question, right here. Nothing is
+ * filled in: they came to look again.
+ */
+export function AskCard({
+  item,
+  heading,
+  onUnsure,
+}: Props & {
+  /** They looked, and they still aren't sure. */
+  onUnsure: () => void;
+}) {
   const leave = useLeave("/safety");
   const { question, help } = safetyWords.items[item];
-  const [answer, setAnswer] = useState<SafetyAnswer | null>(
-    safetyOf(useData()).answers[item] ?? null,
-  );
+  const [answer, setAnswer] = useState<SafetyAnswer | null>(null);
   return (
     <Card>
       <T ref={heading} as="heading">
@@ -191,6 +199,12 @@ export function AskCard({ item, heading }: Props) {
         onPress={() => {
           if (!answer) return;
           save((d, at) => answerSafety(d, item, answer, at));
+          if (answer === "unsure") {
+            // Asked once a day is enough. It stays on the list.
+            save((d, at) => safetyNotToday(d, item, at));
+            say(said.stays);
+            return onUnsure();
+          }
           // Its first step takes the place of the question. Anything else is said on the list.
           if (answer === "problem") moveFocus(heading);
           else leave();

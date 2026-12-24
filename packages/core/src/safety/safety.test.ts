@@ -13,6 +13,7 @@ import {
   saidInLesson,
   sayInLesson,
   supportNeeded,
+  undoSafetyNotQuite,
   undoSafetyNotToday,
   undoSafetyStep,
 } from ".";
@@ -114,18 +115,21 @@ test("a lesson, the welcome and the list share one answer, and the last one coun
 
   expect(saidInLesson(emptyData(), PATHS, "private")).toBeNull();
   expect(sayInLesson(emptyData(), PATHS, "private", NOW)).toEqual([]);
-  // Tight is worth a look.
-  let d = say(emptyData(), "tight");
-  expect(state(d)).toBe("unsure");
+  // Tight is one to work on, and what they did for it stays done.
+  let d = answer(emptyData(), "paths", "problem");
+  d = applyChanges(d, doSafetyStep(d, "paths", "One", NOW));
+  expect(say(d, "tight")).toEqual(d);
   expect(saidInLesson(d, PATHS, "tight")).toBe("tight");
+  expect(state(say(emptyData(), "tight"))).toBe("problem");
   // "I'm not sure", said on the list, isn't "tight".
+  d = answer(emptyData(), "paths", "unsure");
   expect(saidInLesson(d, PATHS)).toBe("");
   expect(saidInLesson(d, PATHS, "clear")).toBe("");
   expect(saidInLesson(d, PATHS, "private")).toBe("private");
 
   // Blocked, said on the list. In the lesson it is clear now: that is a fix, and at once.
   d = answer(d, "paths", "problem");
-  expect(saidInLesson(d, PATHS, "tight")).toBe("blocked");
+  expect(saidInLesson(d, PATHS, "clear")).toBe("blocked");
   d = say(d, "clear", NOW + 1);
   expect(state(d)).toBe("fixed");
   expect(safetyForToday(d, journalDateFor(NOW))).toBeNull();
@@ -158,13 +162,34 @@ test("the next open thing is there for Today until everything is right", () => {
   // "Not today" is for that one thing. The next stands there, and the list keeps them all.
   d = applyChanges(d, safetyNotToday(d, "paths", NOW));
   expect(next(d)).toBe("stove");
-  expect(safetyOpen(d, today).at(-1)?.item).toBe("paths");
+  // Behind the rest of what isn't right, and still before what is only worth a look.
+  expect(safetyOpen(d, today).map((s) => s.item)).toEqual([
+    ...["stove", "stairs", "bed"],
+    ...["paths", "heaters"],
+  ]);
   expect(next(d, journalDateFor(NOW + DAY_MS))).toBe("paths");
   expect(next(applyChanges(d, undoSafetyNotToday(d, "paths", NOW)))).toBe("paths");
   // Never silence: the last one is one to look at.
   for (const item of ["paths", "stove", "stairs", "bed"] as const) d = answer(d, item, "ok");
   expect(safetyForToday(d, today)).toMatchObject({ item: "heaters", state: "unsure" });
   expect(next(answer(d, "heaters", "ok"))).toBeNull();
+});
+
+test("what they know isn't right comes before what they aren't sure of, always", () => {
+  const today = journalDateFor(NOW);
+  const order = (d: Data) => safetyOpen(d, today).map((s) => s.item);
+  // It was fine for weeks, and now it isn't.
+  let d = answer(emptyData(), "alarms", "ok", NOW - 9 * DAY_MS);
+  d = answer(answer(d, "outlets", "unsure"), "exits", "unsure");
+  d = answer(d, "alarms", "problem");
+  expect(order(d)).toEqual(["alarms", "exits", "outlets"]);
+  expect(safetyForToday(d, today)?.item).toBe("alarms");
+  // With a letter too, and after "not today" and "not quite".
+  d = answer(d, "housing", "problem");
+  expect(order(d)).toEqual(["housing", "alarms", "exits", "outlets"]);
+  d = applyChanges(d, safetyNotToday(d, "alarms", NOW));
+  d = applyChanges(d, safetyNotQuite(d, "alarms", NOW));
+  expect(order(d)).toEqual(["housing", "alarms", "exits", "outlets"]);
 });
 
 test("not quite: the steps start again behind the rest, and what was done stays kept", () => {
@@ -182,6 +207,13 @@ test("not quite: the steps start again behind the rest, and what was done stays 
   d = applyChanges(d, undoSafetyStep(d, "paths", "One", NOW + 3));
   expect(safetyOf(d).stepsDone?.paths?.map((s) => s.doneAt)).toEqual([NOW, NOW]);
   expect(safetyNotQuite(answer(d, "paths", "ok"), "paths", NOW + 4)).toEqual([]);
+  // Once it was right, it no longer waits behind the others.
+  d = answer(answer(d, "paths", "ok"), "paths", "problem", NOW + DAY_MS);
+  expect(safetyOpen(d, today).map((s) => s.item)).toEqual(["paths", "bed"]);
+  const before = d;
+  d = applyChanges(d, safetyNotQuite(d, "paths", NOW + 2 * DAY_MS));
+  d = applyChanges(d, undoSafetyNotQuite(d, before, NOW + 2 * DAY_MS));
+  expect(safetyOpen(d, today)[0]).toMatchObject({ item: "paths", leads: true });
 });
 
 test("Help is offered for danger and for distress, and not for everything", () => {

@@ -79,6 +79,7 @@ const FACTS: (LessonFact | null)[] = [
   "lookedBack",
   "guess",
   "safetyDone",
+  "safetyOpen",
   "checkDue",
   "places",
   "patterns",

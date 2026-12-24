@@ -7,7 +7,7 @@ import { patchMain, safetyOf } from "../data";
 import { finishSteps, reopenSteps } from "../rooms";
 import { journalDateFor } from "../time";
 import type { Change, Data, DateKey, Ms, Safety, SafetyAnswer, SafetyItem } from "../types";
-import { letterStepNow, openLetter } from "./letter";
+import { letterStepNow, openLetter, toldAnotherDay } from "./letter";
 
 export * from "./letter";
 export { safetyNotes, type SafetyNote } from "./notes";
@@ -44,8 +44,9 @@ export function answerSafety(
   answer: SafetyAnswer,
   now: Ms,
 ): Change[] {
-  const { answers, fixedAt, again, letters } = safetyOf(data);
+  const { answers, fixedAt, again, notQuite, letters } = safetyOf(data);
   const { [item]: fixedBefore, ...others } = fixedAt;
+  const { [item]: _round, ...rounds } = notQuite ?? {};
   const fixed = answer !== "ok" ? undefined : answers[item] === "problem" ? now : fixedBefore;
   const sameDay = !!fixedBefore && journalDateFor(fixedBefore) === journalDateFor(now);
   const anew = answer === "problem" && answers[item] === "ok" && !sameDay;
@@ -58,6 +59,8 @@ export function answerSafety(
         answers: { ...answers, [item]: answer },
         fixedAt: fixed === undefined ? others : { ...others, [item]: fixed },
         ...(anew ? { again: { ...again, [item]: now } } : null),
+        // Put right, or not right any more: either way it is no longer the one that waits.
+        ...(answer !== answers[item] && notQuite ? { notQuite: rounds } : null),
         ...(noLetter && letters
           ? { letters: [...letters.slice(0, -1), { ...noLetter, settledAt: now }] }
           : null),
@@ -79,9 +82,13 @@ export function notFixedYet(data: Data, item: SafetyItem, now: Ms): Change[] {
 
 /* ------------------------------------------------------------- in a lesson */
 
-/** What an answer in a lesson says about something on this list. The others say nothing. */
+/**
+ * What an answer in a lesson says about something on this list. The others say nothing. A tight path
+ * is one to work on: they know what it is like. Of two that say the same the first is the one for a
+ * "no" on the list.
+ */
 const SAID: Record<string, { item: SafetyItem; says: Record<string, SafetyAnswer> }> = {
-  "safety.paths": { item: "paths", says: { clear: "ok", tight: "unsure", blocked: "problem" } },
+  "safety.paths": { item: "paths", says: { clear: "ok", blocked: "problem", tight: "problem" } },
   "safety.alarms": { item: "alarms", says: { work: "ok", reach: "unsure", silent: "problem" } },
 };
 
@@ -183,9 +190,21 @@ export function undoSafetyStep(data: Data, item: SafetyItem, text: string, now: 
  * start a day. Everything they did stays kept.
  */
 export function safetyNotQuite(data: Data, item: SafetyItem, now: Ms): Change[] {
-  const { answers, again } = safetyOf(data);
+  const { answers, again, notQuite } = safetyOf(data);
   if (answers[item] !== "problem") return [];
-  return [patchMain(data, "safety", { again: { ...again, [item]: now } }, now)];
+  return [
+    patchMain(
+      data,
+      "safety",
+      { again: { ...again, [item]: now }, notQuite: { ...notQuite, [item]: now } },
+      now,
+    ),
+  ];
+}
+/** Takes "not quite" back. `before` is everything as it was when they pressed it. */
+export function undoSafetyNotQuite(data: Data, before: Data, now: Ms): Change[] {
+  const { again = {}, notQuite = {} } = safetyOf(before);
+  return [patchMain(data, "safety", { again, notQuite }, now)];
 }
 
 /* ------------------------------------------------------------ what comes next */
@@ -207,27 +226,33 @@ const WAY_OUT: readonly SafetyItem[] = ["exits", "paths", "stairs"];
 
 /**
  * Everything on the list that isn't right or that they weren't sure about, in the order to take it
- * up. The way out is first, then the first step of a letter, then the paths and the stove, then the
- * rest of the letter, then the others: what isn't right before what is worth a look. What they put
- * off today is last, and what they went through once and isn't right yet goes behind the rest.
+ * up. This is the one order there is: Today, Rooms, the list and the lessons all go by it.
+ *
+ * What they know isn't right always comes before what is worth a look. In each of the two the way
+ * out is first, then the first step of a letter, then the paths and the stove, then the rest of the
+ * letter, then the others. What they went through once and isn't right yet goes behind those, and
+ * what they put off today behind that.
  *
  * Nothing about a letter is here while there is nothing left to do for it.
  */
 export function safetyOpen(data: Data, today: DateKey): SafetyNow[] {
-  const { answers, again = {}, putOff = {} } = safetyOf(data);
+  const { answers, notQuite = {}, putOff = {} } = safetyOf(data);
   const letter = answers.housing === "problem";
   const step = letterStepNow(data, today);
+  const there = openLetter(data);
+  // Its first step, saying who it is from, and telling somebody that the day has moved: a minute each.
+  const soon = !step || step.at === 1 || (step.step === "someone" && toldAnotherDay(there!));
   const place = (item: SafetyItem, state: SafetyNow["state"]) => {
-    if (putOff[item] === today) return 3000;
-    if (item === "housing" && letter) return !step || step.at === 1 ? 1 : 4;
-    const round = again[item] ? 2000 : 0;
-    if (FIRST.includes(item)) return round + [0, 2, 3][FIRST.indexOf(item)]!;
-    return round + (state === "unsure" ? 1000 : 10) + SAFETY_ITEMS.indexOf(item);
+    const later = putOff[item] === today ? 200 : notQuite[item] ? 100 : 0;
+    const group = (state === "unsure" ? 1000 : 0) + later;
+    if (item === "housing" && letter) return group + (soon ? 1 : 4);
+    if (FIRST.includes(item)) return group + [0, 2, 3][FIRST.indexOf(item)]!;
+    return group + 10 + SAFETY_ITEMS.indexOf(item);
   };
   const open = SAFETY_ITEMS.flatMap((item): SafetyNow[] => {
     const state = answers[item];
     if (state !== "problem" && state !== "unsure") return [];
-    if (item === "housing" && openLetter(data) && !step) return [];
+    if (item === "housing" && there && !step) return [];
     const urgent = letter
       ? item === "housing" || FIRST.includes(item)
       : state === "problem" && WAY_OUT.includes(item);
@@ -235,7 +260,7 @@ export function safetyOpen(data: Data, today: DateKey): SafetyNow[] {
       {
         item,
         state,
-        leads: urgent && !again[item],
+        leads: urgent && !notQuite[item],
         route: item === "housing" ? "/safety/letter" : `/safety?item=${item}`,
       },
     ];
@@ -276,7 +301,10 @@ export interface SafetyStep {
   state: SafetyState;
 }
 
-/** Every item with where it stands: problems, then not sure, then not asked yet, then the rest. */
+/**
+ * Every item with where it stands: problems, then not sure, then not asked yet, then the rest. What
+ * comes first of what is open is in `safetyOpen`.
+ */
 export function safetySteps(data: Data): SafetyStep[] {
   const { answers, fixedAt } = safetyOf(data);
   const steps = SAFETY_ITEMS.map((item): SafetyStep => {

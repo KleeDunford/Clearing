@@ -236,7 +236,7 @@ it("asks how the path is today, with nothing filled in, and keeps the answer at 
   expect(safetyOf(store.getData()).answers.paths).toBe("problem");
   await press(kitWords.back);
   expect(await say(clear)).toBe("ok");
-  expect(await say(tight)).toBe("unsure");
+  expect(await say(tight)).toBe("problem");
   expect(await say(blocked)).toBe("problem");
 });
 

@@ -80,10 +80,12 @@ export function MyToday() {
   // Once the day is written, the title says so and there is no card.
   const closed = resting && !!data.reflections[date];
 
+  // The day in their letter, unless the card says it.
+  const letter = primary.kind === "visit" && !answered ? null : letterOnToday(data, date);
   const fits = useFits({
     rows: plan.helpNow.length,
     wish: showsHope(data),
-    letter: !!letterOnToday(data, date),
+    letter: !!letter,
   });
   const rightNow = <RightNow items={plan.helpNow} onOpen={open} />;
   const row = (action: TodayAction, i: number) => (
@@ -156,7 +158,7 @@ export function MyToday() {
           title={closed ? wordsFor(primary, data).title : lineFor(words.hello[dayPart], date)}
           line={closed || mood === "day" || mood === "done" ? undefined : words.line[mood]}
         >
-          <Wish today={date} />
+          <Wish today={date} letter={letter} />
         </Greeting>
         <NotDurable />
         <Unreadable />

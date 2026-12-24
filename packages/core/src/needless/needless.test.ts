@@ -1,6 +1,6 @@
 import { applyLess, declineLess, needItLess } from ".";
 import { saveCheckIn } from "../check-in";
-import { answerSafety, SAFETY_ITEMS } from "../safety";
+import { answerSafety, SAFETY_ITEMS, saveLetter, sayHowItWent } from "../safety";
 import {
   applyChanges,
   DEFAULT_SETTINGS,
@@ -57,6 +57,28 @@ test("clearing the way settles it at once, and a problem still open never does",
     settled: "safe",
     next: "sort",
   });
+});
+
+test("nobody is asked whether something feels settled while there is a letter", () => {
+  const start = person(["safe", "sort"], 0);
+  const fixed = applyChanges(
+    applyChanges(start, answerSafety(start, "paths", "problem", NOW)),
+    answerSafety(
+      applyChanges(start, answerSafety(start, "paths", "problem", NOW)),
+      "paths",
+      "ok",
+      NOW,
+    ),
+  );
+  expect(needItLess(fixed, TODAY)?.kind).toBe("nextHabit");
+  const letter = applyChanges(
+    fixed,
+    saveLetter(fixed, { from: "landlord", day: addDays(TODAY, -1) }, NOW),
+  );
+  expect(needItLess(letter, TODAY)).toBeNull();
+  const said = (how: "passed" | "back" | null) =>
+    needItLess(applyChanges(letter, sayHowItWent(letter, how, NOW)), TODAY)?.kind;
+  expect([said("back"), said("passed"), said(null)]).toEqual([undefined, "nextHabit", "nextHabit"]);
 });
 
 test("reminders thin out where the habit is strongest, and stay where it is weakest", () => {

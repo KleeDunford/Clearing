@@ -2,7 +2,14 @@
 import { livesTogether, shareIdeas } from "@clearing/core/share";
 import { HAND_MESSAGE } from "@clearing/content/help";
 import { letterWords } from "@clearing/content/safety";
-import { dayPartFor, journalDateFor, lastLetter, safetyOf } from "@clearing/core";
+import {
+  dayPartFor,
+  journalDateFor,
+  lastLetter,
+  letterDay,
+  safetyOf,
+  toldAnotherDay,
+} from "@clearing/core";
 import type { Data, Ms } from "@clearing/core";
 import { CLEARED_MESSAGES, SHARE_TEMPLATES } from "@clearing/content/share";
 import { CLEARING_ADDRESS, wordsFor } from "@clearing/content/supporter";
@@ -14,6 +21,10 @@ export const SHOWING = "showing";
 /** The supporter's messages have no ids of their own, so they go by group and place. */
 export const messageId = (group: string, index: number) => `${group}-${index}`;
 
+/** Where half-written words wait. With another day in the letter the old ones would name the wrong one. */
+export const draftOf = (say: string, data: Data) =>
+  say === "letter" || say === "letterCompany" ? `${say} ${letterDay(data)}` : say;
+
 /** The words to start from, or null when the link doesn't name a message. */
 export function startingWords(say: unknown, data: Data, now: Ms): string | null {
   if (typeof say !== "string") return null;
@@ -23,8 +34,9 @@ export function startingWords(say: unknown, data: Data, now: Ms): string | null 
     return CLEARING_ADDRESS ? theirs.showing.app.message(CLEARING_ADDRESS) : null;
   if (say === "hand") return HAND_MESSAGE;
   if (say === "letter" || say === "letterCompany") {
-    const letter = lastLetter(data) ?? { from: "landlord", day: null };
-    if (say === "letterCompany") return letterWords.company(letter);
+    const last = lastLetter(data);
+    const letter = last ?? { from: "landlord", day: null };
+    if (say === "letterCompany") return letterWords.company(letter, last && toldAnotherDay(last));
     const { answers } = safetyOf(data);
     const clear = (["exits", "paths", "stove"] as const).filter((item) => answers[item] === "ok");
     return letterWords.note(letter, clear);

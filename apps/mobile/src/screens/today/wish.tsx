@@ -1,6 +1,6 @@
 import { letterWords } from "@clearing/content/safety";
-import { hopeOf, letterOnToday, showsHope } from "@clearing/core";
-import type { DateKey } from "@clearing/core";
+import { hopeOf, showsHope } from "@clearing/core";
+import type { DateKey, letterOnToday } from "@clearing/core";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -15,7 +15,14 @@ import { space, useTheme } from "@/theme";
  * words, until they take it away, and the day in their letter until it has passed. Nothing counts
  * the days.
  */
-export function Wish({ today }: { today: DateKey }) {
+export function Wish({
+  today,
+  letter,
+}: {
+  today: DateKey;
+  /** Null without one, and when something else on Today says its day. */
+  letter: ReturnType<typeof letterOnToday>;
+}) {
   const data = useData();
   const there = !!hopeOf(data);
   // Taken away, there is a way to put it back until they leave.
@@ -23,7 +30,6 @@ export function Wish({ today }: { today: DateKey }) {
   if (there && !was) setWas(true);
   useFocusEffect(useCallback(() => () => setWas(false), []));
   const hope = there ? showsHope(data) : was;
-  const letter = letterOnToday(data, today);
   if (!hope && !letter) return null;
   return (
     <View style={styles.wish}>

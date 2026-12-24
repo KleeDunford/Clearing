@@ -9,7 +9,6 @@ import type {
   EndedUp,
   HELP_NOW,
   RoadmapSuggestion,
-  SafetyItem,
   SafetyStepNow,
   TodayAction,
 } from "@clearing/core";
@@ -42,21 +41,6 @@ interface About {
   /** Which day it is, for what goes out on it. */
   on?: DateKey;
 }
-
-/** What each one is working toward, and never what is wrong. The urgent ones are in core's `URGENT`. */
-const safeWay: Record<SafetyItem, string> = {
-  exits: "A door that opens all the way",
-  paths: "A clear path to the door",
-  stairs: "Clear stairs",
-  stove: "Nothing near the stove that burns",
-  heaters: "Open space around the heat",
-  alarms: "A smoke alarm that works",
-  outlets: "Outlets and cords that are safe",
-  water: "Water that runs, and no leaks",
-  bathroom: "A bathroom you can use",
-  bed: "A bed to sleep in",
-  housing: letterWords.name,
-};
 
 /** "Clear the path. Boxes can stay closed." is "Clear the path." where there is one line for it. */
 export const inShort = (step: string) => step.split(/(?<=\.)\s/)[0] ?? step;
@@ -97,7 +81,7 @@ export const today = {
         };
       case "safety": {
         const { item, state } = action;
-        const title = safeWay[item];
+        const title = safetyWords.items[item].name;
         // Something they weren't sure of: its own question, to go and look.
         if (state === "unsure")
           return {
@@ -188,6 +172,19 @@ export const today = {
         };
       case "goingOut":
         return { ...leavingWords.goingOut(action.it, on), button: "" };
+      // On the day itself: what they wrote about it, in their words, and the list to hold out.
+      case "visit":
+        return {
+          title: letterWords.day(action.from, on, on),
+          detail: action.about,
+          button: letterWords.show,
+        };
+      case "letterBack":
+        return {
+          title: letterWords.went.back(action.from),
+          detail: letterWords.newDay,
+          button: letterWords.newDay,
+        };
       case "letterWent":
         return { title: letterWords.went.title(action.from, action.day), detail: "", button: "" };
       case "letGo": {
@@ -204,10 +201,17 @@ export const today = {
       case "questions":
         return today.questions[action.which];
       case "roomStep":
+        // The letter has no step left, and no step waits in a room.
+        if (action.toPick)
+          return {
+            title: action.room ? `A small step in “${action.room}”` : "A small step in one room",
+            detail: `${letterWords.step.done} This could be next.`,
+            button: action.route === "/rooms" ? letterWords.rooms.openAll : letterWords.rooms.open,
+          };
         return {
           title: action.step ?? "The next step in your room",
           detail: action.room ? `A step you chose for “${action.room}”.` : "A step you chose.",
-          button: "Open the room",
+          button: letterWords.rooms.open,
         };
       case "pattern":
         return {
@@ -252,11 +256,13 @@ export const today = {
         case "step":
           return inShort(did.step);
         case "right":
-          return `${safeWay[did.item]}.`;
+          return safetyWords.items[did.item].right;
         case "letter":
           return letterWords.steps({ from: did.from, day: null })[did.step].do;
         case "sort":
           return did.area ? `Sort a small area: ${did.area}.` : "Sort a small area.";
+        case "room":
+          return did.step ? inShort(did.step) : "A small step in a room.";
       }
     },
     next: "Next",
@@ -267,7 +273,8 @@ export const today = {
     skip: letterWords.went.skip,
     said: {
       passed: "Good. The letter is settled.",
-      ...letterWords.went.said,
+      back: letterWords.went.said.back,
+      else: letterWords.went.elseOnToday,
       skipped: "That’s fine.",
     },
   },

@@ -56,7 +56,7 @@ export const me8: CourseDay = {
               value: "tight",
               label: "I can get through, but it’s tight",
               reply:
-                "Pick the narrowest spot. Making that one wider is a good first job. Your safety list has it as worth a look.",
+                "Pick the narrowest spot. Making that one wider is a good first job. It’s on your safety list, with small steps.",
             },
             {
               value: "blocked",
@@ -196,17 +196,20 @@ export const me8: CourseDay = {
       blocks: [
         {
           type: "text",
-          unless: "safetyDone",
+          unless: ["safetyDone", "safetyOpen"],
           text: "Go through your safety list. It takes a few minutes, and “I’m not sure” is one of the answers.",
         },
         {
           type: "text",
           when: "safetyDone",
-          text: "You’ve been through your safety list. Open it to see what comes first.",
+          unless: "safetyOpen",
+          text: "You’ve been through your safety list, and nothing on it needs fixing right now.",
         },
+        { type: "told", when: "safetyOpen", what: "safety" },
         {
           type: "text",
-          text: "Then do one small thing: move whatever is nearest to the stove, or the first thing you’d trip on in the dark. Ask first about anything that isn’t yours.",
+          unless: "safetyOpen",
+          text: "One small thing is enough for today: move whatever is nearest to the stove, or the first thing you’d trip on in the dark. Ask first about anything that isn’t yours.",
         },
         { type: "tool", route: "/safety", label: "Open your safety list" },
       ],

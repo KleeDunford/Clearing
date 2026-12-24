@@ -3,8 +3,8 @@
  * it may have a day in it. The app keeps who it is from and that day, knows what comes first, and
  * asks once how the day went (E17). It never counts the days that are left.
  */
-import { patchMain, safetyOf, settingsOf } from "../data";
-import { journalDateFor } from "../time";
+import { list, patchMain, put, safetyOf, settingsOf } from "../data";
+import { addDays, journalDateFor } from "../time";
 import type {
   Change,
   Data,
@@ -32,7 +32,11 @@ const save = (data: Data, letters: Letter[], more: Partial<Safety>, now: Ms): Ch
 ];
 const others = (data: Data) => (safetyOf(data).letters ?? []).slice(0, -1);
 
-/** Saves a new letter, or changes the one that is open. Everything done about it stays done. */
+/**
+ * Saves a new letter, or changes the one that is open. Everything done about it stays done. When its
+ * day moves, whoever was asked to come has to hear the new one, and a Maybe box that was to come up
+ * the day before moves with it.
+ */
 export function saveLetter(
   data: Data,
   { from, day, about }: { from: LetterFrom; day: DateKey | null; about?: string },
@@ -41,18 +45,46 @@ export function saveLetter(
   const open = openLetter(data);
   const { answers, fixedAt, letters = [] } = safetyOf(data);
   const { housing: _fixed, ...fixed } = fixedAt;
+  const was = open?.day && open.day !== day ? open.day : null;
+  // A new day for one that is over, before they said how it went: that visit has been.
+  const over = was && was < journalDateFor(now) ? was : null;
   const letter: Letter = {
     ...(open ?? { savedAt: now, done: [] }),
+    ...(open && was ? { done: open.done.map((d) => withDay(d, was)) } : null),
+    ...(over ? { went: [...(open?.went ?? []), { day: over, how: null, at: now }] } : null),
     from,
     day,
     about: (about ?? open?.about ?? "").trim(),
   };
-  return save(
-    data,
-    [...(open ? others(data) : letters), letter],
-    { answers: { ...answers, housing: "problem" }, fixedAt: fixed },
-    now,
-  );
+  return [
+    ...save(
+      data,
+      [...(open ? others(data) : letters), letter],
+      { answers: { ...answers, housing: "problem" }, fixedAt: fixed },
+      now,
+    ),
+    ...(was && day ? moveBoxes(data, was, day, now) : []),
+  ];
+}
+
+/** Whoever was asked was told the day it was then. */
+const withDay = (done: Letter["done"][number], day: DateKey): Letter["done"][number] =>
+  done.step === "someone" ? { day, ...done } : done;
+
+/** The Maybe boxes that were set to the day before `was`. One that has come up stays as it is. */
+function moveBoxes(data: Data, was: DateKey, day: DateKey, now: Ms): Change[] {
+  const today = journalDateFor(now);
+  const before = addDays(day, -1);
+  return list(data, "maybeBoxes")
+    .filter(
+      (box) =>
+        (box.outcome === null || box.outcome === "waitMore") &&
+        box.revisitOn === addDays(was, -1) &&
+        box.revisitOn > today,
+    )
+    .map((box) =>
+      put("maybeBoxes", { ...box, revisitOn: before > today ? before : today, updatedAt: now }),
+    );
 }
 
 /** Takes the open letter out again, with all it holds. */
@@ -95,6 +127,41 @@ export function letterOnToday(
   return { from: letter.from, day: letter.day };
 }
 
+/**
+ * The inspection or the hearing on this day, with what they wrote about it. For the day itself, and
+ * for the evening before. Null while names are hidden, as over it.
+ */
+export function visitOn(data: Data, date: DateKey): Pick<Letter, "from" | "about"> | null {
+  const letter = openLetter(data);
+  return letter?.day === date && !settingsOf(data).discreet
+    ? { from: letter.from, about: letter.about }
+    : null;
+}
+
+/**
+ * They said that somebody is coming back, and there is no new day yet. It stays on Today until there
+ * is one, or until it is settled.
+ */
+export function letterComesBack(data: Data): Pick<Letter, "from"> | null {
+  const letter = openLetter(data);
+  const back = !!letter && isBetween(letter) && letter.went?.at(-1)?.how === "back";
+  return back && !settingsOf(data).discreet ? { from: letter.from } : null;
+}
+
+/** Its day is over, they have said how it went or skipped it, and there is no new day. */
+export const isBetween = ({ day, went }: Pick<Letter, "day" | "went">): boolean =>
+  !day && !!went?.length;
+
+/**
+ * There is something about a letter to get ready for, or to hear more about. Not once its day is
+ * over and they'd rather not say how it went: then nothing is asked, and nothing waits for it.
+ */
+export function letterWaits(data: Data): boolean {
+  const letter = openLetter(data);
+  const skipped = !!letter && isBetween(letter) && letter.went?.at(-1)?.how === null;
+  return safetyOf(data).answers.housing === "problem" && !skipped;
+}
+
 /** The letter whose day is behind them, until they have said how it went or that they'd rather not. */
 export function letterToAskAbout(data: Data, today: DateKey): Letter | null {
   const letter = openLetter(data);
@@ -122,20 +189,36 @@ const STEPS: Record<LetterFrom, readonly LetterStepId[]> = {
   court: ["clerk", "legal", "answer", "someone", "list"],
   unsure: ["who", "legal", "names", "someone", "list"],
 };
-/** These are for one day. When there is a new day, they are there again. */
-const FOR_THE_DAY: readonly LetterStepId[] = ["someone", "list"];
-
 export function letterSteps({ from, day }: Pick<Letter, "from" | "day">): readonly LetterStepId[] {
   return STEPS[from].filter((step) => step !== "someone" || day);
 }
 
-/** What they have done of them. */
+const lastDone = (letter: Letter, step: LetterStepId) =>
+  letter.done.filter((d) => d.step === step).at(-1);
+
+/**
+ * What they have done of them, and it stays done. Two are for one visit, and are there again once
+ * the next one has its day: having the list ready, and asking somebody to be there. That one is also
+ * there again when the day moves.
+ */
 export function letterStepsDone(letter: Letter): readonly LetterStepId[] {
-  const newDay = letter.went?.at(-1)?.at ?? 0;
-  const counts = (step: LetterStepId, doneAt: Ms) => !FOR_THE_DAY.includes(step) || doneAt > newDay;
-  return letterSteps(letter).filter((step) =>
-    letter.done.some((d) => d.step === step && counts(step, d.doneAt)),
-  );
+  const visit = letter.day ? (letter.went?.at(-1)?.at ?? 0) : 0;
+  return letterSteps(letter).filter((step) => {
+    const done = lastDone(letter, step);
+    if (!done) return false;
+    if (step === "someone") return done.doneAt > visit && (done.day ?? letter.day) === letter.day;
+    return step !== "list" || done.doneAt > visit;
+  });
+}
+
+/**
+ * The day that somebody was asked to come on, when it has moved since: they have to hear the new
+ * one. Null when nobody was asked, and for a visit that has been.
+ */
+export function toldAnotherDay(letter: Letter): DateKey | null {
+  const { day = null, doneAt = 0 } = lastDone(letter, "someone") ?? {};
+  const visit = letter.went?.at(-1)?.at ?? 0;
+  return letter.day && day !== letter.day && doneAt > visit ? day : null;
 }
 
 export interface LetterStepNow {
@@ -146,12 +229,12 @@ export interface LetterStepNow {
 }
 
 /**
- * The step they are on. Null without a letter, when they have done them all, and once its day is
- * behind them: then it asks how it went.
+ * The step they are on. Null without a letter, and when they have done them all. They are there to
+ * get ready: none on the day itself, and none after it until there is a new day.
  */
 export function letterStepNow(data: Data, today: DateKey): LetterStepNow | null {
   const letter = openLetter(data);
-  if (!letter || letterToAskAbout(data, today)) return null;
+  if (!letter || isBetween(letter) || (letter.day && letter.day <= today)) return null;
   const steps = letterSteps(letter);
   const done = letterStepsDone(letter);
   const step = steps.find((s) => !done.includes(s));
@@ -161,8 +244,12 @@ export function letterStepNow(data: Data, today: DateKey): LetterStepNow | null 
 export function doLetterStep(data: Data, step: LetterStepId, now: Ms): Change[] {
   const open = openLetter(data);
   if (!open || letterStepsDone(open).includes(step)) return [];
-  const letter = { ...open, done: [...open.done, { step, doneAt: now }] };
-  return save(data, [...others(data), letter], {}, now);
+  const done = {
+    step,
+    doneAt: now,
+    ...(step === "someone" && open.day ? { day: open.day } : null),
+  };
+  return save(data, [...others(data), { ...open, done: [...open.done, done] }], {}, now);
 }
 
 /** Takes that back. */

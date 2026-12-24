@@ -15,7 +15,8 @@ import type { RowWords } from "./words";
 
 /**
  * One quieter thing on Today, with an arrow: to its page, or down when it is a question that opens
- * in place. What the app offers has an X after the arrow. A question has its "not now" inside.
+ * in place. What the app offers has an X after the arrow. A promise and a safety step have their "not
+ * now" inside.
  */
 export function Row({
   action,
@@ -32,6 +33,7 @@ export function Row({
   const size = useRowArt();
   const { title, detail, whole } = rowWordsFor(action, data);
   const away = awayFor(action, data);
+  const x = away ? <PutAway label={away.label} onPress={() => onAnswer(away)} /> : null;
   const row = { title, detail, art: <ActionArt action={action} size={size} />, first: true };
   return (
     <Ruled first={first}>
@@ -41,12 +43,13 @@ export function Row({
           key={detail}
           action={action}
           row={row}
+          end={action.kind === "offer" ? x : null}
           whole={whole}
           onAnswer={onAnswer}
           onOpen={onOpen}
         />
       ) : (
-        <Beside end={away ? <PutAway label={away.label} onPress={() => onAnswer(away)} /> : null}>
+        <Beside end={x}>
           <LinkRow {...row} onPress={() => action.route && onOpen(action.route)} />
         </Beside>
       )}
@@ -77,11 +80,14 @@ export function Beside({ end, children }: { end: ReactNode; children: ReactNode 
 function Question({
   action,
   row,
+  end,
   whole,
   onAnswer,
   onOpen,
 }: {
   action: Asked;
+  /** The X, for a question of the app's own. */
+  end: ReactNode;
   whole: RowWords["whole"];
   row: { title: string; detail?: string; art: ReactNode; first: boolean };
   onAnswer: OnAnswer;
@@ -91,7 +97,7 @@ function Question({
   const answers = useReveal(open);
   return (
     <>
-      <Beside end={null}>
+      <Beside end={end}>
         <LinkRow
           {...row}
           detail={(open && whole?.detail) || row.detail}

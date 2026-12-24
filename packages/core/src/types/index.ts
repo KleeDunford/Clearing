@@ -512,8 +512,10 @@ export interface Safety extends Stamped {
   notToday?: DateKey;
   /** "Not today", for one thing: the day it was put off on. */
   putOff?: Partial<Record<SafetyItem, DateKey>>;
-  /** "Not quite", after the last step: the steps start again, and what was done before stays kept. */
+  /** From here its steps start again. What was done before stays kept. */
   again?: Partial<Record<SafetyItem, Ms>>;
+  /** "Not quite", after the last step: it waits behind whatever else isn't right. */
+  notQuite?: Partial<Record<SafetyItem, Ms>>;
   /** Letters about their home, and inspections, oldest first. Only the last one can be open. */
   letters?: Letter[];
 }
@@ -531,7 +533,8 @@ export interface Letter {
   /** What it names, in their words. */
   about: string;
   savedAt: Ms;
-  done: { step: LetterStepId; doneAt: Ms }[];
+  /** `day`: for asking somebody to be there, the day they were told. */
+  done: { step: LetterStepId; doneAt: Ms; day?: DateKey }[];
   /** The days there have been. `how` is null when they didn't want to say. */
   went?: { day: DateKey; how: LetterWent | null; at: Ms }[];
   /** When it was behind them. */

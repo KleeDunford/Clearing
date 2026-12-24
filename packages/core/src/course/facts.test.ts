@@ -1,8 +1,8 @@
 import { applyChanges, emptyData, patchMain, put } from "../data";
 import { blankDay } from "../reflect";
 import { addRoom } from "../rooms";
-import { SAFETY_ITEMS } from "../safety";
-import type { Data, Place, SortSession } from "../types";
+import { answerSafety, SAFETY_ITEMS } from "../safety";
+import type { Data, Place, SafetyAnswer, SortSession } from "../types";
 import { lastGuess, lessonFact, lessonShows } from "./facts";
 
 const TODAY = "2027-01-20";
@@ -61,6 +61,11 @@ test("the safety list is done when every question has an answer, whatever it is"
   const d = applyChanges(emptyData(), [patchMain(emptyData(), "safety", { answers }, 1)]);
   expect(lessonFact(d, "safetyDone", NOW)).toBe(true);
   expect(lessonFact(emptyData(), "safetyDone", NOW)).toBe(false);
+  // What they weren't sure of is still open, and one answer is enough for that.
+  const one = (answer: SafetyAnswer) =>
+    applyChanges(emptyData(), answerSafety(emptyData(), "alarms", answer, 1));
+  expect([d, one("problem"), one("ok"), emptyData()].map((x) => lessonFact(x, "safetyOpen", NOW))) //
+    .toEqual([true, true, false, false]);
 });
 
 test("Patterns is asked about places only when it can answer", () => {

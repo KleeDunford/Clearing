@@ -2,7 +2,7 @@ import { profileOf } from "@clearing/core";
 import { useLocalSearchParams } from "expo-router";
 import { useData, useNow } from "@/data";
 import { Composer } from "./composer";
-import { startingWords } from "./messages";
+import { draftOf, startingWords } from "./messages";
 import { MomentPage } from "./moment";
 import { Phrasebook } from "./phrasebook";
 import { Updates } from "./updates";
@@ -17,7 +17,7 @@ export function ShareScreen() {
   const data = useData();
   const start = startingWords(say, data, useNow());
   const found = useTheirWords().moments.find(({ id }) => id === moment);
-  if (say && start !== null) return <Composer key={say} say={say} start={start} />;
+  if (say && start !== null) return <Composer key={say} say={draftOf(say, data)} start={start} />;
   if (found) return <MomentPage moment={found} />;
   return profileOf(data).audience === "supporter" ? <Phrasebook /> : <Updates />;
 }

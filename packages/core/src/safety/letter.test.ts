@@ -3,12 +3,14 @@ import {
   doLetterStep,
   doSafetyStep,
   lastLetter,
+  letterComesBack,
   letterDay,
   letterOnToday,
   letterStepNow,
   letterSteps,
   letterStepsDone,
   letterToAskAbout,
+  letterWaits,
   openLetter,
   removeLetter,
   safetyForToday,
@@ -18,8 +20,11 @@ import {
   saveLetter,
   sayHowItWent,
   settleLetter,
+  toldAnotherDay,
   undoLetterStep,
+  visitOn,
 } from ".";
+import { createMaybeBox, dayBeforeLetter } from "../maybe";
 import { applyChanges, emptyData, patchMain, safetyOf } from "../data";
 import { practiceDates } from "../roadmap";
 import { addRoom, rateRoom } from "../rooms";
@@ -86,17 +91,97 @@ test("the day after, it asks once how it went", () => {
   expect(openLetter(said(null))).toMatchObject({ day: null, went: [{ day: DAY, how: null }] });
 });
 
-test("coming back: what was for that day is there again, and what they wrote stays done", () => {
+test("on the day and after it there are no steps, whatever they say about it", () => {
+  const after = "2027-01-30";
+  const d = run(withLetter(), (d) => doLetterStep(d, "list", NOW));
+  expect(letterStepNow(d, "2027-01-28")?.step).toBe("note");
+  expect(letterStepNow(d, DAY)).toBeNull();
+  for (const how of ["back", "else", null] as const) {
+    const said = run(d, (d) => sayHowItWent(d, how, at(after)));
+    expect(letterStepNow(said, after)).toBeNull();
+    expect(safetyOpen(said, after)).toEqual([]);
+    // Nobody loses a tick.
+    expect(letterStepsDone(openLetter(said)!)).toEqual(["list"]);
+    // Only "They're coming back" has something to come back to.
+    expect(letterComesBack(said)).toEqual(how === "back" ? { from: "landlord" } : null);
+    expect(letterWaits(said)).toBe(how !== null);
+  }
+});
+
+test("coming back, with a new day: what was for that day is there again, and what they wrote stays done", () => {
   let d = run(
     withLetter(),
     (d) => doLetterStep(d, "note", NOW),
     (d) => doLetterStep(d, "someone", NOW),
+    (d) => doLetterStep(d, "list", NOW),
     (d) => sayHowItWent(d, "back", at("2027-01-30")),
   );
-  expect(letterStepsDone(openLetter(d)!)).toEqual(["note"]);
   d = run(d, (d) => saveLetter(d, { from: "landlord", day: "2027-02-12" }, at("2027-01-30")));
-  expect(letterSteps(openLetter(d)!)).toContain("someone");
+  expect(letterComesBack(d)).toBeNull();
   expect(letterStepsDone(openLetter(d)!)).toEqual(["note"]);
+  // Whoever was there the first time is asked, not told.
+  expect(toldAnotherDay(openLetter(d)!)).toBeNull();
+});
+
+test("a day that moves: whoever was asked hears the new one, and the box moves too", () => {
+  const box = (id: string, revisitOn: string) => (d: Data) =>
+    createMaybeBox(d, { id, label: id, revisitOn }, NOW);
+  let d = run(
+    withLetter(),
+    ...(["note", "names", "someone", "list"] as const).map(
+      (step) => (d: Data) => doLetterStep(d, step, NOW),
+    ),
+    (d) => box("before", dayBeforeLetter(d, TODAY)!)(d),
+    box("own", "2027-02-02"),
+    (d) => saveLetter(d, { from: "landlord", day: DAY, about: "The hall" }, NOW),
+  );
+  expect(letterStepNow(d, TODAY)).toBeNull();
+  const move = (day: string | null, now = at("2027-01-14")) =>
+    (d = run(d, (d) => saveLetter(d, { from: "landlord", day }, now)));
+  move("2027-02-05");
+  expect(letterStepNow(d, "2027-01-14")).toEqual({ step: "someone", at: 3, of: 4 });
+  expect(toldAnotherDay(openLetter(d)!)).toBe(DAY);
+  expect([d.maybeBoxes.before!.revisitOn, d.maybeBoxes.own!.revisitOn]).toEqual([
+    "2027-02-04",
+    "2027-02-02",
+  ]);
+  // It is a minute, and somebody may come on the wrong day: before the paths.
+  const unsafe = run(d, (d) => answerSafety(d, "paths", "problem", NOW));
+  expect(safetyForToday(unsafe, "2027-01-14")?.item).toBe("housing");
+  // Moved back to the day they know, there is nothing to tell. Told, it is done.
+  expect(letterStepNow(move(DAY), "2027-01-14")).toBeNull();
+  move("2027-02-06");
+  d = run(d, (d) => doLetterStep(d, "someone", at("2027-01-14")));
+  expect([letterStepNow(d, "2027-01-14"), toldAnotherDay(openLetter(d)!)]).toEqual([null, null]);
+  // A day before today is no day for a box: it comes up today.
+  move("2027-01-15");
+  expect(d.maybeBoxes.before!.revisitOn).toBe("2027-01-14");
+});
+
+test("a new day put in before they said how the last one went: that visit has been", () => {
+  const d = run(
+    withLetter(),
+    (d) => doLetterStep(d, "someone", NOW),
+    (d) => saveLetter(d, { from: "landlord", day: "2027-02-12" }, at("2027-01-31")),
+  );
+  expect(openLetter(d)).toMatchObject({ day: "2027-02-12", went: [{ day: DAY, how: null }] });
+  expect([toldAnotherDay(openLetter(d)!), letterStepsDone(openLetter(d)!)]).toEqual([null, []]);
+});
+
+test("the day itself holds what they wrote about it, and not while names are hidden", () => {
+  const d = run(withLetter(), (d) =>
+    saveLetter(d, { from: "landlord", day: DAY, about: "10 in the morning" }, NOW),
+  );
+  expect(visitOn(d, DAY)).toEqual({ from: "landlord", about: "10 in the morning" });
+  expect(visitOn(d, "2027-01-28")).toBeNull();
+  expect(
+    visitOn(
+      run(d, (d) => settleLetter(d, NOW)),
+      DAY,
+    ),
+  ).toBeNull();
+  const hidden = run(d, (d) => [patchMain(d, "settings", { discreet: true }, NOW)]);
+  expect(visitOn(hidden, DAY)).toBeNull();
 });
 
 test("its steps are the ones for who it is from", () => {

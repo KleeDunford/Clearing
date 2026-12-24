@@ -9,7 +9,7 @@ import { checkInDue } from "../check-in";
 import { list, safetyOf, settingsOf } from "../data";
 import { headline, whenItComesIn } from "../insights";
 import { roomInFocus } from "../rooms";
-import { SAFETY_ITEMS } from "../safety";
+import { SAFETY_ITEMS, safetyOpen } from "../safety";
 import { howItWent } from "../sort";
 import { journalDateFor } from "../time";
 import { isEvening } from "../today/evening";
@@ -28,6 +28,8 @@ export type LessonFact =
   | "guess"
   /** Every question on the safety list has an answer. */
   | "safetyDone"
+  /** Something on it isn't right, or is worth a look. */
+  | "safetyOpen"
   /** The monthly check is due. */
   | "checkDue"
   /** Patterns can say where things tempt them, or that no place stands out. */
@@ -50,6 +52,8 @@ export function lessonFact(data: Data, fact: LessonFact, now: Ms): boolean {
       return lastGuess(data) !== null;
     case "safetyDone":
       return SAFETY_ITEMS.every((item) => safetyOf(data).answers[item]);
+    case "safetyOpen":
+      return safetyOpen(data, today).length > 0;
     case "checkDue":
       return checkInDue(data, today);
     case "places":

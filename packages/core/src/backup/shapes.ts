@@ -456,6 +456,7 @@ const SHAPES: { [C in Checked]: Check } = {
     notToday: optional(day),
     putOff: optional(map(safetyItem, day)),
     again: optional(map(safetyItem, time)),
+    notQuite: optional(map(safetyItem, time)),
     letters: optional(
       list(
         shape<Letter>({
@@ -463,7 +464,9 @@ const SHAPES: { [C in Checked]: Check } = {
           day: maybe(day),
           about: text,
           savedAt: time,
-          done: list(shape<Letter["done"][number]>({ step: letterStep, doneAt: time })),
+          done: list(
+            shape<Letter["done"][number]>({ step: letterStep, doneAt: time, day: optional(day) }),
+          ),
           went: optional(
             list(
               shape<NonNullable<Letter["went"]>[number]>({ day, how: maybe(letterWent), at: time }),

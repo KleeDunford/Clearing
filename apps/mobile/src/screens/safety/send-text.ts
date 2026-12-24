@@ -21,10 +21,7 @@ export function listToSend(data: Data, today: DateKey, withWorking: boolean): Se
     const { right: line } = safetyWords.items[item];
     return at ? words.since(line, journalDateFor(at)) : line;
   });
-  const named = (item: SafetyItem) => {
-    const { thing } = safetyWords.items[item];
-    return thing.charAt(0).toUpperCase() + thing.slice(1);
-  };
+  const named = (item: SafetyItem) => safetyWords.items[item].name;
   return {
     heading: words.heading(today),
     parts: [

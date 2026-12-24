@@ -1,5 +1,5 @@
 import { letterWords } from "@clearing/content/safety";
-import { answerSafety, removeLetter, safetyOf, saveLetter } from "@clearing/core";
+import { answerSafety, isBetween, removeLetter, safetyOf, saveLetter } from "@clearing/core";
 import type { Letter, LetterFrom, LetterSaid } from "@clearing/core";
 import { useState } from "react";
 import {
@@ -62,14 +62,14 @@ export function LetterQuestions({
   );
 }
 
-/** Their letter, to put in or to change. */
+/** Their letter, to put in or to change, or the calendar alone for a day to put in. */
 export function LetterForm({
   letter,
   addDay,
   onSaved,
 }: {
   letter: Letter | null;
-  /** They came to put in a day, so the calendar is there. */
+  /** They came to put in a day, so that is all there is on the page. */
   addDay?: boolean;
   /** When this was opened to change a letter. A new one's own page takes the place of this. */
   onSaved?: () => void;
@@ -85,7 +85,11 @@ export function LetterForm({
     },
   );
   const [removing, setRemoving] = useState(false);
-  const { from, has, day } = said;
+  const today = useToday();
+  const dayOnly = !!letter && !!addDay;
+  const { day } = said;
+  const from = dayOnly ? letter.from : said.from;
+  const has = dayOnly ? "yes" : said.has;
   const needsDay = has === "yes" && !day;
   const keep = () => {
     if (!from) return;
@@ -98,7 +102,16 @@ export function LetterForm({
     <Screen
       back
       backTo="/safety"
-      title={letter ? letterWords.change : letterWords.title}
+      title={
+        !letter
+          ? letterWords.title
+          : !dayOnly
+            ? letterWords.change
+            : isBetween(letter)
+              ? letterWords.newDay
+              : letterWords.addDay
+      }
+      lede={dayOnly ? words.dayHelp : undefined}
       footer={
         <Button
           label={words.save}
@@ -108,8 +121,17 @@ export function LetterForm({
       }
     >
       <LeftHere draft={draft} />
-      <LetterQuestions value={said} onChange={(more) => change((was) => ({ ...was, ...more }))} />
-      {letter ? (
+      {dayOnly ? (
+        <DayPicker
+          label={words.pick}
+          value={day}
+          min={today}
+          onChange={(day) => change((was) => ({ ...was, has: "yes", day }))}
+        />
+      ) : (
+        <LetterQuestions value={said} onChange={(more) => change((was) => ({ ...was, ...more }))} />
+      )}
+      {dayOnly ? null : letter ? (
         <Button kind="quiet" label={letterWords.remove} onPress={() => setRemoving(true)} />
       ) : housing === "problem" || housing === "unsure" ? (
         <Button

@@ -281,7 +281,7 @@ test("the day after an inspection comes how it went, until they say or skip it",
   const letter = { from: "landlord", day: "2027-01-08" } as const;
   const d = with_(settled(), ...saveLetter(settled(), letter, at("2027-01-05T09:00:00")));
   const lead = (data: Data, iso: string) => planFor(data, iso).primary.kind;
-  expect(lead(d, "2027-01-08T10:00:00")).toBe("safety");
+  expect(lead(d, "2027-01-08T10:00:00")).toBe("visit");
   expect([lead(d, "2027-01-09T10:00:00"), lead(d, "2027-01-09T20:00:00")]).toEqual([
     "letterWent",
     "letterWent",
@@ -293,6 +293,71 @@ test("the day after an inspection comes how it went, until they say or skip it",
     expect(lead(with_(d, ...sayHowItWent(d, how, now)), "2027-01-09T10:00:00")).not.toBe(
       "letterWent",
     );
+});
+
+test("on the day itself the inspection leads, over all the rest, until the day is written", () => {
+  let d = unsafe(settled(), "paths");
+  d = with_(d, waiting("p", "2027-01-11"), doneDay("me-1", "2027-01-01T10:30:00"));
+  const letter = { from: "landlord", day: "2027-01-11", about: "10 in the morning" } as const;
+  d = with_(d, ...saveLetter(d, letter, at("2027-01-05T09:00:00")));
+  for (const hour of ["08", "15", "19"])
+    expect(planFor(d, `2027-01-11T${hour}:00:00`).primary).toEqual({
+      ...{ kind: "visit", route: "/safety/send" },
+      ...{ from: "landlord", about: "10 in the morning" },
+    });
+  const written = with_(d, lookBack("2027-01-11"));
+  expect(kinds(written, "2027-01-11T12:00:00").slice(0, 3)).toEqual(["done", "rest", "visit"]);
+  expect(kinds(written, "2027-01-11T20:00:00")).toEqual(["done", "rest", "waiting"]);
+  // The evening before, the home has nothing more for tomorrow.
+  d = with_(d, ...doSafetyStep(d, "paths", "One", at("2027-01-10T10:00:00")));
+  expect(planFor(d, "2027-01-10T19:00:00").primary).toMatchObject({ soFar: { next: null } });
+});
+
+test("they're coming back: one row every day, until there is a new day or it is settled", () => {
+  const letter = { from: "landlord", day: "2027-01-08" } as const;
+  let d = with_(settled(), ...saveLetter(settled(), letter, at("2027-01-05T09:00:00")));
+  d = with_(d, ...["a", "b", "c", "e"].map((id) => waiting(id, "2027-01-09")));
+  d = with_(d, ...sayHowItWent(d, "back", at("2027-01-09T10:00:00")));
+  for (const iso of ["2027-01-09T10:00:00", "2027-01-09T19:00:00", "2027-02-20T10:00:00"]) {
+    expect(planFor(d, iso).primary.kind).not.toBe("letterBack");
+    expect(kinds(d, iso)).toContain("letterBack");
+  }
+  const again = { from: "landlord", day: "2027-02-25" } as const;
+  const known = with_(d, ...saveLetter(d, again, at("2027-01-10T10:00:00")));
+  expect(kinds(known, "2027-01-10T11:00:00")).not.toContain("letterBack");
+});
+
+test("with a letter a step in a room comes before a lesson, and once all is done the way to a room", () => {
+  const start = onramped("2027-01-01T10:00:00");
+  const letter = { from: "landlord", day: "2027-01-29" } as const;
+  let d = with_(start, ...saveLetter(start, letter, at("2027-01-02T09:00:00")));
+  // While there is something to do for it, that leads, and the step in a room is over the lesson.
+  const both = with_(d, kitchen);
+  expect(kinds(both, "2027-01-04T10:00:00").slice(1, 4)).toEqual(["safety", "roomStep", "lesson"]);
+  for (const step of ["note", "names", "someone", "list"] as const)
+    d = with_(d, ...doLetterStep(d, step, at("2027-01-03T10:00:00")));
+  const now = "2027-01-04T10:00:00";
+  expect(planFor(d, now).primary).toMatchObject({ toPick: true, route: "/rooms", room: null });
+  const { steps, ...bare } = (kitchen as { value: Collections["rooms"] }).value;
+  const noStep = with_(d, put("rooms", { ...bare, steps: [] }));
+  expect(planFor(noStep, now).primary).toMatchObject({ toPick: true, route: "/room/k" });
+  const room = with_(d, kitchen);
+  expect(planFor(room, now).primary).toEqual({
+    ...{ kind: "roomStep", route: "/room/k", room: "Kitchen", step: "Clear the table" },
+  });
+  // One is enough for a day, and in the evening it is on the card of what they did.
+  const did = with_(
+    room,
+    put("rooms", { ...bare, steps: [{ ...steps[0]!, doneAt: at("2027-01-04T11:00:00") }] }),
+  );
+  expect(kinds(did, "2027-01-04T12:00:00")).not.toContain("roomStep");
+  expect(planFor(did, "2027-01-04T19:00:00").primary).toMatchObject({
+    soFar: { did: [{ kind: "room", step: "Clear the table" }] },
+  });
+  // Nobody is sent to the rooms on the day itself, and with the letter behind them it is as before.
+  expect(kinds(room, "2027-01-29T10:00:00")).not.toContain("roomStep");
+  const settledNow = with_(room, ...sayHowItWent(room, "passed", at(now)));
+  expect(kinds(settledNow, now)).not.toContain("roomStep");
 });
 
 test("the same lesson leads for three days, and then another takes its place", () => {
