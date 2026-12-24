@@ -123,7 +123,7 @@ export function todayPlan(
   if (!running && isHard(data, today))
     return lookedBack
       ? plan("hard", rest("tomorrow"))
-      : plan("hard", rest(evening ? "tomorrow" : "evening"), [offered(lookBack)]);
+      : plan("hard", rest(evening ? "tomorrow" : "nothing"), [offered(lookBack)]);
 
   const item = safetyForToday(data, today);
   const safety = offered(item && { kind: "safety", route: `/safety?item=${item}`, item });
@@ -145,9 +145,12 @@ export function todayPlan(
   const readToday = learned.some((d) => journalDateFor(data.course[d.id]!.completedAt!) === today);
   const theirs = allRead && !readToday ? offered(theirNext(data, today)) : null;
   const written = !!list(data, "reflections").length;
-  const ask = askToday(data, today, { browser, dayDone: lookedBack });
+  // The day after a hard one asks nothing new about them.
+  const gentle = isHard(data, addDays(today, -1));
+  const ask = gentle ? null : askToday(data, today, { browser, dayDone: lookedBack });
   const keepCopy =
     browser &&
+    !gentle &&
     (written || !!list(data, "ownWords").length || !!list(data, "memories").length) &&
     !settingsOf(data).backedUpAt
       ? offered({ kind: "backup", route: "/settings/backup" })

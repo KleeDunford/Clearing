@@ -181,7 +181,7 @@ export const onramp = {
     answers: {
       often: "Often",
       sometimes: "Sometimes",
-      rarely: "Not really",
+      rarely: "No",
     } satisfies Record<HowOften, string>,
   },
 

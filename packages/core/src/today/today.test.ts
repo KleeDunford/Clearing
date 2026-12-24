@@ -570,6 +570,17 @@ test("after either kind of hard day, someone to talk to stays first for three da
   }
 });
 
+test("the day after a hard one asks nothing new about them, and the day after that it may", () => {
+  const d = with_(onramped("2027-01-08T10:00:00"), lookBack("2027-01-08", 1));
+  const on = (day: string) => {
+    const plan = planFor(d, `${day}T10:00:00`);
+    return [...plan.more, ...plan.waiting].map((a) => a.kind);
+  };
+  expect(on("2027-01-09")).not.toContain("questions");
+  expect(on("2027-01-09")).not.toContain("backup");
+  expect(on("2027-01-10")).toEqual(expect.arrayContaining(["questions", "backup"]));
+});
+
 test("in a browser a copy is offered once there is something to lose, for three days at most", () => {
   const { settings: _none, ...rest } = settled();
   let d: Data = { ...rest, settings: {} };
