@@ -8,7 +8,7 @@ import {
   rankReframes,
   sortReframes,
 } from "@clearing/core";
-import type { Belief, Route } from "@clearing/core";
+import type { Belief, Data, Place, ReframeCard, Route } from "@clearing/core";
 import { lineToKeep, REFRAME_CARDS } from ".";
 
 const ROUTES: Route[] = ["bought", "free", "gift", "found"];
@@ -73,6 +73,37 @@ test("stuck on a thing at home: a memory can stay, and any other reason is answe
       expect([belief, rest[0]?.id]).toEqual([belief, "you-can-keep-it"]);
     }
   }
+});
+
+/** The same home after so many sorts: every one of them shuffles the ties again. */
+const SHUFFLES = Array.from({ length: 30 }, (_, n): Data => {
+  const sorts = Array.from({ length: n }, (_, i) => [`s${i}`, { id: `s${i}`, beliefs: [] }]);
+  return { ...emptyData(), sorts: Object.fromEntries(sorts) };
+});
+
+test("whatever the ties, the first thoughts answer what they said and don’t only go with it", () => {
+  const answers = (belief: Belief, cards: ReframeCard[]) =>
+    cards.map((c) => c.answers === belief || !!c.first);
+  for (const data of SHUFFLES)
+    for (const belief of BELIEFS.filter((b) => b !== "deal")) {
+      const home = rankReframes(REFRAME_CARDS, data, { moment: "sort", beliefs: [belief] });
+      expect([belief, answers(belief, home.slice(0, 2))]).toEqual([belief, [true, true]]);
+    }
+  // In front of a thing in a store there may be one that does. It is first there.
+  const places: Place[] = ["shop", "online", "curbside", "person", "thrift", "post"];
+  for (const data of SHUFFLES)
+    for (const place of places)
+      for (const belief of TEMPTED.filter((b) => b !== "control" || place !== "online")) {
+        const draft = { ...newPauseDraft(0, "saw", { place }), beliefs: [belief] };
+        const top = pauseReframes(REFRAME_CARDS, data, draft).slice(0, 1);
+        expect([place, belief, answers(belief, top)]).toEqual([place, belief, [true]]);
+      }
+});
+
+test("only a thing that is broken is told that it can still get fixed", () => {
+  const broken = REFRAME_CARDS.filter((c) => /fix|broken|repair/i.test(`${c.title} ${c.keep}`));
+  expect(broken.map((c) => c.id)).toContain("it-can-still-get-fixed");
+  for (const { id, beliefs } of broken) expect([id, beliefs]).toEqual([id, ["repair"]]);
 });
 
 test("something to repair is asked about when, with what, and how many are waiting", () => {

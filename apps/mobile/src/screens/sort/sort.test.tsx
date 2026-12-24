@@ -256,8 +256,11 @@ it("answers the reason first when it would be a waste, with keeping it one press
   screen.getByText(words.stuck.keep.title);
   await press(reframeWords.keep);
   await stuckOn("responsibility");
-  expect(screen.queryByText(words.stuck.keep.title)).toBeNull();
-  await press(reframeWords.another);
+  // Two thoughts about waste, and then that they can keep it.
+  for (let i = 0; i < 2; i++) {
+    expect(screen.queryByText(words.stuck.keep.title)).toBeNull();
+    await press(reframeWords.another);
+  }
   screen.getByText(words.stuck.keep.title);
   await press(reframeWords.another);
   await press(reframeWords.keep);

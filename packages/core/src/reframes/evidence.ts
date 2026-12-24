@@ -7,7 +7,7 @@
 import { list } from "../data";
 import { decidedOn } from "../pause/decided";
 import { daysBetween, journalDateFor } from "../time";
-import type { Data, DateKey, Id } from "../types";
+import type { Belief, Data, DateKey, Id } from "../types";
 
 export type Evidence =
   /** The last session they rated was easier than they guessed. */
@@ -37,6 +37,23 @@ export function ownEvidence(
   const pause = moment === "sort" ? [] : [...pullShrank(data), ...leftBehind(data, today)];
   const sort = moment === "pause" ? [] : [...lastSession(data), ...usuallyEasier(data)];
   return [...sort, ...pause, ...boxNotNeeded(data)];
+}
+
+/**
+ * The strongest fact that says something to the reason they gave. How hard their sorting was is for
+ * a thing that is part of them, or while they can't say why: it is no answer to "it would be a
+ * waste". A box they needed nothing from is one. In front of a thing in a store, all of them are.
+ */
+export function evidenceFor(
+  data: Data,
+  today: DateKey,
+  moment: "pause" | "sort",
+  beliefs: readonly Belief[],
+): Evidence | undefined {
+  const feels = !beliefs.length || beliefs.includes("emotional");
+  const fits = ({ kind }: Evidence) =>
+    moment === "pause" || feels || (kind === "boxNotNeeded" && beliefs.includes("responsibility"));
+  return ownEvidence(data, today, moment).find(fits);
 }
 
 const ratedSessions = (data: Data) =>

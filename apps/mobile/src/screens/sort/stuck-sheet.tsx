@@ -1,5 +1,5 @@
-import { keepsFirst, sortReframes } from "@clearing/core";
-import type { Belief, Id, SortDraft } from "@clearing/core";
+import { sortReframes } from "@clearing/core";
+import type { Belief, Id, ReframeCard, SortDraft } from "@clearing/core";
 import { kitWords } from "@clearing/content/kit";
 import type { SpotName } from "@clearing/content";
 import { REFRAME_CARDS, reframeWords, twoSidesWords } from "@clearing/content/reframes";
@@ -12,7 +12,8 @@ import { StepSwap } from "@/components/motion";
 import { store, useToday } from "@/data";
 import { gap } from "@/theme";
 import { beliefArt } from "../reframes/thought-page";
-import { FROM, theirThoughts } from "../reframes/thoughts";
+import { FROM, inOrder } from "../reframes/thoughts";
+import type { Thought as AnyThought } from "../reframes/thoughts";
 
 const { stuck } = sortWords;
 
@@ -27,7 +28,7 @@ interface Thought {
   body: string;
 }
 const KEEP: Thought = { card: null, key: "keep", ...stuck.keep };
-/** It could still go back to the store: said first, and after it the other thoughts. */
+/** It could still go back to the store: said first, in place of the card that says so. */
 const PAID: Thought = {
   card: null,
   key: "paid",
@@ -41,23 +42,23 @@ const NOT_MINE: Thought = {
   body: stuck.notMine.body,
 };
 
+const GOES_BACK = "could-it-go-back";
+/** That they can keep it, and that it can go back, are said here in the words of a sort. */
+const thoughtOf = (t: AnyThought): Thought => {
+  if (t.kind !== "card")
+    return { card: null, key: t.id, from: FROM[t.kind], own: t.kind !== "evidence", body: t.text };
+  const { id, title, body, first } = t.card;
+  return first ? KEEP : id === GOES_BACK ? PAID : { card: id, key: id, title, body };
+};
+
 type Reason = ReturnType<typeof sortReasons>[number]["value"];
 const reasonArt: Record<Reason, SpotName> = { ...beliefArt, paid: "door", notMine: "chairs" };
-const isBelief = (reason: Reason | null): reason is Belief =>
-  reason !== null && reason !== "paid" && reason !== "notMine";
-
-/**
- * That they can keep it comes first when nobody has said why, and for a thing that holds a memory
- * or is part of them. Any other reason is answered first, and then this comes. Keeping it is one
- * press away under every thought.
- */
-const keepFirst = (about: Belief | null) => keepsFirst(about ? [about] : []);
 
 /**
  * One thing they can't decide about: what makes it hard, if they want to say, then one thought at a
- * time: their own words, what their own sessions showed, the cards, and that they can keep it. What
- * isn't theirs is not theirs to decide, so it has one answer. It opens afresh for the next thing, and
- * past the last thought there is the page of two lists.
+ * time, in the order of `inOrder`. Keeping it is one press away under every thought. What isn't
+ * theirs is not theirs to decide, so it has one answer. It opens afresh for the next thing, and past
+ * the last thought there is the page of two lists.
  */
 export function StuckSheet({
   open,
@@ -74,7 +75,6 @@ export function StuckSheet({
   const today = useToday();
   const [view, setView] = useState<"ask" | "thoughts">("ask");
   const [reason, setReason] = useState<Reason | null>(null);
-  const belief = isBelief(reason) ? reason : null;
   const [seen, setSeen] = useState<string[]>([]);
 
   const leave = (then: () => void) => {
@@ -89,43 +89,23 @@ export function StuckSheet({
 
   // Read when the sheet opens. Nothing on this screen changes what it is made from.
   const data = store.getData();
-  const beliefs = belief ? [belief] : [];
-  const others: Thought[] =
-    view !== "thoughts"
-      ? []
-      : [
-          ...theirThoughts(data, today, "sort", beliefs).flatMap((t) =>
-            t.kind === "card"
-              ? []
-              : [
-                  {
-                    card: null,
-                    key: t.id,
-                    from: FROM[t.kind],
-                    own: t.kind !== "evidence",
-                    body: t.text,
-                  },
-                ],
-          ),
-          ...sortReframes(REFRAME_CARDS, data, {
-            category: draft.category,
-            beliefs: belief ? beliefs : draft.beliefs,
-          })
-            // KEEP says it in the words of a sort.
-            .filter((c) => !c.first)
-            .map((c) => ({ card: c.id, key: c.id, title: c.title, body: c.body })),
-        ];
-  const before = keepFirst(belief) ? 0 : 1;
-  const thoughts =
-    reason === "paid"
-      ? [PAID, KEEP, ...others]
-      : [...others.slice(0, before), KEEP, ...others.slice(before)];
+  const thoughts = () => {
+    const beliefs: Belief[] = reason ? [reason] : [];
+    const { category } = draft;
+    const cards = sortReframes(REFRAME_CARDS, data, {
+      category,
+      beliefs: reason ? beliefs : draft.beliefs,
+    });
+    const goesBack = (card: ReframeCard) => Number(card.id === GOES_BACK);
+    cards.sort((a, b) => goesBack(b) - goesBack(a));
+    return inOrder(data, today, "sort", beliefs, cards).map(thoughtOf);
+  };
   const thought =
     view !== "thoughts"
       ? undefined
       : reason === "notMine"
         ? NOT_MINE
-        : thoughts.find((t) => !seen.includes(t.key));
+        : thoughts().find((t) => !seen.includes(t.key));
   const helped = (by: Thought) => {
     setSeen([...seen, by.key]);
     leave(() => onHelped(by.card));
