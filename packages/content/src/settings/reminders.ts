@@ -37,7 +37,6 @@ const PARTS: Record<DayPart, string> = {
 
 export const reminders = {
   title: "Reminders",
-  lede: "Quiet notes from your phone, if you want them.",
   evening: {
     title: "Evening reminder",
     detail: "A quiet nudge to look back at your day",

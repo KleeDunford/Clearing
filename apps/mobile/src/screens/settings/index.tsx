@@ -84,7 +84,7 @@ function Pages({ mine, settings }: { mine: boolean; settings: Settings }) {
             ? backup.save.last(calendarDay(settings.backedUpAt))
             : needsCopy(data)
               ? backup.browser.detail
-              : pages.backup.never
+              : backup.browser.title
         }
         onPress={() => router.push("/settings/backup")}
       />

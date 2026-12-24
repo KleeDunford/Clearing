@@ -1,6 +1,4 @@
 /** Words for Settings > Backup. Files first: they need no account and no connection. */
-import type { Audience } from "@clearing/core";
-
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const backup = {
@@ -21,11 +19,9 @@ export const backup = {
   },
   save: {
     heading: "Save a backup file",
-    body: {
-      me: "Everything you’ve written goes into one file. Anyone who opens it can read it, so keep it somewhere private. Photos aren’t in it, so keep the ones that matter in your phone’s photo album too.",
-      supporter:
-        "Everything you’ve written goes into one file. Anyone who opens it can read it, so keep it somewhere private.",
-    } satisfies Record<Audience, string>,
+    body: "Everything you’ve written goes into one file. Anyone who opens it can read it, so keep it somewhere private.",
+    /** Added for whoever can have some here. */
+    photos: "Photos aren’t in it, so keep the ones that matter in your phone’s photo album too.",
     button: "Save a backup file",
     /** Under the button. */
     where: {

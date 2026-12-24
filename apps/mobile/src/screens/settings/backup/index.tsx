@@ -85,11 +85,11 @@ function Save() {
   const { backedUpAt } = settingsOf(data);
   const { audience, roadmap } = profileOf(data);
   // A helper can't add photos, but may have some from when they used Clearing for themselves.
-  const theirs = audience === "supporter" && !roadmap.length;
+  const photos = audience === "me" || roadmap.length > 0;
   const { state, save } = useSaveFile();
   const { save: text } = words;
   return (
-    <Section title={text.heading} note={text.body[theirs ? "supporter" : "me"]}>
+    <Section title={text.heading} note={photos ? `${text.body} ${text.photos}` : text.body}>
       <Button
         icon="download"
         label={text.button}

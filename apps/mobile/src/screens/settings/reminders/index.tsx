@@ -54,7 +54,7 @@ export function RemindersScreen() {
   const cantRing = permission !== "allowed";
   const shown = (["reminder", "nudge"] as const).filter((kind) => settingsOf(data)[kind].on);
   return (
-    <Screen title={words.title} lede={words.lede} back backTo="/settings">
+    <Screen title={words.title} back backTo="/settings">
       {permission === "canAsk" && !reminder.on && !nudge.on && (
         <T tone="inkSoft">{words.permission.ask}</T>
       )}

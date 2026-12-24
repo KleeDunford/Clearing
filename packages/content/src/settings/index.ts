@@ -27,8 +27,8 @@ export const settings = {
     hope: { title: "What you’d like to do at home", none: "Nothing written yet" },
     /** The detail is the times that are on: reminders.summary. */
     reminders: { title: "Reminders", off: "Off" },
-    /** The detail is when the last file was made: backup.save.last. */
-    backup: { title: "Backup", never: "Keep a copy of your words" },
+    /** The detail is when the last file was made, or `backup.browser`. */
+    backup: { title: "Backup" },
     account: {
       title: "Account",
       signedOut: "Optional. You don’t need one.",
