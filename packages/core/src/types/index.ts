@@ -130,7 +130,9 @@ export interface Profile extends Stamped {
   patternsShown?: string[];
   /** The short questions left for the second and third day: when each was answered or put away. */
   asked?: Partial<Record<LaterQuestions, DateKey>>;
-  /** For someone who cares about another person: the visits that have been, oldest first. */
+  /** For someone who cares about another person: whether they live together. Asked once. */
+  liveTogether?: "yes" | "no" | "skipped";
+  /** The visits that have been, or the weeks for two people who live together, oldest first. */
   pastVisits?: PastVisit[];
   /** The full numbers for the police and the fire department where that person lives, as typed. */
   theirTown?: { police: string; fire: string };
@@ -140,6 +142,7 @@ export interface Profile extends Stamped {
 
 /** A visit that has been: what they had planned to do, and a line for the next one. */
 export interface PastVisit {
+  /** The day of the visit, or the first day of the week. */
   on: DateKey;
   together: string;
   note: string;

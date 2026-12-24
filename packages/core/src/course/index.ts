@@ -8,7 +8,7 @@
 import { applyChanges, makeId, patchMain, profileOf, put, remove, settingsOf } from "../data";
 import { activeRooms, addRoom, editRoom, ratingsOf, roomInFocus, ROOM_KINDS } from "../rooms";
 import { sayInLesson } from "../safety";
-import { visitKey } from "../share/visit";
+import { saveVisitAnswer } from "../share/visit";
 import type {
   Audience,
   Belief,
@@ -143,7 +143,7 @@ function copyAnswers(data: Data, day: Lesson, answers: LessonAnswers, now: Ms): 
         break;
       case "visit":
         // The page for the next visit has the same questions, by the same ids.
-        profile({ answers: { ...profileOf(after).answers, [visitKey(block.id)]: answer } });
+        save(saveVisitAnswer(after, block.id, answer, now));
         break;
       case "profile.firstRoom":
         save(startWith(after, text, block.options ?? [], now));
