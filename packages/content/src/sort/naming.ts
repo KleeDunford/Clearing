@@ -33,18 +33,16 @@ const STANDS_ALONE =
   /^(your|his|her|their|all|both|most|half|every|each|everything|anything|whatever|another)\s|^everything$/i;
 
 /** The beginning of a sentence, a place or a plan, and not of a name. */
-const NO_NAME = new RegExp(
-  `^(${[
-    "for|from|in|on|under|behind|beside|besides|by|at|inside|above|below|near|between|next to|to",
-    "with|without|of|off|out|up|over|not|no|never|none|nothing|too|so|more|less|enough|and|or|but",
-    "also|maybe|probably|just|only|if|when|where|how|why|who|what|which|because|is|are|was|were",
-    "it|he|she|they|you|them|him|yes|give|donate|sell|return|recycle|throw|toss|send|take|bring",
-    "get|keep|sort|fix|call|ask|put",
-  ].join(
-    "|",
-  )})(?=$|\\s)|^\\p{L}+(n[’']t|[’'](re|ll|ve|d|m))\\s|^(it|he|she|that|there|what|who)[’']s\\s`,
-  "iu",
-);
+const NO_NAME = [
+  /^(for|from|in|on|under|behind|beside|besides|by|at|inside|above|below|near|between|next to|to)(?!\S)/i,
+  /^(with|without|of|off|out|up|over|not|no|never|none|nothing|too|so|more|less|enough)(?!\S)/i,
+  /^(and|or|but|also|maybe|probably|just|only|if|when|where|how|why|who|what|which|because)(?!\S)/i,
+  /^(is|are|was|were|it|he|she|they|you|them|him|yes|give|donate|sell|return|recycle|throw)(?!\S)/i,
+  /^(toss|send|take|bring|get|keep|sort|fix|call|ask|put)(?!\S)/i,
+  // "Don’t need", "it’s broken".
+  /^\p{L}+(n[’']t|[’'](re|ll|ve|d|m))\s|^(it|he|she|that|there|what|who)[’']s\s/iu,
+];
+const isNoName = (words: string) => NO_NAME.some((start) => start.test(words));
 /** Alone these name nothing: "the old". */
 const NOT_ALONE =
   /^(this|that|these|those|ones?|two|three|some|few|many|several|couple|lots?|an?|the|others?|another|old|new|big|small|broken|used|extra|misc|miscellaneous|various|random|my|our|your|his|her|their|every|most|half|each|all|both|whatever|anything|\d+)$/i;
@@ -81,7 +79,7 @@ export function theThing(text: string): Named {
   )
     return asTyped(false);
   if (SHARE.test(words) || STANDS_ALONE.test(words)) return { name: small(yours(words)), many };
-  if (NO_NAME.test(words) || NO_NAME.test(bare)) return asTyped(false);
+  if (isNoName(words) || isNoName(bare)) return asTyped(false);
   if (/^(my|our)\s/i.test(words)) return { name: yours(words), many };
   const [, whose] = WHOSE.exec(words) ?? [];
   if (whose && !ANYONES.test(words)) {

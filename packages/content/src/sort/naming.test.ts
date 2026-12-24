@@ -48,6 +48,7 @@ test.each([
   ["men’s shirts", "Are the men’s shirts gone?"],
   ["skis", "Are the skis gone?"],
   ["news", "Is the news gone?"],
+  ["off-white shirt", "Is the off-white shirt gone?"],
   ["glasses", "Are the glasses gone?"],
   ["boxes upstairs", "Are the boxes upstairs gone?"],
   // More than a name stays as they wrote it.
