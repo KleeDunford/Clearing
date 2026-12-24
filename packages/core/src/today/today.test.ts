@@ -16,13 +16,14 @@ import type {
   SafetyItem,
   SortSession,
 } from "../types";
-import { answerLeaving, leavingPlanOf, undoLeaving } from "../sort";
+import { answerLeaving, leavingPlanOf, stillLeaving, undoLeaving } from "../sort";
 import type { LeavingAnswer } from "../sort";
 import {
   isEvening,
   isPastMidnight,
   lineFor,
   noteShown,
+  notHereYet,
   putAway,
   answerOffer,
   habitToTakeUp,
@@ -653,6 +654,38 @@ test("where something without a spot ended up is asked once, some days later", (
   expect(kinds(d, "2027-01-09T09:07:00")).toContain("endedUp");
 });
 
+test("one that is still in the mail is asked about again, and one that goes back gets a day", () => {
+  const took = put("pauses", {
+    id: "coat",
+    ...stamps,
+    journalDate: "2027-01-05",
+    item: "Red coat",
+    place: "online",
+    outcome: "took",
+    waitResult: null,
+    answers: { whereLive: "no" },
+  } as PauseRecord);
+  let d = with_(settled(), took);
+  const asked = () => planFor(d, "2027-01-09T09:00:00").more.find((a) => a.kind === "endedUp");
+  expect(asked()).toMatchObject({ pauseId: "coat", byMail: true });
+  const now = at("2027-01-09T09:05:00");
+  const waits = with_(d, ...notHereYet(d, "coat", now));
+  expect(kinds(waits, "2027-01-15T09:00:00")).not.toContain("endedUp");
+  expect(kinds(waits, "2027-01-16T09:00:00")).toContain("endedUp");
+  expect(
+    kinds(with_(waits, ...unsayWhereItIs(waits, "coat", now)), "2027-01-09T09:07:00"),
+  ).toContain("endedUp");
+
+  d = with_(d, ...sayWhereItIs(d, "coat", "sendingBack", now));
+  expect(stillLeaving(d)).toMatchObject([
+    { from: "pause", id: "coat", what: "Red coat", plan: { way: "return", when: "2027-01-16" } },
+  ]);
+  expect(kinds(d, "2027-01-20T09:00:00")).not.toContain("endedUp");
+  d = with_(d, ...unsayWhereItIs(d, "coat", now));
+  expect(stillLeaving(d)).toEqual([]);
+  expect(asked()).toBeDefined();
+});
+
 test("the check comes after four weeks, then every four weeks", () => {
   const { checkIns: _none, ...rest } = settled();
   const unchecked = { ...rest, checkIns: {} };
@@ -748,19 +781,23 @@ test("a thing left for later today comes up in the evening, with what they said 
   const noSpot = { answers: { whereLive: "no" }, place: "shop" } as const;
   expect(said(noSpot)).toEqual({ ...door, item: "Blue lamp", noSpot: true });
   expect(said({ place: "curbside" })).toEqual({ ...door, item: "Blue lamp", mayBeGone: true });
-  // Without a name it goes by where it was, except on a screen others may see.
+  expect(said({ price: 89 })).toEqual({ ...door, item: "Blue lamp", price: 89 });
+  // Without a name it goes by where it was and the day, except on a screen others may see.
+  const seenOn = "2027-01-01";
   expect(said({ ...noSpot, item: "" })).toEqual({
     ...door,
     item: null,
     place: "shop",
+    seenOn,
     noSpot: true,
   });
   expect(said({ item: "", place: "other", placeSkipped: true })).toEqual({
     ...door,
     item: null,
+    seenOn,
     mayBeGone: true,
   });
-  expect(said({ item: "", place: "shop" }, true)).toEqual({ ...door, item: null });
+  expect(said({ item: "", place: "shop", price: 89 }, true)).toEqual({ ...door, item: null });
 });
 
 test("what has to leave to make room is asked about like a let-go pile", () => {

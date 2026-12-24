@@ -78,9 +78,9 @@ import {
 import { applyLess, declineLess, needItLess } from "../needless";
 import {
   dropMakeRoom,
+  markRuleOffered,
   nameWaiting,
   newPauseDraft,
-  PAUSE_QUESTIONS,
   pauseBack,
   pauseChoices,
   pauseInFull,
@@ -91,10 +91,13 @@ import {
   pauseToChoice,
   planToMakeRoom,
   resolveWaiting,
+  roomsToPick,
+  ruleToOffer,
   savePause,
   waitingAt,
   waitingList,
   waitLonger,
+  whatsWaiting,
 } from "../pause";
 import type { PauseDraft } from "../pause";
 import { draw } from "../random";
@@ -136,6 +139,7 @@ import {
   ownRules,
   rankReframes,
   reframesThatHelped,
+  saveOneThing,
 } from "../reframes";
 import {
   answerComesIn,
@@ -222,6 +226,7 @@ import { addDays, DAY_MS, HOUR_MS, journalDateFor, MINUTE_MS } from "../time";
 import {
   answerOffer,
   noteShown,
+  notHereYet,
   putAway,
   roomToAskAbout,
   sayWhereItIs,
@@ -302,6 +307,7 @@ const CARDS = ["memory-1", "waste-1", "space-1"].map((id, i) => ({
   id,
   title: id,
   body: "",
+  keep: "",
   beliefs: [BELIEFS[i]!],
   style: null,
   moment: "any" as const,
@@ -517,7 +523,8 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
   };
 
   const answer = (d: PauseDraft): PauseDraft => {
-    switch (pauseStep(d)) {
+    const step = pauseStep(d);
+    switch (step) {
       case "item":
         return {
           ...d,
@@ -531,16 +538,20 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
         return chance(0.5)
           ? { ...d, homeSpot: text() }
           : { ...d, answers: { ...d.answers, whereLive: "no" } };
-      case "questions":
-        return {
-          ...d,
-          answers: {
-            ...d.answers,
-            ...Object.fromEntries(
-              some(PAUSE_QUESTIONS).map((q) => [q, one(["yes", "no", "unsure"] as const)]),
-            ),
-          },
-        };
+      case "whichRoom":
+        return { ...d, roomId: one([null, ...roomsToPick(data).map((r) => r.id)]) };
+      case "whereLive":
+      case "alreadyHave":
+      case "useSoon":
+      case "canPay":
+      case "getLater":
+      case "helpsGoal":
+        return chance(0.8)
+          ? {
+              ...d,
+              answers: { ...d.answers, [step]: one(["yes", "no", "unsure"] as const) },
+            }
+          : d;
       case "urge":
         return {
           ...d,
@@ -567,7 +578,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     for (let i = 0; i < 40; i++) {
       if (pauseStep(d) === "choice") {
         if (d.talk || !chance(0.3)) break;
-        d = chance(0.5) ? pauseInFull(d) : pauseTalk(d);
+        d = chance(0.5) ? pauseInFull(data, d) : pauseTalk(d);
       }
       pass();
       d = answer(d);
@@ -575,7 +586,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
       must(at <= of, "no step is past the last one");
       if (chance(0.1)) d = pauseBack(d);
       else if (chance(0.05)) d = pauseToChoice(d);
-      else if (chance(0.05)) d = pauseInFull(d);
+      else if (chance(0.05)) d = pauseInFull(data, d);
       else d = pauseNext(d);
       if (chance(0.3)) commit(keepDraft(data, "pause", d, now));
       if (chance(0.03)) return;
@@ -600,6 +611,9 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     const what = text();
     if (chance(0.3)) twice(() => planToMakeRoom(data, d.id, what, now));
     if (chance(0.05)) twice(() => dropMakeRoom(data, d.id, now));
+    const rule = ruleToOffer(data, d.id);
+    if (rule) twice(() => markRuleOffered(data, rule, now));
+    must(!ruleToOffer(data, d.id) || !rule, "a rule is offered once");
   };
   const decideWaiting = () => {
     const thing = one(waitingList(data, now))?.pause;
@@ -792,6 +806,14 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     if (luck < 0.5 && memory) return twice(() => deleteMemory(data, memory.id));
     if (luck < 0.55 && words) return twice(() => deleteOwnWords(data, words.id));
     if (luck < 0.65) return twice(() => markHelped(data, one(CARDS).id, now));
+    if (luck < 0.75) {
+      const plan = { way: one(["donate", "return", null] as const), when: addDays(today(), 2) };
+      const goes = one(["keep", "letGo", "maybe"] as const);
+      const belief = one([...BELIEFS, null]);
+      return twice(() =>
+        saveOneThing(data, { id: input.id, what: text(), goes, plan, belief }, now),
+      );
+    }
     const own = { id: input.id, kind: one(["reframe", "rule"] as const), text: text() };
     twice(() => addOwnWords(data, { ...own, belief: one([...BELIEFS, null]) }, now));
   };
@@ -872,7 +894,16 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
         if (chance(0.3)) twice(() => undoPutAway(data, a, before, now));
       }
       if (a.kind === "endedUp") {
-        twice(() => sayWhereItIs(data, a.pauseId, one(["hasPlace", "leftAgain", "skipped"]), now));
+        twice(() =>
+          chance(0.2)
+            ? notHereYet(data, a.pauseId, now)
+            : sayWhereItIs(
+                data,
+                a.pauseId,
+                one(["hasPlace", "leftAgain", "sendingBack", "skipped"]),
+                now,
+              ),
+        );
         if (chance(0.3)) twice(() => unsayWhereItIs(data, a.pauseId, now));
       }
     }
@@ -1087,6 +1118,13 @@ export function check(data: Data, now: Ms, joined = false) {
   }
 
   // The rest only has to work.
+  const { toDecide, leaving, boxes } = whatsWaiting(data, now);
+  must(
+    toDecide.length === waiting.length &&
+      leaving.length === stillLeaving(data).length &&
+      boxes.length === openMaybeBoxes(data).length,
+    "What's waiting has all of it",
+  );
   [
     needItLess(data, today),
     suggestRoadmapChange(data, today),

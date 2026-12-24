@@ -8,20 +8,20 @@ export function toOptions<V extends string>(labels: Labels<V>) {
 
 /** What the Pause and the Sort session both say about moving, stopping and coming back. */
 export const flowWords = {
-  next: "Next",
+  next: "Continue",
   skip: "Skip",
   /** Asked when an unfinished one was kept. Each flow has its own title for it. */
   resume: {
-    body: "You stopped part of the way through. You can go on from there, or start over.",
-    carryOn: "Go on from there",
+    body: "You stopped part of the way through.",
+    carryOn: "Continue",
     startOver: "Start over",
   },
   /** Asked when they close one before the end. */
   close: {
     title: "Stop here?",
-    body: "If you save it for later, you can go on from the same place.",
+    body: "If you save it for later, it opens at the same place.",
     keep: "Save it for later",
     leave: "Leave without saving",
-    stay: "Keep going",
+    stay: "Continue",
   },
 };

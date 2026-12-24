@@ -6,7 +6,7 @@
  *
  * Leaving it, waiting and taking it are saved by the same code and earn the same (I1, X3).
  */
-import { applyChanges, makeId, put } from "../data";
+import { applyChanges, list, makeId, put } from "../data";
 import { rewardPractice } from "../glade";
 import { isForAnyone, rankReframes } from "../reframes";
 import type { ReframeCard } from "../reframes";
@@ -21,10 +21,12 @@ import type {
   PauseQuestionId,
   PauseRecord,
   Place,
+  Room,
   Route,
 } from "../types";
-import { addsUp, answersOf, PAUSE_QUESTIONS, suggestVerdict } from "./answers";
-import { routeOf } from "./places";
+import { addsUp, allAnswered, answersOf, suggestVerdict } from "./answers";
+import type { Weighed } from "./answers";
+import { isOnline, routeOf } from "./places";
 import { goNext, goTo, stepOf } from "./trail";
 import type { Trail } from "./trail";
 import { canWaitUntil } from "./waiting";
@@ -35,21 +37,29 @@ export * from "./help";
 export * from "./places";
 export * from "./price";
 export * from "./room-for-it";
+export * from "./rule-offer";
 export * from "./waiting";
+export * from "./whats-waiting";
 
 /**
  * "quick" is for someone at a yard sale with one free hand: one question, and then the choice.
- * What it was is asked afterwards. "full" asks a few more, and the answers stand over the choice.
- * "trip" is practice: go, look, leave empty-handed (F10).
+ * What it was is asked afterwards. "full" is "A few more questions": one on each page, and the
+ * answers stand over the choice. "trip" is practice: go, look, leave empty-handed (F10).
  */
 export type PauseLength = "quick" | "full" | "trip";
+
+/** The questions of the longer way, each on a page of its own. */
+export type PauseAsk =
+  | Exclude<PauseQuestionId, "replacesLost">
+  /** With more than one room that is for something: the one it would go in. */
+  | "whichRoom";
 
 export type PauseStep =
   /** Quick only: where it would live. The one question. */
   | "spot"
   /** What it is, and where they are. */
   | "item"
-  | "questions"
+  | PauseAsk
   /** Trips only: where to go, and what to do there. */
   | "trip"
   /** How strong the pull is, and what kind of pull. */
@@ -80,9 +90,13 @@ export interface PauseDraft extends Pick<
   id: Id;
   startedAt: Ms;
   length: PauseLength;
-  /** "I still want it", said over their own answers: the pull itself, and thoughts about it. */
+  /** "Think a bit longer", over their own answers: the pull itself, and thoughts about it. */
   talk: boolean;
   trail: Trail<PauseStep>;
+  /** What the longer way asks. Settled when it begins, so the count of pages holds. */
+  asks: PauseAsk[];
+  /** The room it would go in: what they want that room for is on the page that asks if it helps. */
+  roomId: Id | null;
   /** What is in the price box. It can't be read as a price while `priceUnclear`. */
   priceTyped?: string;
   /** Null until they say. */
@@ -107,6 +121,8 @@ export function newPauseDraft(now: Ms, entropy: string, prefill: PausePrefill = 
     length,
     talk: false,
     trail: [({ quick: "spot", full: "item", trip: "trip" } as const)[length]],
+    asks: length === "full" ? ["whereLive", ...ALWAYS_ASKED] : [],
+    roomId: null,
     item: prefill.item ?? "",
     photoId: prefill.photoId ?? null,
     place: prefill.place ?? null,
@@ -133,8 +149,24 @@ export function newPauseDraft(now: Ms, entropy: string, prefill: PausePrefill = 
 /** Below this pull there is nothing much to ride out. A guess, not tested. */
 export const RIDE_FROM = 3;
 
+/** The third is about money where it costs any: see `asksOf`. */
+const ALWAYS_ASKED: readonly PauseAsk[] = ["alreadyHave", "useSoon", "canPay"];
+
+/** The rooms that are for something, in their own words. */
+const roomsFor = (data: Data): Room[] =>
+  list(data, "rooms").filter((r) => !r.archived && !!r.purpose.trim() && !!r.name.trim());
+
+/** It has a price, or it is where things have one. */
+const costs = ({ place, route, price }: PauseDraft): boolean =>
+  price !== null ||
+  (routeOf({ place, route, price }) === "bought" &&
+    (route === "bought" || place === "shop" || place === "online" || place === "thrift"));
+
+/** The same number of questions whatever they say it is. For a free thing it isn't about money. */
+const asksOf = (draft: PauseDraft): PauseAsk[] =>
+  draft.asks.map((ask) => (ask === "canPay" && !costs(draft) ? "getLater" : ask));
+
 /** The longest way through each part. The count goes by these, so it never grows or shrinks. */
-const FULL: readonly PauseStep[] = ["item", "questions", "choice"];
 const TRIP: readonly PauseStep[] = ["trip", "urge", "ride", "urgeAgain", "choice"];
 const TALK: readonly PauseStep[] = ["urge", "reframes", "ride", "urgeAgain", "choice"];
 
@@ -144,19 +176,25 @@ export function pauseSteps(draft: PauseDraft): PauseStep[] {
     const calm = draft.urgeBefore !== null && draft.urgeBefore < RIDE_FROM;
     return [...TALK.filter((s) => !calm || (s !== "ride" && s !== "urgeAgain")), "done"];
   }
-  return [...(draft.length === "full" ? FULL : (["spot", "choice"] as const)), "done"];
+  if (draft.length === "quick") return ["spot", "choice", "done"];
+  // No room picked, so there is nothing to ask whether it helps with.
+  const asks = asksOf(draft).filter((ask) => ask !== "helpsGoal" || draft.roomId !== null);
+  return ["item", ...asks, "choice", "done"];
 }
 
 export const pauseStep = (draft: PauseDraft): PauseStep => stepOf(draft.trail);
 
 /**
- * "Step 2 of 3". The total stays what it was when a part began: with little pull the last steps are
- * jumped over, and an answer never adds one. Null for the quick way, which is one page and a choice.
+ * "Step 2 of 6". The total stays what it was when it began: a page can be jumped over, and an answer
+ * never adds one. Null for the quick way, which is one page and a choice, and for "Think a bit
+ * longer": a bar that starts again at the beginning would look like losing the way.
  */
 export function pauseProgress(draft: PauseDraft): { at: number; of: number } | null {
-  const steps = draft.length === "trip" ? TRIP : draft.talk ? TALK : FULL;
+  if (draft.length === "quick" || draft.talk) return null;
+  const steps: readonly PauseStep[] =
+    draft.length === "trip" ? TRIP : ["item", ...asksOf(draft), "choice"];
   const at = steps.indexOf(pauseStep(draft)) + 1;
-  return draft.length === "quick" && !draft.talk ? null : at ? { at, of: steps.length } : null;
+  return at ? { at, of: steps.length } : null;
 }
 
 /** Every question can be skipped. The one thing it needs is the choice at the end. */
@@ -183,7 +221,7 @@ export function pauseBack(draft: PauseDraft): PauseDraft {
   if (draft.length === "full" && !rest.length)
     return { ...draft, length: "quick", trail: ["spot"] };
   const trail: Trail<PauseStep> = [first, ...rest.slice(0, -1)];
-  // Back over "I still want it", and then over "Think it through".
+  // Back over "Think a bit longer", and then over "A few more questions".
   const talk = draft.talk && trail.includes("urge");
   const quick = draft.length === "full" && first === "spot" && !trail.includes("item");
   return { ...draft, trail, talk, length: quick ? "quick" : draft.length };
@@ -196,24 +234,34 @@ export const pauseToChoice = (draft: PauseDraft): PauseDraft => ({
 });
 
 /**
- * "Think it through": from quick to full, keeping every answer. With its one question left open,
- * the first page is no part of the way they came, and `questionsLeft` asks it.
+ * "A few more questions": from quick to full, keeping every answer. What they left open on the first
+ * page is asked again, and Back always goes to where they came from.
  */
-export function pauseInFull(draft: PauseDraft): PauseDraft {
+export function pauseInFull(data: Data, draft: PauseDraft): PauseDraft {
   if (draft.length !== "quick") return draft;
-  const said = draft.answers.whereLive !== undefined;
-  return { ...draft, length: "full", trail: said ? goTo(draft.trail, "item") : ["item"] };
+  const rooms = roomsFor(data);
+  const asks: PauseAsk[] = [
+    ...(draft.answers.whereLive === undefined ? (["whereLive"] as const) : []),
+    ...ALWAYS_ASKED,
+    ...(rooms.length > 1 ? (["whichRoom"] as const) : []),
+    ...(rooms.length ? (["helpsGoal"] as const) : []),
+  ];
+  const roomId = rooms.length === 1 ? rooms[0]!.id : null;
+  return { ...draft, length: "full", asks, roomId, trail: goTo(draft.trail, "item") };
 }
 
-/** "I still want it": the pull itself, and then the same choice again. */
+/** The rooms to pick from on the page "whichRoom". */
+export const roomsToPick = roomsFor;
+
+/** "Think a bit longer": the pull itself, and then the same choice again. */
 export const pauseTalk = (draft: PauseDraft): PauseDraft =>
   draft.talk || draft.length === "trip"
     ? draft
     : { ...draft, talk: true, trail: goTo(draft.trail, "urge") };
 
-/** What the page of questions asks: all of them, without the one they answered on the first page. */
-export const questionsLeft = (draft: PauseDraft): PauseQuestionId[] =>
-  PAUSE_QUESTIONS.filter((q) => q !== "whereLive" || draft.trail[0] !== "spot");
+/** They have been here before in this one: what stood over the choice then isn't said twice. */
+export const choseBefore = ({ trail }: Pick<PauseDraft, "trail">): boolean =>
+  trail.filter((step) => step === "choice").length > 1;
 
 /** On a trip there is nothing to wait for: it ends with empty hands or with something in them. */
 export function pauseChoices(draft: PauseDraft): PauseOutcome[] {
@@ -223,16 +271,13 @@ export function pauseChoices(draft: PauseDraft): PauseOutcome[] {
 /* ---------------------------------------------------------- what the app works out */
 
 /**
- * What their answers add up to, to stand over the choice. Null in the quick way, where one answer
- * is all there is, and until there are two clear ones.
+ * Which way their answers lean, to stand over the choice. Null in the quick way, where one answer is
+ * all there is, and until there are two clear ones.
  */
-export function pauseVerdict(draft: PauseDraft): ReturnType<typeof suggestVerdict> | null {
+export function pauseVerdict(draft: PauseDraft): Weighed | null {
   const answers = answersOf(draft);
   return draft.length === "full" && addsUp(answers) ? suggestVerdict(answers) : null;
 }
-
-/** It sounds like a need, by their own answers. It needs no talking out of. */
-export const sureOfIt = (draft: PauseDraft): boolean => pauseVerdict(draft)?.verdict === "needed";
 
 /**
  * Thoughts that fit this thing and this person, best first: show two or three. The order holds
@@ -249,7 +294,8 @@ export function pauseReframes(
     moment: "pause",
     beliefs,
     route: routeOf(draft),
-    reasons: suggestVerdict(answersOf(draft)).reasons,
+    reasons: allAnswered(answersOf(draft)),
+    online: isOnline(data, draft),
     exclude,
   });
   // They gave more than one reason: each is answered once before any of them is answered twice.

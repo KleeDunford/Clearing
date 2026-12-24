@@ -15,7 +15,7 @@ import type {
   WayOut,
 } from "@clearing/core";
 import { learnWords } from "../learn";
-import { noNameAt, waitingWords } from "../pause";
+import { noNameAt, priceLabel, waitingWords } from "../pause";
 import { pileWords, placeName, startedWords, wayPhrase } from "../sort";
 
 type Lines = [string, ...string[]];
@@ -167,10 +167,13 @@ export const today = {
         };
       }
       case "waiting": {
-        const { item, place, noSpot } = action;
+        const { item, place, noSpot, seenOn, price } = action;
         // What stopped them that day is worth more than anything the app could say.
+        // One without a name goes by where it was, and on which day.
+        const where = `${noNameAt(place ?? null)}${seenOn ? ` on ${formatDate(seenOn)}` : ""}.`;
         const known = [
-          item ? "" : `${noNameAt(place ?? null)}.`,
+          item ? "" : where,
+          price ? `It was ${priceLabel(price)}.` : "",
           noSpot ? waitingWords.noSpot : "",
         ];
         return {
@@ -194,6 +197,13 @@ export const today = {
           return {
             title: action.what ? `Has “${action.what}” left?` : "Has it left?",
             detail: "It was going to make room for something you took home.",
+            button: "",
+          };
+        // A thing they took home, and are sending back.
+        if (action.from === "pause")
+          return {
+            title: action.what ? `Is “${action.what}” gone?` : "Is it gone?",
+            detail: wayOut[action.way],
             button: "",
           };
         const box = action.from === "maybeBox";
@@ -256,6 +266,8 @@ export const today = {
   waiting: {
     left: "No, leave it",
     took: "Yes, get it",
+    /** For a thing in an online store. */
+    online: { left: "No, don’t buy it", took: "Yes, buy it" },
     notToday: "Not today",
     gone: waitingWords.gone,
     said: {
@@ -310,14 +322,20 @@ export const today = {
       hasPlace: "It has a place now",
       notYet: "Not yet",
       leftAgain: "It left again",
+      sendingBack: "I’m sending it back",
     } satisfies Record<EndedUp, string>,
+    /** For a thing that comes in the mail, by core's `notHereYet`. */
+    notHere: "It hasn’t come yet",
     skip: "Don’t ask about this",
     said: {
       hasPlace: "Good to know. A thing with a place is easier to find, and to use.",
       notYet: "That’s all right. When you feel like it, pick the spot first and make room there.",
-      leftAgain: "So it came, and it went. It was up to you both times.",
+      leftAgain: "So it came, and it went.",
+      sendingBack:
+        "Clearing asks in a week if it’s gone. The day is under What’s waiting, and you can change it there.",
+      notHere: "That’s fine. Clearing asks again in a week.",
       skipped: "Clearing won’t ask about it again.",
-    } satisfies Record<EndedUp | "skipped", string>,
+    } satisfies Record<EndedUp | "notHere" | "skipped", string>,
   },
 
   /** The rest of a welcome they stopped, and the short questions of the second and third day. */

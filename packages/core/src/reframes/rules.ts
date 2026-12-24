@@ -3,7 +3,7 @@
  * it: "Nothing comes home the day I first see it" is about bringing things in, "The let-go pile
  * leaves on Fridays" is not. The lists are guesses. A rule they fit badly is shown later, or not.
  */
-import type { Data, OwnWords, Place, Route } from "../types";
+import type { Data, OwnWords, Place, Route, RuleOffer } from "../types";
 import { ownRules } from "./notebook";
 
 const COMING_IN =
@@ -43,6 +43,11 @@ export interface RuleWhere {
 }
 
 const namesAPlace = (text: string) => Object.values(PLACES).some((words) => words.test(text));
+
+const AT_NIGHT = /\b(nights?|tonight|midnight|late|evenings?|bed|bedtime|morning)\b/i;
+/** They have a rule about buying online, or about the night. */
+export const speaksOf = (text: string, about: RuleOffer): boolean =>
+  about === "night" ? AT_NIGHT.test(text) : !!PLACES.online?.test(text);
 
 /** How well a rule fits, highest first. 0 is not at all. */
 function fit(text: string, moment: "pause" | "sort", where: RuleWhere | null): number {

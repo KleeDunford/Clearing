@@ -57,12 +57,16 @@ export function promisesDue(data: Data, now: Ms): Due[] {
 function theThing(data: Data, pause: PauseRecord): Promised {
   const item = nameFor(data, pause.item);
   const place = pause.placeSkipped ? null : pause.place;
+  const { discreet } = settingsOf(data);
   return {
     kind: "waiting",
     route: null,
     id: pause.id,
     item,
-    ...(place && !item && !settingsOf(data).discreet ? { place } : null),
+    ...(place && !item && !discreet ? { place } : null),
+    ...(!item && !discreet ? { seenOn: pause.journalDate } : null),
+    ...(pause.price && !discreet ? { price: pause.price } : null),
+    ...(place === "online" ? { online: true } : null),
     ...(pause.answers.whereLive === "no" ? { noSpot: true } : null),
     ...(mayBeGone(place) ? { mayBeGone: true } : null),
   };

@@ -102,6 +102,15 @@ export function answerLeaving(
   return withPlan(data, ref, next, now);
 }
 
+/** Another day, today at the earliest. It goes out and is asked about on that one. */
+export function moveLeaving(data: Data, ref: LeavingRef, when: DateKey, now: Ms): Change[] {
+  const plan = leavingPlanOf(data, ref);
+  const today = journalDateFor(now);
+  if (!plan) return [];
+  const { notToday: _said, ...rest } = plan;
+  return withPlan(data, ref, { ...rest, when: when < today ? today : when }, now);
+}
+
 /** Takes the last answer back. `before` is the plan as it was; whatever else has changed since stays. */
 export const undoLeaving = (
   data: Data,

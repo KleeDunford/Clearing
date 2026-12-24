@@ -47,8 +47,8 @@ export const tools: {
         {
           route: "/pause/waiting",
           spot: "priceTag",
-          title: "Things you’re waiting on",
-          detail: "With the day each comes up",
+          title: "What’s waiting",
+          detail: "To decide, or on its way out",
         },
         {
           route: "/maybe",

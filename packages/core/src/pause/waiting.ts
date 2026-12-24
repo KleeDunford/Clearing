@@ -3,7 +3,7 @@ import { list, put } from "../data";
 import { addDays, DAY_CUTOFF_HOUR, HOUR_MS, isDateKey, journalDateFor } from "../time";
 import { eveningStarts } from "../today/evening";
 import type { Change, Data, DateKey, Id, Ms, PauseRecord, Place } from "../types";
-import { answersOf, suggestVerdict } from "./answers";
+import { allAnswered, answersOf } from "./answers";
 import type { VerdictReason } from "./answers";
 import { keepDay } from "./decided";
 import { asksRoute, routeOf } from "./places";
@@ -93,7 +93,7 @@ export function waitingList(data: Data, now: Ms): WaitingThing[] {
 
 /** What they said themselves on the day, to say back when it comes up: codes, and their own words. */
 export function saidThen(pause: PauseRecord): { reasons: VerdictReason[]; words: string } {
-  return { reasons: suggestVerdict(answersOf(pause)).reasons, words: pause.messageToSelf.trim() };
+  return { reasons: allAnswered(answersOf(pause)), words: pause.messageToSelf.trim() };
 }
 
 /** Its name, or where it was. For one they put on the list in a hurry, and for a slip. */

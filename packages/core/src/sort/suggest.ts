@@ -67,7 +67,10 @@ export interface SortSuggestion {
 }
 
 export function suggestSession(data: Data, now: Ms): SortSuggestion {
-  const sessions = list(data, "sorts").reverse();
+  // One thing they were stuck on took no time, and says nothing about how long a sort can be.
+  const sessions = list(data, "sorts")
+    .filter((s) => s.plannedMinutes > 0)
+    .reverse();
   const last = sessions[0];
   if (!last) return { minutes: FIRST_TRY_MINUTES, reason: "first" };
 

@@ -30,6 +30,7 @@ import type {
   RoomKind,
   RoomStep,
   Route,
+  RuleOffer,
   Safety,
   SafetyAnswer,
   SafetyItem,
@@ -98,6 +99,8 @@ const belief = word<Belief>({
   responsibility: true,
   deal: true,
   repair: true,
+  paid: true,
+  notMine: true,
 });
 const route = word<Route>({ bought: true, free: true, gift: true, found: true });
 const place = word<Place>({
@@ -161,6 +164,7 @@ const pauseQuestion = word<PauseQuestionId>({
   whereLive: true,
   getLater: true,
   helpsGoal: true,
+  canPay: true,
   replacesLost: true,
 });
 const pauseAnswer = word<PauseAnswer>({ yes: true, no: true, unsure: true });
@@ -234,6 +238,7 @@ const SHAPES: { [C in Checked]: Check } = {
     settled: optional(list(habit)),
     helped: optional(list(ref)),
     patternsShown: optional(list(ref)),
+    ruleOffered: optional(word<RuleOffer>({ online: true, night: true })),
     asked: optional(map(word<LaterQuestions>({ habits: true, home: true }), day)),
     pastVisits: optional(list(shape<PastVisit>({ on: day, together: text, note: text }))),
     theirTown: optional(shape({ police: text, fire: text })),
@@ -296,8 +301,20 @@ const SHAPES: { [C in Checked]: Check } = {
     waitResult: maybe(word({ left: true, took: true })),
     practiceTrip: flag,
     letGoWhat: optional(text),
-    letGoPlan: optional(maybe(shape<LeavingPlan>({ ...plan, way: (v) => v === null }))),
-    endedUp: optional(word({ hasPlace: true, notYet: true, leftAgain: true, skipped: true })),
+    // What makes room for it goes some way nobody asks about. The thing itself goes back.
+    letGoPlan: optional(
+      maybe(shape<LeavingPlan>({ ...plan, way: (v) => v === null || v === "return" })),
+    ),
+    endedUp: optional(
+      word<NonNullable<PauseRecord["endedUp"]>>({
+        hasPlace: true,
+        notYet: true,
+        leftAgain: true,
+        sendingBack: true,
+        skipped: true,
+      }),
+    ),
+    askWhereOn: optional(day),
     decidedOn: optional(day),
   }),
   sorts: shape<SortSession>({

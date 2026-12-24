@@ -3,7 +3,7 @@
  * are in `lines.ts`: pick one with `lineInTurn` from core. No day's words are warmer than another's.
  */
 import type { Feeling, Reflection, Route, WentOut } from "@clearing/core";
-import { beliefLabels } from "../reframes";
+import { dayBeliefs } from "../reframes";
 import { pileWords } from "../sort";
 import { closingLines, thoughtQuestions, thoughtsToRead } from "./lines";
 
@@ -151,7 +151,7 @@ export const reflect = {
     /** The four kinds of reason. Hidden until `beliefsIntroduced` says so. */
     reasons: {
       title: "If deciding was hard, what made it hard?",
-      options: beliefLabels,
+      options: dayBeliefs,
       /** When some are ticked already. */
       filled: "The ticks are what you said earlier.",
     },
