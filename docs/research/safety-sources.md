@@ -1,6 +1,6 @@
 # Safety check: where the facts come from
 
-Written 2026-12-23 for the safety check (S9, X1) and the first room steps. The words are in `packages/content/src/safety/index.ts` and `packages/content/src/rooms/index.ts`; change them and this file together.
+Written 2026-12-23 for the safety check (S9, X1) and the first room steps. The words are in `packages/content/src/safety/index.ts`, `packages/content/src/safety/letter.ts` and `packages/content/src/rooms/index.ts`; change them and this file together.
 
 The pages for someone who visits (`/share/home`) tell the same facts to a helper. Their words are in `packages/content/src/supporter/home.ts`, and `/help?need=cantWait` is in `packages/content/src/help/cant-wait.ts`. A fact goes into the safety check first.
 
@@ -65,6 +65,20 @@ Read on 2026-12-23. Some pages came from a stored copy; one that was more than a
 | `housing`  | SS19, SS20, SS21                  |
 | `found`    | SS24 to SS32                      |
 
+## A letter about your home
+
+The page `/safety/letter` (words in `packages/content/src/safety/letter.ts`). **A housing lawyer needs to read it before launch**, with the note at "Asking for more time" in `verification-2026-12.md`.
+
+| What the page says                                                                                                | From                                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Court: call the clerk, ask how long you have to answer and if there is a court date; answer in time               | SS19                                                                                                                                |
+| Court: ask for free legal help soon. You "may qualify"                                                            | SS19: free legal aid goes by income                                                                                                 |
+| Not sure who it's from: a housing counselor can say what it means, often free                                     | SS19                                                                                                                                |
+| "If a health condition makes this hard, the law may give you the right to ask for more time", also in an eviction | SS20, SS21. The condition comes first, "may" stays, and the page doesn't name a condition. Help says that hoarding can count as one |
+| Ask in writing, and keep a copy                                                                                   | SS20: writing isn't required, and it gives a record                                                                                 |
+
+Our own judgment: "You can ask for more time" as the first line (anyone can ask; the page doesn't say that the answer is yes), a landlord's or a city's letter answered with a short note, calling the number on a city's letter first, somebody beside you on the day, the safety list as something to show, and the order of the steps. No step about a court is shown for a letter that isn't from one.
+
 ## Our own judgment, not from a source
 
 These are common sense for an older person working alone, chosen to be the safer option. Someone who does this work, such as a fire inspector or an occupational therapist, needs to read them before launch.
@@ -72,7 +86,7 @@ These are common sense for an older person working alone, chosen to be the safer
 - Never climb on a pile or lean on one; take things from the top; leave anything heavy or above shoulder height for when someone is there.
 - Answer a landlord's or the city's letter with a short note.
 - Clear stairs from the bottom up, and sit down to do it if that is steadier.
-- For a path that is blocked, moving things to one side or into another room is enough, and boxes can stay closed.
+- For a path that is blocked, moving what is yours to one side is enough, and boxes can stay closed. Ask first about anything that isn't yours. Nothing goes into another room: that is how the next path gets blocked.
 - Clear a doorway's width in front of a door, and a path wide enough to walk without turning sideways.
 - 3 feet is "about one big step".
 - Let a space heater or a fire cool before moving things near it.

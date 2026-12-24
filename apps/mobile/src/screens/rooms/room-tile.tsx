@@ -44,6 +44,8 @@ export function RoomTile({
       </View>
       <T as="label" center style={styles.name}>
         {name}
+        {/* With something after it, "room" may stand on a line by itself: a tile can be that narrow. */}
+        {""}
       </T>
       {on ? (
         <View style={styles.tick}>
