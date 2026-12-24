@@ -119,7 +119,9 @@ function kindsOf(data: Data, today: DateKey): Found[][] {
 export function findings(data: Data, today: DateKey): Finding[] {
   const all = inTurn(kindsOf(data, today));
   const even = (f: Finding) =>
-    f.code === "noLonger" || (f.code === "feeling" && f.compared !== "more");
+    f.code === "noLonger" ||
+    f.code === "bothWays" ||
+    (f.code === "feeling" && f.compared !== "more");
   return [...all.filter((f) => !even(f)), ...all.filter(even)];
 }
 

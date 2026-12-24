@@ -143,7 +143,7 @@ const capital = (words: string) => `${words.charAt(0).toUpperCase()}${words.slic
 const TIMES = {
   felt: "you said how it felt",
   guess: "you made a guess and said how it felt",
-  end: "you said how it felt, and how it was at the end",
+  end: "you said how it felt and how it ended",
 };
 /** "The last 3 times …, …" when it was every time, and otherwise "…, 5 of the last 6 times …". */
 const often = (times: number, of: number, which: string, what: string) =>

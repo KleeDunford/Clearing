@@ -1,6 +1,7 @@
 import { checkInWords } from "@clearing/content/check-in";
 import {
   CHECK_IN_QUESTIONS,
+  checkInAlso,
   checkInChanges,
   checkInDueOn,
   checkInsOf,
@@ -79,7 +80,7 @@ export function PastChecks({
             <Changes {...changed} since={since} />
           </Folded>
         ) : null}
-        <Also data={data} today={today} Part={Folded} />
+        <Also also={checkInAlso(data)} today={today} Part={Folded} />
         {trend.ready && <Questions trend={trend} today={today} />}
       </Sections>
     </Screen>

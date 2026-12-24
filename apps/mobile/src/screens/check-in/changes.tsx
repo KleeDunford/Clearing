@@ -1,6 +1,5 @@
 import { checkInWords } from "@clearing/content/check-in";
-import { checkInAlso } from "@clearing/core";
-import type { CheckInAnswerChange, checkInChanges, Data, DateKey } from "@clearing/core";
+import type { CheckInAnswerChange, CheckInSays, DateKey } from "@clearing/core";
 import type { ComponentType, ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { List, Section, Sections, T } from "@/components";
@@ -9,7 +8,7 @@ import { dayName, monthName } from "../patterns/dates";
 
 const { changed: words, questions } = checkInWords;
 
-export type Changed = NonNullable<ReturnType<typeof checkInChanges>>;
+export type Changed = CheckInSays["changed"];
 
 /**
  * What they said then and what they say now, question by question. Their own sentences say how much,
@@ -34,23 +33,32 @@ export function Changes({ questions: all, since }: Changed & { since: string }) 
 
 /** What else moved, a sentence each: since the last time, when that wasn't long ago, and the first. */
 export function Also({
-  data,
+  also,
   today,
   Part = Section,
 }: {
-  data: Data;
+  also: CheckInSays["also"];
   today: DateKey;
   Part?: ComponentType<{ title: string; children: ReactNode }>;
 }) {
-  return checkInAlso(data).map(({ since, questions: moved }) => (
-    <Part key={since} title={words.title(dayName(since, today))}>
-      {moved.map(({ id, change }) =>
-        change === "same" ? null : (
-          <T key={id}>{questions[id].change[change](monthName(since, today))}</T>
-        ),
-      )}
+  return also.map((part) => (
+    <Part key={part.since} title={words.title(dayName(part.since, today))}>
+      <Sentences {...part} today={today} />
     </Part>
   ));
+}
+
+/** "You have more room to live in than in December." */
+export function Sentences({
+  since,
+  questions: moved,
+  today,
+}: CheckInSays["also"][number] & { today: DateKey }) {
+  return moved.map(({ id, change }) =>
+    change === "same" ? null : (
+      <T key={id}>{questions[id].change[change](monthName(since, today))}</T>
+    ),
+  );
 }
 
 function Moved({

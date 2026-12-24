@@ -71,7 +71,15 @@ export function FindingRow({ finding }: { finding: Finding }) {
     <View ref={all} role="listitem" style={{ borderBottomWidth: 1, borderBottomColor: color.line }}>
       <LinkRow
         first
-        {...(art === "glass" ? { art: <Glass level={6} height={row} /> } : { spot: art })}
+        {...(art === "glass"
+          ? {
+              art: (
+                <View style={[styles.glass, { width: row }]}>
+                  <Glass level={6} height={row} />
+                </View>
+              ),
+            }
+          : { spot: art })}
         title={words.topic(finding)}
         detail={saying(data, finding)}
         right={open ? "chevron-up" : "chevron-down"}
@@ -260,6 +268,8 @@ function Days<K extends string | number>({
 
 const styles = StyleSheet.create({
   open: { gap: space.l },
+  // As wide as the drawings of the other rows, so that all the words begin on one line.
+  glass: { alignItems: "center" },
   rule: { gap: space.xs },
   inside: { gap: space.l, paddingTop: gap.under, paddingBottom: space.xl },
 });

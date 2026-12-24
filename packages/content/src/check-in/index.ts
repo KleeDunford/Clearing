@@ -104,7 +104,7 @@ export const checkInWords = {
   due: { title: TITLE, detail: "Five questions, about two minutes" },
   intro: {
     title: TITLE,
-    body: "Five questions about the past month. There are no right answers, and there is no score.",
+    body: "Five questions about the past month. It takes about two minutes.",
     stop: "You can stop at any time and come back to it.",
     button: "Start",
   },
@@ -123,8 +123,7 @@ export const checkInWords = {
   },
   saved: {
     title: "Saved",
-    first:
-      "This is your starting point. The next one is offered in about a month, and then you can see what has changed.",
+    first: "This is your starting point.",
     /** Two in a few days say nothing about a month. */
     later: "Your answers are kept here.",
     seeAll: "See all your checks",
@@ -134,8 +133,8 @@ export const checkInWords = {
   help: {
     title: "You don’t have to carry this alone",
     distress: "Your answers say this has been heavy lately. Talking to someone can help.",
-    life: "Your answers say daily life has been hard. There are people who help with this at home.",
-    both: "Your answers say this has been heavy, and daily life has been hard. There are people who help with both.",
+    life: "Your answers say your things got in the way of daily life. There are people who help with this at home.",
+    both: "Your answers say this has been heavy, and your things got in the way of daily life. There are people who help with both.",
     button: "See who can help",
   },
   /**
@@ -151,8 +150,7 @@ export const checkInWords = {
     then: "Then",
     now: "Now",
     /** When every answer is the same. */
-    none: (since: string) =>
-      `You gave the same five answers as on ${since}. Holding steady counts.`,
+    none: (since: string) => `You gave the same five answers as on ${since}.`,
     /** On a habit they once called settled, under its name. It leads to the roadmap. */
     again: "You called this one settled. You can take it up again.",
     /** Under what got harder. */
@@ -171,8 +169,8 @@ export const checkInWords = {
   past: {
     /** Read out, for the list of them. */
     title: "Your checks",
-    /** `on` is a date, "June 3". */
-    next: (on: string) => `The next one is offered around ${on}.`,
+    /** The one line about the next one, wherever it is said. `on` is a date, "June 3". */
+    next: (on: string) => `The next one is around ${on}.`,
     again: "Do a check now",
     change: "Change these answers",
   },

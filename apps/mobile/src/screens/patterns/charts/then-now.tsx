@@ -63,6 +63,6 @@ function Said({ when, use, now }: { when: string; use: RoomUse; now?: boolean })
 const styles = StyleSheet.create({
   room: { flexDirection: "row", alignItems: "center", gap: space.m, paddingVertical: space.m },
   words: { flex: 1, gap: 2 },
-  said: { flexDirection: "row", alignItems: "center", gap: space.s },
+  said: { flexDirection: "row", alignItems: "baseline", gap: space.s },
   answer: { flex: 1 },
 });

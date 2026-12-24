@@ -118,7 +118,7 @@ function wrong(f: Finding, data: Data, today: DateKey): string | null {
       const sorts = list(data, "sorts").filter((s) => s.peak !== null);
       const last = sorts.slice(-f.sessions.length).map((s) => s.id);
       const same = last.join() === f.sessions.map((s) => s.id).join();
-      const someLeftOut = /you made a guess and|and how it was at the end/.test(said);
+      const someLeftOut = /you made a guess and|and how it ended/.test(said);
       if (same === someLeftOut) return no("doesn’t say which times");
       const fits = f.sessions.map((s) =>
         "guess" in s ? Math.sign(s.guess - s.peak) : Math.sign(s.peak - s.end),

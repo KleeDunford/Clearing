@@ -3,6 +3,7 @@ import {
   checkInChanges,
   checkInDue,
   checkInTrend,
+  checkInSays,
   checkInWorry,
   saveCheckIn,
   settledButHarder,
@@ -128,6 +129,26 @@ test("Help is pointed to when it is hard now, or clearly harder than before", ()
     "distress",
   ]);
   expect(checkInWorry(months([0, 0, 0, 3, 4], [0, 0, 0, 1, 1]))).toEqual([]);
+  // One step up to "heavy on some days" is enough. One to "a little heavy now and then" isn't.
+  expect(checkInWorry(months([0, 0, 0, 1, 0], [0, 0, 0, 2, 0]))).toEqual(["distress"]);
+  expect(checkInWorry(months([0, 0, 0, 0, 0], [0, 0, 0, 1, 1]))).toEqual([]);
+});
+
+test("in a heavier month, what is better since the start comes first, and nothing is said twice", () => {
+  const ids = (part: { questions: { id: string }[] } | null) => part?.questions.map((q) => q.id);
+  expect(checkInSays(months([3, 3, 2, 1, 2]))).toBeNull();
+  // June: better since December, and letting go and her mind are heavier than in January.
+  const june = checkInSays(months([3, 3, 2, 1, 2], [1, 2, 1, 1, 2], [1, 3, 1, 2, 2]))!;
+  expect(ids(june.better)).toEqual(["space", "bringingIn"]);
+  expect(june.also).toEqual([]);
+  // A month when nothing got harder stays in its own order.
+  const good = checkInSays(months([3, 3, 2, 1, 2], [2, 2, 1, 1, 2], [1, 2, 1, 1, 2]))!;
+  expect(good.better).toBeNull();
+  expect(good.also.map(ids)).toEqual([["space", "lettingGo", "bringingIn"]]);
+  // Harder since the start, and not since the last time: that is said too.
+  const mixed = checkInSays(months([3, 1, 2, 1, 2], [1, 3, 1, 1, 2], [1, 3, 1, 2, 2]))!;
+  expect(ids(mixed.better)).toEqual(["space", "bringingIn"]);
+  expect(mixed.also.map(ids)).toEqual([["lettingGo"]]);
 });
 
 test("offered four weeks after the start and every four weeks; a second go replaces the day", () => {
