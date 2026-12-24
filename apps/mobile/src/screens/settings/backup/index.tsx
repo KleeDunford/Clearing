@@ -83,10 +83,13 @@ function CantOpen({ started }: { started: boolean }) {
 function Save() {
   const data = useData();
   const { backedUpAt } = settingsOf(data);
+  const { audience, roadmap } = profileOf(data);
+  // A helper can't add photos, but may have some from when they used Clearing for themselves.
+  const theirs = audience === "supporter" && !roadmap.length;
   const { state, save } = useSaveFile();
   const { save: text } = words;
   return (
-    <Section title={text.heading} note={text.body[profileOf(data).audience]}>
+    <Section title={text.heading} note={text.body[theirs ? "supporter" : "me"]}>
       <Button
         icon="download"
         label={text.button}

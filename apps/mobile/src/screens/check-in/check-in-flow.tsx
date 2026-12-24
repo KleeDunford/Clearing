@@ -152,7 +152,7 @@ export function CheckInFlow({
   };
 
   if (step === "note") {
-    const { title, label, button } = checkInWords.note;
+    const { title, button } = checkInWords.note;
     const save = () => {
       // Every answer is in it by now.
       if (changing) return onPast();
@@ -165,7 +165,8 @@ export function CheckInFlow({
     return (
       <Flow {...place} title={title} next={{ label: button, onPress: save }}>
         <Field
-          label={label}
+          label={title}
+          asked
           multiline
           value={note}
           onChangeText={(text) => change({ ...draft, note: text }, true)}

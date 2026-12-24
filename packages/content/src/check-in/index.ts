@@ -119,7 +119,6 @@ export const checkInWords = {
   needs: "Pick the one that comes closest.",
   note: {
     title: "Anything you want to remember about this month?",
-    label: "A few words",
     button: "Save",
   },
   saved: {
@@ -170,6 +169,7 @@ export const checkInWords = {
   },
   /** Every check, to read again. */
   past: {
+    /** Read out, for the list of them. */
     title: "Your checks",
     /** `on` is a date, "June 3". */
     next: (on: string) => `The next one is offered around ${on}.`,

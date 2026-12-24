@@ -1,6 +1,6 @@
 import { clockLabel, reminders as words } from "@clearing/content/settings";
 import { StyleSheet, View } from "react-native";
-import { chosenLook, Icon, T, Tap, Tick, useGroupKeys } from "@/components";
+import { chosenLook, Icon, T, Tap, Tick, useGroupKeys, useHeardOnce } from "@/components";
 import { radius, space, type, useTheme } from "@/theme";
 
 const DAY = 24 * 60;
@@ -16,6 +16,7 @@ export function addMinutes(time: string, minutes: number): string {
 /** Big buttons an hour or a quarter of an hour at a time. Nothing to drag, spin or type. */
 export function TimePicker({ time, onChange }: { time: string; onChange: (time: string) => void }) {
   const { color } = useTheme();
+  const clock = useHeardOnce();
   const halves = useGroupKeys();
   const afternoon = time >= "12:00";
   const [hour = "", minutes = ""] = clockLabel(time).split(/[: ]/);
@@ -24,6 +25,7 @@ export function TimePicker({ time, onChange }: { time: string; onChange: (time: 
     <View style={styles.wrap}>
       <T as="label">{words.time.label}</T>
       <View
+        ref={clock}
         role="group"
         accessibilityLabel={words.time.label}
         style={[styles.clock, { backgroundColor: color.card, borderColor: color.line }]}

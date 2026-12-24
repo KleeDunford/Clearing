@@ -42,7 +42,7 @@ it("keeps the place of someone who stops, and saves all five answers at the end"
   await answer("bringingIn", 0);
   await answer("distress", 4);
   await answer("life", 0);
-  await fireEvent.changeText(screen.getByLabelText(words.note.label), " Ruth came. ");
+  await fireEvent.changeText(screen.getByLabelText(words.note.title), " Ruth came. ");
   await press(words.note.button);
 
   expect(store.getData().checkIns["2027-06-19"]).toMatchObject({
@@ -66,8 +66,10 @@ it("shows from the second check on what they said then and now, better or worse"
   const is = { ...was, space: 2, distress: 2 } as const;
   await commit(saveCheckIn(store.getData(), { answers: is, note: "" }, now));
 
+  // The checks come first, and what has changed is folded away under them.
   await render(<CheckInScreen />);
-  screen.getByText(words.changed.title("May 22"));
+  screen.getByText("June 19");
+  await press(words.changed.title("May 22"));
   for (const said of [
     words.questions.space.answers[3],
     words.questions.space.answers[2],
@@ -103,5 +105,5 @@ it("changes the check they saved, also the next day, and always leads to all of 
   await render(<CheckInScreen />);
   screen.getByText(words.resume.carryOn);
   await press(words.saved.seeAll);
-  screen.getByText(words.past.title);
+  screen.getByLabelText(words.past.title);
 });

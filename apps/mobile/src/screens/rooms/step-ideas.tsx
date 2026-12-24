@@ -1,6 +1,6 @@
 import { roomWords } from "@clearing/content/rooms";
 import { StyleSheet, View } from "react-native";
-import { chosenLook, Icon, say, T, Tap } from "@/components";
+import { chosenLook, Icon, say, T, Tap, useGroupKeys } from "@/components";
 import { radius, size, space, useTheme } from "@/theme";
 
 /**
@@ -21,8 +21,9 @@ export function StepIdeas({
 }) {
   const { color, textScale } = useTheme();
   const words = roomWords.room.addStep;
+  const group = useGroupKeys();
   return (
-    <View role="group" accessibilityLabel={label}>
+    <View ref={group} role="group" accessibilityLabel={label}>
       {steps.map((step, i) => {
         const on = added.includes(step);
         return (

@@ -77,7 +77,7 @@ export const backup = {
         has.hopes && "Your hopes, and your habits in the order you gave them",
         has.visitPage && "Your page for a visit, and the numbers you saved for their town",
         has.lookBacks && count(has.lookBacks, "evening look-back", "evening look-backs"),
-        has.practice && count(has.practice, "Pause or sort", "Pauses and sorts"),
+        has.practice && "What tempted you, and what you sorted",
         has.maybeBoxes && count(has.maybeBoxes, "Maybe box", "Maybe boxes"),
         has.rooms &&
           `${count(has.rooms, "room", "rooms")}, with the steps and what you said about ${has.rooms === 1 ? "it" : "them"}`,
