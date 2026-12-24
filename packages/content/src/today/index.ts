@@ -231,7 +231,7 @@ export const today = {
       case "backup":
         return {
           title: "Save a backup file",
-          detail: "Some browsers clear what a site keeps. A file of your own is safe from that.",
+          detail: "Some browsers clear what a site keeps.",
           button: "Save a backup file",
         };
       // Its words come from the question it holds: see `offer`.
@@ -241,7 +241,7 @@ export const today = {
         return action.until === "tomorrow"
           ? {
               title: "Done for today",
-              detail: "There’s nothing else you need to do. Rest counts too.",
+              detail: "Rest counts too.",
               button: "",
             }
           : {
