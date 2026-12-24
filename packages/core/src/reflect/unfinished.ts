@@ -13,7 +13,6 @@ import { isEvening } from "../today";
 import type { Change, Data, DateKey, Ms } from "../types";
 import {
   blankDay,
-  canReflectOn,
   draftReflection,
   isForAnother,
   isShort,

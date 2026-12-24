@@ -86,7 +86,8 @@ export const history = {
     /** `feelings` are the words from the look-back: "You felt tired and proud." */
     felt: (feelings: string[]) => `You felt ${joined(feelings.map((f) => f.toLowerCase()))}.`,
     reasons: "What made it hard",
-    thought: "Your kinder thought",
+    /** Over a thought whose question isn't known. The others have the question they answer. */
+    thought: "Your thought",
   },
 
   /** Their own words, on any day. What came in and went out on a closed day stays to read. */

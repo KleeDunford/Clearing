@@ -53,7 +53,9 @@ test("on 200 days, no line names a feeling they didn't pick, or a hard day they 
     }
     for (const line of [...thoughtQuestions(day), ...thoughtsToRead]) {
       expect(line).not.toMatch(NEVER);
-      expect(line).not.toMatch(/(?<!if |when )you(’re| are| feel| were) (sad|angry|asham|tired|anx)/i);
+      expect(line).not.toMatch(
+        /(?<!if |when )you(’re| are| feel| were) (sad|angry|asham|tired|anx)/i,
+      );
     }
     if (!day.feelings.length) expect(thoughtQuestions(day).join()).not.toMatch(/you felt/);
   }

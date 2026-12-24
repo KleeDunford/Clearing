@@ -1,13 +1,15 @@
+import { history } from "@clearing/content/history";
 import { notebookWords } from "@clearing/content/notebook";
 import { reflect } from "@clearing/content/reflect";
-import { formatDate, ownWordsOn } from "@clearing/core";
+import { formatDate, ownWordsOn, saysQuiet } from "@clearing/core";
 import type { Reflection } from "@clearing/core";
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { spoken, T, Tap, Taped, Written } from "@/components";
 import { Weather } from "@/components/art";
 import { useData } from "@/data";
 import { space } from "@/theme";
-import { Facts, factsHeard, factsOf } from "./facts";
+import { Facts, factsHeard, factsOf, feltLine, inList } from "./facts";
 
 /**
  * A day as a piece of paper taped into the notebook: the date, the weather, and their sentence the
@@ -24,19 +26,13 @@ export function DayPaper({
   onPress?: () => void;
 }) {
   const data = useData();
+  const facts = inList(data, day);
   const own = covered ? "" : ownWordsOn(day);
-  const facts = factsOf(data, day);
   const hidden = covered && (day.learned || day.reframe) ? notebookWords.covered : null;
   const weather = day.dayRating ? reflect.day.ratings[day.dayRating] : null;
   const date = formatDate(day.id);
   const paper = (
-    <Taped tilt={-1} style={styles.paper}>
-      <View style={styles.head}>
-        <T as="small" tone="inkSoft" style={styles.date}>
-          {date}
-        </T>
-        {day.dayRating ? <Weather day={day.dayRating} size={48} /> : null}
-      </View>
+    <Paper head={date} rating={day.dayRating}>
       {own ? (
         <Written ruled numberOfLines={LINES}>
           {own}
@@ -46,7 +42,7 @@ export function DayPaper({
       ) : (
         <Facts {...facts} />
       )}
-    </Taped>
+    </Paper>
   );
   if (!onPress) return paper;
   const heard = own ? [own] : hidden ? [hidden] : factsHeard(facts);
@@ -54,6 +50,54 @@ export function DayPaper({
     <Tap onPress={onPress} accessibilityLabel={spoken(date, weather, ...heard)}>
       {paper}
     </Tap>
+  );
+}
+
+/**
+ * The same paper at the end of the evening, whole: every word of theirs first, as they have written
+ * it, and then the rest of the day. The title over it has the date.
+ */
+export function WholeDay({ day }: { day: Reflection }) {
+  const facts = factsOf(useData(), day);
+  const lines = [feltLine(day), ...facts.lines].filter(Boolean);
+  const empty = !day.learned && !day.reframe && !lines.length && saysQuiet(day);
+  return (
+    <Paper head={day.dayRating && reflect.day.ratings[day.dayRating]} rating={day.dayRating}>
+      {day.learned ? <Written ruled>{day.learned}</Written> : null}
+      {day.reframe ? (
+        <View>
+          <T as="small" tone="inkSoft">
+            {day.question ?? history.day.thought}
+          </T>
+          <Written ruled>{day.reframe}</Written>
+        </View>
+      ) : null}
+      <Facts {...facts} lines={empty ? [history.quiet] : lines} />
+    </Paper>
+  );
+}
+
+function Paper({
+  head,
+  rating,
+  children,
+}: {
+  head: string | null;
+  rating: Reflection["dayRating"];
+  children: ReactNode;
+}) {
+  return (
+    <Taped tilt={-1} style={styles.paper}>
+      {head ? (
+        <View style={styles.head}>
+          <T as="small" tone="inkSoft" style={styles.date}>
+            {head}
+          </T>
+          {rating ? <Weather day={rating} size={48} /> : null}
+        </View>
+      ) : null}
+      {children}
+    </Taped>
   );
 }
 

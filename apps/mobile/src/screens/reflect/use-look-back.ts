@@ -1,13 +1,17 @@
+import { reflect } from "@clearing/content/reflect";
 import {
   canReflectOn,
   draftReflection,
   isQuiet,
   joinDay,
   keepUnfinished,
+  lineInTurn,
+  lookBackFor,
   openLookBack,
+  pastThought,
   reflectSteps,
   saveReflection,
-  settingsOf,
+  thoughtKey,
   unfinishedDay,
 } from "@clearing/core";
 import type { Data, DateKey, ReflectionDraft, ReflectStep } from "@clearing/core";
@@ -24,35 +28,44 @@ const wordsOf = (day: ReflectionDraft) =>
     ),
     [day.pauseIds, day.sortIds, day.boxIds ?? [], day.feelings, day.beliefs],
     [day.urgesRidden, day.dayRating, day.learned, day.reframe, !!day.keepThought],
+    (day.arrived ?? []).map(({ id }) => id),
   ]);
 
 /**
- * Everything one evening's look-back remembers while it is being written. It is kept a moment after
- * each change, as an unfinished day (core's reflect/unfinished), so no way of leaving loses a word.
- * The same day can be open in another tab: what is written there is joined to it, never replaced.
+ * Everything one evening's look-back remembers while it is being written. Every letter is kept as it
+ * is typed, before anything else can happen: as an unfinished day (core's reflect/unfinished) until
+ * the day is saved, and from then on in the day itself. So no way of leaving loses a word, and
+ * nothing is asked on the way out. The same day can be open in another tab: what is written there is
+ * joined to it, never replaced.
  */
 export function useLookBack(date: DateKey) {
   const data = useData();
-  const short = settingsOf(data).shortLookBack;
-  const [opened] = useState(() => openLookBack(store.getData(), date, now()));
-  const [draft, setDraft] = useState(opened.draft);
+  /** Everything as it was when they opened the day, and the day itself. */
+  const [start] = useState(() => {
+    const all = store.getData();
+    return { all, past: pastThought(all, date), ...openLookBack(all, date, now()) };
+  });
+  const [draft, setDraft] = useState(start.draft);
   /** The day as it is on record, or as the app filled it in: leaving loses nothing beyond this. */
-  const [base, setBase] = useState(opened.base);
-  const [stepped, setStep] = useState<ReflectStep | "done">(opened.step);
-  const [seen, setSeen] = useState(opened.seen);
+  const base = useRef(start.base);
+  const [stepped, setStep] = useState<ReflectStep | "done">(start.step);
+  const [seen, setSeen] = useState(start.seen);
   /** Everything as it was before the first save, to tell what that save brought. */
   const [before, setBefore] = useState<Data | null>(null);
   const [quiet, setQuiet] = useState(false);
+  /** Written another time, and here again: until they go to another page. */
+  const [back, setBack] = useState(() => wordsOf(start.draft) !== wordsOf(start.base));
 
-  const steps = reflectSteps(draft, { quiet, short });
+  const steps = reflectSteps(draft, { quiet, ...lookBackFor(data) });
   // A step can go away while they are on it: another tab says it was a hard day.
   const gone = stepped !== "done" && !steps.includes(stepped);
   const step = gone ? steps.at(-1)! : stepped;
   const at = step === "done" ? steps.length : steps.indexOf(step);
-  const changed = wordsOf(draft) !== wordsOf(base);
   const savedQuiet = quiet && isQuiet(draft);
+  const saved = data.reflections[date];
 
   const goTo = (next: ReflectStep | "done") => {
+    setBack(false);
     setStep(next);
     if (next !== "done" && !seen.includes(next)) setSeen([...seen, next]);
   };
@@ -64,52 +77,50 @@ export function useLookBack(date: DateKey) {
     return lastOpen.current;
   };
 
-  const save = (next: ReflectionDraft) => {
-    const from = store.getData();
-    const time = openTime();
-    if (!before) setBefore(from);
-    void commit([
-      ...saveReflection(from, next, time, { base, seen }),
-      ...keepUnfinished(from, date, null, time),
-    ]);
-    const record = store.getData().reflections[date] ?? next;
-    common.current = null;
-    setBase(record);
-    return record;
-  };
-
   /** What this tab last put in the unfinished day, or found there. */
   const common = useRef<ReflectionDraft | null>(
     unfinishedDay(store.getData(), date)?.draft ?? null,
   );
-  const discarded = useRef(false);
-  const keep = useEffectEvent(() => {
-    if (discarded.current || step === "done") return;
-    // The one tap has saved this day, so what is added to it goes there too.
-    if (savedQuiet) return void (changed && save(draft));
+  const save = () => {
     const from = store.getData();
+    const time = openTime();
+    if (!before) setBefore(from);
+    const shown = seen.includes("thought") && start.past;
+    const day = shown ? { ...draft, thoughtShown: thoughtKey(shown) } : draft;
+    void commit([
+      ...saveReflection(from, day, time, { base: base.current, seen, opened: start.all }),
+      ...keepUnfinished(from, date, null, time),
+    ]);
+    common.current = null;
+    base.current = store.getData().reflections[date] ?? draft;
+  };
+  const keep = useEffectEvent(() => {
+    const changed = wordsOf(draft) !== wordsOf(base.current);
+    const from = store.getData();
+    // Once the day is saved, whatever is added to it is part of it.
+    if (from.reflections[date]) return void (changed && save());
     const there = unfinishedDay(from, date)?.draft;
-    if (!changed && !there) return;
+    if (step === "done" || (!changed && !there)) return;
     // Another tab has written in it since.
     const theirs = there && (!common.current || wordsOf(there) !== wordsOf(common.current));
-    const mine = theirs ? joinDay(common.current ?? base, draft, there) : draft;
+    const mine = theirs ? joinDay(common.current ?? base.current, draft, there) : draft;
     if (theirs) setDraft(mine);
-    const half = wordsOf(mine) !== wordsOf(base) ? { draft: mine, base, step, seen } : null;
+    const half =
+      wordsOf(mine) !== wordsOf(base.current)
+        ? { draft: mine, base: base.current, step, seen }
+        : null;
     common.current = half && mine;
     void commit(keepUnfinished(from, date, half, openTime()));
   });
-  useEffect(() => {
-    const timer = setTimeout(keep, 400);
-    return () => clearTimeout(timer);
-  }, [draft, step]);
+  // Not a moment later: the next thing they press can be Back.
+  useEffect(() => keep(), [draft, step]);
 
   // Saved somewhere else while it is open here: it goes on from there, with both.
-  const saved = data.reflections[date];
   const joinSaved = useEffectEvent(() => {
-    if (!saved || wordsOf(saved) === wordsOf(base)) return;
+    if (!saved || wordsOf(saved) === wordsOf(base.current)) return;
     const fresh = draftReflection(store.getData(), date, openTime());
-    setDraft(joinDay(base, draft, fresh));
-    setBase(fresh);
+    setDraft(joinDay(base.current, draft, fresh));
+    base.current = fresh;
   });
   useEffect(() => joinSaved(), [saved]);
 
@@ -117,22 +128,48 @@ export function useLookBack(date: DateKey) {
   useEffect(() => {
     const letGo = holdOpen(date);
     return () => {
-      keep();
       letGo();
       closeDays();
     };
   }, [date]);
 
+  /** The same question while they answer it, and later the one that the answer belongs to. */
+  const question =
+    step !== "thought"
+      ? undefined
+      : (draft.question ??
+        (draft.reframe ? undefined : lineInTurn(data, draft, reflect.thought.questions)));
+
   return {
     draft,
     step,
-    seen,
-    changed,
     before,
-    /** The day was saved with one tap, and all that is left is extra. */
+    /** Everything as it was when they opened the day, and whether they have changed any of it. */
+    opened: start.all,
+    changed: wordsOf(draft) !== wordsOf(start.draft),
+    /** The day is on record: nothing on the page has to be saved any more. */
+    saved: !!saved,
+    /** It was saved with one tap, and all that is left is extra. */
     quiet: savedQuiet,
+    /** It is one page, and what is behind it is extra too. */
+    onePage: steps[0] === "brief" || steps[0] === "family",
     progress: { at: Math.min(at + 1, steps.length), of: steps.length },
     last: at === steps.length - 1,
+    question,
+    /** One of their own thoughts from another day, to read again. */
+    past: start.past,
+    /** For <LeftHere>: what they wrote before they were called away. */
+    left: {
+      back,
+      changed: wordsOf(draft) !== wordsOf(start.base),
+      drop: () => {
+        const was = draft;
+        setDraft(draftReflection(store.getData(), date, openTime()));
+        return () => setDraft(was);
+      },
+    },
+    /** Saves the day as it is on the page, whether or not anything changed. */
+    save,
     edit: (patch: Partial<ReflectionDraft>) => setDraft({ ...draft, ...patch }),
     next: () => goTo(steps[at + 1] ?? "done"),
     back:
@@ -144,7 +181,7 @@ export function useLookBack(date: DateKey) {
         : undefined,
     /** Nothing came in, nothing went out: saved with this one tap. */
     saveQuiet: () => {
-      setDraft(save(draft));
+      save();
       setQuiet(true);
       goTo("day");
     },
@@ -154,13 +191,8 @@ export function useLookBack(date: DateKey) {
       goTo("felt");
     },
     finish: () => {
-      if (changed || !before) setDraft(save(draft));
+      save();
       goTo("done");
-    },
-    /** Leaves without saving, and forgets what was unfinished. */
-    discard: () => {
-      discarded.current = true;
-      void commit(keepUnfinished(store.getData(), date, null, openTime()));
     },
   };
 }

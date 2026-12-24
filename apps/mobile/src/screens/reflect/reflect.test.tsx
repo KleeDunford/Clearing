@@ -2,6 +2,7 @@ import {
   addDays,
   blankDay,
   journalDateFor,
+  profileOf,
   put,
   rewardReflection,
   unfinishedDay,
@@ -47,18 +48,19 @@ beforeEach(async () => {
 
 test("a quiet day is saved with one tap, and its page is there with who came by", async () => {
   await render(<ReflectScreen date="today" />);
-  await press("Nothing came in or went out");
+  await press("Nothing today");
   expect(saved()).toMatchObject({ cameIn: [], wentOut: [], dayRating: null });
 
   await press("Good");
-  await press("Done");
   expect(saved()!.dayRating).toBe(5);
+  await press("Done");
+  screen.getByText("Tuesday, January 5 is written down.");
   expect(screen.getByText("Nothing came in or went out.")).toBeTruthy();
-  expect(screen.queryByText("Would it help to talk to someone?")).toBeNull();
+  expect(screen.queryByText("I’d like to talk to someone")).toBeNull();
   expect(store.getData().visits[`${today}:robin`]!.seenAt).toBeNull();
   // Their story opens there and then, and the end of it leads to Today.
   await press("Read the robin’s story");
-  await press("Done");
+  await fireEvent.press(screen.getAllByLabelText("Done").at(-1)!);
   expect(store.getData().visits[`${today}:robin`]!.seenAt).not.toBeNull();
   expect(mockRouter.dismissTo).toHaveBeenCalledWith("/");
 });
@@ -68,10 +70,10 @@ test("the second half of a double tap doesn't skip the ending", async () => {
   await press("Bought");
   setDoubleTap(450);
   await press("Save and stop here");
-  await press("That’s all for now");
+  await press("Done");
   expect(mockRouter.dismissTo).not.toHaveBeenCalled();
   setDoubleTap(0);
-  await press("That’s all for now");
+  await press("Done");
   expect(mockRouter.dismissTo).toHaveBeenCalledWith("/");
 });
 
@@ -138,7 +140,7 @@ test("after a hard day nothing more is asked, and somebody to talk to is there",
   const names = screen.getAllByRole("checkbox").map((chip) => chip.props.accessibilityLabel);
   expect(names.slice(0, 3)).toEqual(["Sad", "Angry", "Ashamed"]);
   await press("Angry");
-  await press("Save and stop here");
+  await press("Save");
   expect(saved()).toMatchObject({
     dayRating: 1,
     feelings: ["angry"],
@@ -146,7 +148,7 @@ test("after a hard day nothing more is asked, and somebody to talk to is there",
   });
   expect(saved()!.wentOut).toMatchObject([{ way: "others" }]);
   expect(screen.getByText("They took her coats")).toBeTruthy();
-  await press("Would it help to talk to someone?");
+  await press("I’d like to talk to someone");
   expect(mockRouter.push).toHaveBeenCalledWith("/help?need=talk");
 });
 
@@ -163,41 +165,114 @@ test("what they told the app they left is there already, and nothing is answered
   screen.getByText("Blue lamp");
   screen.getByText("Bandsaw");
   screen.getByText("Still waiting");
-  await press("Something else");
-  await press("Nothing came in or went out");
+  await press("I left something there");
+  await press("Nothing else");
   expect(saved()!.urgesRidden).toBe(2);
 });
 
-test("closing part of the way asks first, and what was left unfinished is there again", async () => {
+/** A sort whose let-go pile is planned to leave today, and something they ordered on Sunday. */
+const jarsAndJacket = () =>
+  store.commit([
+    put("sorts", {
+      ...{ id: "jars", journalDate: "2027-01-04", area: "the stove", firstTry: false },
+      ...{ letGoWhat: "jars and lids", counts: null, beliefs: [], actualSeconds: 0 },
+      letGoPlan: { way: "recycle", when: today, done: false },
+      ...{ hardest: "", easier: "", createdAt: 1, updatedAt: 1 },
+    } as unknown as Collections["sorts"]),
+    put("pauses", {
+      ...{ id: "jacket", journalDate: "2027-01-03", item: "jacket", place: "online" },
+      ...{ outcome: "took", waitResult: null, route: "bought", beliefs: [] },
+      ...{ createdAt: 1, updatedAt: 1 },
+    } as unknown as PauseRecord),
+  ]);
+
+test("what was ordered can arrive, and what waits to leave can go, each with one press", async () => {
+  await jarsAndJacket();
+  await render(<ReflectScreen date="today" />);
+  await press("Jacket: it came today");
+  await press("Continue");
+  await press("Jars and lids");
+  await press("Save and stop here");
+  // It came in on the day they bought it, and not twice.
+  expect(saved()).toMatchObject({ cameIn: [], arrived: [{ id: "jacket", what: "jacket" }] });
+  expect(store.getData().sorts.jars!.letGoPlan).toMatchObject({ done: true, leftOn: today });
+  screen.getByText("What you ordered came: “jacket”.");
+  screen.getByText("Jars and lids");
+});
+
+test("with a letter it is one page: what they did, what goes out, and what is next", async () => {
+  await jarsAndJacket();
+  await store.commit([
+    put("safety", {
+      ...{ id: "main", answers: { housing: "problem" }, fixedAt: {}, createdAt: 1, updatedAt: 1 },
+      letters: [
+        {
+          ...{ from: "landlord", day: "2027-01-29", about: "", savedAt: 1 },
+          done: [{ step: "note", doneAt: new Date("2027-01-05T10:00:00").getTime() }],
+        },
+      ],
+    } as unknown as Collections["safety"]),
+  ]);
+  await render(<ReflectScreen date="today" />);
+  screen.getByText("What did you do today?");
+  screen.getByText(/^For the letter: “/);
+  screen.getByText("Tomorrow");
+  await press("Jars and lids");
+  await fireEvent.changeText(screen.getByLabelText("Anything else?"), "Called Ray");
+  await press("Save");
+  expect(saved()).toMatchObject({ learned: "Called Ray", wentOut: [{ id: "sort:jars" }] });
+  screen.getByText("Tuesday, January 5 is written down.");
+  // The day, and nothing else.
+  expect(screen.queryByLabelText(/^Read the /)).toBeNull();
+});
+
+test("somebody who is here for another person has a page of their own, and no visitor", async () => {
+  await store.commit([
+    put("profile", { ...profileOf(store.getData()), audience: "supporter", id: "main" }),
+  ]);
+  await render(<ReflectScreen date="today" />);
+  screen.getByText("Look back on today");
+  await press("A bit hard");
+  await press("Tired");
+  await fireEvent.changeText(screen.getByLabelText("A moment to keep"), "We laughed");
+  await press("Save");
+  expect(saved()).toMatchObject({ dayRating: 2, feelings: ["tired"], learned: "We laughed" });
+  screen.getByText("We laughed");
+  expect(store.getData().visits).toEqual({});
+});
+
+test("every letter is kept as it is typed, closing asks nothing, and it is there again", async () => {
   const first = await render(<ReflectScreen date="today" />);
   await press("Bought");
   await fireEvent.changeText(screen.getByLabelText("What was it?"), "Yarn");
+  // No moment later, and no other press.
+  expect(unfinishedDay(store.getData(), today)!.draft.cameIn[0]!.what).toBe("Yarn");
   await press("Close");
-  await press("Finish it later");
   expect(mockRouter.back).toHaveBeenCalled();
   await first.unmount();
   expect(saved()).toBeUndefined();
 
-  const second = await render(<ReflectScreen date="today" />);
+  await render(<ReflectScreen date="today" />);
   expect(screen.getByText("Yarn")).toBeTruthy();
-  await press("Close");
-  await press("Leave without saving");
-  await second.unmount();
+  screen.getByText("What you wrote is here.");
+  await press("Start over");
+  expect(screen.queryByText("Yarn")).toBeNull();
   expect(store.getData().drafts).toEqual({});
+  await press("Put it back");
+  expect(screen.getByText("Yarn")).toBeTruthy();
 });
 
-test("after the one tap, what is added is saved without asking", async () => {
-  const shown = await render(<ReflectScreen date="today" />);
-  await press("Nothing came in or went out");
+test("under “Your day is saved” every letter is part of that day, with nothing to finish", async () => {
+  await render(<ReflectScreen date="today" />);
+  await press("Nothing today");
   await fireEvent.changeText(
     screen.getByLabelText("Anything you want to remember about today?"),
     "Rain all day",
   );
-  await press("Close");
-  expect(mockRouter.back).toHaveBeenCalled();
-  await shown.unmount();
   expect(saved()!.learned).toBe("Rain all day");
   expect(store.getData().drafts).toEqual({});
+  await press("Close");
+  expect(mockRouter.back).toHaveBeenCalled();
 });
 
 test("a day saved in another tab meanwhile is joined, and never replaced by the one tap", async () => {
@@ -211,10 +286,10 @@ test("a day saved in another tab meanwhile is joined, and never replaced by the 
   } as Collections["reflections"];
   await act(() => store.commit([put("reflections", theirs)]));
   // The other tab's words are here now, so there is nothing quiet left to tap.
-  expect(screen.queryByLabelText("Nothing came in or went out")).toBeNull();
+  expect(screen.queryByLabelText("Nothing today")).toBeNull();
   await press("Free");
   await fireEvent.changeText(screen.getByLabelText("What was it?"), "Mugs");
-  await press("Save and stop here");
+  await press("Done");
   expect(saved()!.cameIn.map((t) => t.what)).toEqual(["Kettle", "Mugs"]);
   expect(saved()!.learned).toBe("Carol called");
 });
@@ -280,7 +355,7 @@ test("their own words on a closed day can be changed, and what came in stays", a
     screen.getByLabelText("What you wrote"),
     "Carol called, and it rained.",
   );
-  await fireEvent.changeText(screen.getByLabelText("Your kinder thought"), "");
+  await fireEvent.changeText(screen.getByLabelText("Your thought"), "");
   await press("Save");
   expect(closedDay()).toMatchObject({
     learned: "Carol called, and it rained.",
@@ -290,7 +365,7 @@ test("their own words on a closed day can be changed, and what came in stays", a
   screen.getByText("Carol called, and it rained.");
 });
 
-test("a day that is written opens to read, and changing it says nothing about rewards", async () => {
+test("a day that is written opens to read, and a change to it can be undone", async () => {
   const day = { id: today, cameIn: [], wentOut: [], pauseIds: [], sortIds: [], urgesRidden: 0 };
   const words = { feelings: ["calm"], beliefs: [], reframe: "Slowly", learned: "", dayRating: 4 };
   const stamps = { createdAt: 1, updatedAt: 1 };
@@ -303,12 +378,16 @@ test("a day that is written opens to read, and changing it says nothing about re
   await render(<ReflectScreen date={today} />);
   expect(screen.getByText("Slowly")).toBeTruthy();
   await press("Change what you wrote");
-  await press("Something went out");
+  await press("Nothing came in");
   await press("Donated");
-  await press("Save and stop here");
   expect(saved()!.wentOut).toHaveLength(1);
-  expect(screen.getByText("Your day is saved")).toBeTruthy();
+  await press("Done");
+  // Back on its page, and nothing about rewards.
+  screen.getByText("Your changes are saved.");
   expect(screen.queryByLabelText(/^Read the /)).toBeNull();
+  await press("Put it back the way it was");
+  expect(saved()).toMatchObject({ wentOut: [], reframe: "Slowly", dayRating: 4 });
+  screen.getByText("It’s back the way it was.");
 });
 
 test("a day that has closed says so, and offers today", async () => {

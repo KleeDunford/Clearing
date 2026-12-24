@@ -150,14 +150,16 @@ export function todayPlan(
   const allRead = !nextLesson(data, days, "me", today);
   const readToday = learned.some((d) => journalDateFor(data.course[d.id]!.completedAt!) === today);
   const theirs = allRead && !readToday ? offered(theirNext(data, today)) : null;
-  const lastHere = [...datesUsed(data)].filter((date) => date < today).sort().at(-1);
+  const lastHere = [...datesUsed(data)]
+    .filter((date) => date < today)
+    .sort()
+    .at(-1);
   // The day after a hard one asks nothing new about them.
   const gentle = isHard(data, addDays(today, -1));
   const ask = gentle ? null : askToday(data, today, { browser, dayDone: lookedBack });
   const copy = gentle ? null : needsCopy(data, now, { browser, lastHere });
   const keepCopy =
-    copy &&
-    offered({ kind: "backup", route: "/settings/backup", afterGap: copy === "afterGap" });
+    copy && offered({ kind: "backup", route: "/settings/backup", afterGap: copy === "afterGap" });
   const rows = (tonight: TodayAction | null) => [
     safety,
     tonight,

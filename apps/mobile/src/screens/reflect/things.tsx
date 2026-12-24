@@ -1,6 +1,7 @@
 import { kitWords } from "@clearing/content/kit";
 import { reflect } from "@clearing/content/reflect";
 import { useState } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { StyleSheet } from "react-native";
 import { AddPills, Button, Group, List, say, useReveal } from "@/components";
 import { onLine } from "@/screens/history/facts";
@@ -23,8 +24,19 @@ export interface ThingsProps<Thing extends { id: string; what: string }, Way ext
   nameOf?: (thing: Thing) => string;
   /** Where a line came from, when the app filled it in. */
   source: (thing: Thing) => string | null;
-  /** A question the app still has about a line. */
-  note?: (thing: Thing) => string | null;
+  /** Things the app can name, to add with one press. They stand before the ways. */
+  offers?: readonly Extra[];
+  /** One more thing to add, that nothing more is asked about. It stands after them. */
+  also?: Extra;
+  /** Lines of another kind, under these. */
+  more?: readonly ReactElement[];
+  /** Over the place to add something. */
+  above?: ReactNode;
+}
+interface Extra {
+  key: string;
+  label: string;
+  onAdd: () => void;
 }
 
 /** What came in, or what went out: lines in a notebook, and one place under them to write. */
@@ -39,7 +51,10 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
   noMore,
   nameOf = (thing) => thing.what.trim(),
   source,
-  note,
+  offers = [],
+  also,
+  more = [],
+  above,
 }: ThingsProps<Thing, Way>) {
   const [openId, setOpenId] = useState<string | null>(null);
   /** The last line taken off, kept where it was in case the finger slipped. */
@@ -85,7 +100,6 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
         key={thing.id}
         what={onLine(nameOf(thing))}
         how={[waySaid(thing), source(thing)].filter(Boolean).join(", ")}
-        note={note?.(thing)}
         onOpen={() => setOpenId(thing.id)}
         onRemove={() => remove(thing)}
       />
@@ -101,9 +115,22 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
     rows.splice(at, 0, <TakenOff key={`off-${thing.id}`} what={what} onPutBack={putBack} />);
   }
 
+  const extra = also ? [...offers, also] : offers;
+  const pills = [
+    ...offers.map(({ key, label }) => ({ value: key, label })),
+    ...options,
+    ...(also ? [{ value: also.key, label: also.label }] : []),
+  ];
+
   return (
     <>
-      {rows.length > 0 && <List>{rows}</List>}
+      {rows.length + more.length > 0 && (
+        <List>
+          {rows}
+          {more}
+        </List>
+      )}
+      {above}
       {isOpen ? (
         <Button
           kind="quiet"
@@ -114,7 +141,15 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
         />
       ) : (
         <Group label={words.add}>
-          <AddPills label={words.add} options={options} onAdd={add} />
+          <AddPills<string>
+            label={words.add}
+            options={pills}
+            onAdd={(value) => {
+              const one = extra.find(({ key }) => key === value);
+              if (one) one.onAdd();
+              else add(value as Way);
+            }}
+          />
         </Group>
       )}
     </>

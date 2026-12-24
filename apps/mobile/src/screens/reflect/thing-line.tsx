@@ -10,13 +10,11 @@ import { radius, space, useTheme } from "@/theme";
 export function ThingLine({
   what,
   how,
-  note,
   onOpen,
   onRemove,
 }: {
   what: string;
   how: string;
-  note?: string | null;
   onOpen?: () => void;
   onRemove?: () => void;
 }) {
@@ -29,11 +27,6 @@ export function ThingLine({
           {how}
         </T>
       ) : null}
-      {note ? (
-        <T as="small" tone="gold" style={styles.note}>
-          {note}
-        </T>
-      ) : null}
     </>
   );
   return (
@@ -41,7 +34,7 @@ export function ThingLine({
       {onOpen ? (
         <Tap
           onPress={onOpen}
-          accessibilityLabel={spoken(what, how, note)}
+          accessibilityLabel={spoken(what, how)}
           accessibilityHint={reflect.changeItem}
           style={styles.words}
         >
@@ -51,6 +44,16 @@ export function ThingLine({
         <View style={styles.words}>{inside}</View>
       )}
       {onRemove ? <Remove what={what} onPress={onRemove} /> : null}
+    </View>
+  );
+}
+
+/** Something the app knows about the day, in a sentence. */
+export function SaidLine({ children }: { children: string }) {
+  const { color } = useTheme();
+  return (
+    <View style={[styles.line, { borderBottomColor: color.line }]}>
+      <T style={styles.words}>{children}</T>
     </View>
   );
 }
@@ -90,7 +93,6 @@ export function Remove({ what, onPress }: { what: string; onPress: () => void })
 const styles = StyleSheet.create({
   line: { flexDirection: "row", alignItems: "center", borderBottomWidth: 1 },
   words: { flex: 1, justifyContent: "center", paddingVertical: space.m },
-  note: { marginTop: space.xs },
   putBack: { alignSelf: "flex-start", justifyContent: "center" },
   remove: { alignItems: "center", justifyContent: "center", borderRadius: radius.pill },
 });

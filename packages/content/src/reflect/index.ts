@@ -40,7 +40,6 @@ export const reflect = {
     you: "How were you?",
     moment: "A moment to keep",
     example: "Such as the old radio, and how we laughed",
-    earlier: "Your earlier days",
   },
 
   cameIn: {
@@ -57,9 +56,9 @@ export const reflect = {
     how: "How did it come in?",
     routes: {
       bought: "Bought",
-      free: "Free",
       gift: "Given to me",
       found: "Found",
+      free: "Free",
     } satisfies Record<Route, string>,
     /** After the name of the thing, on the day's page: "Blue lamp, given to me". */
     routeSaid: {
