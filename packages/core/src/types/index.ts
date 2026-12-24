@@ -429,7 +429,7 @@ export interface Reflection extends Stamped {
   sortIds: Id[];
   /** Whatever was to leave and has been on the "went out" list once, also when it was taken off. */
   boxIds?: Id[];
-  /** Things they had bought before, and that came on this day. They came in when they were bought. */
+  /** What they had bought in an online store, and that came on this day. It came in on this one. */
   arrived?: Arrived[];
   urgesRidden: number;
   feelings: Feeling[];
@@ -444,6 +444,8 @@ export interface Reflection extends Stamped {
   thoughtShown?: string;
   /** A thing was taken out of the closed day, so its page doesn't claim that nothing came or went. */
   thingsTakenOut?: boolean;
+  /** Lines about sorting, and about what else there was, that were taken out of the closed day. */
+  linesOut?: string[];
   /** What they wanted to remember about the day: a note, about anything at all. Optional. */
   learned: string;
   /** 1 hard … 5 good. */
@@ -634,8 +636,8 @@ export interface ThankYou extends Stamped {
 export type DraftName = "pause" | "sort" | "checkIn" | "lookBack" | "maybe" | `words:${string}`;
 
 /**
- * Something left half-way; id is its DraftName. Stays on this device and never leaves it. `shape` is
- * the app version's idea of what `value` holds: a draft from an older shape is let go.
+ * Something left half-way; id is its DraftName. It is on this device and in a copy they save, never
+ * online. `shape` is the app version's idea of what `value` holds: a draft from an older shape is let go.
  */
 export interface Draft extends Stamped {
   shape: number;

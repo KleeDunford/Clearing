@@ -9,6 +9,7 @@
  * Today.
  */
 import { decidedOn } from "../pause/decided";
+import { isOnlineBuy, somethingCameIn } from "../reflect/ordered";
 import { addDays } from "../time";
 import type { Data, DateKey } from "../types";
 
@@ -44,6 +45,8 @@ export function shareIdeas(data: Data, today: DateKey): ShareIdea[] {
   /** The days something was decided this way, at once or after waiting. */
   const decided = (result: "left" | "took") =>
     Object.values(data.pauses).flatMap((p) => {
+      // Ordered isn't here yet.
+      if (result === "took" && isOnlineBuy(p)) return [];
       if (p.outcome === result) return p.journalDate;
       return p.waitResult === result ? (decidedOn(p) ?? []) : [];
     });
@@ -51,7 +54,10 @@ export function shareIdeas(data: Data, today: DateKey): ShareIdea[] {
     lookBack: reflections.map((r) => r.id),
     sorted: Object.values(data.sorts).map((s) => s.journalDate),
     leftBehind: decided("left"),
-    cameIn: [...decided("took"), ...reflections.filter((r) => r.cameIn.length).map((r) => r.id)],
+    cameIn: [
+      ...decided("took"),
+      ...reflections.filter((r) => somethingCameIn(data, r)).map((r) => r.id),
+    ],
   };
   const ideas = SHARE_IDS.map((id): ShareIdea => {
     const on = dates[id] ?? [];

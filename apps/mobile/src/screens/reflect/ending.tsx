@@ -1,6 +1,14 @@
 import { glade, rewardLine } from "@clearing/content/glade";
 import { reflect } from "@clearing/content/reflect";
-import { closingFor, mayWantToTalk, openLetter, partOf, rewardSummary } from "@clearing/core";
+import {
+  closingFor,
+  dayToRead,
+  mayWantToTalk,
+  openLetter,
+  openOffer,
+  partOf,
+  rewardSummary,
+} from "@clearing/core";
 import type { Data, DateKey, Visit } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -45,7 +53,8 @@ export function Ending({
   const router = useRouter();
   const { calm } = useTheme();
   const data = useData();
-  const day = data.reflections[date];
+  // The same list as on the day's own page.
+  const day = dayToRead(data, date);
   const letter = !!openLetter(data);
   const visit = letter ? null : broughtBy(before, data, date);
   const talk = !!day && mayWantToTalk(day);
@@ -76,22 +85,35 @@ export function Ending({
   );
 }
 
-/** Their story opens right here. The end of it is the end of the evening too. */
+/**
+ * Their story opens over the page. Closed, the page is there again. Read to the end, the evening is
+ * over too.
+ */
 function Story({ visit, onDone }: { visit: Visit; onDone: () => void }) {
+  const data = useData();
   const { view, waiting } = useGlade();
   const { row } = useDrawing();
   const [open, setOpen] = useState(false);
   const id = visit.visitorId;
   if (!isVisitor(id)) return null;
+  // It can be read again tonight. Only somebody who has asked them something waits for an answer.
+  const seenAt = openOffer(data, visit) ? visit.seenAt : null;
   return (
     <>
       <Line
-        title={glade.visitors.read(visit)}
+        title={glade.visitors.read({ ...visit, seenAt })}
         art={<VisitorPortrait id={id} size={row} part={partOf(visit)} />}
         onPress={() => setOpen(true)}
       />
       {open && (
-        <ListenPage open first={visit.id} here={view.here} waiting={waiting} onClose={onDone} />
+        <ListenPage
+          open
+          first={visit.id}
+          here={view.here}
+          waiting={waiting}
+          onClose={() => setOpen(false)}
+          onDone={onDone}
+        />
       )}
     </>
   );

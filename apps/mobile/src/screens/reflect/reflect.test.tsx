@@ -1,3 +1,4 @@
+import { reflect } from "@clearing/content/reflect";
 import {
   addDays,
   blankDay,
@@ -8,7 +9,7 @@ import {
   unfinishedDay,
 } from "@clearing/core";
 import type { Collections, PauseRecord } from "@clearing/core";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import { setDoubleTap } from "@/components/steady";
 import { store } from "@/data";
 import { now } from "@/services/clock";
@@ -58,7 +59,12 @@ test("a quiet day is saved with one tap, and its page is there with who came by"
   expect(screen.getByText("Nothing came in or went out.")).toBeTruthy();
   expect(screen.queryByText("I’d like to talk to someone")).toBeNull();
   expect(store.getData().visits[`${today}:robin`]!.seenAt).toBeNull();
-  // Their story opens there and then, and the end of it leads to Today.
+  // Their story opens there and then. Closed halfway, the page is there again.
+  await press("Read the robin’s story");
+  await fireEvent.press(screen.getAllByLabelText("Close").at(-1)!);
+  expect(mockRouter.dismissTo).not.toHaveBeenCalled();
+  screen.getByText("Nothing came in or went out.");
+  // The end of it leads to Today.
   await press("Read the robin’s story");
   await fireEvent.press(screen.getAllByLabelText("Done").at(-1)!);
   expect(store.getData().visits[`${today}:robin`]!.seenAt).not.toBeNull();
@@ -193,11 +199,46 @@ test("what was ordered can arrive, and what waits to leave can go, each with one
   await press("Continue");
   await press("Jars and lids");
   await press("Save and stop here");
-  // It came in on the day they bought it, and not twice.
+  // It comes in on this day, and not on the one they bought it.
   expect(saved()).toMatchObject({ cameIn: [], arrived: [{ id: "jacket", what: "jacket" }] });
   expect(store.getData().sorts.jars!.letGoPlan).toMatchObject({ done: true, leftOn: today });
-  screen.getByText("What you ordered came: “jacket”.");
+  screen.getByText("Jacket");
   screen.getByText("Jars and lids");
+});
+
+test("a line taken out that had left waits to leave again, and it says so", async () => {
+  await jarsAndJacket();
+  const { unmount } = await render(<ReflectScreen date="today" />);
+  await press("Something went out");
+  await press("Jars and lids");
+  await press("Save and stop here");
+  await unmount();
+  await render(<ReflectScreen date={today} />);
+  await press("Take out a line");
+  await press("Take out: Jars and lids");
+  screen.getByText("Taken out, and back under What’s waiting.");
+  expect(store.getData().sorts.jars!.letGoPlan).toMatchObject({ done: false });
+  await fireEvent.press(screen.getByText("Put it back"));
+  expect(store.getData().sorts.jars!.letGoPlan).toMatchObject({ done: true, leftOn: today });
+});
+
+test("on the evening it was bought it is ordered, and nobody asks how it came in", async () => {
+  await jarsAndJacket();
+  const { jacket } = store.getData().pauses;
+  await store.commit([put("pauses", { ...jacket!, journalDate: today })]);
+  await render(<ReflectScreen date="today" />);
+  screen.getByText("Ordered");
+  await press("Jacket. Ordered");
+  expect(screen.queryByText("How did it come in?")).toBeNull();
+  await press("Take off the list: jacket");
+  expect(screen.queryByText("Ordered")).toBeNull();
+  await fireEvent.press(screen.getByText("Put it back"));
+  // Something was ordered, and nothing came in.
+  await press("Nothing came in");
+  await press("Save and stop here");
+  screen.getByText("Ordered");
+  screen.getByText("Jacket");
+  expect(screen.queryByText("In")).toBeNull();
 });
 
 test("with a letter it is one page: what they did, what goes out, and what is next", async () => {
@@ -207,7 +248,7 @@ test("with a letter it is one page: what they did, what goes out, and what is ne
       ...{ id: "main", answers: { housing: "problem" }, fixedAt: {}, createdAt: 1, updatedAt: 1 },
       letters: [
         {
-          ...{ from: "landlord", day: "2027-01-29", about: "", savedAt: 1 },
+          ...{ from: "landlord", day: "2027-01-06", about: "10 in the morning", savedAt: 1 },
           done: [{ step: "note", doneAt: new Date("2027-01-05T10:00:00").getTime() }],
         },
       ],
@@ -216,7 +257,12 @@ test("with a letter it is one page: what they did, what goes out, and what is ne
   await render(<ReflectScreen date="today" />);
   screen.getByText("What did you do today?");
   screen.getByText(/^For the letter: “/);
-  screen.getByText("Tomorrow");
+  // The first evening like this says why.
+  screen.getByText(reflect.letter.short);
+  // The day itself comes first.
+  const tomorrow = screen.getAllByLabelText("Tomorrow").at(-1)!;
+  expect(within(tomorrow).getAllByText(/./)[0]).toHaveTextContent(/^Inspection on .*January\s6$/);
+  within(tomorrow).getByText("10 in the morning");
   await press("Jars and lids");
   await fireEvent.changeText(screen.getByLabelText("Anything else?"), "Called Ray");
   await press("Save");

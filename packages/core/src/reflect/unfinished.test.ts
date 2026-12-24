@@ -1,13 +1,19 @@
 import { applyChanges, emptyData, patchMain, put } from "../data";
 import { journalDays } from "../glade";
-import type { Change, Data, PauseRecord } from "../types";
+import { saveOneThing } from "../reframes/one-thing";
+import { answerLeaving, stillLeaving } from "../sort/leaving";
+import type { Change, Data, PauseRecord, SortSession } from "../types";
 import {
   closeLookBacks,
+  dayToRead,
   deleteReflection,
+  differOn,
   keepUnfinished,
+  mayHaveLeft,
   openDays,
   openLookBack,
   saveReflection,
+  startOver,
   unfinishedDay,
 } from ".";
 import type { ReflectionDraft, ReflectStep } from ".";
@@ -141,6 +147,138 @@ test("opening it again has every word, and what the day has added since", () => 
   const again = openLookBack(apply(left, [took]), DAY, MORNING);
   expect(again).toMatchObject({ step: "day", draft: { learned: "Carol called" } });
   expect(again.draft.cameIn.map((c) => c.what)).toEqual(["Lamp"]);
+});
+
+describe("what waits to leave, on a day that was started and left", () => {
+  const plan = { way: "bin" as const, when: DAY, done: false, notToday: "2027-01-04" };
+  const towels = {
+    ...{ id: "s", createdAt: 1, updatedAt: 1, journalDate: "2027-01-03", area: "closet" },
+    ...{ letGoWhat: "Old towels", letGoPlan: plan, beliefs: [], counts: null, firstTry: false },
+  } as unknown as SortSession;
+  const start = apply(emptyData(), [put("sorts", towels)]);
+  const line = mayHaveLeft(start, openLookBack(start, DAY, EVENING).draft)[0]!;
+  const ref = { from: "sort", id: "s" } as const;
+
+  test("a line on the list is the answer, at once", () => {
+    const ticked = leave(start, { wentOut: [line] });
+    expect(ticked.sorts.s!.letGoPlan).toMatchObject({ done: true, leftOn: DAY });
+    expect(stillLeaving(ticked)).toEqual([]);
+    // Off the list again, it waits as it did.
+    const off = leave(ticked, { wentOut: [] });
+    expect(off.sorts.s!.letGoPlan).toEqual(plan);
+    expect(mayHaveLeft(off, openLookBack(off, DAY, EVENING).draft)).toEqual([line]);
+    // The words that stayed go on from there, and starting over takes a line back too.
+    const again = openLookBack(ticked, DAY, EVENING);
+    expect([again.draft.wentOut, again.base.wentOut]).toEqual([[line], []]);
+  });
+
+  test("closed by itself, the day has what is on it, on the day it left", () => {
+    const ticked = leave(start, { wentOut: [line] });
+    const closed = apply(ticked, closeLookBacks(ticked, CLOSED));
+    expect(closed.reflections[DAY]!.wentOut).toEqual([line]);
+    expect(closed.sorts.s!.letGoPlan).toMatchObject({ leftOn: DAY });
+  });
+
+  test("a later answer counts, on the day it was given", () => {
+    // The line was put on the list in a version, or on a phone, that kept the answer for later.
+    const half = leave(start, { wentOut: [line], learned: "Rain" });
+    const ticked = apply(half, [put("sorts", towels)]);
+    const closing = (answer: "left" | "kept") => {
+      const said = apply(ticked, answerLeaving(ticked, ref, answer, CLOSED));
+      return apply(said, closeLookBacks(said, CLOSED));
+    };
+    const [kept, left, unsaid] = [
+      closing("kept"),
+      closing("left"),
+      apply(ticked, closeLookBacks(ticked, CLOSED)),
+    ];
+    for (const d of [kept, left, unsaid])
+      expect(d.reflections[DAY]).toMatchObject({ learned: "Rain", wentOut: [] });
+    expect(kept.sorts.s!.letGoPlan).toBeNull();
+    expect(left.sorts.s!.letGoPlan).toMatchObject({ leftOn: "2027-01-07" });
+    expect(openLookBack(left, "2027-01-07", CLOSED).draft.wentOut).toEqual([line]);
+    expect(stillLeaving(unsaid)).toHaveLength(1);
+  });
+
+  test("one thing they decided about and then kept went nowhere", () => {
+    const thing = { id: "one", what: "The red coat", goes: "letGo" as const, belief: null };
+    const d = apply(
+      emptyData(),
+      saveOneThing(emptyData(), { ...thing, plan: { way: "donate", when: DAY } }, EVENING),
+    );
+    const one = { from: "sort", id: "one" } as const;
+    const kept = apply(d, answerLeaving(d, one, "kept", EVENING));
+    expect(openLookBack(kept, DAY, EVENING).draft.wentOut).toEqual([]);
+  });
+
+  test("a saved day goes by the last answer too", () => {
+    const { base, draft } = openLookBack(start, DAY, EVENING);
+    const saved = apply(
+      start,
+      saveReflection(start, { ...draft, wentOut: [line] }, EVENING, { base }),
+    );
+    const later = apply(saved, [put("sorts", { ...towels, updatedAt: 2 })]);
+    const day = dayToRead(later, DAY)!;
+    expect(day.wentOut).toEqual([]);
+    expect(mayHaveLeft(later, day)).toEqual([line]);
+  });
+});
+
+describe("the same evening on both sides of the app", () => {
+  const side = (d: Data, audience: "me" | "supporter") =>
+    apply(d, [patchMain(d, "profile", { audience, onrampDoneAt: 1 }, 1)]);
+  const plan = { way: "bin" as const, when: DAY, done: true, leftOn: DAY };
+  const coat = {
+    ...{ id: "s", createdAt: 1, updatedAt: 1, journalDate: DAY, area: "closet", counts: null },
+    ...{ letGoWhat: "The red coat", letGoPlan: plan, beliefs: [], firstTry: false },
+  } as unknown as SortSession;
+  const own = side(apply(emptyData(), [put("sorts", coat)]), "me");
+
+  test("one's own, begun, is not announced on the page for a helper, and waits behind it", () => {
+    const begun = side(leave(own, { cameIn: [thing("Kettle")] }), "supporter");
+    const open = openLookBack(begun, DAY, EVENING);
+    expect(open.step).toBe("family");
+    expect([open.draft.learned, differOn(["family"], open.base, open.draft)]).toEqual(["", false]);
+    expect(openDays(begun, EVENING).map((d) => d.state)).toEqual(["blank", "blank"]);
+
+    const written = leave(begun, { learned: "We laughed" }, { step: "family" });
+    expect(openDays(written, EVENING)[0]).toEqual({ date: DAY, state: "unfinished" });
+    // Starting over takes away what is on this page, and nothing else.
+    const again = openLookBack(written, DAY, EVENING);
+    expect(startOver(written, again, EVENING)).toMatchObject({
+      ...{ learned: "", cameIn: [{ what: "Kettle" }], wentOut: [{ what: "The red coat" }] },
+    });
+    // The coat that left is still gone, and the day has it however it is read.
+    expect(stillLeaving(written)).toEqual([]);
+    const { base, draft } = again;
+    const saved = apply(written, saveReflection(written, draft, EVENING, { base }));
+    expect(saved.reflections[DAY]!.wentOut.map((w) => w.what)).toEqual(["The red coat"]);
+    expect(dayToRead(saved, DAY)).toEqual(saved.reflections[DAY]);
+  });
+
+  test("a helper's words open on the page of one's own look-back that has them", () => {
+    const words = (patch: Partial<ReflectionDraft>) =>
+      openLookBack(
+        side(leave(side(own, "supporter"), patch, { step: "family" }), "me"),
+        DAY,
+        EVENING,
+      );
+    expect(words({ learned: "We laughed" }).step).toBe("day");
+    expect(words({ feelings: ["calm"] }).step).toBe("felt");
+  });
+});
+
+test("something they took home and then left there after all is on the day as it ended", () => {
+  const lamp = (outcome: "took" | "left") =>
+    put("pauses", {
+      ...{ id: "p", createdAt: EVENING, updatedAt: EVENING, journalDate: DAY, item: "Lamp" },
+      ...{ route: "free", outcome, beliefs: [] },
+    } as unknown as PauseRecord);
+  const left = leave(apply(emptyData(), [lamp("took")]), { learned: "Rain" });
+  expect(unfinishedDay(left, DAY)!.draft.cameIn).toHaveLength(1);
+  const d = apply(left, [lamp("left")]);
+  const closed = apply(d, closeLookBacks(d, CLOSED));
+  expect(dayToRead(closed, DAY)).toMatchObject({ cameIn: [], urgesRidden: 1, learned: "Rain" });
 });
 
 test("deleting a day takes an unfinished change to it along", () => {

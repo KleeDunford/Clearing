@@ -6,14 +6,21 @@
  * here until it is added. Fields these checks don't know are kept, not stripped, so an older app
  * never throws away what a newer one wrote.
  */
-import { GLADE_SPOTS, MAIN } from "../data";
+import { DRAFT_SHAPE, GLADE_SPOTS, MAIN } from "../data";
+import type { MaybeLook } from "../maybe";
+import type { PauseAsk, PauseDraft, PauseLength, PauseStep } from "../pause";
+import type { KeptDay, ReflectionDraft, ReflectStep } from "../reflect";
+import type { SortDraft, SortOther, SortPlan, SortStep } from "../sort";
 import { isDateKey } from "../time";
 import type {
   Arrived,
   Belief,
   CameIn,
+  CheckInQuestionId,
   CollectionName,
   Collections,
+  Draft,
+  DraftName,
   Feeling,
   Glade,
   HabitKey,
@@ -246,7 +253,29 @@ const reminder = shape<Settings["reminder"]>({
   weekdays: list(between(0, 6)),
 });
 
-/** All but drafts, which hold whatever a half-done flow holds and say so with their own `shape`. */
+/** What a look-back says, saved or not. */
+const daySays: Fields<ReflectionDraft> = {
+  id: day,
+  cameIn: list(shape<CameIn>({ id: ref, what: text, route: maybe(route), pauseId: maybe(ref) })),
+  wentOut: list(shape<WentOut>({ id: ref, what: text, way: maybe(wentWay), sortId: maybe(ref) })),
+  pauseIds: list(ref),
+  sortIds: list(ref),
+  boxIds: optional(list(ref)),
+  arrived: optional(list(shape<Arrived>({ id: ref, what: text }))),
+  urgesRidden: number,
+  feelings: list(feeling),
+  beliefs: list(belief),
+  reframe: text,
+  question: optional(text),
+  keepThought: optional(flag),
+  thoughtShown: optional(text),
+  thingsTakenOut: optional(flag),
+  linesOut: optional(list(text)),
+  learned: text,
+  dayRating: maybe(between(1, 5)),
+};
+
+/** All but drafts, which are checked by what was left halfway: see `isDraft`. */
 type Checked = Exclude<CollectionName, "drafts">;
 const theme = word<Settings["theme"]>({ system: true, light: true, dark: true });
 const textSize = word<Settings["textSize"]>({ normal: true, large: true, larger: true });
@@ -412,26 +441,7 @@ const SHAPES: { [C in Checked]: Check } = {
     notAgain: optional(flag),
     about: optional(ref),
   }),
-  reflections: shape<Collections["reflections"]>({
-    ...stamped,
-    id: day,
-    cameIn: list(shape<CameIn>({ id: ref, what: text, route: maybe(route), pauseId: maybe(ref) })),
-    wentOut: list(shape<WentOut>({ id: ref, what: text, way: maybe(wentWay), sortId: maybe(ref) })),
-    pauseIds: list(ref),
-    sortIds: list(ref),
-    boxIds: optional(list(ref)),
-    arrived: optional(list(shape<Arrived>({ id: ref, what: text }))),
-    urgesRidden: number,
-    feelings: list(feeling),
-    beliefs: list(belief),
-    reframe: text,
-    question: optional(text),
-    keepThought: optional(flag),
-    thoughtShown: optional(text),
-    thingsTakenOut: optional(flag),
-    learned: text,
-    dayRating: maybe(between(1, 5)),
-  }),
+  reflections: shape<Collections["reflections"]>({ ...stamped, ...daySays }),
   rooms: shape<Collections["rooms"]>({
     ...stamped,
     name: text,
@@ -566,4 +576,165 @@ export function isRecord<C extends CollectionName>(
 ): value is Collections[C] {
   const check = SHAPES[collection as Checked] as Check | undefined;
   return !!check && isObject(value) && isId(value.id) && shallow(value) && check(value);
+}
+
+/* ------------------------------------------------------ what was left halfway */
+
+const trail =
+  (step: Check): Check =>
+  (v) =>
+    list(step)(v) && (v as unknown[]).length > 0;
+const asks: Record<PauseAsk, true> = {
+  alreadyHave: true,
+  useSoon: true,
+  whereLive: true,
+  getLater: true,
+  helpsGoal: true,
+  canPay: true,
+  whichRoom: true,
+};
+const pauseStep = word<PauseStep>({
+  ...asks,
+  spot: true,
+  item: true,
+  trip: true,
+  urge: true,
+  reframes: true,
+  ride: true,
+  urgeAgain: true,
+  choice: true,
+  done: true,
+});
+const sortStep = word<SortStep>({
+  area: true,
+  guess: true,
+  sorting: true,
+  piles: true,
+  plan: true,
+  maybe: true,
+  after: true,
+  notes: true,
+  done: true,
+});
+const reflectStep = word<ReflectStep>({
+  brief: true,
+  cameIn: true,
+  wentOut: true,
+  day: true,
+  felt: true,
+  thought: true,
+  family: true,
+});
+const questions: Record<CheckInQuestionId, true> = {
+  space: true,
+  lettingGo: true,
+  bringingIn: true,
+  distress: true,
+  life: true,
+};
+/** How something leaves, while they are saying it. */
+const planBegun = { way: maybe(way), when: day, backBy: optional(day) };
+const next = maybe(
+  word<NonNullable<MaybeLook["next"]>>({ letGo: true, keptSome: true, waitMore: true }),
+);
+
+type Flow = Exclude<DraftName, `words:${string}`>;
+const HALFWAY: { [N in Flow]: Check } = {
+  pause: shape<PauseDraft>({
+    id: ref,
+    startedAt: time,
+    length: word<PauseLength>({ quick: true, full: true, trip: true }),
+    talk: flag,
+    trail: trail(pauseStep),
+    asks: list(word<PauseAsk>(asks)),
+    roomId: maybe(ref),
+    item: text,
+    photoId: maybe(ref),
+    place: maybe(place),
+    route: maybe(route),
+    price: maybe(number),
+    priceTyped: optional(text),
+    answers: map(pauseQuestion, pauseAnswer),
+    homeSpot: text,
+    beliefs: list(belief),
+    feeling: maybe(feeling),
+    reframesSeen: list(ref),
+    reframeHelped: maybe(ref),
+    urgeBefore: maybe(rating),
+    urgeAfter: maybe(rating),
+    messageToSelf: text,
+    outcome: maybe(word({ left: true, waiting: true, took: true })),
+    waitUntil: maybe(day),
+    waitFrom: maybe(number),
+  }),
+  sort: shape<SortDraft>({
+    id: ref,
+    startedAt: time,
+    trail: trail(sortStep),
+    area: text,
+    roomId: maybe(ref),
+    category,
+    minutes: number,
+    predicted: maybe(rating),
+    timer: shape<SortDraft["timer"]>({ startedAt: maybe(time), counted: number }),
+    earlier: optional(number),
+    peak: maybe(rating),
+    end: maybe(rating),
+    piles: list(pile),
+    beliefs: list(belief),
+    hardest: text,
+    easier: text,
+    reframeHelped: maybe(ref),
+    plan: maybe(shape<SortPlan>(planBegun)),
+    what: optional(text),
+    others: optional(list(shape<SortOther>({ ...planBegun, what: text }))),
+    adding: optional(maybe(shape<SortOther>({ ...planBegun, what: text }))),
+    planned: optional(flag),
+    maybe: maybe(
+      shape<NonNullable<SortDraft["maybe"]>>({ label: text, where: text, revisitOn: day }),
+    ),
+    beforeLetter: optional(day),
+    boxed: optional(flag),
+    unfinished: optional(flag),
+    tooMuch: optional(flag),
+    leaveAlone: optional(word({ putAway: true })),
+  }),
+  checkIn: shape({
+    step: word({ ...questions, note: true }),
+    answers: map(word<CheckInQuestionId>(questions), between(0, 4)),
+    note: text,
+  }),
+  lookBack: map(
+    day,
+    shape<KeptDay>({
+      draft: shape<ReflectionDraft>(daySays),
+      base: optional(shape<ReflectionDraft>(daySays)),
+      step: reflectStep,
+      seen: optional(list(reflectStep)),
+      at: time,
+    }),
+  ),
+  maybe: map(
+    ref,
+    shape<MaybeLook>({
+      step: word<MaybeLook["step"]>({ needed: true, next: true, rest: true, plan: true }),
+      needed: maybe(flag),
+      next,
+      rest: optional(next),
+      until: day,
+      note: text,
+      plan: optional(maybe(shape<NonNullable<MaybeLook["plan"]>>(planBegun))),
+    }),
+  ),
+};
+/** Words typed on a page. The page takes only what it knows (the app's useDraft). */
+const typed: Check = (v) => (isObject(v) ? Object.keys(v).every(ref) : text(v));
+
+/** True when `value` is something left halfway that this app can go on from. */
+export function isDraft(value: unknown): value is Draft {
+  if (!isObject(value) || !isId(value.id) || !shallow(value)) return false;
+  if (value.shape !== DRAFT_SHAPE || !isTime(value.createdAt) || !isTime(value.updatedAt))
+    return false;
+  const check = value.id.startsWith("words:") ? typed : HALFWAY[value.id as Flow];
+  return !!check && check(value.value);
 }

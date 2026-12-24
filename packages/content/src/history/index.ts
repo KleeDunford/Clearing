@@ -21,6 +21,10 @@ export const history = {
   /** In the margin, wherever a day is read. The things stand beside it, each on a line of its own. */
   cameIn: "In",
   wentOut: "Out",
+  /** What they bought in an online store, on that evening. It stands under "In" on the day it came. */
+  ordered: "Ordered",
+  /** After its name there, on the day's page: "Waffle maker, ordered earlier". */
+  orderedBefore: "ordered earlier",
   /** After three things, in a list of days. */
   more: "and more",
   /** Nothing in and nothing out, on the day's own page. */
@@ -34,6 +38,8 @@ export const history = {
   /** A day they practiced on. In the person's own words, and it can be blank. */
   sorted: (minutes: number, area: string) =>
     `You sorted${minutes ? ` for ${minutes === 1 ? "a minute" : `${NUMBERS[minutes] ?? minutes} minutes`}` : ""}${area ? `: “${area}”` : ""}`,
+  /** They stopped before anything was put anywhere. */
+  started: (area: string) => (area ? `You started on “${area}”.` : "You started on a small area."),
   /** Things they wanted and left where they were: those with a name, and how many without. */
   leftThere: (names: string[], others: number) => {
     if (!names.length)
@@ -44,32 +50,43 @@ export const history = {
     return `You left ${joined(others ? [...named, "something else"] : named)} there.`;
   },
 
-  /** Something they had bought before, and that came that day. */
-  arrived: (names: string[]) => `What you ordered came: ${joined(names.map((n) => `“${n}”`))}.`,
-
   /** What else they did that day. `room` is what a room is called. */
-  note: (note: DayNote, room = ""): string[] => {
+  note: (note: DayNote, room = ""): string => {
     switch (note.kind) {
       case "memory":
-        return [named("You wrote down a memory", note.item)];
+        return named("You wrote down a memory", note.item);
       case "waited":
-        return [note.item ? `You decided to wait with “${note.item}”.` : "You decided to wait."];
+        return note.item ? `You decided to wait with “${note.item}”.` : "You decided to wait.";
+      case "trip":
+        return "You went on a practice trip.";
+      case "decided":
+        return note.item ? `You decided about “${note.item}”.` : "You decided about one thing.";
       case "box":
-        return [named("You looked into a Maybe box", note.label)];
+        return named("You looked into a Maybe box", note.label);
+      case "boxMade":
+        return named("You made a Maybe box", note.label);
       case "checkIn":
-        return ["You did your monthly check."];
+        return "You did your monthly check.";
       case "roomBetter":
-        return [`${room ? `“${room}”` : "A room"} works better than before.`];
-      case "steps":
-        return note.steps.map((step) => `A step for your safety: “${firstOf(step)}”`);
+        return `${room ? `“${room}”` : "A room"} works better than before.`;
+      case "roomRated":
+        return `You looked at how well you can use ${room ? `“${room}”` : "a room"}.`;
+      case "roomStep":
+        return `A step for ${room ? `“${room}”` : "a room"}: “${firstOf(note.step)}”`;
+      case "step":
+        return `A step for your safety: “${firstOf(note.step)}”`;
       case "right":
-        return [`You put this right: ${safetyWords.items[note.item].thing}.`];
-      case "letter": {
-        const steps = letterWords.steps({ from: note.from, day: null });
-        return note.steps.map((step) => `For the letter: “${steps[step].do}”`);
-      }
+        return `You put this right: ${safetyWords.items[note.item].thing}.`;
+      case "letterCame":
+        return "You started on the letter about your home.";
+      case "letterStep":
+        return `For the letter: “${letterWords.steps({ from: note.from, day: null })[note.step].do}”`;
+      case "visit":
+        return note.from === "court"
+          ? "It was the day of your court date."
+          : "It was the day of the inspection.";
       case "letterSettled":
-        return [`${letterWords.settled.title(note.from, note.passed)}.`];
+        return `${letterWords.settled.title(note.from, note.passed)}.`;
     }
   },
 
@@ -102,6 +119,8 @@ export const history = {
     one: (line: string) => `Take out: ${line}`,
     done: "Done",
     taken: "Taken out.",
+    /** For something they had planned to let go: without the line it hasn't left yet. */
+    waits: "Taken out, and back under What’s waiting.",
     putBack: "Put it back",
     back: "It’s back.",
   },

@@ -1,7 +1,7 @@
 /**
  * Words typed on a page that isn't one of the flows. They are still there after the phone's Back, a
  * reload or a closed app, until they are saved or the person starts over. They are kept with the
- * other drafts: on this device, never in a backup file or online, and gone with "Erase everything".
+ * other drafts: on this device and in a copy they save, never online, and gone with "Erase everything".
  *
  *   const [thought, setThought, draft] = useDraft("notebook:reframe:new", { text: "", belief: null });
  *
@@ -56,11 +56,18 @@ function differs<T>(start: T, value: T): Partial<T> | undefined {
 const withEdits = <T>(start: T, edits: Partial<T> | undefined): T =>
   edits === undefined ? start : isFields(start) ? { ...start, ...edits } : (edits as T);
 
-/** A page can have other fields by the time it is opened again. */
+/** A page can have other fields by the time it is opened again, and a copy can hold anything. */
 function fits<T>(start: T, kept: unknown): Partial<T> | undefined {
   if (!isFields(start)) return typeof kept === typeof start ? (kept as Partial<T>) : undefined;
   if (!isFields(kept)) return undefined;
-  return Object.fromEntries(Object.entries(kept).filter(([key]) => key in start)) as Partial<T>;
+  const isLike = (part: unknown, was: unknown) =>
+    part === null ||
+    was === null ||
+    (typeof part === typeof was && isFields(part) === isFields(was));
+  const known = Object.entries(kept).filter(
+    ([key, part]) => key in start && isLike(part, start[key]),
+  );
+  return Object.fromEntries(known) as Partial<T>;
 }
 
 const nameOf = (page: string): DraftName => `words:${page}`;

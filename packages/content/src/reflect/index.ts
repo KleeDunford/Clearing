@@ -3,7 +3,8 @@
  * are in `lines.ts`: pick one with `lineInTurn` from core. Nothing here says of a day, or of the
  * person, what they haven't said themselves (E15).
  */
-import type { Feeling, Reflection, Route, WentOut } from "@clearing/core";
+import { formatDate } from "@clearing/core";
+import type { DateKey, Feeling, LetterFrom, Reflection, Route, WentOut } from "@clearing/core";
 import { dayBeliefs } from "../reframes";
 import { pileWords } from "../sort";
 import { closingLines, thoughtQuestions, thoughtsToRead } from "./lines";
@@ -29,8 +30,18 @@ export const reflect = {
     /** Under what is there already. */
     else: "Anything else?",
     tomorrow: "Tomorrow",
+    /** Under it, with what they wrote about it. The date, because after midnight it is that day. */
+    visit: (from: LetterFrom, day: DateKey) =>
+      `${from === "court" ? "Court date" : "Inspection"} on ${formatDate(day)}`,
     /** To how the day was, and how they were. */
     more: (when: When) => (when === "today" ? "How was the day?" : "How was yesterday?"),
+  },
+
+  /** Under the title, once: a letter about their home makes it shorter until it is settled. */
+  letter: {
+    short: "It’s one page while your letter is open. You can change that in Settings.",
+    usual:
+      "Your letter is settled, so these are the usual questions. You can change that in Settings.",
   },
 
   /** For somebody who is here for another person: one page. */
@@ -75,7 +86,9 @@ export const reflect = {
       left: "You left it there",
       waiting: "Still waiting",
     },
-    /** Something they bought before. It came in on that day, so it isn't counted again. */
+    /** Something from an online store, on the evening they bought it. */
+    ordered: "Ordered",
+    /** On the day it is there. */
     arrived: {
       add: (what: string, when: When) => `${what}: it came ${onDay(when)}`,
       came: (when: When) => `It came ${onDay(when)}`,

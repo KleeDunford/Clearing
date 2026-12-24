@@ -6,6 +6,7 @@
  * Every number in LIMITS is a guess that nobody has tested yet (P11).
  */
 import { list, patchMain, profileOf, safetyOf } from "../data";
+import { somethingCameIn } from "../reflect/ordered";
 import { letterDates } from "../safety/letter";
 import { daysBetween, journalDateFor } from "../time";
 import type {
@@ -240,7 +241,7 @@ function strongestSign(data: Data, today: DateKey): RoadmapSuggestion | null {
   const recent = (date: DateKey, days: number = LIMITS.window) =>
     date <= today && daysBetween(date, today) < days;
   const cameIn = list(data, "reflections").filter(
-    (r) => r.cameIn.length && recent(r.id, LIMITS.cameInWindow),
+    (r) => somethingCameIn(data, r) && recent(r.id, LIMITS.cameInWindow),
   );
   if (cameIn.length >= LIMITS.cameInDays) return { habit: "pause", reason: "cameIn" };
 

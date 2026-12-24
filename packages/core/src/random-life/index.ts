@@ -506,7 +506,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     }
     const before = data;
     const save = () => [
-      ...saveReflection(data, d, now, { base, seen, opened: before }),
+      ...saveReflection(data, d, now, { base, seen }),
       ...keepUnfinished(data, date, null, now),
     ];
     twice(save);
@@ -537,11 +537,12 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     if (chance(0.05)) twice(() => deleteReflection(data, date, now));
     const written = list(data, "reflections");
     if (written.length && chance(0.1)) {
-      const { id: any, cameIn } = one(written);
+      const { id: any, cameIn, wentOut } = one(written);
       const before = dayBefore(data, any)!;
       const lines: OwnLine[] = [
         ...sentencesOf(before.day.learned).map((_, at) => ({ in: "learned", at }) as const),
         ...cameIn.map((c) => ({ in: "cameIn", id: c.id }) as const),
+        ...wentOut.map((w) => ({ in: "wentOut", id: w.id }) as const),
         ...([{ in: "feelings" }, { in: "leftThere" }, { in: "reframe", at: 0 }] as const),
       ];
       const out = some(lines);
@@ -1302,7 +1303,6 @@ export function restored(data: Data, now: Ms): Data {
   return {
     ...(Object.fromEntries(all) as Data),
     settings: (settings ? { main: settings } : {}) as Data["settings"],
-    drafts: {},
   };
 }
 

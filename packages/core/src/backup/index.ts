@@ -1,7 +1,7 @@
 /**
- * A backup file: everything the person has written, in one file they keep, and how they like the app
- * to look. No photos, no reminders (those belong to the phone) and nothing half-finished. Pure: the
- * app reads and writes the file.
+ * A backup file: everything the person has written, in one file they keep, what they started and left
+ * halfway, and how they like the app to look. No photos and no reminders (those belong to the phone).
+ * Pure: the app reads and writes the file.
  */
 import {
   applyChanges,
@@ -15,10 +15,11 @@ import {
   settingsOf,
 } from "../data";
 import { combineRecords, sameContent } from "../sync/combine";
-import type { Change, CollectionName, Collections, Data, Ms } from "../types";
+import type { Change, CollectionName, Collections, Data, Draft, Ms } from "../types";
+import { bringHalfway, lastChanged } from "./halfway";
 import { endWelcome, joinLives, joinsAs, keepLines, startOf } from "./new-phone";
 import type { Start } from "./new-phone";
-import { areOwnSettings, isRecord, isTime, OWN_SETTING_NAMES } from "./shapes";
+import { areOwnSettings, isDraft, isRecord, isTime, OWN_SETTING_NAMES } from "./shapes";
 import type { OwnSettings } from "./shapes";
 
 export type { Start as BackupStart };
@@ -26,7 +27,7 @@ export { needsCopy } from "./needs-copy";
 
 const FORMAT = "clearing-backup";
 
-/** Collections that may leave the device, in a file or by sync. */
+/** Collections that may leave the device by sync. A file has them too, and what was left halfway. */
 export const PORTABLE = COLLECTIONS.filter((c) => !DEVICE_ONLY.includes(c));
 
 export interface Backup {
@@ -40,6 +41,8 @@ export interface Backup {
   records: { [C in CollectionName]?: Collections[C][] };
   /** How they like the app to look and work. Not in files from before 2027. */
   settings?: OwnSettings;
+  /** What was started and left halfway. Not in files from before 2027. */
+  drafts?: Draft[];
 }
 
 export type BackupProblem =
@@ -103,6 +106,8 @@ export function exportData(data: Data, now: Ms, appVersion: string): Backup {
     photosIncluded: false,
     records: Object.fromEntries(PORTABLE.map((c) => [c, list(data, c)])),
     settings: ownSettings(settingsOf(data)),
+    // One from an older version of the app can't be gone on with, here or there.
+    drafts: list(data, "drafts").filter(isDraft),
   };
 }
 
@@ -140,6 +145,9 @@ export function parseBackup(text: string): ParsedBackup {
     read += good.length;
     dropped += rows.length - good.length;
   }
+  const halfway = Array.isArray(file.drafts) ? (file.drafts as unknown[]) : [];
+  const drafts = halfway.filter(isDraft);
+  dropped += halfway.length - drafts.length;
   if (!read && dropped) return { ok: false, problem: "damaged" };
   const settings = areOwnSettings(file.settings) ? ownSettings(file.settings) : undefined;
   return {
@@ -153,6 +161,7 @@ export function parseBackup(text: string): ParsedBackup {
       photosIncluded: false,
       records: records as Backup["records"],
       ...(settings && { settings }),
+      ...(drafts.length && { drafts }),
     },
   };
 }
@@ -227,11 +236,13 @@ export function importChanges(before: Data, backup: Backup, now: Ms): Change[] {
   };
   PORTABLE.forEach(bring);
   const after = applyChanges(before, changes);
+  const here = lastChanged(before);
   return [
     ...changes,
     ...endWelcome(before, after),
     ...keepLines(joined.lines, after, now),
     ...lookAndFeel(before, backup, start, now),
+    ...bringHalfway(after, backup.drafts ?? [], { start, here }, now),
   ];
 }
 

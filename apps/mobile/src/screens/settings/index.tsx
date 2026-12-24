@@ -1,5 +1,5 @@
 import { backup, reminders, settings as words } from "@clearing/content/settings";
-import { hopeOf, isShort, patchMain, profileOf, settingsOf } from "@clearing/core";
+import { hopeOf, isShort, openLetter, patchMain, profileOf, settingsOf } from "@clearing/core";
 import type { Settings } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -42,7 +42,12 @@ export function SettingsScreen() {
             />
             {mine && (
               <SwitchRow
-                {...daily.short}
+                title={daily.short.title}
+                detail={
+                  settings.shortLookBack === undefined && openLetter(data)
+                    ? daily.short.forLetter
+                    : daily.short.detail
+                }
                 on={isShort(data)}
                 onChange={(shortLookBack) => change({ shortLookBack })}
               />

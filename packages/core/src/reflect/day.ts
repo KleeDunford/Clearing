@@ -5,7 +5,7 @@
 import { applyChanges, list, profileOf, put, settingsOf } from "../data";
 import { rewardReflection } from "../glade";
 import { decidedOn } from "../pause/decided";
-import { openLetter } from "../safety/letter";
+import { lastLetter, openLetter } from "../safety/letter";
 import {
   leavingPlanOf,
   leftHomeOn,
@@ -14,6 +14,7 @@ import {
   partId,
   sortOfPart,
   stillLeaving,
+  unanswerLeaving,
   undoLeaving,
 } from "../sort/leaving";
 import type { Leaving, LeavingRef } from "../sort/leaving";
@@ -38,6 +39,7 @@ import type {
 import { closingFor } from "./after";
 import { joinDay } from "./join";
 import type { ReflectionDraft } from "./join";
+import { isOnlineBuy } from "./ordered";
 
 /** In the order they come. */
 const LONG = ["cameIn", "wentOut", "day", "felt", "thought"] as const;
@@ -85,21 +87,41 @@ export function draftReflection(data: Data, date: DateKey, now: Ms): ReflectionD
 }
 export const isForAnother = (data: Data) => profileOf(data).audience === "supporter";
 
+/**
+ * The day without what they have answered otherwise since it was written: the last answer counts, and
+ * it belongs to the day they said. What waits to leave again can come back on it once it has left.
+ */
+export function asAnswered<Day extends ReflectionDraft>(data: Data, day: Day): Day {
+  const cameIn = day.cameIn.filter(({ pauseId }) => {
+    const p = data.pauses[pauseId ?? ""];
+    return !p || tookHome(p);
+  });
+  const off = day.cameIn.filter((c) => !cameIn.includes(c)).map((c) => c.pauseId);
+  const wentOut = day.wentOut.filter((line) => hasLeftOn(data, line, day.id));
+  const boxIds = day.boxIds?.filter((id) => !waitsToLeave(data, id));
+  if (!off.length && wentOut.length === day.wentOut.length && boxIds?.length === day.boxIds?.length)
+    return day;
+  const pauseIds = day.pauseIds.filter((id) => !off.includes(id));
+  return { ...day, cameIn, wentOut, pauseIds, ...(boxIds ? { boxIds } : null) };
+}
+const tookHome = (p: PauseRecord) => p.outcome === "took" || p.waitResult === "took";
+
 /** The day with everything they told the app about it, and that it doesn't have yet. */
-function withWhatCame<Day extends ReflectionDraft>(data: Data, draft: Day): Day {
+function withWhatCame<Day extends ReflectionDraft>(data: Data, written: Day): Day {
+  const draft = asAnswered(data, written);
   const date = draft.id;
   // Something settled on one day and looked back on once is not brought in again on another.
   const others = list(data, "reflections").filter((r) => r.id !== date);
   const pausesSeen = new Set([...draft.pauseIds, ...others.flatMap((r) => r.pauseIds)]);
   const pauses = list(data, "pauses").filter((p) => endedOn(p) === date && !pausesSeen.has(p.id));
-  const came = pauses.filter((p) => p.outcome === "took" || p.waitResult === "took");
+  const came = pauses.filter(tookHome);
   const ridden = pauses.filter((p) => p.outcome === "left" || p.waitResult === "left");
   const sorts = list(data, "sorts").filter(
     (s) => s.journalDate === date && !draft.sortIds.includes(s.id),
   );
   // They may have put it on this day, or another, themselves: see `mayHaveLeft`.
   const listed = new Set([
-    ...[draft, ...others].flatMap((r) => r.wentOut.map((w) => w.id)),
+    ...[draft, ...others].flatMap((r) => listedOn(data, r)),
     ...(draft.boxIds ?? []),
   ]);
   const went = whatLeft(data).flatMap(({ on, line }) =>
@@ -129,7 +151,7 @@ export function dayToRead(data: Data, date: DateKey): Reflection | null {
   return saved ? { ...withWhatCame(data, saved), beliefs: saved.beliefs } : null;
 }
 
-/** All of them, newest first. Only a day that something was added to is worked out again. */
+/** All of them, newest first. Only a day that something has changed on is worked out again. */
 export function daysToRead(data: Data): Reflection[] {
   const days = Object.keys(data.reflections)
     .sort()
@@ -140,6 +162,7 @@ export function daysToRead(data: Data): Reflection[] {
   const added = new Set([
     ...list(data, "pauses").map((p) => (pauses.has(p.id) ? null : endedOn(p))),
     ...whatLeft(data).map(({ on, line }) => (listed.has(line.id) ? null : on)),
+    ...days.flatMap((day) => (asAnswered(data, day) === day ? [] : [day.id])),
   ]);
   return days.map((day) => (added.has(day.id) ? dayToRead(data, day.id)! : day));
 }
@@ -217,9 +240,10 @@ export function mayHaveLeft(data: Data, day: ReflectionDraft): WentOut[] {
       .filter((b) => b.outcome === "letGo" && !b.letGoPlan && lookedInto(b) === day.id)
       .map(boxWentOut),
   ];
-  const listed = new Set(
-    [day, ...list(data, "reflections")].flatMap((r) => r.wentOut.map((w) => w.id)),
-  );
+  const listed = new Set([
+    ...day.wentOut.map((w) => w.id),
+    ...list(data, "reflections").flatMap((r) => (r.id === day.id ? [] : listedOn(data, r))),
+  ]);
   return [...planned, ...unplanned].filter((line) => !listed.has(line.id));
 }
 
@@ -268,12 +292,61 @@ function wentOutLine({ from, id, what, name, plan }: Leaving): WentOut {
   return sortOfPart(id) ? { ...line, id: PART + id } : { ...line, id: SORT + id, sortId: id };
 }
 /** The plan that a line on the list belongs to. */
-function refOf({ id, sortId }: WentOut): LeavingRef | null {
+function refOf({ id, sortId }: Pick<WentOut, "id"> & Partial<WentOut>): LeavingRef | null {
   if (sortId) return { from: "sort", id: sortId };
+  if (id.startsWith(SORT)) return { from: "sort", id: id.slice(SORT.length) };
   if (id.startsWith(PART)) return { from: "sort", id: id.slice(PART.length) };
   if (id.startsWith(ROOM))
     return { from: "pause", id: id.slice(ROOM.length).replace(/:back$/, "") };
   return id.startsWith(BOX) ? { from: "maybeBox", id: id.slice(BOX.length) } : null;
+}
+/** Whether what a line is about is at home, and waits for its day. By the id of the line. */
+export function waitsToLeave(data: Data, id: string): boolean {
+  const ref = refOf({ id });
+  return !!ref && leavingPlanOf(data, ref)?.done === false;
+}
+
+/** Whether a line says what they last answered: it left, and on this day. Their own words always do. */
+function hasLeftOn(data: Data, line: WentOut, day: DateKey): boolean {
+  const ref = refOf(line);
+  const plan = ref && leavingPlanOf(data, ref);
+  if (!ref) return true;
+  if (plan) return plan.done && (plan.leftOn ?? day) === day;
+  // Without a plan they have kept it after all, unless it went without one.
+  if (ref.from === "pause") return !data.pauses[ref.id];
+  if (ref.from === "maybeBox") return (data.maybeBoxes[ref.id]?.outcome ?? "letGo") === "letGo";
+  const sort = data.sorts[sortOfPart(ref.id) ?? ref.id];
+  return !sort || (!sortOfPart(ref.id) && !!sort.counts?.letGo);
+}
+const listedOn = (data: Data, day: ReflectionDraft): string[] =>
+  day.wentOut.filter((line) => hasLeftOn(data, line, day.id)).map((line) => line.id);
+
+/**
+ * What the list says is an answer like any other, the moment it is on it: a line they put on left
+ * that day, and one they take off waits to leave again. Whoever asks next asks about what is true.
+ */
+export function answerWithLines(
+  data: Data,
+  date: DateKey,
+  { was, is }: { was: readonly WentOut[]; is: readonly WentOut[] },
+  now: Ms,
+): Change[] {
+  const changes: Change[] = [];
+  const answer = (line: WentOut, change: (sofar: Data, ref: LeavingRef) => Change[]) => {
+    const ref = refOf(line);
+    // One after the other: two parts of a pile are in one record.
+    const sofar = applyChanges(data, changes);
+    if (ref) changes.push(...change(sofar, ref));
+  };
+  for (const line of was)
+    if (!is.some((w) => w.id === line.id) && hasLeftOn(data, line, date))
+      answer(line, (sofar, ref) => unanswerLeaving(sofar, ref, null, now));
+  for (const line of is)
+    if (!was.some((w) => w.id === line.id))
+      answer(line, (sofar, ref) =>
+        leavingPlanOf(sofar, ref)?.done === false ? leftOnDay(sofar, ref, date, now) : [],
+      );
+  return changes;
 }
 
 /**
@@ -297,8 +370,8 @@ const ORDERED_WITHIN_DAYS = 30;
 const ARRIVALS = 3;
 
 /**
- * What they bought in an online store and may have found at the door that day: it came in when they
- * bought it, so it isn't written down as coming in twice. The latest first, and three at most.
+ * What they bought in an online store and may have found at the door that day. The latest first, and
+ * three at most.
  */
 export function mayHaveArrived(data: Data, day: ReflectionDraft): Arrived[] {
   const there = new Set(
@@ -307,7 +380,7 @@ export function mayHaveArrived(data: Data, day: ReflectionDraft): Arrived[] {
   return list(data, "pauses")
     .filter((p) => {
       if (p.outcome !== "took" && p.waitResult !== "took") return false;
-      if (p.place !== "online" || p.placeSkipped || p.practiceTrip || there.has(p.id)) return false;
+      if (!isOnlineBuy(p) || there.has(p.id)) return false;
       // They have said where it is by now.
       if (p.endedUp && p.endedUp !== "skipped") return false;
       const days = daysBetween(endedOn(p)!, day.id);
@@ -344,12 +417,51 @@ export function reflectSteps(
   return closingFor(draft) === "hard" ? LONG.filter((step) => step !== "thought") : LONG;
 }
 
+/** What each page has of the day. */
+const ON_PAGE: Record<ReflectStep, readonly (keyof ReflectionDraft)[]> = {
+  brief: ["cameIn", "wentOut", "learned"],
+  cameIn: ["cameIn", "arrived", "urgesRidden"],
+  wentOut: ["wentOut"],
+  day: ["dayRating", "learned"],
+  felt: ["feelings", "beliefs"],
+  thought: ["reframe", "keepThought"],
+  family: ["dayRating", "feelings", "learned"],
+};
+/** Whether two versions of a day read differently on any of these pages. */
+export function differOn(
+  pages: readonly ReflectStep[],
+  one: ReflectionDraft,
+  other: ReflectionDraft,
+): boolean {
+  const said = (part: unknown) =>
+    JSON.stringify(Array.isArray(part) && !part.length ? null : part || null);
+  return pages
+    .flatMap((page) => ON_PAGE[page])
+    .some((part) => said(one[part]) !== said(other[part]));
+}
+
 /**
  * Whether the look-back is the one page: when they chose that, and until they choose, for somebody
  * with a letter about their home (E17).
  */
 export const isShort = (data: Data): boolean =>
   settingsOf(data).shortLookBack ?? !!openLetter(data);
+
+/**
+ * A letter about their home changes the look-back by itself. It says so once: on the first short one,
+ * and on the first one after the letter is settled. Null on every other evening, and as soon as they
+ * have chosen for themselves.
+ */
+export function letterChanged(data: Data): "short" | "usual" | null {
+  const letter = lastLetter(data);
+  if (!letter || settingsOf(data).shortLookBack !== undefined || isForAnother(data)) return null;
+  const { savedAt, settledAt } = letter;
+  const written = list(data, "reflections").map((day) => day.createdAt);
+  if (!settledAt) return written.some((at) => at >= savedAt) ? null : "short";
+  // Without a short one there is nothing that went back to what it was.
+  const was = written.some((at) => at >= savedAt && at < settledAt);
+  return was && !written.some((at) => at >= settledAt) ? "usual" : null;
+}
 
 /** Nothing came in and nothing went out, as far as the page still says: see `thingsTakenOut`. */
 export const saysQuiet = (day: Reflection) => isQuiet(day) && !day.thingsTakenOut;
@@ -393,23 +505,21 @@ export interface SaveOptions {
   seen?: readonly ReflectStep[];
   /** For a day saved after it closed: the moment its reward comes. `now` is when they wrote it. */
   paidAt?: Ms;
-  /** Everything as it was when they opened the day, so that a line they take off again can stay. */
-  opened?: Data;
 }
 
 /**
  * Saves the look-back and its reward together. Whatever was saved for this day since they opened it
  * is joined to it, never replaced (see `joinDay`). A day can be saved with every letter they type.
  *
- * Reasons the app ticked on a page they never saw are left off and offered again another time. A
- * pile that is on the "went out" list is marked as gone, so nothing asks about it again. Returns
- * nothing for a day whose page has closed.
+ * Reasons the app ticked on a page they never saw are left off and offered again another time. What is
+ * on the "went out" list is marked as gone, so nothing asks about it again, and what they took off it
+ * waits to leave (`answerWithLines`). Returns nothing for a day whose page has closed.
  */
 export function saveReflection(
   data: Data,
   draft: ReflectionDraft,
   now: Ms,
-  { base, seen = REFLECT_STEPS, paidAt = now, opened }: SaveOptions = {},
+  { base, seen = REFLECT_STEPS, paidAt = now }: SaveOptions = {},
 ): Change[] {
   if (!canReflectOn(draft.id, now)) return [];
   const saved = data.reflections[draft.id];
@@ -420,19 +530,15 @@ export function saveReflection(
   const reframe = day.reframe.trim();
   const { keepThought, question, arrived, ...rest } = day;
   const wentOut = tidy(day.wentOut);
-  const planned = wentOut.filter(refOf).map((w) => w.id);
-  // Taken off again on the page where they put it on: it is still at home.
-  const back = (saved?.wentOut ?? []).filter((w) => {
-    const ref = refOf(w);
-    const open = ref && opened && leavingPlanOf(opened, ref)?.done === false;
-    return open && leavingPlanOf(data, ref)?.done && !wentOut.some((x) => x.id === w.id);
-  });
-  const boxIds = [...new Set([...(day.boxIds ?? []), ...planned])];
+  const was = [...(saved?.wentOut ?? []), ...(base?.wentOut ?? [])];
+  const answers = answerWithLines(data, day.id, { was, is: wentOut }, now);
+  const after = applyChanges(data, answers);
+  const boxIds = new Set([...(day.boxIds ?? []), ...wentOut.filter(refOf).map((w) => w.id)]);
   const record: Reflection = {
     ...rest,
     cameIn: tidy(day.cameIn),
     wentOut,
-    boxIds: boxIds.filter((id) => !back.some((w) => w.id === id)),
+    boxIds: [...boxIds].filter((id) => !waitsToLeave(after, id)),
     ...(arrived?.length ? { arrived } : null),
     beliefs: seen.includes("felt") ? day.beliefs : (saved?.beliefs ?? []),
     reframe,
@@ -442,21 +548,7 @@ export function saveReflection(
     createdAt: saved?.createdAt ?? now,
     updatedAt: now,
   };
-  const changes: Change[] = [put("reflections", record)];
-  for (const line of back) {
-    const ref = refOf(line)!;
-    changes.push(
-      ...undoLeaving(applyChanges(data, changes), ref, leavingPlanOf(opened!, ref), now),
-    );
-  }
-  // What is on the list left that day, so nothing asks whether it has.
-  for (const line of record.wentOut) {
-    const ref = refOf(line);
-    // One after the other: two parts of a pile are in one record.
-    const sofar = applyChanges(data, changes);
-    if (ref && leavingPlanOf(sofar, ref)?.done === false)
-      changes.push(...leftOnDay(sofar, ref, record.id, now));
-  }
+  const changes: Change[] = [put("reflections", record), ...answers];
   // The woods, and what comes there, are for the person who practices.
   if (isForAnother(data)) return changes;
   return [...changes, ...rewardReflection(applyChanges(data, changes), record.id, paidAt, now)];
@@ -487,6 +579,20 @@ export function undoChanges(data: Data, date: DateKey, before: Data, now: Ms): C
   return changes;
 }
 
-/** The sorting they did on a day, for its page. The one small thing of a first try is on its list. */
+/** The sorting they did on a day, for its page. One thing they decided about by itself is a note. */
 export const sortsOn = (data: Data, date: DateKey): SortSession[] =>
   list(data, "sorts").filter((s) => s.journalDate === date && !s.firstTry);
+
+/**
+ * Whether the day has a line for a sort. "Out: Some things from …" says it already, for a pile that
+ * left the same day, and they can have taken the line out.
+ */
+export const saysSort = (
+  { wentOut, linesOut = [] }: Pick<Reflection, "wentOut" | "linesOut">,
+  { id }: SortSession,
+): boolean => !linesOut.includes(sortKey(id)) && !wentOut.some((w) => w.sortId === id);
+export const sortKey = (id: Id) => SORT + id;
+
+/** They stopped before anything was put anywhere, so it isn't said that they sorted. */
+export const onlyStarted = ({ piles, counts, actualSeconds, leaveAlone }: SortSession): boolean =>
+  !piles?.length && !counts && (leaveAlone === "tooMuch" || actualSeconds < 60);

@@ -1,7 +1,14 @@
 import { onItsLine } from "@clearing/content/history";
 import { reflect } from "@clearing/content/reflect";
 import { leavingWords, wayPhrase } from "@clearing/content/sort";
-import { addDays, mayHaveLeft, safetyForToday, stillLeaving } from "@clearing/core";
+import {
+  addDays,
+  isOrdered,
+  mayHaveLeft,
+  openLetter,
+  safetyForToday,
+  stillLeaving,
+} from "@clearing/core";
 import type { Data, DateKey } from "@clearing/core";
 import { Field, Group, List } from "@/components";
 import { useData } from "@/data";
@@ -25,7 +32,9 @@ export function BriefStep(book: LookBack) {
   const when = useWhen(draft.id);
   const title = words.title(when);
   const said = linesOf(data, draft);
-  const some = said.length + draft.cameIn.length + draft.wentOut.length > 0;
+  const { cameIn, arrived = [], wentOut } = draft;
+  const some = said.length + cameIn.length + arrived.length + wentOut.length > 0;
+  const { ordered, routes, arrived: arrival } = reflect.cameIn;
   const waits = mayHaveLeft(data, draft).length > 0;
   const next = when === "today" ? nextLines(data, addDays(draft.id, 1)) : [];
   return (
@@ -35,20 +44,28 @@ export function BriefStep(book: LookBack) {
           {said.map((line) => (
             <SaidLine key={line}>{line}</SaidLine>
           ))}
-          {draft.cameIn.map((thing) => (
+          {cameIn.map((thing) => (
             <ThingLine
               key={thing.id}
               what={onLine(thing.what)}
-              how={thing.route ? reflect.cameIn.routes[thing.route] : ""}
-              onRemove={() => edit({ cameIn: draft.cameIn.filter((t) => t !== thing) })}
+              how={isOrdered(data, thing) ? ordered : thing.route ? routes[thing.route] : ""}
+              onRemove={() => edit({ cameIn: cameIn.filter((t) => t !== thing) })}
             />
           ))}
-          {draft.wentOut.map((thing) => (
+          {arrived.map((it) => (
+            <ThingLine
+              key={it.id}
+              what={onLine(it.what)}
+              how={arrival.came(when)}
+              onRemove={() => edit({ arrived: arrived.filter((a) => a !== it) })}
+            />
+          ))}
+          {wentOut.map((thing) => (
             <ThingLine
               key={thing.id}
               what={onLine(wentOutName(data, thing))}
               how={thing.way ? reflect.wentOut.ways[thing.way] : ""}
-              onRemove={() => edit({ wentOut: draft.wentOut.filter((t) => t !== thing) })}
+              onRemove={() => edit({ wentOut: wentOut.filter((t) => t !== thing) })}
             />
           ))}
         </List>
@@ -75,12 +92,17 @@ export function BriefStep(book: LookBack) {
   );
 }
 
-/** The step Today will show them then, for the letter or for their home, and what goes out that day. */
+/**
+ * The inspection or the court date, the step Today will show them then, for the letter or for their
+ * home, and what goes out that day.
+ */
 function nextLines(data: Data, day: DateKey): { what: string; how: string }[] {
   const safe = safetyForToday(data, day);
   const step = safe?.state === "problem" ? stepNow(data, safe.item) : null;
+  const letter = openLetter(data);
   const out = stillLeaving(data).filter(({ plan }) => plan.when === day);
   return [
+    ...(letter?.day === day ? [{ what: words.visit(letter.from, day), how: letter.about }] : []),
     ...(step ? [{ what: step.what, how: "" }] : []),
     ...out.map((it) => ({
       what: onItsLine(leavingWords.listed(it)),

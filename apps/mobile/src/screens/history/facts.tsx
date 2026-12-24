@@ -1,8 +1,25 @@
 import { history, onItsLine } from "@clearing/content/history";
 import { notebookWords } from "@clearing/content/notebook";
 import { reflect } from "@clearing/content/reflect";
-import { leftThere, lookBackFor, notesOn, ownWordsOn, saysQuiet, sortsOn } from "@clearing/core";
-import type { Data, LeftDay, Reflection, ReflectionDraft, SortSession } from "@clearing/core";
+import {
+  isOrdered,
+  leftThere,
+  lookBackFor,
+  notesOn,
+  onlyStarted,
+  ownWordsOn,
+  saysQuiet,
+  saysSort,
+  sortsOn,
+} from "@clearing/core";
+import type {
+  Data,
+  DayNote,
+  LeftDay,
+  Reflection,
+  ReflectionDraft,
+  SortSession,
+} from "@clearing/core";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { T } from "@/components";
@@ -19,28 +36,34 @@ export function leftLine(data: Data, day: ReflectionDraft): string {
   const rest = others + known.length - names.length;
   return names.length + rest > 0 ? history.leftThere(names, rest) : "";
 }
-/** What they had ordered, and that came that day. Blank when nothing did. */
-export const arrivedLine = ({ arrived }: ReflectionDraft) =>
-  arrived?.length ? history.arrived(arrived.map(({ what }) => what.trim() || SOMETHING)) : "";
-const SOMETHING = reflect.unnamed.toLowerCase();
 export const sortedLine = (sort: SortSession) =>
-  history.sorted(Math.floor(sort.actualSeconds / 60), sort.area);
-/** What else they did that day: a memory, a step for their safety, a letter, a box, a check. */
-export const noteLines = (data: Data, day: ReflectionDraft): string[] =>
-  notesOn(data, day).flatMap((note) =>
-    history.note(note, note.kind === "roomBetter" ? data.rooms[note.roomId]?.name : undefined),
-  );
-/** Everything the app knows of a day beside what came in and went out, a sentence each. */
-export const linesOf = (data: Data, day: ReflectionDraft): string[] =>
-  [
-    ...noteLines(data, day),
-    // "Out: Some things from …" says it already, for a pile that left the same day.
-    ...sortsOn(data, day.id)
-      .filter((s) => !day.wentOut.some((t) => t.sortId === s.id))
-      .map(sortedLine),
-    arrivedLine(day),
-    leftLine(data, day),
-  ].filter(Boolean);
+  onlyStarted(sort)
+    ? history.started(sort.area)
+    : history.sorted(Math.floor(sort.actualSeconds / 60), sort.area);
+/** What else they did that day: a memory, a step for a room or their safety, a letter, a box. */
+export const noteLine = (data: Data, note: DayNote): string =>
+  history.note(note, "roomId" in note ? data.rooms[note.roomId]?.name : undefined);
+/** Everything the app knows of a day beside what came in and went out, a sentence each, once. */
+export const linesOf = (data: Data, day: ReflectionDraft): string[] => [
+  ...new Set(
+    [
+      ...notesOn(data, day).map((note) => noteLine(data, note)),
+      ...sortsOn(data, day.id)
+        .filter((sort) => saysSort(day, sort))
+        .map(sortedLine),
+      leftLine(data, day),
+    ].filter(Boolean),
+  ),
+];
+
+/** What is in the house since that day, and what they bought in an online store and isn't yet. */
+export function inAndOrdered(data: Data, { cameIn, arrived = [] }: ReflectionDraft) {
+  return {
+    cameIn: cameIn.filter((thing) => !isOrdered(data, thing)),
+    ordered: cameIn.filter((thing) => isOrdered(data, thing)),
+    arrived,
+  };
+}
 
 /** `feelings` in the words of the page that asked. */
 export const feltLine = ({ feelings }: Reflection) =>
@@ -58,6 +81,7 @@ export function quietLine(data: Data, day: Reflection): string {
 
 export interface DayFacts {
   cameIn: string[];
+  ordered: string[];
   wentOut: string[];
   /** Whatever else there was, each a sentence. */
   lines: string[];
@@ -66,13 +90,15 @@ export interface DayFacts {
 /** What there was on a day, beside their own words. */
 export function factsOf(data: Data, day: Reflection): DayFacts {
   const lines = linesOf(data, day);
+  const { cameIn, ordered, arrived } = inAndOrdered(data, day);
   return {
-    cameIn: short(day.cameIn.map((t) => onLine(t.what))),
+    cameIn: short([...cameIn, ...arrived].map((t) => onLine(t.what))),
+    ordered: short(ordered.map((t) => onLine(t.what))),
     wentOut: short(day.wentOut.map((t) => onLine(wentOutName(data, t)))),
-    lines: lines.length > LINES ? [...lines.slice(0, LINES), history.more] : lines,
+    lines: lines.length > LINES + 1 ? [...lines.slice(0, LINES), history.more] : lines,
   };
 }
-/** A long day is whole on its own page. */
+/** A long day is whole on its own page. "And more" stands for two lines at least. */
 const LINES = 4;
 
 /**
@@ -90,6 +116,7 @@ export function inList(data: Data, day: Reflection): DayFacts {
 /** A day without a look-back, and with something that left the house on it. */
 export const leftFacts = (data: Data, { wentOut }: LeftDay): DayFacts => ({
   cameIn: [],
+  ordered: [],
   wentOut: short(wentOut.map((t) => onLine(wentOutName(data, t)))),
   lines: [],
 });
@@ -101,18 +128,28 @@ function short(names: string[]): string[] {
 }
 
 /** The same for a screen reader. */
-export const factsHeard = ({ cameIn, wentOut, lines }: DayFacts): string[] => [
+export const factsHeard = ({ cameIn, ordered, wentOut, lines }: DayFacts): string[] => [
   ...(cameIn.length ? [`${history.cameIn}: ${cameIn.join(", ")}`] : []),
+  ...(ordered.length ? [`${history.ordered}: ${ordered.join(", ")}`] : []),
   ...(wentOut.length ? [`${history.wentOut}: ${wentOut.join(", ")}`] : []),
   ...lines,
 ];
 
-export function Facts({ cameIn, wentOut, lines }: DayFacts) {
-  const names = (things: string[]) => things.map((thing) => <T key={thing}>{thing}</T>);
+export function Facts({ cameIn, ordered, wentOut, lines }: DayFacts) {
+  const wide = ordered.length > 0;
+  const beside = (label: string, things: string[]) =>
+    things.length ? (
+      <Margin label={label} wide={wide}>
+        {things.map((thing) => (
+          <T key={thing}>{thing}</T>
+        ))}
+      </Margin>
+    ) : null;
   return (
     <>
-      {cameIn.length ? <Margin label={history.cameIn}>{names(cameIn)}</Margin> : null}
-      {wentOut.length ? <Margin label={history.wentOut}>{names(wentOut)}</Margin> : null}
+      {beside(history.cameIn, cameIn)}
+      {beside(history.ordered, ordered)}
+      {beside(history.wentOut, wentOut)}
       {lines.map((line) => (
         <T key={line}>{line}</T>
       ))}
@@ -122,17 +159,30 @@ export function Facts({ cameIn, wentOut, lines }: DayFacts) {
 
 /**
  * "In" and "Out" stand in the margin, and the things beside them. With large words on a small phone
- * there is no margin to spare, and they stand over them.
+ * there is no margin to spare, and they stand over them. `wide` on a day that has "Ordered" too, so
+ * that the things stay under each other.
  */
-export function Margin({ label, children }: { label: string; children: ReactNode }) {
+export function Margin({
+  label,
+  wide,
+  children,
+}: {
+  label: string;
+  wide?: boolean;
+  children: ReactNode;
+}) {
   const { textScale } = useTheme();
-  const beside = useRoom().width >= NARROW;
+  const width = wide ? 72 : 34;
+  const beside = useRoom().width >= NARROW + width - 34;
   return (
     <View style={beside && styles.margin}>
       <T
         as="label"
         tone="inkSoft"
-        style={{ width: 34 * textScale, lineHeight: type.body.line * textScale }}
+        style={{
+          width: beside ? width * textScale : undefined,
+          lineHeight: type.body.line * textScale,
+        }}
       >
         {label}
       </T>

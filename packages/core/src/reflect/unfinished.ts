@@ -10,9 +10,12 @@
 import { applyChanges, draftOf, dropDraft, keepDraft, profileOf, remove } from "../data";
 import { addDays, journalDateFor } from "../time";
 import { isEvening } from "../today";
-import type { Change, Data, DateKey, Ms } from "../types";
+import type { Change, Data, DateKey, Id, Ms } from "../types";
 import {
+  answerWithLines,
+  asAnswered,
   blankDay,
+  differOn,
   draftReflection,
   isForAnother,
   isShort,
@@ -35,25 +38,36 @@ export interface UnfinishedDay {
   seen: readonly ReflectStep[];
 }
 /** `at`: when they last wrote, while the day was open. */
-type Kept = UnfinishedDay & { at: Ms };
+export type KeptDay = UnfinishedDay & { at: Ms };
 
-const allOf = (data: Data) => draftOf<Record<DateKey, Kept>>(data, "lookBack") ?? {};
+/** Every day that was started and isn't saved. */
+export const unfinishedDays = (data: Data): Readonly<Record<DateKey, KeptDay>> =>
+  draftOf<Record<DateKey, KeptDay>>(data, "lookBack") ?? {};
 
 export const unfinishedDay = (data: Data, date: DateKey): UnfinishedDay | null =>
-  allOf(data)[date] ?? null;
+  unfinishedDays(data)[date] ?? null;
 
-const keepAll = (data: Data, days: Record<DateKey, Kept>, now: Ms) =>
+const keepAll = (data: Data, days: Record<DateKey, KeptDay>, now: Ms) =>
   Object.keys(days).length ? keepDraft(data, "lookBack", days, now) : dropDraft(data, "lookBack");
 
-/** Keeps what is there so far. Null lets it go, and the other days stay as they are. */
+/**
+ * Keeps what is there so far, and what it says has left or hasn't (`answerWithLines`): that is known
+ * everywhere at once, not first when the day is saved. Null lets it go, and the other days stay as
+ * they are.
+ */
 export function keepUnfinished(
   data: Data,
   date: DateKey,
   day: UnfinishedDay | null,
   now: Ms,
 ): Change[] {
-  const { [date]: _before, ...others } = allOf(data);
-  return keepAll(data, day ? { ...others, [date]: { ...day, at: now } } : others, now);
+  const { [date]: before, ...others } = unfinishedDays(data);
+  if (!day) return keepAll(data, others, now);
+  const was = asAnswered(data, before?.draft ?? day.base).wentOut;
+  const answers = answerWithLines(data, date, { was, is: day.draft.wentOut }, now);
+  const after = applyChanges(data, answers);
+  const kept = { ...day, draft: asAnswered(after, day.draft), at: now };
+  return [...answers, ...keepAll(after, { ...others, [date]: kept }, now)];
 }
 
 /** Which look-back is theirs: see `reflectSteps`. */
@@ -64,25 +78,83 @@ export const lookBackFor = (data: Data): StepsFor => ({
 
 /** What to open a day with: the words left half-way if there are any, and what the day has added since. */
 export function openLookBack(data: Data, date: DateKey, now: Ms): UnfinishedDay {
-  const fresh = draftReflection(data, date, now);
   const half = unfinishedDay(data, date);
+  const was = asAnswered(data, half?.base ?? blankDay(date));
+  // Somebody's own evening, begun on the other side of the app, waits as it is behind this page.
+  const fresh =
+    half && isForAnother(data) && !data.reflections[date] ? was : draftReflection(data, date, now);
   if (!half) {
     const step = reflectSteps(fresh, lookBackFor(data))[0]!;
     return { base: fresh, draft: fresh, step, seen: [step] };
   }
-  const draft = joinDay(half.base ?? blankDay(date), half.draft, fresh);
-  return { base: fresh, draft, step: half.step, seen: half.seen ?? REFLECT_STEPS };
+  const draft = joinDay(was, asAnswered(data, half.draft), fresh);
+  const base = withoutLines(fresh, was, half.draft);
+  const steps = reflectSteps(draft, lookBackFor(data));
+  const step = steps.includes(half.step) ? half.step : stepInstead(steps, half.step, base, draft);
+  return { base, draft, step, seen: half.seen ?? REFLECT_STEPS };
+}
+
+/** The page they were on isn't in this look-back: the first one here that has something they wrote. */
+function stepInstead(
+  steps: readonly ReflectStep[],
+  was: ReflectStep,
+  base: ReflectionDraft,
+  draft: ReflectionDraft,
+): ReflectStep {
+  // After a hard day there is no question for a kinder thought. They were at the end.
+  if (was === "thought") return steps.at(-1)!;
+  return steps.find((step) => differOn([step], base, draft)) ?? steps[0]!;
+}
+
+/** Whether this look-back has anything on its pages that they left there and haven't saved. */
+export function isBegun(data: Data, date: DateKey): boolean {
+  const half = unfinishedDay(data, date);
+  if (!half || !isForAnother(data)) return !!half;
+  return differOn(["family"], half.base ?? blankDay(date), half.draft);
 }
 
 /**
- * Saves what was left unfinished on days that have closed, with the reward every look-back has, and
+ * The day without what they wrote on these pages. What they had put on the list is taken back with
+ * it. What was begun on the other side of the app isn't on them, and stays.
+ */
+export function startOver(
+  data: Data,
+  { base, draft }: Pick<UnfinishedDay, "base" | "draft">,
+  now: Ms,
+): ReflectionDraft {
+  if (!isForAnother(data)) return withoutLines(draftReflection(data, draft.id, now), base, draft);
+  const { dayRating, feelings, learned } = base;
+  return { ...draft, dayRating, feelings, learned };
+}
+
+/**
+ * The day as the app knows it, without the lines they put on its list while it was open. Those are
+ * answers already, so the day has them. They are still theirs, and starting over takes them back.
+ */
+function withoutLines(
+  fresh: ReflectionDraft,
+  base: ReflectionDraft,
+  mine: ReflectionDraft,
+): ReflectionDraft {
+  const here = (id: Id) =>
+    mine.wentOut.some((w) => w.id === id) && !base.wentOut.some((w) => w.id === id);
+  return {
+    ...fresh,
+    wentOut: fresh.wentOut.filter((w) => !here(w.id)),
+    boxIds: fresh.boxIds?.filter((id) => !here(id)),
+  };
+}
+
+/**
+ * Saves what was left unfinished on days that have closed, as it is true by then (`asAnswered`) and
+ * with the reward every look-back has, and
  * what belongs to a day that was saved meanwhile, in another tab. Run at the start and whenever the
  * day turns over. Running it again does nothing, and two tabs that both run it write the same.
  * `writing` is a day they are on this minute: that one can wait.
  */
 export function closeLookBacks(data: Data, now: Ms, writing: DateKey | null = null): Change[] {
   const yesterday = addDays(journalDateFor(now), -1);
-  const closed = Object.entries(allOf(data)).filter(
+  const closed = Object.entries(unfinishedDays(data)).filter(
     ([date]) => (date < yesterday || !!data.reflections[date]) && date !== writing,
   );
   if (!closed.length) return [];
@@ -92,10 +164,11 @@ export function closeLookBacks(data: Data, now: Ms, writing: DateKey | null = nu
     all.push(...changes);
     after = applyChanges(after, changes);
   };
-  for (const [date, { draft, base = blankDay(date), seen = REFLECT_STEPS, at }] of closed.sort()) {
-    add(
-      saveReflection(after, draft, at, { base: baseWithoutLosses(base, draft), seen, paidAt: now }),
-    );
+  for (const [date, half] of closed.sort()) {
+    const { seen = REFLECT_STEPS, at } = half;
+    const draft = asAnswered(after, half.draft);
+    const base = baseWithoutLosses(asAnswered(after, half.base ?? blankDay(date)), draft);
+    add(saveReflection(after, draft, at, { base, seen, paidAt: now }));
     add(keepUnfinished(after, date, null, now));
   }
   return all;
@@ -123,7 +196,7 @@ export function openDays(data: Data, now: Ms): OpenDay[] {
   const began = journalDateFor(profileOf(data).onrampDoneAt ?? now);
   return [today, addDays(today, -1)].flatMap((date): OpenDay[] => {
     if (data.reflections[date]) return [];
-    if (unfinishedDay(data, date)) return [{ date, state: "unfinished" }];
+    if (isBegun(data, date)) return [{ date, state: "unfinished" }];
     if (date < began || (date === today && !isEvening(data, now))) return [];
     return [{ date, state: "blank" }];
   });

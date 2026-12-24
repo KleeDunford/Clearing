@@ -5,6 +5,7 @@
  * Every minimum below is a guess at what is honest to draw (P11), not a statistic.
  */
 import { list } from "../data";
+import { isOrdered } from "../reflect/ordered";
 import { BELIEFS, helpedMarks } from "../reframes";
 import { activeRooms, ratingsOf } from "../rooms";
 import { addDays, dayPartFor, weekdayOf } from "../time";
@@ -146,7 +147,10 @@ function momentsSince(data: Data, since: DateKey): Moment[] {
   const fromLookBacks = list(data, "reflections")
     .filter((r) => r.id >= since)
     // They can have left something behind that no Pause knows about. The count starts from the Pauses.
-    .filter((r) => r.cameIn.length > 0 || r.urgesRidden > r.pauseIds.length)
+    // Something ordered has its Pause, from the moment it tempted them, and doesn't count again.
+    .filter(
+      (r) => r.cameIn.some((thing) => !isOrdered(data, thing)) || r.urgesRidden > r.pauseIds.length,
+    )
     .map((r) => ({ date: r.id, place: null, dayPart: null, afterMidnight: false }));
   return [...fromPauses, ...fromLookBacks];
 }

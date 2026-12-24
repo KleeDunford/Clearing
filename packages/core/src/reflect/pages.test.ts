@@ -1,5 +1,6 @@
 import { applyChanges, emptyData, put } from "../data";
-import { blankDay, keptThoughts, saveReflection } from ".";
+import { stillLeaving } from "../sort/leaving";
+import { blankDay, dayToRead, keptThoughts, saveReflection } from ".";
 import type { Change, Collections, Data, PauseRecord, Reflection, SortSession } from "../types";
 import {
   changeWords,
@@ -93,6 +94,29 @@ test("sentences, things and feelings can each be taken out of a closed day, and 
   expect(back.reflections[DAY]).toMatchObject(saved);
   expect(back.reflections[DAY]).not.toHaveProperty("thingsTakenOut");
   expect(back.sorts.drawer!.hardest).toBe("Her letters. All of them.");
+});
+
+test("a thing whose line is taken out waits to leave again, until the line is back", () => {
+  const plan = { way: "bin" as const, when: DAY, done: true, leftOn: DAY };
+  const part = { what: "Rags", plan };
+  const pile = { letGoWhat: "Towels", letGoPlan: plan, alsoLeaves: [part, part] };
+  const told = data(sort("s", { ...pile, hardest: "The blue one." }));
+  const d = applyChanges(told, saveReflection(told, blankDay(DAY), EVENING));
+  const before = dayBefore(d, DAY)!;
+  expect(before.day.wentOut.map((w) => w.what)).toEqual(["Towels", "Rags", "Rags"]);
+  const lines: OwnLine[] = [
+    { in: "hardest", id: "s", at: 0 },
+    ...before.day.wentOut.slice(0, 2).map(({ id }) => ({ in: "wentOut", id }) as const),
+  ];
+  const out = applyChanges(d, takeOutLines(d, before, lines, LATER));
+  const waits = (d: Data) => stillLeaving(d).map((l) => l.what);
+  expect(waits(out)).toEqual(["Towels", "Rags"]);
+  expect(dayToRead(out, DAY)!.wentOut).toHaveLength(1);
+  expect(out.sorts.s!.hardest).toBe("");
+  const back = applyChanges(out, takeOutLines(out, before, lines.slice(0, 1), LATER));
+  expect(waits(back)).toEqual([]);
+  expect(back.sorts.s!.letGoPlan).toEqual(plan);
+  expect(dayToRead(back, DAY)!.wentOut).toEqual(before.day.wentOut);
 });
 
 test("what is taken out does not come in again from the tool it came from", () => {
