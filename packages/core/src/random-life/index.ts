@@ -1284,7 +1284,6 @@ export function restored(data: Data, now: Ms): Data {
   return {
     ...(Object.fromEntries(all) as Data),
     settings: (settings ? { main: settings } : {}) as Data["settings"],
-    drafts: {},
   };
 }
 

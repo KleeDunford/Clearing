@@ -1,4 +1,4 @@
-import { draftOf, put } from "@clearing/core";
+import { DRAFT_SHAPE, draftOf, put } from "@clearing/core";
 import type { Change, OwnWords } from "@clearing/core";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, renderHook } from "@testing-library/react-native";
@@ -105,4 +105,12 @@ test("one line of words needs no object, and a draft of another shape is left al
   const now = await renderHook(() => useDraft("a:line", { text: "" }));
   expect(now.result.current[0]).toEqual({ text: "" });
   expect(now.result.current[2].back).toBe(false);
+});
+
+test("from a copy that was changed by hand, only what the page can show is taken", async () => {
+  const value = { text: { not: "words" }, belief: "memory", more: 1 };
+  const draft = { id: `words:${PAGE}`, shape: DRAFT_SHAPE, value, createdAt: 1, updatedAt: 1 };
+  await store.commit([put("drafts", draft)]);
+  const { result } = await open();
+  expect(result.current[0]).toEqual({ text: "", belief: "memory" });
 });

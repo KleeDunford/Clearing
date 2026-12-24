@@ -1,5 +1,12 @@
 import { backup, settings as words } from "@clearing/content/settings";
-import { exportData, patchMain, profileOf, saveLetter, settingsOf } from "@clearing/core";
+import {
+  exportData,
+  keepDraft,
+  patchMain,
+  profileOf,
+  saveLetter,
+  settingsOf,
+} from "@clearing/core";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { store } from "@/data";
@@ -153,6 +160,16 @@ it("names in a file only what is there, for someone here for another person", as
   expect(has()).toMatchObject({ visitPage: false, townNumbers: true });
   await write({ answers: { "visit:together": "Breakfast" } });
   expect(has()).toMatchObject({ visitPage: true, townNumbers: true });
+});
+
+it("says that what was left halfway is in the file, while there is something", async () => {
+  const lines = () => {
+    const file = exportData(store.getData(), 1000, "1.0.0");
+    return backup.restore.holds(contentsOf(file)).join();
+  };
+  expect(lines()).not.toContain("halfway");
+  await store.commit(keepDraft(store.getData(), "words:hope", "Dinner at the table", 1));
+  expect(lines()).toContain("What you started and left halfway");
 });
 
 it("goes from one part to the other and back, and loses nothing on the way", async () => {

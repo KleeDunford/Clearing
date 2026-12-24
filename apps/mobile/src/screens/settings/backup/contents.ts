@@ -7,7 +7,8 @@ type Has = Parameters<typeof backup.restore.holds>[0];
 
 /**
  * Under which line of the list each kind of record is. A new kind has to be put somewhere before
- * this compiles, so nothing can be in a file without being said.
+ * this compiles, so nothing can be in a file without being said. Settings and what was left halfway
+ * have a line of their own.
  */
 const SAID_AS: Record<Exclude<CollectionName, "settings" | "drafts">, keyof Has> = {
   profile: "hope",
@@ -29,7 +30,7 @@ const SAID_AS: Record<Exclude<CollectionName, "settings" | "drafts">, keyof Has>
 };
 
 /** What the file has, in the kinds of thing a person would look for. */
-export function contentsOf({ records, settings }: Backup): Has {
+export function contentsOf({ records, settings, drafts }: Backup): Has {
   const count = (line: keyof Has) =>
     (Object.keys(SAID_AS) as (keyof typeof SAID_AS)[])
       // What they said about a room belongs to the room.
@@ -51,6 +52,7 @@ export function contentsOf({ records, settings }: Backup): Has {
     checkIns: count("checkIns"),
     notes: count("notes"),
     lessons: records.course?.filter((day) => day.completedAt !== null).length ?? 0,
+    halfway: !!drafts?.length,
     glade: count("glade") > 0,
     settings: !!settings,
   };

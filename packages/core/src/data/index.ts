@@ -42,7 +42,10 @@ export const COLLECTIONS = [
   "drafts",
 ] as const satisfies readonly CollectionName[];
 
-/** Never leave the device, even with sync on: settings describe it, and drafts are half a thought. */
+/**
+ * Never leave the device by themselves, even with sync on: settings describe it, and drafts are half
+ * a thought. A copy they save has the drafts, and those of the settings that are about them.
+ */
 export const DEVICE_ONLY: readonly CollectionName[] = ["settings", "drafts"];
 
 /** Without JavaScript's own names in it, so that a link to /room/constructor finds no room. */
@@ -87,7 +90,7 @@ export function list<C extends CollectionName>(data: Data, collection: C): Colle
 /* -------------------------------------------------------------------- drafts */
 
 /** Bump when PauseDraft, SortDraft or the check-in's half-done answers change shape. */
-const DRAFT_SHAPE = 3;
+export const DRAFT_SHAPE = 3;
 
 export function keepDraft(data: Data, name: DraftName, value: unknown, now: Ms): Change[] {
   const createdAt = data.drafts[name]?.createdAt ?? now;

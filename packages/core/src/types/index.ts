@@ -623,8 +623,8 @@ export interface ThankYou extends Stamped {
 export type DraftName = "pause" | "sort" | "checkIn" | "lookBack" | "maybe" | `words:${string}`;
 
 /**
- * Something left half-way; id is its DraftName. Stays on this device and never leaves it. `shape` is
- * the app version's idea of what `value` holds: a draft from an older shape is let go.
+ * Something left half-way; id is its DraftName. It is on this device and in a copy they save, never
+ * online. `shape` is the app version's idea of what `value` holds: a draft from an older shape is let go.
  */
 export interface Draft extends Stamped {
   shape: number;

@@ -36,14 +36,16 @@ export interface UnfinishedDay {
   seen: readonly ReflectStep[];
 }
 /** `at`: when they last wrote, while the day was open. */
-type Kept = UnfinishedDay & { at: Ms };
+export type KeptDay = UnfinishedDay & { at: Ms };
 
-const allOf = (data: Data) => draftOf<Record<DateKey, Kept>>(data, "lookBack") ?? {};
+/** Every day that was started and isn't saved. */
+export const unfinishedDays = (data: Data): Readonly<Record<DateKey, KeptDay>> =>
+  draftOf<Record<DateKey, KeptDay>>(data, "lookBack") ?? {};
 
 export const unfinishedDay = (data: Data, date: DateKey): UnfinishedDay | null =>
-  allOf(data)[date] ?? null;
+  unfinishedDays(data)[date] ?? null;
 
-const keepAll = (data: Data, days: Record<DateKey, Kept>, now: Ms) =>
+const keepAll = (data: Data, days: Record<DateKey, KeptDay>, now: Ms) =>
   Object.keys(days).length ? keepDraft(data, "lookBack", days, now) : dropDraft(data, "lookBack");
 
 /**
@@ -57,7 +59,7 @@ export function keepUnfinished(
   day: UnfinishedDay | null,
   now: Ms,
 ): Change[] {
-  const { [date]: before, ...others } = allOf(data);
+  const { [date]: before, ...others } = unfinishedDays(data);
   if (!day) return keepAll(data, others, now);
   const was = asAnswered(data, before?.draft ?? day.base).wentOut;
   const answers = answerWithLines(data, date, { was, is: day.draft.wentOut }, now);
@@ -113,7 +115,7 @@ export function withoutLines(
  */
 export function closeLookBacks(data: Data, now: Ms, writing: DateKey | null = null): Change[] {
   const yesterday = addDays(journalDateFor(now), -1);
-  const closed = Object.entries(allOf(data)).filter(
+  const closed = Object.entries(unfinishedDays(data)).filter(
     ([date]) => (date < yesterday || !!data.reflections[date]) && date !== writing,
   );
   if (!closed.length) return [];

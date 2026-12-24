@@ -19,7 +19,7 @@ export const backup = {
   },
   save: {
     heading: "Save a copy",
-    body: "Everything you’ve written goes into one file. Anyone who opens it can read it.",
+    body: "Everything you’ve written goes into one file, also what you started and left halfway. Anyone who opens it can read it.",
     /** Added for whoever has some here. */
     photos: "Your photos aren’t in it. Keep the ones that matter in your phone’s photo album too.",
     button: "Save a copy",
@@ -85,6 +85,7 @@ export const backup = {
       checkIns?: number;
       notes?: number;
       lessons?: number;
+      halfway?: boolean;
       glade?: boolean;
       settings?: boolean;
     }): string[] =>
@@ -105,6 +106,7 @@ export const backup = {
         has.checkIns && count(has.checkIns, "monthly check", "monthly checks"),
         has.notes && count(has.notes, "notebook page", "notebook pages"),
         has.lessons && count(has.lessons, "lesson", "lessons"),
+        has.halfway && "What you started and left halfway",
         has.glade && "The woods, the way they were",
         has.settings && "Your text size, and how you like Clearing to look",
       ].filter((line) => typeof line === "string"),
