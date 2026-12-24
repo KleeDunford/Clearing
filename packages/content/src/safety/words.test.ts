@@ -1,5 +1,14 @@
-import { applyChanges, answerSafety, emptyData, letterSteps, SAFETY_ITEMS } from "@clearing/core";
+import {
+  applyChanges,
+  answerSafety,
+  emptyData,
+  letterSteps,
+  SAFETY_ITEMS,
+  SAFETY_PLACES,
+} from "@clearing/core";
 import type { LetterFrom, SafetyAnswer, SafetyItem } from "@clearing/core";
+import { lessonWords } from "../learn";
+import { today } from "../today";
 import { letterWords, safetyAnswers, safetyAnswerSaid, safetyWords } from ".";
 
 const FROM: LetterFrom[] = ["landlord", "city", "court", "unsure"];
@@ -13,9 +22,13 @@ const said = letters.flatMap((letter) => [
   ...stepsOf(letter).flatMap((step) => [step.do, step.how, step.button ?? ""]),
   ...letterWords.note(letter, ["exits", "paths", "stove"]).split("\n"),
   letterWords.company(letter),
+  letterWords.company(letter, "2027-01-19"),
+  ...Object.values(letterWords.steps(letter, "2027-01-19").someone),
+  letterWords.went.was(letter.from, DAY),
+  letterWords.went.back(letter.from),
   letterWords.went.title(letter.from, DAY),
   ...letterWords.went.options(letter.from).map((o) => o.label),
-  letterWords.day(letter.from, DAY, "2027-01-05"),
+  ...["2027-01-05", "2027-01-28", DAY].map((today) => letterWords.day(letter.from, DAY, today)),
   letterWords.settled.title(letter.from, true),
 ]);
 
@@ -39,6 +52,18 @@ test("a yes says what the question asks, and what is stored says whether it is r
   expect(safetyAnswerSaid("stove", old)).toBe("Yes");
   expect(safetyAnswerSaid("exits", old)).toBe("No");
   expect(safetyAnswerSaid("stairs", "na")).toBe(safetyWords.items.stairs.none);
+});
+
+test("a place has one name: in the list, in Rooms, on Today and in print", () => {
+  for (const item of SAFETY_PLACES) {
+    const { name, thing } = safetyWords.items[item];
+    expect(name.charAt(0).toLowerCase() + name.slice(1)).toBe(thing);
+    for (const state of ["problem", "unsure"] as const)
+      expect(today.action({ kind: "safety", route: "", item, state }).title).toBe(name);
+    expect(safetyWords.row.fix(item, 0)).toBe(`To fix: ${thing}`);
+    expect(safetyWords.list.names([item])).toBe(`${name}.`);
+    expect(lessonWords.told.safety(item)).toContain(`list: ${thing}.`);
+  }
 });
 
 test("every question asks one thing, for a yes or a no", () => {
@@ -90,5 +115,36 @@ test("the note is four plain lines, and says as clear what they said is clear", 
 
 test("its day is said without counting", () => {
   expect(letterWords.day("landlord", DAY, "2027-01-05")).toBe("Inspection on Friday, January 29");
+  expect(letterWords.day("landlord", DAY, "2027-01-28")).toBe("Inspection tomorrow, January 29");
   expect(letterWords.day("court", DAY, DAY)).toBe("Court today");
+});
+
+test("somebody who was asked hears the new day, and the old one it is not", () => {
+  const letter = { from: "landlord", day: DAY } as const;
+  const { do: what, how } = letterWords.steps(letter, "2027-01-19").someone;
+  expect([what, how]).toEqual([
+    "Tell the person you asked.",
+    "The inspection is on Friday, January 29 now.",
+  ]);
+  expect(letterWords.company(letter, "2027-01-19")).toBe(
+    "The inspection at my home is on Friday, January 29 now, not Tuesday, January 19. Could you still be here with me? You wouldn’t have to do anything.",
+  );
+  expect(letterWords.company({ ...letter, from: "court" }, "2027-01-19")).toMatch(
+    /^My court date is on Friday, January 29 now, not .* Could you still come with me\?/,
+  );
+});
+
+test("what comes after the letter's steps, and the boxes that moved with its day", () => {
+  const { rooms, movedBoxes } = letterWords;
+  expect(rooms.next("Living room", "Clear one seat.")).toBe(
+    "Next, in “Living room”: Clear one seat.",
+  );
+  expect(rooms.start("Living room")).toBe("A small step in “Living room” could be next.");
+  expect(rooms.start("")).toBe("A small step in one room could be next.");
+  expect(movedBoxes(["coats"], DAY)).toBe(
+    "Your Maybe box “coats” comes up on Friday, January 29 now.",
+  );
+  expect(movedBoxes(["coats", "lamps"], DAY)).toBe(
+    "Your Maybe boxes for the day before come up on Friday, January 29 now.",
+  );
 });

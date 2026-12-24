@@ -11,7 +11,7 @@ import type { DateKey, SafetyAnswer, SafetyItem, SafetyState } from "@clearing/c
 export { letterWords } from "./letter";
 
 interface Item {
-  /** Short name, for a list and over its page. */
+  /** Its one name: in the list and over its page, in Rooms, on Today and in print. */
   name: string;
   /** The same thing inside a sentence: "To fix: the path to the door". */
   thing: string;
@@ -43,7 +43,7 @@ interface Item {
 
 const items: Record<SafetyItem, Item> = {
   exits: {
-    name: "Ways out",
+    name: "The way out",
     thing: "the way out",
     right: "Two ways out open all the way.",
     question: "Are there two ways out of your home that open all the way?",
@@ -58,7 +58,7 @@ const items: Record<SafetyItem, Item> = {
     call: "Your fire department has a non-emergency number. Ask if someone can look at your ways out with you, most of all if you live upstairs or have one door. In a fire, get out first, then call 911, and don’t go back in.",
   },
   paths: {
-    name: "Paths",
+    name: "The path to the door",
     thing: "the path to the door",
     right: "The paths to the bathroom and the front door are clear.",
     question:
@@ -74,7 +74,7 @@ const items: Record<SafetyItem, Item> = {
     call: "If a pile is tall or leans over the path, don’t move it by yourself. Ask someone to help you. If you’ve fallen lately, tell your doctor.",
   },
   heaters: {
-    name: "Heaters",
+    name: "The heaters",
     thing: "the heaters",
     right: "Nothing that could burn is near a heater.",
     question: "Is there anything within 3 feet of a heater that could burn?",
@@ -96,7 +96,7 @@ const items: Record<SafetyItem, Item> = {
     none: "I don’t have any of these",
   },
   stove: {
-    name: "Stove",
+    name: "The stove",
     thing: "the stove",
     right: "The stove is clear.",
     question: "Is there anything on or near the stove that could burn?",
@@ -113,7 +113,7 @@ const items: Record<SafetyItem, Item> = {
     none: "I don’t have a stove",
   },
   alarms: {
-    name: "Smoke alarms",
+    name: "The smoke alarms",
     thing: "the smoke alarms",
     right: "The smoke alarms work.",
     question: "Is there a working smoke alarm on every floor and near where you sleep?",
@@ -130,7 +130,7 @@ const items: Record<SafetyItem, Item> = {
     call: "Some fire departments put up smoke alarms for free. Call their non-emergency number and ask.",
   },
   outlets: {
-    name: "Outlets and cords",
+    name: "The outlets and cords",
     thing: "the outlets and cords",
     right: "The outlets and cords are in good shape.",
     question: "Is any outlet or cord warm, cracked, sparking or covered?",
@@ -146,7 +146,7 @@ const items: Record<SafetyItem, Item> = {
     call: "Have an electrician look at a warm or sparking outlet, or tell your landlord if you rent. If you see smoke or flames, get out and call 911.",
   },
   stairs: {
-    name: "Stairs",
+    name: "The stairs",
     thing: "the stairs",
     right: "The stairs are clear.",
     question: "Can you go up and down your stairs without stepping over things?",
@@ -164,7 +164,7 @@ const items: Record<SafetyItem, Item> = {
     none: "I don’t have stairs",
   },
   water: {
-    name: "Water and leaks",
+    name: "The water",
     thing: "the water",
     right: "The water runs, and nothing leaks.",
     question: "Do you have a leak, a damp patch, or no running water?",
@@ -179,7 +179,7 @@ const items: Record<SafetyItem, Item> = {
     call: "Call a plumber for a leak or if the water is off, or your landlord if you rent. If water has reached outlets or lights, call an electrician before you go near it. If there’s mold and you have asthma, allergies, lung trouble or a weak immune system, let someone else clean it up.",
   },
   bathroom: {
-    name: "Bathroom",
+    name: "The bathroom",
     thing: "the bathroom",
     right: "The toilet, the sink, and the tub or shower can be used.",
     question: "Can you use your toilet, your sink, and your tub or shower?",
@@ -193,7 +193,7 @@ const items: Record<SafetyItem, Item> = {
     call: "If the toilet doesn’t work, call a plumber today, or your landlord if you rent. If you can’t pay for one, call 211. Until it’s fixed, ask someone nearby if you can use theirs. Ask someone to put up grab bars too.",
   },
   bed: {
-    name: "Bed",
+    name: "The bed",
     thing: "the bed",
     right: "The bed is clear to sleep in.",
     question: "Can you lie flat in your own bed?",
@@ -247,6 +247,8 @@ export const safetyAnswerSaid = (item: SafetyItem, answer: SafetyAnswer): string
 const LONG = { month: "long", day: "numeric", year: "numeric" } as const;
 /** How many there are in the list, in words. A letter is not a place at home. */
 const PLACES = "There are ten places to look at. It takes a few minutes.";
+/** The way to the questions that have no answer yet. */
+const ANSWER = "Answer the questions";
 
 export const safetyWords = {
   title: TITLE,
@@ -370,7 +372,7 @@ export const safetyWords = {
       const all = things.length ? `${things.join(", ")} and ${last}` : last;
       return `${all.charAt(0).toUpperCase()}${all.slice(1)}.`;
     },
-    carryOn: "Continue",
+    carryOn: ANSWER,
     /** Folded away: what was never a problem. */
     fine: "Fine, or not in my home",
     again: "Go through the questions again",
@@ -426,6 +428,9 @@ export const safetyWords = {
     withWorking: "Show what I’m still working on",
     empty: "There is nothing to put on it yet. What you’ve looked at will stand here.",
     open: "Open my safety list",
+    /** When most of it has no answer yet: over `answer`, which leads then. It can still be sent. */
+    mostlyEmpty: "Most of it is still empty. The questions take a few minutes.",
+    answer: ANSWER,
     share: "Choose who gets it",
     copy: "Copy the list",
     copied: "Copied. You can paste it into a text or an email.",

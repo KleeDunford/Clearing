@@ -190,7 +190,7 @@ export type CardBlock = {
    */
   | { type: "replies"; answer: string; to: { line: string; reply: string }[]; own: string }
   /** A sentence from what they've written down in the app. The words are in learn/. */
-  | { type: "told"; what: "guess" | "patterns" }
+  | { type: "told"; what: "guess" | "patterns" | "safety" }
   /**
    * Pick one or several. No answer is wrong unless `reply` says why another fits better, and
    * then it explains rather than marks. `savesTo` copies the answer where the app uses it.

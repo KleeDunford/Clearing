@@ -2,9 +2,10 @@
  * The words around the lessons: the Learn page, and what is the same in every lesson.
  * The lessons themselves are in course/.
  */
-import type { LessonReason, PlaceMost, Rating10 } from "@clearing/core";
+import type { LessonReason, PlaceMost, Rating10, SafetyItem } from "@clearing/core";
 import { onramp } from "../onramp";
 import { patternWords } from "../patterns";
+import { safetyWords } from "../safety";
 import { guessedLine } from "../sort";
 import { wordsFor } from "../supporter";
 import { tools } from "../tools";
@@ -156,5 +157,8 @@ export const lessonWords = {
       most
         ? patternWords.placeMost(most)
         : "In what you’ve written down so far, no place stands out.",
+    /** What comes first on the safety list, by its one name. */
+    safety: (first: SafetyItem) =>
+      `First on your safety list: ${safetyWords.items[first].thing}. One small step there is enough for today.`,
   },
 };

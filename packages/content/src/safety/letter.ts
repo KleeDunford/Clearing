@@ -6,7 +6,7 @@
  * It never counts the days, and it never says what a condition is called: that is in Help, for those
  * who look for it.
  */
-import { formatDate } from "@clearing/core";
+import { addDays, formatDate } from "@clearing/core";
 import type { DateKey, Letter, LetterFrom, LetterStepId, LetterWent } from "@clearing/core";
 
 const court = (from: LetterFrom) => from === "court";
@@ -40,6 +40,11 @@ const joined = (parts: readonly string[]) =>
     : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
 
 const DAY = (day: DateKey) => formatDate(day);
+/** The day that is over. */
+const was = (from: LetterFrom, day: DateKey) =>
+  `${court(from) ? "Your court date was" : "The inspection was on"} ${DAY(day)}.`;
+/** What they say then when there is more to come. */
+const back = (from: LetterFrom) => (court(from) ? "There’s another day" : "They’re coming back");
 
 export const letterWords = {
   title: TITLE,
@@ -73,9 +78,18 @@ export const letterWords = {
 
   /** On the letter's page, before anything there is to do. */
   first: "You can ask for more time.",
-  /** Its day: on its page, and under the greeting on Today until it has passed. */
+  /**
+   * Its day: on its page, and under the greeting on Today until it has passed. The evening before it
+   * says so, with the date, because after midnight "tomorrow" is another day for some.
+   */
   day: (from: LetterFrom, day: DateKey, today: DateKey) =>
-    day === today ? `${what(from)} today` : `${what(from)} on ${DAY(day)}`,
+    day === today
+      ? `${what(from)} today`
+      : day === addDays(today, 1)
+        ? `${what(from)} tomorrow, ${formatDate(day, { month: "long", day: "numeric" })}`
+        : `${what(from)} on ${DAY(day)}`,
+  /** On the day itself, on Today and on its page: the way to the list, to hold out to them. */
+  show: "Show my list",
   noDay: "No day yet",
   names: (about: string) => `It names: ${about}`,
 
@@ -85,8 +99,13 @@ export const letterWords = {
     /** With no step left. The day is still there, and so is the safety list. */
     done: "You’ve done every step for the letter.",
   },
-  steps(letter: Pick<Letter, "from" | "day">): Record<LetterStepId, Step> {
+  /** `told`: the day that whoever was asked to come still knows, when it has moved since. */
+  steps(
+    letter: Pick<Letter, "from" | "day">,
+    told: DateKey | null = null,
+  ): Record<LetterStepId, Step> {
     const { from, day } = letter;
+    const company = "/share?say=letterCompany";
     return {
       who: {
         do: "Look at the top of the letter for a name.",
@@ -130,19 +149,27 @@ export const letterWords = {
         how: "Often it is a door, a path or the stove. Start with one of them.",
         button: "Write it down",
       },
-      someone: court(from)
-        ? {
-            do: "Ask someone to go with you.",
-            how: "You don’t have to do the talking alone.",
-            button: "Write to someone",
-            link: "/share?say=letterCompany",
-          }
-        : {
-            do: "Ask someone to be there that day.",
-            how: "It’s easier to open the door with someone beside you.",
-            button: "Write to someone",
-            link: "/share?say=letterCompany",
-          },
+      someone:
+        told && day
+          ? {
+              do: "Tell the person you asked.",
+              how: `The ${court(from) ? "hearing" : "inspection"} is on ${DAY(day)} now.`,
+              button: "Write to them",
+              link: company,
+            }
+          : court(from)
+            ? {
+                do: "Ask someone to go with you.",
+                how: "You don’t have to do the talking alone.",
+                button: "Write to someone",
+                link: company,
+              }
+            : {
+                do: "Ask someone to be there that day.",
+                how: "It’s easier to open the door with someone beside you.",
+                button: "Write to someone",
+                link: company,
+              },
       list: {
         do: "Have your safety list ready to show.",
         how: "It says what is right at home, and since when.",
@@ -169,16 +196,30 @@ export const letterWords = {
   who: "Who can help with a letter",
   /** The way to the safety list, once the letter has no step left. */
   list: "Open my safety list",
+  /** With nothing left on that either: the step that waits in a room, or the room to pick one in. */
+  rooms: {
+    next: (room: string, step: string) => `Next, in “${room}”: ${step}`,
+    start: (room: string) =>
+      room ? `A small step in “${room}” could be next.` : "A small step in one room could be next.",
+    open: "Open the room",
+    openAll: "Open Rooms",
+  },
+  /** After a new day: the Maybe boxes that were to come up the day before the old one. */
+  movedBoxes: (names: readonly string[], day: DateKey) =>
+    names.length > 1
+      ? `Your Maybe boxes for the day before come up on ${DAY(day)} now.`
+      : `Your Maybe box${names[0] ? ` “${names[0]}”` : ""} comes up on ${DAY(day)} now.`,
 
   /** The day after, once. */
   went: {
-    title: (from: LetterFrom, day: DateKey) =>
-      court(from)
-        ? `Your court date was ${DAY(day)}. How did it go?`
-        : `The inspection was on ${DAY(day)}. How did it go?`,
+    title: (from: LetterFrom, day: DateKey) => `${was(from, day)} How did it go?`,
+    /** On its page once they have said, or skipped it. */
+    was,
+    /** They said so: on its page, and on Today until there is a new day. */
+    back,
     options: (from: LetterFrom): { value: LetterWent; label: string }[] => [
       { value: "passed", label: court(from) ? "It’s settled" : "It passed" },
-      { value: "back", label: court(from) ? "There’s another day" : "They’re coming back" },
+      { value: "back", label: back(from) },
       { value: "else", label: "Something else" },
     ],
     save: "Save",
@@ -188,6 +229,8 @@ export const letterWords = {
       back: "Put in the new day when you know it.",
       else: "It stays here until it’s settled. There are people who can help with what comes next.",
     } satisfies Record<Exclude<LetterWent, "passed">, string>,
+    /** The same, said on Today. */
+    elseOnToday: "The letter stays open. Its page has people who can help with what comes next.",
   },
   /** When it is behind them. */
   settled: {
@@ -222,9 +265,12 @@ export const letterWords = {
       .filter(Boolean)
       .join("\n");
   },
-  /** To someone they trust, about that day. */
-  company: ({ from, day }: Pick<Letter, "from" | "day">): string =>
-    court(from)
+  /** To someone they trust, about that day. `told`: the day they were asked for, when it has moved. */
+  company({ from, day }: Pick<Letter, "from" | "day">, told: DateKey | null = null): string {
+    if (told && day)
+      return `${court(from) ? "My court date" : "The inspection at my home"} is on ${DAY(day)} now, not ${DAY(told)}. Could you still ${court(from) ? "come" : "be here"} with me? You wouldn’t have to do anything.`;
+    return court(from)
       ? `I have a court date${day ? ` on ${DAY(day)}` : ""}. Could you come with me? You wouldn’t have to do anything.`
-      : `There’s an inspection at my home${day ? ` on ${DAY(day)}` : ""}. Could you be here with me? You wouldn’t have to do anything.`,
+      : `There’s an inspection at my home${day ? ` on ${DAY(day)}` : ""}. Could you be here with me? You wouldn’t have to do anything.`;
+  },
 };

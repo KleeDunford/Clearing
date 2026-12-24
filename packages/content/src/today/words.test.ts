@@ -45,8 +45,10 @@ const actions: TodayAction[] = [
   ),
   { kind: "endedUp", route: null, pauseId: "p", item: "table saw" },
   { kind: "endedUp", route: null, pauseId: "p", item: null },
-  { kind: "roomStep", route: "", roomId: "r", room: "Den", step: "Clear one chair" },
-  { kind: "roomStep", route: "", roomId: "r", room: null, step: null },
+  { kind: "roomStep", route: "", room: "Den", step: "Clear one chair" },
+  { kind: "roomStep", route: "", room: null, step: null },
+  { kind: "roomStep", route: "/room/r", room: "Den", step: null, toPick: true },
+  { kind: "roomStep", route: "/rooms", room: null, step: null, toPick: true },
   { kind: "waiting", route: null, id: "w", item: null },
   { kind: "waiting", route: null, id: "w", item: null, place: "curbside", noSpot: true },
   { kind: "waiting", route: null, id: "w", item: "Blue lamp", mayBeGone: true },
@@ -75,6 +77,10 @@ const actions: TodayAction[] = [
       it: { from: "sort", id: "s", what: way ? "jars and lids" : "", name: "", plan },
     };
   }),
+  { kind: "visit", route: "/safety/send", from: "landlord", about: "10 in the morning" },
+  { kind: "visit", route: "/safety/send", from: "court", about: "" },
+  { kind: "letterBack", route: "/safety/letter?edit=new", from: "landlord" },
+  { kind: "letterBack", route: "/safety/letter?edit=new", from: "court" },
   { kind: "letterWent", route: null, from: "landlord", day: "2027-01-05" },
   { kind: "letterWent", route: null, from: "court", day: "2027-01-05" },
   {
@@ -145,6 +151,8 @@ const all = [
       { kind: "letter", from: "city", step: "call" },
       { kind: "sort", id: "s", area: null },
       { kind: "sort", id: "s", area: "Hall shelf" },
+      { kind: "room", step: "Clear one seat, so someone could sit down." },
+      { kind: "room", step: null },
     ] as const
   ).map(soFar.did),
   { ...safety, said: [safety.said.did("Move the rug. It slides."), safety.said.did(null)] },
