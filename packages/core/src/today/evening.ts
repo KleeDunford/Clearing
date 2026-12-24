@@ -1,6 +1,6 @@
 /** Apart from the rest of Today, because the rules for what is due use it too. */
 import { settingsOf } from "../data";
-import { DAY_CUTOFF_HOUR, HOUR_MS, journalDateFor } from "../time";
+import { DAY_CUTOFF_HOUR } from "../time";
 import type { Data, Ms } from "../types";
 
 const EVENING = "18:00";
@@ -24,6 +24,8 @@ export const isEvening = (data: Data, now: Ms): boolean => hasCome(eveningStarts
 export const isLateAfternoon = (data: Data, now: Ms): boolean =>
   hasCome(orTheirs(data, LATE_AFTERNOON), now);
 
-/** Past twelve, and still the day before: it ends at 4 am, when most people have slept. */
-export const isPastMidnight = (now: Ms): boolean =>
-  journalDateFor(now + DAY_CUTOFF_HOUR * HOUR_MS) !== journalDateFor(now);
+/**
+ * Past twelve, and still the day before: it ends at 4 am, when most people have slept. By the clock
+ * on their wall, so that it also holds in the two nights a year when that clock changes.
+ */
+export const isPastMidnight = (now: Ms): boolean => new Date(now).getHours() < DAY_CUTOFF_HOUR;

@@ -2,7 +2,8 @@
 import { settingsOf } from "../data";
 import { comesUpOn, dueMaybeBoxes } from "../maybe";
 import { mayBeGone, waitingList } from "../pause/waiting";
-import { leavingToAsk } from "../sort/leaving";
+import { goingOutToday, leavingToAsk } from "../sort/leaving";
+import type { Leaving } from "../sort/leaving";
 import { daysBetween, journalDateFor } from "../time";
 import type { Data, DateKey, Ms, PauseRecord } from "../types";
 import type { Promised } from "./actions";
@@ -19,10 +20,14 @@ export interface Due {
   action: Promised;
 }
 
-/** Everything that waits for an answer, the latest to come up first. */
+/** What they planned for today, and everything that waits for an answer, the latest first. */
 export function promisesDue(data: Data, now: Ms): Due[] {
   const today = journalDateFor(now);
   const due: Omit<Due, "fresh">[] = [
+    ...goingOutToday(data, now).map((it) => ({
+      since: today,
+      action: { kind: "goingOut" as const, route: null, it: quietly(data, it) },
+    })),
     ...leavingToAsk(data, now).map(({ from, id, what, name, plan, since }) => ({
       since,
       action: {
@@ -51,6 +56,17 @@ export function promisesDue(data: Data, now: Ms): Due[] {
   return due
     .map((d) => ({ ...d, fresh: daysBetween(d.since, today) <= LEADS_FOR }))
     .sort((a, b) => daysBetween(a.since, b.since));
+}
+
+/** Without its names, when they stay off this screen. */
+function quietly(data: Data, { makesRoomFor, ...it }: Leaving): Leaving {
+  const forIt = nameFor(data, makesRoomFor ?? "");
+  return {
+    ...it,
+    what: nameFor(data, it.what) ?? "",
+    name: nameFor(data, it.name) ?? "",
+    ...(forIt ? { makesRoomFor: forIt } : null),
+  };
 }
 
 /** The thing they waited on, by name, or by where it was. Names stay off a shared screen. */

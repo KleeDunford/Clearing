@@ -1,10 +1,21 @@
 /** Everything Today can hold out. The words are in content/today, the drawings in the app. */
 import type { LessonReason } from "../course";
+import type { Tempting } from "../insights/headline";
 import type { LessOffer } from "../needless";
 import type { RoadmapSuggestion } from "../roadmap";
 import type { SafetyNow } from "../safety";
-import type { LeavingRef } from "../sort/leaving";
-import type { DateKey, DayPart, HabitKey, Id, LaterQuestions, Place, WayOut } from "../types";
+import type { Leaving, LeavingRef } from "../sort/leaving";
+import type {
+  DateKey,
+  DayPart,
+  HabitKey,
+  Id,
+  LaterQuestions,
+  LetterFrom,
+  Place,
+  WayOut,
+} from "../types";
+import type { SoFar } from "./been-here";
 import type { PlaceLeft } from "./half-done";
 import type { TheirAction } from "./theirs";
 
@@ -13,6 +24,11 @@ import type { TheirAction } from "./theirs";
  * and answered where it stands. A name is null when they gave none, or when names stay off Today.
  */
 export type Promised =
+  /**
+   * What goes out today, from the morning until it is asked about in the evening. Its answers work
+   * all day: `answerLeaving`. The names in it are blank when they stay off Today.
+   */
+  | { kind: "goingOut"; route: null; it: Leaving }
   /** A thing they are waiting on. Without a name it goes by where they saw it. */
   | {
       kind: "waiting";
@@ -69,24 +85,34 @@ export type TodayAction =
   | Promised
   | Asking
   | TheirAction
+  /** The day in their letter is behind them. Asked until they say, or skip it: `sayHowItWent`. */
+  | { kind: "letterWent"; route: null; from: LetterFrom; day: DateKey }
+  /** What tempts them most, on one day, once, with the rule that fits: `worthKnowing`. */
+  | { kind: "pattern"; route: "/patterns"; show: Tempting[] }
   /**
    * Something at home that isn't right, or that is worth a look, until it is fixed: see
    * `safetyForToday`. It is answered in place, or on its own page.
    */
   | ({ kind: "safety" } & Omit<SafetyNow, "leads">)
   | { kind: "lesson"; route: string; dayId: Id; started: boolean; reason: LessonReason }
-  /** `started`: some of it is written and not saved yet. */
-  | { kind: "lookBack"; route: string; date: DateKey; started?: boolean }
+  /**
+   * `started`: some of it is written and not saved yet. `soFar`: for somebody with a letter, what
+   * they did for it today and what is next.
+   */
+  | { kind: "lookBack"; route: string; date: DateKey; started?: boolean; soFar?: SoFar }
   /** Yesterday can still be written until tonight's turnover. */
   | { kind: "yesterday"; route: string; date: DateKey; started?: boolean }
   /** A spot they are sorting this minute, or left with more to do. */
   | ({ kind: "place" } & PlaceLeft)
   /** A browser may clear what they wrote. Said once. */
   | { kind: "backup"; route: "/settings/backup" }
-  /** `until`: when the next thing comes. "nothing" when they have put the look-back away. */
+  /**
+   * Nothing leads. `until`: when the next thing comes. "nothing" when they have put the look-back
+   * away. Only with no row under it is the day theirs.
+   */
   | { kind: "rest"; route: null; until: "evening" | "tomorrow" | "nothing" };
 
-/** What kind of day it is here. */
+/** What kind of day it is here. "again" is after some days away, when nothing is due. */
 export type TodayMood = "day" | "again" | "done" | "hard";
 
 /** "Something is tempting me", "sort a small area", "stuck on one thing" (P6). */
@@ -102,9 +128,12 @@ export interface TodayPlan {
   dayPart: DayPart;
   mood: TodayMood;
   primary: TodayAction;
-  /** At most three, in order of use. On a hard day at most the look-back. */
+  /**
+   * At most three, in order of use, or four when the fourth would only say that one more is waiting.
+   * On a hard day at most the look-back.
+   */
   more: TodayAction[];
-  /** What they said they'd come back to and there was no room for. Today says how many. */
+  /** What they said they'd come back to and there was no room for: two or more, or none. */
   waiting: Promised[];
   helpNow: readonly HelpNow[];
 }

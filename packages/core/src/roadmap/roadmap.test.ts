@@ -1,4 +1,6 @@
 import { applyChanges, emptyData, patchMain, profileOf, put, safetyOf } from "../data";
+import { openLetter } from "../safety";
+import { asksLiveTogether, livesTogether } from "../share";
 import { addDays } from "../time";
 import type { Data, HabitKey, PauseRecord, Reflection, SortSession } from "../types";
 import {
@@ -22,7 +24,6 @@ import {
   reorderRoadmap,
   roadmapOf,
   STICKING_POINTS,
-  stepsFor,
   stopOnramp,
   suggestRoadmapChange,
 } from ".";
@@ -77,13 +78,58 @@ describe("the roadmap", () => {
 });
 
 describe("the first run", () => {
-  test("a supporter has two steps and no roadmap", () => {
-    const draft = onrampNext({ ...newOnramp(), audience: "supporter" });
-    expect(stepsFor(draft)).toEqual(["who", "about"]);
-    expect(isLastOnrampStep(draft)).toBe(true);
-    const d = applyChanges(emptyData(), finishOnramp(emptyData(), draft, NOW));
+  test("a supporter says whether they live together, and has no order of habits", () => {
+    const together = onrampNext({ ...newOnramp(), audience: "supporter" });
+    expect([together.step, canContinue(together)]).toEqual(["together", false]);
+    const finish = (draft: OnrampDraft) => {
+      expect(isLastOnrampStep(draft)).toBe(true);
+      return applyChanges(emptyData(), finishOnramp(emptyData(), draft, NOW));
+    };
+    const d = finish(onrampNext({ ...together, together: "yes" }));
     expect(profileOf(d)).toMatchObject({ audience: "supporter", roadmap: [], onrampDoneAt: NOW });
     expect(d.rooms).toEqual({});
+    expect([livesTogether(d), asksLiveTogether(d)]).toEqual([true, false]);
+    // Skipped, it isn't asked again. Left before it was asked, Today asks.
+    expect(asksLiveTogether(finish(onrampSkip(together)))).toBe(false);
+    const left = applyChanges(emptyData(), stopOnramp(emptyData(), together, NOW));
+    expect(asksLiveTogether(left)).toBe(true);
+  });
+
+  test("with a letter it asks who it is from, its day and the way out, and nothing else", () => {
+    let draft = me({ step: "hope", values: ["Cook a real meal"], hasLetter: true });
+    expect(canContinue(draft)).toBe(true);
+    draft = onrampNext(draft);
+    expect([draft.step, canContinue(draft), onrampProgress(draft)]).toEqual([
+      "letter",
+      false,
+      { at: 3, of: 4 },
+    ]);
+    const finish = (last: OnrampDraft) =>
+      applyChanges(emptyData(), finishOnramp(emptyData(), last, NOW));
+    const day = "2027-01-29";
+    const said = onrampNext({ ...draft, letter: { from: "landlord", has: "yes", day } });
+    expect([said.step, isLastOnrampStep(said)]).toEqual(["safety", true]);
+    const d = finish({ ...said, safety: "problem" });
+    expect(openLetter(d)).toMatchObject({ from: "landlord", day });
+    expect(safetyOf(d).answers).toEqual({ housing: "problem", paths: "problem" });
+    expect(profileOf(d)).toMatchObject({ why: "", values: [] });
+    expect(profileOf(d).roadmap[0]).toBe("safe");
+    expect([d.rooms, d.sorts]).toEqual([{}, {}]);
+    // Finishing twice doesn't make two of them.
+    const twice = finishOnramp(d, { ...said, safety: "problem" }, NOW + 1);
+    expect(safetyOf(applyChanges(d, twice)).letters).toHaveLength(1);
+    // "Yes" and no day yet isn't an answer. Skipped, there is still a letter.
+    const open = { ...draft, letter: { from: "landlord", has: "yes", day: null } } as const;
+    expect(canContinue(open)).toBe(false);
+    const skipped = finish(onrampSkip(onrampSkip(open)));
+    expect([openLetter(skipped), safetyOf(skipped).answers]).toEqual([
+      null,
+      { housing: "problem" },
+    ]);
+    // Another answer after all: the letter doesn't count, and the rest is there again.
+    const other = onrampNext({ ...draft, step: "hope", hasLetter: false });
+    expect(other.step).toBe("tryThing");
+    expect(openLetter(finish(other))).toBeNull();
   });
 
   test("every question but the first can be skipped", () => {

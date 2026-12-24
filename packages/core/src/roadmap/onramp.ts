@@ -3,15 +3,21 @@
  * to try, a room, and the way out. All of it can be skipped (P1). It asks about them before it asks
  * for a thing. Everything else waits for the days after: see later.ts. Stopping half-way keeps every
  * answer, and the app opens on Today from then on.
+ *
+ * Whoever says that they have a letter is asked who it is from and for its day, and then only about
+ * the way out (E17). Whoever comes for somebody else is asked whether they live together (E19).
  */
 import { applyChanges, makeId, patchMain, profileOf, put, safetyOf } from "../data";
 import { rewardPractice } from "../glade";
-import { answerSafety } from "../safety";
+import { answerSafety, saveLetter } from "../safety";
+import { sayLiveTogether } from "../share/parts";
 import { journalDateFor } from "../time";
 import type {
   Audience,
   Change,
   Data,
+  DateKey,
+  LetterFrom,
   Ms,
   Profile,
   Rating10,
@@ -25,8 +31,12 @@ import { safeFirst } from "./later";
 
 export type OnrampStep =
   | "who"
+  /** For whoever comes for somebody else. */
+  | "together"
   | "about"
   | "hope"
+  /** Who their letter is from, and its day. */
+  | "letter"
   /** One small thing within reach: pick it and guess, decide and say how it feels, and see. */
   | "tryThing"
   | "tryDecide"
@@ -48,9 +58,22 @@ export interface FirstTry {
   endedAt: Ms | null;
 }
 
+/** What they say about their letter. `has`: whether there is a day in it. */
+export interface LetterSaid {
+  from: LetterFrom | null;
+  has: "yes" | "no" | null;
+  day: DateKey | null;
+}
+
 export interface OnrampDraft {
   step: OnrampStep;
   audience: Audience | null;
+  /** Whether they live with the person they care about. */
+  together?: "yes" | "no" | null;
+  /** They came because of a letter, or an inspection. It stands in place of a hope. */
+  hasLetter?: boolean;
+  /** What they said about it. It stays when they try another answer first. */
+  letter?: LetterSaid;
   /** Picked sentences, as shown. What they wrote themselves goes in `why`. */
   values: string[];
   why: string;
@@ -78,7 +101,7 @@ export const newOnramp = (): OnrampDraft => ({
   firstTry: null,
 });
 
-/** Every screen there can be. */
+/** Every screen there can be, on each of the three ways through. */
 const ALL: readonly OnrampStep[] = [
   "who",
   "about",
@@ -89,13 +112,19 @@ const ALL: readonly OnrampStep[] = [
   "room",
   "safety",
 ];
-const FOR_SUPPORTER: readonly OnrampStep[] = ["who", "about"];
+/** No glass and no room for somebody with a letter: they came for one thing. */
+const WITH_LETTER: readonly OnrampStep[] = ["who", "about", "hope", "letter", "safety"];
+const FOR_SUPPORTER: readonly OnrampStep[] = ["who", "together", "about"];
 
 const isSkipped = ({ skipped = [] }: OnrampDraft, step: OnrampStep) => skipped.includes(step);
+const cameWithLetter = (draft: OnrampDraft) => !!draft.hasLetter && !isSkipped(draft, "hope");
+const wayThrough = (draft: OnrampDraft) =>
+  draft.audience === "supporter" ? FOR_SUPPORTER : cameWithLetter(draft) ? WITH_LETTER : ALL;
 
 /** The screens this person will see. It grows as they answer, so ask again after each change. */
 export function stepsFor(draft: OnrampDraft): readonly OnrampStep[] {
   if (draft.audience === "supporter") return FOR_SUPPORTER;
+  if (cameWithLetter(draft)) return WITH_LETTER;
   const trying = draft.firstTry !== null && !isSkipped(draft, "tryThing");
   return ALL.filter((step) => {
     if (step === "tryDecide") return trying;
@@ -106,10 +135,10 @@ export function stepsFor(draft: OnrampDraft): readonly OnrampStep[] {
 
 /**
  * "Step 3 of 7". The very first screen isn't counted, and the total is the longest way through, so
- * it never grows.
+ * it never grows. With a letter it is shorter.
  */
 export function onrampProgress(draft: OnrampDraft): { at: number; of: number } {
-  const steps = draft.audience === "supporter" ? FOR_SUPPORTER : ALL;
+  const steps = wayThrough(draft);
   return { at: Math.max(1, steps.indexOf(draft.step)), of: steps.length - 1 };
 }
 
@@ -122,8 +151,12 @@ export function canContinue(draft: OnrampDraft): boolean {
       return draft.firstTry?.predicted != null;
     case "tryDecide":
       return draft.firstTry?.decision != null;
+    case "together":
+      return draft.together != null;
     case "hope":
-      return draft.values.length > 0 || draft.why.trim() !== "";
+      return !!draft.hasLetter || draft.values.length > 0 || draft.why.trim() !== "";
+    case "letter":
+      return !!draft.letter?.from && (draft.letter.has !== "yes" || draft.letter.day !== null);
     case "room":
       return draft.room !== null;
     case "safety":
@@ -165,7 +198,8 @@ export function onrampSkip(draft: OnrampDraft): OnrampDraft {
 function whatCounts(draft: OnrampDraft): OnrampDraft {
   return {
     ...draft,
-    ...(isSkipped(draft, "hope") ? { values: [], why: "" } : null),
+    ...(isSkipped(draft, "hope") || draft.hasLetter ? { values: [], why: "" } : null),
+    ...(cameWithLetter(draft) ? { firstTry: null, room: null } : { hasLetter: false }),
     ...(isSkipped(draft, "tryThing") ? { firstTry: null } : null),
     ...(isSkipped(draft, "room") ? { room: null } : null),
     ...(isSkipped(draft, "safety") ? { safety: null } : null),
@@ -238,7 +272,12 @@ export function finishOnramp(data: Data, said: OnrampDraft, now: Ms): Change[] {
   if (draft.audience === "supporter") {
     const onrampDoneAt = profile.onrampDoneAt ?? now;
     const patch = { audience: "supporter", answers, acknowledgedAt, onrampDoneAt } as const;
-    return [patchMain(data, "profile", patch, now)];
+    const changes = [patchMain(data, "profile", patch, now)];
+    // Today asks for whoever left before it.
+    if (!draft.together && !isSkipped(draft, "together")) return changes;
+    const together = isSkipped(draft, "together") ? "skipped" : draft.together;
+    const saved = applyChanges(data, changes);
+    return [...changes, ...sayLiveTogether(saved, together ?? "skipped", now)];
   }
 
   // Someone may go through this again later. What they skip then keeps its earlier answer.
@@ -246,10 +285,9 @@ export function finishOnramp(data: Data, said: OnrampDraft, now: Ms): Change[] {
   // One they have taken away stays away: `profile.values` can still hold others from a lesson.
   const why = draft.why.trim() || profile.why || (draft.values[0] ?? "");
   const room = firstRoom(data, draft, now);
-  const safety: Change[] =
-    draft.safety && draft.safety !== safetyOf(data).answers[FIRST_SAFETY_ITEM]
-      ? answerSafety(data, FIRST_SAFETY_ITEM, draft.safety, now)
-      : [];
+  const safety: Change[] = withLetter(data, draft, now);
+  if (draft.safety && draft.safety !== safetyOf(data).answers[FIRST_SAFETY_ITEM])
+    safety.push(...answerSafety(applyChanges(data, safety), FIRST_SAFETY_ITEM, draft.safety, now));
   const problem = openSafetyProblems(applyChanges(data, safety)).length > 0;
   const order = profile.roadmap.length ? profile.roadmap : HABITS;
   const changes: Change[] = [
@@ -276,6 +314,17 @@ export function finishOnramp(data: Data, said: OnrampDraft, now: Ms): Change[] {
   if (!session || data.sorts[session.id]) return changes;
   changes.push(put("sorts", session));
   return [...changes, ...rewardPractice(applyChanges(data, changes), now)];
+}
+
+/** Their letter, or that there is one, for whoever said no more about it. */
+function withLetter(data: Data, draft: OnrampDraft, now: Ms): Change[] {
+  if (!draft.hasLetter) return [];
+  const { from = null, has, day } = draft.letter ?? {};
+  if (from && !isSkipped(draft, "letter") && canContinue({ ...draft, step: "letter" }))
+    return saveLetter(data, { from, day: has === "yes" ? (day ?? null) : null }, now);
+  return safetyOf(data).answers.housing === "problem"
+    ? []
+    : answerSafety(data, "housing", "problem", now);
 }
 
 function firstRoom(data: Data, draft: OnrampDraft, now: Ms): Room | null {
