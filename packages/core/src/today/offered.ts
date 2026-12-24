@@ -43,6 +43,9 @@ function awayKey(action: TodayAction): string | null {
   }
 }
 
+/** One set of questions, by itself: put away twice, it is closed. */
+const setKey = ({ which }: Extract<TodayAction, { kind: "questions" }>) => `questions:${which}`;
+
 /** What counts the days it was there: a step done, or a lesson opened, starts them again. */
 function shownKey(data: Data, action: TodayAction): string | null {
   switch (action.kind) {
@@ -133,7 +136,7 @@ export function putAway(data: Data, what: TodayAction | "visitors", now: Ms): Ch
   const away: OnToday = { days: 0, last: today, back: addDays(today, WEEK) };
   if (what === "visitors" || what.kind !== "questions")
     return keep(data, { [key]: away }, today, now);
-  const set = `questions:${what.which}`;
+  const set = setKey(what);
   const changes = keep(data, { [key]: away, [set]: away }, today, now);
   if (!all(data)[set]?.back) return changes;
   const after = applyChanges(data, changes);
@@ -151,9 +154,17 @@ export function undoPutAway(
 ): Change[] {
   if (what !== "visitors" && what.kind === "place")
     return leavePlaceAlone(data, what.sortId, false, now);
-  const changes = [patchMain(data, "settings", { onToday: all(before) }, now)];
+  const key = what === "visitors" ? what : awayKey(what);
+  if (!key) return [];
+  // What was put away since stays away.
+  const was = all(before);
+  const put = [key, ...(what !== "visitors" && what.kind === "questions" ? [setKey(what)] : [])];
+  const others = Object.entries(all(data)).filter(([k]) => !put.includes(k));
+  const again = put.flatMap((k) => (was[k] ? [[k, was[k]] as const] : []));
+  const onToday = Object.fromEntries([...others, ...again]);
+  const changes = [patchMain(data, "settings", { onToday }, now)];
   if (what === "visitors" || what.kind !== "questions") return changes;
-  if (!all(before)[`questions:${what.which}`]?.back) return changes;
+  if (!was[setKey(what)]?.back) return changes;
   // It was the second X, which closed them.
   const { answers, asked } = profileOf(before);
   return [...changes, patchMain(data, "profile", { answers, asked }, now)];

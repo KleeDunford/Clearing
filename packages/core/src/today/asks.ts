@@ -4,7 +4,7 @@
  * none for a week once they have put one away (see offered.ts).
  */
 import { checkInDueOn, settledButHarder } from "../check-in";
-import { applyChanges, patchMain, profileOf, settingsOf } from "../data";
+import { applyChanges, patchMain, profileOf, put, settingsOf } from "../data";
 import { applyLess, declineLess, needItLess } from "../needless";
 import {
   answerRoadmapSuggestion,
@@ -118,6 +118,12 @@ function whatItChanges(data: Data, offer: Offer, yes: boolean, now: Ms): Change[
       return [];
   }
 }
+
+/** Takes that back. `before` is everything as it was when they answered. */
+export const undoOffer = (before: Data, now: Ms): Change[] => [
+  put("settings", { ...settingsOf(before), updatedAt: now }),
+  put("profile", { ...profileOf(before), updatedAt: now }),
+];
 
 /** What an answer to a gentle question changes, and the day of it, so nothing else is asked today. */
 export function withAskedOn(data: Data, changes: readonly Change[], now: Ms): Change[] {

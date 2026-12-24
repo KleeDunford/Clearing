@@ -18,7 +18,7 @@ import { restsFromSorting } from "../sort/places";
 import { addDays, dayPartFor, daysBetween, journalDateFor } from "../time";
 import type { Data, DateKey, Ms, SafetyItem } from "../types";
 import { HELP_NOW } from "./actions";
-import type { HelpNow, TodayAction, TodayMood, TodayPlan } from "./actions";
+import type { HelpNow, Promised, TodayAction, TodayMood, TodayPlan } from "./actions";
 import { askToday } from "./asks";
 import { isEvening, isLateAfternoon } from "./evening";
 import { placeLeft } from "./half-done";
@@ -27,9 +27,24 @@ import { promisesDue } from "./promised";
 import { theirNext } from "./theirs";
 
 export { HELP_NOW } from "./actions";
-export type { Asking, Offer, Promised, TodayAction, TodayMood, TodayPlan } from "./actions";
-export { answerOffer, habitToTakeUp, reminderToOffer, roomToAskAbout, withAskedOn } from "./asks";
-export { isEvening } from "./evening";
+export type {
+  Asking,
+  HelpNow,
+  Offer,
+  Promised,
+  TodayAction,
+  TodayMood,
+  TodayPlan,
+} from "./actions";
+export {
+  answerOffer,
+  habitToTakeUp,
+  reminderToOffer,
+  roomToAskAbout,
+  undoOffer,
+  withAskedOn,
+} from "./asks";
+export { isEvening, isPastMidnight } from "./evening";
 export { sayWhereItIs, unsayWhereItIs } from "./half-done";
 export { lineFor } from "./lines";
 export { isPutAway, noteShown, putAway, undoPutAway } from "./offered";
@@ -43,6 +58,7 @@ const LIMITS = {
   hardAt: 7,
   /** After a hard day, the offer to talk stays this long. */
   talkDays: 3,
+  hopeDays: 3,
 } as const;
 
 /** What could keep someone from getting out. It leads, until it is done or has been put off. */
@@ -174,7 +190,30 @@ export function todayPlan(
   );
 }
 
-const isPromised = (a: TodayAction) =>
+/**
+ * The same plan once the card has been answered. What would lead next is the first of the rows, so
+ * that nothing new comes up under the button they have just pressed.
+ */
+export function withLeadAsRow(plan: TodayPlan): TodayPlan {
+  const { primary, more, waiting } = plan;
+  if (primary.kind === "rest") return plan;
+  const all = [primary, ...more];
+  return {
+    ...plan,
+    more: all.slice(0, LIMITS.rows),
+    waiting: [...all.slice(LIMITS.rows).filter(isPromised), ...waiting],
+  };
+}
+
+/** Whether what they would like at home stands under the greeting: in their first days. */
+export function showsHope(data: Data, today: DateKey): boolean {
+  const { onrampDoneAt } = profileOf(data);
+  // Somebody else may see this screen.
+  if (!onrampDoneAt || settingsOf(data).discreet) return false;
+  return daysBetween(journalDateFor(onrampDoneAt), today) < LIMITS.hopeDays;
+}
+
+const isPromised = (a: TodayAction): a is Promised =>
   a.kind === "waiting" || a.kind === "maybe" || a.kind === "letGo";
 
 /** Always there, under the same names. */

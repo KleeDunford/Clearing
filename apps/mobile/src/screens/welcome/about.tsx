@@ -1,7 +1,7 @@
 import type { SpotName } from "@clearing/content";
 import { onramp } from "@clearing/content/onramp";
 import { StyleSheet, View } from "react-native";
-import { HelpLink, T } from "@/components";
+import { T } from "@/components";
 import { Spot } from "@/components/art";
 import { NotDurable } from "@/screens/today/not-durable";
 import { space, useDrawing } from "@/theme";
@@ -37,7 +37,6 @@ function Points({ points }: { points: { title: string; text: string }[] }) {
         </View>
       ))}
       <NotDurable />
-      <HelpLink label={onramp.about.help} />
     </View>
   );
 }

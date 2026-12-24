@@ -1,34 +1,43 @@
 import { today as words } from "@clearing/content/today";
 import {
+  addDays,
   answerLeaving,
+  answerOffer,
   answerSafety,
-  closeLater,
   doSafetyStep,
+  journalDateFor,
+  keepMaybeLook,
   leavingPlanOf,
-  dropOnramp,
+  maybeLookAt,
+  maybeNotToday,
+  maybeRevisitDate,
   notFixedYet,
-  safetyNotToday,
-  safetyOf,
+  putAway,
+  resolveWaiting,
   sayWhereItIs,
   undoLeaving,
+  undoMaybeNotToday,
+  undoOffer,
+  undoPutAway,
   undoSafetyStep,
   unsayWhereItIs,
-  patchMain,
-  profileOf,
+  waitLonger,
 } from "@clearing/core";
 import type { Change, Data, Ms, TodayAction } from "@clearing/core";
 import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, T } from "@/components";
+import type { TextInstance } from "react-native";
+import { Button, Card, moveFocus, T } from "@/components";
 import { useChanged } from "@/components/steady";
 import { commit, store, useData } from "@/data";
+import { useOpen } from "@/screens/tools/use-open";
 import { now } from "@/services/clock";
-import { space } from "@/theme";
-import { stepFor } from "./words";
+import { space, useRoom } from "@/theme";
+import { offerWords, stepFor, wordsFor } from "./words";
 
-/** The white card, the rows under it, or the last list. What is said back appears in the same spot. */
-type Place = "main" | "rows" | "rest";
+/** The white card, or the rows. What is said back stands where the question was. */
+type Place = "main" | "rows";
 type Rule = (data: Data, now: Ms) => Change[];
 export interface Answer {
   label: string;
@@ -36,159 +45,347 @@ export interface Answer {
   said: string;
   rule: Rule;
   undo: Rule;
-}
-
-/** What is asked and answered on Today itself. The last answer can be taken back. */
-export function useAnswers() {
-  const [last, setLast] = useState<(Answer & { place: Place }) | null>(null);
-  // The next question comes up under the same finger.
-  useChanged(last);
-  // Leaving Today is long enough to be sure.
-  useFocusEffect(useCallback(() => () => setLast(null), []));
-  const answerIn = (place: Place) => (answer: Answer) => {
-    void commit(answer.rule(store.getData(), now()));
-    setLast({ ...answer, place });
-  };
-  const undo = () => {
-    if (last) void commit(last.undo(store.getData(), now()));
-    setLast(null);
-  };
-  const said = (place: Place) =>
-    last?.place === place ? <Said key={last.said} said={last.said} onUndo={undo} /> : null;
-  return { answerIn, said };
+  /** A page it opens, where the rest of it is said. */
+  opens?: string;
+  /** It changed the roadmap, so there is a way to look at it. */
+  roadmap?: boolean;
 }
 export type OnAnswer = (answer: Answer) => void;
 
-function Said({ said, onUndo }: { said: string; onUndo: () => void }) {
-  return (
-    <View accessibilityLiveRegion="polite" style={styles.said}>
-      <T style={styles.words}>{said}</T>
-      <Button kind="quiet" label={words.undo} onPress={onUndo} />
-    </View>
+/**
+ * What is asked and answered on Today itself. What was said back stays where the question was until
+ * they leave, so nothing new comes up under the button they have just pressed. The last answer can
+ * be taken back.
+ */
+export function useAnswers() {
+  const [given, setGiven] = useState<Partial<Record<Place, Answer>>>({});
+  const [last, setLast] = useState<Place | null>(null);
+  const open = useOpen();
+  useChanged(given);
+  // Leaving Today is long enough to be sure.
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        setGiven({});
+        setLast(null);
+      },
+      [],
+    ),
   );
+  const answerIn = (place: Place) => (answer: Answer) => {
+    void commit(answer.rule(store.getData(), now()));
+    if (answer.opens) return open(answer.opens);
+    setGiven({ ...given, [place]: answer });
+    setLast(place);
+  };
+  const undo = () => {
+    if (!last) return;
+    void commit(given[last]?.undo(store.getData(), now()) ?? []);
+    setGiven({ ...given, [last]: undefined });
+    setLast(null);
+  };
+  const said = (place: Place) => {
+    const answer = given[place];
+    return answer ? (
+      <Said
+        key={`${answer.label} ${answer.said}`}
+        answer={answer}
+        place={place}
+        onUndo={last === place ? undo : undefined}
+      />
+    ) : null;
+  };
+  return { answerIn, said };
+}
+
+function Said({
+  answer,
+  place,
+  onUndo,
+}: {
+  answer: Answer;
+  place: Place;
+  /** For the last answer. One before it stands. */
+  onUndo?: () => void;
+}) {
+  const open = useOpen();
+  // It is read out from here, and a second press lands on words and does nothing.
+  const line = useRef<TextInstance>(null);
+  useEffect(() => moveFocus(line), []);
+  const inside = (
+    <>
+      <View style={styles.said}>
+        <T ref={line} style={styles.words}>
+          {answer.said}
+        </T>
+        {onUndo ? (
+          <Button kind="quiet" label={words.undo} onPress={onUndo} style={styles.undo} />
+        ) : null}
+      </View>
+      {answer.roadmap ? (
+        <Button label={words.seeRoadmap} kind="secondary" onPress={() => open("/roadmap")} />
+      ) : null}
+    </>
+  );
+  return place === "main" ? <Card>{inside}</Card> : <View style={styles.answers}>{inside}</View>;
 }
 
 /* ---------------------------------------------------------------- the questions */
 
 type Of<K extends TodayAction["kind"]> = Extract<TodayAction, { kind: K }>;
-export type Asked = Of<"letGo"> | Of<"endedUp"> | Of<"safety">;
+export type Asked =
+  Of<"letGo"> | Of<"waiting"> | Of<"maybe"> | Of<"endedUp"> | Of<"safety"> | Of<"offer">;
 export const isAsked = (action: TodayAction): action is Asked =>
-  action.kind === "letGo" || action.kind === "endedUp" || action.kind === "safety";
+  ["letGo", "waiting", "maybe", "endedUp", "safety", "offer"].includes(action.kind);
 
-/** Every answer to one of them, in order. None of them is the one to give. */
-function answersTo(action: Asked, data: Data): Answer[] {
+/** The answers, and under them the quieter ones: another day, or not to say. */
+interface Choices {
+  answers: Answer[];
+  quiet: Answer[];
+}
+
+function answersTo(action: Asked, data: Data): Choices {
   switch (action.kind) {
     case "letGo": {
       const { from, id } = action;
       const ref = { from, id };
       const before = leavingPlanOf(data, ref);
-      return (["left", "tomorrow", "kept"] as const).map((answer) => ({
-        label: words.letGo[answer],
-        said: words.letGo.said[answer],
-        rule: (d, at) => answerLeaving(d, ref, answer, at),
+      const answer = (key: "left" | "tomorrow" | "kept"): Answer => ({
+        label: words.letGo[key],
+        said: words.letGo.said[key],
+        rule: (d, at) => answerLeaving(d, ref, key, at),
         undo: (d, at) => undoLeaving(d, ref, before, at),
-      }));
+      });
+      return { answers: [answer("left"), answer("kept")], quiet: [answer("tomorrow")] };
     }
-    case "endedUp":
-      return (["hasPlace", "notYet", "leftAgain", "skipped"] as const).map((answer) => ({
-        label: answer === "skipped" ? words.endedUp.skip : words.endedUp.answers[answer],
-        said: words.endedUp.said[answer],
-        rule: (d, at) => sayWhereItIs(d, action.pauseId, answer, at),
+    case "waiting": {
+      const { id, mayBeGone } = action;
+      const { waitUntil, waitFrom = null } = data.pauses[id] ?? {};
+      const answer = (key: "left" | "took" | "gone" | "notToday", rule: Rule): Answer => ({
+        label: words.waiting[key],
+        said: words.waiting.said[key],
+        rule,
+        undo: (d, at) =>
+          waitLonger(d, id, { waitUntil: waitUntil ?? journalDateFor(at), waitFrom }, at),
+      });
+      const leave: Rule = (d, at) => resolveWaiting(d, id, "left", at);
+      const later: Rule = (d, at) =>
+        waitLonger(d, id, { waitUntil: addDays(journalDateFor(at), 1), waitFrom: null }, at);
+      return {
+        answers: [
+          answer("left", leave),
+          answer("took", (d, at) => resolveWaiting(d, id, "took", at)),
+        ],
+        quiet: [
+          answer("notToday", later),
+          // Where they saw it, somebody else can have it by now.
+          ...(mayBeGone ? [answer("gone", leave)] : []),
+        ],
+      };
+    }
+    case "maybe": {
+      const { id, route } = action;
+      const box = data.maybeBoxes[id];
+      // What happens to the box is said on its page, which opens on that question.
+      const needed = (yes: boolean): Answer => ({
+        label: yes ? words.maybe.yes : words.maybe.no,
+        said: "",
+        opens: route,
+        rule: (d, at) =>
+          keepMaybeLook(
+            d,
+            id,
+            {
+              next: null,
+              until: maybeRevisitDate(journalDateFor(at)),
+              note: box?.note ?? "",
+              ...maybeLookAt(d, id),
+              step: "next",
+              needed: yes,
+            },
+            at,
+          ),
+        undo: () => [],
+      });
+      const later: Answer = {
+        label: words.maybe.notToday,
+        said: words.maybe.said,
+        rule: (d, at) => maybeNotToday(d, id, at),
+        undo: (d, at) => (box ? undoMaybeNotToday(d, box, at) : []),
+      };
+      return { answers: [needed(false), needed(true)], quiet: [later] };
+    }
+    case "endedUp": {
+      const answer = (key: "hasPlace" | "notYet" | "leftAgain" | "skipped"): Answer => ({
+        label: key === "skipped" ? words.endedUp.skip : words.endedUp.answers[key],
+        said: words.endedUp.said[key],
+        rule: (d, at) => sayWhereItIs(d, action.pauseId, key, at),
         undo: (d, at) => unsayWhereItIs(d, action.pauseId, at),
-      }));
+      });
+      return {
+        answers: [answer("hasPlace"), answer("notYet"), answer("leftAgain")],
+        quiet: [answer("skipped")],
+      };
+    }
     case "safety": {
       const { item } = action;
       const step = stepFor(data, item);
-      const { notToday } = safetyOf(data);
-      const did: Answer = step
-        ? {
+      if (!step)
+        return {
+          answers: [
+            {
+              label: words.safety.fixed,
+              said: words.safety.said.fixed,
+              rule: (d, at) => answerSafety(d, item, "ok", at),
+              undo: (d, at) => notFixedYet(d, item, at),
+            },
+          ],
+          quiet: [],
+        };
+      const { text, next } = step;
+      return {
+        answers: [
+          {
             label: words.safety.did,
-            said: words.safety.said.did,
-            rule: (d, at) => doSafetyStep(d, item, step, at),
-            undo: (d, at) => undoSafetyStep(d, item, step, at),
-          }
-        : {
-            label: words.safety.fixed,
-            said: words.safety.said.fixed,
-            rule: (d, at) => answerSafety(d, item, "ok", at),
-            undo: (d, at) => notFixedYet(d, item, at),
-          };
-      const later: Answer = {
-        label: words.safety.later,
-        said: words.safety.said.later,
-        rule: safetyNotToday,
-        undo: (d, at) => [patchMain(d, "safety", { notToday }, at)],
+            said: words.safety.said.did(next),
+            rule: (d, at) => doSafetyStep(d, item, text, at),
+            undo: (d, at) => undoSafetyStep(d, item, text, at),
+          },
+        ],
+        quiet: [],
       };
-      return [did, later];
+    }
+    case "offer": {
+      const { offer } = action;
+      const { yes, no, done } = offerWords(offer);
+      const page =
+        offer.kind === "reminder"
+          ? "/settings/reminders"
+          : offer.kind === "room"
+            ? `/room/${offer.id}?rate=today`
+            : undefined;
+      const changesRoadmap =
+        offer.kind === "suggestion" ||
+        offer.kind === "again" ||
+        (offer.kind === "less" && offer.less.kind === "nextHabit" && !!offer.less.next);
+      const answer = (is: boolean): Answer => ({
+        label: is ? yes : no,
+        said: (is && done) || words.noted,
+        rule: (d, at) => answerOffer(d, offer, is, at),
+        undo: (_, at) => undoOffer(data, at),
+        opens: is ? page : undefined,
+        roadmap: is && changesRoadmap,
+      });
+      return { answers: [answer(true), answer(false)], quiet: [] };
     }
   }
 }
 
-/** The answers to a question, in place. For something unsafe, there is a page about it as well. */
+/** The X beside what the app offers by itself. A promise has none: it is answered. */
+export function awayFor(action: TodayAction, data: Data): Answer | null {
+  const title = wordsFor(action, data).title;
+  const { said } = words.putAway;
+  const answer = (line: string): Answer => ({
+    label: words.putAway.label(title),
+    said: line,
+    rule: (d, at) => putAway(d, action, at),
+    undo: (d, at) => undoPutAway(d, action, data, at),
+  });
+  switch (action.kind) {
+    case "questions":
+    case "endedUp":
+    case "checkIn":
+    case "offer":
+      return answer(said.questions);
+    case "safety":
+    case "backup":
+      return answer(said[action.kind]);
+    case "place":
+      return action.running ? null : answer(said.place);
+    case "lesson":
+    case "lookBack":
+    case "yesterday":
+    case "roomStep":
+    case "pattern":
+      return answer(said.week);
+    default:
+      return null;
+  }
+}
+
+/* ---------------------------------------------------------------- how they look */
+
+/**
+ * The answers to a question, in place. Two that are as good as each other stand side by side, and
+ * putting it off is under them in plain words. For something unsafe there is a page about it too.
+ */
 export function Answers({
   action,
   onAnswer,
   onOpen,
-  main,
+  lead,
+  whole = true,
 }: {
   action: Asked;
   onAnswer: OnAnswer;
   onOpen: (route: string) => void;
-  /** On the white card, where one button is the main one. "tight": the step itself isn't shown. */
-  main?: boolean | "tight";
+  /** On the white card, where the one thing to do has the main button. */
+  lead?: boolean;
+  /** False where there was no room for the words of a safety step. */
+  whole?: boolean;
 }) {
-  const safety = action.kind === "safety";
-  const elsewhere = safety && main === "tight";
-  const all = answersTo(action, useData());
-  // Nobody can say they did what they haven't read.
-  const answers = elsewhere ? all.slice(-1) : all;
-  const last = answers.length - 1;
-  // Where to put something off, or not to say, is always the last of them and in plain words.
-  const kindOf = (i: number) =>
-    safety && i === 0 && main && !elsewhere
-      ? "primary"
-      : i === last && action.kind !== "letGo"
-        ? "quiet"
-        : "secondary";
+  const narrow = useRoom().width < 300;
+  const { answers, quiet } = answersTo(action, useData());
+  // Nobody can say they did what they haven't read. Its own page has the step, and the same button.
+  if (action.kind === "safety" && !whole)
+    return <Button label={words.safety.how} onPress={() => onOpen(action.route)} />;
+  const pair = answers.length === 2 && !narrow;
+  const row = [
+    ...quiet.map((answer) => ({ label: answer.label, onPress: () => onAnswer(answer) })),
+    ...(action.kind === "safety"
+      ? [{ label: words.safety.how, onPress: () => onOpen(action.route) }]
+      : []),
+  ];
   return (
-    <View style={styles.answers}>
-      {answers.map((answer, i) => (
-        <View key={answer.label} style={styles.answers}>
-          {safety && i === last && (
-            <Button
-              label={words.safety.how}
-              kind={elsewhere ? "primary" : main ? "secondary" : "quiet"}
-              onPress={() => onOpen(action.route)}
-            />
-          )}
-          <Button label={answer.label} kind={kindOf(i)} onPress={() => onAnswer(answer)} />
+    <View>
+      <View style={[styles.answers, pair && styles.pair]}>
+        {answers.map((answer) => (
+          <Button
+            key={answer.label}
+            label={answer.label}
+            kind={lead && action.kind === "safety" ? "primary" : "secondary"}
+            onPress={() => onAnswer(answer)}
+            style={pair && styles.half}
+          />
+        ))}
+      </View>
+      {row.length ? (
+        <View style={styles.quiet}>
+          {row.map((button) => (
+            <Button key={button.label} kind="quiet" {...button} style={styles.link} />
+          ))}
         </View>
-      ))}
+      ) : null}
     </View>
   );
 }
 
-/** "Put this away", for the short questions and the rest of the welcome. */
-export function putAway({ which }: Of<"questions">, data: Data): Answer {
-  const { answers, asked } = profileOf(data);
-  return {
-    label: words.putAway(words.questions[which].title),
-    said: words.putAwaySaid,
-    rule: (d, at) => (which === "setup" ? dropOnramp(d, at) : closeLater(d, which, false, at)),
-    undo: (d, at) => [patchMain(d, "profile", which === "setup" ? { answers } : { asked }, at)],
-  };
-}
-
 const styles = StyleSheet.create({
   answers: { gap: space.s },
-  // The button brings enough air of its own.
-  said: {
+  pair: { flexDirection: "row", alignItems: "stretch" },
+  half: { flex: 1, paddingHorizontal: space.s },
+  // Its buttons bring air of their own.
+  quiet: {
     flexDirection: "row",
     flexWrap: "wrap",
-    alignItems: "center",
-    gap: space.s,
-    marginVertical: -space.xs,
+    justifyContent: "center",
+    columnGap: space.xl,
+    marginBottom: -10,
   },
+  link: { minHeight: 48, paddingHorizontal: space.xs, paddingVertical: space.s },
+  // The button brings enough air of its own.
+  said: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space.s },
   // With big words the button goes under them.
   words: { flexGrow: 1, flexShrink: 1, flexBasis: 200 },
+  undo: { minHeight: 48, paddingHorizontal: space.s, paddingVertical: space.s },
 });

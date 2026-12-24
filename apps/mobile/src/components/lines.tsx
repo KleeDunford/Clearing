@@ -106,8 +106,8 @@ function useSpaceFor(title: string, drawing: number): boolean {
   return lines < 3;
 }
 
-/** Their words in a row are a size smaller than in the notebook. */
-const ownSize = (textScale: number) => ({
+/** Their words in a row, or in one line on a page, are a size smaller than in the notebook. */
+export const ownSize = (textScale: number) => ({
   fontSize: 19 * scaleOf("written", textScale),
   lineHeight: 26 * scaleOf("written", textScale),
 });

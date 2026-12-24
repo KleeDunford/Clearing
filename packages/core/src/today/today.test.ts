@@ -1,5 +1,5 @@
 import type { Lesson } from "../course";
-import { applyChanges, emptyData, keepDraft, patchMain, put } from "../data";
+import { applyChanges, emptyData, keepDraft, patchMain, profileOf, put, settingsOf } from "../data";
 import { decidedOn } from "../pause";
 import { closeLater, finishOnramp, keepOnramp, newOnramp, stopOnramp } from "../roadmap";
 import { addRoom, rateRoom } from "../rooms";
@@ -19,6 +19,7 @@ import { answerLeaving, leavingPlanOf, undoLeaving } from "../sort";
 import type { LeavingAnswer } from "../sort";
 import {
   isEvening,
+  isPastMidnight,
   lineFor,
   noteShown,
   putAway,
@@ -27,10 +28,13 @@ import {
   reminderToOffer,
   roomToAskAbout,
   sayWhereItIs,
+  showsHope,
   todayPlan,
+  undoOffer,
   undoPutAway,
   unsayWhereItIs,
   withAskedOn,
+  withLeadAsRow,
 } from ".";
 
 const at = (iso: string) => new Date(iso).getTime();
@@ -296,6 +300,61 @@ test("anything else it offers is away for a week with one X, and can come back a
   // What they said they'd come back to has no X.
   const thing = with_(quiet, waiting("p", "2027-01-08"));
   expect(putAway(thing, planFor(thing, "2027-01-08T09:00:00").primary, now)).toEqual([]);
+});
+
+test("taking one X back leaves the others where they are", () => {
+  const d = with_(unsafe(settled(), "exits"), kitchen);
+  const now = at("2027-01-11T09:00:00");
+  const [first, , room] = [
+    planFor(d, "2027-01-11T09:00:00").primary,
+    ...planFor(d, "2027-01-11T09:00:00").more,
+  ];
+  const one = with_(d, ...putAway(d, first!, now));
+  const both = with_(one, ...putAway(one, room!, now));
+  const back = with_(both, ...undoPutAway(both, first!, d, now));
+  expect(kinds(back, "2027-01-11T09:00:00")).toContain("safety");
+  expect(kinds(back, "2027-01-11T09:00:00")).not.toContain("roomStep");
+});
+
+test("once the card is answered, what would lead next is the first row, and nothing is lost", () => {
+  const d = with_(settled(), ...["a", "b", "c", "e", "f"].map((id) => waiting(id, "2027-01-08")));
+  const plan = planFor(d, "2027-01-08T09:00:00");
+  expect([plan.more.length, plan.waiting.length]).toEqual([3, 1]);
+  const after = withLeadAsRow(plan);
+  expect(after.more[0]).toBe(plan.primary);
+  expect([after.more.length, after.waiting.length]).toEqual([3, 2]);
+  // A rest is nothing to do, so it is never a row.
+  const quiet = { ...plan, primary: { kind: "rest", route: null, until: "nothing" } as const };
+  expect(withLeadAsRow(quiet)).toBe(quiet);
+});
+
+test("an answer to a gentle question can be taken back whole", () => {
+  const d = settled();
+  const now = at("2027-01-11T09:00:00");
+  const offer = { kind: "suggestion", change: { habit: "pause", reason: "cameIn" } } as const;
+  const yes = with_(d, ...answerOffer(d, offer, true, now));
+  expect(profileOf(yes).roadmap[0]).toBe("pause");
+  const back = with_(yes, ...undoOffer(d, now));
+  expect(profileOf(back).roadmap).toEqual(profileOf(d).roadmap);
+  expect(settingsOf(back).askedOn).toBeUndefined();
+});
+
+test("their wish stands under the greeting for three days, and never on a shared screen", () => {
+  const d = onramped("2027-01-05T20:00:00");
+  expect(["05", "06", "07", "08"].map((n) => showsHope(d, `2027-01-${n}`))).toEqual([
+    true,
+    true,
+    true,
+    false,
+  ]);
+  const discreet = with_(d, patchMain(d, "settings", { discreet: true }, 1));
+  expect(showsHope(discreet, "2027-01-05")).toBe(false);
+});
+
+test("after midnight it is still the night before, until four", () => {
+  const night = ["2027-01-05T23:59:00", "2027-01-06T00:10:00", "2027-01-06T03:59:00"];
+  expect(night.map((iso) => isPastMidnight(at(iso)))).toEqual([false, true, true]);
+  expect(isPastMidnight(at("2027-01-06T04:00:00"))).toBe(false);
 });
 
 test("in the day: what is due, then the lesson, with at most three rows", () => {

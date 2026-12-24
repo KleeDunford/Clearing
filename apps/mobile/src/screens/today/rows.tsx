@@ -1,60 +1,71 @@
 import type { TodayAction } from "@clearing/core";
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { Icon, LinkRow, Tap } from "@/components";
+import { LinkRow, useReveal } from "@/components";
 import { useData } from "@/data";
-import { radius, space, useTheme } from "@/theme";
-import { Answers, isAsked, putAway } from "./answers";
+import { space, useDrawing, useTheme } from "@/theme";
+import { Answers, awayFor, isAsked } from "./answers";
 import type { Asked, OnAnswer } from "./answers";
-import { ICONS, wordsFor } from "./words";
+import { ActionArt } from "./art";
+import { PutAway } from "./put-away";
+import { rowWordsFor } from "./words";
 
-/** The quieter things on Today, on ruled lines. A question opens in place. */
-export function Rows({
-  actions,
+/** One quieter thing on Today. A question opens in place. What the app offers has an X. */
+export function Row({
+  action,
+  first,
   onOpen,
   onAnswer,
 }: {
-  actions: readonly TodayAction[];
+  action: TodayAction;
+  first?: boolean;
   onOpen: (route: string) => void;
   onAnswer: OnAnswer;
 }) {
   const data = useData();
-  const { color } = useTheme();
-  if (!actions.length) return null;
+  const size = useDrawing().row;
+  const { title, detail } = rowWordsFor(action, data);
+  const away = awayFor(action, data);
+  const row = {
+    title,
+    detail,
+    art: <ActionArt action={action} size={size} />,
+    first: true,
+    // Beside an X an arrow is one sign too many.
+    end: away ? <View /> : undefined,
+  };
   return (
-    <View role="list">
-      {actions.map((action, i) => {
-        const { title, detail, label } = wordsFor(action, data);
-        // How long it takes is enough here. Why this one is on the card.
-        const about = action.kind === "lesson" && label ? label : detail;
-        const row = { title, detail: about, icon: ICONS[action.kind], first: true };
-        return (
-          <View
-            key={`${action.kind} ${action.kind === "letGo" ? action.id : ""}`}
-            role="listitem"
-            style={i > 0 && { borderTopWidth: 1, borderTopColor: color.line }}
-          >
-            {isAsked(action) ? (
-              <Question action={action} row={row} onAnswer={onAnswer} onOpen={onOpen} />
-            ) : action.kind === "questions" ? (
-              <View style={styles.beside}>
-                <View style={styles.row}>
-                  <LinkRow {...row} onPress={() => onOpen(action.route)} />
-                </View>
-                <Tap
-                  onPress={() => onAnswer(putAway(action, data))}
-                  accessibilityLabel={putAway(action, data).label}
-                  style={styles.away}
-                >
-                  <Icon name="x" size={22} color={color.inkQuiet} />
-                </Tap>
-              </View>
-            ) : (
-              <LinkRow {...row} onPress={() => action.route && onOpen(action.route)} />
-            )}
-          </View>
-        );
-      })}
+    <Ruled first={first}>
+      {isAsked(action) ? (
+        <Question action={action} row={row} onAnswer={onAnswer} onOpen={onOpen}>
+          {away ? <PutAway label={away.label} onPress={() => onAnswer(away)} /> : null}
+        </Question>
+      ) : (
+        <Beside end={away ? <PutAway label={away.label} onPress={() => onAnswer(away)} /> : null}>
+          <LinkRow {...row} onPress={() => action.route && onOpen(action.route)} />
+        </Beside>
+      )}
+    </Ruled>
+  );
+}
+
+/** One line of the list. */
+export function Ruled({ first, children }: { first?: boolean; children: ReactNode }) {
+  const { color } = useTheme();
+  return (
+    <View role="listitem" style={!first && { borderTopWidth: 1, borderTopColor: color.line }}>
+      {children}
+    </View>
+  );
+}
+
+/** A row, and the X at the end of it: two things to press. */
+export function Beside({ end, children }: { end: ReactNode; children: ReactNode }) {
+  return (
+    <View style={styles.beside}>
+      <View style={styles.row}>{children}</View>
+      {end ? <View style={styles.end}>{end}</View> : null}
     </View>
   );
 }
@@ -64,23 +75,29 @@ function Question({
   row,
   onAnswer,
   onOpen,
+  children,
 }: {
   action: Asked;
-  row: { title: string; detail: string };
+  row: { title: string; detail?: string; art: ReactNode; first: boolean; end?: ReactNode };
   onAnswer: OnAnswer;
   onOpen: (route: string) => void;
+  /** The X, if it has one. */
+  children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const answers = useReveal(open);
   return (
     <>
-      <LinkRow
-        {...row}
-        right={open ? "chevron-up" : "chevron-down"}
-        expanded={open}
-        onPress={() => setOpen(!open)}
-      />
+      <Beside end={children}>
+        <LinkRow
+          {...row}
+          right={open ? "chevron-up" : "chevron-down"}
+          expanded={open}
+          onPress={() => setOpen(!open)}
+        />
+      </Beside>
       {open && (
-        <View style={styles.answers}>
+        <View ref={answers} style={styles.answers}>
           <Answers action={action} onAnswer={onAnswer} onOpen={onOpen} />
         </View>
       )}
@@ -92,12 +109,5 @@ const styles = StyleSheet.create({
   answers: { paddingBottom: space.l },
   beside: { flexDirection: "row", alignItems: "center" },
   row: { flex: 1 },
-  away: {
-    minWidth: 48,
-    minHeight: 48,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.pill,
-    marginRight: -space.m,
-  },
+  end: { marginRight: -space.m },
 });

@@ -3,7 +3,7 @@ import { onramp } from "@clearing/content/onramp";
 import { roomWords } from "@clearing/content/rooms";
 import { canContinue } from "@clearing/core";
 import type { RoomKind, SafetyAnswer } from "@clearing/core";
-import { ChoiceList, Field, HelpLink, PickOrWrite } from "@/components";
+import { ChoiceList, Field, PickOrWrite } from "@/components";
 import { KindPicker } from "@/screens/rooms/kind-picker";
 import { Drawing } from "./drawing";
 import type { Step } from "./step";
@@ -11,18 +11,21 @@ import { Thanks } from "./thanks";
 
 export const hope: Step = ({ draft, change, next, skip }) => {
   const words = onramp.hope;
+  // Their own words stay in the list while they try one of ours.
+  const { own } = draft;
+  const say = (text: string) =>
+    words.options.includes(text)
+      ? change({ values: [text], why: "", own: draft.why.trim() || own })
+      : change({ values: [], why: text, ...(text === own ? { own: undefined } : null) });
   return {
     title: words.title,
-    help: words.body,
     children: (
       <PickOrWrite
         label={words.title}
-        ideas={words.options}
+        ideas={own ? [...words.options, own] : words.options}
         own={{ ...words.own, maxLength: 400 }}
         value={draft.values[0] ?? draft.why}
-        onChange={(hope, isIdea) =>
-          change(isIdea ? { values: [hope], why: "" } : { values: [], why: hope })
-        }
+        onChange={say}
       />
     ),
     next: { onPress: () => next(), needs: !canContinue(draft) && words.needs },
@@ -78,7 +81,6 @@ export const safety: Step = ({ draft, change, next, skip }) => {
           label={words.title}
         />
         <Thanks>{draft.safety === "problem" && words.note}</Thanks>
-        <HelpLink label={words.help} />
       </>
     ),
     next: { onPress: () => next(), needs: !canContinue(draft) && words.needs },

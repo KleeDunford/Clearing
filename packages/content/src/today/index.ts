@@ -117,7 +117,9 @@ export const today = {
         };
       case "safety":
         return {
-          label: step ? `Safe comes first. Step ${step.at} of ${step.of}` : "Safe comes first",
+          label: step
+            ? `Safe comes first. ${today.safety.at(step.at, step.of)}`
+            : "Safe comes first",
           title: safeWay[action.item] ?? "One safe thing",
           detail: step?.text ?? "You’ve done every step. Is it all right now?",
           button: today.safety.how,
@@ -138,7 +140,7 @@ export const today = {
             }
           : {
               title: "Look back on today",
-              detail: "What came in, what went out, how it felt. One tap on a quiet day.",
+              detail: "What came in, what went out, how it felt.",
               button: "Look back",
             };
       case "yesterday":
@@ -177,12 +179,11 @@ export const today = {
       }
       case "maybe":
         return {
+          label: action.item ? "Your Maybe box" : undefined,
           title: action.item
             ? `Did you need anything from “${action.item}”?`
             : "Did you need anything from your Maybe box?",
-          detail: action.item
-            ? "It’s a Maybe box. Answer before you open it."
-            : "Answer before you open it.",
+          detail: "Answer before you open it.",
           button: "",
         };
       case "letGo": {
@@ -274,7 +275,7 @@ export const today = {
   letGo: {
     left: "It has left",
     tomorrow: "Not today",
-    kept: "I’m keeping it",
+    kept: "I’ll keep it",
     /** Said once in place of the question, with a way back. */
     said: {
       left: "Written down: it has left.",
@@ -285,6 +286,7 @@ export const today = {
 
   /** The answers to a safety step, in place. */
   safety: {
+    at: (at: number, of: number) => `Step ${at} of ${of}`,
     /** The step is done, and the next one takes its place. */
     did: "This is done",
     /** Once every step is done. */
@@ -344,6 +346,8 @@ export const today = {
       backup: "Put away. It’s under Settings, in Backup.",
     },
   },
+  /** After a no to a gentle question. */
+  noted: "That’s fine.",
   undo: "Undo",
 
   /** Over the quieter rows. */

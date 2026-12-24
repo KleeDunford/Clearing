@@ -11,17 +11,16 @@ import { about } from "./about";
 import { Later } from "./later";
 import { hope, room, safety } from "./questions";
 import type { Step } from "./step";
-import { tryDecide, tryGuess, tryResult, tryThing } from "./try";
+import { tryDecide, tryResult, tryThing } from "./try";
 import { useOnramp } from "./use-onramp";
 import { Who } from "./who";
 
 const STEPS: Record<Exclude<OnrampStep, "who">, Step> = {
   about,
+  hope,
   tryThing,
-  tryGuess,
   tryDecide,
   tryResult,
-  hope,
   room,
   safety,
 };
