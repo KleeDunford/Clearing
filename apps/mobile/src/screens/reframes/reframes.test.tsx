@@ -82,9 +82,9 @@ it("puts their own words first, also those saved without a reason, but after “
     dealThoughts(store.getData(), "2027-01-05", "sort", belief)
       .slice(0, 2)
       .map((t) => (t.kind === "card" ? t.card.title : t.text));
-  for (const belief of ["control", "responsibility", "repair", null] as const)
+  for (const belief of ["control", "responsibility", "repair"] as const)
     expect(first(belief)[0]).toBe(mine.text);
-  for (const belief of ["memory", "emotional"] as const)
+  for (const belief of ["memory", "emotional", null] as const)
     expect(first(belief)).toEqual(["You can keep this", mine.text]);
 });
 

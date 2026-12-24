@@ -114,9 +114,12 @@ export function rankReframes(
   return moment === "sort" ? inTurns(ranked, keepsFirst(beliefs)) : ranked;
 }
 
-/** A thing that holds a memory or is part of them: the first word is that they can keep it. */
+/**
+ * A thing that holds a memory or is part of them: the first word is that they can keep it. The same
+ * while nobody has said what makes it hard, because it may be either.
+ */
 export const keepsFirst = (beliefs: readonly Belief[]): boolean =>
-  beliefs.includes("memory") || beliefs.includes("emotional");
+  !beliefs.length || beliefs.includes("memory") || beliefs.includes("emotional");
 
 export const isForAnyone = (card: ReframeCard): boolean => card.beliefs.length === BELIEFS.length;
 

@@ -144,7 +144,7 @@ test("another reason is answered first, by a card about it, and keeping comes la
     ids(rankReframes(cards, emptyData(), { moment: "sort", beliefs }));
   expect(order("repair").slice(0, 2).sort()).toEqual(["fix1", "fix2"]);
   expect(order("repair")[2]).toBe("keep");
-  expect(order()[0]).toMatch(/^any|^fix/);
+  expect(order()[0]).toBe("keep");
   expect(order("memory")[0]).toBe("keep");
   expect(order("emotional", "repair")[0]).toBe("keep");
 });
