@@ -65,7 +65,12 @@ export function rowWordsFor(action: TodayAction, data: Data): RowWords {
       return { title, detail: action.started ? detail : undefined };
     case "pattern": {
       const rule = patternWords.worth.rule(action.show);
-      return { title, detail, whole: rule ? { text: words.pattern.fits(rule) } : undefined };
+      // Where it is from, and then what they show: a whole sentence is too long for a name.
+      return {
+        title: detail,
+        detail: title,
+        whole: rule ? { text: words.pattern.fits(rule) } : undefined,
+      };
     }
     case "safety": {
       const step = stepFor(data, action);

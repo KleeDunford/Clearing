@@ -1,7 +1,7 @@
 import { noteLessonShown } from "../course";
 import type { Lesson } from "../course";
 import { applyChanges, emptyData, keepDraft, patchMain, profileOf, put, settingsOf } from "../data";
-import { noteWorthKnowing } from "../insights";
+import { noteWorthKnowing, ruleAbout } from "../insights";
 import { decidedOn, markRuleOffered, ruleToOffer } from "../pause";
 import {
   changeHope,
@@ -11,6 +11,7 @@ import {
   newOnramp,
   stopOnramp,
 } from "../roadmap";
+import { addOwnWords } from "../reframes";
 import { addRoom, ratingsOf } from "../rooms";
 import {
   doLetterStep,
@@ -881,6 +882,11 @@ test("what tempts them most is on Today for one day, with the rule, and only one
   expect([!!row(seen, "2027-01-08"), !!row(seen, "2027-01-09")]).toEqual([true, false]);
   expect([ruleToOffer(d, "06"), ruleToOffer(seen, "06")]).toEqual(["online", null]);
   expect(row(with_(d, ...markRuleOffered(d, "online", 1)), "2027-01-08")).toBeUndefined();
+  // With the rule made, what is left of it doesn't take its place.
+  const rule = { id: "r", kind: "rule", text: "A rule", about: ruleAbout(show[0]!)! } as const;
+  const ruled = with_(seen, ...addOwnWords(seen, rule, at("2027-01-08T09:01:00")));
+  expect(show.length).toBe(2);
+  expect(row(ruled, "2027-01-08")).toBeUndefined();
 });
 
 test("the evening reminder is offered once, after a first look-back", () => {
