@@ -1,6 +1,6 @@
-import { COURSE_DAYS } from "@clearing/content/course";
+import { COURSE_DAYS, ME_DAYS } from "@clearing/content/course";
 import { learnWords } from "@clearing/content/learn";
-import { finishDay, patchMain, settingsOf } from "@clearing/core";
+import { blankDay, finishDay, patchMain, put, settingsOf } from "@clearing/core";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { store } from "@/data";
 import { LearnScreen } from "./index";
@@ -51,4 +51,21 @@ it("puts the lesson about bringing less in second when things come in free", asy
   noRow("me-1");
   await fireEvent.press(screen.getByText(read.label(1)));
   expect(row("me-1").props.accessibilityLabel).toContain(read.done);
+});
+
+it("counts looking back as known after three evenings, and doesn't ask for that lesson", async () => {
+  for (const id of ["2027-01-01", "2027-01-02", "2027-01-03"])
+    await store.commit([
+      put("reflections", { ...blankDay(id), createdAt: Date.now(), updatedAt: Date.now() }),
+    ]);
+  const { unmount } = await render(<LearnScreen />);
+  expect(screen.getByRole("button", { name: learnWords.start })).toBeTruthy();
+  expect(row("me-1").props.accessibilityLabel).toContain(learnWords.list.known);
+
+  await unmount();
+  // With the others read there is nothing left to put forward, and it isn't called all ten.
+  for (const day of ME_DAYS.slice(1)) await store.commit(finishDay(store.getData(), day, {}, 1));
+  await render(<LearnScreen />);
+  expect(screen.getByText(learnWords.finished.title(null))).toBeTruthy();
+  expect(row("me-1")).toBeTruthy();
 });

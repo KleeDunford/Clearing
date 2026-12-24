@@ -2,7 +2,7 @@
  * The words around the lessons: the Learn page, and what is the same in every lesson.
  * The lessons themselves are in course/.
  */
-import type { LessonReason, LessonStatus, PlaceMost, Rating10 } from "@clearing/core";
+import type { LessonReason, PlaceMost, Rating10 } from "@clearing/core";
 import { onramp } from "../onramp";
 import { patternWords } from "../patterns";
 import { guessedLine } from "../sort";
@@ -65,15 +65,8 @@ export const learnWords = {
   list: {
     title: "More lessons",
     detail: "All open. One a day is plenty.",
-    /** At the end of a lesson's row, where there is something to say. */
-    status: {
-      done: "",
-      inProgress: "Started",
-      open: "",
-      tomorrow: "",
-      later: "",
-      known: "",
-    } satisfies Record<LessonStatus, string>,
+    /** At the end of the row of a lesson they stopped in. */
+    started: "Started",
     /** In place of what the lesson is about, for one about something they do already. */
     known: "You do this already.",
   },

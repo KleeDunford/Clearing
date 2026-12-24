@@ -111,7 +111,7 @@ export const me7: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "How many mugs is too many? Nobody can answer that. A shelf can. Pick the space first, then fill it, starting with your favorites.",
+          text: "How many mugs is too many? Nobody can answer that. A shelf can. Pick the space first, and keep what fits in it, starting with your favorites.",
         },
         {
           type: "example",

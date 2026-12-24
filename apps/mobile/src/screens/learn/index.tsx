@@ -44,7 +44,7 @@ export function LearnScreen() {
       spot: ownDrawing(day),
       title: day.title,
       detail: status === "known" ? list.known : day.summary,
-      end: list.status[status] || undefined,
+      end: status === "inProgress" ? list.started : undefined,
       onPress: () => router.navigate(`/course/${day.id}`),
     };
   };
