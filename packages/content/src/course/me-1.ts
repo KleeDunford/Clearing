@@ -7,7 +7,7 @@ export const me1: CourseDay = {
   title: "Looking back each evening",
   summary: "Look back on your day in about two minutes.",
   minutes: 4,
-  closing: "You know what the look-back asks now. A quiet day takes one tap.",
+  closing: "You know what the look-back asks now.",
   required: true,
   habit: "reflect",
   cards: [
@@ -15,11 +15,11 @@ export const me1: CourseDay = {
       id: "me-1-c1",
       kind: "insight",
       title: "What to expect",
-      spot: "path",
+      spot: "lamp",
       blocks: [
         {
           type: "text",
-          text: "Clearing is for getting room back, a little at a time, for the life you want at home. An empty house is not the goal. You’d have nowhere to sit.",
+          text: "Clearing is for the life you want at home, a little at a time. An empty house is not the goal.",
         },
         {
           type: "text",
@@ -27,7 +27,7 @@ export const me1: CourseDay = {
         },
         {
           type: "text",
-          text: "Today has one idea in it: looking back at your day, in the evening. You can stop on any card and pick it up later.",
+          text: "This lesson is about one thing: a short look back at your day, in the evening. You can stop at any card and come back, and skip any question.",
         },
       ],
       button: "Start",
@@ -41,11 +41,11 @@ export const me1: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Nothing here gets decided for you. You say what stays, what goes, and what you’d rather not think about today.",
+          text: "Nothing here gets decided for you. You say what stays and what goes, and you can keep anything.",
         },
         {
           type: "text",
-          text: "You can keep anything. You can skip any question. If other people have made these decisions for you before, you’ll know why we’re putting this near the front.",
+          text: "Maybe somebody has decided for you before. That won’t happen here.",
         },
       ],
       button: "Continue",
@@ -59,11 +59,11 @@ export const me1: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Some days a thing will come home that you meant to leave behind. That’s a normal part of this, so expect it now and then.",
+          text: "Some days a thing will come home that you meant to leave behind. That’s a normal part of this.",
         },
         {
           type: "text",
-          text: "People may call that a slip. Here it’s information about your day, and all it needs is writing down. You don’t have to explain it, or make up for it tomorrow.",
+          text: "All it needs is writing down. You don’t have to explain it, or make up for it tomorrow.",
         },
         { type: "key", text: "Something came in. You wrote it down. That’s the habit." },
       ],
@@ -74,7 +74,7 @@ export const me1: CourseDay = {
       id: "me-1-c4",
       kind: "howTo",
       title: "What the look-back asks",
-      spot: "notebook",
+      spot: "door",
       blocks: [
         {
           type: "items",
@@ -86,11 +86,11 @@ export const me1: CourseDay = {
         },
         {
           type: "text",
-          text: "Often the answer is “nothing”. That takes one tap, and it’s a full look-back. Groceries and other things that get used up can be left out.",
+          text: "On a quiet day it takes one tap. Leave out groceries and other things that get used up.",
         },
         {
           type: "text",
-          text: "There are one or two more questions. You can skip any of them. What you write stays on this device unless you back it up or share it.",
+          text: "What you write stays on this device, unless you back it up or share it.",
         },
       ],
       button: "Continue",
@@ -126,7 +126,7 @@ export const me1: CourseDay = {
             { value: "mixed", label: "Some of each" },
             { value: "good", label: "Good" },
           ],
-          reply: "That’s most of a look-back. Whatever you picked was a fine answer.",
+          reply: "That’s most of a look-back.",
         },
       ],
       button: "Continue",
@@ -139,11 +139,11 @@ export const me1: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "The app has its own small clearing in the woods, with a spring of water. When you look back on your day, the spring fills, and a visitor comes by to drink. It’s there to be pleasant. You can leave it alone if you’d rather.",
+          text: "The app has its own small clearing in the woods, with a spring of water. When you look back on your day, the spring fills, and a visitor comes by to drink. You can leave it alone if you’d rather.",
         },
         {
           type: "text",
-          text: "A hard day fills it the same as an easy one. If you’re away for a while, nothing is lost. Your next look-back fills it again.",
+          text: "A hard day fills it the same as an easy one. If you’re away for a while, nothing is lost.",
         },
       ],
       button: "Continue",
@@ -153,7 +153,7 @@ export const me1: CourseDay = {
       id: "me-1-c7",
       kind: "practice",
       title: "Tonight",
-      spot: "lamp",
+      spot: "notebook",
       blocks: [
         {
           type: "text",
@@ -176,7 +176,7 @@ export const me1: CourseDay = {
         },
         {
           type: "text",
-          text: "If it’s already evening, you can do it now. Two minutes is plenty, and you can leave out whatever you like.",
+          text: "If it’s evening already, you can do it now. It takes about two minutes.",
         },
         { type: "tool", route: "/reflect/today", label: "Look back on today" },
       ],

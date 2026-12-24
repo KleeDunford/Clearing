@@ -6,9 +6,8 @@ export const me5: CourseDay = {
   number: 5,
   title: "Practicing letting go",
   summary: "Sort one small area for a few minutes.",
-  minutes: 7,
-  closing:
-    "One small area, a short time, and you can stop whenever you like. That’s the whole practice.",
+  minutes: 6,
+  closing: "One small area and a short time. That’s the whole practice.",
   required: false,
   habit: "sort",
   cards: [
@@ -16,11 +15,11 @@ export const me5: CourseDay = {
       id: "me-5-c1",
       kind: "insight",
       title: "Leave the hard box alone",
-      spot: "photo",
+      spot: "drawer",
       blocks: [
         {
           type: "text",
-          text: "You know the one. The photos, the letters, the things from someone you miss. It can wait. It may be waiting a good while, and that’s all right.",
+          text: "You know the one. The photos, the letters, the things from someone you miss. It can wait a good while.",
         },
         {
           type: "text",
@@ -34,18 +33,18 @@ export const me5: CourseDay = {
       id: "me-5-c2",
       kind: "practice",
       title: "Another person’s drawer",
-      spot: "drawer",
+      spot: "kettle",
       blocks: [
         {
           type: "sortGame",
           id: "drawer",
           prompt:
-            "This kitchen drawer belongs to someone like Curtis, 48, who’d like it to close. For each thing, tap the pile you’d put it in. There are no wrong piles.",
+            "This kitchen drawer belongs to someone like Curtis, 48, who’d like it to close. For each thing, tap the pile you’d put it in.",
           piles: ["Keep", "Let go", "Maybe"],
           things: [
             {
               name: "Scissors that cut",
-              note: "That one may have been quick. A quick decision is still a decision.",
+              note: "That one may have been quick. It’s still a decision.",
             },
             {
               name: "Nine soy sauce packets",
@@ -68,7 +67,7 @@ export const me5: CourseDay = {
               note: "Small things can be the heavy ones. This can wait for another day.",
             },
           ],
-          done: "That was six decisions. Some were quick, and one or two probably weren’t. Sorting at home is the same thing with your own drawer.",
+          done: "That was six decisions. Sorting at home is the same thing with your own drawer.",
         },
       ],
       button: "Continue",
@@ -86,11 +85,11 @@ export const me5: CourseDay = {
         },
         {
           type: "text",
-          text: "If you stay with the feeling and let it be there, it usually starts to ease by itself. Some of it may hang around.",
+          text: "If you let the feeling be there, it usually starts to ease by itself. Some of it may hang around.",
         },
         {
           type: "text",
-          text: "And if it’s too much, stop. You haven’t undone anything by stopping.",
+          text: "If it’s too much, stop. You haven’t undone anything by stopping.",
         },
       ],
       button: "Continue",
@@ -104,11 +103,12 @@ export const me5: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Before you sort, Clearing asks how uncomfortable you think it will be. Afterward, it asks how it was. In time you’ll have your own answers, which are worth more than ours.",
+          text: "Before you sort, Clearing asks how uncomfortable you think it will be. Afterward, it asks how it was. In time you’ll have your own answers.",
         },
         { type: "told", when: "guess", what: "guess" },
         {
           type: "rate",
+          unless: "guess",
           id: "guess",
           question:
             "Think of one drawer or bag at home. How uncomfortable would ten minutes with it be?",
@@ -137,7 +137,7 @@ export const me5: CourseDay = {
         },
         {
           type: "text",
-          text: "Stopping early counts the same. So does keeping every single thing. Clearing doesn’t keep score of what goes.",
+          text: "Stopping early counts the same. So does keeping every single thing.",
         },
         {
           type: "text",
@@ -159,7 +159,7 @@ export const me5: CourseDay = {
         },
         {
           type: "text",
-          text: "When the date comes, Clearing asks whether you needed anything from it. You might have. Either way you’ll know something you were guessing at before.",
+          text: "When the date comes, Clearing asks whether you needed anything from it.",
         },
       ],
       button: "Continue",
@@ -183,23 +183,22 @@ export const me5: CourseDay = {
             {
               value: "bin",
               label: "Trash or recycling at home",
-              reply: "Then it can go with the next pickup, and there’s nothing to arrange.",
+              reply: "Then it can go with the next pickup.",
             },
             {
               value: "donate",
               label: "A place that takes donations",
-              reply: "One bag is enough for a trip. You don’t have to wait until there are more.",
+              reply: "One bag is enough for a trip.",
             },
             {
               value: "giveTo",
               label: "Someone I know",
-              reply: "Ask them first, and agree on a day. If they say no, you still get to choose.",
+              reply: "Ask them first, and agree on a day.",
             },
             {
               value: "none",
               label: "I don’t have one yet",
-              reply:
-                "Then start with things that can go in the trash or recycling. The rest can wait until you’ve found somewhere.",
+              reply: "Then start with things that can go in the trash or recycling.",
             },
           ],
         },
@@ -219,7 +218,7 @@ export const me5: CourseDay = {
         },
         {
           type: "text",
-          text: "If you’re not up to it, pick the area and leave it at that. You’ll know where to start next time.",
+          text: "If you’re not up to it, pick the area and leave it at that.",
         },
         { type: "tool", route: "/sort", label: "Sort a small area" },
       ],

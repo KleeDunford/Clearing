@@ -2,16 +2,17 @@
  * The words around the lessons: the Learn page, and what is the same in every lesson.
  * The lessons themselves are in course/.
  */
-import type { LessonReason, LessonStatus, Place } from "@clearing/core";
+import type { LessonReason, LessonStatus, PlaceMost, Rating10 } from "@clearing/core";
 import { onramp } from "../onramp";
 import { patternWords } from "../patterns";
+import { guessedLine } from "../sort";
 import { supporterToday } from "../supporter";
 import { tools } from "../tools";
 
-/** A place someone can go to read. Its words are the ones the All tools page uses. */
-const place = (route: string) => {
-  const link = tools.groups.flatMap((group) => group.links).find((l) => l.route === route);
-  if (!link) throw new Error(`No words for ${route}`);
+/** The roadmap, in the words and with the drawing of the All tools page. */
+const roadmap = () => {
+  const link = tools.groups.flatMap((group) => group.links).find((l) => l.route === "/roadmap");
+  if (!link) throw new Error("No words for the roadmap");
   return link;
 };
 
@@ -27,17 +28,18 @@ export const learnWords = {
   },
   start: "Start the lesson",
   resume: "Keep going",
-  /** Under the lesson that is suggested: why this one. Nothing for one they are in already. */
+  /** Under the lesson that is suggested: why this one. Blank when there's no more to it than order. */
   why(reason: LessonReason): string {
     switch (reason.kind) {
       case "started":
+      case "next":
         return "";
+      case "freeThings":
+        return "Why this one? You’ve written down more than one thing that was free, or found.";
       case "first":
         return "Why this one? Everyone starts here.";
       case "comesIn":
         return "Why this one? You said things come in free, or found.";
-      case "next":
-        return "Why this one? It’s the next one in order.";
       case "habit":
         return reason.said === "next"
           ? `Why this one? It goes with the habit you’re on: “${onramp.roadmap.habits[reason.habit].title}”.`
@@ -49,28 +51,43 @@ export const learnWords = {
     title: "That’s today’s lesson done",
     detail: (next: string) => `Next is “${next}”, tomorrow or whenever you like.`,
   },
+  /** When none is left. `count` is null when the ones left are about what they do already. */
   finished: {
-    title: (count: number) => `You’ve done all ${inWords(count)} lessons`,
-    detail: "They stay here. Go back to any of them when it helps.",
+    title: (count: number | null) =>
+      count === null
+        ? "That’s the last of the lessons"
+        : `You’ve done all ${inWords(count)} lessons`,
+    detail: "Go back to any of them when it helps.",
   },
 
+  /** What is still to come. */
   list: {
-    title: (count: number) => `All ${inWords(count)} lessons`,
-    detail: "One a day is plenty. They’re all open, so read any of them whenever you like.",
-    /** At the end of a lesson's row. One that hasn't been read has nothing there. */
+    title: "More lessons",
+    detail: "They’re all open, and one a day is plenty.",
+    /** At the end of a lesson's row, where there is something to say. */
     status: {
-      done: "Read",
+      done: "",
       inProgress: "Started",
-      open: "Today",
-      tomorrow: "Tomorrow",
+      open: "",
+      tomorrow: "",
       later: "",
+      known: "",
     } satisfies Record<LessonStatus, string>,
+    /** In place of what the lesson is about, for one about something they do already. */
+    known: "You do this already.",
+  },
+  /** Closed, under the rest. */
+  read: {
+    label: (count: number) => `Lessons you’ve read (${count})`,
+    /** For a screen reader, on each of them. */
+    done: "Read",
   },
 
-  more: {
+  /** The one place to go on to from here. */
+  roadmap: roadmap(),
+  supporterMore: {
     title: "More to read",
-    me: [place("/roadmap"), place("/reframes"), place("/notebook"), place("/history")],
-    supporter: [
+    links: [
       { route: "/share", ...supporterToday.say },
       { route: "/share/home", ...supporterToday.home },
     ],
@@ -89,7 +106,7 @@ export const lessonWords = {
     piles: "Where does it go?",
     next: "Next thing",
     /** When the main button is pressed before a pile. */
-    needs: "Pick a pile first. Any of them is fine.",
+    needs: "Pick a pile first.",
     last: "Look at the piles",
     skip: "Skip the practice",
     again: "Do it again",
@@ -98,10 +115,9 @@ export const lessonWords = {
 
   /** The title is `learnWords.tomorrow.title`, or `finished.title` after the last lesson. */
   ending: {
-    tonight: "Your look-back will be on the Today page this evening.",
     lookBack: "Look back on today",
     done: "Done",
-    stay: "All the lessons stay on the Learn page. Go back to any of them when it helps.",
+    stay: "The lessons stay on the Learn page.",
   },
 
   /** What the app knew before the lesson asked. */
@@ -117,22 +133,13 @@ export const lessonWords = {
 
   /** From what they've written down in the app. */
   told: {
-    /** The last time they rated a sort: their guess, and the hardest moment. */
-    guess: ({ guess, was }: { guess: number; was: number }) =>
-      was < guess
-        ? `You have one already. Last time you guessed ${guess}, and it was ${was}.`
-        : was > guess
-          ? `You have one already. Last time you guessed ${guess}, and it was ${was}. It can go that way too.`
-          : `You have one already. Last time you guessed ${guess}, and that’s what it was.`,
-    /** After they guess where things tempt them most. `guess` is null for "no idea". */
-    places(guess: Place | null, top: Place | null): string {
-      if (top === null) return "In what you’ve written down so far, no one place stands out.";
-      const said = patternWords.headline({ code: "place", place: top, counts: [] });
-      if (guess === null) return said;
-      const same = guess === top || (guess === "curbside" && top === "freeTable");
-      return same
-        ? `That’s what you’ve written down too. ${said}`
-        : `What you’ve written down says something else. ${said}`;
-    },
+    /** The last time they rated a sort. */
+    guess: ({ guess, was }: { guess: Rating10; was: Rating10 }) =>
+      `You have one from your last sort. ${guessedLine(guess, was)}`,
+    /** After they say where things tempt them most: what they've written down, with the count. */
+    places: (most: PlaceMost | null) =>
+      most
+        ? patternWords.placeMost(most)
+        : "In what you’ve written down so far, no place stands out.",
   },
 };

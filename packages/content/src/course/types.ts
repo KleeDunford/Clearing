@@ -144,8 +144,11 @@ export type ToolRoute =
   | "/patterns"
   | "/check-in"
   | "/help"
+  /** Help's page for someone whose home was cleared without them. */
+  | "/help?need=cleared"
   | "/share"
-  | "/notebook"
+  /** One new memory, on the page where it is written. */
+  | "/notebook/memories?entry=new"
   | "/settings/reminders";
 
 /**
@@ -183,8 +186,11 @@ export type CardBlock = { when?: LessonFact; unless?: LessonFact | LessonFact[] 
       question: string;
       /** The question when the app knows the answer already, which is then filled in. */
       again?: string;
-      /** `alone`: picking it clears the others, such as "Nothing". */
-      options: { value: string; label: string; reply?: string; alone?: boolean }[];
+      /**
+       * `detail` is a second line under the label, for one of several. `alone`: picking it clears
+       * the others, such as "Nothing".
+       */
+      options: { value: string; label: string; detail?: string; reply?: string; alone?: boolean }[];
       many?: boolean;
       reply?: string;
       /** The reply comes from Patterns: where things do tempt them. Only `when: "places"`. */
@@ -243,7 +249,7 @@ export type CardBlock = { when?: LessonFact; unless?: LessonFact | LessonFact[] 
       things: { name: string; note: string }[];
       done: string;
     }
-  /** A second button that opens the tool this card is about. */
+  /** Opens the tool this card is about: a row on the card, or the last button of a lesson. */
   | { type: "tool"; route: ToolRoute; label: string }
 );
 
@@ -254,6 +260,7 @@ export interface CourseCard {
   id: string;
   kind: CardKind;
   title: string;
+  /** The first card's drawing is the lesson's own: Today, Learn and the end of the lesson show it. */
   spot?: SpotName;
   blocks: CardBlock[];
   /** The main button. "Continue" unless the card asks for something. */

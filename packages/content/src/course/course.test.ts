@@ -14,6 +14,8 @@ const BLOCKS = CARDS.flatMap(({ day, card }) => card.blocks.map((block) => ({ da
 const words = (...texts: (string | undefined)[]) =>
   texts.filter(Boolean).join(" ").split(/\s+/).filter(Boolean).length;
 
+const details = (block: CardBlock & { type: "pick" }) => block.options.map((o) => o.detail);
+
 /** What a person reads on the card before they answer. Options and replies have their own limits. */
 function reading(block: CardBlock): number {
   switch (block.type) {
@@ -26,7 +28,8 @@ function reading(block: CardBlock): number {
       return words(block.title, block.text);
     case "pick":
     case "rate":
-      return words(block.question);
+      // Labels can have a second line, which is read before answering too.
+      return words(block.question, ...(block.type === "pick" ? details(block) : []));
     case "write":
       return words(block.label, block.help);
     case "twoSides":
@@ -58,8 +61,9 @@ const shown = (block: CardBlock, fact: LessonFact | null) =>
   (!block.when || block.when === fact) && ![block.unless ?? []].flat().includes(fact as LessonFact);
 
 /** The route file Expo Router would use, "/reflect/today" being reflect/[date].tsx. */
-function routeExists(route: string): boolean {
+function routeExists(address: string): boolean {
   const app = join(REPO, "apps/mobile/src/app");
+  const route = address.split("?")[0]!;
   const parent = route.slice(0, route.lastIndexOf("/"));
   return [
     `${route}.tsx`,
@@ -67,6 +71,7 @@ function routeExists(route: string): boolean {
     `(tabs)${route}.tsx`,
     `${parent}/[id].tsx`,
     `${parent}/[date].tsx`,
+    `${parent}/[part].tsx`,
   ].some((file) => existsSync(join(app, file)));
 }
 
@@ -159,6 +164,12 @@ test("a drawing is used once in a lesson", () => {
   }
 });
 
+test("every lesson has a drawing of its own, which is the one on its first card", () => {
+  const own = ME_DAYS.map((day) => day.cards[0]?.spot);
+  expect(own).not.toContain(undefined);
+  expect(new Set(own).size).toBe(own.length);
+});
+
 test("a lesson calls a room what the Rooms screen calls it, and has all of them", () => {
   const lists = BLOCKS.flatMap(({ block }) =>
     block.type === "pick" && block.savesTo === "profile.firstRoom" ? [block.options] : [],
@@ -173,7 +184,8 @@ test("a lesson calls a room what the Rooms screen calls it, and has all of them"
 });
 
 test("answers the app uses elsewhere are in the app's own terms", () => {
-  const beliefs: Belief[] = ["emotional", "memory", "control", "responsibility"];
+  // The five there can be for a thing they have at home.
+  const beliefs: Belief[] = ["emotional", "memory", "control", "responsibility", "repair"];
   const routes: Route[] = ["bought", "free", "gift", "found"];
   for (const { block } of BLOCKS) {
     if (block.type !== "pick" || !block.savesTo) continue;

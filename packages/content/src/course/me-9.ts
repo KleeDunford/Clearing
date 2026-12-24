@@ -7,7 +7,7 @@ export const me9: CourseDay = {
   title: "Getting support",
   summary: "Ask for the kind of help you’d welcome, and turn down the other kind.",
   minutes: 6,
-  closing: "You get to say what kind of help you’d welcome. None of it has to happen today.",
+  closing: "You get to say what kind of help you’d welcome.",
   required: false,
   habit: null,
   cards: [
@@ -43,7 +43,7 @@ export const me9: CourseDay = {
           type: "write",
           id: "who",
           label: "Who comes to mind?",
-          help: "If nobody does, leave it blank. Help has people whose job this is.",
+          help: "If nobody does, Help has people whose job this is.",
           placeholder: "My neighbor with the truck",
         },
         {
@@ -65,7 +65,7 @@ export const me9: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "People who care about you are often worried and worn out, and may not know what helps. You can tell them.",
+          text: "The people around you may not know what helps. You can tell them.",
         },
         {
           type: "items",
@@ -122,7 +122,7 @@ export const me9: CourseDay = {
         },
         {
           type: "text",
-          text: "Nobody can look inside your app. They see what you send them, and that’s all they see.",
+          text: "Nobody can look inside your app. They see what you send them.",
         },
       ],
       button: "Continue",

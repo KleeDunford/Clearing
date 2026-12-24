@@ -99,7 +99,7 @@ const all = [
   whens.map(nav.leave.body),
   { ...thought, questions: kinds.map(thought.questions) },
   { ...closing, lines: kinds.map(closing.lines) },
-  actions.map((a) => action(a, { lesson: "Your why" })),
+  actions.map((a) => action(a, { lesson: "Your why", about: "What it is about" })),
   action(
     {
       kind: "pattern",

@@ -30,6 +30,8 @@ interface About {
   /** The title of the course day a "lesson" action opens, and how long it takes. */
   lesson?: string;
   minutes?: number;
+  /** What that lesson is about, for when there is no more to say about why it is this one. */
+  about?: string;
   /** The next small step for something unsafe. */
   step?: string | null;
   /** The sentence for a "pattern", from patterns/. */
@@ -120,7 +122,7 @@ export const today = {
 
   action(
     action: TodayAction,
-    { lesson = "", minutes = 5, step, shows = "" }: About = {},
+    { lesson = "", minutes = 5, about = "", step, shows = "" }: About = {},
   ): ActionWords {
     switch (action.kind) {
       case "welcome":
@@ -144,7 +146,7 @@ export const today = {
           title: lesson || "Your next lesson",
           detail: action.started
             ? "You’re part of the way through. Pick up where you stopped."
-            : learnWords.why(action.reason),
+            : learnWords.why(action.reason) || about,
           button: action.started ? learnWords.resume : learnWords.start,
         };
       case "lookBack":

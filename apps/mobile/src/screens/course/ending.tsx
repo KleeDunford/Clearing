@@ -1,11 +1,12 @@
 import { COURSE_DAYS } from "@clearing/content/course";
 import type { CourseDay } from "@clearing/content/course";
 import { learnWords, lessonWords } from "@clearing/content/learn";
-import { courseOrder, isEvening, journalDateFor, nextLesson } from "@clearing/core";
+import { isEvening, journalDateFor, nextLesson } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { Flow, T } from "@/components";
 import { Plate } from "@/components/art";
 import { useData, useNow } from "@/data";
+import { lessonsDone, ownDrawing } from "@/screens/learn/lessons";
 import { usePicture } from "./picture";
 
 const words = lessonWords.ending;
@@ -17,26 +18,20 @@ export function Ending({ day, onDone }: { day: CourseDay; onDone: () => void }) 
   const data = useData();
   const now = useNow();
   const days = Object.values(COURSE_DAYS);
-  const next = nextLesson(data, days, day.audience)?.day;
+  const today = journalDateFor(now);
+  const next = nextLesson(data, days, day.audience, today)?.day;
   const { tomorrow, finished } = learnWords;
 
-  const lookBack = day.audience === "me" && !data.reflections[journalDateFor(now)];
   // They have been offered it already if it was this lesson's own tool.
   const offered = day.cards.at(-1)!.blocks.some((b) => b.type === "tool" && b.route === LOOK_BACK);
-  const evening = isEvening(data, now);
-  const offer = lookBack && !offered && evening;
-  const tonight = lookBack && !evening ? words.tonight : null;
+  const offer =
+    day.audience === "me" && !data.reflections[today] && !offered && isEvening(data, now);
   const done = { label: words.done, onPress: onDone };
 
-  const title = next
-    ? tomorrow.title
-    : finished.title(courseOrder(data, days, day.audience).length);
-  const lines = next
-    ? [day.closing, tonight, tomorrow.detail(next.title)]
-    : [day.closing, words.stay, tonight];
-  const blocks = lines
-    .filter((text) => text !== null)
-    .map((text) => ({ type: "text", text }) as const);
+  const title = next ? tomorrow.title : finished.title(lessonsDone(data, days, day.audience));
+  const blocks = [day.closing, next ? tomorrow.detail(next.title) : words.stay].map(
+    (text) => ({ type: "text", text }) as const,
+  );
   const picture = usePicture()(title, blocks, offer ? 2 : 1);
 
   return (
@@ -49,7 +44,7 @@ export function Ending({ day, onDone }: { day: CourseDay; onDone: () => void }) 
       next={offer ? { label: words.lookBack, onPress: () => router.replace(LOOK_BACK) } : done}
       skip={offer ? done : undefined}
     >
-      <Plate name={next ? "cup" : "seedling"} height={picture} />
+      <Plate name={ownDrawing(day)} height={picture} />
       {blocks.map(({ text }) => (
         <T key={text}>{text}</T>
       ))}

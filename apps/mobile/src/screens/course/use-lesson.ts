@@ -1,5 +1,5 @@
 import type { CourseDay } from "@clearing/content/course";
-import { finishDay, saveCard } from "@clearing/core";
+import { finishDay, roomInFocus, saveCard } from "@clearing/core";
 import type { LessonAnswers } from "@clearing/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppState } from "react-native";
@@ -55,11 +55,29 @@ export function useLesson(day: CourseDay) {
       touched.current = { ...touched.current, [id]: value };
       setAnswers((all) => ({ ...all, [id]: value }));
     };
+    /**
+     * What a room is for belongs to that room. Once they start with another one, the question is
+     * about that: what they've said it is for, or an empty box.
+     */
+    const askAbout = (purpose: string) => {
+      for (const block of day.cards.flatMap((card) => card.blocks)) {
+        if (block.type !== "write" || block.savesTo !== "room.purpose") continue;
+        const { id } = block;
+        changed.current.delete(id);
+        setAnswers((all) => ({ ...all, [id]: purpose }));
+        setTold(
+          (all) => new Set(purpose ? [...all, id] : [...all].filter((other) => other !== id)),
+        );
+      }
+    };
     return {
       /** A tap: saved at once. */
       answer(id: string, value: Answer) {
+        const before = roomInFocus(store.getData())?.id;
         change(id, value);
         save();
+        const room = roomInFocus(store.getData());
+        if (room?.id !== before) askAbout(room?.purpose ?? "");
       },
       /** Words being typed: saved when the typing stops. */
       type(id: string, value: Answer) {

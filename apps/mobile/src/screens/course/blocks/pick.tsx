@@ -1,6 +1,6 @@
 import { lessonWords } from "@clearing/content/learn";
-import { whenItComesIn } from "@clearing/core";
-import type { Data, DateKey, Place } from "@clearing/core";
+import { placeMost } from "@clearing/core";
+import type { Data, DateKey } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { ChoiceList, Chips, T, TickList, useReveal, useSay } from "@/components";
@@ -33,7 +33,8 @@ export function Pick(props: PickProps) {
   const [before] = useState(value);
   if (block.savesTo === "profile.firstRoom") return <RoomPick {...props} />;
   // What they said another day is only shown. An answer they give now is answered.
-  const said = told && value === before ? undefined : replyTo(block, value, data, today);
+  const given = value !== before;
+  const said = told && !given ? undefined : replyTo(block, value, data, today);
   const one = asText(value);
   return (
     <View style={styles.wrap}>
@@ -56,7 +57,7 @@ export function Pick(props: PickProps) {
           label={block.question}
         />
       )}
-      <Reply text={said} />
+      <Reply text={said} fresh={given} />
     </View>
   );
 }
@@ -66,9 +67,7 @@ function replyTo(block: PickBlock, value: Answer | undefined, data: Data, today:
   const picked = block.options.find((o) => o.value === asText(value));
   if (!picked) return undefined;
   if (block.tells !== "places") return picked.reply ?? block.reply;
-  const guess = picked.value === "unsure" ? null : (picked.value as Place);
-  const { place } = whenItComesIn(data, today);
-  return lessonWords.told.places(guess, place.ready ? place.top : null);
+  return lessonWords.told.places(placeMost(data, today));
 }
 
 /** Any that fit. */
@@ -85,10 +84,14 @@ function Many({
   return <Kind options={block.options} value={picked} onChange={onChange} label={block.question} />;
 }
 
-/** What is said back. It comes under the answers, so that none of them moves. */
-function Reply({ text }: { text?: string }) {
-  useSay(text);
-  const reply = useReveal(!!text);
+/**
+ * What is said back. It comes under the answers, so that none of them moves. It is there again when
+ * they come back to the card, and is said aloud once: when they answer.
+ */
+function Reply({ text, fresh }: { text?: string; fresh: boolean }) {
+  const said = fresh ? text : undefined;
+  useSay(said);
+  const reply = useReveal(!!said);
   if (!text) return null;
   return (
     <View ref={reply} style={styles.reply}>

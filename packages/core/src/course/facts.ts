@@ -10,6 +10,7 @@ import { list, safetyOf, settingsOf } from "../data";
 import { headline, whenItComesIn } from "../insights";
 import { roomInFocus } from "../rooms";
 import { SAFETY_ITEMS } from "../safety";
+import { howItWent } from "../sort";
 import type { Data, DateKey, Rating10 } from "../types";
 
 export type LessonFact =
@@ -57,11 +58,11 @@ export function lessonShows(
   return (!when || known(when)) && ![unless].flat().some(known);
 }
 
-/** The last time they guessed how something would feel and then said how it was. */
+/** The last time they guessed how a sort would feel, and the hardest moment they then said it had. */
 export function lastGuess(data: Data): { guess: Rating10; was: Rating10 } | null {
-  for (const { predicted, peak, end } of list(data, "sorts").reverse()) {
-    const was = peak ?? end;
-    if (predicted !== null && was !== null) return { guess: predicted, was };
+  for (const sort of list(data, "sorts").reverse()) {
+    const went = howItWent(sort);
+    if (sort.predicted !== null && went) return { guess: sort.predicted, was: went.peak };
   }
   return null;
 }

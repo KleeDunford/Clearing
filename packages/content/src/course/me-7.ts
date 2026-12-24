@@ -7,7 +7,7 @@ export const me7: CourseDay = {
   title: "A home for what stays",
   summary: "Give the things you use a place you can find again.",
   minutes: 6,
-  closing: "This one was for the things you’re keeping. One group and one spot is plenty to try.",
+  closing: "One group and one spot is plenty to try.",
   required: false,
   habit: "place",
   cards: [
@@ -17,10 +17,6 @@ export const me7: CourseDay = {
       title: "This one is about keeping",
       spot: "shelf",
       blocks: [
-        {
-          type: "text",
-          text: "Plenty of your things are staying. Today is for those.",
-        },
         {
           type: "text",
           text: "Grouping things and planning where they go is a skill. It’s a tricky one for many people who struggle with letting go, and practice can help. It may also save you from buying a third pair of scissors because the other two are in hiding.",
@@ -39,7 +35,7 @@ export const me7: CourseDay = {
           type: "sortGame",
           id: "counter",
           prompt:
-            "This counter belongs to someone like Priya, 38, who works nights. For each thing, tap the group you’d put it with. If you’d do it differently from us, that’s fine.",
+            "This counter belongs to someone like Priya, 38, who works nights. For each thing, tap the group you’d put it with. Yours may be different from ours.",
           piles: ["Papers", "Kitchen", "Bathroom", "Out the door"],
           things: [
             { name: "Electric bill", note: "We’d put it with the papers, near the top." },
@@ -58,7 +54,7 @@ export const me7: CourseDay = {
               note: "It doesn’t fit a group. Put it wherever she charges the phone.",
             },
           ],
-          done: "Four groups were enough. The charger didn’t fit, so it goes where it gets used. You can do that with anything awkward.",
+          done: "Four groups were enough for almost all of it. Anything awkward can go where it gets used.",
         },
       ],
       button: "Continue",
@@ -115,7 +111,7 @@ export const me7: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "How many mugs is too many? Nobody can answer that. A shelf can. Pick the space first, and keep what fits in it, starting with your favorites.",
+          text: "How many mugs is too many? Nobody can answer that. A shelf can. Pick the space first, then fill it, starting with your favorites.",
         },
         {
           type: "example",

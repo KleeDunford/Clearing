@@ -7,8 +7,7 @@ export const me10: CourseDay = {
   title: "Keeping it going",
   summary: "Know what to do when a bad week comes.",
   minutes: 6,
-  closing:
-    "You know what to do in a bad week: write it down, do one small thing, and leave the rest.",
+  closing: "In a bad week: write it down, do one small thing, and leave the rest.",
   required: false,
   habit: null,
   cards: [
@@ -16,11 +15,11 @@ export const me10: CourseDay = {
       id: "me-10-c1",
       kind: "insight",
       title: "How it tends to go",
-      spot: "path",
+      spot: "tree",
       blocks: [
         {
           type: "text",
-          text: "Slowly. Better for a while, then worse, then better. Things that took years to come in don’t go out in a month.",
+          text: "Slowly. Better for a while, then worse, then better.",
         },
         {
           type: "text",
@@ -59,7 +58,7 @@ export const me10: CourseDay = {
         {
           type: "text",
           unless: ["places", "patterns"],
-          text: "There isn’t enough there yet to say much, and that’s fine. It fills as you go.",
+          text: "There isn’t enough there yet to say much. It fills as you go.",
         },
         { type: "tool", route: "/patterns", label: "Open Patterns" },
       ],
@@ -128,7 +127,7 @@ export const me10: CourseDay = {
             { value: "other", label: "Something else" },
           ],
           reply:
-            "When you notice it, that’s a good day for one small thing. You don’t have to wait until it’s bad. If it’s your mood or your sleep, tell your doctor too.",
+            "When you notice it, that’s a good day for one small thing. If it’s your mood or your sleep, tell your doctor too.",
         },
         { type: "tool", route: "/help", label: "Open Help" },
       ],
@@ -143,7 +142,7 @@ export const me10: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Deciding can be tiring. A rule you made on a good day means one less decision on a bad one. Plain ones are easiest to keep.",
+          text: "A rule you made on a good day means one less decision on a bad one.",
         },
         {
           type: "items",
@@ -177,7 +176,7 @@ export const me10: CourseDay = {
         },
         {
           type: "text",
-          text: "Everything will still be here if you want it again, for one evening or for a whole winter.",
+          text: "Everything will still be here if you want it again.",
         },
       ],
       button: "Continue",
@@ -192,7 +191,7 @@ export const me10: CourseDay = {
         {
           type: "text",
           when: "checkDue",
-          text: "Do the monthly check. It’s five short questions about how things have been. It isn’t a test, and it won’t put a label on you.",
+          text: "Do the monthly check. It’s five short questions about how things have been. It isn’t a test.",
         },
         {
           type: "text",
@@ -202,7 +201,7 @@ export const me10: CourseDay = {
         {
           type: "text",
           unless: "checkDue",
-          text: "Look at your roadmap, and pick the habit you want to go on with. You can change the order, or leave it as it is.",
+          text: "Look at your roadmap, and pick the habit you want to go on with.",
         },
         {
           type: "text",

@@ -6,6 +6,7 @@ import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Columns, Screen, Section, Sections } from "@/components";
 import { useData, useNow } from "@/data";
 import { Forest } from "@/screens/glade/art/forest";
+import { useLessonShown } from "@/screens/learn/use-lesson-shown";
 import { useOpen } from "@/screens/tools/use-open";
 import { gap, space, useRoom } from "@/theme";
 import { useAnswers } from "./answers";
@@ -49,6 +50,7 @@ export function MyToday() {
   const plan = todayPlan(data, now, DAYS);
   const { answerIn, said } = useAnswers();
   const open = useOpen();
+  useLessonShown([plan.primary, ...plan.more].find((a) => a.kind === "lesson")?.dayId);
   const glade = gladeView(data, date);
   // The day is written, or it was a hard one: the place itself, and nothing to start.
   const written = !!data.reflections[date];

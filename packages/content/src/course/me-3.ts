@@ -1,3 +1,4 @@
+import { beliefOptions } from "../reframes";
 import type { CourseDay } from "./types";
 
 export const me3: CourseDay = {
@@ -6,8 +7,8 @@ export const me3: CourseDay = {
   number: 3,
   title: "Why letting go is hard",
   summary: "Tell which kind of pull a thing has on you.",
-  minutes: 6,
-  closing: "You know the four kinds of pull now. You may begin to notice them.",
+  minutes: 5,
+  closing: "You know the kinds of pull now. You may begin to notice them.",
   required: false,
   habit: null,
   cards: [
@@ -15,12 +16,9 @@ export const me3: CourseDay = {
       id: "me-3-c1",
       kind: "insight",
       title: "There are reasons",
-      spot: "cup",
+      spot: "quilt",
       blocks: [
-        {
-          type: "text",
-          text: "If this were easy, you’d have done it years ago, if for nothing else than some peace and quiet.",
-        },
+        { type: "text", text: "If this were easy, you’d have done it years ago." },
         {
           type: "text",
           text: "Researchers have looked at why letting go is so much harder for some people. Two things keep turning up. The ties to things are strong, and each decision takes a lot out of you.",
@@ -30,31 +28,7 @@ export const me3: CourseDay = {
       button: "Continue",
       evidence: ["F7", "F8"],
     },
-    {
-      id: "me-3-c2",
-      kind: "insight",
-      title: "Four kinds of pull",
-      spot: "quilt",
-      blocks: [
-        { type: "text", text: "When it’s hard to let a thing go, it’s often one of these." },
-        {
-          type: "items",
-          items: [
-            "It feels like part of me, or it comforts me.",
-            "It holds a memory. If it goes, I might forget.",
-            "I want it to be my choice. Nobody else gets to decide.",
-            "It would be a waste. It’s still good, or I might need it.",
-          ],
-        },
-        {
-          type: "text",
-          text: "None of these is foolish. A mother’s coat can have all four.",
-        },
-      ],
-      button: "Continue",
-      evidence: ["F7"],
-    },
-    // The same four labels as the look-back, Pause and the reframes, so people meet them once.
+    // The same labels as everywhere else the app asks what makes it hard, so people meet them once.
     {
       id: "me-3-c3",
       kind: "practice",
@@ -68,18 +42,12 @@ export const me3: CourseDay = {
         {
           type: "pick",
           id: "pulls",
-          question: "What holds you to it? Pick any that fit, or none.",
+          question: "What holds you to it? Pick any that fit.",
           again: "These are the ones you’ve picked. Is that still so?",
           many: true,
           savesTo: "beliefs",
-          options: [
-            { value: "emotional", label: "It feels like part of me" },
-            { value: "memory", label: "It holds a memory" },
-            { value: "control", label: "I want it to be my choice" },
-            { value: "responsibility", label: "It would be a waste" },
-          ],
-          reply:
-            "Clearing uses this to choose which thoughts to show you first when something tempts you. It may be different for the next thing.",
+          options: beliefOptions("home"),
+          reply: "None of these is foolish. A mother’s coat can have them all.",
         },
       ],
       button: "Continue",
@@ -121,7 +89,7 @@ export const me3: CourseDay = {
           type: "write",
           id: "stepping-around",
           label: "Is there something you’ve been stepping around?",
-          help: "You don’t have to do anything about it. Naming it is enough.",
+          help: "Naming it is enough.",
           placeholder: "The bags by the back door",
         },
       ],
@@ -132,16 +100,30 @@ export const me3: CourseDay = {
       id: "me-3-c6",
       kind: "insight",
       title: "When someone else clears it",
-      spot: "door",
+      spot: "chairByWindow",
       blocks: [
         {
           type: "example",
           title: "It happened to someone",
-          text: "Her family cleared a room while she was away. They meant well. She stopped picking up when they called, and by the next winter the room was full again. She still thinks about one box she never got to look through.",
+          text: "Her family cleared a room while she was away. Nobody asked her. There was one box she never got to look through, and she still thinks about it.",
         },
         {
           type: "text",
-          text: "It often goes like that when the person had no say. In Clearing, nothing leaves until you decide it does.",
+          text: "It hurts when that happens. Those things were hers to decide about, and nobody else’s.",
+        },
+        {
+          type: "text",
+          text: "If it has happened to you, these are here for you, today or later.",
+        },
+        {
+          type: "tool",
+          route: "/help?need=cleared",
+          label: "Someone cleared my home without me",
+        },
+        {
+          type: "tool",
+          route: "/notebook/memories?entry=new",
+          label: "Write down something you lost",
         },
       ],
       button: "Continue",
@@ -159,9 +141,9 @@ export const me3: CourseDay = {
         },
         {
           type: "text",
-          text: "Plenty of people have it, and there is help. Clearing can’t tell you whether you do. Help has places to read more, and people to ask.",
+          text: "Plenty of people have it, and there is help. Clearing can’t tell you whether you do.",
         },
-        { type: "tool", route: "/help", label: "Open Help" },
+        { type: "tool", route: "/help", label: "Read more, or ask someone" },
       ],
       button: "Continue",
       evidence: ["F1", "F2", "F9"],
@@ -174,12 +156,9 @@ export const me3: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Once today, when you can’t decide about something, ask which of the four pulls it is. It feels like part of me. It holds a memory. I want it to be my choice. It would be a waste. Then put it back where it was, if you like.",
+          text: "Once today, when you can’t decide about something, ask which pull it is. Then put it back where it was, if you like.",
         },
-        {
-          type: "text",
-          text: "Noticing is the whole exercise. You can add it to your look-back tonight.",
-        },
+        { type: "text", text: "You can add it to your look-back tonight." },
         { type: "tool", route: "/reflect/today", label: "Look back on today" },
       ],
       button: "Finish",

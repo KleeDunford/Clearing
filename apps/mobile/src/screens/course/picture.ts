@@ -12,6 +12,9 @@ function lines(text: string, width: number, letter = LETTER): number {
   return across <= 1 ? 1 : Math.ceil(across + 0.2);
 }
 
+/** What the app says from their own notes, in letters. Its length isn't known here. */
+const FROM_NOTES = 130;
+
 /** An empty page to write on: four lines, and the gap under the question. */
 const WRITING = 4 * 34 + 8;
 
@@ -36,11 +39,15 @@ function heightOf(block: CardBlock, width: number): number {
     case "pick": {
       const said = block.options.map((o) => o.reply ?? block.reply ?? "");
       const longest = said.reduce((a, b) => (b.length > a.length ? b : a), "");
-      const reply = longest ? lines(longest, width) * 28 : 0;
+      const back = block.tells ? "x".repeat(FROM_NOTES) : longest;
+      const reply = back ? lines(back, width) * 28 : 0;
       const across = block.options.reduce((sum, o) => sum + o.label.length * 9 + 54, 0);
       const answers = asPills(block)
         ? Math.ceil((across * 1.15) / width) * 58
-        : block.options.reduce((sum, o) => sum + lines(o.label, width - 40) * 28 + 28, 0);
+        : block.options.reduce(
+            (sum, o) => sum + lines(o.label, width - 40) * 28 + 28 + (o.detail ? 22 : 0),
+            0,
+          );
       return lines(block.question, width) * 26 + 12 + answers + reply;
     }
     case "write":
@@ -56,7 +63,7 @@ function heightOf(block: CardBlock, width: number): number {
     case "sortGame":
       return 480;
     case "tool":
-      return 64;
+      return block.route === "/help" ? 64 : 88;
   }
 }
 
