@@ -84,7 +84,7 @@ const hasLetters = (text) => /\p{L}/u.test(text);
 
 /** A code field whose value is one name, or a list of them. `value` is written as code. */
 const isCode = (key, value) =>
-  CODE_KEYS.has(key) && /^(["'][\w/.-]*["']|[\w.]+|\[[^{]*\])$/.test(value);
+  CODE_KEYS.has(key) && /^(["'][\w/.-]*["'](?: as const)?|[\w.]+|\[[^{]*\])$/.test(value);
 
 /** Fields named after an article: `thingWords(id).the` is {the thing}. */
 const article = (name, of) =>
@@ -135,7 +135,7 @@ function wordsIn(code) {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isTypeNode(node)) return;
     if (ts.isPropertyAssignment(node)) {
       if (!isCode(node.name.text, node.initializer.getText())) visit(node.initializer);
-    } else if (ts.isBinaryExpression(node) && /^[!=]==?$/.test(node.operatorToken.getText())) {
+    } else if (ts.isBinaryExpression(node) && /^([!=]==?|in)$/.test(node.operatorToken.getText())) {
       for (const side of [node.left, node.right]) if (!ts.isStringLiteralLike(side)) visit(side);
     } else if (ts.isCaseClause(node)) {
       node.statements.forEach(visit);
