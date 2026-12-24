@@ -218,7 +218,10 @@ function withPlan(data: Data, { from, id }: LeavingRef, plan: LeavingPlan | null
   return box ? [put("maybeBoxes", { ...box, letGoPlan: plan, outcome, updatedAt: now })] : [];
 }
 
-/** "Are the jars gone?" They can still keep them, and then nobody asks again. */
+/**
+ * "Are the jars gone?" They can still keep them, and then nobody asks again. "Not today" is said as
+ * well of what has a later day, when the last one to return it is near: that day stays.
+ */
 export function answerLeaving(
   data: Data,
   ref: LeavingRef,
@@ -229,7 +232,9 @@ export function answerLeaving(
   const today = journalDateFor(now);
   if (!plan) return [];
   if (answer === "left") return leftOnDay(data, ref, today, now);
-  const later = { ...plan, when: addDays(today, 1), notToday: today, ...readLate(plan, today) };
+  const tomorrow = addDays(today, 1);
+  const when = plan.when > tomorrow ? plan.when : tomorrow;
+  const later = { ...plan, when, notToday: today, ...readLate(plan, today) };
   return withPlan(data, ref, answer === "kept" ? null : later, now);
 }
 /** An answer to a page that said the last day has passed. It isn't said again. */
@@ -263,8 +268,8 @@ const SELL_DAYS = 7;
 
 /**
  * It leaves another way than they had planned: the last day to return it has passed, or nobody
- * bought it. A day still to come stays. Otherwise that is today, in the evening tomorrow, and for
- * something to sell a week from now.
+ * bought it. A day still to come stays. Otherwise that is tomorrow, and for something to sell a week
+ * from now. They have answered for today, as with `moveLeaving`.
  */
 export function leaveAnotherWay(
   data: Data,
@@ -276,10 +281,10 @@ export function leaveAnotherWay(
   // What makes room for something else goes some way that nobody asks about.
   if (!plan?.way || plan.done) return [];
   const today = journalDateFor(now);
-  const soon = isEvening(data, now) ? addDays(today, 1) : today;
-  const first = way === "sell" ? addDays(today, SELL_DAYS) : soon;
-  const next: LeavingPlan = { way, when: plan.when > soon ? plan.when : first, done: false };
-  return withPlan(data, ref, way === "return" ? backByDay(next, backBy) : next, now);
+  const soon = addDays(today, way === "sell" ? SELL_DAYS : 1);
+  const when = plan.when > today ? plan.when : soon;
+  const next = backByDay({ way, when, done: false }, way === "return" ? backBy : null);
+  return withPlan(data, ref, next.when > today ? { ...next, notToday: today } : next, now);
 }
 
 /** The last day it can go back, said or put right after the plan was made. Null takes it off. */

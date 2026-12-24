@@ -4,6 +4,7 @@ import {
   applyChanges,
   asksWhichDay,
   isAfterLastDay,
+  lastDayBack,
   lastDayGone,
   leaveAnotherWay,
   leavingPlanOf,
@@ -14,7 +15,7 @@ import {
 } from "@clearing/core";
 import type { Change, Data, DateKey, Leaving, Ms, WayOut } from "@clearing/core";
 import { toOptions } from "@clearing/content/pause";
-import { lastDayLine, leavingName, leavingWords, wayLabels } from "@clearing/content/sort";
+import { leavingName, leavingWords, wayLabels } from "@clearing/content/sort";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, ChoiceList, DayPicker, Sheet, T, useReveal } from "@/components";
@@ -89,6 +90,8 @@ export function LeavingAnswers({
   // The last day to return it has passed: how it leaves is then as good an answer as that it has.
   const late = lastDayGone(plan, today) !== null;
   const asked = plan.when <= today;
+  // Today holds out what has a later day when the last one is near.
+  const canWait = asked || (onToday && lastDayBack(plan, today) !== null);
   const gone = {
     label: words.gone,
     onPress: () => (asksWhichDay(store.getData(), ref, now()) ? setAsking("which") : left(today)),
@@ -101,7 +104,7 @@ export function LeavingAnswers({
       ),
   };
   const otherWay = { label: words.otherWay, onPress: () => setAsking("way") };
-  const pair = [gone, ...(late ? [otherWay] : asked ? [notToday] : [])];
+  const pair = [gone, ...(late ? [otherWay] : canWait ? [notToday] : [])];
   // Nobody bought it by the day they picked.
   const unsold = plan.way === "sell" && asked;
   const quiet = [
@@ -187,7 +190,7 @@ function MoveSheet({
       open={open}
       onClose={onClose}
       title={anotherDay.title}
-      about={lastDayLine(it.plan, today, many)}
+      about={leavingWords.goesBack(it.plan, today, many)}
       warn={(day) => (!gone && isAfterLastDay(it.plan, day) ? afterLastDay(many) : "")}
       days={[{ label: anotherDay.tomorrow, day: tomorrow }, ...second]}
       other={anotherDay.own}
@@ -239,7 +242,10 @@ function WaySheet({
       <ChoiceList
         label={otherWay.title}
         options={[
-          ...toOptions(wayLabels).filter(({ value }) => value !== is),
+          // Without the line about selling it by "that day": there is no day on this page.
+          ...toOptions(wayLabels).flatMap(({ value, label }) =>
+            value === is ? [] : [{ value, label }],
+          ),
           { value: "keep" as const, label: otherWay.keep },
         ]}
         value={way}

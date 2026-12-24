@@ -211,23 +211,35 @@ test("a last day that has passed is news once, until they answer", () => {
   expect(bootsPlan(applyChanges(d, night)).lateSaid).toBeUndefined();
 });
 
-test("it can leave another way, on the day it had or as soon as it can", () => {
+test("it can leave another way, on the day it had or from tomorrow, and today is over with that", () => {
   const way = (d: Data, time: string, how: { way: WayOut } = { way: "donate" }) =>
     bootsPlan(applyChanges(d, leaveAnotherWay(d, SORT, how, at(time))));
   const late = boots({ notToday: "2027-01-14", lateSaid: true });
   const donate = { way: "donate", done: false };
   // What was said about the store is over with it.
-  expect(way(late, "2027-01-15T09:00:00")).toEqual({ ...donate, when: "2027-01-15" });
-  expect(way(late, "2027-01-15T19:00:00")).toEqual({ ...donate, when: "2027-01-16" });
+  const said = { notToday: "2027-01-15" };
+  expect(way(late, "2027-01-15T09:00:00")).toEqual({ ...donate, ...said, when: "2027-01-16" });
   // Nothing is sold by tonight.
   expect(way(late, "2027-01-15T19:00:00", { way: "sell" })).toMatchObject({ when: "2027-01-22" });
   const later = boots({ when: "2027-01-20" });
-  expect(way(later, "2027-01-15T09:00:00")).toEqual({ ...donate, when: "2027-01-20" });
+  expect(way(later, "2027-01-15T09:00:00")).toEqual({ ...donate, ...said, when: "2027-01-20" });
   const sold = applyChanges(DATA, leaveAnotherWay(DATA, BOX, { way: "sell" }, at(`${DAY}T09:00`)));
   expect(sold.maybeBoxes.b).toMatchObject({ outcome: "letGo", letGoPlan: { way: "sell" } });
   const store = { way: "return", backBy: "2027-01-10" } as const;
   const back = applyChanges(sold, leaveAnotherWay(sold, BOX, store, at(`${DAY}T09:00`)));
   expect(leavingPlanOf(back, BOX)).toMatchObject({ ...store, when: "2027-01-10" });
+  // The last day is today, and today says so.
+  const last = { way: "return", backBy: DAY } as const;
+  const now = applyChanges(sold, leaveAnotherWay(sold, BOX, last, at(`${DAY}T09:00`)));
+  expect(leavingPlanOf(now, BOX)).toEqual({ ...last, when: DAY, done: false });
+});
+
+test("“Not today” about the last day doesn’t change a later day they picked", () => {
+  const later = boots({ when: "2027-01-20" });
+  const said = applyChanges(later, answerLeaving(later, SORT, "tomorrow", at("2027-01-13T09:00")));
+  expect(bootsPlan(said)).toMatchObject({ when: "2027-01-20", notToday: "2027-01-13" });
+  expect(out(said, "2027-01-13T10:00")).toEqual([]);
+  expect(out(said, "2027-01-14T10:00")).toEqual(["s"]);
 });
 
 test("the last day can be said later, or put right", () => {

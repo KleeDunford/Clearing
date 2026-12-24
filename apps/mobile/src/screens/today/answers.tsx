@@ -1,6 +1,7 @@
 import { patternWords } from "@clearing/content/patterns";
 import { roomWords } from "@clearing/content/rooms";
 import { letterWords } from "@clearing/content/safety";
+import { leavingName } from "@clearing/content/sort";
 import { today as words } from "@clearing/content/today";
 import {
   addDays,
@@ -50,7 +51,7 @@ import { StyleSheet, View } from "react-native";
 import type { TextInstance } from "react-native";
 import { Button, Card, ChoiceList, moveFocus, T } from "@/components";
 import { useChanged } from "@/components/steady";
-import { commit, store, useData } from "@/data";
+import { commit, store, useData, useToday } from "@/data";
 import { LastDay } from "@/screens/sort/last-day";
 import { LeavingAnswers } from "@/screens/sort/leaving-answers";
 import { useOpen } from "@/screens/tools/use-open";
@@ -134,6 +135,9 @@ function Said({
   onUndo?: () => void;
 }) {
   const open = useOpen();
+  const { from, id } = answer.goesBack ?? {};
+  const goesBack = stillLeaving(useData()).find((it) => it.from === from && it.id === id);
+  const today = useToday();
   // It is read out from here, and a second press lands on words and does nothing.
   const line = useRef<TextInstance>(null);
   useEffect(() => moveFocus(line), []);
@@ -141,7 +145,9 @@ function Said({
     <>
       <View style={styles.said}>
         <T ref={line} style={styles.words}>
-          {answer.said}
+          {goesBack?.plan.backBy
+            ? words.endedUp.goesBack(goesBack.plan, today, leavingName(goesBack).many)
+            : answer.said}
         </T>
         {onUndo ? (
           <Button kind="quiet" label={words.undo} onPress={onUndo} style={styles.undo} />
@@ -150,7 +156,7 @@ function Said({
       {answer.roadmap ? (
         <Button label={words.seeRoadmap} kind="secondary" onPress={() => open("/roadmap")} />
       ) : null}
-      {answer.goesBack ? <LastDay says of={answer.goesBack} style={styles.last} /> : null}
+      {answer.goesBack ? <LastDay of={answer.goesBack} style={styles.last} /> : null}
     </>
   );
   return place === "main" ? <Card>{inside}</Card> : <View style={styles.answers}>{inside}</View>;

@@ -125,6 +125,12 @@ export const leavingWords = {
   late: (plan: LeavingPlan, today: DateKey, many: boolean) =>
     isLate(plan, today) ? lateHelp(many) : "",
 
+  /** Over the days to pick another one from: "Back to the store. Today is the last day." */
+  goesBack: (plan: LeavingPlan, today: DateKey, many: boolean) => {
+    const last = lastDayLine(plan, today, many);
+    return last && sentences(how(plan, {}), last);
+  },
+
   /** On its day, from the morning (`goingOutToday`). The last day to return something is here too. */
   goingOut: (it: Leaves & { plan: LeavingPlan }, today: DateKey): CardWords => {
     const { name, many } = leavingName(it);
@@ -227,17 +233,23 @@ export const leavingWords = {
       const [thing, they] = many ? [name, "they"] : [name, "it"];
       const here = `That’s fine. ${named ? capital(thing) : capital(they)} will be here tomorrow`;
       const day = lastDayOf(it.plan);
-      if (day === today) return `${here}. Today is the last day ${they} can go back.`;
+      const last = `Today is the last day ${they} can go back.`;
+      // With a later day of its own it isn't on Today tomorrow.
+      if (day === today && it.plan.when > addDays(today, 1)) return `That’s fine. ${last}`;
+      if (day === today) return `${here}. ${last}`;
       if (day === addDays(today, 1)) return `${here}, the last day ${they} can go back.`;
       return `${here}.`;
     },
     /** `plan` is what it was before this answer. */
     moved: (day: DateKey, today: DateKey, it: Leaves & { plan: LeavingPlan }, named: boolean) => {
       const name = named && titled(it);
+      const { many } = leavingName(it);
+      const last =
+        lastDayOf(it.plan) === day ? `, the last day ${many ? "they" : "it"} can go back` : "";
       const after = isAfterLastDay(it.plan, day) && !lastDayGone(it.plan, today);
       return sentences(
-        name ? `${name}: ${dayName(day, today)}.` : `Moved to ${dayName(day, today)}.`,
-        after && leavingWords.afterLastDay(leavingName(it).many),
+        `${name ? `${name}:` : "Moved to"} ${dayName(day, today)}${last}.`,
+        after && leavingWords.afterLastDay(many),
       );
     },
     keep: (it: Leaves, named: boolean) => {

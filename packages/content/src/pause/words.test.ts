@@ -462,11 +462,18 @@ test("the last day it can go back is in the question, in the list, and in what i
   expect(notToday("2027-01-06")).toBe(
     "That’s fine. The green boots will be here tomorrow, the last day they can go back.",
   );
+  const plannedLater = { ...plan, when: "2027-01-20", backBy: TODAY };
+  expect(said.notToday({ ...boots, plan: plannedLater }, TODAY, true)).toBe(
+    "That’s fine. Today is the last day they can go back.",
+  );
   const moved = (backBy: string, named = true) =>
     said.moved("2027-01-20", TODAY, { ...boots, plan: { ...plan, backBy } }, named);
   expect(moved("2027-01-30")).toBe("The green boots: Wednesday, January 20.");
   expect(moved("2027-01-14")).toBe(
     "The green boots: Wednesday, January 20. That’s after the last day they can go back.",
+  );
+  expect(moved("2027-01-20")).toBe(
+    "The green boots: Wednesday, January 20, the last day they can go back.",
   );
   // They know that it has passed.
   expect(moved("2027-01-04", false)).toBe("Moved to Wednesday, January 20.");

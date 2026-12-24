@@ -8,6 +8,7 @@ import type {
   DidForHome,
   EndedUp,
   HELP_NOW,
+  LeavingPlan,
   RoadmapSuggestion,
   SafetyItem,
   SafetyStepNow,
@@ -19,7 +20,7 @@ import { maybeWords } from "../maybe";
 import { patternWords } from "../patterns";
 import { noNameAt, pauseWords, priceLabel, waitingWords } from "../pause";
 import { letterWords, safetyWords } from "../safety";
-import { leavingWords, placeName, startedWords } from "../sort";
+import { lastDayLine, leavingWords, placeName, startedWords } from "../sort";
 
 type Lines = [string, ...string[]];
 interface ActionWords {
@@ -352,6 +353,9 @@ export const today = {
       notHere: "That’s fine. Clearing asks again in a week.",
       skipped: "Clearing won’t ask about it again.",
     } satisfies Record<EndedUp | "notHere" | "skipped", string>,
+    /** In place of "Clearing asks in a week", once they have said the last day it can go back. */
+    goesBack: (plan: LeavingPlan, on: DateKey, many: boolean) =>
+      `${lastDayLine(plan, on, many)} You’ll find it under What’s waiting.`,
   },
 
   /** The rest of a welcome they stopped, and the short questions of the second and third day. */
