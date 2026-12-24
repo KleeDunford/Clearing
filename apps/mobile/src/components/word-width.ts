@@ -62,9 +62,10 @@ const NARROWEST = { text: 110, button: 80 };
 const MOST = 1.6;
 
 /**
- * Whether two words are sure to have room beside each other, wherever they stand. `scale` is what
- * they are drawn at.
+ * Whether two words are sure to have room beside each other: in `room` px, or wherever they stand.
+ * `scale` is what they are drawn at.
  */
-export const fitsAnywhere = (as: TypeRole, scale: number) => (words: string) =>
-  widthOf(words, as) * scale * Math.min(PixelRatio.getFontScale(), MOST) <=
-  NARROWEST[as === "button" ? "button" : "text"];
+export const fitsIn =
+  (as: TypeRole, scale: number, room = NARROWEST[as === "button" ? "button" : "text"]) =>
+  (words: string) =>
+    widthOf(words, as) * scale * Math.min(PixelRatio.getFontScale(), MOST) <= room;

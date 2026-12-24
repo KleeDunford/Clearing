@@ -3,7 +3,7 @@ import { Dimensions, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { unbroken } from "./breaks";
 import { columnsFor } from "./choice";
-import { fitsAnywhere, widthOf } from "./word-width";
+import { fitsIn, widthOf } from "./word-width";
 import { Button, Confirm, Field, LinkRow, ProgressBar } from "./index";
 
 const screenOf = (width: number, height: number, fontScale: number) =>
@@ -33,13 +33,16 @@ it("holds back a short last word and no other, and never cuts a short word at it
 
 it("holds two words together only where both have room, which is less in a button", () => {
   const said = "You did your monthly check.";
-  expect(unbroken(said, fitsAnywhere("body", 1.3))).toBe(said);
+  expect(unbroken(said, fitsIn("body", 1.3))).toBe(said);
   const before = Dimensions.get("window");
   screenOf(390, 844, 1);
-  expect(unbroken("They’re gone", fitsAnywhere("button", 1))).toBe("They’re gone");
-  expect(unbroken("No, don’t buy it", fitsAnywhere("button", 1))).toBe("No, don’t buy\u00a0it");
+  expect(unbroken("They’re gone", fitsIn("button", 1))).toBe("They’re gone");
+  expect(unbroken("No, don’t buy it", fitsIn("button", 1))).toBe("No, don’t buy\u00a0it");
+  // The title of a row knows the room it has: "me" isn't left on a line by itself.
+  expect(fitsIn("strong", 1.3)("tempting me")).toBe(false);
+  expect(fitsIn("strong", 1.3, 206)("tempting me")).toBe(true);
   Dimensions.set({ window: before });
-  expect(unbroken("There’s no empty spot for it yet.", fitsAnywhere("body", 1.3))).toBe(
+  expect(unbroken("There’s no empty spot for it yet.", fitsIn("body", 1.3))).toBe(
     "There’s no empty spot for it\u00a0yet.",
   );
 });

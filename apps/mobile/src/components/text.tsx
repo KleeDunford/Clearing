@@ -7,7 +7,7 @@ import type { Colors, TypeRole } from "@/theme";
 import { evenUpToTwo, unbroken } from "./breaks";
 import { useHeading } from "./place";
 import { bothRefs, StepTitle } from "./step";
-import { fitsAnywhere } from "./word-width";
+import { fitsIn } from "./word-width";
 
 export interface TProps extends TextProps {
   as?: TypeRole;
@@ -102,7 +102,7 @@ export function T({ as = "body", tone = "ink", center, level, ref, style, ...res
       ref={node}
       style={[!isSerif(as) && roomy, breaks, base, style]}
     >
-      {unbroken(rest.children, fitsAnywhere(as, scale))}
+      {unbroken(rest.children, fitsIn(as, scale))}
     </Text>
   );
 }
