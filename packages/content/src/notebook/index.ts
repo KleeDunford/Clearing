@@ -66,7 +66,7 @@ export const notebookWords = {
     help: "Thoughts that help. Now and then one comes back, in the evening or when you’re stuck.",
     add: "Write a thought down",
     textLabel: "The thought",
-    textPlaceholder: "Such as she’d laugh at me for keeping the lid",
+    textPlaceholder: "Such as how she’d laugh at me for keeping the lid",
     beliefLabel: "When does it help? Pick one, or none.",
     missing: "Write a few words to save this.",
     empty: "When a thought helps you decide, write it down the way you’d say it.",
