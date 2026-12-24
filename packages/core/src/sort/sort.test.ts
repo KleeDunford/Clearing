@@ -627,6 +627,8 @@ test("a very hard one, or one they stopped in the middle, is followed by a short
   const stopped = { stoppedEarly: true, unfinished: true };
   expect(next(history(["mixed", 15, null, stopped]))).toEqual([10, "shorter"]);
   expect(next(history(["mixed", 15, null, EARLY]))).toEqual([15, "again"]);
+  const tooMuch = { unfinished: true, leaveAlone: "tooMuch" } as const;
+  expect(next(history(["mixed", UNTIL_I_STOP, null, tooMuch]))).toEqual([25, "shorter"]);
 });
 
 test("after a long time away the next one is short", () => {

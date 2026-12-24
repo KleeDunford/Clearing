@@ -89,7 +89,8 @@ export function suggestSession(data: Data, now: Ms): SortSuggestion {
   }
   if (now - last.createdAt > EASE_IN_AFTER_DAYS * DAY_MS)
     return { minutes: SORT_MINUTES[0], reason: "easeIn" };
-  if (unrated && last.stoppedEarly && last.unfinished)
+  // Sorting "until I stop" is never too early to stop, and it can be too much.
+  if (unrated && last.unfinished && (last.stoppedEarly || last.leaveAlone === "tooMuch"))
     return { minutes: shorterThan(minutes), reason: "shorter" };
 
   const atThisStep = sessions

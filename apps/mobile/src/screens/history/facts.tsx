@@ -19,7 +19,7 @@ export function leftLine(data: Data, day: Reflection): string {
   return names.length + rest > 0 ? history.leftThere(names, rest) : "";
 }
 export const sortedLine = (sort: SortSession) =>
-  history.sorted(Math.round(sort.actualSeconds / 60), sort.area);
+  history.sorted(Math.floor(sort.actualSeconds / 60), sort.area);
 
 /** `feelings` in the words of the page that asked. */
 export const feltLine = ({ feelings }: Reflection) =>
