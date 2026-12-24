@@ -6,7 +6,7 @@ import { list, profileOf, put } from "../data";
 import { whenEnough } from "../insights/pattern";
 import type { Pattern } from "../insights/pattern";
 import { addDays, daysBetween, journalDateFor } from "../time";
-import type { Change, CheckIn, CheckInQuestionId, Data, DateKey, Ms } from "../types";
+import type { Change, CheckIn, CheckInQuestionId, Data, DateKey, HabitKey, Ms } from "../types";
 
 export const CHECK_IN_QUESTIONS: readonly CheckInQuestionId[] = [
   "space",
@@ -121,6 +121,24 @@ export function checkInAlso(data: Data): { since: DateKey; questions: CheckInAns
       questions: beside(before, last).filter((q) => q.change !== "same"),
     }))
     .filter((also) => also.questions.length > 0);
+}
+
+/** The habit that has most to do with a question. */
+const HABIT_FOR: Partial<Record<CheckInQuestionId, HabitKey>> = {
+  bringingIn: "pause",
+  lettingGo: "sort",
+  space: "place",
+};
+
+/**
+ * A habit they called settled, when their latest check says that it got harder since one of the
+ * checks shown beside it. Theirs to take up again or not: this changes nothing.
+ */
+export function settledButHarder(data: Data): HabitKey | null {
+  const { settled = [] } = profileOf(data);
+  const moved = [checkInChanges(data), ...checkInAlso(data)].flatMap((c) => c?.questions ?? []);
+  const harder = moved.flatMap((q) => (q.change === "harder" ? (HABIT_FOR[q.id] ?? []) : []));
+  return harder.find((habit) => settled.includes(habit)) ?? null;
 }
 
 export interface CheckInTrend {

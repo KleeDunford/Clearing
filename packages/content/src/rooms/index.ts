@@ -186,6 +186,8 @@ export const roomWords = {
     button: "Add a room",
   },
   add: "Add another room",
+  /** How well a room can be used, in a few words: Patterns shows then and now. */
+  card: { use: (use: RoomUse) => levels[use] },
   order: {
     button: "Change the order",
     help: "The arrows move a room up or down.",

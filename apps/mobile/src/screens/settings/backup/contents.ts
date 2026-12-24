@@ -1,6 +1,7 @@
 import type { backup } from "@clearing/content/settings";
-import { importChanges, importInto, parseBackup, PORTABLE } from "@clearing/core";
+import { importChanges, importInto, parseBackup, PORTABLE, settingsOf } from "@clearing/core";
 import type { Backup, BackupProblem, BackupStart, CollectionName, Data, Ms } from "@clearing/core";
+import { Platform } from "react-native";
 
 type Has = Parameters<typeof backup.restore.holds>[0];
 
@@ -52,6 +53,13 @@ export function contentsOf({ records, settings }: Backup): Has {
 /** Anything a backup would hold: not true on a new or erased device. */
 export const hasEntries = (data: Data) =>
   PORTABLE.some((collection) => Object.keys(data[collection]).length > 0);
+
+/**
+ * Whether to say that a browser may clear what they wrote: there is something to lose, and they have
+ * never made a file. The words are `backup.browser`.
+ */
+export const needsCopy = (data: Data) =>
+  Platform.OS === "web" && !settingsOf(data).backedUpAt && hasEntries(data);
 
 export type Opened =
   | { status: "problem"; problem: BackupProblem }

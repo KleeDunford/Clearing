@@ -1,17 +1,17 @@
 import { backup } from "@clearing/content/settings";
-import { importChanges } from "@clearing/core";
+import { importChanges, profileOf } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Heading, Notice, Section, T, Tick, useSay } from "@/components";
 import { Spot } from "@/components/art";
-import { commit, store, useStoreState } from "@/data";
+import { commit, store, useData, useStoreState } from "@/data";
 import { NotDurable } from "@/screens/today/not-durable";
 import { pickBackupFile } from "@/services/backup-file";
 import { now } from "@/services/clock";
 import { tap } from "@/services/haptics";
-import { gap, space } from "@/theme";
-import { calendarDay } from "../parts/save-file";
+import { gap, space, useDrawing } from "@/theme";
+import { calendarDay, HERE } from "../parts/save-file";
 import { openBackup } from "./contents";
 import type { Opened } from "./contents";
 
@@ -99,17 +99,18 @@ export function BroughtIn({ file, welcome }: { file: ChosenFile; welcome: boolea
   const router = useRouter();
   // The note over every screen has the button that tries again. This page changes when it works.
   const { saveFailed } = useStoreState();
+  const { audience } = profileOf(useData());
+  const canRemind = HERE === "phone" && audience === "me";
+  const { spot } = useDrawing();
   return (
     <>
       <View style={saveFailed && styles.underNote}>
-        <Spot name="notebook" size={140} trim />
+        <Spot name="notebook" size={spot} trim />
       </View>
       <T as="title">{saveFailed ? words.notSavedTitle : words.doneTitle}</T>
       <T>{saveFailed ? words.notSaved : file.dropped ? words.donePartly : words.done}</T>
       <NotDurable />
-      {file.into === "lived" ? null : (
-        <T>{file.has.settings ? words.settings : words.noSettings}</T>
-      )}
+      {canRemind && file.into !== "lived" ? <T>{words.reminders}</T> : null}
       {/* The welcome sees that it is over and leads on to Today, so it isn't left behind it. */}
       <Button label={words.today} onPress={() => router.dismissTo(welcome ? "/welcome" : "/")} />
     </>

@@ -5,6 +5,7 @@ import {
   checkInTrend,
   checkInWorry,
   saveCheckIn,
+  settledButHarder,
 } from ".";
 import type { CheckInAnswer } from ".";
 import { applyChanges, emptyData, patchMain } from "../data";
@@ -86,6 +87,17 @@ test("beside that, what moved since the last time and since the first", () => {
   expect(checkInAlso(soon)).toMatchObject([
     { since: "2027-02-01", questions: [{ id: "distress", from: 2, to: 1, change: "easier" }] },
   ]);
+});
+
+test("a habit they called settled is named when the check says it got harder", () => {
+  const settled = (d: Data) =>
+    applyChanges(d, [patchMain(d, "profile", { settled: ["reflect", "pause"] }, START)]);
+  const more = months([2, 2, 1, 1, 1], [2, 3, 2, 1, 1]);
+  expect(settledButHarder(more)).toBeNull();
+  // Letting go got harder too, and that one was never called settled.
+  expect(settledButHarder(settled(more))).toBe("pause");
+  expect(settledButHarder(settled(months([2, 2, 2, 1, 1], [2, 2, 1, 3, 1])))).toBeNull();
+  expect(settledButHarder(settled(months([2, 2, 2, 1, 1])))).toBeNull();
 });
 
 test("a check that is changed another day stays the check of its own day", () => {

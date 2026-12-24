@@ -2,7 +2,7 @@ import { settings as words } from "@clearing/content/settings";
 import { patchMain, profileOf } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Button, Confirm, Section } from "@/components";
+import { Confirm, Line } from "@/components";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 
@@ -25,12 +25,8 @@ export function Who() {
   }
 
   return (
-    <Section title={who.heading} note={who.now[profile.audience]}>
-      <Button
-        kind="secondary"
-        label={who.change[profile.audience]}
-        onPress={() => setAsking(true)}
-      />
+    <>
+      <Line title={who.title} detail={who.now[profile.audience]} onPress={() => setAsking(true)} />
       <Confirm
         open={asking}
         onClose={() => setAsking(false)}
@@ -39,6 +35,6 @@ export function Who() {
         confirmLabel={who.confirm}
         onConfirm={change}
       />
-    </Section>
+    </>
   );
 }

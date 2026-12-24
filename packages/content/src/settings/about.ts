@@ -9,7 +9,6 @@ interface AboutSection {
 export const about: {
   title: string;
   sections: AboutSection[];
-  helpButton: string;
   version: (version: string) => string;
 } = {
   title: "About Clearing",
@@ -48,6 +47,5 @@ export const about: {
       body: ["A clearing is an open place in the woods, where the light gets in. Room to live."],
     },
   ],
-  helpButton: "Open Help",
   version: (version: string) => `Version ${version}`,
 };

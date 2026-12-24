@@ -1,13 +1,14 @@
 import { backup, reminders, settings as words } from "@clearing/content/settings";
-import { patchMain, profileOf, settingsOf } from "@clearing/core";
+import { hopeOf, patchMain, profileOf, settingsOf } from "@clearing/core";
 import type { Settings } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Platform } from "react-native";
-import { Columns, Line, Lines, Screen, Section, Sections } from "@/components";
+import { Columns, Line, Lines, Screen, Sections, TextSizes } from "@/components";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 import { isSyncConfigured, useSync } from "@/services/sync";
+import { needsCopy } from "./backup/contents";
 import { Erase, Erased } from "./erase";
 import { Look } from "./look";
 import { Rows, SwitchRow } from "./parts/rows";
@@ -33,27 +34,25 @@ export function SettingsScreen() {
     <Screen title={words.title} back wide>
       <Columns>
         <Sections>
-          <Pages mine={mine} settings={settings} />
+          <TextSizes />
           <Look change={change} />
+          <Rows>
+            <SwitchRow
+              {...daily.discreet}
+              on={settings.discreet}
+              onChange={(discreet) => change({ discreet })}
+            />
+            {mine && (
+              <SwitchRow
+                {...daily.short}
+                on={!!settings.shortLookBack}
+                onChange={(shortLookBack) => change({ shortLookBack })}
+              />
+            )}
+          </Rows>
         </Sections>
         <Sections>
-          {mine && (
-            <Section title={daily.heading}>
-              <Rows>
-                <SwitchRow
-                  {...daily.short}
-                  on={!!settings.shortLookBack}
-                  onChange={(shortLookBack) => change({ shortLookBack })}
-                />
-                <SwitchRow
-                  {...daily.discreet}
-                  on={settings.discreet}
-                  onChange={(discreet) => change({ discreet })}
-                />
-              </Rows>
-            </Section>
-          )}
-          <Who />
+          <Pages mine={mine} settings={settings} />
           <Erase onErased={() => setErased(true)} />
         </Sections>
       </Columns>
@@ -62,54 +61,68 @@ export function SettingsScreen() {
   );
 }
 
+/** The pages behind this one, and who it is all for. */
 function Pages({ mine, settings }: { mine: boolean; settings: Settings }) {
   const router = useRouter();
-  const sync = useSync();
-  const on = [settings.reminder, settings.nudge].filter((r) => r.on && r.weekdays.length);
-  const signedIn = sync.state !== "signedOut" && sync.state !== "codeSent";
+  const data = useData();
+  const hope = hopeOf(data);
   return (
     <Lines>
-      <Line {...pages.help} icon="life-buoy" onPress={() => router.push("/help")} />
       {mine && (
         <Line
-          icon="bell"
-          title={pages.reminders.title}
-          detail={
-            Platform.OS === "web"
-              ? pages.reminders.browser
-              : on.map((r) => reminders.summary(r.time, r.weekdays)).join("\n") ||
-                pages.reminders.off
-          }
-          onPress={() => router.push("/settings/reminders")}
+          title={pages.hope.title}
+          own={hope || undefined}
+          detail={hope ? undefined : pages.hope.none}
+          onPress={() => router.push("/settings/hope")}
         />
       )}
+      {mine && <Reminders settings={settings} />}
       <Line
-        icon="save"
         title={pages.backup.title}
         detail={
           settings.backedUpAt
             ? backup.save.last(calendarDay(settings.backedUpAt))
-            : pages.backup.never
+            : needsCopy(data)
+              ? backup.browser.detail
+              : pages.backup.never
         }
         onPress={() => router.push("/settings/backup")}
       />
-      {isSyncConfigured && (
-        <Line
-          icon="user"
-          title={pages.account.title}
-          detail={
-            sync.state === "problem" || sync.problem === "signedOut"
-              ? pages.account.attention
-              : signedIn
-                ? (sync.email ?? "")
-                : pages.account.signedOut
-          }
-          onPress={() => router.push("/settings/account")}
-        />
-      )}
-      <Line {...pages.privacy} icon="lock" onPress={() => router.push("/settings/privacy")} />
-      <Line {...pages.about} icon="feather" onPress={() => router.push("/settings/about")} />
+      {isSyncConfigured && <Account />}
+      <Line {...pages.privacy} onPress={() => router.push("/settings/privacy")} />
+      <Line {...pages.about} onPress={() => router.push("/settings/about")} />
+      <Who />
     </Lines>
+  );
+}
+
+/** The times that are on. A browser can't remind anybody: it says so here, and there is no page. */
+function Reminders({ settings }: { settings: Settings }) {
+  const router = useRouter();
+  const { title, off } = pages.reminders;
+  if (Platform.OS === "web") return <Line title={title} detail={reminders.browser} />;
+  const on = [settings.reminder, settings.nudge].filter((r) => r.on && r.weekdays.length);
+  return (
+    <Line
+      title={title}
+      detail={on.map((r) => reminders.summary(r.time, r.weekdays)).join("\n") || off}
+      onPress={() => router.push("/settings/reminders")}
+    />
+  );
+}
+
+function Account() {
+  const router = useRouter();
+  const sync = useSync();
+  const { title, attention, signedOut } = pages.account;
+  const signedIn = sync.state !== "signedOut" && sync.state !== "codeSent";
+  const trouble = sync.state === "problem" || sync.problem === "signedOut";
+  return (
+    <Line
+      title={title}
+      detail={trouble ? attention : signedIn ? (sync.email ?? "") : signedOut}
+      onPress={() => router.push("/settings/account")}
+    />
   );
 }
 

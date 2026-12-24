@@ -28,9 +28,9 @@ export function PrivacyScreen() {
 function Part({ section }: { section: PrivacySection }) {
   const { color } = useTheme();
   const helping = profileOf(useData()).audience === "supporter";
-  const { heading, body = [], items = [], supporter, after = [], accountItem } = section;
-  const mine = (helping && supporter) || items;
-  const listed = accountItem && isSyncConfigured ? [...mine, accountItem] : mine;
+  const { heading, accountItem } = section;
+  const { body = [], items = [], after = [] } = { ...section, ...(helping && section.supporter) };
+  const listed = accountItem && isSyncConfigured ? [...items, accountItem] : items;
   return (
     <Section title={heading}>
       {body.map((line) => (

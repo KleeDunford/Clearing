@@ -93,8 +93,8 @@ export const reminders = {
     blocked: "Your phone won’t show a reminder until you turn them on in its settings.",
     open: "Open phone settings",
   },
-  browser:
-    "Reminders need the Clearing app on a phone. If you use a browser, a daily alarm on your phone works well too.",
+  /** All there is to say in a browser: the row in Settings, and the page for whoever ends up there. */
+  browser: "A browser can’t remind you. A daily alarm on your phone can.",
 };
 
 function lowerFirst(text: string): string {

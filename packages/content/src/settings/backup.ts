@@ -1,18 +1,36 @@
 /** Words for Settings > Backup. Files first: they need no account and no connection. */
+import type { Audience } from "@clearing/core";
+
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const backup = {
   title: "Backup",
-  lede: "What you write lives on this device. A backup is a second copy, in case the device is lost or replaced.",
+  lede: {
+    phone:
+      "What you write lives on this device. A backup is a second copy, in case the device is lost or replaced.",
+    browser:
+      "What you write lives in this browser, and some browsers clear it after a week or so without a visit. A backup is a second copy.",
+  },
+  /**
+   * For someone in a browser who has never made a file (`needsCopy`), wherever it is said: on Today
+   * and in Settings. Safari clears a site's storage after seven days of use without a visit.
+   */
+  browser: {
+    title: "Keep a copy of your words",
+    detail: "Some browsers clear them after a week or so without a visit.",
+  },
   save: {
     heading: "Save a backup file",
-    body: "Everything you’ve written goes into one file, without your photos. Anyone who opens the file can read it, so keep it somewhere private.",
+    body: {
+      me: "Everything you’ve written goes into one file. Anyone who opens it can read it, so keep it somewhere private. Photos aren’t in it, so keep the ones that matter in your phone’s photo album too.",
+      supporter:
+        "Everything you’ve written goes into one file. Anyone who opens it can read it, so keep it somewhere private.",
+    } satisfies Record<Audience, string>,
     button: "Save a backup file",
-    /** Under the button. Safari clears a site's storage after seven days of use without a visit. */
+    /** Under the button. */
     where: {
       phone: "You’ll choose where it goes, such as your files or an email to yourself.",
-      browser:
-        "It goes to your downloads. Some browsers clear what a site keeps after a week or two without a visit, so a file is worth having.",
+      browser: "It goes to your downloads.",
     },
     /** "Made", because no phone says whether the file was then kept. */
     last: (date: string) => `Last file made ${date}`,
@@ -43,6 +61,7 @@ export const backup = {
     /** What the file has, down to the last kind of thing. Entries they wrote, never a count of things. */
     holds: (has: {
       hopes?: boolean;
+      visitPage?: boolean;
       lookBacks?: number;
       practice?: number;
       maybeBoxes?: number;
@@ -56,6 +75,7 @@ export const backup = {
     }): string[] =>
       [
         has.hopes && "Your hopes, and your habits in the order you gave them",
+        has.visitPage && "Your page for a visit, and the numbers you saved for their town",
         has.lookBacks && count(has.lookBacks, "evening look-back", "evening look-backs"),
         has.practice && count(has.practice, "Pause or sort", "Pauses and sorts"),
         has.maybeBoxes && count(has.maybeBoxes, "Maybe box", "Maybe boxes"),
@@ -86,11 +106,8 @@ export const backup = {
     notSavedTitle: "Your backup isn’t saved here yet",
     notSaved:
       "You can see what’s in it, but this device hasn’t kept it. Make some space, then try saving again. Hold on to the file until then.",
-    /** On a device that was new or empty. */
-    settings: "Reminders don’t come with a backup. You can turn them on again in Settings.",
-    /** After a file from before 2027, which has no settings in it. */
-    noSettings:
-      "Text size, colors and reminders weren’t in this file. You can choose them again in Settings.",
+    /** On a phone that was new or empty, for someone who can have them. */
+    reminders: "Reminders don’t come with a backup. You can turn them on again in Settings.",
     today: "Go to Today",
     nothingNew: "Everything in that file was already here.",
     /** Named after core/backup's BackupProblem. */
@@ -102,11 +119,6 @@ export const backup = {
       /** The phone or browser couldn't open it at all. */
       cantOpen: "That file couldn’t be opened. Nothing has changed.",
     },
-  },
-  photos: {
-    heading: "What happens to photos",
-    body: "Clearing never sends your photos anywhere, and a backup file leaves them out. On a new device, the words you wrote about a photo come back and the picture doesn’t.",
-    tip: "If a picture matters to you, keep one in your phone’s own photo album too.",
   },
   online: {
     heading: "Keep a copy online",

@@ -154,6 +154,8 @@ export const checkInWords = {
     /** When every answer is the same. */
     none: (since: string) =>
       `You gave the same five answers as on ${since}. Holding steady counts.`,
+    /** On a habit they once called settled, under its name. It leads to the roadmap. */
+    again: "You called this one settled. You can take it up again.",
     /** Under what got harder. */
     kind: "Some months are heavier than others. It takes nothing away from what you’ve done.",
   },

@@ -1,7 +1,9 @@
 import { checkInWords } from "@clearing/content/check-in";
-import { checkInsOf, checkInWorry } from "@clearing/core";
+import { onramp } from "@clearing/content/onramp";
+import { checkInsOf, checkInWorry, settledButHarder } from "@clearing/core";
 import type { Data, DateKey } from "@clearing/core";
-import { Button, Sections, T } from "@/components";
+import { useRouter } from "expo-router";
+import { Button, Line, Lines, Sections, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Settle } from "@/components/motion";
 import { useDrawing } from "@/theme";
@@ -27,6 +29,8 @@ export function WhatItSays({
   const { saved } = checkInWords;
   const { spot } = useDrawing();
   const all = checkInsOf(data).length;
+  const router = useRouter();
+  const harder = settledButHarder(data);
   return (
     <Sections>
       <HelpOffer data={data} />
@@ -34,6 +38,15 @@ export function WhatItSays({
         <>
           <Changes {...changed} since={since} />
           <Also data={data} today={today} />
+          {harder ? (
+            <Lines>
+              <Line
+                title={onramp.roadmap.habits[harder].title}
+                detail={checkInWords.changed.again}
+                onPress={() => router.push("/roadmap")}
+              />
+            </Lines>
+          ) : null}
         </>
       ) : (
         <>

@@ -1,10 +1,10 @@
 import { kitWords } from "@clearing/content/kit";
 import { backup as words } from "@clearing/content/settings";
-import { settingsOf } from "@clearing/core";
+import { profileOf, settingsOf } from "@clearing/core";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Columns, Heading, More, Notice, Screen, Section, T } from "@/components";
+import { Button, Columns, Heading, Notice, Screen, Section, T } from "@/components";
 import { StepSwap } from "@/components/motion";
 import { useData, useStoreState } from "@/data";
 import { NotDurable } from "@/screens/today/not-durable";
@@ -52,7 +52,7 @@ function Home({ onFile }: { onFile: (file: ChosenFile) => void }) {
   const started = hasEntries(useData());
   return (
     <>
-      <Heading title={words.title} lede={words.lede} />
+      <Heading title={words.title} lede={words.lede[HERE]} />
       <NotDurable />
       <CantOpen started={started} />
       <Columns>
@@ -60,10 +60,6 @@ function Home({ onFile }: { onFile: (file: ChosenFile) => void }) {
         <Choose first={!started} onFile={onFile} />
         {isSyncConfigured && <Online />}
       </Columns>
-      <More label={words.photos.heading}>
-        <T>{words.photos.body}</T>
-        <T>{words.photos.tip}</T>
-      </More>
     </>
   );
 }
@@ -85,11 +81,12 @@ function CantOpen({ started }: { started: boolean }) {
 }
 
 function Save() {
-  const { backedUpAt } = settingsOf(useData());
+  const data = useData();
+  const { backedUpAt } = settingsOf(data);
   const { state, save } = useSaveFile();
   const { save: text } = words;
   return (
-    <Section title={text.heading} note={text.body}>
+    <Section title={text.heading} note={text.body[profileOf(data).audience]}>
       <Button
         icon="download"
         label={text.button}
