@@ -100,14 +100,14 @@ export function todayPlan(
   const offered = <A extends TodayAction>(action: A | null) =>
     action && mayOffer(data, action, today) ? action : null;
   const next = currentLesson(data, days, profile.audience, today);
-  const nextLesson: TodayAction | null = next && {
+  const toRead: TodayAction | null = next && {
     kind: "lesson",
     route: `/course/${next.day.id}`,
     dayId: next.day.id,
     started: next.status === "inProgress",
     reason: next.reason,
   };
-  if (!mine) return plan("day", nextLesson ?? rest("tomorrow"));
+  if (!mine) return plan("day", toRead ?? rest("tomorrow"));
 
   const lookedBack = Boolean(data.reflections[today]);
   const evening = isEvening(data, now);
@@ -138,7 +138,7 @@ export function todayPlan(
   if (lookedBack && evening && !running)
     return plan("done", rest("tomorrow"), [...promises, begunLastNight]);
 
-  const lesson = offered(nextLesson);
+  const lesson = offered(toRead);
   const learned = days.filter((d) => d.audience === "me" && data.course[d.id]?.completedAt);
   // The lessons lead while there are any. One a day is plenty, so nothing takes its place then.
   const allRead = learned.length === days.filter((d) => d.audience === "me").length;
