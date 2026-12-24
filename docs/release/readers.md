@@ -28,7 +28,7 @@ Ask for notes in writing, and ask if you may name them. **Don't put "reviewed by
 
 1. Did anything make you feel judged, watched or talked down to? Which words?
 2. Did you want to stop at any point? Where?
-3. The glade: is it kind, or is it silly? Does it feel like a reward for throwing things out? It isn't meant to be.
+3. The woods with the visitors: are they kind, or silly? Do they feel like a reward for throwing things out? They aren't meant to be.
 4. Visitors sometimes offer you a thing to keep (D23). Is that good practice at saying no, or does it feed the wish to collect?
 5. Two of the stories are sad (D24). Too sad?
 6. Is "slip" a word you would use about yourself (D22)?
@@ -85,12 +85,12 @@ A fire inspector, or someone from a fire department's home visit program. An occ
 
 **Where to find them:** [legal aid offices](https://www.lsc.gov/), or a tenants' group in your state. Ask who there could read it. It can be the same lawyer as below only if they do housing.
 
-**What to send:** the part "I might lose my home" in `help`, and "Your place to live" in `safety`.
+**What to send:** the parts "I might lose my home" and "I have a letter, or an inspection" in `help`, and "A letter about your home" in `safety`, with the note to a landlord.
 
-1. Is this sentence true and safe in every state? "You can ask for more time. In the US, hoarding can count as a disability, and a landlord may have to give more time to someone who has one." (D30) HUD withdrew 21 fair housing documents in 2026. We found none that contradicts this, but couldn't tell whether the 2004 statement by HUD and the Justice Department still stands.
-2. And this one? "If a health condition makes this hard, fair housing law in the US may give you the right to ask, even after an eviction has started."
+1. Is this true and safe in every state? "You can ask for more time." Then: "If a health condition makes this hard, the law may give you the right to ask for more time. In the US, that can be true even after an eviction has started." (D30) HUD withdrew 21 fair housing documents in 2026. We found none that contradicts this, but couldn't tell whether the 2004 statement by HUD and the Justice Department still stands.
+2. And this one, folded away under "What the law says about hoarding"? "In the US, hoarding can count as a disability. A landlord may then have to give more time to someone who needs it."
 3. Could asking hurt someone, for example by telling a landlord about a condition they didn't know of? Should we say so?
-4. "Look for a date in the letter. If it's from a court, answer by that date." Is there anything more urgent to say?
+4. The note is ready to change and send. Is there a line in it that could be used against somebody?
 5. Does it sound like legal advice from us?
 
 ## The lawyer

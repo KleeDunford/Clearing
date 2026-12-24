@@ -157,7 +157,7 @@ Nobody has dialed any of them. [The list and what to say](phone-test.md#help-num
 
 ### E1. Read every word
 
-They are all in [docs/copy](../copy/README.md), about 44,000 words, one file for each part. If that is too much, read `help`, `safety`, `course-me`, `onramp`, `today`, `reflect`, `pause` and `sort`. **Done when** each file has your changes, or a yes.
+They are all in [docs/copy](../copy/README.md), about 60,000 words with the code names, one file for each part. If that is too much, read `help`, `safety`, `course-me`, `onramp`, `today`, `reflect`, `pause` and `sort`. **Done when** each file has your changes, or a yes.
 
 ### E2. Four people who know read it
 
