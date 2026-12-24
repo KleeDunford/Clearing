@@ -1,153 +1,98 @@
 import { checkInWords } from "@clearing/content/check-in";
 import { patternWords as words } from "@clearing/content/patterns";
-import { checkInDue, checkInsOf, checkInTrend, findings, list } from "@clearing/core";
-import type { Data, DateKey, Finding as Found } from "@clearing/core";
+import {
+  checkInDue,
+  checkInsOf,
+  checkInTrend,
+  findings,
+  list,
+  rememberPatterns,
+} from "@clearing/core";
+import type { Data, DateKey } from "@clearing/core";
 import { useRouter } from "expo-router";
-import { useMemo } from "react";
-import { StyleSheet, View } from "react-native";
-import { Button, Columns, Empty, LinkRow, More, Screen, Section, Sections, T } from "@/components";
-import { useData, useToday } from "@/data";
-import { gap, space, useWide } from "@/theme";
-import { Pairs } from "./charts/pairs";
-import { canSay, Finding } from "./finding";
-import { stillWaiting, WaitingList } from "./waiting";
+import { useEffect, useMemo } from "react";
+import { Button, Columns, Empty, Line, Lines, Screen, Sections } from "@/components";
+import { commit, store, useData, useToday } from "@/data";
+import { now } from "@/services/clock";
+import { canSay, FindingRow, keyOf, OpenFinding } from "./finding";
 
-/** As many as somebody reads in one go. The rest wait behind "See more". */
-const FIRST = 3;
-
-/** What the person's own notes show them: a few sentences, the most useful first. */
+/** What the person's own notes show them: one thing at a time, and the others by name. */
 export function PatternsScreen() {
   const data = useData();
   const today = useToday();
   const router = useRouter();
-  const { found, waiting } = useMemo(
-    () => ({
-      found: findings(data, today).filter((f) => canSay(data, f)),
-      waiting: stillWaiting(data, today),
-    }),
+  const [first, ...others] = useMemo(
+    () => findings(data, today).filter((f) => canSay(data, f)),
     [data, today],
   );
-  const written = (["pauses", "sorts", "reflections"] as const).some(
-    (name) => list(data, name).length > 0,
-  );
 
-  if (!found.length) {
-    const says = !written ? words.empty : waiting.length ? words.early : words.even;
+  // Whatever has been on this page stays on it, and changes with the facts.
+  useEffect(() => {
+    const changes = rememberPatterns(store.getData(), findings(data, today), now());
+    if (changes.length) void commit(changes);
+  }, [data, today]);
+
+  const hasCheck = checkInDue(data, today) || checkInsOf(data).length > 0;
+
+  if (!first) {
+    const written = (["pauses", "sorts", "reflections"] as const).some(
+      (name) => list(data, name).length > 0,
+    );
     return (
       <Screen title={words.title} back backTo="/notebook">
         <Sections>
-          <Empty
-            art="seedling"
-            title={says.title}
-            body={says.body}
-            example={says !== words.even && <Example />}
-          >
+          <Empty art="seedling" body={written ? words.even : words.empty}>
             {!written && (
               <Button
-                label={words.empty.button}
+                label={words.lookBack}
                 onPress={() =>
                   router.push({ pathname: "/reflect/[date]", params: { date: "today" } })
                 }
               />
             )}
           </Empty>
-          {written && waiting.length > 0 && (
-            <Section title={words.waiting}>
-              <WaitingList items={waiting} />
-            </Section>
+          {hasCheck && (
+            <Lines>
+              <CheckInLine data={data} today={today} />
+            </Lines>
           )}
-          <CheckInRow data={data} today={today} />
         </Sections>
       </Screen>
     );
   }
 
-  const rest = found.slice(FIRST);
   return (
     <Screen title={words.title} lede={words.lede} back backTo="/notebook" wide>
-      <View style={styles.page}>
-        <Findings found={found.slice(0, FIRST)} />
-        {(rest.length > 0 || waiting.length > 0) && (
-          <More label={words.more} openLabel={words.less}>
-            <View style={styles.rest}>
-              <Findings found={rest} />
-              {waiting.length > 0 && (
-                <Section title={words.waiting}>
-                  <WaitingList items={waiting} />
-                </Section>
-              )}
-            </View>
-          </More>
+      <Columns>
+        <OpenFinding key={keyOf(first)} finding={first} />
+        {(others.length > 0 || hasCheck) && (
+          <Lines>
+            {others.map((f) => (
+              <FindingRow key={keyOf(f)} finding={f} />
+            ))}
+            {hasCheck && <CheckInLine data={data} today={today} />}
+          </Lines>
         )}
-        <CheckInRow data={data} today={today} />
-      </View>
+      </Columns>
     </Screen>
   );
 }
 
-/** One under the other, or dealt out left and right where there is room for two. */
-function Findings({ found }: { found: Found[] }) {
-  const { wide } = useWide();
-  const show = (some: Found[]) => (
-    <View style={styles.findings}>
-      {some.map((f) => (
-        <Finding key={f.code} finding={f} />
-      ))}
-    </View>
-  );
-  if (!found.length) return null;
-  if (!wide) return show(found);
-  return (
-    <Columns between={space.xxl}>
-      {show(found.filter((_, i) => i % 2 === 0))}
-      {show(found.filter((_, i) => i % 2 === 1))}
-    </Columns>
-  );
-}
-
-/** What one of them looks like, before there are any. */
-function Example() {
-  return (
-    <View style={styles.example}>
-      <T as="heading" accessibilityRole="text">
-        {words.example}
-      </T>
-      <View aria-hidden importantForAccessibility="no-hide-descendants">
-        <Pairs
-          width={EXAMPLE}
-          pairs={[
-            [7, 4],
-            [8, 5],
-            [6, 3],
-          ]}
-        />
-      </View>
-    </View>
-  );
-}
-const EXAMPLE = 320;
-
 /** The monthly check lives on its own page. It joins this one when the first is due. */
-function CheckInRow({ data, today }: { data: Data; today: DateKey }) {
+function CheckInLine({ data, today }: { data: Data; today: DateKey }) {
   const router = useRouter();
   const { due, trend } = checkInWords;
-  const isDue = checkInDue(data, today);
-  if (!isDue && !checkInsOf(data).length) return null;
-  const detail = isDue ? due.detail : checkInTrend(data).ready ? trend.title : undefined;
+  const detail = checkInDue(data, today)
+    ? due.detail
+    : checkInTrend(data).ready
+      ? trend.title
+      : undefined;
   return (
-    <LinkRow
-      boxed
-      icon="calendar"
+    <Line
+      spot="notebook"
       title={due.title}
       detail={detail}
       onPress={() => router.push("/check-in")}
     />
   );
 }
-
-const styles = StyleSheet.create({
-  page: { gap: gap.section },
-  findings: { gap: space.xxl + space.s },
-  rest: { gap: gap.section, paddingTop: space.l },
-  example: { gap: space.m },
-});

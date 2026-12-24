@@ -6,18 +6,20 @@ import { useCallback, useRef, useState } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import type { ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, Corner, LinkRow, Section, Sections, T } from "@/components";
-import { size, space, useTheme } from "@/theme";
+import { Button, Corner, Line, Lines, Section, Sections, T } from "@/components";
+import { useData } from "@/data";
+import { size, space, useDrawing, useTheme } from "@/theme";
+import { isThing, isVisitor } from "./art/characters";
 import { Packet } from "./art/packet";
 import { ListenPage } from "./listen-page";
 import { GladePicture } from "./picture/glade-picture";
 import { isDark, pictureSize } from "./picture/places";
-import { SeedsPage } from "./seeds-page";
+import { canPlant, SeedsPage } from "./seeds-page";
 import { SpotRow } from "./spot-row";
 import { StoryPage, StoryShelf } from "./stories";
 import { ThingSheet } from "./thing-sheet";
 import { useGlade } from "./use-glade";
-import { WhoIsHere } from "./who-is-here";
+import { AlsoHere, Leading } from "./who-is-here";
 
 type Over =
   | { kind: "visit"; id: string }
@@ -33,7 +35,8 @@ export function GladeScreen() {
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const scroller = useRef<ScrollViewInstance>(null);
-  const { today, view, waiting, stories, phase, first, canLookBack } = useGlade();
+  const data = useData();
+  const { today, view, waiting, stories, note, phase, first, canLookBack } = useGlade();
 
   // One thing at a time lies over the glade. It is numbered so that each one starts fresh, and it
   // stays while it slides away.
@@ -66,6 +69,10 @@ export function GladeScreen() {
   const what = over?.what;
   const page = { open: !!over?.open, onClose: close };
   const story = what?.kind === "story" && stories.find((s) => s.visitorId === what.id);
+  const { row } = useDrawing();
+  const hasNote = note && isVisitor(note.visitorId) && isThing(note.thingId);
+  const { plant, yours, have } = glade.seeds;
+  const lead = view.here.find((visit) => visit.id === waiting[0]);
   const covered = page.open && what?.kind !== "thing";
 
   return (
@@ -94,27 +101,46 @@ export function GladeScreen() {
           {canLookBack && !waiting.length && (
             <Button label={glade.lookBack} onPress={() => router.push(`/reflect/${today}`)} />
           )}
-          {!first && <WhoIsHere here={view.here} waiting={waiting} onListen={onVisit} />}
+          {lead && <Leading visit={lead} onPress={() => onVisit(lead.id)} />}
+          {/* Seeds from the very first one: whoever was told they have one can come and see it. */}
+          {(!first || view.seeds > 0) && (
+            <Lines>
+              {view.here
+                .filter((visit) => visit !== lead)
+                .map((visit) => (
+                  <AlsoHere
+                    key={visit.id}
+                    visit={visit}
+                    waits={waiting.includes(visit.id)}
+                    onPress={() => onVisit(visit.id)}
+                  />
+                ))}
+              {hasNote && (
+                <Line
+                  spot="letter"
+                  title={glade.thankYous.come(note.visitorId)}
+                  detail={glade.thankYous.about(note.thingId)}
+                  onPress={() => router.push("/notebook/thankYous")}
+                />
+              )}
+              <Line
+                art={<Packet size={row} />}
+                title={canPlant(data, view.seeds) ? plant : yours}
+                detail={have(view.seeds)}
+                onPress={() => show({ kind: "seeds" })}
+              />
+            </Lines>
+          )}
           {!first && (
             <Sections>
-              <Section title={glade.spots.title} note={glade.spots.count(view.openSpots)}>
+              <Section title={glade.spots.title} note={glade.spots.line}>
                 <SpotRow spots={view.spots} onThing={onThing} />
               </Section>
-              <Section title={glade.seeds.title}>
-                <LinkRow
-                  boxed
-                  art={<Packet size={56} />}
-                  title={glade.seeds.open}
-                  detail={glade.seeds.have(view.seeds)}
-                  onPress={() => show({ kind: "seeds" })}
-                />
-              </Section>
-              <Section
-                title={glade.stories.title}
-                note={stories.length ? glade.stories.line : glade.stories.empty}
-              >
-                <StoryShelf stories={stories} onOpen={(id) => show({ kind: "story", id })} />
-              </Section>
+              {stories.length > 0 && (
+                <Section title={glade.stories.title}>
+                  <StoryShelf stories={stories} onOpen={(id) => show({ kind: "story", id })} />
+                </Section>
+              )}
             </Sections>
           )}
         </View>
@@ -126,7 +152,9 @@ export function GladeScreen() {
       {what?.kind === "thing" && (
         <ThingSheet key={over!.n} {...page} thingId={what.id} view={view} />
       )}
-      {what?.kind === "seeds" && <SeedsPage key={over!.n} {...page} view={view} onDone={done} />}
+      {what?.kind === "seeds" && (
+        <SeedsPage key={over!.n} {...page} seeds={view.seeds} onDone={done} />
+      )}
       {story && <StoryPage key={over!.n} {...page} story={story} />}
     </View>
   );

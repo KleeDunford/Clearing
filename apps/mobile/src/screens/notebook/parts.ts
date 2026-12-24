@@ -1,6 +1,7 @@
-import { listMemories, list, ownReframes, ownRules } from "@clearing/core";
+import { journalDateFor, listMemories, notesSoFar, ownReframes, ownRules } from "@clearing/core";
 import type { Data, Memory, OwnWords, ThankYou } from "@clearing/core";
 import { isVisitor } from "@/screens/glade/art/characters";
+import { now } from "@/services/clock";
 
 /** The four parts of the notebook, in the order they come. The names are those in the words. */
 export const PARTS = ["memories", "reframe", "rule", "thankYous"] as const;
@@ -23,9 +24,7 @@ export const notebookOf = (data: Data): Notebook => ({
   reframe: ownReframes(data),
   rule: ownRules(data),
   // A note from a visitor this version of the app doesn't know has no name to put under it.
-  thankYous: list(data, "thankYous")
-    .reverse()
-    .filter((note) => isVisitor(note.visitorId)),
+  thankYous: notesSoFar(data, journalDateFor(now())).filter((note) => isVisitor(note.visitorId)),
 });
 
 export const pageOf = (part: Part) => `/notebook/${part}` as const;

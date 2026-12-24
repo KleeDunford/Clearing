@@ -1,4 +1,11 @@
-import { gladeView, isEvening, journalDateFor, openOffer, storiesSoFar } from "@clearing/core";
+import {
+  gladeView,
+  isEvening,
+  journalDateFor,
+  latestNote,
+  openOffer,
+  storiesSoFar,
+} from "@clearing/core";
 import { useMemo } from "react";
 import { useData, useNow } from "@/data";
 import { phaseFor } from "./picture/places";
@@ -20,6 +27,8 @@ export function useGlade() {
     view,
     waiting,
     stories,
+    /** A thank-you note that came in the last days. */
+    note: useMemo(() => latestNote(data, today), [data, today]),
     phase: phaseFor(time),
     /** Nobody has ever come: the first look at the glade. */
     first: view.here.length === 0,

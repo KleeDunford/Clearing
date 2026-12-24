@@ -66,9 +66,8 @@ export function PictureChoice({
                 </T>
               ) : null}
             </View>
-            <View style={!rows && styles.corner}>
-              <ChoiceMark kind="one" on={on} />
-            </View>
+            {/* Beside or under the picture and never on it: somebody is standing there. */}
+            <ChoiceMark kind="one" on={on} />
           </Tap>
         );
       })}
@@ -90,5 +89,4 @@ const styles = StyleSheet.create({
   },
   plate: { alignItems: "center", gap: space.xs, paddingVertical: space.m },
   words: { flex: 1, gap: 2 },
-  corner: { position: "absolute", top: space.s, right: space.s },
 });

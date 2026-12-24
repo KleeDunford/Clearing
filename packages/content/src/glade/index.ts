@@ -150,11 +150,15 @@ export const glade = {
   lookBack: "Look back on today",
 
   visitors: {
-    /** The way to what somebody has to say tonight: the next part of their story, or a small line. */
-    read: ({ visitorId, line }: Pick<Visit, "visitorId" | "line">) =>
-      line === undefined
-        ? `Read ${theVisitor(visitorId)}’s story`
-        : `Read what ${theVisitor(visitorId)} says`,
+    /**
+     * The way to what somebody has to say tonight: the next part of their story, or a small line.
+     * When that has been read, what is left is their question.
+     */
+    read: ({ visitorId, line, seenAt }: Pick<Visit, "visitorId" | "line" | "seenAt">) => {
+      const who = theVisitor(visitorId);
+      if (seenAt) return `Answer ${who}`;
+      return line === undefined ? `Read ${who}’s story` : `Read what ${who} says`;
+    },
     /** Beside a visitor whose words are still unread. */
     unread: "Has something to say",
     /** Those have been read, and what they asked is still open. */
@@ -220,13 +224,13 @@ export const glade = {
     yours: "Your seeds",
     have: (n: number) => (n ? `You have ${seedCount(n)}.` : "You have no seeds right now."),
     /** After each thing they can do, and on its page. */
-    uses: (n: number) => `Uses ${seedCount(n)}.`,
+    uses: (n: number) => `Uses\u00a0${seedCount(n)}.`,
     /** What there aren't seeds enough for, without saying how many are missing. */
     later: (what: string[]) => `There aren’t enough seeds yet for ${listed(what, "or")}.`,
     /** In the place of the list: too few for anything, or everything is out there already. */
     few: "When there are a few more, you can do something with them.",
     allOut: "Everything you can plant or set out is out there now. Your seeds will keep.",
-    from: "A seed comes with each day you look back on. One also comes with a day when you sort something or use “Something is tempting me.”",
+    from: "A seed comes with each day you look back on, and with a day when you sort something or use “Something is tempting me.”",
     more: {
       label: "More about seeds",
       lines: [

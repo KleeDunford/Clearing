@@ -1,33 +1,50 @@
 import { kitWords } from "@clearing/content/kit";
+import { useContext, useEffect } from "react";
 import type { ReactNode } from "react";
-import { Modal, StyleSheet, View } from "react-native";
+import { Modal, Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Icon, Screen, Tap } from "@/components";
+import { Icon, Screen, Tap, useBrowserBack } from "@/components";
 import type { IconName } from "@/components";
+import { PlaceContext, usePlace } from "@/components/place";
 import { useChanged } from "@/components/steady";
 import { size, space, useTheme } from "@/theme";
 
-/**
- * A page of the book, over the whole screen. The X closes it. The phone's own back button goes one
- * page back when there is one. With a picture at the top, the two buttons lie on the picture.
- */
-export function BookPage({
-  open,
-  onClose,
-  onBack,
-  hero,
-  footer,
-  children,
-}: {
+interface BookPageProps {
   open: boolean;
   onClose: () => void;
   onBack?: () => void;
   hero?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
-}) {
+}
+
+/**
+ * A page of the book, over the whole screen. The X closes it. The way back of the phone or the
+ * browser goes one page back when there is one. With a picture at the top, the two buttons lie on
+ * the picture. Closed, focus goes back to what opened it, or to the title over where that was.
+ */
+export function BookPage(props: BookPageProps) {
+  return (
+    <PlaceContext value={usePlace(true)}>
+      <Page {...props} />
+    </PlaceContext>
+  );
+}
+
+function Page({ open, onClose, onBack, hero, footer, children }: BookPageProps) {
   const { calm } = useTheme();
+  const place = useContext(PlaceContext);
   useChanged(open);
+  // As a <Sheet> does. Phones move into the new page, and out of it, by themselves.
+  useEffect(() => {
+    if (!open || Platform.OS !== "web") return;
+    const stop = place?.openPanel();
+    return () => {
+      stop?.();
+      place?.closePanel();
+    };
+  }, [open, place]);
+  useBrowserBack(open, onBack ?? onClose);
   const bar = hero ? {} : { back: onBack, onClose };
   return (
     <Modal

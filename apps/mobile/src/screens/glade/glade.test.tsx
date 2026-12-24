@@ -1,4 +1,12 @@
-import { gladeOf, patchMain, put, rewardReflection, VISITOR_NAMES } from "@clearing/core";
+import {
+  addDays,
+  gladeOf,
+  markVisitSeen,
+  patchMain,
+  put,
+  rewardReflection,
+  VISITOR_NAMES,
+} from "@clearing/core";
 import type { Change, Data, Visit } from "@clearing/core";
 import { glade, thankYouNote, visitorWords, VISITOR_WORDS } from "@clearing/content/glade";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
@@ -114,26 +122,88 @@ describe("the screen", () => {
     await render(<GladeScreen />);
     const id = `${DATE}:robin`;
     expect(store.getData().visits[id]!.seenAt).toBeNull();
-    await press(/^Listen to the robin/);
+    await press(/^Read the robin’s story/);
     expect(store.getData().visits[id]!.seenAt).not.toBeNull();
     await press("Close");
     // It can still be opened tonight, and it is kept with the stories.
-    await press(/^Listen to the robin/);
+    expect(screen.queryByRole("button", { name: /^Read the robin/ })).toBeNull();
+    await press(/^The robin\. Small/);
     expect(screen.getByText(/^Forty places, part 1$/)).toBeTruthy();
   });
 
-  it("plants something once there are seeds enough, and says how many more otherwise", async () => {
+  const seeds = (n: number, date = DATE) =>
+    put("ledger", {
+      id: `extra:${n}`,
+      kind: "practice",
+      amount: n,
+      journalDate: date,
+      createdAt: now(),
+      updatedAt: now(),
+    });
+
+  it("shows the first seed before anybody has come", async () => {
+    await fill(() => [seeds(1)]);
+    await render(<GladeScreen />);
+    expect(screen.getByText(glade.nobodyYet)).toBeTruthy();
+    await press(`${glade.seeds.yours}. You have 1 seed.`);
+    expect(screen.getByText(glade.seeds.few)).toBeTruthy();
+    expect(screen.queryByText(glade.birds.title)).toBeNull();
+  });
+
+  it("lists what they can do now, and says nothing about how many are missing", async () => {
     await fill((data) => rewardReflection(data, DATE, now()));
     await render(<GladeScreen />);
-    await press(new RegExp(`^${glade.seeds.open}`));
-    await press(new RegExp(`^${glade.flowers.title}`));
-    await press(glade.flowers.title);
-    expect(screen.getByText(glade.seeds.few(2))).toBeTruthy();
-    await press("Back");
+    await press(new RegExp(`^${glade.seeds.plant}`));
+    expect(screen.queryByText(glade.flowers.title)).toBeNull();
+    // Nobody has told them anything yet, so there is nobody to cook for.
+    expect(screen.queryByText(glade.meal.title)).toBeNull();
+    expect(screen.getByText(glade.seeds.later(["flowers", "a path"]))).toBeTruthy();
     await press(new RegExp(`^${glade.birds.title}`));
-    await press(glade.birds.title);
+    await press(glade.birds.button());
     expect(gladeOf(store.getData()).birdsUntil).toBeTruthy();
-    expect(screen.getByText(glade.birds.done)).toBeTruthy();
+    expect(screen.getByText(glade.birds.done())).toBeTruthy();
+  });
+
+  it("asks who the meal is for, and says so when nobody is picked", async () => {
+    await fill(
+      (data) => rewardReflection(data, DATE, now()),
+      (data) => markVisitSeen(data, [`${DATE}:robin`], now()),
+      () => [seeds(3), put("visits", visit("fox", { seenAt: 1 }))],
+    );
+    await render(<GladeScreen />);
+    await press(new RegExp(`^${glade.seeds.plant}`));
+    await press(new RegExp(`^${glade.meal.title}`));
+    expect(screen.getByText(glade.meal.ask)).toBeTruthy();
+    await press(glade.meal.title);
+    expect(screen.getByText(glade.meal.needs)).toBeTruthy();
+    expect(gladeOf(store.getData()).meal).toBeNull();
+    await fireEvent.press(screen.getByRole("radio", { name: "Fox" }));
+    await press(glade.meal.button("fox"));
+    expect(gladeOf(store.getData()).meal?.visitorId).toBe("fox");
+  });
+
+  it("says that a thank-you note has come, a week after the thing went", async () => {
+    const note = (daysAgo: number) =>
+      put("thankYous", {
+        id: `n${daysAgo}`,
+        journalDate: addDays(DATE, -daysAgo),
+        visitorId: "traveler",
+        thingId: "basket",
+        text: "It carried plums.",
+        createdAt: now(),
+        updatedAt: now(),
+      });
+    await fill(
+      (data) => rewardReflection(data, DATE, now()),
+      () => [note(6)],
+    );
+    const { unmount } = await render(<GladeScreen />);
+    expect(screen.queryByText(glade.thankYous.come("traveler"))).toBeNull();
+    await unmount();
+    await fill(() => [note(7)]);
+    await render(<GladeScreen />);
+    await press(/^A note from the traveler/);
+    expect(mockPush).toHaveBeenCalledWith("/notebook/thankYous");
   });
 
   it("gives a thing away once somebody is chosen, and not on a double tap", async () => {
@@ -160,7 +230,7 @@ describe("the screen", () => {
       ],
     );
     await render(<GladeScreen />);
-    await press(/^Listen to the robin/);
+    await press(/^Read the robin’s story/);
     while (screen.queryByRole("button", { name: glade.visitors.next }))
       await press(glade.visitors.next);
     expect(screen.queryByRole("button", { name: glade.offers.accept })).toBeNull();

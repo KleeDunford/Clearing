@@ -1,35 +1,44 @@
 import { StyleSheet, View } from "react-native";
-import { T } from "@/components";
 import { Glass, GLASS_SHAPE } from "@/components/art/glass";
 import { space } from "@/theme";
-import { useWordScale } from "./chart";
+import { ByHand } from "./by-hand";
 
-const HEIGHT = 54;
-const IN_A_ROW = 3;
+const TALL = 72;
+const PAIRS = 3;
+const IN_PAIR = 2;
+/** Between the glasses of a pair, and at the least between two pairs. */
+const CLOSE = 2;
+const APART = space.l;
 
 /**
- * Two little glasses for each time they sorted, the same glasses they rated it with. The number
- * stands under each, so nobody has to judge the water. Three pairs to a row, or two with large text.
+ * Two glasses for each of the last times, the same glasses they rated it with. What the two are is
+ * written once, under the first pair. The numbers are left to a screen reader: the water says it.
  */
-export function Pairs({ pairs, width }: { pairs: [first: number, then: number][]; width: number }) {
-  const scale = useWordScale();
-  const pair = 2 * HEIGHT * GLASS_SHAPE + space.xs;
-  const across = Math.min(
-    IN_A_ROW,
-    Math.floor((width + space.l) / (pair * Math.min(scale, 1.3) + space.l)),
-  );
-  // Never spread so far that a pair stops looking like one.
-  const slot = Math.min(width / across, pair + space.xxl);
+export function Pairs({
+  pairs,
+  names,
+  width,
+}: {
+  /** The latest comes last. */
+  pairs: [first: number, then: number][];
+  names: [first: string, then: string];
+  width: number;
+}) {
+  const fits = (width - (PAIRS - 1) * APART) / PAIRS / 2 - CLOSE / 2;
+  const height = Math.min(TALL, Math.floor(fits / GLASS_SHAPE));
+  const glass = height * GLASS_SHAPE;
   return (
-    <View style={[styles.rows, { width: slot * across }]}>
-      {pairs.map((levels, i) => (
-        <View key={i} style={[styles.pair, { width: slot }]}>
+    <View style={styles.row}>
+      {pairs.slice(-PAIRS).map((levels, i) => (
+        <View key={i} style={styles.pair}>
           {levels.map((level, j) => (
-            <View key={j} style={styles.glass}>
-              <Glass level={level} height={HEIGHT} seed={3 + i * 2 + j} />
-              <T as="small" tone="inkSoft">
-                {level}
-              </T>
+            <View key={j}>
+              <Glass level={level} height={height} seed={3 + i * IN_PAIR + j} />
+              {i === 0 && (
+                <View style={[styles.name, { width: glass }]}>
+                  <ByHand>{names[j]!}</ByHand>
+                </View>
+              )}
             </View>
           ))}
         </View>
@@ -39,7 +48,7 @@ export function Pairs({ pairs, width }: { pairs: [first: number, then: number][]
 }
 
 const styles = StyleSheet.create({
-  rows: { flexDirection: "row", flexWrap: "wrap", rowGap: space.m },
-  pair: { flexDirection: "row", gap: space.xs },
-  glass: { alignItems: "center" },
+  row: { flexDirection: "row", gap: APART },
+  pair: { flexDirection: "row", gap: CLOSE },
+  name: { alignItems: "center" },
 });

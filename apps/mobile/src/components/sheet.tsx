@@ -154,9 +154,9 @@ function Panel({ open, onClose, title, children, buttons, closeButton = true }: 
  * The browser's Back closes the panel and stays on the page. It is asked not to go, so there is
  * nothing in the history to put in or take out again. A browser that can't be asked (an older
  * Safari or Firefox) leaves the page as before. Pressed twice in a row it always leaves, and the
- * app's own way back is never held up.
+ * app's own way back is never held up. For anything that lies over the page: a visitor's page too.
  */
-function useBrowserBack(open: boolean, onClose: () => void) {
+export function useBrowserBack(open: boolean, onClose: () => void) {
   const close = useRef(onClose);
   useEffect(() => {
     close.current = onClose;

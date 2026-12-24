@@ -1,122 +1,105 @@
 import { flowerWords, glade, partWords } from "@clearing/content/glade";
 import {
   feedBirds,
-  formatDate,
   journalDateFor,
   openPart,
   plantFlowers,
   PRICES,
   seedChoices,
   setOutMeal,
-  TIN,
 } from "@clearing/core";
-import type { Change, DateKey, FlowerName, GladeView, PartName, VisitorName } from "@clearing/core";
+import type { Change, Data, FlowerName, PartName, VisitorName } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Icon, Section, spoken, T, Tap } from "@/components";
+import { Button, Line, Lines, More, T } from "@/components";
 import { Sketch, Spot } from "@/components/art";
 import { StepSwap } from "@/components/motion";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
-import { space, useTheme } from "@/theme";
+import { space, useDrawing } from "@/theme";
 import { isVisitor, VisitorPortrait } from "./art/characters";
-import { LooseSeeds, Packet } from "./art/packet";
+import { Packet } from "./art/packet";
 import { partDrawings } from "./art/parts";
 import { BookPage } from "./parts/book-page";
 import { PictureChoice } from "./parts/picture-choice";
 import type { PictureOption } from "./parts/picture-choice";
-import { usePlates } from "./parts/plates";
 
 type Kind = "flowers" | "birds" | "meal" | "paths";
 
 interface Choice {
   kind: Kind;
-  takes: number;
-  /** What is out there now, for as long as it lasts. */
-  out: string[];
-  /** Null when there is nothing left to choose until that is over. */
+  uses: number;
+  /** Nothing to pick for the birds. Null while this can't be done, however many seeds there are. */
   options: PictureOption[] | null;
-  button: (id: string) => string;
   plant: (id: string) => Change[];
-  done: (id: string) => string;
 }
 
+function choicesFor(data: Data): Choice[] {
+  const can = seedChoices(data, journalDateFor(now()));
+  const some = (options: PictureOption[]) => (options.length ? options : null);
+  return [
+    {
+      kind: "birds",
+      uses: PRICES.birds,
+      options: can.birds ? [] : null,
+      plant: () => feedBirds(store.getData(), now()),
+    },
+    {
+      kind: "meal",
+      uses: PRICES.meal,
+      options: some(can.guests.map((value) => ({ value, label: glade.stories.caption(value) }))),
+      plant: (id) => setOutMeal(store.getData(), id as VisitorName, now()),
+    },
+    {
+      kind: "flowers",
+      uses: PRICES.flowers,
+      options: some(
+        can.flowers.map((value) => ({
+          value,
+          label: flowerWords(value).name,
+          detail: flowerWords(value).line,
+        })),
+      ),
+      plant: (id) => plantFlowers(store.getData(), id as FlowerName, now()),
+    },
+    {
+      kind: "paths",
+      uses: PRICES.part,
+      options: some(
+        can.parts.map((value) => ({
+          value,
+          label: partWords(value).name,
+          detail: partWords(value).line,
+        })),
+      ),
+      plant: (id) => openPart(store.getData(), id as PartName, now()),
+    },
+  ];
+}
+
+/** What they can do with their seeds right now, if anything. */
+export const canPlant = (data: Data, seeds: number) =>
+  choicesFor(data).some((c) => c.options && c.uses <= seeds);
+
 /**
- * What seeds become: a gardener's page. Every row can be opened, with seeds enough or without, and
- * a kind that has nothing to give right now is left out. Nothing here says what is still to come.
+ * What seeds become. It holds what they can do now, and one quiet line about the rest: nothing to
+ * save up for, and no number that is missing.
  */
 export function SeedsPage({
   open,
-  view,
+  seeds,
   onClose,
   onDone,
 }: {
   open: boolean;
-  view: GladeView;
+  seeds: number;
   onClose: () => void;
   /** Something was planted, set out or opened: the glade says so. */
   onDone: (line: string) => void;
 }) {
-  const data = useData();
+  const choices = choicesFor(useData());
   const [kind, setKind] = useState<Kind | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
-  const can = seedChoices(data, journalDateFor(now()));
-  const { seeds } = view;
-
-  const choices: Choice[] = [
-    {
-      kind: "flowers",
-      takes: PRICES.flowers,
-      out: view.flowers
-        .filter((f) => flowerWords(f.kind))
-        .map((f) => glade.flowers.until(f.kind, day(f.until))),
-      options: can.flowers.length
-        ? can.flowers.map((value) => ({
-            value,
-            label: flowerWords(value).name,
-            detail: flowerWords(value).line,
-          }))
-        : null,
-      button: glade.flowers.button,
-      plant: (id) => plantFlowers(store.getData(), id as FlowerName, now()),
-      done: glade.flowers.done,
-    },
-    {
-      kind: "birds",
-      takes: PRICES.birds,
-      out: view.birds ? [glade.birds.until(day(view.birds))] : [],
-      options: can.birds ? [] : null,
-      button: () => glade.birds.title,
-      plant: () => feedBirds(store.getData(), now()),
-      done: () => glade.birds.done,
-    },
-    {
-      kind: "meal",
-      takes: PRICES.meal,
-      out: view.meal ? [glade.meal.done(view.meal)] : [],
-      options: can.guests.length
-        ? can.guests.map((value) => ({ value, label: glade.stories.caption(value) }))
-        : null,
-      button: glade.meal.button,
-      plant: (id) => setOutMeal(store.getData(), id as VisitorName, now()),
-      done: glade.meal.done,
-    },
-    {
-      kind: "paths",
-      takes: PRICES.part,
-      out: [],
-      options: can.parts.length
-        ? can.parts.map((value) => ({
-            value,
-            label: partWords(value).name,
-            detail: partWords(value).line,
-          }))
-        : null,
-      button: glade.paths.button,
-      plant: (id) => openPart(store.getData(), id as PartName, now()),
-      done: glade.paths.done,
-    },
-  ];
 
   const go = (to: Kind | null) => {
     setKind(to);
@@ -132,9 +115,8 @@ export function SeedsPage({
     const changes = chosen.plant(id);
     if (!changes.length) return;
     void commit(changes);
-    onDone(chosen.done(id));
+    onDone(glade[chosen.kind].done(id));
   };
-  const few = chosen && chosen.takes > seeds && glade.seeds.few(chosen.takes - seeds);
 
   return (
     <BookPage
@@ -144,8 +126,8 @@ export function SeedsPage({
       footer={
         chosen && (
           <Button
-            label={id === null ? glade[chosen.kind].title : chosen.button(id)}
-            needs={few || (id === null && glade.seeds.choose)}
+            label={id === null ? glade[chosen.kind].title : glade[chosen.kind].button(id)}
+            needs={id === null && glade[chosen.kind].needs}
             onPress={plant}
           />
         )
@@ -153,61 +135,96 @@ export function SeedsPage({
     >
       <StepSwap stepKey={kind ?? "all"} direction={kind ? "forward" : "back"}>
         {chosen ? (
-          <>
-            <View style={styles.lines}>
-              <T as="title">{glade[chosen.kind].title}</T>
-              <T tone="inkSoft">{glade[chosen.kind].line}</T>
-              <Takes seeds={chosen.takes} />
-            </View>
-            {chosen.options?.length ? (
-              <PictureChoice
-                label={glade[chosen.kind].title}
-                options={chosen.options}
-                value={id}
-                onChange={setPicked}
-                picture={(option, size) => <Picture kind={chosen.kind} id={option} size={size} />}
-              />
-            ) : (
-              <View style={styles.middle}>
-                <Picture kind={chosen.kind} size={260} />
-              </View>
-            )}
-          </>
+          <One choice={chosen} picked={id} onPick={setPicked} />
         ) : (
-          <>
-            <T as="title">{glade.seeds.title}</T>
-            <View style={styles.tin}>
-              <T as="strong">{glade.seeds.have(seeds)}</T>
-              {seeds > 0 && <LooseSeeds count={seeds} size={20} />}
-            </View>
-            <Section title={glade.seeds.choose}>
-              <View>
-                {choices
-                  .filter((c) => c.options || c.out.length)
-                  .map((c) => (
-                    <Row key={c.kind} choice={c} onPress={() => go(c.kind)} />
-                  ))}
-              </View>
-            </Section>
-            <Section title={glade.seeds.from.title}>
-              <T tone="inkSoft">{glade.seeds.from.line}</T>
-              <T tone="inkSoft">{glade.seeds.from.full(TIN)}</T>
-            </Section>
-          </>
+          <All choices={choices} seeds={seeds} onPick={go} />
         )}
       </StepSwap>
     </BookPage>
   );
 }
 
-const day = (date: DateKey) => formatDate(date, { month: "long", day: "numeric" });
-
-/** How many it takes, drawn. The number is read out in their place. */
-function Takes({ seeds }: { seeds: number }) {
+function All({
+  choices,
+  seeds,
+  onPick,
+}: {
+  choices: Choice[];
+  seeds: number;
+  onPick: (kind: Kind) => void;
+}) {
+  const { row } = useDrawing();
+  const { plant, yours, have, uses, later, few, allOut, from, more } = glade.seeds;
+  const there = choices.filter((c) => c.options);
+  const now = there.filter((c) => c.uses <= seeds);
+  const notYet = there.filter((c) => c.uses > seeds).map((c) => glade[c.kind].some);
+  const rest = !there.length ? allOut : !now.length ? few : notYet.length ? later(notYet) : null;
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={glade.seeds.takes(seeds)}>
-      <LooseSeeds count={seeds} size={16} />
-    </View>
+    <>
+      <View style={styles.lines}>
+        <T as="title">{now.length ? plant : yours}</T>
+        <T tone="inkSoft">{have(seeds)}</T>
+      </View>
+      {now.length > 0 && (
+        <Lines>
+          {now.map((c) => (
+            <Line
+              key={c.kind}
+              art={<Picture kind={c.kind} size={row} />}
+              title={glade[c.kind].title}
+              detail={`${glade[c.kind].line} ${uses(c.uses)}`}
+              onPress={() => onPick(c.kind)}
+            />
+          ))}
+        </Lines>
+      )}
+      {rest ? <T tone="inkSoft">{rest}</T> : null}
+      <View style={styles.lines}>
+        <T tone="inkSoft">{from}</T>
+        <More label={more.label}>
+          <View style={styles.lines}>
+            {more.lines.map((line) => (
+              <T key={line} tone="inkSoft">
+                {line}
+              </T>
+            ))}
+          </View>
+        </More>
+      </View>
+    </>
+  );
+}
+
+function One({
+  choice: { kind, uses, options },
+  picked,
+  onPick,
+}: {
+  choice: Choice;
+  picked: string | null;
+  onPick: (id: string) => void;
+}) {
+  const { ask, line } = glade[kind];
+  return (
+    <>
+      <View style={styles.lines}>
+        <T as="title">{ask}</T>
+        <T tone="inkSoft">{`${line} ${glade.seeds.uses(uses)}`}</T>
+      </View>
+      {options?.length ? (
+        <PictureChoice
+          label={ask}
+          options={options}
+          value={picked}
+          onChange={onPick}
+          picture={(option, size) => <Picture kind={kind} id={option} size={size} />}
+        />
+      ) : (
+        <View style={styles.middle}>
+          <Picture kind={kind} size={220} />
+        </View>
+      )}
+    </>
   );
 }
 
@@ -219,51 +236,7 @@ function Picture({ kind, id, size }: { kind: Kind; id?: string; size: number }) 
   return <Spot name={kind === "paths" ? "gate" : kind} size={size} />;
 }
 
-function Row({ choice, onPress }: { choice: Choice; onPress: () => void }) {
-  const { color } = useTheme();
-  const { narrow } = usePlates();
-  const { kind, takes, out, options } = choice;
-  const { title, line } = glade[kind];
-  // While it is out there, what it is doing says more than what it would do.
-  const details = out.length ? out : [line];
-  const style = [styles.row, { borderTopColor: color.line }];
-  const inside = (
-    <>
-      <Picture kind={kind} size={narrow ? 64 : 92} />
-      <View style={styles.words}>
-        <T as="strong">{title}</T>
-        {details.map((text) => (
-          <T key={text} as="small" tone="inkSoft">
-            {text}
-          </T>
-        ))}
-        {options && <LooseSeeds count={takes} size={13} />}
-      </View>
-    </>
-  );
-  if (!options) return <View style={style}>{inside}</View>;
-  return (
-    <Tap
-      onPress={onPress}
-      accessibilityLabel={spoken(title, ...details, glade.seeds.takes(takes))}
-      style={style}
-    >
-      {inside}
-      <Icon name="chevron-right" color={color.inkQuiet} />
-    </Tap>
-  );
-}
-
 const styles = StyleSheet.create({
   lines: { gap: space.s },
-  tin: { gap: space.s },
   middle: { alignItems: "center" },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.l,
-    borderTopWidth: 1,
-    paddingVertical: space.m,
-  },
-  words: { flex: 1, gap: space.xs },
 });

@@ -69,8 +69,7 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
   const id = visit.visitorId;
   const words = visitorWords(id);
   const offer = openOffer(data, visit);
-  const next = waiting.find((other) => other !== visit.id);
-  const nextVisitor = here.find((v) => v.id === next)?.visitorId;
+  const next = here.find((v) => v.id !== visit.id && waiting.includes(v.id));
   const pages = pagesOf(visitText(visit), room.fits(next && !offer && !room.tight ? 2 : 1));
   // Another device can settle a question while it is being asked. Then there is the story again.
   const step: Step =
@@ -97,19 +96,18 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
     who: () => go({ at: "which" }, true),
   };
 
-  const leave =
-    nextVisitor && next ? (
-      <>
-        <Button
-          label={glade.visitors.listen(nextVisitor)}
-          onPress={() => setPlace({ visitId: next, step: start(data, next), back: false })}
-        />
-        {/* Where there is no room for both, the X does this. */}
-        {!room.tight && <Button kind="quiet" label={glade.visitors.done} onPress={onClose} />}
-      </>
-    ) : (
-      <Button label={glade.visitors.done} onPress={onClose} />
-    );
+  const leave = next ? (
+    <>
+      <Button
+        label={glade.visitors.read(next)}
+        onPress={() => setPlace({ visitId: next.id, step: start(data, next.id), back: false })}
+      />
+      {/* Where there is no room for both, the X does this. */}
+      {!room.tight && <Button kind="quiet" label={glade.visitors.done} onPress={onClose} />}
+    </>
+  ) : (
+    <Button label={glade.visitors.done} onPress={onClose} />
+  );
 
   const footers: Record<Step["at"], ReactNode> = {
     words:

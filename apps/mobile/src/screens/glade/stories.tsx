@@ -1,9 +1,9 @@
 import { glade, visitorWords } from "@clearing/content/glade";
 import type { storiesSoFar, VisitorName } from "@clearing/core";
-import { list } from "@clearing/core";
+import { notesSoFar } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { T, Tap } from "@/components";
-import { useData } from "@/data";
+import { useData, useToday } from "@/data";
 import { space } from "@/theme";
 import { isThing, isVisitor, VisitorPortrait } from "./art/characters";
 import { BookPage } from "./parts/book-page";
@@ -62,9 +62,10 @@ export function StoryPage({
   onClose: () => void;
 }) {
   const data = useData();
+  const today = useToday();
   const { small, hero } = useRoom();
   const words = visitorWords(visitorId);
-  const notes = list(data, "thankYous").filter(
+  const notes = notesSoFar(data, today).filter(
     (n) => n.visitorId === visitorId && isThing(n.thingId),
   );
   if (!isVisitor(visitorId)) return null;

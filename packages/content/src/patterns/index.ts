@@ -248,9 +248,8 @@ export const patternWords = {
       case "harder":
       case "asGuessed":
       case "bothWays":
-        return "The last 3 times. “Felt” is the hardest moment.";
       case "eased":
-        return "The last 3 times.";
+        return "The last 3 times. “Felt” is the hardest moment.";
       case "feeling":
         return "These happened on the same day. That doesn’t mean one led to the other.";
       case "roomBetter":
@@ -297,8 +296,7 @@ export const patternWords = {
   pen: {
     guess: "guess",
     felt: "felt",
-    hardest: "hardest",
-    end: "at the end",
+    end: "end",
     then: "then",
     now: "now",
   },

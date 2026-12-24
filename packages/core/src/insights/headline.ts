@@ -91,11 +91,12 @@ function kindsOf(data: Data, today: DateKey): Found[][] {
  *
  * A pattern comes in once it clearly stands out. After they have read it (`rememberPatterns`) it
  * stays, and says what is true now: gone without a word, it would look like good news held back.
- * What no longer stands out comes last.
+ * What no longer stands out, or is back where it was, comes last.
  */
 export function findings(data: Data, today: DateKey): Finding[] {
   const all = inTurn(kindsOf(data, today));
-  const over = (f: Finding) => f.code === "noLonger" || (f.code === "feeling" && !f.more);
+  const over = (f: Finding) =>
+    f.code === "noLonger" || f.code === "roomSame" || (f.code === "feeling" && !f.more);
   return [...all.filter((f) => !over(f)), ...all.filter(over)];
 }
 

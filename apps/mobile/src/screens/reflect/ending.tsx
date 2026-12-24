@@ -112,14 +112,14 @@ function Guest({ visit }: { visit: Visit }) {
   );
 }
 
-/** Listening opens their story right here. The end of it is the end of the evening too. */
+/** Reading opens their story right here. The end of it is the end of the evening too. */
 export function Goodnight({ visit, onDone }: { visit: Visit | null; onDone: () => void }) {
   const { view, waiting } = useGlade();
   const [listening, setListening] = useState(false);
   if (!visit) return <Button label={reflect.closing.done} onPress={onDone} />;
   return (
     <>
-      <Button label={glade.visitors.listen(visit.visitorId)} onPress={() => setListening(true)} />
+      <Button label={glade.visitors.read(visit)} onPress={() => setListening(true)} />
       <Button label={reflect.closing.done} kind="quiet" onPress={onDone} />
       {listening && (
         <ListenPage open first={visit.id} here={view.here} waiting={waiting} onClose={onDone} />

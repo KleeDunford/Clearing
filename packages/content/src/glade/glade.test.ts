@@ -174,8 +174,10 @@ test("whatever says a number of seeds says the one the clearing shows", () => {
 });
 
 test("the way to a story says it is for reading", () => {
-  expect(glade.visitors.read({ visitorId: "robin" })).toBe("Read the robin’s story");
-  expect(glade.visitors.read({ visitorId: "heron", line: 2 })).toBe("Read what the heron says");
+  const { read } = glade.visitors;
+  expect(read({ visitorId: "robin", seenAt: null })).toBe("Read the robin’s story");
+  expect(read({ visitorId: "heron", line: 2, seenAt: null })).toBe("Read what the heron says");
+  expect(read({ visitorId: "fox", seenAt: 1 })).toBe("Answer the fox");
 });
 
 test("the numbers in the words match the rules", () => {

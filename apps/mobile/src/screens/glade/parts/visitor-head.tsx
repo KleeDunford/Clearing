@@ -61,8 +61,10 @@ export function VisitorHead({
   portrait: boolean;
 }) {
   const words = (
-    <View style={portrait && styles.words}>
-      <T as={portrait ? "heading" : "title"}>{visitorWords(id).name}</T>
+    <View style={[styles.lines, portrait && styles.words]}>
+      <T as={portrait ? "heading" : "title"} level={1}>
+        {visitorWords(id).name}
+      </T>
       {lines.map((line) => (
         <Aside key={line}>{line}</Aside>
       ))}
@@ -81,5 +83,7 @@ export function VisitorHead({
 const styles = StyleSheet.create({
   stands: { position: "absolute", left: 0, right: 0, alignItems: "center", pointerEvents: "none" },
   beside: { flexDirection: "row", alignItems: "center", gap: space.l, marginBottom: space.s },
+  // So that the frame a browser draws round the name stays clear of the line under it.
+  lines: { gap: space.s },
   words: { flex: 1 },
 });
