@@ -1,20 +1,14 @@
-import {
-  answerLeaving,
-  deleteMaybeBox,
-  dropDraft,
-  isLeavingBox,
-  isOpenBox,
-  keepMaybeLook,
-  undoLeaving,
-} from "@clearing/core";
-import type { LeavingAnswer, LeavingPlan, MaybeBox } from "@clearing/core";
+import { deleteMaybeBox, dropDraft, isOpenBox, keepMaybeLook, stillLeaving } from "@clearing/core";
+import type { MaybeBox } from "@clearing/core";
 import { maybeFinish, maybeWords } from "@clearing/content/maybe";
 import { today as todayWords } from "@clearing/content/today";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Confirm, Screen, T, Written } from "@/components";
 import { Spot } from "@/components/art";
-import { commit, store, useToday } from "@/data";
+import { commit, store, useData, useToday } from "@/data";
+import { LeavingAnswers } from "@/screens/sort/leaving-answers";
+import type { LeavingSaid } from "@/screens/sort/leaving-answers";
 import { now } from "@/services/clock";
 import { space } from "@/theme";
 import { BoxLabel } from "./box-fields";
@@ -38,19 +32,20 @@ export function BoxPage({
   const open = isOpenBox(box);
   const { confirmRemove } = maybeWords;
   const today = useToday();
-  const leaving = isLeavingBox(box);
-  const [answered, setAnswered] = useState<{ said: string; before: LeavingPlan } | null>(null);
-  const ref = { from: "maybeBox", id: box.id } as const;
-  const { letGo } = todayWords;
-  const answer = (it: Exclude<LeavingAnswer, "tomorrow">) => {
-    if (box.letGoPlan) setAnswered({ said: letGo.said[it], before: box.letGoPlan });
-    void commit(answerLeaving(store.getData(), ref, it, now()));
+  const leaving = stillLeaving(useData()).find(
+    ({ from, id }) => from === "maybeBox" && id === box.id,
+  );
+  const [answered, setAnswered] = useState<LeavingSaid | null>(null);
+  const answer = (said: LeavingSaid) => {
+    setAnswered(said);
+    void commit(said.rule(store.getData(), now()));
   };
   const undo = () => {
-    if (answered) void commit(undoLeaving(store.getData(), ref, answered.before, now()));
+    if (answered) void commit(answered.undo(store.getData(), now()));
     setAnswered(null);
   };
-  const { body, leaves } = maybeFinish(box, today);
+  const { lines } = maybeFinish(box, today);
+  const { letGoPlan: plan } = box;
   return (
     <Screen
       back
@@ -60,10 +55,7 @@ export function BoxPage({
         open ? (
           <Button kind="secondary" label={maybeWords.revisit.early} onPress={onLook} />
         ) : leaving ? (
-          <>
-            <Button kind="secondary" label={letGo.left} onPress={() => answer("left")} />
-            <Button kind="secondary" label={letGo.kept} onPress={() => answer("kept")} />
-          </>
+          <LeavingAnswers it={leaving} onAnswer={answer} />
         ) : undefined
       }
     >
@@ -84,8 +76,11 @@ export function BoxPage({
           <T as="heading">
             {leaving ? maybeWords.leavingTitle : maybeWords.outcome[box.outcome ?? "letGo"]}
           </T>
-          <T>{body}</T>
-          {leaves ? <T>{leaves}</T> : null}
+          {lines.map((line) => (
+            <T key={line}>{line}</T>
+          ))}
+          {/* Once its day has gone by. */}
+          {plan && !plan.done && plan.when < today ? <T>{maybeWords.leaves(plan, today)}</T> : null}
           {box.note ? <Written>{box.note}</Written> : null}
         </>
       )}

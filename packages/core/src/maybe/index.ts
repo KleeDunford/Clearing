@@ -95,7 +95,7 @@ export interface MaybeAnswer {
   /** For "waitMore". Another 30 days unless they pick a date. */
   revisitOn?: DateKey;
   /** For "letGo": how it leaves, and when. Null when they made no plan. */
-  plan?: { way: WayOut; when: DateKey } | null;
+  plan?: (Pick<LeavingPlan, "when" | "backBy"> & { way: WayOut }) | null;
   note?: string;
 }
 
@@ -106,8 +106,8 @@ export function revisitMaybeBox(data: Data, id: Id, answer: MaybeAnswer, now: Ms
   const wait = answer.next === "waitMore";
   // Someone who used something from it at an earlier look is never told they needed nothing.
   const neededBefore = box.outcome === "waitMore" && box.neededAnything === true;
-  const { way, when } = (answer.next === "letGo" && answer.plan) || {};
-  const letGoPlan: LeavingPlan | null = way && when ? { way, when, done: false } : null;
+  const plan = answer.next === "letGo" ? answer.plan : null;
+  const letGoPlan: LeavingPlan | null = plan ? { ...plan, done: false } : null;
   return [
     put("maybeBoxes", {
       ...box,

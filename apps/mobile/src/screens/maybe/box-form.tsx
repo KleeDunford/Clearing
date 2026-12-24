@@ -1,4 +1,4 @@
-import { createMaybeBox, makeId, maybeRevisitDate } from "@clearing/core";
+import { createMaybeBox, makeId, maybeDayFor } from "@clearing/core";
 import type { MaybeBox } from "@clearing/core";
 import { maybeWords } from "@clearing/content/maybe";
 import { randomUUID } from "expo-crypto";
@@ -22,7 +22,7 @@ export function BoxForm({
   const [details, setDetails, draft] = useDraft<BoxDetails>(`maybe:${box?.id ?? "new"}`, {
     label: box?.label ?? "",
     where: box?.where ?? "",
-    revisitOn: box?.revisitOn ?? maybeRevisitDate(today),
+    revisitOn: box?.revisitOn ?? maybeDayFor(store.getData(), today),
   });
 
   const save = () => {

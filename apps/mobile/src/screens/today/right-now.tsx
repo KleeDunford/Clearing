@@ -1,8 +1,8 @@
 import { pauseWords } from "@clearing/content/pause";
-import { sortWords } from "@clearing/content/sort";
+import { placeName, resumeTitle } from "@clearing/content/sort";
 import { today as words } from "@clearing/content/today";
 import { draftOf } from "@clearing/core";
-import type { HelpNow } from "@clearing/core";
+import type { HelpNow, SortDraft } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { Icon, Section, spoken, T, Tap } from "@/components";
 import { Spot } from "@/components/art";
@@ -27,9 +27,12 @@ export function RightNow({
   // On a narrow phone each name still has one line.
   const narrow = useRoom().width < 375;
   if (!items.length) return null;
+  const sort = draftOf<SortDraft>(data, "sort");
   const halfway: Partial<Record<HelpNow["kind"], string>> = {
     tempted: draftOf(data, "pause") ? pauseWords.resume.title : undefined,
-    sort: draftOf(data, "sort") ? sortWords.resume.title : undefined,
+    sort: sort
+      ? resumeTitle(sort, placeName(sort, data.rooms[sort.roomId ?? ""]?.name))
+      : undefined,
   };
   return (
     <Section title={words.helpNow.title}>

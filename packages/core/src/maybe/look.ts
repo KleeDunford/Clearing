@@ -4,7 +4,7 @@
  */
 import { draftOf, dropDraft, keepDraft } from "../data";
 import { journalDateFor } from "../time";
-import type { Change, Data, DateKey, Id, Ms, WayOut } from "../types";
+import type { Change, Data, DateKey, Id, LeavingPlan, Ms } from "../types";
 import { maybeDayFor } from "./days";
 import type { MaybeAnswer } from ".";
 
@@ -18,7 +18,7 @@ export interface MaybeLook {
   until: DateKey;
   note: string;
   /** For what goes. Null until they get there; `way` is null until they say. */
-  plan?: { way: WayOut | null; when: DateKey } | null;
+  plan?: Pick<LeavingPlan, "way" | "when" | "backBy"> | null;
 }
 
 const looks = (data: Data) => draftOf<Record<Id, MaybeLook>>(data, "maybe") ?? {};
@@ -65,13 +65,13 @@ export function maybeAnswer({
   plan,
 }: MaybeLook): MaybeAnswer | null {
   if (needed === null || !next || (next === "keptSome" && !rest)) return null;
-  const { way, when } = plan ?? {};
+  const { way, when, backBy } = plan ?? {};
   return {
     needed,
     next: next === "keptSome" ? rest! : next,
     tookOut: next === "keptSome",
     revisitOn: until,
     note,
-    plan: way && when ? { way, when } : null,
+    plan: way && when ? { way, when, ...(way === "return" && backBy ? { backBy } : null) } : null,
   };
 }

@@ -1,4 +1,11 @@
-import { list, newSortDraft, sortedInAll, startedPlaces } from "@clearing/core";
+import {
+  formatDate,
+  list,
+  newSortDraft,
+  sortedInAll,
+  startedPlaces,
+  stillLeaving,
+} from "@clearing/core";
 import type { SortDraft } from "@clearing/core";
 import { kitWords } from "@clearing/content/kit";
 import { beliefLabels, reframeWords } from "@clearing/content/reframes";
@@ -66,7 +73,6 @@ it("saves what they said, with the plan and the box, in one record", async () =>
   expect(mockAwake.off).not.toHaveBeenCalled();
   minutes(12);
   // Stuck on one thing: that they can keep it is said first, and a card that helped is remembered.
-  await press(words.sorting.helpWith.open);
   await press(words.sorting.stuck);
   await press(kitWords.skip);
   screen.getByText(words.stuck.keep.title);
@@ -75,9 +81,7 @@ it("saves what they said, with the plan and the box, in one record", async () =>
   await press(words.sorting.done);
   expect(mockAwake.off).toHaveBeenCalled();
 
-  await rate(words.after.peakLabel, 5);
-  await rate(words.after.endLabel, 2);
-  await goOn();
+  // Where the piles go comes first, and then how it was.
   await pickPile(/^Let go/);
   await pickPile(/^Maybe/);
   await goOn();
@@ -88,13 +92,18 @@ it("saves what they said, with the plan and the box, in one record", async () =>
   await fireEvent.changeText(screen.getByLabelText(words.plan.whatLabel), "Two torn towels");
   await press(words.plan.next);
   await press(words.maybe.next);
-  screen.getByText("That’s enough for today");
-  screen.getByText(/You guessed 7. The hardest moment was 5/);
-  await press(words.done.offer.notes.title);
+  await rate(words.after.peakLabel, 5);
+  await rate(words.after.endLabel, 2);
+  await press(words.after.write.title);
+  // They didn't say which room.
+  screen.getByText(words.notes.helpNoRoom);
   await fireEvent.changeText(screen.getByLabelText(words.notes.hardestLabel), "The blue bowl");
   await press(words.notes.save);
-  screen.getByText("The blue bowl");
-  await press(words.done.button);
+  screen.getByText("That’s this one done");
+  // The numbers are in the glasses, and in a sentence only for someone who listens.
+  screen.getByLabelText(/You guessed 7. The hardest moment was 5/);
+  expect(screen.queryByText(/You guessed/)).toBeNull();
+  await press(words.done.stop);
   expect(mockRouter.back).toHaveBeenCalledTimes(1);
 
   const data = store.getData();
@@ -122,13 +131,14 @@ it('makes no box after "No box this time", however they go on from there', async
   await render(<SortScreen />);
   await startSorting(4);
   await press(words.sorting.done);
-  await goOn();
   await pickPile(/^Maybe/);
   await goOn();
   await press(words.maybe.skip);
-  for (let i = 0; i < 3; i++) await goBack();
-  screen.getByText(words.after.title);
-  await press(words.after.toEnd);
+  for (let i = 0; i < 2; i++) await goBack();
+  screen.getByText(words.piles.title);
+  await goOn();
+  await press(words.maybe.skip);
+  await press(kitWords.skip);
   expect(store.getData().maybeBoxes).toEqual({});
   expect(sorts()).toMatchObject([{ maybeBoxId: null }]);
 });
@@ -140,9 +150,13 @@ it("goes from too much straight to the end, asks nothing, and keeps the spot whe
   await press(words.sorting.tooMuch.open);
   await press(words.sorting.tooMuch.stop);
   screen.getByText("That’s enough for today");
-  screen.getByText(/something warm to drink/);
-  // There is nothing to decide about the spot, and nothing on Today brings it up.
-  expect(screen.queryByText(words.done.unfinished)).toBeNull();
+  screen.getByText("You stopped when you needed to. The piles can wait.");
+  expect(screen.queryByText(words.done.another)).toBeNull();
+  // The piles are still there. There is nothing to decide about the spot: Today doesn't bring it up.
+  await press(words.done.piles.title);
+  expect(screen.queryByText(words.piles.unfinished)).toBeNull();
+  await press(kitWords.skip);
+  await press(kitWords.skip);
   await press(words.done.button);
   expect(sorts()).toMatchObject([
     { unfinished: true, leaveAlone: "tooMuch", peak: null, actualSeconds: 180 },
@@ -163,9 +177,10 @@ it("takes a spot off the list when they say it is finished, with a way back", as
   const shown = await render(<SortScreen />);
   await startSorting(2);
   await press(words.sorting.done);
-  await press(words.after.toEnd);
-  await press(words.done.unfinished);
-  await press(words.done.button);
+  await press(words.piles.unfinished);
+  await press(kitWords.skip);
+  await press(kitWords.skip);
+  await press(words.done.stop);
   expect(startedPlaces(store.getData())).toHaveLength(1);
   await shown.unmount();
 
@@ -234,7 +249,6 @@ it("answers the reason first when it would be a waste, with keeping it one press
   await render(<SortScreen />);
   await startSorting(4);
   const stuckOn = async (belief: keyof typeof beliefLabels) => {
-    await press(words.sorting.helpWith.open);
     await press(words.sorting.stuck);
     await press(beliefLabels[belief].label);
   };
@@ -334,11 +348,12 @@ it("offers help after a hard one, and a later change goes into the same record",
   await startSorting(3);
   await press(words.sorting.tooMuch.open);
   await press(words.sorting.tooMuch.stop);
-  await press(words.done.offer.after.title);
+  await press(words.done.piles.title);
+  await press(kitWords.skip);
   await rate(words.after.peakLabel, 9);
   await rate(words.after.endLabel, 9);
   screen.getByText(words.after.stillHard);
-  await press(words.after.toEnd);
+  await goOn();
   screen.getByText("That was a hard one");
   await press(words.after.helpLink);
   expect(mockRouter.push).toHaveBeenCalledWith("/help");
@@ -348,4 +363,108 @@ it("offers help after a hard one, and a later change goes into the same record",
   await act(() => shown.unmount());
   expect(sorts()).toMatchObject([{ peak: 9, end: 6, stoppedEarly: true }]);
   expect(store.getData().drafts).toEqual({});
+});
+
+it("lets one pile leave in more than one way, and asks for the last day of what goes back", async () => {
+  await render(<SortScreen />);
+  await startSorting(3);
+  await press(words.sorting.done);
+  await pickPile(/^Let go/);
+  await goOn();
+  const { plan } = words;
+  // One more way is offered once the pile has one.
+  expect(screen.queryByText(plan.other.open)).toBeNull();
+  await press("Donate it");
+  await press(plan.other.open);
+  await fireEvent.changeText(screen.getByLabelText(plan.other.whatLabel), "the blue dress");
+  const last = <T,>(all: T[]) => all[all.length - 1]!;
+  await fireEvent.press(
+    last(screen.getAllByRole("radio", { name: "Send it back, or take it to the store" })),
+  );
+  await press(plan.backBy.add);
+  await fireEvent.press(screen.getByLabelText(formatDate("2027-01-12")));
+  await press(plan.other.save);
+  // Said right away: a closed tab loses none of it.
+  screen.getByText("the blue dress");
+  await press(plan.next);
+  await press(kitWords.skip);
+  expect(sorts()).toMatchObject([
+    {
+      letGoPlan: { way: "donate", when: "2027-01-05" },
+      alsoLeaves: [
+        {
+          what: "the blue dress",
+          plan: { way: "return", when: "2027-01-05", backBy: "2027-01-12", done: false },
+        },
+      ],
+    },
+  ]);
+  expect(stillLeaving(store.getData())).toHaveLength(2);
+});
+
+it("puts what isn't theirs aside, and keeps every answer as it is given", async () => {
+  jest.useFakeTimers();
+  try {
+    await render(<SortScreen />);
+    await startSorting(3);
+    await press(words.sorting.stuck);
+    await press(words.stuck.notMine.label);
+    screen.getByText(words.stuck.notMine.body);
+    expect(screen.queryByText(reframeWords.another)).toBeNull();
+    await press(words.stuck.notMine.done);
+    await press(words.sorting.done);
+    await pickPile(/^Let go/);
+    await act(() => jest.advanceTimersByTime(400));
+    expect(draft().piles).toEqual(["letGo"]);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it("says once that it's an hour to someone who sorts until they stop", async () => {
+  jest.useFakeTimers();
+  try {
+    await render(<SortScreen />);
+    await fireEvent.press(screen.getByLabelText(new RegExp(`^${words.area.change}: `)));
+    await press("Until I stop");
+    await press(words.area.sizeDone);
+    await startSorting(3);
+    minutes(59);
+    await act(() => jest.advanceTimersByTime(5000));
+    screen.getByText(words.sorting.title);
+    minutes(1);
+    await act(() => jest.advanceTimersByTime(5000));
+    screen.getByText(words.sorting.hourIn.title);
+    minutes(30);
+    await act(() => jest.advanceTimersByTime(5000));
+    expect(mockChime).toHaveBeenCalledTimes(1);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it("starts another one in the same room, and late in the evening offers only the way home", async () => {
+  await render(<SortScreen />);
+  await press(roomWords.picker.first);
+  await fireEvent.press(screen.getByRole("radio", { name: "Garage or basement" }));
+  await press(roomWords.picker.add);
+  await startSorting(3);
+  await press(words.sorting.done);
+  await press(kitWords.skip);
+  await press(kitWords.skip);
+  minutes(1);
+  await press(words.done.another);
+  screen.getByText(words.area.title);
+  expect(screen.getByRole("radio", { name: "Garage or basement" })).toBeChecked();
+  expect(screen.getByLabelText(words.area.areaLabel).props.value).toBe("");
+
+  mockNow = new Date("2027-01-05T21:30:00").getTime();
+  await startSorting(3);
+  await press(words.sorting.done);
+  await press(kitWords.skip);
+  await press(kitWords.skip);
+  expect(screen.queryByText(words.done.another)).toBeNull();
+  await press(words.done.button);
+  expect(mockRouter.back).toHaveBeenCalledTimes(1);
+  expect(sorts()).toHaveLength(2);
 });

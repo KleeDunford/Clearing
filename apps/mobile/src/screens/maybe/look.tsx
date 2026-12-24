@@ -1,15 +1,20 @@
 import {
-  addDays,
   applyChanges,
   isDueBox,
   keepMaybeLook,
+  maybeAnswer,
   maybeNotToday,
-  maybeRevisitDate,
   put,
   revisitMaybeBox,
 } from "@clearing/core";
 import type { MaybeBox, MaybeLook } from "@clearing/core";
-import { maybeFinish, maybeWords, neededLabels, nextLabels } from "@clearing/content/maybe";
+import {
+  maybeFinish,
+  maybeWords,
+  neededLabels,
+  nextLabels,
+  restLabels,
+} from "@clearing/content/maybe";
 import { toOptions } from "@clearing/content/pause";
 import { sortWords } from "@clearing/content/sort";
 import { useState } from "react";
@@ -23,14 +28,15 @@ import { WayOutFields } from "@/screens/sort/way-out";
 import { now } from "@/services/clock";
 import { size, space } from "@/theme";
 import { BoxLabel } from "./box-fields";
-import { DateChoice } from "./date-choice";
+import { BoxDay } from "./date-choice";
 import { useKeptLook } from "./kept-look";
 
 const words = maybeWords.revisit;
 
 /**
- * The day a box comes up. First what they already know without opening it, then what happens to it,
- * and for one that goes, how and when it leaves.
+ * The day a box comes up. First what they already know without opening it, then what happens to it.
+ * Where they take something out and keep it, what happens to the rest, and for what goes, how and when
+ * it leaves.
  * The box itself changes only when they save, and what they have said so far is kept until then.
  * From the end they can go back and answer differently: the new answer replaces the old one.
  */
@@ -51,20 +57,15 @@ export function Look({
   const [saved, setSaved] = useState(false);
   const [ended, setEnded] = useState(false);
   const [closing, setClosing] = useState(false);
-  const { needed, next, until, note } = look;
+  const { needed, next, rest = null, until, note } = look;
   const plan = look.plan ?? { way: null, when: today };
 
   const save = (leaves: MaybeLook["plan"] = look.plan) => {
-    if (needed === null || !next) return;
-    const { way, when } = leaves ?? {};
+    const answer = maybeAnswer({ ...look, plan: leaves });
+    if (!answer) return;
     const before = applyChanges(store.getData(), [put("maybeBoxes", unanswered)]);
     void commit([
-      ...revisitMaybeBox(
-        before,
-        box.id,
-        { needed, next, revisitOn: until, note, plan: way && when ? { way, when } : null },
-        now(),
-      ),
+      ...revisitMaybeBox(before, box.id, answer, now()),
       ...keepMaybeLook(store.getData(), box.id, null, now()),
     ]);
     stopKeeping();
@@ -86,11 +87,11 @@ export function Look({
   };
 
   if (ended) {
-    const { title, body, leaves } = maybeFinish(box, today);
+    const { title, lines } = maybeFinish(box, today);
     return (
       <Flow
         step="finish"
-        progress={{ at: 4, of: 4 }}
+        progress={{ at: 5, of: 5 }}
         onBack={() => setEnded(false)}
         onClose={onLeave}
         above={
@@ -101,8 +102,9 @@ export function Look({
         title={title}
         next={{ label: maybeWords.done, onPress: onLeave }}
       >
-        <T>{body}</T>
-        {leaves ? <T>{leaves}</T> : null}
+        {lines.map((line) => (
+          <T key={line}>{line}</T>
+        ))}
       </Flow>
     );
   }
@@ -111,7 +113,7 @@ export function Look({
     return (
       <Flow
         step="needed"
-        progress={{ at: 1, of: 4 }}
+        progress={{ at: 1, of: 5 }}
         onBack={() => go(onBack)}
         above={
           <View style={styles.label}>
@@ -151,15 +153,25 @@ export function Look({
     />
   );
 
+  const askToClose = () => (saved ? go(onLeave) : setClosing(true));
+  const over = box.label || maybeWords.noName;
+  const day = (
+    <Enter>
+      <Group label={words.dateLabel}>
+        <BoxDay label={words.dateLabel} value={until} onChange={(on) => edit({ until: on })} />
+      </Group>
+    </Enter>
+  );
+
   if (look.step === "plan")
     return (
       <>
         <Flow
           step="plan"
-          progress={{ at: 3, of: 4 }}
-          onBack={() => edit({ step: "next" })}
-          onClose={() => (saved ? go(onLeave) : setClosing(true))}
-          over={box.label || maybeWords.noName}
+          progress={{ at: 4, of: 5 }}
+          onBack={() => edit({ step: next === "keptSome" ? "rest" : "next" })}
+          onClose={askToClose}
+          over={over}
           title={maybeWords.plan.title}
           help={maybeWords.plan.help}
           next={{
@@ -177,18 +189,52 @@ export function Look({
       </>
     );
 
+  if (look.step === "rest")
+    return (
+      <>
+        <Flow
+          step="rest"
+          progress={{ at: 3, of: 5 }}
+          onBack={() => edit({ step: "next" })}
+          onClose={askToClose}
+          over={over}
+          title={words.restLabel}
+          next={{
+            needs: !rest && words.missing,
+            onPress: () => (rest === "letGo" ? edit({ step: "plan", plan }) : end()),
+          }}
+        >
+          <Groups>
+            <ChoiceList
+              label={words.restLabel}
+              options={toOptions(restLabels)}
+              value={rest}
+              onChange={(picked) => edit({ rest: picked })}
+            />
+            {rest === "waitMore" ? day : null}
+          </Groups>
+        </Flow>
+        {leaveSheet}
+      </>
+    );
+
   return (
     <>
       <Flow
         step="next"
-        progress={{ at: 2, of: 4 }}
+        progress={{ at: 2, of: 5 }}
         onBack={() => edit({ step: "needed" })}
-        onClose={() => (saved ? go(onLeave) : setClosing(true))}
-        over={box.label || maybeWords.noName}
+        onClose={askToClose}
+        over={over}
         title={words.nextLabel}
         next={{
           needs: !next && words.missing,
-          onPress: () => (next === "letGo" ? edit({ step: "plan", plan }) : end()),
+          onPress: () =>
+            next === "letGo"
+              ? edit({ step: "plan", plan })
+              : next === "keptSome"
+                ? edit({ step: "rest" })
+                : end(),
         }}
       >
         <Groups>
@@ -198,20 +244,7 @@ export function Look({
             value={next}
             onChange={(picked) => edit({ next: picked })}
           />
-          {next === "waitMore" ? (
-            <Enter>
-              <Group label={words.dateLabel}>
-                <DateChoice
-                  label={words.dateLabel}
-                  choices={[{ value: maybeRevisitDate(today), label: maybeWords.form.month }]}
-                  ownLabel={maybeWords.form.ownDate}
-                  min={addDays(today, 1)}
-                  value={until}
-                  onChange={(day) => edit({ until: day })}
-                />
-              </Group>
-            </Enter>
-          ) : null}
+          {next === "waitMore" ? day : null}
           <Field
             label={words.noteLabel}
             value={note}

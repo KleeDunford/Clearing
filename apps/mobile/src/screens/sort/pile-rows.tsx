@@ -4,7 +4,7 @@ import { pileLabels, sortWords } from "@clearing/content/sort";
 import { StyleSheet, View } from "react-native";
 import { spoken, T } from "@/components";
 import { Spot } from "@/components/art";
-import { gap, space, useRoom, useTheme } from "@/theme";
+import { space, useDrawing } from "@/theme";
 
 /** Each pile has the same drawing wherever it comes up. */
 export const PILES: readonly { pile: SortPile; art: SpotName }[] = [
@@ -17,43 +17,42 @@ export const PILES: readonly { pile: SortPile; art: SpotName }[] = [
 export const spokenPile = (pile: SortPile) =>
   spoken(pileLabels[pile].label, pileLabels[pile].detail);
 
-/**
- * One pile across the whole page: the drawing, its name, and what goes in it, in full-size words.
- * Both hands are full, and the phone lies on a table.
- */
-export function PileRow({ pile, art }: { pile: SortPile; art: SpotName }) {
-  const { width, height } = useRoom();
-  const { label, detail } = pileLabels[pile];
-  // On a low screen, or with large words, the three of them matter more than the drawings.
-  const tallest = height < 460 ? 56 : height < 900 ? 84 : 112;
-  const drawing = Math.round(Math.min(tallest, width * 0.215));
+/** One pile: the drawing, its name, and what goes in it. */
+export function PileRow({ art, label, detail }: { art: SpotName; label: string; detail?: string }) {
   return (
     <>
-      <Spot name={art} size={drawing} />
+      <Spot name={art} size={useDrawing().row} />
       <View style={styles.words}>
-        <T as="heading" accessibilityRole="text">
-          {label}
-        </T>
-        <T>{detail}</T>
+        <T as="strong">{label}</T>
+        <T tone="inkSoft">{detail}</T>
       </View>
     </>
   );
 }
 
-/** The three piles, for as long as they sort. There is nothing to press, so nothing looks it. */
+const { pilesLabel, notYours } = sortWords.sorting;
+
+/**
+ * What goes where, for as long as they sort: the three piles, and what isn't theirs. The piles are on
+ * the table and not on the phone, so this has no rules, frames or arrows: nothing looks as if it
+ * could be pressed.
+ */
 export function PileRows() {
-  const { color } = useTheme();
+  const rows = [
+    ...PILES.map(({ pile, art }) => ({ art, ...pileLabels[pile] })),
+    { art: "chairs" as const, ...notYours },
+  ];
   return (
-    <View role="list" accessibilityLabel={sortWords.sorting.pilesLabel}>
-      {PILES.map(({ pile, art }, i) => (
+    <View role="list" accessibilityLabel={pilesLabel} style={styles.rows}>
+      {rows.map((row) => (
         <View
-          key={pile}
+          key={row.label}
           role="listitem"
           accessible
-          accessibilityLabel={spokenPile(pile)}
-          style={[styles.row, i > 0 && { borderTopWidth: 1, borderTopColor: color.line }]}
+          accessibilityLabel={spoken(row.label, row.detail)}
+          style={styles.row}
         >
-          <PileRow pile={pile} art={art} />
+          <PileRow {...row} />
         </View>
       ))}
     </View>
@@ -61,6 +60,7 @@ export function PileRows() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: space.l, paddingVertical: gap.under },
-  words: { flex: 1, gap: 2 },
+  rows: { gap: space.m },
+  row: { flexDirection: "row", alignItems: "center", gap: space.m },
+  words: { flex: 1 },
 });

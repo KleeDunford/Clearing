@@ -2,17 +2,18 @@ import { canContinueSort, journalDateFor, sortNext, sortSkip } from "@clearing/c
 import { sortWords } from "@clearing/content/sort";
 import { Field, Groups } from "@/components";
 import { now } from "@/services/clock";
+import { OtherWays } from "./other-way";
 import type { StepProps } from "./session";
 import { WayOutFields } from "./way-out";
 
 const words = sortWords.plan;
 
-export function PlanStep({ draft: { plan, what = "" }, edit }: StepProps) {
+export function PlanStep({ draft: { plan, what = "", others = [] }, edit }: StepProps) {
   if (!plan) return null;
   return (
     <Groups>
       <WayOutFields plan={plan} onChange={(next) => edit({ plan: next })} />
-      {/* The day says these words, and without them that some things from the spot left. */}
+      {/* Today and the day itself call it by these words, and without them by where it came from. */}
       <Field
         label={words.whatLabel}
         placeholder={words.whatPlaceholder}
@@ -21,6 +22,10 @@ export function PlanStep({ draft: { plan, what = "" }, edit }: StepProps) {
         returnKeyType="done"
         maxLength={60}
       />
+      {/* Once the pile has a way, some of it can have another. */}
+      {plan.way || others.length ? (
+        <OtherWays plan={plan} others={others} onChange={(next) => edit({ others: next })} />
+      ) : null}
     </Groups>
   );
 }
