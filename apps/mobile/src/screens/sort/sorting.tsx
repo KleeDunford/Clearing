@@ -4,18 +4,19 @@ import { sortWords } from "@clearing/content/sort";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Icon, LinkRow, Sheet, T } from "@/components";
-import { gap, space, useRoom, useTheme } from "@/theme";
+import type { StyleProp, ViewStyle } from "react-native";
+import { Button, LinkRow, Sheet, T } from "@/components";
+import { gap, space, useRoom } from "@/theme";
 import { HelpSheet } from "./help-sheet";
-import { PilesPicture } from "./piles-picture";
+import { PileRows } from "./pile-rows";
 import type { StepProps } from "./session";
 import { useSorted } from "./use-timer";
 
 const words = sortWords.sorting;
 
 /** Stays up while they sort: the piles, the time, and one row for when it gets hard to decide. */
-export function SortingStep({ draft, edit, move }: StepProps) {
-  const { color } = useTheme();
+export function SortingStep(step: StepProps) {
+  const { draft, edit, move } = step;
   const [helping, setHelping] = useState(false);
   const { apart } = useButtons();
   const running = draft.timer.startedAt !== null;
@@ -23,16 +24,12 @@ export function SortingStep({ draft, edit, move }: StepProps) {
 
   return (
     <View style={styles.step}>
-      <PilesPicture />
+      <PileRows />
       <View>
         <View style={styles.time}>
-          <View style={styles.timeText}>
-            <Icon name="clock" color={color.brand} />
-            <T style={styles.shrink}>{(running ? words.timeSpoken : words.pausedAt)(minutes)}</T>
-          </View>
+          <T style={styles.shrink}>{(running ? words.timeSpoken : words.pausedAt)(minutes)}</T>
           <Button
             kind="quiet"
-            icon={running ? "pause" : "play"}
             label={running ? words.pauseTime : words.startTime}
             onPress={() =>
               move((d, at) => ({ ...d, timer: (running ? stopTimer : startTimer)(d.timer, at) }))
@@ -42,13 +39,13 @@ export function SortingStep({ draft, edit, move }: StepProps) {
         </View>
         <LinkRow
           boxed
-          icon="help-circle"
+          spot="hands"
           title={words.helpWith.open}
           detail={words.helpWith.detail}
           onPress={() => setHelping(true)}
         />
       </View>
-      {apart ? <Button label={words.done} onPress={() => move(sortNext)} /> : null}
+      {apart ? <Done {...step} /> : null}
       <HelpSheet
         open={helping}
         draft={draft}
@@ -75,13 +72,27 @@ function useButtons() {
 
 export const sortingButtons = (step: StepProps) => ({ footer: <SortingButtons {...step} /> });
 
-function SortingButtons({ move }: StepProps) {
+/**
+ * Outlined like the button under it until the time is up: the piles are the page. It works the
+ * whole time.
+ */
+const Done = ({ reached, move, style }: StepProps & { style?: StyleProp<ViewStyle> }) => (
+  <Button
+    kind={reached ? "primary" : "secondary"}
+    label={words.done}
+    onPress={() => move(sortNext)}
+    style={style}
+  />
+);
+
+function SortingButtons(step: StepProps) {
+  const { move } = step;
   const [tooMuch, setTooMuch] = useState(false);
   const { beside, apart } = useButtons();
-  const fill = beside && styles.fill;
+  const fill = beside ? styles.fill : undefined;
   return (
     <View style={[styles.buttons, beside && styles.beside]}>
-      {apart ? null : <Button label={words.done} onPress={() => move(sortNext)} style={fill} />}
+      {apart ? null : <Done {...step} style={fill} />}
       <Button
         kind="secondary"
         label={words.tooMuch.open}
@@ -153,7 +164,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     columnGap: space.m,
   },
-  timeText: { flexDirection: "row", alignItems: "center", gap: space.m, flexShrink: 1 },
   timeButton: { paddingHorizontal: 0 },
   shrink: { flexShrink: 1 },
   buttons: { gap: space.s },

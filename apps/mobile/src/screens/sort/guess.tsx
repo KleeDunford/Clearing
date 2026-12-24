@@ -1,4 +1,4 @@
-import { sortNext, sortSkip } from "@clearing/core";
+import { sortNext } from "@clearing/core";
 import { sortWords } from "@clearing/content/sort";
 import { RatingTen } from "@/components";
 import type { StepProps } from "./session";
@@ -17,8 +17,7 @@ export function GuessStep({ draft, edit }: StepProps) {
   );
 }
 
-/** The solid one starts the clock with a guess or without. */
+/** One button, whether they guessed or not. */
 export const guessButtons = ({ move }: StepProps) => ({
   next: { label: words.next, onPress: () => move(sortNext) },
-  skip: { label: words.skip, onPress: () => move(sortSkip) },
 });

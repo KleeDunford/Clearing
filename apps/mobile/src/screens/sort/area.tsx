@@ -80,7 +80,6 @@ export function AreaStep(step: StepProps) {
         ) : null}
         <Button
           kind="quiet"
-          icon="plus"
           label={roomWords.picker.first}
           onPress={() => setAdding(true)}
           style={styles.add}
@@ -174,6 +173,7 @@ function Size({ draft, edit }: StepProps) {
       <LinkRow
         boxed
         title={title}
+        heard={words.changeSize(title)}
         // Once they pick another length, the reason for the first idea no longer fits.
         detail={draft.minutes === suggested.minutes ? suggestionLine(suggested) : undefined}
         end={

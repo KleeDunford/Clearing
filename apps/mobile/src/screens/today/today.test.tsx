@@ -36,7 +36,8 @@ const pile: SortSession = {
   hardest: "",
   easier: "",
   reframeHelped: null,
-  letGoPlan: { way: "donate", when: "2027-01-08", done: false },
+  // It was to leave yesterday. A pile for today is not asked about before the evening.
+  letGoPlan: { way: "donate", when: "2027-01-07", done: false },
   maybeBoxId: null,
   stoppedEarly: false,
   firstTry: false,

@@ -13,7 +13,7 @@ export const history = {
     },
   },
 
-  /** Under a date, on a line of their own. "Out: things from “the hall closet”, a lamp". */
+  /** Under a date, on a line of their own. "Out: some things from “the hall closet”, a lamp". */
   cameIn: (things: string[]) => `In: ${names(things)}`,
   wentOut: (things: string[]) => `Out: ${names(things)}`,
   quiet: "Nothing came in or went out",

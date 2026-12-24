@@ -45,7 +45,6 @@ export function MaybeRevisitScreen({ id }: { id: string }) {
       ) : view === "look" ? (
         <Look
           box={box}
-          onChange={() => setView("change")}
           onBack={() => (isDueBox(box, today) ? leave() : setView("page"))}
           onLeave={leave}
         />

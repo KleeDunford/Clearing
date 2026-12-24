@@ -16,6 +16,7 @@ import { Button, Line, Lines, LinkRow, Sheet, T, Written } from "@/components";
 import { StepSwap } from "@/components/motion";
 import { store, useToday } from "@/data";
 import { gap, space } from "@/theme";
+import { beliefArt } from "../reframes/thought-page";
 import { FROM, theirThoughts } from "../reframes/thoughts";
 import { CarefulWith } from "../safety/careful-with";
 
@@ -31,8 +32,13 @@ interface Thought {
   title?: string;
   body: string;
 }
-/** First every time, before any reason to let go: keeping it is always open. */
 const KEEP: Thought = { card: null, key: "keep", ...stuck.keep };
+/**
+ * That they can keep it comes first when nobody has said why, and for a thing that holds a memory
+ * or is part of them. Any other reason is answered first, and then this comes. Keeping it is one
+ * press away under every thought.
+ */
+const keepFirst = (about: Belief | null) => about !== "control" && about !== "responsibility";
 
 type Page = "help" | "ask" | "thoughts";
 
@@ -40,9 +46,9 @@ type Page = "help" | "ask" | "thoughts";
  * Everything there is to help in the middle of a sort, behind one row: the thing they can't decide
  * about, the tips, and what to be careful with.
  *
- * For the thing: what makes it hard, if they want to say, then one thought at a time. That they can
- * keep it, their own words, what their own sessions showed, and the cards. It opens afresh for the
- * next thing, and past the last thought there is the page of two lists.
+ * For the thing: what makes it hard, if they want to say, then one thought at a time: their own
+ * words, what their own sessions showed, the cards, and that they can keep it. It opens afresh for
+ * the next thing, and past the last thought there is the page of two lists.
  */
 export function HelpSheet({
   open,
@@ -74,11 +80,10 @@ export function HelpSheet({
   // Read when the sheet opens. Nothing on this screen changes what it is made from.
   const data = store.getData();
   const beliefs = belief ? [belief] : [];
-  const thoughts: Thought[] =
+  const others: Thought[] =
     view !== "thoughts"
       ? []
       : [
-          KEEP,
           ...theirThoughts(data, today, "sort", beliefs).flatMap((t) =>
             t.kind === "card"
               ? []
@@ -100,7 +105,13 @@ export function HelpSheet({
             .filter((c) => !c.first)
             .map((c) => ({ card: c.id, key: c.id, title: c.title, body: c.body })),
         ];
-  const thought = thoughts.find((t) => !seen.includes(t.key));
+  const before = keepFirst(belief) ? 0 : 1;
+  const thoughts = [...others.slice(0, before), KEEP, ...others.slice(before)];
+  const thought = view === "thoughts" ? thoughts.find((t) => !seen.includes(t.key)) : undefined;
+  const helped = (by: Thought) => {
+    setSeen([...seen, by.key]);
+    leave(() => onHelped(by.card));
+  };
 
   const buttons =
     view === "help" ? undefined : view === "ask" ? (
@@ -108,17 +119,21 @@ export function HelpSheet({
     ) : thought ? (
       <>
         <Button
-          label={reframeWords.helps}
-          onPress={() => {
-            setSeen([...seen, thought.key]);
-            leave(() => onHelped(thought.card));
-          }}
+          label={thought === KEEP ? reframeWords.keep : reframeWords.helps}
+          onPress={() => helped(thought)}
         />
         <Button
           kind="secondary"
           label={reframeWords.another}
           onPress={() => setSeen([...seen, thought.key])}
         />
+        {thought === KEEP ? null : (
+          <Button
+            kind="quiet"
+            label={reframeWords.keep}
+            onPress={() => leave(() => onHelped(null))}
+          />
+        )}
       </>
     ) : (
       <>
@@ -153,14 +168,17 @@ export function HelpSheet({
         {view === "help" ? (
           <Help onStuck={() => setView("ask")} />
         ) : view === "ask" ? (
-          <>
-            <T tone="inkSoft">{stuck.askHelp}</T>
-            <Lines label={stuck.ask}>
-              {toOptions(beliefLabels).map(({ value, label, detail }) => (
-                <Line key={value} title={label} detail={detail} onPress={() => think(value)} />
-              ))}
-            </Lines>
-          </>
+          <Lines label={stuck.ask}>
+            {toOptions(beliefLabels).map(({ value, label, detail }) => (
+              <Line
+                key={value}
+                spot={beliefArt[value]}
+                title={label}
+                detail={detail}
+                onPress={() => think(value)}
+              />
+            ))}
+          </Lines>
         ) : thought ? (
           <OneThought thought={thought} />
         ) : (
@@ -176,7 +194,7 @@ function Help({ onStuck }: { onStuck: () => void }) {
     <>
       <LinkRow
         boxed
-        icon="message-circle"
+        spot="hands"
         title={sorting.stuck}
         detail={sorting.stuckDetail}
         onPress={onStuck}

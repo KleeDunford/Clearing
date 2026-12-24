@@ -51,6 +51,8 @@ export function Line(props: Omit<LinkRowProps, "first" | "boxed">) {
 
 export interface LinkRowProps {
   title: string;
+  /** Read out in place of the title, where that alone doesn't say what a press does. */
+  heard?: string;
   detail?: string;
   /** A line icon at the margin. */
   icon?: IconName;
@@ -105,6 +107,7 @@ function useSpaceFor(title: string, drawing: number): boolean {
 /** A place to go: what it is, a few quiet words if they help, and an arrow. */
 export function LinkRow({
   title,
+  heard = title,
   detail,
   icon,
   spot,
@@ -158,7 +161,7 @@ export function LinkRow({
   return (
     <Tap
       onPress={onPress}
-      accessibilityLabel={spoken(title, typeof end === "string" && end, detail)}
+      accessibilityLabel={spoken(heard, typeof end === "string" && end, detail)}
       accessibilityState={expanded === undefined ? undefined : { expanded }}
       aria-expanded={expanded}
       testID={testID}

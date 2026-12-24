@@ -3,6 +3,8 @@ import { howItWent, VERY_HARD_END } from "@clearing/core";
 import type {
   DateKey,
   HowItWent,
+  LeavingPlan,
+  PilesSaid,
   Rating10,
   SortCategory,
   SortPile,
@@ -41,20 +43,34 @@ export const pileLabels: Labels<SortPile> = {
 export const wayLabels: Labels<WayOut> = {
   donate: { label: "Donate it" },
   giveTo: { label: "Give it to someone" },
+  putOut: { label: "Post it for free, or put it out with a sign" },
   recycle: { label: "Recycle it" },
   bin: { label: "Put it in the trash" },
   sell: { label: "Sell it", detail: "If it hasn’t sold by that day, you can donate it." },
   return: { label: "Take it back to the store" },
 };
-/** The same six, after "The let-go pile:". */
+/** The same seven, after "The let-go pile:". */
 const wayPhrase: Record<WayOut, string> = {
   donate: "to donate",
   giveTo: "to give to someone",
+  putOut: "to give away for free",
   recycle: "to recycle",
   bin: "for the trash",
   sell: "to sell",
   return: "to take back to the store",
 };
+/** "to donate, tomorrow": how something leaves, and when. */
+export const leavesHow = ({ way, when }: Pick<LeavingPlan, "way" | "when">, today: DateKey) =>
+  `${wayPhrase[way]}, ${onDay(when, today)}`;
+
+/** What a day says about the piles of a sort (`pilesSaid` in core). */
+export const pileWords = {
+  /** Their own words for it, or where it came from. The basket is still there: some of it left. */
+  out: ({ what, from }: Pick<PilesSaid, "what" | "from">) => what || pileWords.some(from),
+  some: (from: string) => (from ? `Some things from “${from}”` : "Some things you sorted"),
+  keptToo: "You kept some of it too.",
+};
+
 export const minutesLabel = (minutes: number) =>
   `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
 
@@ -94,10 +110,12 @@ const soFar = (minutes: number) =>
 /** A spot they began and left (`startedPlaces` in core), wherever it is offered. The name is its title. */
 export const startedWords = {
   /** Over the list in the next sort. */
-  title: "Go again?",
-  line: ({ minutes }: { minutes: number }) => soFar(minutes),
-  /** Under the name, where no title over it asks. */
-  ask: ({ minutes }: { minutes: number }) => `${soFar(minutes)}. Go again?`,
+  title: "Go on with",
+  /** Under the name, where they pick an area and in its room. It asks nothing. */
+  line: ({ minutes }: { minutes: number }) =>
+    minutes < 1 ? "Started, under a minute so far" : `Started, ${soFar(minutes)}`,
+  /** The same number after "You started sorting". */
+  soFar: ({ minutes }: { minutes: number }) => `${soFar(minutes)}.`,
   finished: (name: string) => `“${name}” is finished`,
   /** Once it is off the list. */
   gone: (name: string) => `“${name}” is off this list.`,
@@ -117,8 +135,10 @@ export const sortWords = {
   ...flowWords,
   resume: {
     title: "You started sorting",
-    /** What they did there is kept either way, and the spot is offered again. */
-    body: "Go on from there, or pick another spot. This one will wait for you.",
+    /** What they did there is kept either way, and the spot is on the list where they pick one. */
+    body: "If you pick another spot, this one will wait for you.",
+    /** For one they put down while sorting: a new, short start (`sortMinutes` in core). */
+    carryOnFor: (minutes: number) => `Go on for ${minutesLabel(minutes)}`,
     carryOn: "Go on from there",
     startOver: "Pick another spot",
   },
@@ -139,29 +159,30 @@ export const sortWords = {
     size: (minutes: number, category: SortCategory) =>
       `${minutesLabel(minutes)}, ${kindInside(category)}`,
     change: "Change",
+    /** What the row says to someone who listens. */
+    changeSize: (size: string) => `Change: ${size}`,
     sizeTitle: "How long, and what kind?",
     minutesLabel: "About how long?",
     categoryLabel: "What kind of things?",
     sizeDone: "Done",
   },
-  /** For a room that isn't on their list yet. */
   guess: {
     /** Over the title: "Workbench, 10 minutes". */
     over: (name: string, minutes: number) =>
       [name, minutesLabel(minutes)].filter(Boolean).join(", "),
     title: "Guess how it will feel",
-    help: "How uncomfortable will it be? Afterward, you can see how close you were.",
+    help: "How uncomfortable will it be? You can also start without a guess.",
     ratingLabel: "Your guess",
     low: "not at all",
     high: "the most I can imagine",
     next: "Start sorting",
-    skip: "Start without a guess",
   },
   /** Up for ten minutes or more, and read from a step away. */
   sorting: {
     title: "Put each thing in a pile",
-    help: "Make three piles in the room. Start with the easiest thing you can see.",
-    /** The drawing of the three piles, for whoever can't see it. */
+    /** Before the first pile, and true in every room: a hall, a path, or a floor with no space. */
+    help: "Use three bags, or a bed or a table, and keep the floor clear to walk on. Start with the easiest thing you can see.",
+    /** What the list of the three is called, for whoever can't see it. */
     pilesLabel: "The three piles",
     timeSpoken: soFar,
     pausedAt: (minutes: number) => (minutes < 1 ? "Paused" : `Paused at ${minutesLabel(minutes)}`),
@@ -175,14 +196,14 @@ export const sortWords = {
     /** One row for all of it. */
     helpWith: {
       open: "Help with this",
-      detail: "One thing you’re stuck on, a few tips, and what to be careful with",
+      detail: "A thing you’re stuck on, tips, and what to be careful with",
       tipsTitle: "A few tips",
     },
     tips: [
       "Take from the top of a pile. Leave anything heavy, or higher than your shoulder.",
       "For each thing you keep, ask where it will live.",
       "If it’s the same kind of thing as the last one, use the same answer.",
-      "If you go around in circles on something, it’s a Maybe. Put it in that pile and move on.",
+      "If you go around in circles on something, it’s a Maybe.",
       "Feeling bad for a while is normal. It tends to rise, and then ease.",
     ],
     stuck: "I’m stuck on one thing",
@@ -200,8 +221,7 @@ export const sortWords = {
   /** One thing they can't decide about, in the middle of a sort. */
   stuck: {
     ask: "What makes it hard?",
-    askHelp: "Pick what fits best, or skip it.",
-    /** Always the first thought. */
+    /** Never further than one press away: see `keepFirst` in screens/sort/help-sheet. */
     keep: {
       title: "You can keep this",
       body: "Put it with the things that stay, and go on to the next one. Keeping it is a decision too.",
@@ -221,12 +241,11 @@ export const sortWords = {
   },
   piles: {
     title: "Which piles do you have?",
-    help: "Pick any that fit.",
   },
   notes: {
     title: "What did you notice?",
     /** Where it goes is said, because that is where they will look for it. */
-    help: "A few words for later. They’re kept with this day and with the room.",
+    help: "They’re kept with this day and with the room.",
     hardestLabel: "What was hardest?",
     hardestPlaceholder: "Such as a blue cup",
     easierLabel: "What was easier than you expected?",
@@ -236,9 +255,11 @@ export const sortWords = {
   },
   plan: {
     title: "The let-go pile",
-    help: "A pile by the door has a way of coming back in. Pick how it leaves, and when.",
-    wayLabel: "How does it leave?",
+    help: "A pile by the door has a way of coming back in.",
     whenLabel: "When?",
+    wayLabel: "How does it leave?",
+    whatLabel: "What was in it, in a word or two?",
+    whatPlaceholder: "Such as old towels",
     today: "Today",
     tomorrow: "Tomorrow",
     week: "In a week",
@@ -264,9 +285,9 @@ export const sortWords = {
       after: { title: "Say how it was", detail: "How it felt, and which piles you have" },
       notes: { title: "Write a few words about it", detail: "What was hardest, what was easier" },
     },
-    /** A box to tick. Ticked for them when they stop in the middle. */
+    /** A box to tick, on the way out. Not there after "too much": then the spot is kept anyway. */
     unfinished: "There’s more to do here",
-    unfinishedDetail: "This spot will be offered again when you sort.",
+    unfinishedDetail: "This spot will be offered again.",
     button: "Done",
   },
 };
@@ -274,18 +295,27 @@ export const sortWords = {
 /* ------------------------------------------------------------------- the finish */
 
 /** What happened, said plainly whichever way it went: the guess first, then where it got to. */
-export function howItWentLine({ predicted, peak, end, easierBy, eased }: HowItWent): string {
-  return [felt(predicted, peak, easierBy), end === null || !eased ? "" : landed(eased, end)]
+export const howItWentLine = ({ predicted, peak, end, eased }: HowItWent): string =>
+  [guessedLine(predicted, peak), end === null || !eased ? "" : landed(eased, end)]
     .filter(Boolean)
     .join(" ");
+
+/**
+ * The same for a saved sort, on any page of any day: the end of the sort, the look-back, the
+ * notebook. A hard one gets the kinder words everywhere. Blank when they never said how it was.
+ */
+export function sortFeltLine(sort: Pick<SortSession, "predicted" | "peak" | "end">): string {
+  const went = howItWent(sort);
+  return went ? howItWentLine(went) : "";
 }
 
-function felt(predicted: Rating10 | null, peak: Rating10, easierBy: number | null) {
-  if (predicted === null || easierBy === null) return `The hardest moment was ${peak}.`;
-  if (easierBy > 0)
-    return `You guessed ${predicted}. The hardest moment was ${peak}, so it was easier than you expected.`;
-  if (easierBy === 0) return `You guessed ${predicted}, and that’s what the hardest moment was.`;
-  return `You guessed ${predicted}, and it got up to ${peak}. It was harder than you expected, and that’s worth knowing.`;
+/** Their guess beside the hardest moment, for a page with room for no more than that. */
+export function guessedLine(guess: Rating10 | null, hardest: Rating10): string {
+  if (guess === null) return `The hardest moment was ${hardest}.`;
+  if (hardest < guess)
+    return `You guessed ${guess}. The hardest moment was ${hardest}, so it was easier than you expected.`;
+  if (hardest === guess) return `You guessed ${guess}, and that’s what the hardest moment was.`;
+  return `You guessed ${guess}, and it got up to ${hardest}. It was harder than you expected, and that’s worth knowing.`;
 }
 
 /** From here up, a number at the end is still a lot to feel, and the words don't call it easy. */
@@ -335,15 +365,12 @@ export function sortFinish(
   const stillHard = isStillHard(session.end);
   const body = [
     rest
-      ? "You picked one small area, you worked on it, and you stopped when you needed to. That counts the same."
+      ? "You picked one small area, you worked on it, and you stopped when you needed to."
       : session.stoppedEarly
         ? "You picked one small area, you worked on it, and you stopped when you were ready. That’s the practice."
         : "You picked one small area, and you sorted. That’s the practice.",
   ];
-  if (rest && !went)
-    body.push(
-      "Now something warm to drink, if you like. The piles can wait. If one is where someone could trip on it, move that first.",
-    );
+  if (rest && !went) body.push("Now something warm to drink, if you like. The piles can wait.");
   if (went) body.push(howItWentLine(went));
   body.push(...pileLines(session, piles, today));
   if (stillHard)
@@ -364,8 +391,7 @@ function pileLines(
   today: DateKey,
 ): string[] {
   const lines: string[] = [];
-  if (letGoPlan)
-    lines.push(`The let-go pile: ${wayPhrase[letGoPlan.way]}, ${onDay(letGoPlan.when, today)}.`);
+  if (letGoPlan) lines.push(`The let-go pile: ${leavesHow(letGoPlan, today)}.`);
   else if (piles.includes("letGo")) lines.push("The let-go pile can leave whenever suits you.");
   if (maybeBoxId)
     lines.push("The Maybe box will come up on its day. You don’t have to remember it.");

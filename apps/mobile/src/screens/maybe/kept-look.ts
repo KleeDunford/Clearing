@@ -16,7 +16,15 @@ export function useKeptLook(box: MaybeBox, today: DateKey) {
   const [look, setLook] = useState<MaybeLook>(() => {
     const until = maybeRevisitDate(today);
     const kept = maybeLookAt(store.getData(), box.id);
-    if (kept) return canAskOn(kept.until, today) ? kept : { ...kept, until };
+    if (kept) {
+      const { plan } = kept;
+      return {
+        ...kept,
+        until: canAskOn(kept.until, today) ? kept.until : until,
+        // Picked on an earlier day and never saved: a box can't leave yesterday.
+        plan: plan && plan.when < today ? { ...plan, when: today } : plan,
+      };
+    }
     return { step: "needed", needed: null, next: null, until, note: box.note };
   });
   const latest = useRef({ look, changed: false, keeps: true });

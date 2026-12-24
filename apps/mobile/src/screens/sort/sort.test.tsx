@@ -1,11 +1,12 @@
-import { list, sortedFor, startedPlaces } from "@clearing/core";
+import { list, newSortDraft, sortedInAll, startedPlaces } from "@clearing/core";
 import type { SortDraft } from "@clearing/core";
 import { kitWords } from "@clearing/content/kit";
-import { reframeWords } from "@clearing/content/reframes";
+import { beliefLabels, reframeWords } from "@clearing/content/reframes";
 import { roomWords } from "@clearing/content/rooms";
 import { safetyWords } from "@clearing/content/safety";
-import { sortWords, startedWords } from "@clearing/content/sort";
+import { pileLabels, sortWords, startedWords } from "@clearing/content/sort";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 import { store } from "@/data";
 import { fillGlass } from "@/testing/glass";
 import { SortScreen } from "./index";
@@ -83,7 +84,8 @@ it("saves what they said, with the plan and the box, in one record", async () =>
   // How it leaves is theirs to say.
   await press(words.plan.next);
   screen.getByText(words.plan.missing);
-  await press("Donate it");
+  await press("Post it for free, or put it out with a sign");
+  await fireEvent.changeText(screen.getByLabelText(words.plan.whatLabel), "Two torn towels");
   await press(words.plan.next);
   await press(words.maybe.next);
   screen.getByText("That’s enough for today");
@@ -106,7 +108,9 @@ it("saves what they said, with the plan and the box, in one record", async () =>
     peak: 5,
     end: 2,
     hardest: "The blue bowl",
-    letGoPlan: { way: "donate", done: false },
+    letGoPlan: { way: "putOut", done: false },
+    letGoWhat: "Two torn towels",
+    piles: ["letGo", "maybe"],
     unfinished: false,
   });
   expect(saved!.reframeHelped).toBeTruthy();
@@ -129,7 +133,7 @@ it('makes no box after "No box this time", however they go on from there', async
   expect(sorts()).toMatchObject([{ maybeBoxId: null }]);
 });
 
-it("goes from too much straight to the end, asks nothing, and offers the spot again", async () => {
+it("goes from too much straight to the end, asks nothing, and keeps the spot where they pick one", async () => {
   const shown = await render(<SortScreen />);
   await startSorting(6);
   minutes(3);
@@ -137,8 +141,12 @@ it("goes from too much straight to the end, asks nothing, and offers the spot ag
   await press(words.sorting.tooMuch.stop);
   screen.getByText("That’s enough for today");
   screen.getByText(/something warm to drink/);
+  // There is nothing to decide about the spot, and nothing on Today brings it up.
+  expect(screen.queryByText(words.done.unfinished)).toBeNull();
   await press(words.done.button);
-  expect(sorts()).toMatchObject([{ unfinished: true, peak: null, actualSeconds: 180 }]);
+  expect(sorts()).toMatchObject([
+    { unfinished: true, leaveAlone: "tooMuch", peak: null, actualSeconds: 180 },
+  ]);
   await shown.unmount();
 
   mockParams = {};
@@ -146,8 +154,9 @@ it("goes from too much straight to the end, asks nothing, and offers the spot ag
   screen.getByText(startedWords.title);
   await press("Kitchen drawer");
   screen.getByText(words.guess.title);
-  await press(words.guess.skip);
-  expect(draft()).toMatchObject({ area: "Kitchen drawer", predicted: null });
+  // One button, with a guess or without.
+  await press(words.guess.next);
+  expect(draft()).toMatchObject({ area: "Kitchen drawer", predicted: null, minutes: 2 });
 });
 
 it("takes a spot off the list when they say it is finished, with a way back", async () => {
@@ -184,14 +193,70 @@ it("lets the end of the time be noticed once, and only as it goes by", async () 
     minutes(5);
     await act(() => jest.advanceTimersByTime(5000));
     expect(mockChime).toHaveBeenCalledTimes(1);
+    // Coming back is a fresh start: the clock is new, and it is two minutes.
     await shown.unmount();
+    minutes(60 * 24 * 8);
     await render(<SortScreen />);
-    await press(words.resume.carryOn);
-    screen.getByText(words.sorting.timeReached.title(planned));
-    expect(mockChime).toHaveBeenCalledTimes(1);
+    screen.getByText(words.sorting.timeSpoken(planned + 5));
+    await press(words.resume.carryOnFor(2));
+    screen.getByText(words.sorting.title);
+    screen.getByText(words.sorting.timeSpoken(0));
+    minutes(2);
+    await act(() => jest.advanceTimersByTime(5000));
+    screen.getByText(words.sorting.timeReached.title(2));
+    expect(mockChime).toHaveBeenCalledTimes(2);
   } finally {
     jest.useRealTimers();
   }
+});
+
+it("has the piles as the page, and both buttons are quiet until the time is up", async () => {
+  jest.useFakeTimers();
+  try {
+    await render(<SortScreen />);
+    await startSorting(4);
+    for (const { label, detail } of Object.values(pileLabels)) {
+      screen.getByText(label);
+      screen.getByText(detail!);
+    }
+    // White words are on the solid one.
+    const look = () => StyleSheet.flatten(screen.getByText(words.sorting.done).props.style);
+    const quiet = look().color;
+    minutes(draft().minutes);
+    await act(() => jest.advanceTimersByTime(5000));
+    expect(look().color).not.toBe(quiet);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it("answers the reason first when it would be a waste, with keeping it one press away", async () => {
+  await render(<SortScreen />);
+  await startSorting(4);
+  const stuckOn = async (belief: keyof typeof beliefLabels) => {
+    await press(words.sorting.helpWith.open);
+    await press(words.sorting.stuck);
+    await press(beliefLabels[belief].label);
+  };
+  await stuckOn("memory");
+  screen.getByText(words.stuck.keep.title);
+  await press(reframeWords.keep);
+  await stuckOn("responsibility");
+  expect(screen.queryByText(words.stuck.keep.title)).toBeNull();
+  await press(reframeWords.another);
+  screen.getByText(words.stuck.keep.title);
+  await press(reframeWords.another);
+  await press(reframeWords.keep);
+  screen.getByText(words.sorting.title);
+});
+
+it("says what the row with the length does, to someone who listens", async () => {
+  await render(<SortScreen />);
+  const { minutes: picked } = newSortDraft(store.getData(), mockNow, "x");
+  await fireEvent.press(
+    screen.getByLabelText(new RegExp(`^${words.area.changeSize(`${picked} minutes`)}`)),
+  );
+  screen.getByText(words.area.sizeTitle);
 });
 
 it("adds a room that isn't on the list yet, without leaving the page", async () => {
@@ -214,11 +279,12 @@ it("keeps their place when the screen goes away, and doesn't count the time they
   minutes(40);
   const second = await render(<SortScreen />);
   screen.getByText("Kitchen drawer");
-  await press(words.resume.carryOn);
+  screen.getByText(words.sorting.timeSpoken(3));
+  await press(words.resume.carryOnFor(2));
   minutes(2);
   await fireEvent.press(screen.getByLabelText("Close"));
   await press(words.close.keep);
-  expect(sortedFor(draft().timer, mockNow)).toBe(5 * 60_000);
+  expect(sortedInAll(draft(), mockNow)).toBe(5 * 60_000);
   expect(mockRouter.back).toHaveBeenCalled();
   await second.unmount();
 

@@ -127,7 +127,10 @@ export function newSortDraft(
   return before ? sortAgain(data, draft, before) : draft;
 }
 
-/** Goes on in a spot they have sorted before. Everything about it is known, so the guess is next. */
+/**
+ * Goes on in a spot they have sorted before. Everything about it is known, so the guess is next. It
+ * is two minutes, like every other way of coming back to a sort. One step back they can change it.
+ */
 export function sortAgain(
   data: Data,
   draft: SortDraft,
@@ -138,6 +141,7 @@ export function sortAgain(
     area,
     roomId: roomId && data.rooms[roomId] ? roomId : null,
     category,
+    minutes: FIRST_TRY_MINUTES,
     trail: ["area", "guess"],
   };
 }

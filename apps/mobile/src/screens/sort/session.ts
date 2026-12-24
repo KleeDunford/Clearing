@@ -14,6 +14,8 @@ export interface StepProps {
   edit: (patch: Partial<SortDraft>) => void;
   /** Goes to another step with one of core's moves, and keeps the place. */
   move: (to: (draft: SortDraft, at: Ms) => SortDraft) => void;
+  /** The time they picked has gone by while they sort. They can go on for as long as they like. */
+  reached: boolean;
   /** What the session brought to the clearing. Empty until it is saved. */
   reward: string;
   /** Closes it from the last page, with whatever was changed there. */
@@ -106,7 +108,7 @@ export function useSortSession(first: SortDraft, onLeave: () => void) {
       move,
       reward,
       leave: close,
-    } as StepProps,
+    } satisfies Omit<StepProps, "reached"> as Omit<StepProps, "reached">,
     /** False when there is nothing to lose by closing. */
     asksBeforeClosing: () => !saved && hasBegun(draft, first),
     close,

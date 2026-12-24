@@ -3,8 +3,7 @@
  * same box again goes on where they were, with every word still there. One is kept for each box.
  */
 import { draftOf, dropDraft, keepDraft } from "../data";
-import type { Change, Data, DateKey, Id, Ms } from "../types";
-import type { WayOut } from "../types";
+import type { Change, Data, DateKey, Id, Ms, WayOut } from "../types";
 import type { MaybeAnswer } from ".";
 
 export interface MaybeLook {

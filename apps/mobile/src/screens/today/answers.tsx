@@ -1,6 +1,6 @@
 import { today as words } from "@clearing/content/today";
 import {
-  answerLetGo,
+  answerLeaving,
   answerSafety,
   closeLater,
   doSafetyStep,
@@ -9,7 +9,7 @@ import {
   safetyNotToday,
   safetyOf,
   sayWhereItIs,
-  undoLetGo,
+  undoLeaving,
   undoSafetyStep,
   unsayWhereItIs,
   patchMain,
@@ -78,13 +78,14 @@ export const isAsked = (action: TodayAction): action is Asked =>
 function answersTo(action: Asked, data: Data): Answer[] {
   switch (action.kind) {
     case "letGo": {
-      const { sortId } = action;
-      const before = data.sorts[sortId]?.letGoPlan ?? null;
+      const { from, id } = action;
+      const ref = { from, id };
+      const before = (from === "sort" ? data.sorts : data.maybeBoxes)[id]?.letGoPlan ?? null;
       return (["left", "tomorrow", "kept"] as const).map((answer) => ({
         label: words.letGo[answer],
         said: words.letGo.said[answer],
-        rule: (d, at) => answerLetGo(d, sortId, answer, at),
-        undo: (d, at) => undoLetGo(d, sortId, before, at),
+        rule: (d, at) => answerLeaving(d, ref, answer, at),
+        undo: (d, at) => undoLeaving(d, ref, before, at),
       }));
     }
     case "endedUp":

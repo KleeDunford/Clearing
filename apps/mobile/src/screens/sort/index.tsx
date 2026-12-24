@@ -1,14 +1,14 @@
 import {
   draftOf,
-  isCounting,
   MINUTE_MS,
   newSortDraft,
   putDownSort,
   sortBack,
+  sortMinutes,
   sortProgress,
   sortResume,
   sortStep,
-  stopTimer,
+  timerNow,
 } from "@clearing/core";
 import type { SortDraft, SortStep } from "@clearing/core";
 import { placeName, sortWords } from "@clearing/content/sort";
@@ -68,7 +68,7 @@ export function SortScreen() {
   const [kept] = useState(keptSession);
   // Still counting means the phone closed the app while they were sorting: straight back to it.
   const [draft, setDraft] = useState(() =>
-    !kept ? fresh() : isCounting(kept.timer, now()) ? kept : null,
+    !kept ? fresh() : kept.timer.startedAt !== null ? kept : null,
   );
 
   return (
@@ -93,8 +93,7 @@ export function SortScreen() {
 function keptSession(): SortDraft | null {
   const data = store.getData();
   const draft = draftOf<SortDraft>(data, "sort");
-  if (!draft || isCounting(draft.timer, now())) return draft;
-  return { ...draft, timer: stopTimer(draft.timer, data.drafts.sort!.updatedAt) };
+  return draft && { ...draft, timer: timerNow(draft.timer, data.drafts.sort!.updatedAt, now()) };
 }
 
 /** `home` is where closing it leads after a reload, when there is nothing to go back to. */
@@ -108,14 +107,16 @@ function Session({ first, home }: { first: SortDraft; home: Href }) {
   const session = useSortSession(first, leave);
   const [closing, setClosing] = useState(false);
   const { draft, move } = session.step;
+  const minutes = sortMinutes(draft);
   const step = sortStep(draft);
   const { Body, buttons } = STEPS[step];
 
   const sorted = useSorted(draft.timer);
   useScreenOn(draft.timer.startedAt !== null);
-  const reached = step === "sorting" && sorted >= draft.minutes * MINUTE_MS;
+  const reached = step === "sorting" && sorted >= minutes * MINUTE_MS;
+  const props: StepProps = { ...session.step, reached };
   const { title: ended, help: orGoOn } = sortWords.sorting.timeReached;
-  useTimeUp(reached, `${ended(draft.minutes)}. ${orGoOn}`);
+  useTimeUp(reached, `${ended(minutes)}. ${orGoOn}`);
 
   const name = placeName(draft, store.getData().rooms[draft.roomId ?? ""]?.name);
   const over =
@@ -128,7 +129,7 @@ function Session({ first, home }: { first: SortDraft; home: Href }) {
     step === "done"
       ? { title: finishOf(draft, today).title }
       : reached
-        ? { title: ended(draft.minutes), help: orGoOn }
+        ? { title: ended(minutes), help: orGoOn }
         : sortWords[step];
 
   return (
@@ -142,9 +143,9 @@ function Session({ first, home }: { first: SortDraft; home: Href }) {
         over={over}
         title={heading.title}
         help={heading.help}
-        {...buttons(session.step)}
+        {...buttons(props)}
       >
-        <Body {...session.step} />
+        <Body {...props} />
       </Flow>
       <LeaveSheet
         open={closing}

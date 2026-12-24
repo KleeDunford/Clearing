@@ -74,6 +74,9 @@ export function undoMaybeNotToday(data: Data, before: MaybeBox, now: Ms): Change
   return [put("maybeBoxes", { ...rest, ...(notToday ? { notToday } : null), updatedAt: now })];
 }
 
+/** They decided to let it go, and it is still at home: see sort/leaving. */
+export const isLeavingBox = ({ letGoPlan }: MaybeBox): boolean => !!letGoPlan && !letGoPlan.done;
+
 /** Boxes still waiting, the next to come up first. */
 export function openMaybeBoxes(data: Data): MaybeBox[] {
   return list(data, "maybeBoxes")

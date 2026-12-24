@@ -7,6 +7,7 @@ import type { Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Line, Lines, List, More, Section, T, Written } from "@/components";
 import { useData } from "@/data";
+import { now } from "@/services/clock";
 import { space, useTheme } from "@/theme";
 import { useDay } from "./dates";
 
@@ -16,7 +17,7 @@ const SHOWN = 3;
 export function SortingHere({ room }: { room: Room }) {
   const router = useRouter();
   const words = roomWords.room.sorting;
-  const started = startedPlaces(useData(), room.id).slice(0, SHOWN);
+  const started = startedPlaces(useData(), room.id, now()).slice(0, SHOWN);
   return (
     <Section title={words.title}>
       <Lines label={words.title}>
@@ -24,7 +25,7 @@ export function SortingHere({ room }: { room: Room }) {
           <Line
             key={place.route}
             title={place.area || words.noName}
-            detail={startedWords.ask(place)}
+            detail={startedWords.line(place)}
             onPress={() => router.push(place.route as Href)}
           />
         ))}
