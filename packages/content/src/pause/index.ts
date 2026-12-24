@@ -463,10 +463,11 @@ export const waitingWords = {
   youSaid: "What you said",
   noSpot: "You said there’s no empty spot for it yet.",
   ask: "Do you still want it?",
-  left: "No, I’ll leave it",
-  took: "Yes, I’ll get it",
+  /** The same on Today, where two of them stand side by side. */
+  left: "No, leave it",
+  took: "Yes, get it",
   /** For a thing in an online store. */
-  online: { left: "No, I won’t buy it", took: "Yes, I’ll buy it" },
+  online: { left: "No, don’t buy it", took: "Yes, buy it" },
   /** Offered where a thing may be somebody else's by now. */
   gone: "It’s gone already",
   /** Beside every answer, for all that waits. */
@@ -474,7 +475,7 @@ export const waitingWords = {
   undo: "Change my answer",
   /** Said once, after they decide. */
   done: {
-    left: "You gave it time, and you’re leaving it.",
+    left: "You gave it time, and it stays where it is.",
     took: "You gave it time, and you still want it.",
     gone: "Then there’s nothing left to decide.",
     longer: (date: DateKey, from: number | null | undefined, today: DateKey) =>

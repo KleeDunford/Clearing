@@ -239,7 +239,7 @@ it("keeps a thought in their own words, and shows it early the next time", async
     "I still have the day",
   );
   await press(reframeWords.save);
-  screen.getByText(reframeWords.saved);
+  screen.getByText(reframeWords.written.title);
   // Done never saves the same words twice.
   await press(kitWords.next);
   await press(goes.choices.notNow.label);

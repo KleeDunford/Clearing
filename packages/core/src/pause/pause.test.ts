@@ -407,6 +407,12 @@ test("tomorrow is suggested only where the thing will still be there", () => {
   }
   expect(days("post")).toContain("week");
   expect(days("curbside")).not.toContain("week");
+  // Late at night tomorrow is the first day there is.
+  const late = new Date("2027-01-05T23:30:00").getTime();
+  expect(at("curbside", late)).toMatchObject({
+    suggested: "tomorrow",
+    days: [{ day: "tomorrow" }],
+  });
 });
 
 test("later today is this evening, never the minute after, and not at bedtime", () => {

@@ -48,7 +48,7 @@ export function laterToday(data: Data, now: Ms): Ms | null {
 
 /**
  * The days to offer for a thing in this place, and the one to suggest. Where it may be gone by then
- * none is suggested, and there is "later today" as well while the day still has an evening in it.
+ * there is "later today" as well, while the day still has an evening in it, and none is suggested.
  */
 export function waitingAt(
   data: Data,
@@ -64,7 +64,7 @@ export function waitingAt(
       ? []
       : [{ day: "week" as const, waitUntil: addDays(today, 7), waitFrom: null }]),
   ];
-  return { days, suggested: mayBeGone(place) ? null : "tomorrow" };
+  return { days, suggested: tonight ? null : "tomorrow" };
 }
 
 /** Today will do: it is then on Today until they decide. */

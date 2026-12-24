@@ -219,7 +219,7 @@ export const today = {
       case "endedUp":
         return {
           title: action.item ? `Where did “${action.item}” end up?` : "Where did it end up?",
-          detail: "There was no empty spot for it when it came home.",
+          detail: "There was no empty spot for it.",
           button: "",
         };
       case "questions":
@@ -264,10 +264,10 @@ export const today = {
 
   /** The answers to "do you still want it?". It is a name on the thing until they say. */
   waiting: {
-    left: "No, leave it",
-    took: "Yes, get it",
+    left: waitingWords.left,
+    took: waitingWords.took,
     /** For a thing in an online store. */
-    online: { left: "No, don’t buy it", took: "Yes, buy it" },
+    online: waitingWords.online,
     notToday: "Not today",
     gone: waitingWords.gone,
     said: {
