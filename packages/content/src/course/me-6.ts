@@ -7,8 +7,7 @@ export const me6: CourseDay = {
   title: "Thinking it through",
   summary: "Look again at the thought that keeps a thing where it is.",
   minutes: 6,
-  closing:
-    "You have a few new ways to look at a thought that has you stuck. None of them decides for you.",
+  closing: "You have a few new ways to look at a thought that has you stuck.",
   required: false,
   habit: null,
   cards: [
@@ -16,7 +15,7 @@ export const me6: CourseDay = {
       id: "me-6-c1",
       kind: "insight",
       title: "It might be a guess",
-      spot: "calendar",
+      spot: "page",
       blocks: [
         {
           type: "text",
@@ -24,9 +23,8 @@ export const me6: CourseDay = {
         },
         {
           type: "text",
-          text: "It’s a guess about the future, and it could be right. You don’t have to argue with it. Noticing that it’s a guess is a good place to start.",
+          text: "It’s a guess about the future, and it could be right. You don’t have to argue with it. Here are a few that come up often.",
         },
-        { type: "text", text: "Here are a few that come up often. Some will be yours." },
       ],
       button: "Continue",
       evidence: ["F7", "F10", "F22"],
@@ -45,24 +43,23 @@ export const me6: CourseDay = {
             {
               value: "often",
               label: "Yes, more than once",
-              reply: "Then it’s earning its place, and you can stop wondering about it.",
+              reply: "Then it’s earning its place.",
             },
             {
               value: "once",
               label: "Once",
-              reply:
-                "Once counts for something. Is that worth the spot it takes up? You’re the one who knows.",
+              reply: "Is that worth the spot it takes up? You’re the one who knows.",
             },
             {
               value: "notYet",
               label: "Not so far",
               reply:
-                "It still might. Suppose it did, and the thing was gone. What would you use? Could you borrow one?",
+                "It still might. If it did, and the thing was gone, what would you use? Could you borrow one?",
             },
             {
               value: "forgot",
               label: "I’d forgotten I had it",
-              reply: "Then you’ve been getting by without it, which is worth knowing.",
+              reply: "Then you’ve been getting by without it.",
             },
           ],
         },
@@ -82,13 +79,13 @@ export const me6: CourseDay = {
         },
         {
           type: "text",
-          text: "Try a photo and one sentence. “Dad’s blue bowl. He made terrible pancakes in it.” Your notebook in Clearing has a place for both.",
+          text: "Try a photo and one sentence. “Dad’s blue bowl. He made terrible pancakes in it.” If the thing is gone already, the sentence is enough.",
         },
         {
           type: "text",
-          text: "Then see if you still want the thing as well. Keeping it and the photo is fine.",
+          text: "Then see if you still want the thing as well. Keeping both is fine.",
         },
-        { type: "tool", route: "/notebook", label: "Open my notebook" },
+        { type: "tool", route: "/notebook/memories?entry=new", label: "Write a memory down" },
       ],
       button: "Continue",
       evidence: ["F7"],
@@ -101,7 +98,7 @@ export const me6: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Not wanting to waste things is a good way to be. It’s worth asking what the waste is, though.",
+          text: "Not wanting to waste things is a good way to be.",
         },
         {
           type: "text",
@@ -123,7 +120,7 @@ export const me6: CourseDay = {
         },
         {
           type: "text",
-          text: "It works the other way too. “If I let one go, I’ll have to let them all go.” That’s a lot to hang on one coffee mug. You’d be deciding about the mug. The next thing gets its own decision, on another day if you like.",
+          text: "It works the other way too. “If I let one go, I’ll have to let them all go.” That’s a lot to hang on one coffee mug. You’d be deciding about the mug.",
         },
       ],
       button: "Continue",
@@ -154,18 +151,18 @@ export const me6: CourseDay = {
       id: "me-6-c7",
       kind: "practice",
       title: "Say it your way",
-      spot: "page",
+      spot: "notebook",
       blocks: [
         {
           type: "text",
-          text: "The thought that helps you most may be one of your own. If one came to you today, write it down in your own words.",
+          text: "The thought that helps most may be one of your own.",
         },
         {
           type: "write",
           id: "own-thought",
           label: "A thought that helps me",
           again: "You wrote this one. Does it still help?",
-          help: "Clearing keeps it with the others, so you can find it when you’re stuck.",
+          help: "It comes up when you’re stuck.",
           placeholder: "I can miss it and still like having the shelf.",
           savesTo: "ownWords.reframe",
         },
@@ -177,17 +174,13 @@ export const me6: CourseDay = {
       id: "me-6-c8",
       kind: "practice",
       title: "Today",
-      spot: "notebook",
+      spot: "hands",
       blocks: [
         {
           type: "text",
-          text: "Clearing has more thoughts like these, sorted by what makes a thing hard to let go. It may feel like part of you, or hold a memory. You may want the choice to be yours, or hate to see it wasted.",
+          text: "Pick one thing you’ve been stuck on. Clearing has more thoughts like these, sorted by what makes a thing hard to let go. You don’t have to agree with any of them.",
         },
-        {
-          type: "text",
-          text: "Pick one thing you’ve been stuck on and find a thought that fits. You don’t have to agree with it.",
-        },
-        { type: "tool", route: "/reframes", label: "Find a thought that fits" },
+        { type: "tool", route: "/reframes", label: "I’m stuck on one thing" },
       ],
       button: "Finish",
       evidence: ["F7"],

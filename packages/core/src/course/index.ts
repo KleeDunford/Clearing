@@ -1,24 +1,20 @@
 /**
- * Course progress: which lesson to suggest today, why that one, and saving what was answered in it.
+ * Saving a lesson, and copying what was answered in it to where the rest of the app reads it. Which
+ * lesson comes next, and why, is in ./next.
  *
- * Any lesson can be read at any time. One a day is suggested, for the habit the person is on, and a
- * gap costs nothing: the next one waits where it was. Core never imports the course itself, so
- * callers pass the days in; `CourseDay` from the content package fits `Lesson` as it is.
+ * Core never imports the course itself, so callers pass the days in; `CourseDay` from the content
+ * package fits `Lesson` as it is.
  */
 import { applyChanges, makeId, patchMain, profileOf, put, remove, settingsOf } from "../data";
-import { habitInFocus, roadmapOf } from "../roadmap/habits";
-import type { RoadmapReason } from "../roadmap/habits";
 import { activeRooms, addRoom, editRoom, ratingsOf, roomInFocus, ROOM_KINDS } from "../rooms";
 import { sayInLesson } from "../safety";
 import { visitKey } from "../share/visit";
-import { journalDateFor } from "../time";
 import type {
   Audience,
   Belief,
   Change,
   CourseProgress,
   Data,
-  DateKey,
   HabitKey,
   Id,
   Ms,
@@ -28,6 +24,8 @@ import type {
   RoomKind,
   Route,
 } from "../types";
+
+export * from "./next";
 
 /** The parts of a course card these rules read. */
 export interface LessonBlock {
@@ -44,128 +42,6 @@ export interface Lesson {
   cards: readonly { id: string; blocks: readonly LessonBlock[] }[];
 }
 export type LessonAnswers = CourseProgress["answers"];
-
-/**
- * Where a lesson stands. None of these closes it. `open` is the one suggested today, `tomorrow` the
- * next one when a lesson was finished today, and `later` any other that hasn't been read.
- */
-export type LessonStatus = "done" | "inProgress" | "open" | "tomorrow" | "later";
-
-/** Why a lesson is suggested. The words are in content/learn. */
-export type LessonReason =
-  /** Everyone starts with this one. */
-  | { kind: "first" }
-  /** They stopped partway. */
-  | { kind: "started" }
-  /** It teaches the habit they are on, or one they said something about. */
-  | { kind: "habit"; habit: HabitKey; said: RoadmapReason }
-  /** They said things come in free, or found. */
-  | { kind: "comesIn" }
-  | { kind: "next" };
-
-/** What nobody has to pay for comes in without a decision, so that lesson can't wait (F4). */
-const NO_PRICE: readonly Route[] = ["free", "found"];
-
-const finished = (data: Data, day: Lesson) => Boolean(data.course[day.id]?.completedAt);
-const comesInFree = (data: Data) => profileOf(data).acquires.some((r) => NO_PRICE.includes(r));
-
-/** The one they stopped in, as long as they haven't finished another since. */
-function stoppedIn<D extends Lesson>(data: Data, mine: readonly D[]): D | undefined {
-  const since = Math.max(0, ...mine.map((d) => data.course[d.id]?.completedAt ?? 0));
-  const at = (d: D) => data.course[d.id]!.updatedAt;
-  return mine
-    .filter((d) => data.course[d.id] && !finished(data, d) && at(d) > since)
-    .sort((a, b) => at(b) - at(a))[0];
-}
-
-/**
- * The lessons in the order they were finished, then the one they stopped in, then the order to
- * suggest the rest: the first lesson, the one for the habit they are on, the one about bringing
- * less in if things come in free, and then as numbered. So a roadmap that changes halfway moves
- * only what is still ahead.
- */
-export function courseOrder<D extends Lesson>(
-  data: Data,
-  days: readonly D[],
-  audience: Audience,
-): D[] {
-  const mine = days.filter((d) => d.audience === audience).sort((a, b) => a.number - b.number);
-  const doneAt = (d: D) => data.course[d.id]?.completedAt ?? 0;
-  const done = mine
-    .filter((d) => finished(data, d))
-    .sort((a, b) => doneAt(a) - doneAt(b) || a.number - b.number);
-
-  const stopped = stoppedIn(data, mine);
-  const teaches = (habit: HabitKey | null) =>
-    mine.find((d) => d.habit !== null && d.habit === habit);
-  const focus = audience === "me" ? teaches(habitInFocus(data)) : undefined;
-  const free = audience === "me" && comesInFree(data) ? teaches("pause") : undefined;
-  const rank = (d: D) => {
-    if (d === stopped) return 0;
-    if (d.number === 1) return 1;
-    return d === focus ? 2 : d === free ? 3 : 4;
-  };
-  const ahead = mine
-    .filter((d) => !finished(data, d))
-    .sort((a, b) => rank(a) - rank(b) || a.number - b.number);
-  return [...done, ...ahead];
-}
-
-const finishedOn = (data: Data, days: readonly Lesson[], today: DateKey) =>
-  days.some((d) => {
-    const at = data.course[d.id]?.completedAt;
-    return at ? journalDateFor(at) === today : false;
-  });
-
-export function dayStatus(
-  data: Data,
-  days: readonly Lesson[],
-  audience: Audience,
-  dayId: Id,
-  today: DateKey,
-): LessonStatus {
-  const progress = data.course[dayId];
-  if (progress) return progress.completedAt ? "done" : "inProgress";
-  if (nextLesson(data, days, audience)?.day.id !== dayId) return "later";
-  const mine = days.filter((d) => d.audience === audience);
-  return finishedOn(data, mine, today) ? "tomorrow" : "open";
-}
-
-/** The next lesson to suggest and why, whichever day that is for. Null when all are read. */
-export function nextLesson<D extends Lesson>(
-  data: Data,
-  days: readonly D[],
-  audience: Audience,
-): { day: D; reason: LessonReason } | null {
-  const day = courseOrder(data, days, audience).find((d) => !finished(data, d));
-  return day ? { day, reason: reasonFor(data, day) } : null;
-}
-
-function reasonFor(data: Data, day: Lesson): LessonReason {
-  if (data.course[day.id]) return { kind: "started" };
-  if (day.number === 1) return { kind: "first" };
-  if (day.audience !== "me" || day.habit === null) return { kind: "next" };
-  const said = roadmapOf(data).find((step) => step.habit === day.habit)?.reason ?? "next";
-  if (said === "next" && day.habit === "pause" && comesInFree(data)) return { kind: "comesIn" };
-  if (said !== "next" || day.habit === habitInFocus(data))
-    return { kind: "habit", habit: day.habit, said };
-  return { kind: "next" };
-}
-
-/** The lesson to suggest now, or null when one was finished today or all of them are read. */
-export function currentLesson<D extends Lesson>(
-  data: Data,
-  days: readonly D[],
-  audience: Audience,
-  today: DateKey,
-): { day: D; status: "open" | "inProgress"; reason: LessonReason } | null {
-  const next = nextLesson(data, days, audience);
-  if (!next) return null;
-  const mine = days.filter((d) => d.audience === audience);
-  // One a day is enough to suggest, unless they went on to another by themselves.
-  if (finishedOn(data, mine, today) && stoppedIn(data, mine) !== next.day) return null;
-  return { ...next, status: data.course[next.day.id] ? "inProgress" : "open" };
-}
 
 /* ------------------------------------------------------------------ saving */
 

@@ -6,9 +6,9 @@ export const me2: CourseDay = {
   audience: "me",
   number: 2,
   title: "What the room is for",
-  summary: "Name what you want the room for, and pick the room to start with.",
+  summary: "Say what you’d like a room for.",
   minutes: 6,
-  closing: "You started with what you want the room for. The rest can lean on that.",
+  closing: "You started with what you want the room for.",
   required: false,
   habit: null,
   cards: [
@@ -20,15 +20,11 @@ export const me2: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Most advice about things starts with the things. This starts with you, and what you’d like your home to let you do.",
+          text: "Most advice starts with the things. This starts with you, and what you’d like to be able to do at home.",
         },
         {
           type: "text",
           text: "It doesn’t have to be grand. Making soup. Fixing a chair at your own bench. Answering the door without a plan.",
-        },
-        {
-          type: "text",
-          text: "Programs that help people with this tend to begin here too, before any sorting.",
         },
       ],
       button: "Continue",
@@ -49,7 +45,7 @@ export const me2: CourseDay = {
           id: "why",
           label: "What are you doing in there?",
           again: "You’ve said what you’d like. Still this one?",
-          help: "A few words is plenty. Clearing can show you this when you’re stuck on a thing. You can come back and change it.",
+          help: "Clearing can show you this while you decide about a thing.",
           placeholder: "Coffee at the table, with the radio on",
           savesTo: "profile.why",
         },
@@ -65,7 +61,7 @@ export const me2: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "You can want the room and want to keep the things, and mean both. That’s very common. It doesn’t mean you aren’t trying.",
+          text: "You can want the room and want to keep the things, and mean both. That’s very common.",
         },
         {
           type: "example",
@@ -83,14 +79,13 @@ export const me2: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Write down a few reasons for each. The second list is as real as the first, and nobody is going to argue with it.",
+          text: "Write one or two reasons for each. The second list is as real as the first, and nobody is going to argue with it.",
         },
         {
           type: "twoSides",
           id: "both-sides",
           left: "Reasons to make more room",
           right: "Reasons to leave things as they are",
-          help: "One or two on each side is enough.",
         },
       ],
       button: "Continue",
@@ -110,31 +105,29 @@ export const me2: CourseDay = {
         {
           type: "pick",
           id: "loudest",
-          question: "Which is loudest for you right now?",
+          question: "Which of these is loudest right now?",
           options: [
             {
               value: "upsetting",
               label: "Sorting upsets me",
-              reply:
-                "Then start with things you have no feelings about, a few minutes at a time. You can stop whenever you want to.",
+              reply: "Then start with things you have no feelings about, a few minutes at a time.",
             },
             {
               value: "tired",
               label: "I’m worn out",
               reply:
-                "Then small is the right size. A look-back on a day when nothing got done still counts in full.",
+                "Then small is the right size. Some days that’s the look-back, and nothing else.",
             },
             {
               value: "need",
               label: "I might need these things",
               reply:
-                "Then nothing has to leave on a guess. “Not sure yet” is an answer here, and it gets its own box with a date on it.",
+                "Then nothing has to leave on a guess. What you’re not sure about can go in a box with a date on it.",
             },
             {
               value: "told",
               label: "I’m tired of being told",
-              reply:
-                "Fair enough. Nobody here is going to tell you. You decide what stays, today and later.",
+              reply: "Fair enough. Nobody here is going to tell you.",
             },
             {
               value: "other",
@@ -154,7 +147,7 @@ export const me2: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "You don’t need a plan for the whole place. Think of the room where a little space would change your day the most.",
+          text: "Think of the room where a small change would help your day the most.",
         },
         {
           type: "text",
@@ -205,15 +198,13 @@ export const me2: CourseDay = {
           id: "purpose",
           label: "What would you like to do in there?",
           again: "You’ve said what it’s for. Still this one?",
-          help: "Plain words are best. “Sleep in the bed.” “Cook at the stove.”",
           savesTo: "room.purpose",
         },
         {
           type: "text",
           unless: "room",
-          text: "When you know which room it is, add it and say what it’s for, in plain words. “Sleep in the bed.” “Cook at the stove.”",
+          text: "When you know which room it is, add it and say what it’s for, such as “Sleep in the bed” or “Cook at the stove”.",
         },
-        { type: "text", text: "That’s all for today. Nothing has to move." },
         { type: "tool", when: "room", route: "/room/mine", label: "Open my room" },
         { type: "tool", unless: "room", route: "/room/new", label: "Add a room" },
       ],

@@ -1,8 +1,8 @@
 import type { CardBlock, CourseCard, ToolRoute } from "@clearing/content/course";
 import type { LessonAnswers, Rating10 } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
-import { Button, HelpLink, RatingTen, T } from "@/components";
-import type { IconName } from "@/components";
+import { HelpLink, Line, Lines, RatingTen, T } from "@/components";
+import type { SpotName } from "@/components/art";
 import { gap } from "@/theme";
 import type { Answer, Block } from "./answers";
 import { Pick } from "./blocks/pick";
@@ -47,7 +47,8 @@ export function LessonCard({
   onTool: (route: ToolRoute) => void;
   game: SortGame | null;
 }) {
-  return blocks.map((block) => {
+  const links = blocks.filter((block) => block.type === "tool");
+  const cards = blocks.map((block) => {
     // A block that comes or goes while the card is up leaves the others as they are.
     const key = card.blocks.indexOf(block);
     switch (block.type) {
@@ -97,9 +98,15 @@ export function LessonCard({
       case "sortGame":
         return game && <SortGameTable key={key} game={game} />;
       case "tool":
-        return <ToolLink key={key} block={block} onTool={onTool} />;
+        return null;
     }
   });
+  return (
+    <>
+      {cards}
+      {links.length ? <Links links={links} onTool={onTool} /> : null}
+    </>
+  );
 }
 
 function Rate({
@@ -125,21 +132,34 @@ function Rate({
   );
 }
 
-const ICONS: Partial<Record<ToolRoute, IconName>> = {
-  "/notebook": "book",
-  "/patterns": "bar-chart-2",
+/** The drawings those pages have in the rest of the app. */
+const DRAWINGS: Partial<Record<ToolRoute, SpotName>> = {
+  "/help?need=cleared": "call",
+  "/notebook/memories?entry=new": "photo",
+  "/patterns": "calendar",
 };
 
-/** A tool that a card in the middle of a lesson opens. They come back to the same card. */
-function ToolLink({ block, onTool }: { block: Block<"tool">; onTool: (route: ToolRoute) => void }) {
-  if (block.route === "/help") return <HelpLink label={block.label} />;
+/** Where a card in the middle of a lesson leads. They come back to the same card. */
+function Links({
+  links,
+  onTool,
+}: {
+  links: readonly Block<"tool">[];
+  onTool: (route: ToolRoute) => void;
+}) {
+  const help = links.find(({ route }) => route === "/help");
+  const pages = links.filter((link) => link !== help);
   return (
-    <Button
-      kind="secondary"
-      icon={ICONS[block.route]}
-      label={block.label}
-      onPress={() => onTool(block.route)}
-    />
+    <>
+      {pages.length ? (
+        <Lines>
+          {pages.map(({ route, label }) => (
+            <Line key={route} title={label} spot={DRAWINGS[route]} onPress={() => onTool(route)} />
+          ))}
+        </Lines>
+      ) : null}
+      {help ? <HelpLink label={help.label} /> : null}
+    </>
   );
 }
 

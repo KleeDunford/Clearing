@@ -15,7 +15,7 @@ export const me8: CourseDay = {
       id: "me-8-c1",
       kind: "insight",
       title: "Nothing has to leave today",
-      spot: "door",
+      spot: "nightLight",
       blocks: [
         {
           type: "text",
@@ -62,11 +62,10 @@ export const me8: CourseDay = {
             {
               value: "private",
               label: "I’d rather not say",
-              reply: "That’s fine. You know the answer, and that’s the part that matters.",
+              reply: "That’s fine.",
             },
           ],
         },
-        { type: "tool", route: "/help", label: "Open Help" },
       ],
       button: "Continue",
       evidence: ["F15"],
@@ -149,7 +148,7 @@ export const me8: CourseDay = {
         },
         {
           type: "text",
-          text: "That’s a real change, and a good week’s work. The spare room will still be there.",
+          text: "That’s a good week’s work.",
         },
       ],
       button: "Continue",

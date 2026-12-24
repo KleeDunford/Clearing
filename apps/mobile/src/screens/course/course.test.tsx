@@ -1,7 +1,18 @@
 import { COURSE_DAYS } from "@clearing/content/course";
+import { kitWords } from "@clearing/content/kit";
 import { learnWords, lessonWords } from "@clearing/content/learn";
 import { roomWords } from "@clearing/content/rooms";
-import { addRoom, answerSafety, patchMain, profileOf, safetyOf, saveCard } from "@clearing/core";
+import {
+  addRoom,
+  answerSafety,
+  newPauseDraft,
+  patchMain,
+  profileOf,
+  roomInFocus,
+  safetyOf,
+  saveCard,
+  savePause,
+} from "@clearing/core";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { changed, setDoubleTap } from "@/components/steady";
 import { store } from "@/data";
@@ -28,6 +39,11 @@ const press = async (name: string, role: "button" | "radio" = "button") => {
   await fireEvent.press(screen.getByRole(role, { name }));
   const again = screen.queryByRole(role, { name });
   if (again) await fireEvent.press(again);
+  await act(async () => jest.advanceTimersByTime(1000));
+};
+/** One tap on an answer. A second one would take it back. */
+const pick = async (name: string) => {
+  await fireEvent.press(screen.getByRole("radio", { name }));
   await act(async () => jest.advanceTimersByTime(1000));
 };
 const saved = (id: string) => store.getData().course[id];
@@ -142,6 +158,60 @@ it("offers the room they have, then the others by name", async () => {
   await fireEvent.press(screen.getByRole("radio", { name: "Kitchen" }));
   await act(async () => jest.advanceTimersByTime(1000));
   expect(profileOf(store.getData()).firstRoomId).toBe("r2");
+});
+
+it("asks what the room is for that they have picked now, and about no other", async () => {
+  const now = Date.now();
+  const words = COURSE_DAYS["me-2"]!.cards.flatMap((c) => c.blocks);
+  const purpose = words.find((b) => b.type === "write" && b.savesTo === "room.purpose")!;
+  if (purpose.type !== "write") throw new Error("Not a question to write on");
+  await store.commit(
+    addRoom(store.getData(), { id: "r1", kind: "kitchen", name: "Kitchen", purpose: "Cook" }, now),
+  );
+  await store.commit([patchMain(store.getData(), "profile", { firstRoomId: "r1" }, now)]);
+  await openAt("me-2", "room");
+  const onward = async () => {
+    await press("Continue");
+    await press("Continue");
+  };
+  const back = async () => {
+    await press(kitWords.back);
+    await press(kitWords.back);
+  };
+
+  // A room nobody has said anything about: an empty box, with its own name over it.
+  await press(lessonWords.known.anotherRoom);
+  await pick(roomWords.kinds.bathroom.name);
+  expect(roomInFocus(store.getData())?.name).toBe(roomWords.kinds.bathroom.name);
+  await onward();
+  expect(screen.queryByText("Cook")).toBeNull();
+  expect(screen.getByText(roomWords.kinds.bathroom.name)).toBeTruthy();
+  expect(screen.getByLabelText(purpose.label)).toHaveDisplayValue("");
+  await fireEvent.changeText(screen.getByLabelText(purpose.label), "A long bath");
+  await act(async () => jest.advanceTimersByTime(1000));
+
+  // And back to the first one, which has a purpose.
+  await back();
+  await pick("Kitchen");
+  await onward();
+  expect(screen.getByText(purpose.again!)).toBeTruthy();
+  expect(screen.getByText("Cook")).toBeTruthy();
+  const rooms = Object.values(store.getData().rooms);
+  expect(rooms.map((r) => r.purpose).sort()).toEqual(["A long bath", "Cook"]);
+});
+
+it("answers where things tempt them most from their own notes, with the count", async () => {
+  for (const day of [1, 2, 3, 4, 5]) {
+    const at = new Date(`2027-01-0${day}T09:00:00`).getTime();
+    const draft = newPauseDraft(at, `${day}`);
+    const place = day < 4 ? "thrift" : "online";
+    await store.commit(savePause(store.getData(), { ...draft, place, outcome: "left" }, at));
+  }
+  await openAt("me-10", "pattern-guess");
+  await pick("Online");
+  expect(
+    screen.getByText(lessonWords.told.places({ place: "thrift", days: 3, of: 5 })),
+  ).toBeTruthy();
 });
 
 it("keeps what they say about the path as the answer on the safety list, at once", async () => {

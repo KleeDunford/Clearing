@@ -1,58 +1,115 @@
 import { COURSE_DAYS } from "@clearing/content/course";
+import type { CourseDay } from "@clearing/content/course";
 import { learnWords } from "@clearing/content/learn";
-import { currentLesson, dayStatus, nextLesson, profileOf } from "@clearing/core";
+import {
+  courseOrder,
+  currentLesson,
+  dayStatus,
+  lessonReadOn,
+  nextLesson,
+  profileOf,
+} from "@clearing/core";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
-import { Columns, Line, Lines, Screen, Section, Sections } from "@/components";
+import { Columns, Line, Lines, More, Screen, Section, Sections, Tick } from "@/components";
 import { useData, useToday } from "@/data";
 import { LessonNow, NoLessonNow } from "./lesson-now";
+import { lessonsDone, ownDrawing } from "./lessons";
+import { useLessonShown } from "./use-lesson-shown";
 
 const DAYS = Object.values(COURSE_DAYS);
 
-/** The lesson for today and why it is that one, then every lesson, all of them open. */
+/** The lesson for today and why it is that one, then what is still to come. All of them are open. */
 export function LearnScreen() {
   const router = useRouter();
   const data = useData();
   const today = useToday();
   const { audience } = profileOf(data);
-  const lessons = DAYS.filter((day) => day.audience === audience);
-  const now = currentLesson(data, DAYS, audience, today);
-  const { list, more } = learnWords;
-  /** Where a lesson stands, in a word. One that hasn't been read has the arrow and nothing else. */
-  const status = (id: string) =>
-    list.status[dayStatus(data, DAYS, audience, id, today)] || undefined;
-  const next = nextLesson(data, DAYS, audience)?.day;
+  const { list, read, roadmap, supporterMore } = learnWords;
+  const readToday = lessonReadOn(data, DAYS, audience, today);
+  // One that Today leaves alone for a while can still be the next one here.
+  const now =
+    currentLesson(data, DAYS, audience, today) ??
+    (readToday ? null : nextLesson(data, DAYS, audience, today));
+  const next = nextLesson(data, DAYS, audience, today)?.day;
+  useLessonShown(now?.day.id);
+
+  const lessons = courseOrder(data, DAYS, audience, today);
+  const isRead = (day: CourseDay) => Boolean(data.course[day.id]?.completedAt);
+  const toCome = lessons.filter((day) => !isRead(day) && day !== now?.day);
+  const behind = lessons.filter(isRead);
+  const row = (day: CourseDay) => {
+    const status = dayStatus(data, DAYS, audience, day.id, today);
+    return {
+      spot: ownDrawing(day),
+      title: day.title,
+      detail: status === "known" ? list.known : day.summary,
+      end: status === "inProgress" ? list.started : undefined,
+      onPress: () => router.navigate(`/course/${day.id}`),
+    };
+  };
   return (
     <Screen title={learnWords.title} wide>
       <Columns>
-        {now ? <LessonNow {...now} /> : <NoLessonNow day={next} count={lessons.length} />}
+        {now ? (
+          <LessonNow {...now} />
+        ) : (
+          <NoLessonNow
+            next={next}
+            // After the last of them, the one that was read last.
+            read={readToday ?? behind.at(-1)}
+            count={lessonsDone(data, DAYS, audience)}
+          />
+        )}
         <Sections>
-          <Section title={list.title(lessons.length)} note={next && list.detail}>
+          {toCome.length ? (
+            <Section title={list.title} note={list.detail}>
+              <Lines>
+                {toCome.map((day) => (
+                  <Line key={day.id} {...row(day)} />
+                ))}
+              </Lines>
+            </Section>
+          ) : null}
+          {behind.length ? (
+            <More label={read.label(behind.length)}>
+              <Lines>
+                {behind.map((day) => (
+                  <Line
+                    key={day.id}
+                    {...row(day)}
+                    detail={undefined}
+                    heard={`${day.title}, ${read.done}`}
+                    end={<Tick />}
+                  />
+                ))}
+              </Lines>
+            </More>
+          ) : null}
+          {audience === "me" ? (
             <Lines>
-              {lessons.map((day) => (
-                <Line
-                  key={day.id}
-                  spot={day.cards[0]?.spot}
-                  title={day.title}
-                  detail={day.summary}
-                  end={status(day.id)}
-                  onPress={() => router.navigate(`/course/${day.id}`)}
-                />
-              ))}
+              <Line
+                spot={roadmap.spot}
+                title={roadmap.title}
+                detail={roadmap.detail}
+                onPress={() => router.navigate(roadmap.route as Href)}
+              />
             </Lines>
-          </Section>
-          <Section title={more.title}>
-            <Lines>
-              {more[audience].map(({ route, title, detail }) => (
-                <Line
-                  key={route}
-                  title={title}
-                  detail={detail}
-                  onPress={() => router.navigate(route as Href)}
-                />
-              ))}
-            </Lines>
-          </Section>
+          ) : (
+            <Section title={supporterMore.title}>
+              <Lines>
+                {supporterMore.links.map(({ route, spot, title, detail }) => (
+                  <Line
+                    key={route}
+                    spot={spot}
+                    title={title}
+                    detail={detail}
+                    onPress={() => router.navigate(route as Href)}
+                  />
+                ))}
+              </Lines>
+            </Section>
+          )}
         </Sections>
       </Columns>
     </Screen>

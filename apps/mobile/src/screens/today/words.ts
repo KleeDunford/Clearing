@@ -16,7 +16,11 @@ export function wordsFor(action: TodayAction, data: Data) {
   switch (action.kind) {
     case "lesson": {
       const day = COURSE_DAYS[action.dayId];
-      return words.action(action, { lesson: day?.title, minutes: day?.minutes });
+      return words.action(action, {
+        lesson: day?.title,
+        minutes: day?.minutes,
+        about: day?.summary,
+      });
     }
     case "safety":
       return words.action(action, { step: stepFor(data, action.item) });

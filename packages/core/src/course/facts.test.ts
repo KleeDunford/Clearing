@@ -42,10 +42,13 @@ test("a block waits for its fact, or for there being none", () => {
   expect(shows(none, {})).toBe(true);
 });
 
-test("the last guess is held against the hardest moment, or the end when that is all there is", () => {
-  let d = sort("a", 1, { predicted: 6, peak: null, end: 3 })(emptyData());
-  expect(lastGuess(d)).toEqual({ guess: 6, was: 3 });
-  d = sort("b", 2, { predicted: 5, peak: 7, end: 2 })(d);
+test("the last guess is held against the hardest moment, and against nothing else", () => {
+  let d = sort("a", 1, { predicted: 5, peak: 7, end: 2 })(emptyData());
+  expect(lastGuess(d)).toEqual({ guess: 5, was: 7 });
+  // It got worse after what they called the hardest moment.
+  expect(lastGuess(sort("b", 2, { predicted: 6, peak: 4, end: 8 })(d))?.was).toBe(8);
+  // How it was at the end isn't how hard it got, so this one is passed over.
+  d = sort("b", 2, { predicted: 6, peak: null, end: 3 })(d);
   expect(lastGuess(d)).toEqual({ guess: 5, was: 7 });
   // One without a guess says nothing about guessing.
   expect(lastGuess(sort("c", 3, { predicted: null, peak: 4, end: 1 })(d))?.guess).toBe(5);

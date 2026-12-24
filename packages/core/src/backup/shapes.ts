@@ -253,6 +253,7 @@ const SHAPES: { [C in Checked]: Check } = {
     lessAskAgain: optional(
       map(word<LessKind>({ fewerReminders: true, shorterLookBack: true, nextHabit: true }), day),
     ),
+    lessonsShown: optional(map(ref, shape({ days: between(0, 1_000_000), last: day }))),
   }),
   course: shape<Collections["course"]>({
     ...stamped,

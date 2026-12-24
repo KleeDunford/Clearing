@@ -6,6 +6,7 @@ import { StyleSheet, View } from "react-native";
 import { Button, Card, T } from "@/components";
 import { Plate } from "@/components/art";
 import { gap, space, useDrawing } from "@/theme";
+import { ownDrawing } from "./lessons";
 
 /** The lesson for today. The one thing to do on this page. */
 export function LessonNow({
@@ -22,7 +23,7 @@ export function LessonNow({
   const why = learnWords.why(reason);
   return (
     <Card style={styles.card}>
-      <Plate name={day.cards[0]?.spot ?? "notebook"} height={useDrawing().page} />
+      <Plate name={ownDrawing(day)} height={useDrawing().page} />
       <View style={styles.words}>
         <T as="small" tone="inkSoft">
           {started ? learnWords.now.inProgress : learnWords.now.open(day.minutes)}
@@ -46,14 +47,25 @@ export function LessonNow({
 }
 
 /** Today's is done, or all of them are. Nothing to press. */
-export function NoLessonNow({ day, count }: { day: CourseDay | undefined; count: number }) {
+export function NoLessonNow({
+  next,
+  read,
+  count,
+}: {
+  /** The one for tomorrow. */
+  next: CourseDay | undefined;
+  /** The one they read last, whose drawing this is. */
+  read: CourseDay | undefined;
+  /** How many there are, once all of them are read. */
+  count: number | null;
+}) {
   const { tomorrow, finished } = learnWords;
   return (
     <View style={styles.card}>
-      <Plate name={day ? "cup" : "seedling"} height={useDrawing().page} />
+      <Plate name={read ? ownDrawing(read) : "notebook"} height={useDrawing().page} />
       <View style={styles.words}>
-        <T as="heading">{day ? tomorrow.title : finished.title(count)}</T>
-        <T tone="inkSoft">{day ? tomorrow.detail(day.title) : finished.detail}</T>
+        <T as="heading">{next ? tomorrow.title : finished.title(count)}</T>
+        <T tone="inkSoft">{next ? tomorrow.detail(next.title) : finished.detail}</T>
       </View>
     </View>
   );

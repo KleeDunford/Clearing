@@ -5,10 +5,9 @@ export const me4: CourseDay = {
   audience: "me",
   number: 4,
   title: "Bringing less in",
-  summary: "Take a Pause when something tempts you.",
-  minutes: 7,
-  closing:
-    "You have a few questions to ask the next thing that tempts you. Taking it is still allowed.",
+  summary: "What to ask yourself when something tempts you.",
+  minutes: 6,
+  closing: "You have a few questions to ask the next thing that tempts you.",
   required: false,
   habit: "pause",
   cards: [
@@ -16,7 +15,7 @@ export const me4: CourseDay = {
       id: "me-4-c1",
       kind: "insight",
       title: "Free things count too",
-      spot: "table",
+      spot: "bag",
       blocks: [
         {
           type: "text",
@@ -49,71 +48,31 @@ export const me4: CourseDay = {
             { value: "gift", label: "People give them to me" },
             { value: "found", label: "I find them" },
           ],
-          reply: "Good to know. A Pause works the same way for all four.",
+          reply: "The same questions work for all four.",
         },
       ],
       button: "Continue",
       evidence: ["F4"],
     },
     {
-      id: "me-4-c3",
-      kind: "practice",
-      title: "The last thing that came home",
-      spot: "notebook",
-      blocks: [
-        {
-          type: "text",
-          text: "Think of the last thing that came home without being planned. You’re not in trouble. You’re looking for what was going on around it.",
-        },
-        {
-          type: "write",
-          id: "last-where",
-          label: "Where were you?",
-          placeholder: "The thrift store, after the dentist",
-        },
-        {
-          type: "pick",
-          id: "last-feeling",
-          question: "How were you feeling?",
-          options: [
-            { value: "calm", label: "Calm" },
-            { value: "hopeful", label: "Hopeful" },
-            { value: "bored", label: "Bored" },
-            { value: "lonely", label: "Lonely" },
-            { value: "tired", label: "Tired" },
-            { value: "forgot", label: "I can’t remember" },
-          ],
-          reply:
-            "If the same place or feeling keeps turning up in what you write down, Patterns will show you.",
-        },
-      ],
-      button: "Continue",
-      evidence: ["F10"],
-    },
-    {
       id: "me-4-c4",
       kind: "howTo",
-      title: "What a Pause asks",
-      spot: "bag",
+      title: "“Something is tempting me”",
+      spot: "scales",
       blocks: [
         {
           type: "text",
-          text: "A Pause is a few questions for the moment something tempts you, before it comes home.",
+          text: "That’s a button on the Today page, for the minute before a thing comes home with you. It asks where the thing would live. If you have more time, it asks a little more:",
         },
         {
           type: "items",
           items: [
             "Do I have something like it already?",
             "Will I use it in the next month?",
-            "Where exactly will it live?",
             "Could I get one later, if I needed to?",
-            "Does it help the room I care about?",
           ],
         },
-        {
-          type: "text",
-          text: "Then you choose: leave it, wait on it, or take it. All three are allowed.",
-        },
+        { type: "text", text: "Then you choose: leave it, wait, or take it." },
       ],
       button: "Continue",
       evidence: ["F16"],
@@ -130,7 +89,7 @@ export const me4: CourseDay = {
         },
         {
           type: "text",
-          text: "“Somewhere” is easy to say in a parking lot. At home the closet may be full, and the chair may have a job already. If you can name the exact spot, good. If something else has to move first, it helps to know that before you’re carrying it.",
+          text: "“Somewhere” is easy to say in a parking lot. At home the closet may be full, and the chair may have a job already. If something else has to move first, it helps to know that before you’re carrying it.",
         },
       ],
       button: "Continue",
@@ -144,11 +103,11 @@ export const me4: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Wanting a thing can feel as if it will go on until you have it. For many people it comes down by itself, even when they do nothing about it. Some of it may hang around, and that’s all right.",
+          text: "Wanting a thing can feel as if it will go on until you have it. For many people it comes down by itself, even when they do nothing about it. Some of it may hang around.",
         },
         {
           type: "text",
-          text: "So give it some time. Walk around the block. Get a coffee. If you’re not sure, choose to wait. Clearing keeps the thing on a list and asks you again another day.",
+          text: "So give it some time. Walk around the block. Get a coffee. If you’re not sure, choose to wait, and Clearing asks you again another day.",
         },
       ],
       button: "Continue",
@@ -172,20 +131,18 @@ export const me4: CourseDay = {
             {
               value: "leave",
               label: "Leave it",
-              reply:
-                "You liked it and you walked on. It may nag at you for a while. For many people that fades.",
+              reply: "It may nag at you for a while. For many people that fades.",
             },
             {
               value: "wait",
               label: "Go home and think about it",
               reply:
-                "That works. If it’s still there tomorrow and you can name a spot for it, you can decide then. If it’s gone, someone has a lamp.",
+                "If it’s still there tomorrow and you can name a spot for it, you can decide then. If it’s gone, someone has a lamp.",
             },
             {
               value: "take",
               label: "Take it",
-              reply:
-                "Then it’s yours. Write it down tonight, and say where it lives now. That look-back counts the same as any other.",
+              reply: "Then it’s yours. Write it down tonight, and say where it lives now.",
             },
           ],
         },
@@ -197,11 +154,15 @@ export const me4: CourseDay = {
       id: "me-4-c8",
       kind: "howTo",
       title: "A practice trip",
-      spot: "path",
+      spot: "emptyBag",
       blocks: [
         {
           type: "text",
-          text: "When you feel steady, go somewhere that tempts you a little. Look as long as you like. Come home with nothing. Feeling uncomfortable is part of the practice. Start a Pause before you go in, and pick “Practice trip”.",
+          text: "When you feel steady, go somewhere that tempts you a little. Look all you like. Come home with nothing. Feeling uncomfortable is part of it.",
+        },
+        {
+          type: "text",
+          text: "Before you go in, open “Something is tempting me” and pick “Practice trip”.",
         },
         {
           type: "example",
@@ -220,13 +181,13 @@ export const me4: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Next time something tempts you, start a Pause before it comes home with you.",
+          text: "Next time something tempts you, open “Something is tempting me” before it comes home with you.",
         },
         {
           type: "text",
           text: "If nothing does today, try it on something you saw this week and are still thinking about.",
         },
-        { type: "tool", route: "/pause", label: "Start a Pause" },
+        { type: "tool", route: "/pause", label: "Something is tempting me" },
       ],
       button: "Finish",
       evidence: ["F16"],
