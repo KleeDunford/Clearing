@@ -36,7 +36,7 @@ export const reframeWords = {
   lede: "You can keep it, and you don’t have to decide today.",
   filterLabel: "What makes it hard?",
   /** For someone who can't say, or would rather not. */
-  notSure: { label: "I’m not sure", detail: "Show me a few thoughts" },
+  notSure: { label: "I’m not sure" },
   showAll: "Show all the thoughts",
   another: "Show me another",
   helpedTitle: "These have helped you before",
