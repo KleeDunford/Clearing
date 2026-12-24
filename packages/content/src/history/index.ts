@@ -91,7 +91,7 @@ export const history = {
   },
 
   /** Their own words, on any day. What came in and went out on a closed day stays to read. */
-  edit: "Change what you wrote",
+  edit: "Change this day",
   /** While the day is open, that is the look-back itself. This is what they wrote after sorting. */
   editNotes: "Change your sorting notes",
   wrote: "What you wrote",

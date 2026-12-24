@@ -349,7 +349,7 @@ test("each sentence of a closed day can be taken out, and each put back", async 
 test("their own words on a closed day can be changed, and what came in stays", async () => {
   await writeClosedDay();
   await render(<ReflectScreen date={closed} />);
-  await press("Change what you wrote");
+  await press("Change this day");
   expect(screen.queryByText("Kettle")).toBeNull();
   await fireEvent.changeText(
     screen.getByLabelText("What you wrote"),
@@ -377,7 +377,7 @@ test("a day that is written opens to read, and a change to it can be undone", as
 
   await render(<ReflectScreen date={today} />);
   expect(screen.getByText("Slowly")).toBeTruthy();
-  await press("Change what you wrote");
+  await press("Change this day");
   await press("Nothing came in");
   await press("Donated");
   expect(saved()!.wentOut).toHaveLength(1);
