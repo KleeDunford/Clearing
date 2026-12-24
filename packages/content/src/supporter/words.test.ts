@@ -162,7 +162,13 @@ test("the privacy page names everything the app stores", () => {
 
 test("and says what is kept for someone who is here for another person", () => {
   const kept = settings.privacy.sections[0]?.supporter?.items?.join("\n") ?? "";
-  for (const text of ["when you’re going", "what you wrote afterwards", "numbers you saved", "day", "look-backs"])
+  for (const text of [
+    "when you’re going",
+    "what you wrote afterwards",
+    "numbers you saved",
+    "day",
+    "look-backs",
+  ])
     expect(kept).toContain(text);
   expect(kept).toContain(supporter.fightWords.title);
   expect(kept).toContain(supporter.wordsFor(false).visit.title);

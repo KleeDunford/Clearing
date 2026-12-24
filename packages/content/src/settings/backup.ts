@@ -10,18 +10,18 @@ export const backup = {
   /** What is true of the place where their words are now. */
   lede: {
     phone:
-      "What you write is kept on this device. If it breaks or gets lost, a copy brings everything back.",
+      "What you write is kept on this device. If it breaks or gets lost, a copy brings your words back.",
     /** The browser has said that it won't clear it by itself (`navigator.storage.persisted`). */
-    kept: "What you write is kept on this device, in your web browser. The browser has agreed not to clear it by itself. If the device breaks or gets lost, a copy brings everything back.",
+    kept: "What you write is kept on this device, in your web browser. The browser has agreed not to clear it by itself. If the device breaks or gets lost, a copy brings your words back.",
     /** It hasn't. Safari clears a site after seven days of use without a visit. */
     mayClear:
-      "What you write is kept on this device, in your web browser. Some browsers clear it when you haven’t opened Clearing for a week or so. A copy brings everything back.",
+      "What you write is kept on this device, in your web browser. Some browsers clear it when you haven’t opened Clearing for a week or so. A copy brings your words back.",
   },
   save: {
     heading: "Save a copy",
-    body: "Everything you’ve written goes into one file. Anyone who opens it can read it, so keep it somewhere private.",
-    /** Added for whoever can have some here. */
-    photos: "Photos aren’t in it, so keep the ones that matter in your phone’s photo album too.",
+    body: "Everything you’ve written goes into one file. Anyone who opens it can read it.",
+    /** Added for whoever has some here. */
+    photos: "Your photos aren’t in it. Keep the ones that matter in your phone’s photo album too.",
     button: "Save a copy",
     /** Under the button. */
     where: {

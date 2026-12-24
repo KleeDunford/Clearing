@@ -1,6 +1,6 @@
 import { kitWords } from "@clearing/content/kit";
 import { backup as words } from "@clearing/content/settings";
-import { profileOf, settingsOf } from "@clearing/core";
+import { settingsOf } from "@clearing/core";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -104,9 +104,9 @@ function CantOpen({ started }: { started: boolean }) {
 function Save() {
   const data = useData();
   const { backedUpAt } = settingsOf(data);
-  const { audience, roadmap } = profileOf(data);
-  // A helper can't add photos, but may have some from when they used Clearing for themselves.
-  const photos = audience === "me" || roadmap.length > 0;
+  const photos = [...Object.values(data.pauses), ...Object.values(data.memories)].some(
+    (record) => record.photoId,
+  );
   const { state, save } = useSaveFile();
   const { save: text } = words;
   return (

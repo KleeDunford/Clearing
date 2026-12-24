@@ -126,7 +126,7 @@ export const thoughtsToRead = [
   "Deciding takes effort, even about small things. If you’re tired, that makes sense.",
   "You don’t have to explain this day to anybody.",
   "A full shelf says nothing about what kind of person you are.",
-  "Some days are for practice, and some are for getting through. Both count.",
+  "Some days are for practice, and some are for getting through.",
   "Your home doesn’t have to look like anyone else’s. It has to work for you.",
   "Nothing more has to be decided right now. The rest will keep.",
   "You can miss something and still have made the right choice.",
