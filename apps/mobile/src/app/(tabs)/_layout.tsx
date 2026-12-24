@@ -1,7 +1,7 @@
 import { kitWords } from "@clearing/content/kit";
 import { profileOf } from "@clearing/core";
 import { Redirect, Tabs, useSegments } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { T } from "@/components";
 import { Page } from "@/components/page";
 import { isDoubleTap } from "@/components/steady";
@@ -34,23 +34,6 @@ function useCurrentTab(): string {
   return now;
 }
 
-/** Once Today is on the screen, and between one tab and the next. */
-const QUIET = 500;
-
-/**
- * How many tabs are made ready behind the one in front, one more at a time. Left alone, each is
- * drawn when it is first opened, and in a browser fetched then too: 300 ms of empty paper.
- */
-function useReady(count: number): number {
-  const [ready, setReady] = useState(0);
-  useEffect(() => {
-    if (ready >= count) return;
-    const timer = setTimeout(() => setReady(ready + 1), QUIET);
-    return () => clearTimeout(timer);
-  }, [ready, count]);
-  return ready;
-}
-
 export default function TabsLayout() {
   const profile = profileOf(useData());
   // Only the tabs wait for the welcome. Help and the tools open from any link, at any time.
@@ -64,7 +47,6 @@ function AllTabs({ supporter }: { supporter: boolean }) {
   const current = useCurrentTab();
   const shown = TABS.filter((tab) => !supporter || tab.supporter).map((tab) => tab.name);
   const names = useTabNames(shown);
-  const ready = useReady(shown.length);
   return (
     <Tabs
       screenLayout={({ options, children }) => (
@@ -101,7 +83,6 @@ function AllTabs({ supporter }: { supporter: boolean }) {
           name={tab.name}
           options={{
             title: tab.title,
-            lazy: !shown.slice(0, ready).includes(tab.name),
             href: supporter && !tab.supporter ? null : undefined,
             tabBarAccessibilityLabel: tab.title,
             tabBarItemStyle: desk

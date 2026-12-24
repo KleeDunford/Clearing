@@ -11,17 +11,15 @@ const withRoomForYears = (config) =>
     return android;
   });
 
-/** app.json, plus the room for records, and two things that depend on which build it is. */
+/**
+ * app.json, plus the room for records, and what depends on which build it is.
+ *
+ * `asyncRoutes` is off in app.json: with it a browser fetched each page when it was first opened and
+ * showed 300 ms of empty paper meanwhile. All of them are an eighth more to download, once, and then
+ * every page opens at once, also with no connection.
+ */
 module.exports = ({ config }) => {
   const app = { ...config };
-
-  // The private preview is a single script file.
-  if (process.env.EXPO_PUBLIC_PREVIEW === "1")
-    app.plugins = app.plugins.map((plugin) => {
-      const [name, options] = [plugin].flat();
-      if (name !== "expo-router") return plugin;
-      return [name, { ...options, asyncRoutes: { web: false, default: false } }];
-    });
 
   // Without the online copy nothing leaves the phone, and Apple's privacy file says so (app.json).
   // With it, the file has to match the answers in docs/release/store-readiness.md.

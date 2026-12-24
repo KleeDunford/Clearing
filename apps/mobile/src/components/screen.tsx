@@ -152,7 +152,10 @@ function Frame({
   const below = useMoreBelow();
   const foot = useFoot(step);
 
-  const beside = typeof hero === "function" && wideWindow.desk && !onTab;
+  const low = window.height < SHEET_HEIGHT;
+  // Also on a phone on its side, where a picture across the top would be a strip.
+  const beside =
+    typeof hero === "function" && !onTab && (wideWindow.desk || (wideWindow.wide && low));
   const picture =
     typeof hero === "function"
       ? hero({
@@ -163,20 +166,26 @@ function Frame({
       : hero;
   const hasBar = !!back || !!onClose || !!action || progress !== undefined;
   const onSheet =
-    (sheet ?? (!!onClose || progress !== undefined)) &&
-    !hero &&
-    !wide &&
-    wideWindow.wide &&
-    window.height >= SHEET_HEIGHT;
+    (sheet ?? (!!onClose || progress !== undefined)) && !hero && !wide && wideWindow.wide && !low;
   // Where there is height to spare the buttons stand under what they belong to, and not far below.
   const close = wideWindow.wide && !!footer;
   const across = {
     maxWidth: onSheet ? size.page - 2 * SHEET_SIDE : beside ? BESIDE : wide ? size.wide : size.page,
   };
   const corner = !hasBar && !noHelp;
+  // With no first line to stand beside, the way to Help has a line of its own. (A tab has one.)
+  const alone = corner && !hero && !onTab && !over && !title && !lede;
 
-  const body = (
-    <View style={[styles.body, across, beside && styles.middle]}>
+  const words = (
+    <View
+      style={[
+        styles.body,
+        across,
+        beside && styles.middle,
+        onTab && styles.atLeft,
+        alone && { paddingTop: size.target },
+      ]}
+    >
       <CornerTaken value={corner && !hero}>
         <Heading
           over={over}
@@ -191,6 +200,8 @@ function Frame({
       </CornerTaken>
     </View>
   );
+  // The words of every tab begin at the same place, whether the page has one column or two.
+  const body = onTab ? <View style={[styles.body, { maxWidth: size.wide }]}>{words}</View> : words;
   const buttons = footer ? (
     <View onLayout={foot.onLayout} style={[styles.footerInner, across]}>
       {footer}
@@ -474,6 +485,7 @@ const styles = StyleSheet.create({
   hero: { marginHorizontal: -size.margin, marginBottom: space.l },
   beside: { width: `${PICTURE_SHARE * 100}%`, overflow: "hidden" },
   middle: { justifyContent: "center" },
+  atLeft: { alignSelf: "flex-start" },
   heading: { gap: gap.under, marginBottom: gap.group - BETWEEN },
   over: { marginBottom: gap.overTitle - gap.under },
   titleLine: { flexDirection: "row", alignItems: "center", gap: space.m },
