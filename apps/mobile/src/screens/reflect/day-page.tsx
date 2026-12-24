@@ -25,6 +25,7 @@ import {
   Margin,
   noteLines,
   onLine,
+  quietLine,
   sortedLine,
 } from "@/screens/history/facts";
 import { GreyLink } from "@/screens/notebook/grey-link";
@@ -166,8 +167,9 @@ function Page({ day, sorts }: { day: Reflection; sorts: SortSession[] }) {
   const kept = !learned && reframe && day.keepThought;
   const left = leftLine(data, day);
   const felt = feltLine(day);
-  const notes = noteLines(data, day.id);
-  const plain = saysQuiet(day) && !sorts.length && !left && !notes.length;
+  const notes = noteLines(data, day);
+  const some = learned || reframe || left || felt || notes.length || sorts.length;
+  const plain = some ? "" : quietLine(data, day);
   const thought = (at: number) => ({ in: "reframe", at }) as const;
   return (
     <>
@@ -185,7 +187,7 @@ function Page({ day, sorts }: { day: Reflection; sorts: SortSession[] }) {
       ) : null}
       {plain || left || felt || notes.length || day.beliefs.length || !saysQuiet(day) ? (
         <View style={styles.facts}>
-          {plain ? <T>{history.quiet}</T> : null}
+          {plain ? <T>{plain}</T> : null}
           {day.cameIn.length ? (
             <Margin label={history.cameIn}>
               {day.cameIn.map((t) => (

@@ -1,7 +1,7 @@
 import { history } from "@clearing/content/history";
 import { notebookWords } from "@clearing/content/notebook";
 import { reflect } from "@clearing/content/reflect";
-import { formatDate, ownWordsOn, saysQuiet } from "@clearing/core";
+import { formatDate, ownWordsOn } from "@clearing/core";
 import type { Reflection } from "@clearing/core";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
@@ -9,7 +9,7 @@ import { spoken, T, Tap, Taped, Written } from "@/components";
 import { Weather } from "@/components/art";
 import { useData } from "@/data";
 import { space } from "@/theme";
-import { Facts, factsHeard, factsOf, feltLine, inList } from "./facts";
+import { Facts, factsHeard, factsOf, feltLine, inList, quietLine } from "./facts";
 
 /**
  * A day as a piece of paper taped into the notebook: the date, the weather, and their sentence the
@@ -58,9 +58,10 @@ export function DayPaper({
  * it, and then the rest of the day. The title over it has the date.
  */
 export function WholeDay({ day }: { day: Reflection }) {
-  const facts = factsOf(useData(), day);
+  const data = useData();
+  const facts = factsOf(data, day);
   const lines = [feltLine(day), ...facts.lines].filter(Boolean);
-  const empty = !day.learned && !day.reframe && !lines.length && saysQuiet(day);
+  const empty = !day.learned && !day.reframe && !lines.length && quietLine(data, day);
   return (
     <Paper head={day.dayRating && reflect.day.ratings[day.dayRating]} rating={day.dayRating}>
       {day.learned ? <Written ruled>{day.learned}</Written> : null}
@@ -72,7 +73,7 @@ export function WholeDay({ day }: { day: Reflection }) {
           <Written ruled>{day.reframe}</Written>
         </View>
       ) : null}
-      <Facts {...facts} lines={empty ? [history.quiet] : lines} />
+      <Facts {...facts} lines={empty ? [empty] : lines} />
     </Paper>
   );
 }

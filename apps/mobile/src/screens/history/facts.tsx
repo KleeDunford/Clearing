@@ -1,8 +1,8 @@
 import { history, onItsLine } from "@clearing/content/history";
 import { notebookWords } from "@clearing/content/notebook";
 import { reflect } from "@clearing/content/reflect";
-import { leftThere, notesOn, ownWordsOn, saysQuiet, sortsOn } from "@clearing/core";
-import type { Data, DateKey, Reflection, ReflectionDraft, SortSession } from "@clearing/core";
+import { leftThere, lookBackFor, notesOn, ownWordsOn, saysQuiet, sortsOn } from "@clearing/core";
+import type { Data, Reflection, ReflectionDraft, SortSession } from "@clearing/core";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { T } from "@/components";
@@ -26,14 +26,35 @@ const SOMETHING = reflect.unnamed.toLowerCase();
 export const sortedLine = (sort: SortSession) =>
   history.sorted(Math.floor(sort.actualSeconds / 60), sort.area);
 /** What else they did that day: a memory, a step for their safety, a letter, a box, a check. */
-export const noteLines = (data: Data, date: DateKey): string[] =>
-  notesOn(data, date).flatMap((note) =>
+export const noteLines = (data: Data, day: ReflectionDraft): string[] =>
+  notesOn(data, day).flatMap((note) =>
     history.note(note, note.kind === "roomBetter" ? data.rooms[note.roomId]?.name : undefined),
   );
+/** Everything the app knows of a day beside what came in and went out, a sentence each. */
+export const linesOf = (data: Data, day: ReflectionDraft): string[] =>
+  [
+    ...noteLines(data, day),
+    // "Out: Some things from …" says it already, for a pile that left the same day.
+    ...sortsOn(data, day.id)
+      .filter((s) => !day.wentOut.some((t) => t.sortId === s.id))
+      .map(sortedLine),
+    arrivedLine(day),
+    leftLine(data, day),
+  ].filter(Boolean);
 
 /** `feelings` in the words of the page that asked. */
 export const feltLine = ({ feelings }: Reflection) =>
   feelings.length ? history.day.felt(feelings.map((f) => reflect.felt.feelings[f])) : "";
+
+/**
+ * For a day with nothing else on it. That nothing came in or went out is only said by somebody who
+ * was asked: the short look-back doesn't, and neither does the one for a family.
+ */
+export function quietLine(data: Data, day: Reflection): string {
+  if (!saysQuiet(day)) return "";
+  const { short, forAnother } = lookBackFor(data);
+  return short || forAnother ? history.quietDay : history.quiet;
+}
 
 export interface DayFacts {
   cameIn: string[];
@@ -44,15 +65,7 @@ export interface DayFacts {
 
 /** What there was on a day, beside their own words. */
 export function factsOf(data: Data, day: Reflection): DayFacts {
-  const lines = [
-    arrivedLine(day),
-    leftLine(data, day),
-    // "Out: Some things from …" says it already, for a pile that left the same day.
-    ...sortsOn(data, day.id)
-      .filter((s) => !day.wentOut.some((t) => t.sortId === s.id))
-      .map(sortedLine),
-    ...noteLines(data, day.id),
-  ].filter(Boolean);
+  const lines = linesOf(data, day);
   return {
     cameIn: short(day.cameIn.map((t) => onLine(t.what))),
     wentOut: short(day.wentOut.map((t) => onLine(wentOutName(data, t)))),
@@ -70,8 +83,7 @@ export function inList(data: Data, day: Reflection): DayFacts {
   const facts = factsOf(data, day);
   if (Object.values(facts).some((some) => some.length) || ownWordsOn(day)) return facts;
   // A thought they didn't keep waits on its own page.
-  const instead = day.reframe ? notebookWords.covered : saysQuiet(day) && history.quiet;
-  const said = feltLine(day) || instead;
+  const said = feltLine(day) || (day.reframe ? notebookWords.covered : quietLine(data, day));
   return { ...facts, lines: said ? [said] : [] };
 }
 

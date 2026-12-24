@@ -55,7 +55,7 @@ export const isPlainDay = (data: Data, day: Reflection): boolean =>
   closingFor(day) === "quiet" &&
   saysQuiet(day) &&
   !sortsOn(data, day.id).length &&
-  !notesOn(data, day.id).length;
+  !notesOn(data, day).length;
 
 /**
  * The rows of a list of days, newest first. Plain days that follow each other are one row, because

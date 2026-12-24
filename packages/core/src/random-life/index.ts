@@ -489,9 +489,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     [...left, ...d.wentOut].forEach((w) => pileOf(data, w));
     const past = pastThought(data, date);
     if (past && chance(0.5)) d = { ...d, thoughtShown: thoughtKey(past) };
-    [sortFelt(data, d), past, closingFor(d), keptThoughts(data), notesOn(data, date)].forEach(
-      freeze,
-    );
+    [sortFelt(data, d), past, closingFor(d), keptThoughts(data), notesOn(data, d)].forEach(freeze);
     const steps = reflectSteps(d, { short: chance(0.2) });
     const seen = steps.slice(0, 1 + upTo(steps.length - 1));
     // One that was saved before is never left unfinished.

@@ -4,6 +4,7 @@ import { rewardReflection } from "../glade";
 import { addDays } from "../time";
 import type { Change, Collections, Data, MaybeBox, PauseRecord, SortSession } from "../types";
 import {
+  blankDay,
   beliefsIntroduced,
   canReflectOn,
   closingFor,
@@ -258,8 +259,9 @@ test("what else there was on a day is on it: a memory, a box, a check, something
     pause("saw", { outcome: "waiting" }),
     pause("vase", { outcome: "left" }),
   );
-  expect(notesOn(d, DAY).map((n) => n.kind)).toEqual(["waited", "memory", "box", "checkIn"]);
-  expect(notesOn(d, "2027-01-04")).toEqual([]);
+  const on = (date: string) => notesOn(d, blankDay(date)).map((n) => n.kind);
+  expect(on(DAY)).toEqual(["waited", "memory", "box", "checkIn"]);
+  expect(on("2027-01-04")).toEqual([]);
 });
 
 test("a quiet day is one tap and a full look-back", () => {

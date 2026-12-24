@@ -6,14 +6,14 @@
 import { list } from "../data";
 import { safetyNotes } from "../safety/notes";
 import type { SafetyNote } from "../safety/notes";
-import type { Data, DateKey } from "../types";
-import { lookedInto } from "./day";
+import type { Data, DateKey, Id, WentOut } from "../types";
+import { boxLine, lookedInto } from "./day";
 
 type Kind =
   | { kind: "memory"; item: string }
   /** Something that tempted them, and that they gave time. */
   | { kind: "waited"; item: string }
-  | { kind: "box"; label: string }
+  | { kind: "box"; id: Id; label: string }
   | { kind: "checkIn" };
 export type DayNote = SafetyNote | (Kind & { on: DateKey; at: number });
 
@@ -35,7 +35,7 @@ function byDay(data: Data): Map<DateKey, DayNote[]> {
       })),
     ...list(data, "maybeBoxes").flatMap((b) => {
       const on = lookedInto(b);
-      return on ? [{ kind: "box" as const, label: b.label, on, at: b.revisitedAt! }] : [];
+      return on ? [{ kind: "box" as const, id: b.id, label: b.label, on, at: b.revisitedAt! }] : [];
     }),
     ...list(data, "checkIns").map(({ journalDate: on, createdAt: at }) => ({
       ...{ kind: "checkIn" as const, on, at },
@@ -48,6 +48,11 @@ function byDay(data: Data): Map<DateKey, DayNote[]> {
   return days;
 }
 
-/** In the order they did them. */
-export const notesOn = (data: Data, date: DateKey): readonly DayNote[] =>
-  byDay(data).get(date) ?? [];
+/** In the order they did them. A box that left that day is on the list of what went out already. */
+export const notesOn = (
+  data: Data,
+  { id, wentOut }: { id: DateKey; wentOut: readonly WentOut[] },
+): readonly DayNote[] =>
+  (byDay(data).get(id) ?? []).filter(
+    (note) => note.kind !== "box" || !wentOut.some((w) => w.id === boxLine(note.id)),
+  );

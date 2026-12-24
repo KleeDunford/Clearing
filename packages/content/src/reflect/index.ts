@@ -195,7 +195,8 @@ export const reflect = {
 
   /** The end: the day itself, and nothing that asks for anything. */
   closing: {
-    title: (date: string) => `${date} is written down.`,
+    /** The number stays with its month. */
+    title: (date: string) => `${date.replace(/ (?=\d)/, "\u00a0")} is written down.`,
     /** After a hard day. The others have none. */
     lines: closingLines,
     /** After a hard day too, over whoever came by. */

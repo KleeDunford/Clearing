@@ -1,11 +1,11 @@
 import { onItsLine } from "@clearing/content/history";
 import { reflect } from "@clearing/content/reflect";
 import { leavingWords, wayPhrase } from "@clearing/content/sort";
-import { addDays, safetyForToday, sortsOn, stillLeaving } from "@clearing/core";
+import { addDays, mayHaveLeft, safetyForToday, stillLeaving } from "@clearing/core";
 import type { Data, DateKey } from "@clearing/core";
 import { Field, Group, List } from "@/components";
 import { useData } from "@/data";
-import { arrivedLine, leftLine, noteLines, onLine, sortedLine } from "@/screens/history/facts";
+import { linesOf, onLine } from "@/screens/history/facts";
 import { stepNow } from "@/screens/safety/step-now";
 import { wentOutName } from "../names";
 import { SaidLine, ThingLine } from "../thing-line";
@@ -24,15 +24,9 @@ export function BriefStep(book: LookBack) {
   const data = useData();
   const when = useWhen(draft.id);
   const title = words.title(when);
-  const said = [
-    ...noteLines(data, draft.id),
-    ...sortsOn(data, draft.id)
-      .filter((s) => !draft.wentOut.some((t) => t.sortId === s.id))
-      .map(sortedLine),
-    arrivedLine(draft),
-    leftLine(data, draft),
-  ].filter(Boolean);
+  const said = linesOf(data, draft);
   const some = said.length + draft.cameIn.length + draft.wentOut.length > 0;
+  const waits = mayHaveLeft(data, draft).length > 0;
   const next = when === "today" ? nextLines(data, addDays(draft.id, 1)) : [];
   return (
     <>
@@ -59,15 +53,15 @@ export function BriefStep(book: LookBack) {
           ))}
         </List>
       ) : null}
+      <Waiting {...book} label={reflect.wentOut.title(when)} />
       <Field
         multiline
-        asked={!some}
-        label={some ? words.else : title}
+        asked={!some && !waits}
+        label={some || waits ? words.else : title}
         placeholder={words.example}
         value={draft.learned}
         onChangeText={(learned) => edit({ learned })}
       />
-      <Waiting {...book} label={reflect.wentOut.title(when)} />
       {next.length ? (
         <Group label={words.tomorrow}>
           <List label={words.tomorrow}>
@@ -89,7 +83,7 @@ function nextLines(data: Data, day: DateKey): { what: string; how: string }[] {
   return [
     ...(step ? [{ what: step.what, how: "" }] : []),
     ...out.map((it) => ({
-      what: leavingWords.listed(it),
+      what: onItsLine(leavingWords.listed(it)),
       how: it.plan.way ? onItsLine(wayPhrase[it.plan.way]) : "",
     })),
   ];

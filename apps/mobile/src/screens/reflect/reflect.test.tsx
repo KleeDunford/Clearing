@@ -54,7 +54,7 @@ test("a quiet day is saved with one tap, and its page is there with who came by"
   await press("Good");
   expect(saved()!.dayRating).toBe(5);
   await press("Done");
-  screen.getByText("Tuesday, January 5 is written down.");
+  screen.getByText(/^Tuesday, January\s5 is written down\.$/);
   expect(screen.getByText("Nothing came in or went out.")).toBeTruthy();
   expect(screen.queryByText("I’d like to talk to someone")).toBeNull();
   expect(store.getData().visits[`${today}:robin`]!.seenAt).toBeNull();
@@ -221,7 +221,7 @@ test("with a letter it is one page: what they did, what goes out, and what is ne
   await fireEvent.changeText(screen.getByLabelText("Anything else?"), "Called Ray");
   await press("Save");
   expect(saved()).toMatchObject({ learned: "Called Ray", wentOut: [{ id: "sort:jars" }] });
-  screen.getByText("Tuesday, January 5 is written down.");
+  screen.getByText(/^Tuesday, January\s5 is written down\.$/);
   // The day, and nothing else.
   expect(screen.queryByLabelText(/^Read the /)).toBeNull();
 });

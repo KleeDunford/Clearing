@@ -98,7 +98,7 @@ const notes: DayNote[] = [
   { ...on, kind: "memory", item: "Mom’s pan" },
   { ...on, kind: "waited", item: "" },
   { ...on, kind: "waited", item: "Bandsaw" },
-  { ...on, kind: "box", label: "Hall box" },
+  { ...on, kind: "box", id: "b", label: "Hall box" },
   { ...on, kind: "checkIn" },
   { ...on, kind: "roomBetter", roomId: "k", use: 3 },
   { ...on, kind: "steps", item: "exits", steps: safetyWords.items.exits.fixes },

@@ -25,6 +25,7 @@ import type {
   Change,
   Data,
   DateKey,
+  Id,
   MaybeBox,
   Ms,
   PauseRecord,
@@ -204,6 +205,8 @@ export function mayHaveLeft(data: Data, day: ReflectionDraft): WentOut[] {
   return [...planned, ...unplanned].filter((line) => !listed.has(line.id));
 }
 
+/** The line of a Maybe box on the "went out" list. */
+export const boxLine = (id: Id) => BOX + id;
 /** The day they last looked into a Maybe box. */
 export const lookedInto = ({ revisitedAt }: MaybeBox): DateKey | null =>
   revisitedAt === null ? null : journalDateFor(revisitedAt);
@@ -222,7 +225,7 @@ const sortWentOut = (s: SortSession): WentOut => ({
   sortId: s.id,
 });
 const boxWentOut = (b: MaybeBox): WentOut => ({
-  id: BOX + b.id,
+  id: boxLine(b.id),
   what: b.label,
   way: b.letGoPlan?.way ?? null,
   sortId: null,
@@ -242,7 +245,7 @@ const partsOf = ({ id, area, alsoLeaves = [] }: SortSession) =>
 
 function wentOutLine({ from, id, what, name, plan }: Leaving): WentOut {
   const line = { what: what || name, way: plan.way, sortId: null };
-  if (from === "maybeBox") return { ...line, id: BOX + id };
+  if (from === "maybeBox") return { ...line, id: boxLine(id) };
   if (from === "pause") return { ...line, id: roomLine(id, plan.way) };
   return sortOfPart(id) ? { ...line, id: PART + id } : { ...line, id: SORT + id, sortId: id };
 }
