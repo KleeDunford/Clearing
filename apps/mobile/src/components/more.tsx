@@ -11,10 +11,13 @@ import { T } from "./text";
 export function More({
   label,
   openLabel = label,
+  onOpen,
   children,
 }: {
   label: string;
   openLabel?: string;
+  /** For what stands somewhere else and is folded with it. */
+  onOpen?: (open: boolean) => void;
   children: ReactNode;
 }) {
   const { color } = useTheme();
@@ -23,7 +26,11 @@ export function More({
   return (
     <View ref={wrap} style={styles.wrap}>
       <Tap
-        onPress={() => setOpen(!open)}
+        onPress={() => {
+          setOpen(!open);
+          onOpen?.(!open);
+        }}
+        accessibilityLabel={open ? openLabel : label}
         accessibilityState={{ expanded: open }}
         aria-expanded={open}
         style={styles.row}

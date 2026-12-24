@@ -31,10 +31,14 @@ it("holds back a short last word and no other, and never cuts a short word at it
   expect(unbroken("Your let-go list is all here")).toBe("Your let-go list is all\u00a0here");
 });
 
-it("holds two words together only where both have room, and never in a button", () => {
+it("holds two words together only where both have room, which is less in a button", () => {
   const said = "You did your monthly check.";
   expect(unbroken(said, fitsAnywhere("body", 1.3))).toBe(said);
+  const before = Dimensions.get("window");
+  screenOf(390, 844, 1);
   expect(unbroken("They’re gone", fitsAnywhere("button", 1))).toBe("They’re gone");
+  expect(unbroken("No, don’t buy it", fitsAnywhere("button", 1))).toBe("No, don’t buy\u00a0it");
+  Dimensions.set({ window: before });
   expect(unbroken("There’s no empty spot for it yet.", fitsAnywhere("body", 1.3))).toBe(
     "There’s no empty spot for it\u00a0yet.",
   );

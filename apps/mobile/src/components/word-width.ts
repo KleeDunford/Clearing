@@ -56,15 +56,15 @@ export function widthOf(words: string, as: TypeRole): number {
 export const widestWord = (words: string, as: TypeRole): number =>
   Math.max(0, ...words.split(/\s+/).map((word) => widthOf(word, as)));
 
-/** No place for text is narrower than this, in px, on the smallest phone. */
-const NARROWEST = 110;
+/** No place for text is narrower than this, in px, on the smallest phone. A button can be half of it. */
+const NARROWEST = { text: 110, button: 80 };
 /** As far as a phone's own setting can make a <T> larger. */
 const MOST = 1.6;
 
 /**
  * Whether two words are sure to have room beside each other, wherever they stand. `scale` is what
- * they are drawn at. In a button they are not: it can be half of a small phone.
+ * they are drawn at.
  */
 export const fitsAnywhere = (as: TypeRole, scale: number) => (words: string) =>
-  as !== "button" &&
-  widthOf(words, as) * scale * Math.min(PixelRatio.getFontScale(), MOST) <= NARROWEST;
+  widthOf(words, as) * scale * Math.min(PixelRatio.getFontScale(), MOST) <=
+  NARROWEST[as === "button" ? "button" : "text"];

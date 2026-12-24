@@ -208,7 +208,8 @@ const called = new WeakMap<Element, { own: string; now: string | null }>();
 /**
  * A question stands on the page and is also the name of its answers, so it would be read twice in
  * a row. Under a title that asks it, the answers get another name. A smaller line that asks it is
- * left to the eye, and the name says it.
+ * left to the eye, and the name says it. The words on a button are its name, so they stay, like a
+ * title.
  */
 export function hearOnce(spot: Spot | null, instead: string | null, asked?: string) {
   const e = asElement(spot);
@@ -222,11 +223,12 @@ export function hearOnce(spot: Spot | null, instead: string | null, asked?: stri
   const title = [...page.querySelectorAll(HEADINGS)].some(
     (h) => plain(h.textContent) === question && isBefore(h, e),
   );
-  const now = title ? instead : own;
+  const over = title ? null : labelOver(e, question);
+  const now = title || over?.closest(CONTROLS) ? instead : own;
   called.set(e, { own, now });
   if (now === null) e.removeAttribute("aria-label");
   else if (now !== label) e.setAttribute("aria-label", now);
-  if (!title) labelOver(e, question)?.setAttribute("aria-hidden", "true");
+  if (now === own) over?.setAttribute("aria-hidden", "true");
 }
 
 /** The line right over it, in the group they are both in. */
