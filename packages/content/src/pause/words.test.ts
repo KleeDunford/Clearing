@@ -434,7 +434,8 @@ test("the last day it can go back is in the question, in the list, and in what i
     ask({ ...boots, plan: { ...plan, backBy, lateSaid } }, TODAY);
   expect(asked(TODAY)).toMatchObject({
     detail: "Back to the store. Today is the last day.",
-    stays: "Today is the last day.",
+    // Also where the card has no room for other words.
+    stays: "Back to the store. Today is the last day.",
   });
   const help = "Some stores still take them, or they can go another way.";
   expect(asked("2027-01-02").detail).toBe(`The last day was Saturday. ${help}`);

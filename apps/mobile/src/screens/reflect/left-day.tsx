@@ -70,7 +70,9 @@ export function LeftDayPage({ date }: { date: DateKey }) {
         ) : undefined
       }
     >
-      <T as="title">{dateName(date, today)}</T>
+      <T as="title" style={styles.date}>
+        {dateName(date, today)}
+      </T>
       <Margin label={history.wentOut}>
         {lines.map((line) => {
           const name = onLine(wentOutName(data, line));
@@ -137,6 +139,7 @@ function OutLine({
 }
 
 const styles = StyleSheet.create({
+  date: { marginBottom: space.s },
   row: {
     flexDirection: "row",
     alignItems: "flex-start",

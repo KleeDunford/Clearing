@@ -28,7 +28,7 @@ interface ActionWords {
   label?: string;
   title: string;
   detail: string;
-  /** The part of `detail` that a card keeps when it has no room for all of it. */
+  /** What a card says that has no room for `detail`. Left out, it says nothing then. */
   stays?: string;
   /** Empty when there is nothing to press: rest is not a task. */
   button: string;

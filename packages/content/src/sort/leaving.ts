@@ -81,17 +81,17 @@ function dayBefore(day: DateKey, today: DateKey): string {
 }
 /** The last day has gone by and they haven't answered since. */
 const isLate = (plan: GoesBack, today: DateKey) => !plan.lateSaid && !!lastDayGone(plan, today);
-/** What a card keeps of this where it has no room for all of it. A day that is far off can wait. */
-function staysOn(plan: GoesBack, today: DateKey, many: boolean): string {
+/** Whether a card says it also where it has no room for all of its words. One far off can wait. */
+function isNear(plan: GoesBack, today: DateKey): boolean {
   const day = lastDayOf(plan);
-  return day && !plan.lateSaid && day <= addDays(today, 1) ? lastDayLine(plan, today, many) : "";
+  return !!day && !plan.lateSaid && day <= addDays(today, 1);
 }
 /** What can be done then. Said with it once. */
 const lateHelp = (many: boolean) =>
   many
     ? "Some stores still take them, or they can go another way."
     : "Some stores still take it, or it can go another way.";
-/** What Today says about it. `stays` is the part of `detail` that a small card has as well. */
+/** What Today says about it. `stays` is what a card says that has no room for `detail`. */
 interface CardWords {
   title: string;
   detail: string;
@@ -150,10 +150,11 @@ export const leavingWords = {
           : "Send it back, or take it to the store.",
         stays: "",
       };
+    const detail = sentences(how(plan, it), !plan.lateSaid && lastDayLine(plan, today, many));
     return {
       title: `Going out today: ${name}`,
-      detail: sentences(how(plan, it), !plan.lateSaid && lastDayLine(plan, today, many)),
-      stays: staysOn(plan, today, many),
+      detail,
+      stays: isNear(plan, today) ? detail : "",
     };
   },
   /** In the evening of its day, and after that (`leavingToAsk`). */
@@ -164,11 +165,13 @@ export const leavingWords = {
     const { name, many } = leavingName(it);
     const { plan } = it;
     const last = !plan.lateSaid && lastDayLine(plan, today, many);
-    const late = isLate(plan, today) && sentences(last, lateHelp(many));
+    const detail = isLate(plan, today)
+      ? sentences(last, lateHelp(many))
+      : sentences(how(plan, it), last);
     return {
       title: `${many ? "Are" : "Is"} ${name} gone?`,
-      detail: late || sentences(how(plan, it), last),
-      stays: late || staysOn(plan, today, many),
+      detail,
+      stays: isNear(plan, today) ? detail : "",
     };
   },
   answers: (many: boolean) => ({
@@ -192,7 +195,8 @@ export const leavingWords = {
     tomorrow: "Tomorrow",
     week: "In a week",
     /** In place of "In a week", when it can't go back any more by then. */
-    lastDay: (day: DateKey) => `The last day, ${formatDate(day)}`,
+    lastDay: (day: DateKey) =>
+      `The last day, ${formatDate(day, { month: "long", day: "numeric" })}`,
     own: "Pick a day",
     save: "Save",
   },
