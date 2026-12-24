@@ -4,35 +4,48 @@ import type { CheckInAnswer, DateKey } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
-import { Button, ChoiceList, Field, Flow, HelpLink, T } from "@/components";
+import { Button, ChoiceList, Field, Flow, T } from "@/components";
 import { Spot } from "@/components/art";
-import { commit, store, useData } from "@/data";
+import { commit, store, useData, useKept } from "@/data";
 import { now } from "@/services/clock";
+import { useDrawing } from "@/theme";
 import { dayName } from "../patterns/dates";
-import { complete, createKeeper, dropAnswers, keptAnswers, NO_ANSWERS, STEPS } from "./answers";
-import type { CheckInDraft, CheckInStep } from "./answers";
+import {
+  answersOn,
+  complete,
+  createKeeper,
+  dropAnswers,
+  keptAnswers,
+  NO_ANSWERS,
+  STEPS,
+} from "./answers";
+import type { CheckInDraft } from "./answers";
 import { WhatItSays } from "./what-it-says";
 
 const ANSWERS: CheckInAnswer[] = [0, 1, 2, 3, 4];
-/** The questions that ask about distress. Help is offered right there. */
-const HEAVY: CheckInStep[] = ["distress", "life"];
 
-/** One question at a time. Each answer is kept as it is given, so stopping loses nothing. */
+/**
+ * One question at a time. Each answer is kept as it is given, so stopping loses nothing. An answer
+ * in a check that is saved already changes that check, and leaves nothing half-done.
+ */
 export function CheckInFlow({
-  start,
+  changing,
   today,
   onPast,
 }: {
-  /** The answers to begin from: none, or today's if they are changing them. */
-  start: CheckInDraft;
+  /** The day of the saved check they are changing. Null for a new one. */
+  changing: DateKey | null;
   today: DateKey;
   onPast: () => void;
 }) {
   const data = useData();
   const router = useRouter();
-  const [draft, setDraft] = useState(start);
+  const { spot } = useDrawing();
+  const [draft, setDraft] = useState(() =>
+    changing ? answersOn(store.getData(), changing) : NO_ANSWERS,
+  );
   const [at, setAt] = useState<"intro" | "resume" | "questions" | "saved">(() =>
-    keptAnswers(store.getData()) ? "resume" : complete(start.answers) ? "questions" : "intro",
+    changing ? "questions" : keptAnswers(store.getData()) ? "resume" : "intro",
   );
   const [keeper] = useState(createKeeper);
   useEffect(() => {
@@ -43,6 +56,13 @@ export function CheckInFlow({
       keeper.flush();
     };
   }, [keeper]);
+  useKept(draft, ({ answers, note }) => {
+    if (!changing || !complete(answers)) return;
+    const data = store.getData();
+    const was = data.checkIns[changing];
+    if (was?.answers === answers && was.note === note.trim()) return;
+    void commit(saveCheckIn(data, { answers, note }, now(), changing));
+  });
 
   const close = () => {
     keeper.flush();
@@ -51,15 +71,18 @@ export function CheckInFlow({
   };
   const change = (next: CheckInDraft, typing?: boolean) => {
     setDraft(next);
-    keeper.keep(next, typing);
+    if (!changing) keeper.keep(next, typing);
   };
+  const seeAll = checkInsOf(data).length > 0 && (
+    <Button kind="quiet" icon="calendar" label={checkInWords.saved.seeAll} onPress={onPast} />
+  );
   const begin = (from: CheckInDraft) => {
     setDraft(from);
     setAt("questions");
   };
 
   if (at === "intro") {
-    const { title, body, privacy, stop, button } = checkInWords.intro;
+    const { title, body, stop, button } = checkInWords.intro;
     return (
       <Flow
         step="intro"
@@ -67,16 +90,11 @@ export function CheckInFlow({
         onClose={close}
         title={title}
         help={body}
-        above={<Spot name="calendar" size={128} trim />}
-        next={{ label: button, onPress: () => begin(start) }}
+        above={<Spot name="calendar" size={spot} trim />}
+        next={{ label: button, onPress: () => begin(NO_ANSWERS) }}
       >
         <T>{stop}</T>
-        <T as="small" tone="inkSoft">
-          {privacy}
-        </T>
-        {checkInsOf(data).length > 0 && (
-          <Button kind="quiet" icon="calendar" label={checkInWords.saved.seeAll} onPress={onPast} />
-        )}
+        {seeAll}
       </Flow>
     );
   }
@@ -100,7 +118,9 @@ export function CheckInFlow({
             begin(NO_ANSWERS);
           },
         }}
-      />
+      >
+        {seeAll}
+      </Flow>
     );
   }
 
@@ -116,7 +136,7 @@ export function CheckInFlow({
         title={changed ? checkInWords.changed.title(since) : title}
         next={{ label: button, onPress: close }}
       >
-        <WhatItSays data={data} changed={changed} since={since} onPast={onPast} />
+        <WhatItSays data={data} today={today} changed={changed} since={since} onPast={onPast} />
       </Flow>
     );
   }
@@ -128,12 +148,14 @@ export function CheckInFlow({
     step,
     progress: { at: index + 1, of: STEPS.length },
     onBack: index > 0 ? () => go(index - 1) : undefined,
-    onClose: close,
+    onClose: changing ? onPast : close,
   };
 
   if (step === "note") {
-    const { title, label, help, button } = checkInWords.note;
+    const { title, label, button } = checkInWords.note;
     const save = () => {
+      // Every answer is in it by now.
+      if (changing) return onPast();
       if (!complete(answers)) return;
       keeper.cancel();
       const before = store.getData();
@@ -144,7 +166,6 @@ export function CheckInFlow({
       <Flow {...place} title={title} next={{ label: button, onPress: save }}>
         <Field
           label={label}
-          help={help}
           multiline
           value={note}
           onChangeText={(text) => change({ ...draft, note: text }, true)}
@@ -169,7 +190,6 @@ export function CheckInFlow({
         value={answers[step] ?? null}
         onChange={(value) => change({ ...draft, answers: { ...answers, [step]: value } })}
       />
-      {HEAVY.includes(step) && <HelpLink />}
     </Flow>
   );
 }

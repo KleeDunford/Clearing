@@ -1,6 +1,5 @@
 import { roomWords } from "@clearing/content/rooms";
-import { activeRooms, archivedRooms, stepsInOrder } from "@clearing/core";
-import type { Room } from "@clearing/core";
+import { activeRooms, archivedRooms } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
@@ -44,7 +43,7 @@ export function RoomsScreen() {
                   key={room.id}
                   spot={ROOM_ART[room.kind]}
                   title={room.name}
-                  detail={about(room)}
+                  own={room.purpose}
                   onPress={() => router.push(`/room/${room.id}`)}
                 />
               ))}
@@ -68,10 +67,4 @@ export function RoomsScreen() {
       <PutAway rooms={archivedRooms(data)} />
     </Screen>
   );
-}
-
-/** What it is for, and the first step that waits there. */
-function about(room: Room): string {
-  const next = stepsInOrder(room).find((s) => s.doneAt === null);
-  return [room.purpose, next && roomWords.card.next(next.text)].filter(Boolean).join("\n");
 }

@@ -12,9 +12,9 @@ import { Button, Screen, Section, Sections, T } from "@/components";
 import { space } from "@/theme";
 import { Chart } from "../patterns/charts/chart";
 import { LevelLine } from "../patterns/charts/level-line";
-import { dayName, dayShort, monthName } from "../patterns/dates";
+import { dayName, dayShort } from "../patterns/dates";
 import { Fold } from "../patterns/section";
-import { Changes } from "./changes";
+import { Also, Changes } from "./changes";
 import { HelpOffer } from "./help-offer";
 
 const { trend: words, past, questions } = checkInWords;
@@ -27,7 +27,8 @@ export function PastChecks({
 }: {
   data: Data;
   today: DateKey;
-  onCheck: () => void;
+  /** A new one, or the saved one of that day to change. */
+  onCheck: (day: DateKey | null) => void;
 }) {
   const checks = checkInsOf(data);
   const trend = checkInTrend(data);
@@ -49,6 +50,7 @@ export function PastChecks({
       <Sections>
         <HelpOffer data={data} />
         {changed ? <Changes {...changed} since={since} /> : null}
+        <Also data={data} today={today} />
         {trend.ready && <Questions trend={trend} today={today} />}
         <Section title={past.title}>
           <View>
@@ -61,6 +63,12 @@ export function PastChecks({
                 first={i === 0}
               >
                 <Answers check={check} />
+                <Button
+                  kind="quiet"
+                  label={past.change}
+                  onPress={() => onCheck(check.journalDate)}
+                  style={styles.change}
+                />
               </Fold>
             ))}
           </View>
@@ -69,11 +77,9 @@ export function PastChecks({
               {past.next(dayName(next, today))}
             </T>
           )}
-          <Button
-            kind="secondary"
-            label={data.checkIns[today] ? past.changeToday : past.again}
-            onPress={onCheck}
-          />
+          {data.checkIns[today] ? null : (
+            <Button kind="secondary" label={past.again} onPress={() => onCheck(null)} />
+          )}
         </Section>
       </Sections>
     </Screen>
@@ -81,18 +87,12 @@ export function PastChecks({
 }
 
 function Questions({ trend, today }: { trend: CheckInTrend; today: DateKey }) {
-  const { points, since } = trend;
+  const { points } = trend;
   return (
     <Section title={words.title} note={words.about}>
       <View>
-        {trend.questions.map(({ id, change }, i) => (
-          <Fold
-            key={id}
-            title={questions[id].name}
-            // What is much the same as at the start is left to the drawing.
-            finding={change === "same" ? "" : words.change(id, change, monthName(since, today))}
-            first={i === 0}
-          >
+        {trend.questions.map(({ id }, i) => (
+          <Fold key={id} title={questions[id].name} finding="" first={i === 0}>
             <Chart
               title={questions[id].name}
               rows={points.map((p) => words.row(dayName(p.journalDate, today), id, p.answers[id]))}
@@ -135,4 +135,5 @@ function Answers({ check }: { check: CheckIn }) {
 
 const styles = StyleSheet.create({
   answers: { gap: space.m },
+  change: { alignSelf: "flex-start", paddingHorizontal: 0 },
 });

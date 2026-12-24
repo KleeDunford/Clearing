@@ -1,8 +1,10 @@
 import { checkInWords } from "@clearing/content/check-in";
-import type { CheckInAnswerChange, checkInChanges } from "@clearing/core";
+import { checkInAlso } from "@clearing/core";
+import type { CheckInAnswerChange, checkInChanges, Data, DateKey } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { List, Section, Sections, T } from "@/components";
 import { gap, space, useTheme } from "@/theme";
+import { dayName, monthName } from "../patterns/dates";
 
 const { changed: words, questions } = checkInWords;
 
@@ -27,6 +29,19 @@ export function Changes({ questions: all, since }: Changed & { since: string }) 
       ) : null}
     </Sections>
   );
+}
+
+/** What else moved, a sentence each: since the last time, when that wasn't long ago, and the first. */
+export function Also({ data, today }: { data: Data; today: DateKey }) {
+  return checkInAlso(data).map(({ since, questions: moved }) => (
+    <Section key={since} title={words.title(dayName(since, today))}>
+      {moved.map(({ id, change }) =>
+        change === "same" ? null : (
+          <T key={id}>{questions[id].change[change](monthName(since, today))}</T>
+        ),
+      )}
+    </Section>
+  ));
 }
 
 function Part({

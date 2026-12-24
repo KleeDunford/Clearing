@@ -8,6 +8,7 @@ import { store } from "./store";
 
 export { useDraft, useIsLeft } from "./draft";
 export type { PageDraft } from "./draft";
+export { useKept } from "./kept";
 export { store } from "./store";
 
 const getData = () => store.getState().data;

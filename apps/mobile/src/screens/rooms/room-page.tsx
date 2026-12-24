@@ -3,36 +3,45 @@ import { archiveRoom, latestRating } from "@clearing/core";
 import type { Room } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { Button, Columns, Heading, LinkRow, Notice, Screen, Sections, T } from "@/components";
+import {
+  Button,
+  Columns,
+  Heading,
+  LinkRow,
+  Notice,
+  Screen,
+  Sections,
+  T,
+  Written,
+} from "@/components";
 import { Spot } from "@/components/art";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
-import { gap } from "@/theme";
+import { gap, useDrawing } from "@/theme";
 import { useDay } from "./dates";
 import { ROOM_ART } from "./drawings";
 import { SortingHere, WrittenHere } from "./kept-here";
 import { useRoomTitle } from "./page-title";
 import { Steps } from "./steps";
 
-/** One room: what it is for, how it is now, the next small step, and what they did and wrote here. */
+/** One room: its name, what it is for, the next small step, and what they did and wrote here. */
 export function RoomPage({ room }: { room: Room }) {
   const router = useRouter();
   const words = roomWords.room;
   const day = useDay();
+  const { spot } = useDrawing();
   const last = latestRating(useData(), room.id);
   const edit = () => router.push(`/room/${room.id}?edit=1`);
   return (
     <Screen pageTitle={useRoomTitle(room)} back backTo="/rooms" wide>
       <View style={styles.head}>
-        <Spot name={ROOM_ART[room.kind]} size={140} trim />
-        <Heading over={room.purpose ? room.name : undefined} title={room.purpose || room.name} />
-        {room.purpose ? null : <Button kind="secondary" label={words.noPurpose} onPress={edit} />}
-        <LinkRow
-          boxed
-          title={words.history}
-          detail={last ? words.use(last.use, day(last.journalDate)) : words.rate}
-          onPress={() => router.push(`/room/${room.id}?rate=room`)}
-        />
+        <Spot name={ROOM_ART[room.kind]} size={spot} trim />
+        <Heading title={room.name} />
+        {room.purpose ? (
+          <Written>{room.purpose}</Written>
+        ) : (
+          <Button kind="secondary" label={words.noPurpose} onPress={edit} />
+        )}
       </View>
 
       {room.archived ? (
@@ -49,6 +58,12 @@ export function RoomPage({ room }: { room: Room }) {
       <Columns>
         <Steps room={room} />
         <Sections>
+          <LinkRow
+            boxed
+            title={words.history}
+            detail={last ? words.use(last.use, day(last.journalDate)) : words.rate}
+            onPress={() => router.push(`/room/${room.id}?rate=room`)}
+          />
           <SortingHere room={room} />
           <WrittenHere room={room} />
           <Button kind="quiet" icon="edit-2" label={roomWords.edit.title} onPress={edit} />

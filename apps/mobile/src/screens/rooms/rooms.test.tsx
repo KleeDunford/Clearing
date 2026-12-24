@@ -199,7 +199,7 @@ it("says a better room opened a path, says a harder one kindly, and keeps the pa
   await press(roomWords.rate.levels[1], "radio");
   await press("Save");
   expect(screen.getByText(roomWords.rate.saved.harder.body)).toBeTruthy();
-  await fireEvent.changeText(screen.getByLabelText(roomWords.rate.note.label), "Boxes came");
+  await fireEvent.changeText(screen.getByLabelText(roomWords.rate.note), "Boxes came");
   await press("Done");
 
   expect(latestRating(store.getData(), "k")).toMatchObject({ use: 1, note: "Boxes came" });

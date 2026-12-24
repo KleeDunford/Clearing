@@ -66,10 +66,9 @@ const said = [
   patternWords.said.uses([2, 3, 4]),
   ...offers.flatMap((o) => strings(lessWords.offer(o))),
   ...CHECK_IN_QUESTIONS.flatMap((id) =>
-    (["easier", "same", "harder"] as const).map((c) => checkInWords.trend.change(id, c, "January")),
+    (["easier", "harder"] as const).map((c) => checkInWords.questions[id].change[c]("January")),
   ),
   ...UNITS.map((unit) => patternWords.waitingFor({ unit, have: 1, need: 3 })),
-  ...ROOM_USES.map((use) => roomWords.card.use(use)),
   patternWords.headline({ code: "helped", reframeId: "gone", times: 2 }),
   roomWords.rate.ask("Kitchen"),
   safetyWords.list.summary(0, 0),

@@ -1,8 +1,8 @@
 import { checkInDue, checkInsOf } from "@clearing/core";
+import type { DateKey } from "@clearing/core";
 import { useState } from "react";
 import { store, useData, useToday } from "@/data";
-import { answersOn, keptAnswers, NO_ANSWERS } from "./answers";
-import type { CheckInDraft } from "./answers";
+import { keptAnswers } from "./answers";
 import { CheckInFlow } from "./check-in-flow";
 import { PastChecks } from "./past-checks";
 
@@ -20,18 +20,19 @@ export function CheckInScreen() {
       ? "check"
       : "past",
   );
-  const [start, setStart] = useState<CheckInDraft>(NO_ANSWERS);
+  /** The saved check they are changing. It stays the check of its own day. */
+  const [changing, setChanging] = useState<DateKey | null>(null);
 
   if (view === "past")
     return (
       <PastChecks
         data={data}
         today={today}
-        onCheck={() => {
-          setStart(answersOn(data, today));
+        onCheck={(day) => {
+          setChanging(day);
           setView("check");
         }}
       />
     );
-  return <CheckInFlow start={start} today={today} onPast={() => setView("past")} />;
+  return <CheckInFlow changing={changing} today={today} onPast={() => setView("past")} />;
 }

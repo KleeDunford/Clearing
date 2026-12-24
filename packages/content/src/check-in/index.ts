@@ -13,7 +13,7 @@ interface Question {
   /** One sentence for each answer, 0 to 4. */
   answers: Record<CheckInAnswer, string>;
   /** What changed since an earlier month: "January", or "January 2027" once the year is another one. */
-  change: Record<CheckInChange, (since: string) => string>;
+  change: Record<Exclude<CheckInChange, "same">, (since: string) => string>;
 }
 
 const questions: Record<CheckInQuestionId, Question> = {
@@ -29,7 +29,6 @@ const questions: Record<CheckInQuestionId, Question> = {
     },
     change: {
       easier: (since) => `You have more room to live in than in ${since}.`,
-      same: (since) => `Your room to live in is about the same as in ${since}.`,
       harder: (since) => `You have less room to live in than in ${since}.`,
     },
   },
@@ -45,7 +44,6 @@ const questions: Record<CheckInQuestionId, Question> = {
     },
     change: {
       easier: (since) => `Letting go feels easier than in ${since}.`,
-      same: (since) => `Letting go feels about the same as in ${since}.`,
       harder: (since) => `Letting go feels harder than in ${since}.`,
     },
   },
@@ -61,7 +59,6 @@ const questions: Record<CheckInQuestionId, Question> = {
     },
     change: {
       easier: (since) => `Less comes in without a plan than in ${since}.`,
-      same: (since) => `About as much comes in without a plan as in ${since}.`,
       harder: (since) => `More comes in without a plan than in ${since}.`,
     },
   },
@@ -77,7 +74,6 @@ const questions: Record<CheckInQuestionId, Question> = {
     },
     change: {
       easier: (since) => `Your home sits lighter on your mind than in ${since}.`,
-      same: (since) => `Your home sits on your mind about as much as in ${since}.`,
       harder: (since) => `Your home sits heavier on your mind than in ${since}.`,
     },
   },
@@ -94,7 +90,6 @@ const questions: Record<CheckInQuestionId, Question> = {
     },
     change: {
       easier: (since) => `Your things get in the way less than in ${since}.`,
-      same: (since) => `Your things get in the way about as much as in ${since}.`,
       harder: (since) => `Your things get in the way more than in ${since}.`,
     },
   },
@@ -109,8 +104,7 @@ export const checkInWords = {
   due: { title: TITLE, detail: "Five questions, about two minutes" },
   intro: {
     title: TITLE,
-    body: "How has this month been? Here are five questions about it. There are no right answers and there is no score. From the second month on, you can see what has changed.",
-    privacy: "Your answers stay on this device unless you back them up.",
+    body: "Five questions about the past month. There are no right answers, and there is no score.",
     stop: "You can stop at any time and come back to it.",
     button: "Start",
   },
@@ -126,15 +120,14 @@ export const checkInWords = {
   note: {
     title: "Anything you want to remember about this month?",
     label: "A few words",
-    help: "Optional. For you to read later.",
     button: "Save",
   },
   saved: {
     title: "Saved",
     first:
-      "This is your starting point. Clearing will offer the next one in about a month, and then you can see what has changed.",
+      "This is your starting point. The next one is offered in about a month, and then you can see what has changed.",
     /** Two in a few days say nothing about a month. */
-    later: "Thank you for taking the time. Your answers are kept here.",
+    later: "Your answers are kept here.",
     seeAll: "See all your checks",
     button: "Done",
   },
@@ -143,10 +136,13 @@ export const checkInWords = {
     title: "You don’t have to carry this alone",
     distress: "Your answers say this has been heavy lately. Talking to someone can help.",
     life: "Your answers say daily life has been hard. There are people who help with this at home.",
-    both: "Your answers say this has been heavy, and it gets in the way of daily life. There are people to talk to, and people who help with this at home.",
+    both: "Your answers say this has been heavy, and daily life has been hard. There are people who help with both.",
     button: "See who can help",
   },
-  /** From the second check on: this one next to the one before it, in the words they picked. */
+  /**
+   * From the second check on: this one next to the one before it, in the words they picked. What
+   * else moved, since the last time or since the first, is a sentence each: `questions.change`.
+   */
   changed: {
     /** `since` is a date, "December 3". */
     title: (since: string) => `What changed since ${since}`,
@@ -169,8 +165,6 @@ export const checkInWords = {
     /** One line of the list a screen reader gets in place of the chart. */
     row: (date: string, id: CheckInQuestionId, answer: CheckInAnswer) =>
       `${date}: ${questions[id].answers[answer]}`,
-    change: (id: CheckInQuestionId, change: CheckInChange, since: string) =>
-      questions[id].change[change](since),
   },
   /** Every check, to read again. */
   past: {
@@ -178,6 +172,6 @@ export const checkInWords = {
     /** `on` is a date, "June 3". */
     next: (on: string) => `The next one is offered around ${on}.`,
     again: "Do a check now",
-    changeToday: "Change today’s answers",
+    change: "Change these answers",
   },
 };

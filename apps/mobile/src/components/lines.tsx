@@ -10,7 +10,7 @@ import type { IconName } from "./icon";
 import { InList } from "./list";
 import { Tap } from "./pressable";
 import { spoken } from "./spoken";
-import { T } from "./text";
+import { scaleOf, T } from "./text";
 
 /*
  * There are three kinds of row, and no more:
@@ -52,6 +52,8 @@ export function Line(props: Omit<LinkRowProps, "first" | "boxed">) {
 export interface LinkRowProps {
   title: string;
   detail?: string;
+  /** Something they wrote themselves, under the title and in their hand. */
+  own?: string;
   /** A line icon at the margin. */
   icon?: IconName;
   /** A small drawing at the margin, in place of an icon. */
@@ -102,10 +104,17 @@ function useSpaceFor(title: string, drawing: number): boolean {
   return lines < 3;
 }
 
+/** Their words in a row are a size smaller than in the notebook. */
+const ownSize = (textScale: number) => ({
+  fontSize: 19 * scaleOf("written", textScale),
+  lineHeight: 26 * scaleOf("written", textScale),
+});
+
 /** A place to go: what it is, a few quiet words if they help, and an arrow. */
 export function LinkRow({
   title,
   detail,
+  own,
   icon,
   spot,
   art,
@@ -118,7 +127,7 @@ export function LinkRow({
   onPress,
   testID,
 }: LinkRowProps) {
-  const { color } = useTheme();
+  const { color, textScale } = useTheme();
   const drawing = useDrawing().row;
   const roomy = useSpaceFor(title, drawing);
   const rule = { borderColor: color.line };
@@ -134,6 +143,11 @@ export function LinkRow({
       {roomy ? spot ? <Spot name={spot} size={drawing} /> : art : null}
       <View style={styles.words}>
         <T as={quiet ? "body" : "strong"}>{title}</T>
+        {own ? (
+          <T as="written" tone="inkSoft" style={ownSize(textScale)}>
+            {own}
+          </T>
+        ) : null}
         {detail ? (
           <T as="small" tone="inkSoft">
             {detail}
@@ -158,7 +172,7 @@ export function LinkRow({
   return (
     <Tap
       onPress={onPress}
-      accessibilityLabel={spoken(title, typeof end === "string" && end, detail)}
+      accessibilityLabel={spoken(title, typeof end === "string" && end, own, detail)}
       accessibilityState={expanded === undefined ? undefined : { expanded }}
       aria-expanded={expanded}
       testID={testID}
