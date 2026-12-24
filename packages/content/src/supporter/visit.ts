@@ -193,7 +193,7 @@ export const visitWords = {
       label: either("Something I’d like to do with them", "One thing to do together"),
       placeholder: either(
         "Such as cards, a walk, the crossword",
-        "Such as breakfast out, a film, a walk",
+        "Such as breakfast out, a movie, a walk",
       ),
     },
     offer: "One small thing I could offer",

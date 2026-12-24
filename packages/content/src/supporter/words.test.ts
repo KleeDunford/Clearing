@@ -151,7 +151,7 @@ test("the privacy page names everything the app stores", () => {
     ownWords: "your own words",
     thankYous: "thank you notes",
     glade: "The woods",
-    ledger: "your seeds",
+    ledger: "what you have to give",
     visits: "who came by",
     drafts: "left halfway",
     settings: "Your settings",

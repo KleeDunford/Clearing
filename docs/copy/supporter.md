@@ -374,7 +374,7 @@ The words are in `packages/content/src/supporter`. This page is made from them b
       - **together:** One thing to do together
     - **placeholder:**
       - **visiting:** Such as cards, a walk, the crossword
-      - **together:** Such as breakfast out, a film, a walk
+      - **together:** Such as breakfast out, a movie, a walk
   - **offer:** One small thing I could offer
   - **offer own:**
     - **label:** What I could offer, in my own words

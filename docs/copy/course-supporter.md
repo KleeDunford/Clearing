@@ -127,7 +127,7 @@ When every evening is about the house, the two of you can get lost behind it. Th
 
 **One thing to do together** (a few words)  
 It goes on your page for this week.  
-Shown in the empty box: Such as breakfast out, a film, a walk
+Shown in the empty box: Such as breakfast out, a movie, a walk
 
 Button: **Done**
 
@@ -295,7 +295,7 @@ Many people don’t, this year or ever. Then leave the sorting alone. You can st
 
 - a way to the door they can walk in the dark
 - a stove with nothing on it
-- lunch, a walk, a film on the couch
+- lunch, a walk, a movie on the couch
 
 None of it needs them to agree that there’s a problem.
 

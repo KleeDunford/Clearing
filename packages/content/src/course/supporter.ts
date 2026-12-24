@@ -234,7 +234,7 @@ const DAYS: Written<CourseDay>[] = [
             savesTo: "visit",
             placeholder: either(
               "cards, a walk, a phone call about nothing",
-              "breakfast out, a film, a walk",
+              "breakfast out, a movie, a walk",
             ),
           },
         ],
@@ -347,7 +347,7 @@ const DAYS: Written<CourseDay>[] = [
             items: [
               "a way to the door they can walk in the dark",
               "a stove with nothing on it",
-              either("lunch, a walk, a call about nothing", "lunch, a walk, a film on the couch"),
+              either("lunch, a walk, a call about nothing", "lunch, a walk, a movie on the couch"),
             ],
           },
           { type: "text", text: "None of it needs them to agree that there’s a problem." },
