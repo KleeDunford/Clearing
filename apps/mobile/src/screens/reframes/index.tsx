@@ -34,8 +34,9 @@ type Page =
   /** It stays, or it leaves on a day. */
   | { name: "kept"; belief: Belief | null }
   | { name: "leaves" }
-  | { name: "sentence" }
-  | { name: "written" }
+  /** `next` is false where they have said already what happens to the thing. */
+  | { name: "sentence"; belief: Belief | null; next: boolean }
+  | { name: "written"; belief: Belief | null; next: boolean }
   | { name: "sides" }
   | { name: "all" };
 
@@ -184,7 +185,7 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
                 kind="quiet"
                 icon="edit-2"
                 label={reframeWords.write}
-                onPress={() => open({ name: "sentence" })}
+                onPress={() => open({ name: "sentence", belief: about, next: true })}
               />
             ) : null}
           </Screen>
@@ -209,7 +210,7 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
           <Kept
             notMine={here.belief === "notMine"}
             onBack={goBack}
-            onWrite={() => open({ name: "sentence" })}
+            onWrite={() => open({ name: "sentence", belief: here.belief, next: false })}
             onDone={leave}
           />
         );
@@ -222,11 +223,21 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
             onChange={setSentence}
             draft={sentenceDraft}
             onBack={goBack}
-            onSaved={() => open({ name: "written" })}
+            onSaved={() => {
+              // They have said what it is: nobody asks it twice.
+              if (!goes.item.trim()) setGoes({ ...goes, item: sentence.item });
+              open({ ...here, name: "written" });
+            }}
           />
         );
       case "written":
-        return <InNotebook value={sentence} onDone={leave} />;
+        return (
+          <InNotebook
+            value={sentence}
+            onNext={here.next ? () => onward(here.belief) : null}
+            onDone={leave}
+          />
+        );
       case "sides":
         return <TwoSided onBack={goBack} onDone={leave} />;
       case "all":

@@ -39,6 +39,8 @@ beforeEach(async () => {
   await store.erase();
 });
 
+const { goes, leaves } = reframeWords;
+
 it("says they can keep it before anything else, and takes a sentence about it", async () => {
   await render(<ReframesScreen />);
   await stuckOn("memory");
@@ -55,6 +57,8 @@ it("says they can keep it before anything else, and takes a sentence about it", 
   await press(reframeWords.sentence.save);
   screen.getByText("“He read the paper in these”");
   expect(listMemories(store.getData())).toMatchObject([{ sentence: "He read the paper in these" }]);
+  // They have said that it stays.
+  expect(screen.queryByText(kitWords.next)).toBeNull();
 });
 
 it("never sets a thing that holds a memory against their hope, their rules or their notes", async () => {
@@ -102,8 +106,6 @@ it("has what happens to the thing one press away under every thought, also the l
   await press(reframeWords.decided);
   screen.getByText(reframeWords.goes.title);
 });
-
-const { goes, leaves } = reframeWords;
 
 it("lets a thing go on a day they pick, and says where to find it", async () => {
   await render(<ReframesScreen />);
@@ -227,6 +229,10 @@ it("keeps the sentence they began when they go away without saving it", async ()
   await render(<ReframesScreen />);
   await press(reframeWords.write);
   expect(sentence().props.value).toBe("He read the paper in these");
+  // Written down, and they haven't said yet what happens to the thing.
+  await press(reframeWords.sentence.save);
+  await press(kitWords.next);
+  screen.getByText(goes.title);
 });
 
 it("keeps a thought in their own words, and shows it early the next time", async () => {

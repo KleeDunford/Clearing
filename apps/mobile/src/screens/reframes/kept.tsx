@@ -1,3 +1,4 @@
+import { kitWords } from "@clearing/content/kit";
 import { notebookWords } from "@clearing/content/notebook";
 import { onDay } from "@clearing/content/pause";
 import { reframeWords } from "@clearing/content/reframes";
@@ -137,11 +138,32 @@ export function WriteSentence({
 }
 
 /** It is saved: their sentence, the way it lies in the notebook. */
-export function InNotebook({ value, onDone }: { value: Sentence; onDone: () => void }) {
+export function InNotebook({
+  value,
+  onNext,
+  onDone,
+}: {
+  value: Sentence;
+  /** To what happens to the thing, while they haven't said. */
+  onNext: (() => void) | null;
+  onDone: () => void;
+}) {
   const words = reframeWords.written;
   const item = value.item.trim();
   return (
-    <Screen title={words.title} footer={<Button label={words.done} onPress={onDone} />}>
+    <Screen
+      title={words.title}
+      footer={
+        onNext ? (
+          <>
+            <Button label={kitWords.next} onPress={onNext} />
+            <Button kind="quiet" label={words.done} onPress={onDone} />
+          </>
+        ) : (
+          <Button label={words.done} onPress={onDone} />
+        )
+      }
+    >
       <Taped style={styles.note}>
         <Written>{`“${value.sentence.trim()}”`}</Written>
         {item ? (
