@@ -1,12 +1,11 @@
 import { settings as words } from "@clearing/content/settings";
 import { settingsOf } from "@clearing/core";
-import type { Settings, TextSize, ThemeChoice } from "@clearing/core";
-import { Platform, StyleSheet, Text, View } from "react-native";
-import { Group, Groups, Section, T } from "@/components";
+import type { Settings, ThemeChoice } from "@clearing/core";
+import { Platform, StyleSheet, View } from "react-native";
+import { Group, Groups, Section, TextSizes, Tiles } from "@/components";
 import { useData } from "@/data";
-import { dark, font, light, radius, TEXT_SCALE, useTheme } from "@/theme";
+import { dark, light, radius, useTheme } from "@/theme";
 import { Rows, SwitchRow } from "./parts/rows";
-import { Tiles } from "./parts/tiles";
 
 const { look } = words;
 
@@ -16,16 +15,7 @@ export function Look({ change }: { change: (patch: Partial<Settings>) => void })
   return (
     <Section title={look.heading}>
       <Groups>
-        <Group label={look.size.label}>
-          <Tiles
-            label={look.size.label}
-            options={look.size.options}
-            value={settings.textSize}
-            onChange={(textSize) => change({ textSize })}
-            picture={(size) => <Letters size={size} />}
-          />
-          <T>{look.size.sample}</T>
-        </Group>
+        <TextSizes />
         <Group label={look.theme.label}>
           <Tiles
             label={look.theme.label}
@@ -52,20 +42,6 @@ export function Look({ change }: { change: (patch: Partial<Settings>) => void })
         </Rows>
       </Groups>
     </Section>
-  );
-}
-
-/** Two letters at the size they will be, whatever the size is now. */
-function Letters({ size }: { size: TextSize }) {
-  const { color } = useTheme();
-  const fontSize = 25 * TEXT_SCALE[size] ** 1.6;
-  return (
-    <Text
-      maxFontSizeMultiplier={1}
-      style={{ fontFamily: font.serif, fontSize, lineHeight: fontSize * 1.2, color: color.ink }}
-    >
-      Aa
-    </Text>
   );
 }
 

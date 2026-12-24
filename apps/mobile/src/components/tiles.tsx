@@ -1,7 +1,10 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { chosenLook, T, Tap, Tick, useGroupKeys } from "@/components";
+import { chosenLook, Tick } from "./choice";
+import { Tap } from "./pressable";
+import { useGroupKeys } from "./roving";
+import { T } from "./text";
 import { radius, size, space, useTheme } from "@/theme";
 
 /** Three side by side need about this much room at the regular text size. */

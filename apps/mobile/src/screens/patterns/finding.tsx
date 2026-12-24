@@ -64,7 +64,7 @@ function leadsTo(f: Found): { icon: IconName; href: Href } {
     default:
       return f.code === "weekday" && f.isToday
         ? { icon: "pause", href: "/pause" }
-        : { icon: "edit-3", href: `/notebook?part=rule&entry=new&about=${ruleAbout(f)}` };
+        : { icon: "edit-3", href: `/notebook/rule?entry=new&about=${ruleAbout(f)}` };
   }
 }
 

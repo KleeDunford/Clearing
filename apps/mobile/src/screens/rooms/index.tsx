@@ -4,7 +4,7 @@ import type { Room } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { Button, Columns, Empty, HelpCorner, Line, Screen } from "@/components";
+import { Button, Columns, Empty, Line, Screen } from "@/components";
 import { useData } from "@/data";
 import { SafetyRow } from "../safety/safety-row";
 import { ArrangeRooms } from "./arrange-rooms";
@@ -25,7 +25,7 @@ export function RoomsScreen() {
     <Screen
       title={roomWords.title}
       lede={rooms.length === 1 ? roomWords.intro : undefined}
-      end={<HelpCorner />}
+
       wide
     >
       {rooms.length === 0 ? (

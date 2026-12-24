@@ -5,18 +5,7 @@ import type { Data, DateKey, Finding as Found } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
-import {
-  Button,
-  Columns,
-  Empty,
-  HelpCorner,
-  LinkRow,
-  More,
-  Screen,
-  Section,
-  Sections,
-  T,
-} from "@/components";
+import { Button, Columns, Empty, LinkRow, More, Screen, Section, Sections, T } from "@/components";
 import { useData, useToday } from "@/data";
 import { gap, space, useWide } from "@/theme";
 import { Pairs } from "./charts/pairs";
@@ -45,7 +34,7 @@ export function PatternsScreen() {
   if (!found.length) {
     const says = !written ? words.empty : waiting.length ? words.early : words.even;
     return (
-      <Screen title={words.title} end={<HelpCorner />}>
+      <Screen title={words.title} back backTo="/notebook">
         <Sections>
           <Empty
             art="seedling"
@@ -75,7 +64,7 @@ export function PatternsScreen() {
 
   const rest = found.slice(FIRST);
   return (
-    <Screen title={words.title} lede={words.lede} end={<HelpCorner />} wide>
+    <Screen title={words.title} lede={words.lede} back backTo="/notebook" wide>
       <View style={styles.page}>
         <Findings found={found.slice(0, FIRST)} />
         {(rest.length > 0 || waiting.length > 0) && (

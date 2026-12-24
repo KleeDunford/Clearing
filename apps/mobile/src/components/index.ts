@@ -27,4 +27,6 @@ export * from "./screen";
 export * from "./sheet";
 export { spoken } from "./spoken";
 export * from "./text";
+export { TextSizes } from "./text-size";
+export * from "./tiles";
 export { Written } from "./writing";

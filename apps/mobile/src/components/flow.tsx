@@ -12,7 +12,7 @@ import type { ScreenProps } from "./screen";
 
 export interface FlowProps extends Pick<
   ScreenProps,
-  "onClose" | "action" | "footer" | "pageTitle" | "testID" | "over"
+  "onClose" | "action" | "footer" | "pageTitle" | "testID" | "over" | "textSize"
 > {
   /** The step on screen. Changing it swaps the step, scrolls to the top and moves focus. */
   step: string;
@@ -52,7 +52,8 @@ export interface FlowProps extends Pick<
  * One step of a flow (Pause, Sort, the look-back, a lesson, the welcome). Keep the answers above
  * this: each step starts fresh. The phone's own back button goes one step back too, never out.
  *
- * At the bottom: `next`, then anything in `footer`, then `skip`.
+ * At the bottom: `next`, then anything in `footer`, then `skip`. From 700 px it is a sheet of paper
+ * on the page, with its buttons right under what they belong to. Help is at the top of every step.
  */
 export function Flow({
   step,
@@ -115,6 +116,7 @@ export function Flow({
   return (
     <Screen
       {...screen}
+      sheet
       back={onBack}
       onClose={onClose}
       progress={bar ? progress : undefined}

@@ -6,7 +6,7 @@ import { hasVisitPage, visitPage } from "@clearing/core/share";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { Button, Card, Columns, HelpCorner, LinkRow, Screen, T, Written } from "@/components";
+import { Button, Card, Columns, LinkRow, Screen, T, Written } from "@/components";
 import { Spot } from "@/components/art";
 import type { SpotName } from "@/components/art";
 import { useData, useNow, useToday } from "@/data";
@@ -33,7 +33,7 @@ export function SupporterToday() {
     { row: showing, spot: "letter", to: "/share/showing" },
   ];
   return (
-    <Screen title={words.title} lede={words.lede} end={<HelpCorner />} wide testID="today">
+    <Screen title={words.title} lede={words.lede} wide testID="today">
       <View style={styles.page}>
         <NotDurable />
         <Unreadable />

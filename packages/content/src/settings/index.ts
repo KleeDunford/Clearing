@@ -1,5 +1,5 @@
 /** Every word in Settings and the pages behind it, one file per page. */
-import type { Audience, TextSize, ThemeChoice } from "@clearing/core";
+import type { Audience, ThemeChoice } from "@clearing/core";
 
 export * from "./about";
 export * from "./account";
@@ -16,11 +16,6 @@ const themes: Choice<ThemeChoice>[] = [
   { value: "system", label: "Same as device" },
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
-];
-const sizes: Choice<TextSize>[] = [
-  { value: "normal", label: "Regular" },
-  { value: "large", label: "Large" },
-  { value: "larger", label: "Larger" },
 ];
 
 export const settings = {
@@ -44,8 +39,8 @@ export const settings = {
   },
   look: {
     heading: "How it looks",
+    /** Text size is in the kit: the welcome asks for it too. */
     theme: { label: "Colors", options: themes },
-    size: { label: "Text size", options: sizes, sample: "This is how words will look." },
     lessMovement: {
       title: "Less movement",
       detail: "Pages fade instead of sliding, and pictures stay still.",

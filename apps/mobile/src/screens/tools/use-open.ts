@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 
-const TABS = ["/", "/learn", "/rooms", "/patterns", "/glade"];
+const TABS = ["/", "/learn", "/rooms", "/notebook", "/glade"];
 
 /**
  * Opens a page of the app by its address, from anywhere. The tabs are always at the bottom of the

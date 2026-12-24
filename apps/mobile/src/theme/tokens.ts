@@ -128,7 +128,23 @@ export const size = {
   wide: 960,
   /** From `from.wide` on, buttons and controls stop growing here. */
   control: 360,
+  /** The tabs down the left side. */
+  side: 216,
 } as const;
-/** Where the layout changes: two columns, then the tabs down the left side. */
-export const from = { wide: 768, desk: 1024 } as const;
+/** Where the layout changes: flows on a sheet and two columns, then the tabs down the left side. */
+export const from = { wide: 700, desk: 1024 } as const;
+/**
+ * How tall a drawing is, by where it stands: usually, and where words are large or the screen is
+ * small. It gets smaller there and never goes away: see useDrawing.
+ */
+export const drawing = {
+  /** The picture of a lesson's card, or of an ending: <Plate>. */
+  page: [190, 120],
+  /** Over a question, or on a page with nothing in it yet. */
+  spot: [112, 88],
+  /** Beside the title of a card. */
+  card: [72, 56],
+  /** At the start of a row. */
+  row: [56, 44],
+} as const;
 export const motion = { quick: 150, calm: 280 } as const;

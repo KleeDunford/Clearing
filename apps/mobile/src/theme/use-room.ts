@@ -1,9 +1,8 @@
+import { createContext, useContext } from "react";
 import { useWindowDimensions } from "react-native";
 import { useTheme } from "./index";
-import { from } from "./tokens";
-
-/** As far as <T> lets the phone's own text size grow the words. */
-const MOST = 1.6;
+import { MOST } from "./letters";
+import { drawing, from } from "./tokens";
 
 /**
  * The window measured in words: what it holds, as if text had its usual size. Someone may have
@@ -20,4 +19,36 @@ export function useRoom() {
 export function useWide() {
   const { width } = useWindowDimensions();
   return { wide: width >= from.wide, desk: width >= from.desk };
+}
+
+/** True inside two columns side by side, where a wide page has no more room than a phone. */
+export const InColumns = createContext(false);
+
+/** Below this, in words, a phone counts as small. 390 px with "larger" text is, and so is 320. */
+const SMALL = { width: 330, height: 600 };
+export type DrawingPlace = keyof typeof drawing;
+
+/**
+ * How tall each drawing is on this screen, by where it stands: { page, spot, card, row }. The one
+ * rule for the whole app. Large words and small phones make drawings smaller and never take them
+ * away: the page scrolls instead. A wide page has them half as large again.
+ *
+ * <Spot at="card"> and <Plate> ask this themselves.
+ */
+export function useDrawing(): Record<DrawingPlace, number> {
+  const { width, height, scale } = useRoom();
+  const { wide } = useWide();
+  const inColumns = useContext(InColumns);
+  const small = width < SMALL.width || height < SMALL.height;
+  const tall = (at: DrawingPlace, most = Infinity) =>
+    Math.round(
+      small ? drawing[at][1] : Math.min(drawing[at][0] * (wide && !inColumns ? 1.5 : 1), most),
+    );
+  return {
+    // The largest one leaves the words their place on a wide, low window.
+    page: tall("page", Math.max(drawing.page[0], height * scale * 0.28)),
+    spot: tall("spot"),
+    card: tall("card"),
+    row: tall("row"),
+  };
 }
