@@ -20,6 +20,7 @@ import type {
   LaterQuestions,
   LedgerKind,
   LessKind,
+  MakesRoom,
   PauseAnswer,
   PauseQuestionId,
   PauseRecord,
@@ -92,11 +93,14 @@ const belief = word<Belief>({
   memory: true,
   control: true,
   responsibility: true,
+  deal: true,
+  repair: true,
 });
 const route = word<Route>({ bought: true, free: true, gift: true, found: true });
 const place = word<Place>({
   shop: true,
   online: true,
+  post: true,
   thrift: true,
   curbside: true,
   freeTable: true,
@@ -148,6 +152,7 @@ const pauseQuestion = word<PauseQuestionId>({
   whereLive: true,
   getLater: true,
   helpsGoal: true,
+  replacesLost: true,
 });
 const pauseAnswer = word<PauseAnswer>({ yes: true, no: true, unsure: true });
 const roomKind = word<RoomKind>({
@@ -268,8 +273,10 @@ const SHAPES: { [C in Checked]: Check } = {
     messageToSelf: text,
     outcome: word({ left: true, waiting: true, took: true }),
     waitUntil: maybe(day),
+    waitFrom: optional(number),
     waitResult: maybe(word({ left: true, took: true })),
     practiceTrip: flag,
+    letGoPlan: optional(maybe(shape<MakesRoom>({ what: text, when: day, leftOn: maybe(day) }))),
     endedUp: optional(word({ hasPlace: true, notYet: true, leftAgain: true, skipped: true })),
     decidedOn: optional(day),
   }),

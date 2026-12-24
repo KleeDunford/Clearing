@@ -49,6 +49,15 @@ export function ownReframes(data: Data, beliefs: readonly Belief[] = []): OwnWor
     .sort((a, b) => misses(a) - misses(b));
 }
 
+/**
+ * The ones to offer to somebody who is stuck: about what they named, then those they tied to no
+ * reason. Not the ones about something else, and none they asked not to see again.
+ */
+export const ownWordsFor = (data: Data, beliefs: readonly Belief[] = []): OwnWords[] =>
+  ownReframes(data, beliefs).filter(
+    (w) => !w.notAgain && (!beliefs.length || !w.belief || beliefs.includes(w.belief)),
+  );
+
 export interface MemoryInput {
   id: Id;
   item: string;

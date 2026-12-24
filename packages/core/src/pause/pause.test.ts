@@ -1,5 +1,5 @@
-import { applyChanges, DEFAULT_PROFILE, emptyData, list, put } from "../data";
-import type { Data, PauseAnswer, PauseQuestionId, PauseRecord } from "../types";
+import { applyChanges, DEFAULT_PROFILE, emptyData, list, patchMain, put } from "../data";
+import type { Data, PauseAnswer, PauseQuestionId, PauseRecord, Place, Room } from "../types";
 import {
   asksRoute,
   canContinuePause,
@@ -12,14 +12,22 @@ import {
   pauseNext,
   pauseProgress,
   pauseStep,
-  pauseSteps,
   pauseToChoice,
+  planToMakeRoom,
+  dropMakeRoom,
+  laterToday,
+  mayBeGone,
+  nameWaiting,
+  needsRoom,
+  pauseTalk,
+  pauseVerdict,
   priceUnclear,
+  questionsLeft,
   resolveWaiting,
   routeOf,
+  saidThen,
   savePause,
   suggestVerdict,
-  waitDates,
   waitingAt,
   waitingList,
   waitLonger,
@@ -57,55 +65,61 @@ const NEEDED = { useSoon: "yes", whereLive: "yes", alreadyHave: "no" } as const;
 test("quick is one question and the choice, and the question can stay open", () => {
   const draft = newPauseDraft(NOW, "a");
   expect(walk(draft)).toEqual(["spot", "choice", "done"]);
+  expect(pauseProgress(draft)).toBeNull();
   expect(canContinuePause(draft, TODAY, "spot")).toBe(true);
   expect(canContinuePause(draft, TODAY, "choice")).toBe(false);
 });
 
-test("full adds the questions, the pull, the thoughts and the ride", () => {
-  const draft: PauseDraft = {
+test("thinking it through stops at the choice; the pull is there for who still wants it", () => {
+  let d: PauseDraft = {
     ...newPauseDraft(NOW, "a", { length: "full" }),
     answers: { useSoon: "no", getLater: "yes" },
   };
-  expect(walk(draft)).toEqual([
-    "item",
-    "spot",
-    "questions",
-    "verdict",
-    "urge",
-    "reframes",
-    "ride",
-    "urgeAgain",
-    "choice",
-    "done",
-  ]);
-  expect(pauseSteps({ ...draft, urgeBefore: 2 })).not.toContain("ride");
-  expect(pauseSteps({ ...draft, urgeBefore: 3 })).toContain("ride");
+  expect(walk(d)).toEqual(["item", "questions", "choice", "done"]);
+  d = pauseTalk(pauseNext(pauseNext(d)));
+  expect(walk(d)).toEqual(["urge", "reframes", "ride", "urgeAgain", "choice", "done"]);
+  // Little pull has nothing to ride out.
+  expect(walk({ ...d, urgeBefore: 2 })).toEqual(["urge", "reframes", "choice", "done"]);
+  expect(walk({ ...d, urgeBefore: 3 })).toContain("ride");
+  expect(pauseTalk(d)).toBe(d);
 });
 
-test("nothing is said about fewer than two clear answers", () => {
-  const draft = newPauseDraft(NOW, "a", { length: "full" });
-  expect(walk(draft)).not.toContain("verdict");
-  const some = (answers: PauseDraft["answers"]) => walk({ ...draft, answers });
-  expect(some({ whereLive: "no" })).not.toContain("verdict");
-  expect(some({ whereLive: "no", useSoon: "unsure", getLater: "unsure" })).not.toContain("verdict");
-  expect(some({ whereLive: "no", useSoon: "yes" })).toContain("verdict");
-  const chosen: PauseDraft = {
-    ...draft,
-    trail: ["item", "spot", "questions", "urge", "choice"],
-    outcome: "left",
+test("the count of pages stays what it was, whatever they answer", () => {
+  const counts = (draft: PauseDraft) => {
+    const seen: string[] = [];
+    for (let d = draft; pauseStep(d) !== "done"; d = pauseNext(d)) {
+      const { at, of } = pauseProgress(d)!;
+      seen.push(`${at}/${of}`);
+    }
+    return seen;
   };
-  expect(savePause(emptyData(), chosen, NOW)[0]?.value).toMatchObject({ verdict: null });
+  const full = newPauseDraft(NOW, "a", { length: "full" });
+  for (const answers of [{}, NEEDED, { useSoon: "no", whereLive: "no" } as const])
+    expect(counts({ ...full, answers })).toEqual(["1/3", "2/3", "3/3"]);
+  const talk = pauseTalk(pauseToChoice(full));
+  expect(counts(talk)).toEqual(["1/5", "2/5", "3/5", "4/5", "5/5"]);
+  expect(counts({ ...talk, urgeBefore: 1 })).toEqual(["1/5", "2/5", "5/5"]);
 });
 
-test("a needed thing goes straight to the choice, unless they say otherwise", () => {
-  const draft = { ...newPauseDraft(NOW, "a", { length: "full" }), answers: NEEDED };
-  expect(walk(draft)).toEqual(["item", "spot", "questions", "verdict", "choice", "done"]);
-  expect(pauseSteps({ ...draft, verdict: "between" })).toContain("reframes");
-  expect(pauseSteps({ ...draft, answers: {}, verdict: "needed" })).not.toContain("reframes");
+test("what the answers add up to stands over the choice, from two clear ones on", () => {
+  const draft = pauseToChoice(newPauseDraft(NOW, "a", { length: "full" }));
+  const told = (answers: PauseDraft["answers"], patch: Partial<PauseDraft> = {}) =>
+    pauseVerdict({ ...draft, answers, ...patch })?.verdict ?? null;
+  expect(told({})).toBeNull();
+  expect(told({ whereLive: "no" })).toBeNull();
+  expect(told({ whereLive: "no", useSoon: "unsure", getLater: "unsure" })).toBeNull();
+  // What it is for them isn't something to weigh.
+  expect(told({ whereLive: "no", replacesLost: "yes" })).toBeNull();
+  expect(told({ whereLive: "no", useSoon: "yes" })).toBe("between");
+  expect(told(NEEDED)).toBe("needed");
+  expect(told(NEEDED, { length: "quick" })).toBeNull();
+  const saved = (d: PauseDraft) => savePause(emptyData(), { ...d, outcome: "left" }, NOW)[0]?.value;
+  expect(saved(draft)).toMatchObject({ verdict: null });
+  expect(saved({ ...draft, answers: NEEDED })).toMatchObject({ verdict: "needed" });
 });
 
 test("the choice is one step away from anywhere, and Back returns to where they were", () => {
-  let d = pauseNext(pauseNext(newPauseDraft(NOW, "a", { length: "full" })));
+  let d = pauseNext(newPauseDraft(NOW, "a", { length: "full" }));
   expect(pauseStep(d)).toBe("questions");
   d = pauseToChoice(d);
   expect(pauseStep(d)).toBe("choice");
@@ -113,41 +127,27 @@ test("the choice is one step away from anywhere, and Back returns to where they 
   expect(pauseStep(pauseBack(newPauseDraft(NOW, "a")))).toBe("spot");
 });
 
-test("quick opens up into full without asking the same thing twice or losing the way made", () => {
+test("quick opens up into full without asking the same thing twice, and Back is the way they came", () => {
   const start: PauseDraft = { ...newPauseDraft(NOW, "a"), answers: { whereLive: "no" } };
-  const quick = pauseNext(start);
-  expect(pauseStep(quick)).toBe("choice");
-  let d = pauseInFull(quick);
-  expect(pauseStep(d)).toBe("item");
+  let d = pauseInFull(pauseNext(start));
   expect(d).toMatchObject({ answers: { whereLive: "no" }, length: "full" });
-  const part = () => pauseProgress(d).at / pauseProgress(d).of;
-  const seen = [pauseStep(d)];
-  let before = 0;
-  while (pauseStep(d) !== "choice") {
-    expect(part()).toBeGreaterThan(before);
-    before = part();
-    // An answer can add the verdict. The bar stands still for that, and never goes back.
-    if (pauseStep(d) === "questions") d = { ...d, answers: { ...d.answers, useSoon: "no" } };
-    expect(part()).toBeGreaterThanOrEqual(before);
-    d = pauseNext(d);
-    seen.push(pauseStep(d));
-  }
-  expect(seen).not.toContain("spot");
-  expect(seen).toContain("verdict");
-  expect(pauseProgress(d)).toEqual({ at: 9, of: 9 });
-  // Back is still the way they came, all the way to the first question.
-  while (d.trail.length > 1) d = pauseBack(d);
-  expect(pauseStep(d)).toBe("spot");
-});
-
-test("a change of answer never strands them on a step that has gone", () => {
-  let d = newPauseDraft(NOW, "a", { length: "full" });
-  for (let i = 0; i < 5; i++) d = pauseNext(d);
-  expect(pauseStep(d)).toBe("ride");
-  d = pauseToChoice({ ...d, urgeBefore: 1 });
-  expect(pauseStep(pauseBack(d))).toBe("reframes");
-  const { at, of } = pauseProgress(pauseNext(d));
-  expect(at).toBe(of);
+  expect(pauseStep(d)).toBe("item");
+  expect(questionsLeft(d)).not.toContain("whereLive");
+  expect(questionsLeft(newPauseDraft(NOW, "a", { length: "full" }))).toContain("whereLive");
+  // The first page has asked it, also when they left it open there.
+  expect(questionsLeft({ ...d, answers: {} })).toContain("whereLive");
+  d = pauseNext(pauseTalk(pauseNext(pauseNext(d))));
+  const back: string[] = [];
+  for (; d.trail.length > 1; d = pauseBack(d)) back.push(`${pauseStep(d)} ${d.length} ${d.talk}`);
+  expect(back).toEqual([
+    "reframes full true",
+    "urge full true",
+    "choice full false",
+    "questions full false",
+    "item full false",
+    "choice quick false",
+  ]);
+  expect(d).toMatchObject({ length: "quick", trail: ["spot"] });
 });
 
 test("a practice trip has no waiting to do and is saved as one", () => {
@@ -230,7 +230,11 @@ test("over the choices: their rule, their answer, their hope, what a Pause showe
 
   // A thing they need is not argued with, and a trip is over by then.
   const needed = { answers: NEEDED, length: "full" } as const;
-  expect(at(data, { ...needed, trail: ["verdict", "choice"] })).toEqual([]);
+  // All their answers are on the page then, so none of them is said twice.
+  expect(at(data, { ...no, length: "full" })).toEqual(["rule", "spot"]);
+  const told = { whereLive: "no", useSoon: "no" } as const;
+  expect(at(data, { length: "full", answers: told })).toEqual(["rule", "hope"]);
+  expect(at(data, needed)).toEqual([]);
   expect(at(data, { ...no, length: "trip" })).toEqual([]);
 });
 
@@ -256,7 +260,7 @@ test("nothing is saved before a choice, and a wait needs a day that isn't over",
   expect(savePause(emptyData(), draft, NOW)).toEqual([]);
   const can = (waitUntil: string | null, today = TODAY) =>
     canContinuePause({ ...draft, outcome: "waiting", waitUntil }, today, "choice");
-  const { tomorrow } = waitDates(TODAY);
+  const tomorrow = "2027-01-06";
   expect([null, "", "2027-02-31"].map((d) => can(d))).toEqual([false, false, false]);
   expect(can(TODAY)).toBe(true);
   expect(can(tomorrow)).toBe(true);
@@ -265,11 +269,43 @@ test("nothing is saved before a choice, and a wait needs a day that isn't over",
 });
 
 test("tomorrow is suggested only where the thing will still be there", () => {
-  expect(waitingAt("shop")).toMatchObject({ suggested: "tomorrow", mayBeGone: false });
-  for (const place of ["curbside", "freeTable", "thrift", null] as const) {
-    expect(waitingAt(place)).toMatchObject({ suggested: null, mayBeGone: true });
-    expect(waitingAt(place).days).toContain("today");
+  const at = (place: Place | null, now = NOW) => waitingAt(emptyData(), place, now);
+  const days = (place: Place | null, now = NOW) => at(place, now).days.map((d) => d.day);
+  expect(at("shop").suggested).toBe("tomorrow");
+  expect(days("shop")).toEqual(["tomorrow", "week"]);
+  // A free post, somebody's offer and a yard sale are the first to go.
+  for (const place of ["post", "person", "curbside", "freeTable", "thrift", null] as const) {
+    expect(mayBeGone(place)).toBe(true);
+    expect(at(place).suggested).toBeNull();
+    expect(days(place)).toContain("today");
   }
+  expect(days("post")).toContain("week");
+  expect(days("curbside")).not.toContain("week");
+});
+
+test("later today is this evening, never the minute after, and not at bedtime", () => {
+  const data = emptyData();
+  const at = (time: string, d = data) => {
+    const from = laterToday(d, new Date(`2027-01-05T${time}:00`).getTime());
+    return from && new Date(from).toTimeString().slice(0, 5);
+  };
+  expect(["09:00", "14:00", "17:00", "20:00"].map((t) => at(t))).toEqual([
+    "18:00",
+    "18:00",
+    "19:00",
+    "22:00",
+  ]);
+  expect(["20:01", "23:30", "01:00"].map((t) => at(t))).toEqual([null, null, null]);
+  const reminder = { on: true, time: "16:30", weekdays: [] };
+  const early = applyChanges(data, [patchMain(data, "settings", { reminder }, NOW)]);
+  expect(at("09:00", early)).toBe("16:30");
+
+  const [tonight] = waitingAt(data, "post", NOW).days;
+  const draft = { ...newPauseDraft(NOW, "sofa"), outcome: "waiting" as const, ...tonight };
+  const saved = applyChanges(data, savePause(data, draft, NOW));
+  const due = (now: number) => waitingList(saved, now)[0]?.due;
+  expect(due(NOW + 60_000)).toBe(false);
+  expect(due(new Date("2027-01-05T18:00:00").getTime())).toBe(true);
 });
 
 test("at 2 am it is still the evening before, for the record and for tomorrow", () => {
@@ -301,22 +337,18 @@ test("the record says what was asked, and does not make up the rest", () => {
     answers: { whereLive: "yes" },
   });
   const full = { ...quick, length: "full" as const, place: "curbside" as const };
-  const [changed] = savePause(emptyData(), { ...full, verdict: "needed" }, NOW);
-  expect(changed?.value).toMatchObject({ route: "found", verdict: "needed", verdictChanged: true });
-  expect(changed?.value).not.toHaveProperty("placeSkipped");
-  const [seen] = savePause(
-    emptyData(),
-    { ...full, trail: ["item", "spot", "questions", "verdict", "choice"] },
-    NOW,
-  );
-  expect(seen?.value).toMatchObject({ verdict: "between", verdictChanged: false });
+  const [named] = savePause(emptyData(), full, NOW);
+  expect(named?.value).toMatchObject({ route: "found" });
+  expect(named?.value).not.toHaveProperty("placeSkipped");
 });
 
 test("how it came in follows the place, and is asked where the place does not say", () => {
   expect(asksRoute({ place: "shop" })).toBe(false);
-  expect(asksRoute({ place: "online" })).toBe(true);
-  expect(routeOf({ place: "online", route: null })).toBe("bought");
-  expect(routeOf({ place: "online", route: "free" })).toBe("free");
+  expect(asksRoute({ place: "online" })).toBe(false);
+  expect(asksRoute({ place: "post" })).toBe(true);
+  expect(routeOf({ place: "post", route: null })).toBe("free");
+  expect(routeOf({ place: "post", route: null, price: 40 })).toBe("bought");
+  expect(routeOf({ place: "post", route: "gift", price: 40 })).toBe("gift");
   // An answer given before they changed the place does not follow them to the curb.
   expect(routeOf({ place: "curbside", route: "gift" })).toBe("found");
   expect(routeOf({ place: null, route: "gift" })).toBe("gift");
@@ -332,10 +364,15 @@ test("the waiting list puts due things first and lets go of them once decided", 
   add("kite", "2027-01-20");
   const lamp = add("lamp", "2027-01-06");
   const names = (today: string) =>
-    waitingList(data, today).map((w) => `${w.pause.item}${w.due ? " due" : ""}`);
+    waitingList(data, new Date(`${today}T09:00:00`).getTime()).map(
+      (w) => `${w.pause.item}${w.due ? " due" : ""}`,
+    );
   expect(names("2027-01-06")).toEqual(["lamp due", "kite"]);
 
-  data = applyChanges(data, waitLonger(data, lamp, "2027-02-01", LATER));
+  data = applyChanges(
+    data,
+    waitLonger(data, lamp, { waitUntil: "2027-02-01", waitFrom: null }, LATER),
+  );
   expect(names("2027-01-06")).toEqual(["kite", "lamp"]);
 
   data = applyChanges(data, resolveWaiting(data, lamp, "took", LATER));
@@ -345,6 +382,65 @@ test("the waiting list puts due things first and lets go of them once decided", 
   // A second tap a day later does not move the day it was decided; a change of mind does.
   expect(resolveWaiting(data, lamp, "took", LATER + 1)).toEqual([]);
   expect(resolveWaiting(data, lamp, "left", LATER + 1)).toHaveLength(1);
+});
+
+test("a thing that waits can get its name and its place later, and says back what they said", () => {
+  const draft: PauseDraft = {
+    ...newPauseDraft(NOW, "a"),
+    answers: { whereLive: "no" },
+    messageToSelf: " Fourteen is enough ",
+    outcome: "waiting",
+    waitUntil: "2027-01-06",
+  };
+  const data = applyChanges(emptyData(), savePause(emptyData(), draft, NOW));
+  const before = data.pauses[draft.id]!;
+  expect(saidThen(before)).toEqual({ reasons: ["noSpot"], words: "Fourteen is enough" });
+  const named = (item: string, place: Place | null) =>
+    applyChanges(data, nameWaiting(data, draft.id, { item, place }, LATER)).pauses[draft.id]!;
+  expect(named(" Sofa ", null)).toEqual({ ...before, item: "Sofa", updatedAt: LATER });
+  expect(named("Sofa", "curbside")).toMatchObject({ place: "curbside", route: "found" });
+  expect(named("Sofa", "curbside")).not.toHaveProperty("placeSkipped");
+  expect(nameWaiting(data, draft.id, { item: "", place: null }, LATER)).toEqual([]);
+});
+
+test("what has to leave first goes on the plan for tomorrow, and can be taken off it", () => {
+  const draft: PauseDraft = {
+    ...newPauseDraft(NOW, "chair"),
+    item: "Chair",
+    answers: { whereLive: "no" },
+    outcome: "took",
+  };
+  let data = applyChanges(emptyData(), savePause(emptyData(), draft, NOW));
+  const saved = () => data.pauses[draft.id]!;
+  expect(needsRoom(saved())).toBe(true);
+  expect(needsRoom({ ...saved(), answers: {} })).toBe(false);
+  expect(planToMakeRoom(data, draft.id, "  ", LATER)).toEqual([]);
+  data = applyChanges(data, planToMakeRoom(data, draft.id, " The loose chair ", LATER));
+  const plan = { what: "The loose chair", when: "2027-01-06", leftOn: null };
+  expect(saved().letGoPlan).toEqual(plan);
+  // Its name is asked on the same page, and that saves the record again.
+  data = applyChanges(data, savePause(data, { ...draft, item: "Oak chair" }, LATER));
+  expect(saved()).toMatchObject({ item: "Oak chair", letGoPlan: plan });
+  data = applyChanges(data, dropMakeRoom(data, draft.id, LATER));
+  expect(saved()).not.toHaveProperty("letGoPlan");
+});
+
+test("what the room is for comes before their hope, where the thing would live there", () => {
+  const data = applyChanges(emptyData(), [
+    put("profile", { ...DEFAULT_PROFILE, id: "main", why: "Have my sister over" }),
+    put("rooms", {
+      id: "k",
+      createdAt: 1,
+      name: "Kitchen",
+      purpose: "Cook at the stove",
+      archived: false,
+    } as Room),
+  ]);
+  const shown = (homeSpot: string) =>
+    pauseHelp(data, { ...newPauseDraft(NOW, "a"), homeSpot }, TODAY).at(-1);
+  expect(shown("kitchen shelf, left side")).toMatchObject({ kind: "purpose", room: "Kitchen" });
+  expect(shown("By the front door")).toEqual({ kind: "hope", text: "Have my sister over" });
+  expect(shown("In the kitchenette")).toMatchObject({ kind: "hope" });
 });
 
 test("a note made on it later doesn't bring the thing in a second time", () => {
@@ -373,17 +469,14 @@ test("prices are read the way people type them", () => {
   expect(parsePrice("$1,250.50")).toBe(1250.5);
   expect(parsePrice(" 4 ")).toBe(4);
   expect(parsePrice(".50")).toBe(0.5);
-  expect(parsePrice("12,50")).toBeNull();
+  expect(parsePrice("12,50")).toBe(12.5);
+  expect(parsePrice("1.250,50")).toBe(1250.5);
+  expect(parsePrice("1,250")).toBe(1250);
+  expect(["-3", "-$3", "$ -3.50"].map(parsePrice)).toEqual([null, null, null]);
   expect(parsePrice("")).toBeNull();
   expect(parsePrice("about ten")).toBeNull();
   expect(parsePrice("about 10 dollars")).toBe(10);
   expect(parsePrice("2 for 5")).toBeNull();
-  const typed = (priceTyped: string) => priceUnclear({ priceTyped, price: null });
-  expect(["", "  ", "12.50", "abc", "2 for 5"].map(typed)).toEqual([
-    false,
-    false,
-    false,
-    true,
-    true,
-  ]);
+  const typed = (priceTyped: string) => priceUnclear({ priceTyped });
+  expect(["", "  ", "12,50", "abc", "-3"].map(typed)).toEqual([false, false, false, true, true]);
 });

@@ -87,7 +87,7 @@ export function list<C extends CollectionName>(data: Data, collection: C): Colle
 /* -------------------------------------------------------------------- drafts */
 
 /** Bump when PauseDraft, SortDraft or the check-in's half-done answers change shape. */
-const DRAFT_SHAPE = 1;
+const DRAFT_SHAPE = 2;
 
 export function keepDraft(data: Data, name: DraftName, value: unknown, now: Ms): Change[] {
   const createdAt = data.drafts[name]?.createdAt ?? now;

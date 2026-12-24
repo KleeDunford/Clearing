@@ -119,6 +119,20 @@ export function dontShowAgain(data: Data, { from }: PastThought, now: Ms): Chang
   return day ? [put("reflections", { ...day, keepThought: false, updatedAt: now })] : [];
 }
 
+/** Takes "Don't show me this again" back, wherever they said it. */
+export function showAgain(data: Data, { from }: Pick<PastThought, "from">, now: Ms): Change[] {
+  if (from.collection === "ownWords") {
+    const words = data.ownWords[from.id];
+    if (!words?.notAgain) return [];
+    const { notAgain: _, ...rest } = words;
+    return [put("ownWords", { ...rest, updatedAt: now })];
+  }
+  const day = data.reflections[from.id];
+  return day && !day.keepThought
+    ? [put("reflections", { ...day, keepThought: true, updatedAt: now })]
+    : [];
+}
+
 /** Every look-back, newest month first and newest day first. `month` is "YYYY-MM". */
 export function reflectionsByMonth(data: Data): { month: string; days: Reflection[] }[] {
   const months: { month: string; days: Reflection[] }[] = [];

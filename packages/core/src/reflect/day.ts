@@ -83,6 +83,10 @@ export function draftReflection(data: Data, date: DateKey, now: Ms): ReflectionD
       !boxesSeen.includes(b.id) &&
       !draft.wentOut.some((w) => w.id === boxLine(b)),
   );
+  // One thing that left to make room for another, once they said that it did.
+  const madeRoom = list(data, "pauses").filter(
+    (p) => p.letGoPlan?.leftOn === date && !boxesSeen.includes(p.id),
+  );
   // What made something hard on the day it began is that day's, also when it ends on this one.
   const reasons: Belief[] = beliefsIntroduced(data)
     ? [...pauses, ...sorts].flatMap((x) => (x.journalDate === date ? x.beliefs : []))
@@ -91,10 +95,15 @@ export function draftReflection(data: Data, date: DateKey, now: Ms): ReflectionD
   return {
     ...draft,
     cameIn: [...draft.cameIn, ...came.map(cameInFrom)],
-    wentOut: [...draft.wentOut, ...went.map(wentOutFrom), ...boxes.map(boxWentOut)],
+    wentOut: [
+      ...draft.wentOut,
+      ...went.map(wentOutFrom),
+      ...boxes.map(boxWentOut),
+      ...madeRoom.map(roomWentOut),
+    ],
     pauseIds: [...draft.pauseIds, ...pauses.map((p) => p.id)],
     sortIds: [...draft.sortIds, ...sorts.map((s) => s.id)],
-    boxIds: [...boxesSeen, ...boxes.map((b) => b.id)],
+    boxIds: [...boxesSeen, ...[...boxes, ...madeRoom].map((x) => x.id)],
     urgesRidden: draft.urgesRidden + ridden.length,
     beliefs: [...new Set([...draft.beliefs, ...reasons])],
   };
@@ -155,6 +164,14 @@ const boxLine = (b: MaybeBox) => BOX + b.id;
 const boxWentOut = (b: MaybeBox): WentOut => ({
   id: boxLine(b),
   what: b.label,
+  way: null,
+  sortId: null,
+});
+
+const ROOM = "room:";
+const roomWentOut = ({ id, letGoPlan }: PauseRecord): WentOut => ({
+  id: ROOM + id,
+  what: letGoPlan?.what ?? "",
   way: null,
   sortId: null,
 });
@@ -240,7 +257,8 @@ export function saveReflection(
   const unseen = seen.includes("wentOut")
     ? []
     : day.wentOut.filter((w) => FILLED.test(w.id) && !saved?.wentOut.some((x) => x.id === w.id));
-  const offeredAgain = (id: string) => unseen.some((w) => w.sortId === id || w.id === BOX + id);
+  const offeredAgain = (id: string) =>
+    unseen.some((w) => w.sortId === id || w.id === BOX + id || w.id === ROOM + id);
   const tidy = <T extends { what: string }>(items: T[]) =>
     items.map((item) => ({ ...item, what: item.what.trim() }));
   const reframe = day.reframe.trim();
@@ -270,7 +288,7 @@ export function saveReflection(
 }
 
 /** A line the app filled in, by its id. */
-const FILLED = /^(sort|maybe):/;
+const FILLED = /^(sort|maybe|room):/;
 
 /** Something they wrote that shows on a day: the name of a thing, a note, a thought, a sort's words. */
 export type OwnLine =

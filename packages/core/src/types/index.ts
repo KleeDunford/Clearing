@@ -22,14 +22,28 @@ export interface Stamped {
 
 /* --------------------------------------------------------------- vocabulary */
 
-/** The four kinds of belief that drive saving (evidence.md F7). */
-export type Belief = "emotional" | "memory" | "control" | "responsibility";
+/**
+ * What makes a thing hard to pass up or to part with. Four kinds of belief that drive saving
+ * (evidence.md F7), and two reasons people give that none of the four says: it costs next to
+ * nothing, and they could mend it.
+ */
+export type Belief = "emotional" | "memory" | "control" | "responsibility" | "deal" | "repair";
 
 /** How something comes into the home. Free things count as much as bought ones (F4). */
 export type Route = "bought" | "free" | "gift" | "found";
 
 export type Place =
-  "shop" | "online" | "thrift" | "curbside" | "freeTable" | "person" | "home" | "other";
+  | "shop"
+  /** A store on the web. */
+  | "online"
+  /** Something secondhand or free that a person posted online: gone when somebody else is faster. */
+  | "post"
+  | "thrift"
+  | "curbside"
+  | "freeTable"
+  | "person"
+  | "home"
+  | "other";
 
 export type Feeling =
   | "calm"
@@ -149,7 +163,14 @@ export interface CourseProgress extends Stamped {
 
 /* ----------------------------------------------------- practice: Pause, Sort */
 
-export type PauseQuestionId = "alreadyHave" | "useSoon" | "whereLive" | "getLater" | "helpsGoal";
+export type PauseQuestionId =
+  | "alreadyHave"
+  | "useSoon"
+  | "whereLive"
+  | "getLater"
+  | "helpsGoal"
+  /** Is this to replace something you lost? For a home that was emptied. Never counted. */
+  | "replacesLost";
 export type PauseAnswer = "yes" | "no" | "unsure";
 export type PauseVerdict = "needed" | "notNeeded" | "between";
 export type PauseOutcome = "left" | "waiting" | "took";
@@ -179,16 +200,27 @@ export interface PauseRecord extends Stamped {
   outcome: PauseOutcome;
   /** For "waiting": when the app asks again, and what they decided then. */
   waitUntil: DateKey | null;
+  /** "Later today": not before this moment on that day. */
+  waitFrom?: Ms;
   waitResult: "left" | "took" | null;
   /** A practice trip: go, look, leave empty-handed (non-acquiring exposure, F10). */
   practiceTrip: boolean;
-  /** It came home with no empty spot for it. What they said a week later, asked once. */
+  /** What would have to leave first, so that this has a spot. Null once they keep it after all. */
+  letGoPlan?: MakesRoom | null;
+  /** It came home with no empty spot for it. What they said some days later, asked once. */
   endedUp?: EndedUp | "skipped";
   /** The day of `waitResult`, for a record that has changed since. Read it with `decidedOn`. */
   decidedOn?: DateKey;
 }
 /** Where a thing that came home without a spot is now. */
 export type EndedUp = "hasPlace" | "notYet" | "leftAgain";
+/** One thing that is to leave, to make room for another. In their words. */
+export interface MakesRoom {
+  what: string;
+  when: DateKey;
+  /** The day it left. Null while it is still there. */
+  leftOn: DateKey | null;
+}
 
 export interface SortSession extends Stamped {
   journalDate: DateKey;
@@ -272,7 +304,10 @@ export interface Reflection extends Stamped {
   wentOut: WentOut[];
   pauseIds: Id[];
   sortIds: Id[];
-  /** Maybe boxes the app has put on the "went out" list once, also when they were taken off it. */
+  /**
+   * Maybe boxes, and things that made room for another, that the app has put on the "went out" list
+   * once, also when they were taken off it.
+   */
   boxIds?: Id[];
   urgesRidden: number;
   feelings: Feeling[];
