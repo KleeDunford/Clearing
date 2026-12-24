@@ -8,6 +8,7 @@ import { patternWords } from "../patterns";
 import { guessedLine } from "../sort";
 import { supporterToday } from "../supporter";
 import { tools } from "../tools";
+import type { ToolLink } from "../tools";
 
 /** The roadmap, in the words and with the drawing of the All tools page. */
 const roadmap = () => {
@@ -35,7 +36,7 @@ export const learnWords = {
       case "next":
         return "";
       case "freeThings":
-        return "Why this one? You’ve written down more than one thing that was free, or found.";
+        return "Why this one? You’ve come across free things more than once.";
       case "first":
         return "Why this one? Everyone starts here.";
       case "comesIn":
@@ -88,9 +89,9 @@ export const learnWords = {
   supporterMore: {
     title: "More to read",
     links: [
-      { route: "/share", ...supporterToday.say },
-      { route: "/share/home", ...supporterToday.home },
-    ],
+      { route: "/share", spot: "letter", ...supporterToday.say },
+      { route: "/share/home", spot: "nightLight", ...supporterToday.home },
+    ] satisfies ToolLink[],
   },
 };
 

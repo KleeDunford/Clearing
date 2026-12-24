@@ -98,9 +98,10 @@ export function LearnScreen() {
           ) : (
             <Section title={supporterMore.title}>
               <Lines>
-                {supporterMore.links.map(({ route, title, detail }) => (
+                {supporterMore.links.map(({ route, spot, title, detail }) => (
                   <Line
                     key={route}
+                    spot={spot}
                     title={title}
                     detail={detail}
                     onPress={() => router.navigate(route as Href)}
