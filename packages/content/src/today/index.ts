@@ -410,7 +410,7 @@ export const today = {
    * About one room, a week or more after any other question here. The title is `rate.ask` with the
    * room's name, and yes is `room.rate`, both from rooms/.
    */
-  room: { body: "One tap. It shows how a room changes over time.", no: "Not now" },
+  room: { body: "One question. It shows how a room changes over time.", no: "Not now" },
 
   /** After a yes that changed the roadmap. */
   seeRoadmap: "See your roadmap",

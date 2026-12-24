@@ -829,6 +829,11 @@ test("a room is asked about once a week, and not in the week after another quest
     "r",
     "r",
   ]);
+  // Opened, and closed again to think: it is still there. "Not now" is an answer.
+  const offer = { kind: "room", id: "r", name: "Kitchen" } as const;
+  const said = (yes: boolean) =>
+    with_(start, ...answerOffer(start, offer, yes, at("2027-01-08T10:00:00")));
+  expect([asks(said(true), "2027-01-08"), asks(said(false), "2027-01-08")]).toEqual(["r", null]);
   // Rated: a week until the next time.
   const rated = with_(start, ...rateRoom(start, "r", 3, "", at("2027-01-08T10:00:00")));
   expect([asks(rated, "2027-01-08"), asks(rated, "2027-01-15")]).toEqual([null, "r"]);
