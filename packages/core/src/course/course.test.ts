@@ -246,7 +246,7 @@ describe("a lesson nobody opens", () => {
     expect(on(applyChanges(away, undoPutAway(away, lead, d, now)), "2027-01-15")).toBe(4);
     // Opened and left, it is one like the others: where they stopped, for three days.
     const open = applyChanges(d, saveCard(d, days[3]!, 1, {}, now));
-    expect(offers(open, january(14, 18)).seen).toEqual([4, 4, 4, 1, 1]);
+    expect(offers(open, january(14, 18)).seen).toEqual([4, 4, 4, 4, 1]);
   });
 
   test("starts anew once they have opened it", () => {

@@ -15,7 +15,8 @@ import { useSortGame } from "./use-sort-game";
 /**
  * Plays one lesson, a card at a time. Every question can be left: the main button moves on. The
  * title is always right under the bar, with the drawing under it, of one size and in one place, so
- * nothing jumps between cards. Every card says how long is left.
+ * nothing jumps between cards. The first card has the name of the lesson over its title, and the
+ * others how long is left.
  */
 export function LessonPlayer({ day }: { day: CourseDay }) {
   const router = useRouter();
@@ -80,7 +81,7 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
       progress={{ at: at + 1, of: cards.length }}
       onBack={at > 0 ? () => goTo(at - 1) : undefined}
       onClose={leave}
-      over={lessonWords.over(day.title, minutes)}
+      over={at === 0 ? day.title : lessonWords.left(minutes)}
       title={card.title}
       {...buttons}
     >
@@ -97,7 +98,7 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
       />
       {at === 0 && !rereading ? (
         <T as="small" tone="inkSoft">
-          {lessonWords.stop}
+          {lessonWords.stop(minutes)}
         </T>
       ) : null}
     </Flow>

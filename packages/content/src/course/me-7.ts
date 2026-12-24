@@ -155,7 +155,7 @@ export const me7: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Pick one small group of your own that you use every day: keys and wallet, coffee things, medicines. Choose one spot and put them there tonight. If they’ve wandered by the weekend, try a different spot.",
+          text: "Pick one small group of your own that you use every day: keys and wallet, coffee things, medicines. Choose one spot and put them there today. If they’ve wandered off in a few days, try a different spot.",
         },
         { type: "wrote", answer: "often-lost", before: "You wrote:", after: "It could be that." },
         {

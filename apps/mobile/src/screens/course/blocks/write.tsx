@@ -49,11 +49,12 @@ export function Write({ block, value, told, onChange }: Props<Block<"write">> & 
       <Already data={data} block={block} />
       {name}
       <Question>{block.label}</Question>
+      {ideas && block.help ? <T tone="inkSoft">{block.help}</T> : null}
       {ideas ? (
         <PickOrWrite
           label={block.label}
           ideas={ideas}
-          own={{ label: lessonWords.own, help: block.help }}
+          own={{ label: lessonWords.own }}
           value={text}
           onChange={onChange}
         />

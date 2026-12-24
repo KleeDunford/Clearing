@@ -256,6 +256,8 @@ const FACTS = {
   checkDue: "the monthly check is due",
   places: "Patterns can say where things tempt them",
   patterns: "Patterns has something else to say",
+  evening: "it is evening",
+  lookedBack: "they have looked back on today",
 };
 const facts = (all) => [all].flat().map((fact) => FACTS[fact] ?? fact);
 
@@ -267,6 +269,8 @@ function block({ when, unless, ifPicked, ...b }) {
   ];
   return [...only, words(b)].join("\n\n");
 }
+
+const ready = (ideas) => (ideas ? [`To tap: ${ideas.join(" · ")}`] : []);
 
 function words(b) {
   switch (b.type) {
@@ -282,6 +286,9 @@ function words(b) {
       return [
         `**${b.question}** (${b.many ? "pick any" : "pick one"})\n`,
         ...(b.again ? [`When the app knows already: **${b.again}**\n`] : []),
+        ...Object.values(b.last ?? {}).map(
+          (asked) => `By what they said last time: **${asked}**\n`,
+        ),
         ...b.options.map((o) => `- [ ] ${o.label}${o.reply ? `  \n  → ${o.reply}` : ""}`),
         ...(b.reply ? [`\nAfter answering: ${b.reply}`] : []),
         ...(b.tells ? ["\nAfter answering: what Patterns says about it (see Learn)"] : []),
@@ -291,10 +298,17 @@ function words(b) {
         `**${b.label}** (a few words)`,
         ...(b.again ? [`When the app knows already: **${b.again}**`] : []),
         ...(b.help ? [b.help] : []),
-        ...(b.placeholder ? [`Shown in the empty box: ${b.placeholder}`] : []),
+        ...(b.placeholder ? [`Shown in the empty box: Such as ${b.placeholder}`] : []),
+        ...ready(b.ideas),
       ].join("  \n");
     case "wrote":
       return `${b.before} (what they wrote earlier in the lesson)${b.after ? `  \n${b.after}` : ""}`;
+    case "replies":
+      return [
+        "The first two that fit what they picked or wrote:",
+        ...b.to.map(({ line, reply }) => `- **${line}**  \n  → ${reply}`),
+        `- Something of their own  \n  → ${b.own}`,
+      ].join("\n");
     case "told":
       return b.what === "guess"
         ? "(Their last guess about a sort, and how it was. The words are in Learn.)"
@@ -302,7 +316,11 @@ function words(b) {
     case "rate":
       return `**${b.question}**  \n0 is “${b.low}”, 10 is “${b.high}”`;
     case "twoSides":
-      return `**${b.left}** | **${b.right}** (two lists)${b.help ? `  \n${b.help}` : ""}`;
+      return [
+        `**${b.left}** | **${b.right}** (two lists)${b.help ? `  \n${b.help}` : ""}`,
+        ...ready(b.ideas.left),
+        ...ready(b.ideas.right),
+      ].join("  \n");
     case "sortGame":
       return [
         b.prompt,
@@ -317,6 +335,15 @@ function words(b) {
   }
 }
 
+/** The answer that a card speaks to, as they read it. */
+function needed({ id, value }, day) {
+  const question = day.cards.flatMap((card) => card.blocks).find((b) => b.id === id);
+  const picked = question.options?.find((option) => option.value === value)?.label;
+  return picked
+    ? `*Only when “${picked}” is one of the first two they picked under “${question.question}”*`
+    : `*Only when they answered “${question.question ?? question.label ?? question.right}”*`;
+}
+
 /** With `than`, only the cards that read differently there, and nothing when none does. */
 function courseDay(day, than) {
   const same = new Set(than?.cards.map((card) => JSON.stringify(card)));
@@ -326,6 +353,7 @@ function courseDay(day, than) {
     return [
       `### ${i + 1}. ${card.title}`,
       `*${KINDS[card.kind]} · ${card.id}${basis}*`,
+      ...(card.needs ? [needed(card.needs, day)] : []),
       ...card.blocks.map(block),
       `Button: **${card.button}**`,
     ].join("\n\n");

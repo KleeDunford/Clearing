@@ -1,8 +1,11 @@
 import type { CardBlock, CourseCard, ToolRoute } from "@clearing/content/course";
+import { wordsFor } from "@clearing/content/supporter";
 import type { LessonAnswers, Rating10 } from "@clearing/core";
+import { livesTogether } from "@clearing/core/share";
 import { StyleSheet, View } from "react-native";
 import { HelpLink, Line, Lines, RatingTen, T } from "@/components";
 import type { SpotName } from "@/components/art";
+import { useData } from "@/data";
 import { gap } from "@/theme";
 import type { Answer, Block, Told as Known } from "./answers";
 import { Pick } from "./blocks/pick";
@@ -106,7 +109,7 @@ export function LessonCard({
   return (
     <>
       {cards}
-      {links.length ? <Links links={links} onTool={onTool} /> : null}
+      {links.length ? <Links links={links} over={card.spot} onTool={onTool} /> : null}
     </>
   );
 }
@@ -139,25 +142,34 @@ const DRAWINGS: Partial<Record<ToolRoute, SpotName>> = {
   "/help?need=cleared": "call",
   "/notebook/memories?entry=new": "photo",
   "/patterns": "glasses",
-  "/share/room": "bed",
 };
 
 /** Where a card in the middle of a lesson leads. They come back to the same card. */
 function Links({
   links,
+  over,
   onTool,
 }: {
   links: readonly Block<"tool">[];
+  /** The drawing of the card, which is not drawn again here. */
+  over?: SpotName;
   onTool: (route: ToolRoute) => void;
 }) {
+  const { art } = wordsFor(livesTogether(useData()));
   const help = links.find(({ route }) => route === "/help");
+  const drawing = (route: ToolRoute) => (route === "/share/room" ? art.room : DRAWINGS[route]);
   const pages = links.filter((link) => link !== help);
   return (
     <>
       {pages.length ? (
         <Lines>
           {pages.map(({ route, label }) => (
-            <Line key={route} title={label} spot={DRAWINGS[route]} onPress={() => onTool(route)} />
+            <Line
+              key={route}
+              title={label}
+              spot={drawing(route) === over ? undefined : drawing(route)}
+              onPress={() => onTool(route)}
+            />
           ))}
         </Lines>
       ) : null}

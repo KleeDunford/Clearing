@@ -29,8 +29,6 @@ export const learnWords = {
   now: {
     open: (minutes: number) => `Today’s lesson, about ${minutes} minutes`,
     inProgress: "Where you stopped",
-    /** The same on Learn, which has the room to say how long is left. */
-    stoppedWith: (minutes: number) => `Where you stopped. ${left(minutes)}`,
   },
   start: "Start the lesson",
   resume: "Continue",
@@ -102,10 +100,14 @@ export const learnWords = {
 };
 
 export const lessonWords = {
-  /** Over the title of every card, with the name of the lesson. */
-  over: (lesson: string, minutes: number) => `${lesson} · ${left(minutes).toLowerCase()}`,
+  /**
+   * Over the title of every card but the first, which has the name of the lesson there. On Learn it
+   * is over the lesson they stopped in.
+   */
+  left,
   /** On the first card, once. */
-  stop: "Any page is a good place to stop. You can skip any question.",
+  stop: (minutes: number) =>
+    `About ${minutes} minutes. Any page is a good place to stop, and you can skip any question.`,
   /** Before the example in an empty box, so nobody takes it for something they wrote. */
   example: (text: string) => `Such as ${text}`,
   /** The line to write on, under the ready ones. */

@@ -1,5 +1,5 @@
 import { COURSE_DAYS, ME_DAYS } from "@clearing/content/course";
-import { learnWords } from "@clearing/content/learn";
+import { learnWords, lessonWords } from "@clearing/content/learn";
 import { blankDay, finishDay, patchMain, put, saveCard, settingsOf } from "@clearing/core";
 import type { HabitKey, LessonAnswers } from "@clearing/core";
 import { fireEvent, render, screen } from "@testing-library/react-native";
@@ -49,7 +49,7 @@ it("says where they stopped, and how long is left", async () => {
   const day = COURSE_DAYS["me-1"]!;
   await store.commit(saveCard(store.getData(), day, day.cards.length - 1, {}, Date.now()));
   await render(<LearnScreen />);
-  expect(screen.getByText(learnWords.now.stoppedWith(1))).toBeTruthy();
+  expect(screen.getByText(lessonWords.left(1))).toBeTruthy();
   expect(screen.getByRole("button", { name: learnWords.resume })).toBeTruthy();
 });
 

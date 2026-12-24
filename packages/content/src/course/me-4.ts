@@ -72,7 +72,7 @@ export const me4: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "There’s a lamp in your cart. The page says the sale ends at midnight. You like it.",
+          text: "There’s a yellow raincoat in your cart. The page says the sale ends at midnight. You like it.",
         },
         choice(
           "cart",
@@ -97,7 +97,7 @@ export const me4: CourseDay = {
         {
           type: "example",
           title: "Someone like Jess, 29",
-          text: "Three parcels came on Monday. She had forgotten one of them: a lamp, bought in bed after a late shift. It was a nice lamp. She sent it back, and got her chair back.",
+          text: "Three parcels came on Monday. She had forgotten one of them: a blender, bought in bed after a late shift. It was a good blender. She sent it back, and got her chair back.",
         },
         {
           type: "items",
@@ -280,7 +280,7 @@ export const me4: CourseDay = {
         },
         {
           type: "text",
-          text: "So give it some time. Walk around the block. Get a coffee. If you’re not sure, choose “Wait”, and Clearing asks you again another day.",
+          text: "So give it some time. Get a coffee. Sleep on it.",
         },
       ],
       button: "Continue",
@@ -314,7 +314,7 @@ export const me4: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Next time something tempts you, tap “Something is tempting me” on Today. It asks these questions with you, and it has the practice trip.",
+          text: "Next time something tempts you, open “Something is tempting me”. It goes through this with you.",
         },
         {
           type: "text",

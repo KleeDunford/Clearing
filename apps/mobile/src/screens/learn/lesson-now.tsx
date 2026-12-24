@@ -1,5 +1,5 @@
 import type { CourseDay } from "@clearing/content/course";
-import { learnWords } from "@clearing/content/learn";
+import { learnWords, lessonWords } from "@clearing/content/learn";
 import { minutesLeft } from "@clearing/core";
 import type { LessonReason } from "@clearing/core";
 import { useRouter } from "expo-router";
@@ -30,7 +30,7 @@ export function LessonNow({
       <View style={styles.words}>
         <T as="small" tone="inkSoft">
           {started
-            ? learnWords.now.stoppedWith(minutesLeft(day, progress?.answers, progress?.cardIndex))
+            ? lessonWords.left(minutesLeft(day, progress?.answers, progress?.cardIndex))
             : learnWords.now.open(day.minutes)}
         </T>
         <T as="title" level={2} style={styles.title}>

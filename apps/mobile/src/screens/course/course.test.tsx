@@ -76,10 +76,11 @@ it("goes from card to card without needing answers, and finishes once", async ()
   const { cards, closing, title, minutes } = COURSE_DAYS["me-1"]!;
   const { unmount } = await render(<CourseDayScreen id="me-1" />);
   // It says how long it takes on every card, and once that any of them is a good place to stop.
-  expect(screen.getByText(lessonWords.over(title, minutes))).toBeTruthy();
-  expect(screen.getByText(lessonWords.stop)).toBeTruthy();
+  expect(screen.getByText(title)).toBeTruthy();
+  expect(screen.getByText(lessonWords.stop(minutes))).toBeTruthy();
   await press(cards[0]!.button);
-  expect(screen.queryByText(lessonWords.stop)).toBeNull();
+  expect(screen.queryByText(lessonWords.stop(minutes))).toBeNull();
+  expect(screen.getByText(/minutes left$/)).toBeTruthy();
   await press(cards[1]!.button);
   titled(cards[2]!.title);
 

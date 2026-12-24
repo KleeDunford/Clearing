@@ -183,7 +183,7 @@ export const me9: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Send one message to one person. It doesn’t have to mention any of this. “Are you around this weekend?” will do.",
+          text: "Send one message to one person. It doesn’t have to mention any of this. “Are you around this week?” will do.",
         },
         { type: "wrote", answer: "who", before: "You thought of:" },
         {

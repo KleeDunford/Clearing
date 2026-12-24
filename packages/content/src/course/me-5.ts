@@ -104,7 +104,7 @@ export const me5: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Before you sort, Clearing asks how uncomfortable you think it will be. Afterward, it asks how it was. In time you’ll have your own answers.",
+          text: "Before you sort, Clearing asks how uncomfortable you think it will be. Afterward, it asks how it was.",
         },
         { type: "told", when: "guess", what: "guess" },
         {
