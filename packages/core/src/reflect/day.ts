@@ -5,6 +5,7 @@
 import { applyChanges, list, put } from "../data";
 import { rewardReflection } from "../glade";
 import { decidedOn } from "../pause/decided";
+import { leftHomeOn } from "../sort/leaving";
 import { addDays, journalDateFor } from "../time";
 import type {
   Belief,
@@ -77,11 +78,9 @@ export function draftReflection(data: Data, date: DateKey, now: Ms): ReflectionD
   const boxesSeen = draft.boxIds ?? [];
   const boxes = list(data, "maybeBoxes").filter(
     (b) =>
-      b.outcome === "letGo" &&
-      b.revisitedAt !== null &&
-      journalDateFor(b.revisitedAt) === date &&
+      boxLeftOn(b) === date &&
       !boxesSeen.includes(b.id) &&
-      !draft.wentOut.some((w) => w.id === boxLine(b)),
+      ![draft, ...others].some((r) => r.wentOut.some((w) => w.id === boxLine(b))),
   );
   // What made something hard on the day it began is that day's, also when it ends on this one.
   const reasons: Belief[] = beliefsIntroduced(data)
@@ -109,8 +108,13 @@ function endedOn(p: PauseRecord): DateKey | null {
 /** The day a let-go pile left. One planned for the day of the sort counts as gone; later waits. */
 function leftOn(s: SortSession): DateKey | null {
   if (!s.letGoPlan) return s.counts?.letGo ? s.journalDate : null;
-  if (s.letGoPlan.done) return journalDateFor(s.updatedAt);
-  return s.letGoPlan.when === s.journalDate ? s.journalDate : null;
+  return leftHomeOn(s.letGoPlan, s.journalDate, s.updatedAt);
+}
+/** The same for a Maybe box they let go. Without a plan it goes by the day they decided. */
+function boxLeftOn(b: MaybeBox): DateKey | null {
+  if (b.outcome !== "letGo" || b.revisitedAt === null) return null;
+  const decided = journalDateFor(b.revisitedAt);
+  return b.letGoPlan ? leftHomeOn(b.letGoPlan, decided, b.updatedAt) : decided;
 }
 
 const cameInFrom = (p: PauseRecord): CameIn => ({
@@ -122,7 +126,7 @@ const cameInFrom = (p: PauseRecord): CameIn => ({
 });
 const wentOutFrom = (s: SortSession): WentOut => ({
   id: `sort:${s.id}`,
-  what: s.area,
+  what: s.letGoWhat || s.area,
   way: s.letGoPlan?.way ?? null,
   sortId: s.id,
 });
@@ -135,6 +139,8 @@ export function isPlanned(data: Data, { id, sortId }: WentOut): boolean {
   const sort = data.sorts[sortId ?? ""];
   if (sort?.letGoPlan) return !sort.letGoPlan.done;
   if (sort ? sort.firstTry : !id.startsWith(BOX)) return false;
+  const box = data.maybeBoxes[id.slice(BOX.length)];
+  if (!sort && box?.letGoPlan) return !box.letGoPlan.done;
   return !list(data, "reflections").some((r) => r.wentOut.some((w) => w.id === id));
 }
 
@@ -155,7 +161,7 @@ const boxLine = (b: MaybeBox) => BOX + b.id;
 const boxWentOut = (b: MaybeBox): WentOut => ({
   id: boxLine(b),
   what: b.label,
-  way: null,
+  way: b.letGoPlan?.way ?? null,
   sortId: null,
 });
 
@@ -259,11 +265,18 @@ export function saveReflection(
     updatedAt: now,
   };
   const changes: Change[] = [put("reflections", record)];
-  for (const { sortId } of record.wentOut) {
+  // What is on the list left that day, so nothing asks whether it has.
+  const left = { done: true, leftOn: record.id };
+  for (const { id, sortId } of record.wentOut) {
     const sort = data.sorts[sortId ?? ""];
     if (sort?.letGoPlan && !sort.letGoPlan.done)
       changes.push(
-        put("sorts", { ...sort, letGoPlan: { ...sort.letGoPlan, done: true }, updatedAt: now }),
+        put("sorts", { ...sort, letGoPlan: { ...sort.letGoPlan, ...left }, updatedAt: now }),
+      );
+    const box = id.startsWith(BOX) ? data.maybeBoxes[id.slice(BOX.length)] : undefined;
+    if (box?.letGoPlan && !box.letGoPlan.done)
+      changes.push(
+        put("maybeBoxes", { ...box, letGoPlan: { ...box.letGoPlan, ...left }, updatedAt: now }),
       );
   }
   return [...changes, ...rewardReflection(applyChanges(data, changes), record.id, paidAt, now)];

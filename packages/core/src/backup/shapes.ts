@@ -18,6 +18,7 @@ import type {
   HabitKey,
   Id,
   LaterQuestions,
+  LeavingPlan,
   LedgerKind,
   LessKind,
   PauseAnswer,
@@ -32,6 +33,7 @@ import type {
   SafetyItem,
   Settings,
   SortCategory,
+  SortPile,
   SortSession,
   Visit,
   WayOut,
@@ -136,11 +138,13 @@ const category = word<SortCategory>({
 const way = word<WayOut>({
   donate: true,
   giveTo: true,
+  putOut: true,
   recycle: true,
   bin: true,
   sell: true,
   return: true,
 });
+const pile = word<SortPile>({ keep: true, letGo: true, maybe: true });
 const habit = word<HabitKey>({ reflect: true, pause: true, sort: true, place: true, safe: true });
 const pauseQuestion = word<PauseQuestionId>({
   alreadyHave: true,
@@ -188,6 +192,13 @@ const ledgerKind = word<LedgerKind>({
 
 const rating = between(0, 10);
 const answers = map(text, (v) => text(v) || number(v) || list(text)(v));
+const leavingPlan = shape<LeavingPlan>({
+  way,
+  when: day,
+  done: flag,
+  leftOn: optional(day),
+  notToday: optional(day),
+});
 const stamped = { id: ref, createdAt: time, updatedAt: time };
 /** The single records. Under any other id they would never be read. */
 const single = { ...stamped, id: (v: unknown) => v === MAIN };
@@ -291,11 +302,14 @@ const SHAPES: { [C in Checked]: Check } = {
     hardest: text,
     easier: text,
     reframeHelped: maybe(ref),
-    letGoPlan: maybe(shape<NonNullable<SortSession["letGoPlan"]>>({ way, when: day, done: flag })),
+    letGoPlan: maybe(leavingPlan),
+    letGoWhat: optional(text),
+    piles: optional(list(pile)),
     maybeBoxId: maybe(ref),
     stoppedEarly: flag,
     firstTry: flag,
     unfinished: optional(flag),
+    leaveAlone: optional(word({ tooMuch: true, putAway: true })),
   }),
   maybeBoxes: shape<Collections["maybeBoxes"]>({
     ...stamped,
@@ -308,6 +322,8 @@ const SHAPES: { [C in Checked]: Check } = {
     outcome: maybe(word({ letGo: true, keptSome: true, waitMore: true })),
     revisitedAt: maybe(time),
     note: text,
+    notToday: optional(day),
+    letGoPlan: optional(maybe(leavingPlan)),
   }),
   memories: shape<Collections["memories"]>({
     ...stamped,

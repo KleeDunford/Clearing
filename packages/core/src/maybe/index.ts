@@ -4,7 +4,7 @@
  */
 import { list, put, remove } from "../data";
 import { addDays, isDateKey, journalDateFor } from "../time";
-import type { Change, Data, DateKey, Id, MaybeBox, Ms } from "../types";
+import type { Change, Data, DateKey, Id, LeavingPlan, MaybeBox, Ms, WayOut } from "../types";
 
 export * from "./look";
 
@@ -50,9 +50,29 @@ export function createMaybeBox(data: Data, input: NewMaybeBox, now: Ms): Change[
 /** Still waiting for an answer. */
 export const isOpenBox = (box: MaybeBox): boolean =>
   box.outcome === null || box.outcome === "waitMore";
-/** Still waiting, and its day has come. */
+/** Still waiting, and its day has come. "Not today" puts it off until tomorrow. */
 export const isDueBox = (box: MaybeBox, today: DateKey): boolean =>
-  isOpenBox(box) && box.revisitOn <= today;
+  isOpenBox(box) && comesUpOn(box) <= today;
+/** The day it is asked about: the one written on the box, or the day after a "Not today". */
+export function comesUpOn({ revisitOn, notToday }: MaybeBox): DateKey {
+  const next = notToday ? addDays(notToday, 1) : revisitOn;
+  return next > revisitOn ? next : revisitOn;
+}
+/** "Not today", for a box that is due. The date on the real box stays what it is. */
+export function maybeNotToday(data: Data, id: Id, now: Ms): Change[] {
+  const box = data.maybeBoxes[id];
+  const today = journalDateFor(now);
+  if (!box || !isDueBox(box, today)) return [];
+  return [put("maybeBoxes", { ...box, notToday: today, updatedAt: now })];
+}
+/** Takes that back. `before` is the box as it was. */
+export function undoMaybeNotToday(data: Data, before: MaybeBox, now: Ms): Change[] {
+  const box = data.maybeBoxes[before.id];
+  if (!box) return [];
+  const { notToday: _said, ...rest } = box;
+  const { notToday } = before;
+  return [put("maybeBoxes", { ...rest, ...(notToday ? { notToday } : null), updatedAt: now })];
+}
 
 /** Boxes still waiting, the next to come up first. */
 export function openMaybeBoxes(data: Data): MaybeBox[] {
@@ -76,6 +96,8 @@ export interface MaybeAnswer {
   next: "letGo" | "keptSome" | "waitMore";
   /** For "waitMore". Another 30 days unless they pick a date. */
   revisitOn?: DateKey;
+  /** For "letGo": how it leaves, and when. Null when they made no plan. */
+  plan?: { way: WayOut; when: DateKey } | null;
   note?: string;
 }
 
@@ -85,6 +107,8 @@ export function revisitMaybeBox(data: Data, id: Id, answer: MaybeAnswer, now: Ms
   const wait = answer.next === "waitMore";
   // Someone who used something from it at an earlier look is never told they needed nothing.
   const neededBefore = box.outcome === "waitMore" && box.neededAnything === true;
+  const { way, when } = (answer.next === "letGo" && answer.plan) || {};
+  const letGoPlan: LeavingPlan | null = way && when ? { way, when, done: false } : null;
   return [
     put("maybeBoxes", {
       ...box,
@@ -94,6 +118,7 @@ export function revisitMaybeBox(data: Data, id: Id, answer: MaybeAnswer, now: Ms
       outcome: answer.next,
       revisitOn: wait ? (answer.revisitOn ?? maybeRevisitDate(journalDateFor(now))) : box.revisitOn,
       note: answer.note?.trim() ?? box.note,
+      ...(letGoPlan || box.letGoPlan ? { letGoPlan } : null),
     }),
   ];
 }

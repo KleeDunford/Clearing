@@ -3,8 +3,8 @@
  */
 import { list, put, settingsOf } from "../data";
 import { decidedOn } from "../pause/decided";
-import { startedPlaces } from "../sort/places";
-import { daysBetween } from "../time";
+import { restsFromSorting, startedPlaces } from "../sort/places";
+import { daysBetween, journalDateFor } from "../time";
 import type { Change, Data, DateKey, EndedUp, Id, Ms, PauseRecord } from "../types";
 
 /** In a shared home, names can stay off the first screen anyone sees. */
@@ -13,14 +13,18 @@ export const nameFor = (data: Data, text: string): string | null =>
 
 /** A spot they were sorting and left with more to do. */
 export interface PlaceLeft {
+  /** For the X, with `leavePlaceAlone`. Null is the sort that is still open. */
+  sortId: Id | null;
   /** Where to go on: the open sort, or a new one there. */
   route: string;
   /** In their words. Null when they gave none, or when names stay off this screen. */
   area: string | null;
   /** The name of the room it is in. */
   room: string | null;
-  /** Whole minutes there so far. 0 is less than one. */
+  /** Whole minutes there so far, 0 for less than one: the same number as in the sort. */
   minutes: number;
+  /** They are sorting there right now, so this is something to go back to and not an offer. */
+  running: boolean;
   /** Still open, so "sort a small area" leads to the same page. */
   open: boolean;
 }
@@ -28,11 +32,22 @@ export interface PlaceLeft {
 /** After this the spot is on the sort page, where it can wait as long as it likes. A guess (P11). */
 const LEFT_FOR_DAYS = 7;
 
-export function placeLeft(data: Data, today: DateKey): PlaceLeft | null {
-  const [place] = startedPlaces(data);
-  if (!place || daysBetween(place.lastOn, today) > LEFT_FOR_DAYS) return null;
-  const { sortId, area, roomId, minutes, route } = place;
+/**
+ * The one Today can offer: the latest, from the day after they stopped there. One they put down in
+ * the middle, or that is still running, is there the same day. Never one that was too much, or whose
+ * offer they put away, and nothing at all in the days after a sort that was too much.
+ */
+export function placeLeft(data: Data, now: Ms): PlaceLeft | null {
+  const today = journalDateFor(now);
+  const place = startedPlaces(data, undefined, now).find((p) => {
+    const days = daysBetween(p.lastOn, today);
+    return !p.leaveAlone && days <= LEFT_FOR_DAYS && (days > 0 || p.sortId === null);
+  });
+  if (!place || (restsFromSorting(data, today) && !place.running)) return null;
+  const { sortId, area, roomId, minutes, running, route } = place;
   return {
+    sortId,
+    running,
     route,
     area: nameFor(data, area),
     room: nameFor(data, data.rooms[roomId ?? ""]?.name ?? ""),

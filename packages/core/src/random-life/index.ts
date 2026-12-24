@@ -67,8 +67,10 @@ import {
   createMaybeBox,
   deleteMaybeBox,
   dueMaybeBoxes,
+  maybeNotToday,
   openMaybeBoxes,
   revisitMaybeBox,
+  undoMaybeNotToday,
 } from "../maybe";
 import { applyLess, declineLess, needItLess } from "../needless";
 import {
@@ -179,6 +181,9 @@ import {
 } from "../safety";
 import { shareIdeas } from "../share";
 import {
+  answerLeaving,
+  leavePlaceAlone,
+  leavingToAsk,
   markPlace,
   newSortDraft,
   putDownSort,
@@ -193,19 +198,13 @@ import {
   sortToEnd,
   saveSort,
   startedPlaces,
+  stillLeaving,
+  undoLeaving,
   suggestSession,
 } from "../sort";
-import type { SortDraft, SortPile } from "../sort";
+import type { SortDraft } from "../sort";
 import { addDays, DAY_MS, HOUR_MS, journalDateFor, MINUTE_MS } from "../time";
-import {
-  answerLetGo,
-  roomToAskAbout,
-  sayWhereItIs,
-  todayPlan,
-  undoLetGo,
-  unsayWhereItIs,
-  withAskedOn,
-} from "../today";
+import { roomToAskAbout, sayWhereItIs, todayPlan, unsayWhereItIs, withAskedOn } from "../today";
 import type {
   Belief,
   Change,
@@ -217,6 +216,7 @@ import type {
   Rating10,
   RoomUse,
   Route,
+  SortPile,
   WayOut,
 } from "../types";
 
@@ -224,7 +224,7 @@ const BELIEFS: Belief[] = ["emotional", "memory", "control", "responsibility"];
 const FEELINGS: Feeling[] = ["calm", "tired", "lonely", "sad", "overwhelmed", "proud"];
 const PLACES: Place[] = ["shop", "online", "thrift", "curbside", "freeTable", "person", "home"];
 const ROUTES: Route[] = ["bought", "free", "gift", "found"];
-const WAYS: WayOut[] = ["donate", "giveTo", "recycle", "bin", "sell", "return"];
+const WAYS: WayOut[] = ["donate", "giveTo", "putOut", "recycle", "bin", "sell", "return"];
 /** Things people type: empty, spaces, an accent, an emoji, half an emoji, markup, a word that is a
  * property of every object, and a long one. */
 const TEXTS = [
@@ -582,7 +582,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
         d = { ...d, piles: some<SortPile>(["keep", "letGo", "letGo", "maybe"]) };
       if (step === "notes") d = { ...d, hardest: text(), easier: text(), beliefs: some(BELIEFS) };
       if (step === "plan" && d.plan)
-        d = { ...d, plan: { way: one(WAYS), when: addDays(today(), upTo(7)) } };
+        d = { ...d, plan: { way: one(WAYS), when: addDays(today(), upTo(7)) }, what: text() };
       if (step === "maybe" && d.maybe && chance(0.5))
         d = {
           ...d,
@@ -620,14 +620,15 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     const id = place.sortId;
     twice(() => markPlace(data, id, false, now));
     if (chance(0.3)) twice(() => markPlace(data, id, true, now));
+    twice(() => leavePlaceAlone(data, id, chance(0.7), now));
   };
   const pileLeft = () => {
-    const planned = list(data, "sorts").filter((s) => s.letGoPlan && !s.letGoPlan.done);
-    const session = one(planned);
+    const pile = one(stillLeaving(data));
     const said = one(["left", "tomorrow", "kept"] as const);
-    if (!session) return;
-    twice(() => answerLetGo(data, session.id, said, now));
-    if (chance(0.3)) twice(() => undoLetGo(data, session.id, session.letGoPlan, now));
+    if (!pile) return;
+    twice(() => answerLeaving(data, pile, said, now));
+    must(!leavingToAsk(data, now).some((l) => l.id === pile.id), "an answer ends the question");
+    if (chance(0.3)) twice(() => undoLeaving(data, pile, pile.plan, now));
   };
 
   const maybe = () => {
@@ -644,7 +645,13 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
       needed: chance(0.3),
       next: one(["letGo", "keptSome", "waitMore"] as const),
       note: text(),
+      plan: chance(0.6) ? { way: one(WAYS), when: addDays(today(), upTo(7)) } : null,
     };
+    if (chance(0.2)) {
+      twice(() => maybeNotToday(data, due.id, now));
+      must(!dueMaybeBoxes(data, today()).some((b) => b.id === due.id), "not today is not today");
+      if (chance(0.5)) twice(() => undoMaybeNotToday(data, due, now));
+    }
     twice(() => revisitMaybeBox(data, due.id, reply, now));
   };
 
@@ -977,7 +984,11 @@ export function check(data: Data, now: Ms, joined = false) {
       must(a.count === waiting.filter((w) => w.due).length, "Today counts the waiting things");
     if (a.kind === "maybe")
       must(a.count === due.length, "Today counts the Maybe boxes that are due");
-    if (a.kind === "letGo") must(!!data.sorts[a.sortId]?.letGoPlan, "Today asks about a real pile");
+    if (a.kind === "letGo")
+      must(
+        stillLeaving(data).some((l) => l.id === a.id),
+        "Today asks about a real pile",
+      );
     if (a.kind === "yesterday" || a.kind === "lookBack")
       must(canReflectOn(a.date, now), "Today offers a day that can be written");
   }
@@ -1006,7 +1017,7 @@ export function check(data: Data, now: Ms, joined = false) {
     safetySteps(data),
     supportNeeded(data),
     suggestSession(data, now),
-    startedPlaces(data),
+    startedPlaces(data, undefined, now),
   ].forEach(freeze);
 }
 

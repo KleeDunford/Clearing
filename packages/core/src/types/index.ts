@@ -62,8 +62,22 @@ export type SortCategory =
   | "keepsakes"
   | "mixed";
 
-/** Where a let-go thing goes. */
-export type WayOut = "donate" | "giveTo" | "recycle" | "bin" | "sell" | "return";
+/** Where a let-go thing goes. `putOut`: posted for free, or out at the curb with a sign. */
+export type WayOut = "donate" | "giveTo" | "putOut" | "recycle" | "bin" | "sell" | "return";
+
+/** Which piles a sort had at the end. Which, not how many: nothing here counts things (P12). */
+export type SortPile = "keep" | "letGo" | "maybe";
+
+/** How a let-go pile, or a Maybe box they let go, leaves the home: see sort/leaving. */
+export interface LeavingPlan {
+  way: WayOut;
+  when: DateKey;
+  done: boolean;
+  /** The day it left. A record from before this was kept goes by its last change. */
+  leftOn?: DateKey;
+  /** They said "ask me tomorrow" on this day, so nothing asks again before the next one. */
+  notToday?: DateKey;
+}
 
 /* --------------------------------------------------- the person and the plan */
 
@@ -209,7 +223,11 @@ export interface SortSession extends Stamped {
   hardest: string;
   easier: string;
   reframeHelped: Id | null;
-  letGoPlan: { way: WayOut; when: DateKey; done: boolean } | null;
+  letGoPlan: LeavingPlan | null;
+  /** What was in the let-go pile, in a word or two of theirs. */
+  letGoWhat?: string;
+  /** The piles they said they had. Left out when they didn't say. */
+  piles?: SortPile[];
   maybeBoxId: Id | null;
   /** Stopped before the timer. Counts exactly the same. */
   stoppedEarly: boolean;
@@ -217,6 +235,11 @@ export interface SortSession extends Stamped {
   firstTry: boolean;
   /** There is more to do in this spot, so it is offered again: see sort/places. */
   unfinished?: boolean;
+  /**
+   * The spot waits where they pick an area and in its room, and nothing else brings it up: it was
+   * too much, or they put the offer away.
+   */
+  leaveAlone?: "tooMuch" | "putAway";
 }
 
 export interface MaybeBox extends Stamped {
@@ -230,6 +253,10 @@ export interface MaybeBox extends Stamped {
   outcome: "letGo" | "keptSome" | "waitMore" | null;
   revisitedAt: Ms | null;
   note: string;
+  /** "Not today" on this day, once it had come up: nothing asks again before the next one. */
+  notToday?: DateKey;
+  /** For a box they let go: it leaves the same way as a let-go pile. */
+  letGoPlan?: LeavingPlan | null;
 }
 
 /** "Take a photo and write one sentence." The photo stays on this device (X4). */

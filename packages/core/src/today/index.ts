@@ -9,13 +9,15 @@
 import { checkInDueOn } from "../check-in";
 import { currentLesson } from "../course";
 import type { Lesson, LessonReason } from "../course";
-import { applyChanges, list, patchMain, profileOf, put, settingsOf } from "../data";
+import { applyChanges, list, patchMain, profileOf, settingsOf } from "../data";
 import { dueMaybeBoxes } from "../maybe";
 import { closingFor, unfinishedDay } from "../reflect";
 import { laterQuestions, onrampStarted, practiceDates } from "../roadmap";
 import { roomToRate } from "../rooms";
 import { safetyForToday } from "../safety";
-import { addDays, DAY_CUTOFF_HOUR, dayPartFor, daysBetween, journalDateFor } from "../time";
+import { leavingToAsk } from "../sort/leaving";
+import type { LeavingRef } from "../sort/leaving";
+import { addDays, dayPartFor, daysBetween, journalDateFor } from "../time";
 import type {
   Change,
   Data,
@@ -26,15 +28,16 @@ import type {
   Ms,
   Room,
   SafetyItem,
-  SortSession,
   WayOut,
 } from "../types";
+import { isEvening } from "./evening";
 import { nameFor, placeLeft, withoutASpot } from "./half-done";
 import type { PlaceLeft } from "./half-done";
 import { theirNext } from "./theirs";
 import type { TheirAction } from "./theirs";
 
 export { sayWhereItIs, unsayWhereItIs } from "./half-done";
+export { isEvening } from "./evening";
 export { lineFor } from "./lines";
 
 export type TodayAction =
@@ -51,8 +54,13 @@ export type TodayAction =
   /** Things they said they would decide on later, and the day has come. */
   | { kind: "waiting"; route: string; count: number; item: string | null }
   | { kind: "maybe"; route: string; count: number; item: string | null }
-  /** A let-go pile that was to leave by today. No screen of its own: see `answerLetGo`. */
-  | { kind: "letGo"; route: null; sortId: Id; way: WayOut; item: string | null }
+  /** A let-go pile or a Maybe box that was to leave by now. Answered in place: `answerLeaving`. */
+  | ({ kind: "letGo"; route: null; way: WayOut } & LeavingRef & {
+        /** What was in the pile, in their words. Null when they didn't say, or names stay off. */
+        what: string | null;
+        /** The spot it came from, or the name of the box. */
+        item: string | null;
+      })
   /** It came home a week ago with no spot for it. No screen of its own: see `sayWhereItIs`. */
   | { kind: "endedUp"; route: null; pauseId: Id; item: string | null }
   /** A few short questions. `setup` is the welcome they stopped half-way. */
@@ -85,7 +93,6 @@ export interface TodayPlan {
   helpNow: readonly HelpNow[];
 }
 
-const EVENING = "18:00";
 /** The numbers here are guesses that nobody has tested (P11). */
 const LIMITS = {
   /** How long without a note before the greeting starts fresh. */
@@ -159,7 +166,7 @@ export function todayPlan(data: Data, now: Ms, days: readonly Lesson[]): TodayPl
   const safety: TodayAction[] = item
     ? [{ kind: "safety", route: `/safety?item=${item}`, item }]
     : [];
-  const due = dueActions(data, today);
+  const due = dueActions(data, now);
   const isFresh = (d: Due) => daysBetween(d.since, today) <= LIMITS.leadDays;
   const actions = (list: Due[]) => list.map((d) => d.action);
   const ask = questions(data, today);
@@ -177,7 +184,7 @@ export function todayPlan(data: Data, now: Ms, days: readonly Lesson[]): TodayPl
   }
 
   const lastNight = yesterday(data, today);
-  const left = [...lastNight, ...placeAction(data, today)];
+  const left = [...lastNight, ...placeAction(data, now)];
   const check = checkIn(data, today);
   const waiting = actions([...due, ...check].filter((d) => !isFresh(d)));
 
@@ -247,44 +254,6 @@ function hardDay(data: Data, today: DateKey): boolean {
   );
 }
 
-/** Evening starts at six, or at their reminder if that is an earlier afternoon time. */
-export function isEvening(data: Data, now: Ms): boolean {
-  const { reminder } = settingsOf(data);
-  const starts =
-    reminder.on && reminder.time >= "12:00" && reminder.time < EVENING ? reminder.time : EVENING;
-  const d = new Date(now);
-  const clock = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-  return clock >= starts || d.getHours() < DAY_CUTOFF_HOUR;
-}
-
-/** "Has your let-go pile left?" They can still keep it, and then nobody asks again. */
-export function answerLetGo(
-  data: Data,
-  sortId: Id,
-  answer: "left" | "tomorrow" | "kept",
-  now: Ms,
-): Change[] {
-  const sort = data.sorts[sortId];
-  if (!sort?.letGoPlan) return [];
-  const letGoPlan = {
-    left: { ...sort.letGoPlan, done: true },
-    tomorrow: { ...sort.letGoPlan, when: addDays(journalDateFor(now), 1) },
-    kept: null,
-  }[answer];
-  return [put("sorts", { ...sort, letGoPlan, updatedAt: now })];
-}
-
-/** Takes the last answer back. `before` is the plan as it was; whatever else has changed since stays. */
-export function undoLetGo(
-  data: Data,
-  sortId: Id,
-  before: SortSession["letGoPlan"],
-  now: Ms,
-): Change[] {
-  const sort = data.sorts[sortId];
-  return sort ? [put("sorts", { ...sort, letGoPlan: before, updatedAt: now })] : [];
-}
-
 /** A guess: how long after any gentle question on Today before it asks about a room. */
 const ROOM_ASK_DAYS = 7;
 
@@ -317,7 +286,8 @@ interface Due {
   action: TodayAction;
 }
 
-function dueActions(data: Data, today: DateKey): Due[] {
+function dueActions(data: Data, now: Ms): Due[] {
+  const today = journalDateFor(now);
   const name = (text: string) => nameFor(data, text);
   const due: Due[] = [];
 
@@ -353,22 +323,17 @@ function dueActions(data: Data, today: DateKey): Due[] {
       },
     });
 
-  const pile = list(data, "sorts")
-    .flatMap((s) =>
-      s.letGoPlan && !s.letGoPlan.done && s.letGoPlan.when <= today
-        ? [{ id: s.id, area: s.area, way: s.letGoPlan.way, since: s.letGoPlan.when }]
-        : [],
-    )
-    .sort(latestFirst)[0];
-  if (pile)
+  for (const { from, id, what, name: item, plan, since } of leavingToAsk(data, now))
     due.push({
-      since: pile.since,
+      since,
       action: {
         kind: "letGo",
         route: null,
-        sortId: pile.id,
-        way: pile.way,
-        item: name(pile.area),
+        from,
+        id,
+        way: plan.way,
+        what: name(what),
+        item: name(item),
       },
     });
 
@@ -400,8 +365,8 @@ function questions(data: Data, today: DateKey): TodayAction[] {
   return which ? [{ kind: "questions", route: `/welcome?ask=${which}`, which }] : [];
 }
 
-function placeAction(data: Data, today: DateKey): TodayAction[] {
-  const place = placeLeft(data, today);
+function placeAction(data: Data, now: Ms): TodayAction[] {
+  const place = placeLeft(data, now);
   return place ? [{ kind: "place", ...place }] : [];
 }
 
