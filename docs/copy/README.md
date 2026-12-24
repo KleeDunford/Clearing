@@ -4,11 +4,11 @@ The pages are in the order a person meets them. `pnpm copy` makes them from `pac
 
 A bold name at the start of a line says where the words go. The words after it are what a person reads. The app fills in the parts in {curly brackets}.
 
-1. [The welcome and the roadmap](onramp.md)
+1. [The welcome and your five habits](onramp.md)
 1. [Today](today.md)
 1. [The course](course-me.md)
 1. [The look-back](reflect.md)
-1. [The clearing](glade.md)
+1. [The woods](glade.md)
 1. [Learn](learn.md)
 1. [Something is tempting me](pause.md)
 1. [Thoughts for when you’re stuck](reframes.md)

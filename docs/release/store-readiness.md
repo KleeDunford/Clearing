@@ -149,7 +149,7 @@ For the owner to change and approve. Nothing here has been published.
 - **Short description, Google:** Small, kind steps for bringing less in and letting go, at your own pace. (72)
 - **Category:** Health & Fitness is the plain answer, and it brings the medical device question above. The nearest app, Unburied (`name-check.md`), is in Lifestyle.
 - **Closing lines, both stores:** Clearing is self-help. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. For decisions about your health, talk to a doctor or another health professional.
-- **Note to reviewers:** No sign-in is needed, and every tool and lesson opens from the start. Visitors come to the glade after an evening look-back, so the first day shows part of the app. Entries stay on the device.
+- **Note to reviewers:** No sign-in is needed, and every tool and lesson opens from the start. Visitors come to the woods after an evening look-back, so the first day shows part of the app. Entries stay on the device.
 
 **Long description, both stores** (a first draft, under the limit of 4,000):
 
@@ -162,12 +162,12 @@ You make every decision. Clearing never tells you to throw something away, and n
 
 WHAT'S INSIDE
 - An evening look-back: two minutes on what came in, what went out and how the day felt.
-- A Pause for when something tempts you. You can still take it.
+- A minute to think when something tempts you, in a store or online. You can still get it.
 - Short sorting sessions that start with two minutes and the easy things. You can stop whenever you like.
 - Ten short lessons on why letting go can be hard, and small ways to practice.
 - Your rooms: what you want each one for, and a first small step.
 - A safety check for doors, paths, heaters and alarms.
-- A quiet glade that opens up a little as you practice, with visitors who have stories to tell.
+- Quiet woods that open up a little as you practice, with visitors who have stories to tell.
 - Help: US numbers to call or text, always one tap away.
 - A few lessons for family and friends who want to help without pushing.
 

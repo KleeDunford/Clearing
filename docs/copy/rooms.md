@@ -154,6 +154,7 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
     - **label:** In your own words
     - **placeholder:** I want to…
     - **needs:** Pick one, write your own, or skip it.
+    - **pick:** Pick one, or write your own.
   - **steps:**
     - **title:** A first small step
     - **help:** Each takes ten minutes or less. One or two is plenty.
@@ -176,15 +177,16 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
   - **added:** {name} is added.
 - **room:**
   - **no purpose:** Choose what it’s for
+  - **save purpose:** Save
   - **history:** How it’s working
   - **use:** {use}. {on}.
   - **rate:** Say how it is now
   - **step:** Next step
   - **safety:** Safety first
-  - **careful:** Keep your feet on clear floor. Leave anything heavy, or higher than your shoulder, for when someone is with you.
+  - **careful:** Ask first about anything that isn’t yours. Keep your feet on clear floor. Leave anything heavy, or higher than your shoulder, for when someone is with you.
   - **did it:** This is done
   - **step done:** Step done
-  - **stop or go:** Stop here or do another. Both are fine.
+  - **stop or go:** You can stop here, or do another.
   - **another:** Show me the next one
   - **all done:** Every step here is done
   - **try it:** Try the room out.
@@ -200,13 +202,18 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
     - **added:** Added
     - **off:** Off the list
     - **close:** Done
-  - **is on:** On the list now: “{step}”
-  - **take off:** Take it off
   - **is off:** Off the list: “{step}”
   - **put back:** Put it back
   - **sorting:**
     - **no name:** A small area
     - **start:** Sort a small area in here
+    - **go on:** Continue
+    - **finished:** It’s finished
+    - **leave:** Leave it as it is
+    - **said:**
+      - **finished:** “{area}” is finished.
+      - **left:** “{area}” stays as it is.
+    - **undo:** Undo
   - **written:**
     - **title:** What you wrote
     - **from:** {on}, sorting “{area}”
@@ -234,17 +241,15 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
   - **saved:**
     - **first:**
       - **title:** Saved
-      - **body:** This is where you’re starting from.
     - **better:**
       - **title:** This room works better for you than last time
-      - **body:** That’s more room to live.
     - **same:**
-      - **title:** About the same as last time
-      - **body:** Keeping a room steady takes care too.
+      - **title:** Saved
+      - **body:** About the same as last time.
     - **harder:**
       - **title:** Harder to use than last time
-      - **body:** Rooms go up and down. One small step is enough.
-  - **clearing:** See the clearing
+      - **body:** Rooms go up and down.
+  - **woods:** See the woods
   - **pick step:** Pick one small step
   - **done:** Done
 - **archive:**

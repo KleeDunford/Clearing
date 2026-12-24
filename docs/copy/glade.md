@@ -1,14 +1,26 @@
-# The clearing
+# The woods
 
 The words are in `packages/content/src/glade`. This page is made from them by `pnpm copy`, so change them there.
 
 ## Glade
 
-- **title:** The clearing
+- **title:** The woods
 - **spring:**
-  - **full:** The spring is full. You can hear it from the path.
-  - **low:** The spring is low and quiet. It fills again when you look back on a day.
-- **nobody yet:** When you look back on a day, the spring fills, and somebody comes to drink.
+  - **full:**
+    - The spring is full. You can hear it from the path.
+    - The spring is full, and so clear that you can see every stone.
+    - The spring is full. There’s a leaf on it, going around.
+    - The spring is running over a little, into the moss.
+    - The spring is full, with the sky in it.
+    - The spring is full. The grass beside it is wet, so somebody has been in.
+    - The spring is full, right up to the ferns.
+    - The spring is full, and talking to itself.
+    - The spring is full, and very cold, if you put a hand in.
+  - **low:**
+    - The spring is low and quiet. It fills again when you look back on a day.
+    - The spring is low, and you can see where it comes up between the stones. It fills again when you look back on a day.
+    - The spring is low, and there’s moss on the stones. It fills again when you look back on a day.
+- **nobody yet:** This is a picture. It grows a little when you look back on a day, and there’s nothing you have to do with it.
 - **look back:** Look back on today
 - **visitors:**
   - **read:**
@@ -30,7 +42,7 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
   - **going:** There’s more to come.
   - **over:** That’s the whole story. They still come by.
 - **spots:**
-  - **title:** In the clearing
+  - **title:** By the spring
   - **line:** Now and then a visitor brings something. If you say yes, it stands here.
 - **offers:**
   - **accept:** Yes, please
@@ -38,14 +50,14 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
   - **pass on:** Yes, it’s yours
   - **keep:** I’d like to keep it
   - **needs spot:** Every spot has something in it already. Either answer is a good one.
-  - **accepted:** {the thing} is in the clearing now.
-  - **declined:** You decided. The clearing stays as it is.
-  - **passed on:** You passed on {the thing}. A note will come in about a week.
-  - **kept:** You decided. {the thing} stays.
+  - **accepted:** {the thing} is by the spring now.
+  - **declined:** The woods stay as they are.
+  - **passed on:** You gave {the thing} away. A note will come in about a week.
+  - **kept:** {the thing} stays by the spring.
 - **pass on:**
-  - **start:** Pass something on
-  - **which:** What would you like to pass on?
-  - **title:** Pass on {the thing}
+  - **start:** Give something away
+  - **which:** What would you like to give away?
+  - **title:** Give {the thing} away
   - **line:** It goes to somebody who’s here now. It’s theirs after that.
   - **to:** Give it to {visitor id}
   - **nobody:** There’s nobody here to give it to yet. It can wait.
@@ -55,22 +67,10 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
   - **come:** A note from {visitor id}
   - **about:** For {the thing}
   - **from:** From {visitor id}, for {the thing}
-- **seeds:**
-  - **plant:** Plant something
-  - **yours:** Your seeds
-  - **have:**
-    - You have {n}.
-    - You have no seeds right now.
-  - **uses:** Uses {n}.
-  - **later:** There aren’t enough seeds yet for {what or}.
-  - **few:** When there are a few more, you can do something with them.
-  - **all out:** Everything you can plant or set out is out there now. Your seeds will keep.
-  - **from:** A seed comes with each day you look back on, and with a day when you sort something or use “Something is tempting me.”
-  - **more:**
-    - **label:** More about seeds
-    - **lines:**
-      - A hard day brings the same as an easy one. What you kept or brought home makes no difference.
-      - You can have 20 at most. After that they fall on the ground, and flowers come up by themselves.
+- **something:**
+  - **title:** Something for the woods
+  - **now:** or
+  - **from:** Each day you look back on leaves something to give.
 - **flowers:**
   - **title:** Plant some flowers
   - **line:** They bloom for about two weeks.
@@ -80,11 +80,11 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
   - **button:** Plant {name}
   - **done:** The {name} {is/are} in.
 - **birds:**
-  - **title:** Scatter some for the birds
+  - **title:** Feed the birds
   - **line:** Small birds come by for about a week.
-  - **ask:** Scatter some for the birds
-  - **some:** the birds
-  - **button:** Scatter the seeds
+  - **ask:** Feed the birds
+  - **some:** seed for the birds
+  - **button:** Scatter the seed
   - **done:** Small birds are here now.
 - **meal:**
   - **title:** Set out a meal
@@ -96,7 +96,7 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
   - **done:** There’s a meal out for {id}, who’ll come the next time the spring fills.
 - **paths:**
   - **title:** Open a path
-  - **line:** It leads to another part of the clearing, and it stays.
+  - **line:** It leads to another part of the woods, and it stays.
   - **ask:** Where does it lead?
   - **needs:** Pick a place first.
   - **some:** a path
@@ -203,9 +203,19 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
     - One of the young ones was singing today, two fields over. Quite flat. I was so proud I fell off the gate.
     - I’ve seen thirty-one places for next spring already. One was a hat, and I know better now.
     - Nothing to report. I came to say it in person.
-  - **offers:** I’ve found {a thing}. It’s too big for a robin, and I won’t hear any jokes about it. Would you like it?
-  - **accepted:** Good. Put it where I can stand on it.
-  - **declined:** No? That was a good clear no. I couldn’t have sung it better.
+  - **presents:**
+    - **1:**
+      - **offer:** I’ve found {a thing}. It’s too big for a robin, and I won’t hear any jokes about it. Would you like it?
+      - **accepted:** Good. Put it where I can stand on it.
+      - **declined:** No? That was a good clear no. I couldn’t have sung it better.
+    - **2:**
+      - **offer:** There’s {a thing} on my branch. I’ve shouted at it since six this morning, and it hasn’t moved. I think it’s meant for somebody else. Do you want it?
+      - **accepted:** Settled, then. I’m going to tell the blackbird I won.
+      - **declined:** No? That’s fine. I’ve grown rather fond of shouting at it.
+    - **3:**
+      - **offer:** I went to the wren for one piece of moss, and she gave me {a thing}. She won’t say why. Would you like it?
+      - **accepted:** I knew it. I’ll tell her it went to a very good address.
+      - **declined:** Then it goes back to the wren, and I get to see her face. I couldn’t be happier.
   - **asks:** I’ve been looking at {the thing}, and I’ve had an idea I can’t explain yet. Could you spare it?
   - **given:** For me? I’ll tell everyone it was my idea. Then I’ll tell them it was yours, because that’s the better story.
   - **kept:** Quite right. If it’s yours, it’s yours. I say that to everyone, usually twice.
@@ -230,7 +240,7 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
     - An apple fell on me today and stayed on. I walked about under it until dark, a whole apple taller, and everyone was polite about it.
     - I met a badger whose house has eleven rooms. Mine has one, and I’m in it. I asked how he ever finds his slippers, and he said it depends which slippers.
     - There’s a dark part of the path, by the big roots, and I’ve always gone around. Last night I went through. I rolled up twice, and I came out the other side with the same number of legs.
-    - There’s a frost coming, the bed’s ready, and I’ve had my shake. There’s nothing stuck to me at all. If I’m quiet when I next come by, it’s because I’m asleep, and walked here out of habit.
+    - The bed’s ready, and I’ve had my shake. There’s nothing stuck to me at all. I don’t know how long it is until winter, and I haven’t liked to ask. If I’m quiet when I next come by, it’s because I’m asleep, and walked here out of habit.
   - **company:**
     - Don’t get up. I’m going to sit by the wet stone and think about beetles.
     - I said good evening to a pinecone. It was some time before I found out.
@@ -247,9 +257,19 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
     - I dreamed I was smooth. It was very drafty.
     - There’s something stuck to my back again. I’ve decided it’s a hat.
     - I came past the big roots on my way here. I didn’t roll up. I did hum.
-  - **offers:** This came along with me, on my left side. I think it’s {a thing}. Would you like it? You don’t have to say yes to be kind.
-  - **accepted:** Oh, good. I can lean on things again.
-  - **declined:** Oh, good, a real answer. I was worried you’d say yes to be polite, and then I’d have had to be polite about it too.
+  - **presents:**
+    - **1:**
+      - **offer:** This came along with me, on my left side. I think it’s {a thing}. Would you like it? You don’t have to say yes to be kind.
+      - **accepted:** Oh, good. I can lean on things again.
+      - **declined:** Oh, good, a real answer. I was worried you’d say yes to be polite, and then I’d have had to be polite about it too.
+    - **2:**
+      - **offer:** I sat down for a rest on the way here, and when I got up, I had {a thing}. I’ve asked everybody I met, and it isn’t theirs. Would you like it?
+      - **accepted:** Oh, that’s a relief. I was going to have to find out what it’s for.
+      - **declined:** That’s quite all right. I’ll leave it by the path, with a polite note.
+    - **3:**
+      - **offer:** I’ve practiced this. Would you like {a thing}? There was a second sentence, and it’s gone.
+      - **accepted:** You said yes. I was ready for everything but that.
+      - **declined:** That’s the answer I practiced for. It was much nicer than when I did both voices.
   - **asks:** I don’t like to ask. I’ve been not asking since Tuesday. Could I have {the thing}?
   - **given:** Oh. Thank you. I’m going to walk home slowly, so that it lasts.
   - **kept:** That’s all right. I asked for something, and nothing terrible happened. I’m going to go and lie down.
@@ -291,9 +311,19 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
     - A shrew turned up last night, tired out, in the rain. We had a room, so that was easy.
     - There was a letter from my great-aunt. It said, “Soup went well.”
     - There are forty-nine of us now. I went out for water and came back an uncle.
-  - **offers:** Do you want {a thing}? I had it from my cousin, who had it from his cousin, who had it from me.
-  - **accepted:** Oh, lovely. I’ll tell them it stopped here.
-  - **declined:** No? Then there’s more room for sitting. That’s my favorite kind of room.
+  - **presents:**
+    - **1:**
+      - **offer:** Do you want {a thing}? I had it from my cousin, who had it from his cousin, who had it from me.
+      - **accepted:** Oh, lovely. I’ll tell them it stopped here.
+      - **declined:** No? Then there’s more room for sitting. That’s my favorite kind of room.
+    - **2:**
+      - **offer:** It was somebody’s birthday, and we’ve all forgotten whose. There’s {a thing} left over. Would you like it?
+      - **accepted:** Then it was your birthday. I’ll tell everybody. They’re going to want to sing.
+      - **declined:** No? Then I get to go and ask them all again. It takes most of a day, and I love it.
+    - **3:**
+      - **offer:** We were digging, and there was {a thing}, as if it had been waiting for us. Nobody will say who buried it. Would you like it?
+      - **accepted:** Lovely. The hole’s a bedroom now, so everybody’s pleased.
+      - **declined:** That’s all right. The little ones want to bury it again and be surprised on Thursday.
   - **asks:** Could we have {the thing}? We’ve got a lot of people staying, and I said I’d ask.
   - **given:** Oh, you’re kind. Wait until I tell them. It’ll take me a week, there are so many of them.
   - **kept:** No trouble at all. I said I’d ask, and I’ve asked. We’ll use my uncle. He’s very good about it.
@@ -335,9 +365,19 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
     - There was a red leaf today. I gave it my full attention, and then it went around the bend, and I had my attention back.
     - I’ve moved. One step. I’ll see how it goes.
     - Nothing came down the water today. I watched all of it.
-  - **offers:** This came down the water and stopped against my leg. I believe it’s {a thing}. It can stay here, or it can go on.
-  - **accepted:** Then it stays. I’ll stand a little to the left.
-  - **declined:** Then it goes on. That was well done, and I’ve watched a great many things go by.
+  - **presents:**
+    - **1:**
+      - **offer:** This came down the water and stopped against my leg. I believe it’s {a thing}. It can stay here, or it can go on.
+      - **accepted:** Then it stays. I’ll stand a little to the left.
+      - **declined:** Then it goes on. That was well done, and I’ve watched a great many things go by.
+    - **2:**
+      - **offer:** Somebody asked me to hold {a thing} for a moment. That was some years ago. I believe I may offer it to you now.
+      - **accepted:** Good. Then I can put the other foot down.
+      - **declined:** That’s all right. I’ll hold it a little longer. They did say a moment.
+    - **3:**
+      - **offer:** I put my foot down, and it was on {a thing}. I’ve stood very still since then, to be polite. Would you like it?
+      - **accepted:** Then I’ll lift my foot. There.
+      - **declined:** Then the river can have it. The river has never minded waiting, and neither have I.
   - **asks:** I have been looking at {the thing} for some time. I would like it. There’s no hurry. There never is.
   - **given:** Thank you. I’ll look at it properly when I get home. That may take me some days.
   - **kept:** Good. I was enjoying looking at it, and I can go on doing that.
@@ -379,9 +419,19 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
     - There’s a young fox at the gate now, all ears. Margaret has started on her knees.
     - I walked home under a big moon with nothing in my paws. You can swing them, you know.
     - Somebody had left a pie on a wall. I walked past it twice, and I’d like that written down.
-  - **offers:** I have here {a thing}. I got it at a market. I paid and everything, it was most peculiar. Would you like it?
-  - **accepted:** A pleasure. You may tell people it came from me. Quietly.
-  - **declined:** No? It sounds positively elegant, the way you say it. I may borrow that.
+  - **presents:**
+    - **1:**
+      - **offer:** I have here {a thing}. I got it at a market. I paid and everything, it was most peculiar. Would you like it?
+      - **accepted:** A pleasure. You may tell people it came from me. Quietly.
+      - **declined:** No? It sounds positively elegant, the way you say it. I may borrow that.
+    - **2:**
+      - **offer:** I won {a thing} in a race. There was nobody else in it, which is how I like a race. Would you care for it?
+      - **accepted:** I’ll say that you begged me. No, I won’t. I’ll say that you were charming.
+      - **declined:** You’re quite right. Everybody would have looked at it, and not at me.
+    - **3:**
+      - **offer:** I was about to walk off with {a thing}, and the old lady at the stall said, “Take it, dear.” It’s spoiled the whole thing for me. Do you want it?
+      - **accepted:** Splendid. If anybody asks, there was a chase.
+      - **declined:** No? Then I’ll take it back, and be called “dear” again. I expect I can bear it.
   - **asks:** I’ve taken a liking to {the thing}. I’m trying something new, where I ask. May I have it?
   - **given:** You’re giving it to me? From the front, with people watching? Nobody’s ever done it that way around.
   - **kept:** Understood. It’s yours, and here it stays. Asking is hard work, isn’t it? I had no idea.
@@ -423,9 +473,19 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
     - Somebody asked what happened in the year of the big snow. I said, sit down. That’s most of the trick, sitting down.
     - I saw a green star, and it went the whole way over. I said, “Oh.”
     - I’m often asked for wise words. Today’s are: the water’s nice.
-  - **offers:** I have come into possession of {a thing}. I’ve thought about it from every side, and I’m no wiser. Would you care for it?
-  - **accepted:** Then that’s settled, and I can stop thinking about it.
-  - **declined:** That was a proper no, with nothing hanging off it. I don’t hear many, and I hear everything.
+  - **presents:**
+    - **1:**
+      - **offer:** I have come into possession of {a thing}. I’ve thought about it from every side, and I’m no wiser. Would you care for it?
+      - **accepted:** Then that’s settled, and I can stop thinking about it.
+      - **declined:** That was a proper no, with nothing hanging off it. I don’t hear many, and I hear everything.
+    - **2:**
+      - **offer:** Somebody has left {a thing} at my door, with no name on it. I’ve said “Who?” several times. Would you like it?
+      - **accepted:** Then it’s yours, and now I know who. That’s a weight off an owl.
+      - **declined:** Thank you for being so clear. I’ll go and ask the others. “Who?” is the part I’m good at.
+    - **3:**
+      - **offer:** I dreamed about {a thing}, and when I woke up, I was sitting on it. Would you like it?
+      - **accepted:** Good. I’ll sleep better, and so will my left foot.
+      - **declined:** No? Then I’ll sleep on it a little longer. That’s how I do my best thinking.
   - **asks:** I’ve thought about this for three nights, so I’ll be brief. Might I have {the thing}?
   - **given:** Thank you. I like to have wise words ready for any occasion, and I find I’ve got none for this one.
   - **kept:** A fair answer. I’ll go and think about something else. I have a list.
@@ -467,9 +527,19 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
     - I came straight down today. I stopped once, for a moth.
     - The hill’s all grass and sky this week. I lay down in the middle of it, and nothing happened, for hours.
     - I had a card from the mice. It said, “Crunchy. Thank you.”
-  - **offers:** I found this in the long grass. I think it’s {a thing}. I’ve been very brave about it. Do you want it?
-  - **accepted:** Good. Could you hold it a little further away?
-  - **declined:** You said no, and nothing happened. I was all ready to run, and nothing happened.
+  - **presents:**
+    - **1:**
+      - **offer:** I found this in the long grass. I think it’s {a thing}. I’ve been very brave about it. Do you want it?
+      - **accepted:** Good. Could you hold it a little further away?
+      - **declined:** You said no, and nothing happened. I was all ready to run, and nothing happened.
+    - **2:**
+      - **offer:** There’s {a thing} behind me. I carried it all the way down the hill, and I didn’t look at it once. Would you like it?
+      - **accepted:** Oh. Then the hard part’s over. I’m going to eat some grass.
+      - **declined:** That’s all right. I’ve found out that I can carry things, so it was a good walk.
+    - **3:**
+      - **offer:** I was going to leave {a thing} here and run. Then I thought I’d stay, and see if you wanted it. Do you?
+      - **accepted:** You do. I’m going to think about this all the way up the hill.
+      - **declined:** No? I stood here and heard the whole answer. Did you see?
   - **asks:** I’ve been behind that tree, working up to asking about {the thing}. Could I have it? You can say no. I’m already facing the other way.
   - **given:** Really? Thank you. I’m going to run now, but it’s the happy kind.
   - **kept:** All right. That wasn’t so bad. Look, I’m still here.
@@ -511,9 +581,19 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
     - I saw a shiny stone today. I picked it up, said hello, and put it back where it lives.
     - We did leaves this morning. Mine went around the bend as if it had an appointment.
     - Yes, I’ve still got my stone. It’s under this arm. No. This one.
-  - **offers:** Look what was at the bottom. It’s {a thing}. I had to go down three times, because I kept laughing. Do you want it?
-  - **accepted:** You do? Oh, good. I’ll go and see what else is down there. No, I won’t. I’ll have a fish.
-  - **declined:** No? Then I’ll put it back, and somebody else gets to find it. That’s half the fun of a thing, being found.
+  - **presents:**
+    - **1:**
+      - **offer:** Look what was at the bottom. It’s {a thing}. I had to go down three times, because I kept laughing. Do you want it?
+      - **accepted:** You do? Oh, good. I’ll go and see what else is down there. No, I won’t. I’ll have a fish.
+      - **declined:** No? Then I’ll put it back, and somebody else gets to find it. That’s half the fun of a thing, being found.
+    - **2:**
+      - **offer:** Watch this. I can balance {a thing} on my nose. I could on the way here. Do you want it?
+      - **accepted:** Good, because I was about to drop it.
+      - **declined:** No? Then I’ll go and practice. I got to three once. Three’s a lot.
+    - **3:**
+      - **offer:** I came down the whole river with {a thing} on my stomach, and it didn’t say a word. I think it was enjoying the view. Do you want it?
+      - **accepted:** It’s yours. It likes to go feet first.
+      - **declined:** No? Then it gets another ride. We’re doing the fast bit next.
   - **asks:** Can I have {the thing}? I’ve thought of a game, and I’ve got everything for it except that.
   - **given:** For me? To take in the water? Thank you. I’m going to show it to everybody, starting with the heron.
   - **kept:** All right. I’ll think of a different game. There, I’ve thought of one.
@@ -552,9 +632,19 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
     - I came back through that crossroads, in the rain. I saw the coat go past, in a hurry, and I took my hat off to it.
     - I’ve got bread, a cup, and a spare pair of socks. The socks are for special occasions.
     - Somebody on the road asked me where I live. I said, “This week?”
-  - **offers:** Somebody gave me {a thing} in the last town, and I’ve carried it about as far as I like to carry things. Would it suit you?
-  - **accepted:** There. My bag sighed. Did you hear it?
-  - **declined:** Then it’ll suit somebody further on. I like a person who knows. It saves us both the packing.
+  - **presents:**
+    - **1:**
+      - **offer:** Somebody gave me {a thing} in the last town, and I’ve carried it about as far as I like to carry things. Would it suit you?
+      - **accepted:** There. My bag sighed. Did you hear it?
+      - **declined:** Then it’ll suit somebody further on. I like a person who knows. It saves us both the packing.
+    - **2:**
+      - **offer:** I told a story at the last inn, and they gave me {a thing} for it. The story’s easier to carry, so I’ll keep that. Would you like the other?
+      - **accepted:** There. A story weighs nothing, so I’ve done very well out of this.
+      - **declined:** Then I’ll take it along to the next inn, and see what story I can get for it.
+    - **3:**
+      - **offer:** A woman up the road said I looked like somebody who’d want {a thing}. I’ve thought about that for nine miles. Would you like it?
+      - **accepted:** I hoped you’d say so. I don’t believe I’m the type.
+      - **declined:** Then neither of us is the type. It’s good to know a thing like that, so far from home.
   - **asks:** I know who could use {the thing}, a few miles on. I wouldn’t keep it long, I never do. Could you spare it?
   - **given:** Thank you. I know the very place for it. I’ll write when it gets there.
   - **kept:** Then it’s home already. That’s more than I can say.
@@ -568,11 +658,6 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
     - **umbrella:** It rained from Monday to Thursday. I shared it with a mail carrier, a bride, and a goat. The goat was the best dressed.
     - **kite:** I flew it from the top of a pass. Then I gave it to a girl who’d been waiting for some wind, and she was running before I’d let go.
 
-## Seed count
-
-- seed
-- seeds
-
 ## Reward line
 
 - {parties} {has/have} come to drink
@@ -580,24 +665,22 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
 - , and
 - there’s a path to {parts} now
 - {kinds} {has/have} come up
+- small birds have come by
 - , and
 - You’ve looked back on {evenings evening/evenings}
-- In the clearing, {water}.
+- In the woods, {water}.
 - {looked}, and {gifts}.
 - {looked}.
-- {in the clearing,}{gifts}.
-- {first} brought a few seeds to start with. You have {seeds now}.
-- You have {seeds now}{for the clearing}.
+- {in the woods,}{gifts}.
 
 ## Describe glade
 
-- A clearing in the woods.
-- The spring is full.
-- The spring is low.
+- A spring in the woods.
+- It’s full.
+- It’s low.
 - {here} {is/are} here.
 - Nobody has been by yet.
-- In the clearing: {things}.
-- Some spots are open.
+- Beside it: {things}.
 - In bloom: {flowers}.
 - Small birds are looking for seeds in the grass.
 - A meal is set out for {meal}.

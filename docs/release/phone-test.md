@@ -13,7 +13,7 @@ Do the lines in order, because some need what an earlier one made. Skip what you
 | **T1** | Look at the icon on the phone, then open the app.                                                 | Show a sharp icon, then the sign on a plain color, then "Hello. Who is this for?" |        |         |
 | **T2** | Answer the questions until you reach Today. Then close the app fully and open it.                 | Open on Today, with your answers kept.                                            |        |         |
 | **T3** | Turn on airplane mode and look around for a minute.                                               | Work the same. Only websites in Help don't open.                                  |        |         |
-| **T4** | In Settings, at the very end, press **Fill with three weeks of example days**. Look at every tab. | Fill Patterns, Rooms and the Clearing. Nothing cut off, nothing slow.             |        |         |
+| **T4** | In Settings, at the very end, press **Fill with three weeks of example days**. Look at every tab. | Fill Patterns, Rooms and the Woods. Nothing cut off, nothing slow.                |        |         |
 
 ## Moving around
 
@@ -49,7 +49,7 @@ Do the lines in order, because some need what an earlier one made. Skip what you
 | ------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------ | ------- |
 | **T18** | All tools, **Share something with someone**: pick a message, change it, and send it to yourself.                 | Open the phone's share menu. What arrives is exactly the words in the box.                                |        |         |
 | **T19** | Settings, Backup, **Save a backup file**. Save it to the phone's files, and also send it to yourself by email.   | Make a file that starts with `clearing-backup`.                                                           |        |         |
-| **T20** | Settings, **Erase everything**. Go through the welcome again. Then Backup, **Choose a file**, and pick the file. | Say what is in the file first. After **Bring it in**, your days, rooms and glade are back. Photos aren't. |        |         |
+| **T20** | Settings, **Erase everything**. Go through the welcome again. Then Backup, **Choose a file**, and pick the file. | Say what is in the file first. After **Bring it in**, your days, rooms and woods are back. Photos aren't. |        |         |
 | **T21** | Bring the same file in again.                                                                                    | Say that everything was already here. Nothing appears twice.                                              |        |         |
 | **T22** | Open the emailed file on the other phone, and bring it in there.                                                 | Work between an iPhone and an Android phone.                                                              |        |         |
 
@@ -72,14 +72,14 @@ Do the lines in order, because some need what an earlier one made. Skip what you
 | **T30** | Turn on the reader: **VoiceOver** (iPhone: Settings, Accessibility) or **TalkBack** (Android: the same). Do one look-back without looking.               | Read every question, answer and button by name. A new step starts at its title, and a sheet keeps you inside it. |        |         |
 | **T31** | Turn the reader off. Turn on **Less movement** in Clearing.                                                                                              | Fade between pages. Pictures stay still.                                                                         |        |         |
 
-## The glade and the days
+## The woods and the days
 
-| Code    | Do this                                                                                 | It should                                                                                                                                  | iPhone | Android |
-| ------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------- |
-| **T32** | In the preview tools, **Go to tonight, 8 PM**. Do the look-back, and open the Clearing. | Move smoothly, also on an old phone. Now and then a visitor has come.                                                                      |        |         |
-| **T33** | **Go to tomorrow morning**, then open Today and Learn.                                  | Show a new day and the next lesson. If you skipped last night, nothing scolds you and nothing is lost.                                     |        |         |
-| **T34** | **Go back to the real time.**                                                           | Keep everything.                                                                                                                           |        |         |
-| **T35** | Write something in the look-back, then open the phone's list of open apps.              | Show the page you were on. **Would you mind if someone at home saw it?** That is D11 in the [choices](../decisions/0001-build-choices.md). |        |         |
+| Code    | Do this                                                                              | It should                                                                                                                                  | iPhone | Android |
+| ------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------- |
+| **T32** | In the preview tools, **Go to tonight, 8 PM**. Do the look-back, and open the Woods. | Move smoothly, also on an old phone. Now and then a visitor has come.                                                                      |        |         |
+| **T33** | **Go to tomorrow morning**, then open Today and Learn.                               | Show a new day and the next lesson. If you skipped last night, nothing scolds you and nothing is lost.                                     |        |         |
+| **T34** | **Go back to the real time.**                                                        | Keep everything.                                                                                                                           |        |         |
+| **T35** | Write something in the look-back, then open the phone's list of open apps.           | Show the page you were on. **Would you mind if someone at home saw it?** That is D11 in the [choices](../decisions/0001-build-choices.md). |        |         |
 
 **On a tablet,** if you have one: T2, T4 and T28, held both ways.
 

@@ -11,12 +11,23 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
 
 ## Next labels
 
-- Let it go
-- You can leave it closed, unless there may be papers or medicine in it.
-- Keep what I want
+- Take it out and keep it
 - Some of it or all of it.
 - Wait a while longer
 - Pick another date.
+- Let it go
+- You can leave it closed, unless there may be papers or medicine in it.
+
+## Rest labels
+
+- **let go:**
+  - **label:** It can go
+  - **detail:** On a day you pick.
+- **wait more:**
+  - **label:** It stays in the box
+  - **detail:** Pick another date.
+- **kept some:**
+  - **label:** Nothing is left in it
 
 ## Maybe words
 
@@ -34,14 +45,15 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
 - **leaving title:** On its way out
 - **decided title:** Decided
 - **no name:** Maybe box
+- **ask:**
+  - Did you need anything in your Maybe box?
+  - Your Maybe box, {box/“{box}”}
 - **opens on:** Comes up {date}
-- **leaves:**
-  - Has it left?
-  - {how}{how}
 - **outcome:**
   - **let go:** You let it go
   - **kept some:** You kept what you wanted
   - **wait more:** Waiting a while longer
+- **kept and gone:** You kept what you wanted, and let the rest go
 - **empty:**
   - **title:** No boxes yet
   - **body:** When you can’t decide about something, put it in a box, close it and write a date on it. By then you’ll know more.
@@ -54,17 +66,19 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
   - **where placeholder:** Such as the closet
   - **date label:** When do you want to be asked about it?
   - **month:** In 30 days
+  - **before letter:** The day before {letter}
   - **own date:** Pick a day
-  - **tip:** Write the name and the date on the outside, big enough to read from the door, or tie on something you can feel. Keep medicine, keys and dated papers out of the box.
+  - **tip:** Write the name and the date on the outside, big enough to read from the door. If that’s hard to see, tie on something you can feel. Keep medicine, keys and dated papers out of the box.
   - **save:** Save the box
   - **saved title:** The box is saved
   - **saved:** You don’t have to think about it until then.
 - **revisit:**
   - **where:** You put it here: {where}
   - **early:** Look at it now
-  - **needed label:** Have you needed anything from it?
-  - **needed help:** Answer before you open it.
+  - **needed label:** Did you need anything in it?
+  - **needed help:** Try to answer before you look.
   - **next label:** What happens to it now?
+  - **rest label:** And the rest?
   - **note label:** Anything you noticed?
   - **date label:** When do you want to be asked again?
   - **save:** Save
@@ -73,7 +87,7 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
   - **put off:** That’s fine. It will come up again tomorrow.
 - **plan:**
   - **title:** On its way out
-  - **help:** A box by the door has a way of coming back in.
+  - **help:** It’s easier to take it out soon.
 - **missing:**
   - **title:** This box isn’t here
   - **body:** It may have been removed, or saved on another device.
@@ -82,25 +96,23 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
 
 ## Maybe decided line
 
+- {kept and gone}.
 - You used something from it.
 - {days} days without needing it.
 - {outcome/letGo}.{found}
 
 ## Maybe finish
 
-- You went {days} days without needing it
-- You haven’t needed anything from it
+- You went {days} days without needing it.
+- You didn’t need anything in it.
+- comes up again on {revisit on}.
+- The rest {again}
 - It can wait
-- You used something from it, and you want more time. It will come up again on {revisit on}.
-- {without}, and you want more time. It will come up again on {revisit on}.
-- You kept what you wanted
-- Some of it turned out to be useful, and now you know which. The next step is a place for it to live.
-- {without}, and you still want it around. That’s a good enough reason. The next step is a place for it to live.
-- The box: {let go plan}.
-- You decided
-- You used something from it, and the rest can go.{It can leave whenever suits you.}
-- {without}. Nobody told you that. You found it out for yourself.
-
-## Pieces used inside the lines above
-
-- {how[0]!}{how}
+- It {again}
+- {without} You still want it, and that’s a good enough reason.
+- Next, give it a place where you’ll see it, or use it.
+- The rest
+- The box
+- {it} can leave whenever suits you.
+- {it}: {let go plan}.
+- It can go

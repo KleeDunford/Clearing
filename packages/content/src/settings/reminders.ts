@@ -121,7 +121,7 @@ export const notifications = {
   ],
   daytime: [
     "A minute to breathe, if you’d like one.",
-    "Your pause is one tap away.",
+    "A minute to think is one tap away.",
     "How are you feeling right now?",
     "Slow is a fine speed today.",
     "A good moment for a glass of water and a slow breath.",

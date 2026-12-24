@@ -13,7 +13,7 @@ The words are in `packages/content/src/tools`. This page is made from them by `p
         - **title:** Something is tempting me
         - **detail:** A question or two before you decide
       - **2:**
-        - **title:** I want to sort a small area
+        - **title:** Sort a small area
         - **detail:** One spot, a few minutes
       - **3:**
         - **title:** I’m stuck on one thing
@@ -22,8 +22,8 @@ The words are in `packages/content/src/tools`. This page is made from them by `p
     - **title:** Things not decided yet
     - **links:**
       - **1:**
-        - **title:** Things you’re waiting on
-        - **detail:** With the day each comes up
+        - **title:** What’s waiting
+        - **detail:** To decide, or on its way out
       - **2:**
         - **title:** Your Maybe boxes
         - **detail:** For “not sure yet”, with a date
@@ -34,12 +34,24 @@ The words are in `packages/content/src/tools`. This page is made from them by `p
         - **title:** Your safety list
         - **detail:** Doors, paths, stove, heaters and alarms
       - **2:**
+        - **title:** I have a letter, or an inspection
+        - **detail:** What to do first, and who can help
+  - **4:**
+    - **title:** How it’s going
+    - **links:**
+      - **1:**
+        - **title:** Your five habits
+        - **detail:** One at a time, in your order
+      - **2:**
         - **title:** Your monthly check
         - **detail:** Five short questions
       - **3:**
-        - **title:** Your roadmap
-        - **detail:** Five habits, in your order
-  - **4:**
+        - **title:** Patterns
+        - **detail:** From what you’ve written down
+      - **4:**
+        - **title:** Your rules
+        - **detail:** Decided once, for next time
+  - **5:**
     - **title:** Other people
     - **links:**
       - **1:**
@@ -48,3 +60,6 @@ The words are in `packages/content/src/tools`. This page is made from them by `p
       - **2:**
         - **title:** Help
         - **detail:** People to call or text
+      - **3:**
+        - **title:** Someone I live with keeps things too
+        - **detail:** The part of Clearing for helping them

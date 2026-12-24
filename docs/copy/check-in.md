@@ -10,12 +10,12 @@ The words are in `packages/content/src/check-in`. This page is made from them by
   - **detail:** Five questions, about two minutes
 - **intro:**
   - **title:** Your monthly check
-  - **body:** Five questions about the past month. There are no right answers, and there is no score.
+  - **body:** Five questions about the past month. It takes about two minutes.
   - **stop:** You can stop at any time and come back to it.
   - **button:** Start
 - **resume:**
-  - **body:** You stopped part of the way through. You can go on from there, or start over.
-  - **carry on:** Go on from there
+  - **body:** You stopped part of the way through.
+  - **carry on:** Continue
   - **start over:** Start over
   - **title:** You started this check {started on}
 - **questions:**
@@ -85,15 +85,15 @@ The words are in `packages/content/src/check-in`. This page is made from them by
   - **button:** Save
 - **saved:**
   - **title:** Saved
-  - **first:** This is your starting point. The next one is offered in about a month, and then you can see what has changed.
+  - **first:** This is your starting point.
   - **later:** Your answers are kept here.
   - **see all:** See all your checks
   - **button:** Done
 - **help:**
   - **title:** You don’t have to carry this alone
   - **distress:** Your answers say this has been heavy lately. Talking to someone can help.
-  - **life:** Your answers say daily life has been hard. There are people who help with this at home.
-  - **both:** Your answers say this has been heavy, and daily life has been hard. There are people who help with both.
+  - **life:** Your answers say your things got in the way of daily life. There are people who help with this at home.
+  - **both:** Your answers say this has been heavy, and your things got in the way of daily life. There are people who help with both.
   - **button:** See who can help
 - **changed:**
   - **title:** What changed since {since}
@@ -102,7 +102,7 @@ The words are in `packages/content/src/check-in`. This page is made from them by
   - **same:** The same answer as then
   - **then:** Then
   - **now:** Now
-  - **none:** You gave the same five answers as on {since}. Holding steady counts.
+  - **none:** You gave the same five answers as on {since}.
   - **again:** You called this one settled. You can take it up again.
   - **kind:** Some months are heavier than others. It takes nothing away from what you’ve done.
 - **trend:**
@@ -114,6 +114,6 @@ The words are in `packages/content/src/check-in`. This page is made from them by
   - **row:** {date}: {answer}
 - **past:**
   - **title:** Your checks
-  - **next:** The next one is offered around {on}.
+  - **next:** The next one is around {on}.
   - **again:** Do a check now
   - **change:** Change these answers

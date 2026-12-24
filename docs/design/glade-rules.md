@@ -1,6 +1,6 @@
 # The glade: rules and numbers
 
-What `packages/core/src/glade` does, and why each number is what it is. The design is `system.md` §5 (I1 to I7); this is how it was built. The words are in `packages/content/src/glade`.
+What `packages/core/src/glade` does, and why each number is what it is. The design is `system.md` §5 (I1 to I7); this is how it was built. The words are in `packages/content/src/glade`. On screen the place is called "The woods"; `glade` is only its name in the code.
 
 **Every number here is a guess that has only met simulated people.** `simulation.test.ts` lives 150 days as seven invented people and checks the promises below. Nobody has tested the numbers, the stories or the offers with real people yet. R2 (a reward scene could feed collecting) and B14 (visitors offering things) are the two to watch.
 
@@ -44,11 +44,11 @@ What `packages/core/src/glade` does, and why each number is what it is. The desi
 - **Stories wait.** A chapter nobody has opened is told again at the next visit. Someone who comes back to the glade after a month finds one chapter waiting, not thirty. An offer nobody saw was never made.
 - **Nobody leaves because of the person.** The last visitors stay however long the spring is low, and no text says otherwise.
 - **"No, thank you" costs nothing and earns nothing extra**, the same as yes. The visitors are warm about both. With no open spot, the answer is no, or pass something on first.
-- **Passing on works at any time**, to anyone who is there, and always brings a note. There are 72 notes, one for every visitor and thing. The visitor says a word of thanks there and then, and that a note will come. It comes 7 days later (`NOTE_DAYS`), because it reads as if they've had the thing a while. It is news in the clearing for 14 days, and stays in the notebook.
+- **Passing on works at any time**, to anyone who is there, and always brings a note. There are 72 notes, one for every visitor and thing. The visitor says a word of thanks there and then, and that a note will come. It comes 7 days later (`NOTE_DAYS`), because it reads as if they've had the thing a while. It is news in the glade for 14 days, and stays in the notebook.
 - **Odd clocks.** Visits dated in the future are left out until their day comes. Otherwise one evening with the device's clock set ahead would stay "the latest visit" for years, and nobody new would ever appear.
 - **Flowers do nothing** except bloom, and the words say so.
-- **One number of seeds.** Wherever seeds are named, it is all they have now (`seedsNow`), never how many are new. The clearing shows them from the first one, also before anybody has come. (The welcome's small sort pays one without a word, so "3 new" on one page was 4 on the next.)
-- **The seeds page is not a shop.** It lists what can be done now, as sentences. The rest is one line with no number in it.
+- **No number of seeds on any page** (D60). `seedBalance` still counts them, to know what there is to give. A sum that people could see, they worked out, and it turned the glade into a shop.
+- **The seeds page is not a shop.** "Something for the woods" lists what can be done now, as sentences, with no prices and nothing about what is missing.
 
 ## What the simulation shows
 

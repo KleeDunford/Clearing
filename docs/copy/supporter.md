@@ -2,6 +2,104 @@
 
 The words are in `packages/content/src/supporter`. This page is made from them by `pnpm copy`, so change them there.
 
+## Offers
+
+- **1:**
+  - **label:** Clear the stove together
+  - **say:** Can we move the papers off the stove? You tell me where they go.
+- **2:**
+  - **label:** Clear the way to the door
+  - **say:**
+    - **visiting:** I’d sleep better if you could get to the door in the dark. Can we clear that part together?
+    - **together:** I’d sleep better if we could both get to the door in the dark. Can we clear that part together?
+- **3:**
+  - **label:** Check the smoke alarms together
+  - **say:**
+    - **visiting:** Can I check your smoke alarm while I’m here?
+    - **together:** Can we test the smoke alarms? You press, and I’ll listen in the bedroom.
+- **4:**
+  - **label:** Do something that isn’t about the house
+  - **say:** Want to get out for a bit? The house can wait.
+- **5:**
+  - **label:** Drop off what they’ve decided to give away
+  - **say:**
+    - **visiting:** If there’s anything you’ve decided to give away, I can drop it off on my way home.
+    - **together:** If there’s anything you’ve decided to give away, I can drop it off this week.
+- **6:**
+  - **label:** Keep them company while they sort
+  - **say:**
+    - **visiting:** If you ever want company while you sort, I’ll bring the coffee. You’d do the deciding.
+    - **together:** If you ever want company while you sort, I’ll make the coffee. You’d do the deciding.
+- Something else
+
+## Put down
+
+- **1:**
+  - **label:** Argue over things
+  - **instead:** arguing over things
+  - **say:** You know it better than I do. Where would you like it to live?
+- **2:**
+  - **label:** Take things out without asking
+  - **instead:** taking things out
+  - **say:** Is it OK if I take this one out, or would you like it to stay?
+- **3:**
+  - **label:** Set deadlines, or make threats
+  - **instead:** a deadline or a threat
+  - **say:**
+    - **visiting:** I can’t stay over while the hall is blocked. I’d love to take you to lunch.
+    - **together:** I can’t sleep in here while the bed is full, so I’ll take the couch tonight. Can we clear my half together tomorrow?
+- **4:**
+  - **visiting:**
+    - **label:** Bring it up on every visit
+    - **instead:** bringing it up
+    - **say:** I’m not here about the house today. I came to see you.
+  - **together:**
+    - **label:** Bring it up every day
+    - **instead:** bringing it up
+    - **say:** Let’s leave the house out of it tonight. What would you like to do?
+- Something else
+- None of these
+
+## Fight words
+
+- **title:** If it turned into a fight
+- **for you:**
+  - Fear can come out as anger. You can be frightened for them and still be sorry for how it went.
+  - One bad day isn’t the two of you.
+  - You can be right about the house and still wish you’d said it another way.
+  - They may be going over it too. Nothing has to be settled tonight.
+  - This is hard because you love them. You’re allowed to be tired of it.
+- **send:**
+  - **title:**
+    - **visiting:** A few words to send
+    - **together:** A few words to say or send
+  - **note:** Tonight or tomorrow.
+- **next time:**
+  - **title:** What to try next time
+  - **items:**
+    - Start with something that isn’t the house.
+    - Talk about one thing that’s dangerous, or about none.
+    - **3:**
+      - **visiting:** Stop when voices go up. Go for a walk, or go home.
+      - **together:** Stop when voices go up. Go for a walk, or sit somewhere else for a while.
+- **mend:**
+  - **title:** If you moved or threw out something of theirs
+  - **steps:**
+    - Say what you did. “I threw out your magazines while you were away.”
+    - Say sorry, and leave out the reasons.
+    - If you still have any of it, offer it back.
+    - **4:**
+      - **visiting:** Say what happens now. “I won’t move or throw out anything unless you ask me to.”
+      - **together:** Say what happens now. “I won’t throw out anything of yours. If I have to move something, I’ll tell you where it is.”
+    - Then keep to it.
+- **you:**
+  - **title:** Someone for you
+  - **person:** You wrote down “{name}”. Tonight could be a good night to call.
+  - **person late:** You wrote down “{name}”. Tomorrow could be a good day to call.
+  - **hurt:**
+    - **title:** If someone was hurt or frightened
+    - **detail:** Help, day or night
+
 ## Home items
 
 - **exits:**
@@ -12,8 +110,12 @@ The words are in `packages/content/src/supporter`. This page is made from them b
     - Move what stops the door from opening, to the place they choose.
     - Clear the floor in front of it, as wide as the door.
     - Then do the same for a second way out.
-  - **no:** Ask for one door. “Everything else stays where it is. Can we clear this one, so you can get out in a fire?”
-  - **call:** If it’s too much for the two of you, call their fire department’s everyday number, not 911. Ask if someone can look at the ways out with you both.
+  - **no:**
+    - **visiting:** Ask for one door. “Everything else stays where it is. Can we clear this one, so you can get out in a fire?”
+    - **together:** Ask for one door. “Everything else stays where it is. Can we clear this one, so we can both get out in a fire?”
+  - **call:**
+    - **visiting:** If it’s too much for the two of you, call their fire department’s everyday number, not 911. Ask if someone can look at the ways out with you both.
+    - **together:** If it’s too much for the two of you, call your fire department’s everyday number, not 911. Ask if someone can look at the ways out with you both.
 - **heaters:**
   - **name:** Heaters
   - **look:** Is there 3 feet of clear space around everything that gives off heat? That’s about one big step.
@@ -24,7 +126,9 @@ The words are in `packages/content/src/supporter`. This page is made from them b
     - Look at its cord. It goes straight into the wall, never into an extension cord or power strip.
     - Ask them to turn it off when they leave the room and when they go to sleep.
   - **no:** Ask them to leave space heaters and fires off until there’s room. “It’s yours, and it stays yours. Can it stay off tonight?”
-  - **call:** If that leaves them cold, call 211 and ask about help with heating.
+  - **call:**
+    - **visiting:** If that leaves them cold, call 211 and ask about help with heating.
+    - **together:** If that leaves you cold, call 211 and ask about help with heating.
 - **stove:**
   - **name:** Stove
   - **look:** Is anything that could burn on the stove, in the oven, or within 3 feet? Does the stove work?
@@ -33,26 +137,41 @@ The words are in `packages/content/src/supporter`. This page is made from them b
     - Check that the burners are off and cool.
     - Take what’s on the stovetop and in the oven to the place they choose.
     - Move paper, bags, towels and curtains 3 feet back.
-  - **no:** Ask them not to cook on it until it’s clear. “They stay yours. Can they go on the table for tonight?”
-  - **call:** If you smell gas, get everyone out right away. Don’t touch light switches or use a phone inside. Call 911 once you’re well away. If the stove is broken, call a repair person, or their landlord if they rent.
+  - **no:**
+    - **visiting:** Ask them not to cook on it until it’s clear. “They stay yours. Can they go on the table for tonight?”
+    - **together:** Agree that nobody cooks on it until it’s clear. “They stay yours. Can they go on the table for tonight?”
+  - **call:**
+    - **visiting:** If you smell gas, get everyone out right away. Don’t touch light switches or use a phone inside. Call 911 once you’re well away. If the stove is broken, call a repair person, or their landlord if they rent.
+    - **together:** If you smell gas, get everyone out right away. Don’t touch light switches or use a phone inside. Call 911 once you’re well away. If the stove is broken, call a repair person, or your landlord if you rent.
 - **alarms:**
   - **name:** Smoke alarms
-  - **look:** Is there a smoke alarm on every floor and near where they sleep? Does it beep when you press the test button?
-  - **ask:** Can I check your smoke alarm while I’m here?
+  - **look:**
+    - **visiting:** Is there a smoke alarm on every floor and near where they sleep? Does it beep when you press the test button?
+    - **together:** Is there a smoke alarm on every floor and near where each of you sleeps? Does it beep when you press the test button?
+  - **ask:**
+    - **visiting:** Can I check your smoke alarm while I’m here?
+    - **together:** Can we test the smoke alarms?
   - **you:**
     - Press the test button on each one.
     - If it doesn’t beep, change the battery and test it again. If it still doesn’t, it needs replacing.
     - Look for the date on the back. An alarm needs replacing after 10 years.
     - Look for a carbon monoxide alarm on every floor too.
-  - **call:** Some fire departments put up smoke alarms for free. Call the one in their town, on its everyday number, and ask.
+  - **call:**
+    - **visiting:** Some fire departments put up smoke alarms for free. Call the one in their town, on its everyday number, and ask.
+    - **together:** Some fire departments put up smoke alarms for free. Call the one in your town, on its everyday number, and ask.
 - **paths:**
   - **name:** Paths
-  - **look:** Can they walk from the bed to the bathroom and the front door without stepping over things? Think of it in the dark.
-  - **ask:** I’d sleep better if you could get to the door in the dark. Can we clear that part together?
+  - **look:**
+    - **visiting:** Can they walk from the bed to the bathroom and the front door without stepping over things? Think of it in the dark.
+    - **together:** Can you both walk from the bed to the bathroom and the front door without stepping over things? Think of it in the dark.
+  - **ask:**
+    - **visiting:** I’d sleep better if you could get to the door in the dark. Can we clear that part together?
+    - **together:** I’d sleep better if we could both get to the door in the dark. Can we clear that part together?
   - **you:**
-    - Start with the way from the bed to the bathroom. Put what’s on the floor in a box. Nobody has to decide about it now.
+    - Start with the way from the bed to the bathroom. Put what’s on the floor in a box, and leave the box where they say. Nobody has to decide about it now.
     - Pick up rugs that slide, and tuck cords along the wall.
     - Put a night light along the way.
+  - **no:** Ask for one path and nothing more. “Everything else stays where it is. Can we clear the way to the bathroom, for the dark?”
   - **call:** If a pile is tall or leans over the path, don’t move it by yourself. If they’ve fallen lately, ask them to tell their doctor.
 - **stairs:**
   - **name:** Stairs
@@ -71,97 +190,78 @@ The words are in `packages/content/src/supporter`. This page is made from them b
     - Take paper, clothes and rugs off cords and outlets.
     - Ask them to stop using any cord that’s cracked, frayed or warm.
     - Plug big things, like a fridge or a heater, straight into the wall.
-  - **call:** Have an electrician look at a warm or sparking outlet, or tell their landlord if they rent. If you see smoke or flames, get everyone out and call 911.
+  - **call:**
+    - **visiting:** Have an electrician look at a warm or sparking outlet, or tell their landlord if they rent. If you see smoke or flames, get everyone out and call 911.
+    - **together:** Have an electrician look at a warm or sparking outlet, or tell your landlord if you rent. If you see smoke or flames, get everyone out and call 911.
 - **water:**
   - **name:** Water and the bathroom
-  - **look:** Is the water running, with no leaks or damp? Can they use the toilet, the sink, and the tub or shower?
+  - **look:**
+    - **visiting:** Is the water running, with no leaks or damp? Can they use the toilet, the sink, and the tub or shower?
+    - **together:** Is the water running, with no leaks or damp? Can you both use the toilet, the sink, and the tub or shower?
   - **ask:** Is anything broken that I could call someone about?
   - **you:**
     - Stay away from any water that’s near outlets, cords or lights.
     - Put a bucket under a drip, and move paper and cloth away from the wet.
     - Clear the toilet first, and the floor around it.
-  - **call:** Call a plumber, or their landlord if they rent. If the toilet doesn’t work, do it today. If they can’t pay for one, call 211. If water has reached outlets or lights, call an electrician before anyone goes near it.
-
-## Offers
-
-- **1:**
-  - **label:** Clear the stove together
-  - **say:** Can we move the papers off the stove? You tell me where they go.
-- **2:**
-  - **label:** Clear the way to the door
-  - **say:** I’d sleep better if you could get to the door in the dark. Can we clear that part together?
-- **3:**
-  - **label:** Check the smoke alarms together
-  - **say:** Can I check your smoke alarm while I’m here?
-- **4:**
-  - **label:** Do something that isn’t about the house
-  - **say:** Want to get out for a bit? The house can wait.
-- **5:**
-  - **label:** Drop off what they’ve decided to give away
-  - **say:** If there’s anything you’ve decided to give away, I can drop it off on my way home.
-- **6:**
-  - **label:** Keep them company while they sort
-  - **say:** If you ever want company while you sort, I’ll bring the coffee. You’d do the deciding.
-- Something else
-
-## Put down
-
-- **1:**
-  - **label:** Arguing over objects
-  - **say:** You know it better than I do. Where would you like it to live?
-- **2:**
-  - **label:** Taking things out without asking
-  - **say:** Is it OK if I take this one out, or would you like it to stay?
-- **3:**
-  - **label:** Deadlines and threats
-  - **say:** I can’t stay over while the hall is blocked. I’d love to take you to lunch.
-- **4:**
-  - **label:** Bringing it up on every visit
-  - **say:** I’m not here about the house today. I came to see you.
-- None of these
-
-## Fight words
-
-- **title:** If it turned into a fight
-- **for you:**
-  - Fear can come out as anger. You can be frightened for them and still be sorry for how it went.
-  - One bad day isn’t the two of you.
-  - You can be right about the house and still wish you’d said it another way.
-  - They may be going over it too. Nothing has to be settled tonight.
-  - This is hard because you love them. You’re allowed to be tired of it.
-- **send:**
-  - **title:** A few words to send
-  - **note:** Tonight or tomorrow.
-- **next time:**
-  - **title:** What to try next time
-  - **items:**
-    - Start with something that isn’t the house.
-    - Talk about one thing that’s dangerous, or about none.
-    - Stop when voices go up. Go for a walk, or go home.
-- **mend:**
-  - **title:** If you moved or threw out something of theirs
-  - **steps:**
-    - Say what you did. “I threw out your magazines while you were away.”
-    - Say sorry, and leave out the reasons.
-    - If you still have any of it, offer it back.
-    - Say what happens now. “I won’t move or throw out anything unless you ask me to.”
-    - Then keep to it.
-- **you:**
-  - **title:** Someone for you
-  - **person:** You wrote down “{name}”. Tonight could be a good night to call.
-  - **hurt:**
-    - **title:** If someone was hurt or frightened
-    - **detail:** Help, day or night
+  - **call:**
+    - **visiting:** Call a plumber, or their landlord if they rent. If the toilet doesn’t work, do it today. If they can’t pay for one, call 211. If water has reached outlets or lights, call an electrician before anyone goes near it.
+    - **together:** Call a plumber, or your landlord if you rent. If the toilet doesn’t work, do it today. If you can’t pay for one, call 211. If water has reached outlets or lights, call an electrician before anyone goes near it.
 
 ## Home words
 
-- **title:** Is their home safe?
-- **lede:** One or two a visit is plenty. Start at the top.
+- **title:**
+  - **visiting:** Is their home safe?
+  - **together:** Is our home safe?
+- **lede:**
+  - **visiting:** One or two a visit is plenty. Start at the top.
+  - **together:** One or two a week is plenty. Start at the top.
 - **first:** Keep your feet on clear floor. Never climb or lean on a pile.
 - **ask:** You could ask
-- **you:** What you can do
+- **you:** What you can do, with them or once they’ve said yes
 - **no:** If they say no
 - **call:** When to call someone
+
+## Room words
+
+- **title:**
+  - **visiting:** If you need time away
+  - **together:** If you need room, or time away
+- **row:**
+  - **visiting:** Fewer visits, or none for a while
+  - **together:** A bed, a room, or a few nights elsewhere
+- **body:**
+  - **visiting:**
+    - You can visit less for a while, or meet somewhere that isn’t the house.
+    - That isn’t a threat. Say when they’ll hear from you, and keep to it.
+    - How much you do, and for how long, is yours to decide.
+  - **together:**
+    - You can ask for a bed to sleep in, for a room of your own, or for time away.
+    - Sleeping somewhere else for a while isn’t a threat. Say where you’ll be, and when you’ll call.
+    - Whether you stay is yours to decide. Nobody else can do it for you, and it doesn’t have to be today.
+- **say:**
+  - **title:** What you could say
+  - **lines:**
+    - **visiting:**
+      - **1:**
+        - **over:** To come less often
+        - **say:** I need a few quiet weekends. I’ll call you on Sundays, and I’ll come by next month.
+      - **2:**
+        - **over:** To meet somewhere else
+        - **say:** Could we have lunch at the diner for a while, and not at the house?
+    - **together:**
+      - **1:**
+        - **over:** To ask for a bed
+        - **say:** I need a bed I can sleep in. Can we clear my half together?
+      - **2:**
+        - **over:** To sleep somewhere else
+        - **say:** I’m going to stay at my sister’s for a few nights. I need the rest. I’ll call you tomorrow.
+- **talk:**
+  - **title:** Who to talk it over with
+  - **person:** You wrote down “{name}”.
+  - **body:** A friend, your own doctor, or a counselor of your own. This talk can be about you.
+- **hurt:**
+  - **title:** If someone is hurting you
+  - **body:** If you’re being hit, threatened or frightened at home, it isn’t about the house. You can call and ask, also when you aren’t sure.
 
 ## Showing words
 
@@ -175,46 +275,92 @@ The words are in `packages/content/src/supporter`. This page is made from them b
   - **title:** What to say
   - **instead:** You need this.
   - **say:** I found an app for people who find it hard to let things go. You do all the deciding. Want the name?
+- **find:** They can’t get Clearing for themselves yet. This page will say where to find it once they can.
 - **message:** I came across an app called Clearing. It’s for anyone who finds it hard to let things go. You decide everything, and nobody else can see what you write, me included. No need to answer. I wanted you to have the name.
 - **send:** Send it as a message
 - **phone:**
   - **title:** On their phone, not yours
   - **body:**
-    - Your own notes are in here, so keep this phone in your pocket. They can open Clearing on theirs and choose “For me”.
+    - Your own notes are in here, so keep this phone in your pocket. On theirs, they choose “For me” at the start.
     - Clearing doesn’t connect you. Neither of you can see the other’s app.
 - **no:**
   - **title:** If they say no
   - **body:** That’s their answer, so leave it there. What you’re learning helps either way.
 
+## Throwing words
+
+- **title:** I’m about to throw something out
+- **whose:**
+  - **question:** Whose is it?
+  - **answers:**
+    - **1:**
+      - **label:** Mine
+      - **reply:** Then it’s yours to decide about. Go ahead.
+    - **2:**
+      - **together:**
+        - **label:** Ours
+        - **reply:** Then it takes both of you. Leave it where they’ll see it, and ask when they’re back.
+    - Theirs
+    - I’m not sure
+- **look:**
+  - **title:** Would they look for it?
+  - **body:** If they might, put it back where it was. If they find it gone, you’ll be talking about trust, and no longer about the thing.
+  - **over:** You could ask
+  - **ask:** Is it OK if I take this one out, or would you like it to stay?
+  - **spoiled:** Food that has gone bad, or something that’s leaking, can go. Tell them what it was, today.
+- **hour:**
+  - **title:** What this hour could be instead
+  - **own:** Something that is yours: one drawer, one shelf, one bag.
+  - **call:** Someone to call.
+  - **person:** Someone to call. You wrote down “{name}”.
+  - **out:** An hour out of the house: a walk, a coffee, a friend’s kitchen.
+- **mend:**
+  - **title:** If you already did
+
 ## Visit words
 
-- **title:** Before a visit
-- **lede:** One page, to read in the car.
+- **title:**
+  - **visiting:** Your next visit
+  - **together:** This week
+- **lede:**
+  - **visiting:** To read before you go in.
+- **been:** What you had planned
 - **notes:**
-  - **once:** This visit
-  - **always:** Every visit
+  - **once:**
+    - **visiting:** This visit
+    - **together:** This week
+  - **always:**
+    - **visiting:** Every visit
+    - **together:** Every week
 - **mine:**
   - **last:** From last time
-  - **together:** What I’d like to do
+  - **together:**
+    - **visiting:** What I’d like to do
+    - **together:** One thing to do together
   - **offer:** What I’ll offer
-  - **leave:** Not this time
+  - **put down:** What I won’t do
+  - **for me:** Something for me
   - **glad:** What I’m glad to do
   - **cant:** What I can’t do
-  - **put down:** What I’m leaving at home
 - **say:**
   - **title:** A line or two to say
-  - **hello:** It’s good to see you. How’s your week been?
+  - **hello:**
+    - **visiting:** It’s good to see you. How’s your week been?
+    - **together:** Hi. How was your day?
   - **no:** OK. The offer’s still there if you ever want it.
   - **voices:** Let’s leave it for today. I’m going for a walk.
-  - **when you walk in:** When you walk in
+  - **when you walk in:**
+    - **visiting:** When you walk in
+    - **together:** When you come home
   - **offer:** To make the offer
   - **if no:** If the answer is no
   - **if voices:** If voices go up
-  - **put down:** Instead of {what}{what}
+  - **put down:** Instead of {what}
 - **change:** Change my page
-- **make:** Plan the next visit
+- **make:**
+  - **visiting:** Plan the next visit
+  - **together:** Plan this week
 - **ask:**
-  - **title:** Your page for the visit
   - **lede:** Skip anything you like.
   - **when:** When are you going?
   - **days:**
@@ -223,81 +369,128 @@ The words are in `packages/content/src/supporter`. This page is made from them b
     - **other:** Another day
   - **part:** What time of day?
   - **together:**
-    - **label:** Something I’d like to do with them
-    - **placeholder:** Cards, a walk, the crossword
+    - **label:**
+      - **visiting:** Something I’d like to do with them
+      - **together:** One thing to do together
+    - **placeholder:**
+      - **visiting:** Such as cards, a walk, the crossword
+      - **together:** Such as breakfast out, a film, a walk
   - **offer:** One small thing I could offer
   - **offer own:**
-    - **label:** In your own words
-    - **placeholder:** Fix the porch light
-  - **leave:**
-    - **label:** Not this time
-    - **placeholder:** Talk about the garage
+    - **label:** What I could offer, in my own words
+    - **placeholder:** Such as fix the porch light
+  - **put down:** One thing I won’t do
+  - **put down own:**
+    - **label:** What I won’t do, in my own words
+    - **placeholder:**
+      - **visiting:** Such as talk about the garage
+      - **together:** Such as talk about the hall at dinner
+  - **for me:**
+    - **label:** Something for me
+    - **placeholder:**
+      - **visiting:** Such as a quiet evening afterwards, a call to a friend
+      - **together:** Such as a swim on Thursday, a call to a friend
   - **glad:** What I’m glad to do
   - **cant:**
     - **label:** What I can’t do
-    - **placeholder:** Lend money, store boxes
-  - **put down:** What I’m leaving at home
-  - **done:** Put it on one page
-  - **browser:** If you don’t open Clearing for a week or so, this browser may clear your page. A backup file, in Settings, keeps it.
+    - **placeholder:**
+      - **visiting:** Such as lend money, store boxes
+      - **together:** Such as pay for more shelves, give up my desk
+  - **done:** Save
+  - **browser:** If you don’t open Clearing for a week or so, this browser may clear your page. “Keep a copy”, in Settings, saves it.
 - **part:**
   - **morning:** Morning
   - **midday:** Around noon
   - **afternoon:** Afternoon
   - **evening:** Evening
-- **on:** {day}, {around noon/in the {part}}
+- **on:** {day}{part}
+- **on today:** Today{part}
+- **from:** From {day}
 - **after:**
   - **title:** How did it go?
   - **detail:** One line for next time.
   - **field:** For next time
-  - **placeholder:** Leave the garage alone. Lunch was good.
-  - **save:** Keep it for next time
+  - **placeholder:**
+    - **visiting:** Such as: leave the garage alone. Lunch was good.
+    - **together:** Such as: breakfast out was good. Not before coffee.
+  - **save:** Save
   - **needs:** Write a few words, or skip this.
   - **skip:** Nothing to add
-  - **not yet:** It didn’t happen. Pick another day
-  - **saved:** It will be on your next page.
-  - **earlier:** From earlier visits
+  - **not yet:**
+    - **visiting:** It didn’t happen. Pick another day
+    - **together:** Keep the same page for another week
+  - **saved:** It’s on your page.
+  - **earlier:**
+    - **visiting:** From earlier visits
+    - **together:** From earlier weeks
+- **cover:**
+  - **title:** Your page
+  - **body:** Your own notes are on it.
+  - **show:** Show my page
 
 ## Supporter today
 
-- **line:**
-  - **lesson:** A few minutes for you, and for someone you care about.
-  - **visit:** Go easy on yourself as well.
-  - **today:** You’re going today. One page is all you need.
-  - **after:** A visit can take a lot out of you.
+- **live together:**
+  - **title:** Do you live together?
+  - **detail:** If you do, Clearing talks about your home and your week. If not, about visits.
+  - **yes:** Yes
+  - **no:** No
+  - **skip:** Skip
+  - **said:**
+    - **yes:** It’s about the home you share from here on.
+    - **no:** It’s about your visits from here on.
+    - **skipped:** It’s in Settings if you’d like to say later.
 - **lesson:**
-  - **heading:** Today’s lesson
-  - **start:** Start
-  - **resume:** Keep going
-  - **minutes:** About {n} minutes
-  - **row:** Today’s lesson: {title}
-  - **next:** Next lesson: {title}
-  - **tomorrow:** Tomorrow, or whenever you like
+  - **next:** The next lesson, tomorrow or whenever you like
 - **visit:**
-  - **title:** Your next visit
-  - **ask:** When are you going, and what would you like to do together?
+  - **been:** What you had planned
+  - **ask:**
+    - **visiting:** When are you going, and what would you like to do together?
+    - **together:** One thing to do together, one thing you won’t do, and something for you.
   - **start:** Make my page
   - **open:** Open my page
+  - **detail:** Your own page
 - **after:**
   - **title:** How did it go?
   - **detail:** One line for next time.
   - **write:** Write it down
   - **skip:** Nothing to add
-  - **skipped:** That visit is put away.
+  - **skipped:**
+    - **visiting:** That visit is put away.
+    - **together:** That week is put away.
+- **look back:**
+  - **title:** How was your day?
+  - **detail:** And how were you?
+  - **start:** Look back on today
 - **fight:**
   - **title:** If it turned into a fight
   - **detail:** For you, and a few words to send
-- **before:**
-  - **title:** Before a visit
-  - **detail:** Your own page to read in the car
+- **throwing:**
+  - **title:** I’m about to throw something out
+  - **detail:** Whose is it, and what else this hour could be
 - **say:**
   - **title:** What can I say?
   - **detail:** Words for the hard moments
 - **home:**
-  - **title:** Is their home safe?
   - **detail:** What to look at, and what you can do
 - **showing:**
   - **title:** Showing them Clearing
   - **detail:** Whether to, and how
+- **across:**
+  - **own:**
+    - **visiting:** I’d like this for myself, too
+    - **together:** Some of it is mine, too
+  - **helping:**
+    - **visiting:** I’m helping someone, too
+    - **together:** Someone I live with keeps things too
+- **quiet:**
+  - **visit:** Your page
+  - **lesson:** Today’s lesson
+  - **next:** The next lesson
+  - **fight:** After a hard day
+  - **throwing:** A minute for yourself
+  - **say:** Finding the words
+  - **home:** Safe at home
 
 ## Supporter say
 
@@ -318,24 +511,42 @@ The words are in `packages/content/src/supporter`. This page is made from them b
 ## Phrasebook
 
 - **seeing:**
-  - **title:** When you walk in
+  - **title:**
+    - **visiting:** When you walk in
+    - **together:** When you come home
   - **tip:** Say hello to the person before you look at the room.
   - **pairs:**
-    - **1:**
-      - **instead:** How can you live like this?
-      - **say:** Hi. It’s good to see you. How’s your week been?
-    - **2:**
-      - **instead:** It’s even worse than last time.
-      - **say:** I brought coffee. Want to sit outside for a bit?
-    - **3:**
-      - **instead:** What happened in here?
-      - **say:** I’ve been thinking about you. How are you doing?
-    - **4:**
-      - **instead:** I can’t bring the kids here.
-      - **say:** The kids are asking about you. Could you come to us on Sunday?
+    - **visiting:**
+      - **1:**
+        - **instead:** How can you live like this?
+        - **say:** Hi. It’s good to see you. How’s your week been?
+      - **2:**
+        - **instead:** It’s even worse than last time.
+        - **say:** I brought coffee. Want to sit outside for a bit?
+      - **3:**
+        - **instead:** What happened in here?
+        - **say:** I’ve been thinking about you. How are you doing?
+      - **4:**
+        - **instead:** I can’t bring the kids here.
+        - **say:** The kids are asking about you. Could you come to us on Sunday?
+    - **together:**
+      - **1:**
+        - **instead:** How can we live like this?
+        - **say:** Hi, I’m home. How was your day?
+      - **2:**
+        - **instead:** It’s even worse than this morning.
+        - **say:** I need to sit down first. Come and sit with me for a bit?
+      - **3:**
+        - **instead:** What did you do all day?
+        - **say:** I’ve been thinking about dinner. What do you feel like?
+      - **4:**
+        - **instead:** We can’t have anyone over.
+        - **say:** I’d love to have my sister here on Sunday. Can we clear two chairs together?
 - **voices:**
   - **title:** If voices go up
-  - **tip:** Nothing gets settled once you’re both shouting. Stop there, and go for a walk, or go home.
+  - **tip:**
+    - **visiting:** Nothing gets settled once you’re both shouting. Stop there, and go for a walk, or go home.
+    - **together:** Nothing gets settled once you’re both shouting. Stop there, and go for a walk, or sit somewhere else for a while.
   - **pairs:**
     - **1:**
       - **instead:** You always do this.
@@ -345,7 +556,9 @@ The words are in `packages/content/src/supporter`. This page is made from them b
       - **say:** I don’t want to fight with you. Shall I make us some coffee?
     - **3:**
       - **instead:** Fine, I’m going.
-      - **say:** I’m going to head home now. I’ll call you tomorrow.
+      - **say:**
+        - **visiting:** I’m going to head home now. I’ll call you tomorrow.
+        - **together:** I need some air. I’ll be back in an hour, and we don’t have to talk about it tonight.
 - **no:**
   - **title:** When they say no
   - **tip:** A no today isn’t a no forever. Taking it well keeps the door open.
@@ -354,7 +567,9 @@ The words are in `packages/content/src/supporter`. This page is made from them b
       - **instead:** Fine. I won’t ask again.
       - **say:** OK. The offer’s still there if you ever want it.
     - **2:**
-      - **instead:** But I drove all this way.
+      - **instead:**
+        - **visiting:** But I drove all this way.
+        - **together:** But you said we’d do it today.
       - **say:** No problem. Let’s go get some lunch.
     - **3:**
       - **instead:** I’m trying to help you here.
@@ -368,7 +583,9 @@ The words are in `packages/content/src/supporter`. This page is made from them b
   - **pairs:**
     - **1:**
       - **instead:** This place is a death trap.
-      - **say:** I’d sleep better if you could get to the door in the dark. Can we clear that part of the hall together?
+      - **say:**
+        - **visiting:** I’d sleep better if you could get to the door in the dark. Can we clear that part of the hall together?
+        - **together:** I’d sleep better if we could both get to the door in the dark. Can we clear that part of the hall together?
     - **2:**
       - **instead:** You’re going to burn the house down.
       - **say:** Can we move the papers off the stove? You tell me where they go.
@@ -376,7 +593,9 @@ The words are in `packages/content/src/supporter`. This page is made from them b
       - **instead:** You’ll break your neck on those stairs.
       - **say:** I worry about you on the stairs. Where would you like these to live?
     - **4:**
-      - **instead:** They’re going to throw you out, you know.
+      - **instead:**
+        - **visiting:** They’re going to throw you out, you know.
+        - **together:** They’re going to throw us out, you know.
       - **say:** That letter looks scary. Want to open it together and see what they need first?
 - **danger:**
   - **title:** When they say no to something dangerous
@@ -387,7 +606,9 @@ The words are in `packages/content/src/supporter`. This page is made from them b
       - **say:** It’s yours, and it stays yours. It can’t stay next to the heater. Where can it go for tonight?
     - **2:**
       - **instead:** I’m moving it, whether you like it or not.
-      - **say:** I’ll leave everything else where it is. Can we clear this door, so you can get out in a fire?
+      - **say:**
+        - **visiting:** I’ll leave everything else where it is. Can we clear this door, so you can get out in a fire?
+        - **together:** I’ll leave everything else where it is. Can we clear this door, so we can both get out in a fire?
     - **3:**
       - **instead:** When you fall down those stairs, don’t call me.
       - **say:** Can I carry these up for you? I’ll put them where you say.
@@ -403,10 +624,33 @@ The words are in `packages/content/src/supporter`. This page is made from them b
       - **say:** I can’t get you another heater. I’d worry all night. Can I bring you a warm blanket?
     - **2:**
       - **instead:** I’m not paying for this again.
-      - **say:** I can’t lend money for this. I can take you shopping for groceries.
+      - **say:**
+        - **visiting:** I can’t lend money for this. I can take you shopping for groceries.
+        - **together:** I don’t want to spend our money on this. I’m glad to do the grocery shopping with you.
     - **3:**
-      - **instead:** Fine, put it in my garage.
-      - **say:** I can’t store any more at my place. Want to look for a spot for it together?
+      - **visiting:**
+        - **instead:** Fine, put it in my garage.
+        - **say:** I can’t store any more at my place. Want to look for a spot for it together?
+      - **together:**
+        - **instead:** Fine, put it on my side.
+        - **say:** I need my side for myself. Want to look for a spot for it together?
+- **7:**
+  - **together:**
+    - **title:** When you need room too
+    - **tip:** Ask for one place, and let them decide where each thing goes.
+    - **pairs:**
+      - **1:**
+        - **instead:** I can’t even sleep in my own bed.
+        - **say:** I’d like to sleep in our bed again. Can we clear my half together? You say where each thing goes.
+      - **2:**
+        - **instead:** There’s no room for me in this house.
+        - **say:** I’d like one chair that’s always free for me. Which one could it be?
+      - **3:**
+        - **instead:** Get your things off my desk.
+        - **say:** I need my desk back this week. Where would you like these to go?
+      - **4:**
+        - **instead:** I can’t stand it here.
+        - **say:** I’m going to stay at my sister’s for a few nights. I need the rest. I’ll call you tomorrow.
 - **new thing:**
   - **title:** When something new comes in
   - **tip:** It’s already here, so there’s nothing to win. Be curious instead.
@@ -463,8 +707,12 @@ The words are in `packages/content/src/supporter`. This page is made from them b
   - **messages:**
     - I’m sorry about today. I love you.
     - I’m sorry I shouted. I love you, and I’m still worried about the stove.
-    - I’m sorry I kept on about the house. I’d like to see you again soon.
-    - Today was hard on both of us. Can we try again soon?
+    - **3:**
+      - **visiting:** I’m sorry I kept on about the house. I’d like to see you again soon.
+      - **together:** I’m sorry I kept on about the house. Breakfast together tomorrow?
+    - **4:**
+      - **visiting:** Today was hard on both of us. Can we try again soon?
+      - **together:** Today was hard on both of us. Can we try again tomorrow?
 - **sorted:**
   - **title:** After they sorted
   - **messages:**
@@ -492,4 +740,7 @@ The words are in `packages/content/src/supporter`. This page is made from them b
 
 ## Pieces used inside the lines above
 
+- calendar
+- cup
 - One thing about the house, and then we’re done with it.
+- , {around noon/in the {part}}

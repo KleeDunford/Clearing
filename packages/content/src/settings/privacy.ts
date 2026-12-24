@@ -40,7 +40,7 @@ export const privacy: {
         "Your notebook: memories, your own words, your rules, and thank you notes",
         "The thoughts you said help you",
         "Photos you add",
-        "The woods: who came by, what grew there, and your seeds",
+        "The woods: who came by, what grew there, and what you have to give",
         "Anything you started and left halfway, until you finish it",
         "What Clearing has shown or asked you already, so it doesn’t do it again",
         "Your settings",

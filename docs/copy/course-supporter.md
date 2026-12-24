@@ -6,13 +6,13 @@ The words are in `packages/content/src/course`. This page is made from them by `
 
 Why letting go is so hard for them, and what you can and can’t change. About 5 minutes, 8 cards.
 
-### 1. You’re here because you care
+### 1. When a home fills up
 
 *Idea · supporter-1-c1 · rests on F18*
 
 It’s hard to love someone whose home is filling up. You may be worried, angry and tired, all before breakfast. None of that makes you unkind.
 
-Button: **Start**
+Button: **Continue**
 
 ### 2. They are trying
 
@@ -105,9 +105,31 @@ When every visit is about the house, the two of you can get lost behind it. This
 
 **Something I’d like to do with them** (a few words)  
 It goes on your page for the next visit.  
-Shown in the empty box: Cards, a walk, a phone call about nothing
+Shown in the empty box: Such as cards, a walk, a phone call about nothing
 
-Button: **Finish**
+Button: **Done**
+
+## Day 1, if they live together
+
+### 1. When a home fills up
+
+*Idea · supporter-1-c1 · rests on F18*
+
+It’s hard to share a home that is filling up, with someone you love. You may be worried, angry and tired, all before breakfast. None of that makes you unkind.
+
+Button: **Continue**
+
+### 8. More than the house
+
+*Try it · supporter-1-c8 · rests on F18*
+
+When every evening is about the house, the two of you can get lost behind it. This week, do one ordinary thing together and leave the house out of it.
+
+**One thing to do together** (a few words)  
+It goes on your page for this week.  
+Shown in the empty box: Such as breakfast out, a film, a walk
+
+Button: **Done**
 
 ## Day 2 · What helps
 
@@ -229,11 +251,84 @@ Button: **Continue**
   → You could say, “If you ever want company while you sort, I’ll bring the coffee. You’d do the deciding.”
 - [ ] Something else
 
-After answering: There’s room for your own words on your page for the visit.
+*Only when the last answer above is picked:*
+
+**What I could offer, in my own words** (a few words)  
+Shown in the empty box: Such as fix the porch light
 
 Say it once, lightly. It goes on your page for the next visit.
 
-Button: **Finish**
+Button: **Done**
+
+## Day 2, if they live together
+
+### 1. They decide, every time
+
+*Idea · supporter-2-c1 · rests on F10, F11, F17*
+
+Their things, their decision. Even about something small. Even when the answer is keep. Your own things, and your own side of the room, are yours to decide about in the same way.
+
+It can be slow to watch. But when you decide for them, the loss is theirs and the choice was yours.
+
+> **Nobody can let go for someone else.**
+
+Button: **Continue**
+
+### 3. Ask before you touch
+
+*How to · supporter-2-c3 · rests on F7, F17*
+
+Before you pick up, move or straighten something of theirs, ask.
+
+- “Is it OK if I move this?”
+- “Where would you like it?”
+
+You live here too, so now and then something has to move first. Then keep it in one pile, and tell them where it is: “Your papers are on the chair, all of them. I needed the table.”
+
+Button: **Continue**
+
+### 4. If they don’t want to sort
+
+*How to · supporter-2-c4 · rests on F5, F15, F18*
+
+Many people don’t, this year or ever. Then leave the sorting alone. You can still do a lot:
+
+- a way to the door they can walk in the dark
+- a stove with nothing on it
+- lunch, a walk, a film on the couch
+
+None of it needs them to agree that there’s a problem.
+
+Button: **Continue**
+
+### 8. Make one small offer
+
+*Try it · supporter-2-c8 · rests on F18*
+
+**Which could you offer this week?** (pick one)
+
+- [ ] Clear the stove together  
+  → You could say, “Can we move the papers off the stove? You tell me where they go.”
+- [ ] Clear the way to the door  
+  → You could say, “I’d sleep better if we could both get to the door in the dark. Can we clear that part together?”
+- [ ] Check the smoke alarms together  
+  → You could say, “Can we test the smoke alarms? You press, and I’ll listen in the bedroom.”
+- [ ] Do something that isn’t about the house  
+  → You could say, “Want to get out for a bit? The house can wait.”
+- [ ] Drop off what they’ve decided to give away  
+  → You could say, “If there’s anything you’ve decided to give away, I can drop it off this week.”
+- [ ] Keep them company while they sort  
+  → You could say, “If you ever want company while you sort, I’ll make the coffee. You’d do the deciding.”
+- [ ] Something else
+
+*Only when the last answer above is picked:*
+
+**What I could offer, in my own words** (a few words)  
+Shown in the empty box: Such as fix the porch light
+
+Say it once, lightly. It goes on your page for this week.
+
+Button: **Done**
 
 ## Day 3 · What backfires
 
@@ -328,31 +423,107 @@ Button: **Continue**
 
 Button: **Continue**
 
-### 8. Put one down
+### 8. One thing you won’t do
 
 *Try it · supporter-3-c8 · rests on F17, F18*
 
-**Is there one you’d like to put down this week?** (pick one)
+**Is there one you’d like to leave out this week?** (pick one)
 
-- [ ] Arguing over objects  
+- [ ] Argue over things  
   → You could say, “You know it better than I do. Where would you like it to live?”
-- [ ] Taking things out without asking  
+- [ ] Take things out without asking  
   → You could say, “Is it OK if I take this one out, or would you like it to stay?”
-- [ ] Deadlines and threats  
+- [ ] Set deadlines, or make threats  
   → You could say, “I can’t stay over while the hall is blocked. I’d love to take you to lunch.”
-- [ ] Bringing it up on every visit  
+- [ ] Bring it up on every visit  
   → You could say, “I’m not here about the house today. I came to see you.”
+- [ ] Something else
 - [ ] None of these
 
-After answering: That’s fine too.
+*Only when the last answer above is picked:*
 
-One is enough, and none is fine.
+**What I won’t do, in my own words** (a few words)  
+Shown in the empty box: Such as talk about the garage
 
-Button: **Finish**
+One is enough, and none is fine. It goes on your page for the next visit.
+
+Button: **Done**
+
+## Day 3, if they live together
+
+### 4. Ultimatums
+
+*Idea · supporter-3-c4 · rests on F17, F18*
+
+“Clear this by Sunday or I’m leaving.” A threat may bring a rush of panic. It rarely brings trust, and the next offer of help is harder to accept.
+
+A limit is different. It’s about what you will do, and you can say it calmly: “I can’t sleep in here while the bed is full, so I’ll stay at my sister’s tonight. I’ll call you in the morning.”
+
+Button: **Continue**
+
+### 6. If you already did
+
+*How to · supporter-3-c6 · rests on F17, F18*
+
+Trust can be mended, slowly.
+
+1. Say what you did. “I threw out your magazines while you were away.”
+2. Say sorry, and leave out the reasons.
+3. If you still have any of it, offer it back.
+4. Say what happens now. “I won’t throw out anything of yours. If I have to move something, I’ll tell you where it is.”
+5. Then keep to it.
+
+They may be angry for a while. That’s allowed.
+
+Button: **Continue**
+
+### 7. Try it: the bag by the stove
+
+*Try it · supporter-3-c7 · rests on F15, F17*
+
+> **An invented example**  
+> You share a kitchen with someone like your father. A paper bag full of old letters is leaning on the stove. He’s in the other room.
+
+**What could you do?** (pick one)
+
+- [ ] Tell him, and ask where to put it  
+  → This keeps him safe and keeps him in charge. You asked to move it, not to lose it. If a burner is on, move the bag first, then tell him.
+- [ ] Take the bag out with the trash tonight  
+  → The stove would be safe, and one day he’d look for those letters. Asking takes a minute and keeps his trust.
+- [ ] Say nothing and keep the peace  
+  → Often that’s wise. Paper on a stove is different, because it’s about fire. A calm word is worth it.
+
+Button: **Continue**
+
+### 8. One thing you won’t do
+
+*Try it · supporter-3-c8 · rests on F17, F18*
+
+**Is there one you’d like to leave out this week?** (pick one)
+
+- [ ] Argue over things  
+  → You could say, “You know it better than I do. Where would you like it to live?”
+- [ ] Take things out without asking  
+  → You could say, “Is it OK if I take this one out, or would you like it to stay?”
+- [ ] Set deadlines, or make threats  
+  → You could say, “I can’t sleep in here while the bed is full, so I’ll take the couch tonight. Can we clear my half together tomorrow?”
+- [ ] Bring it up every day  
+  → You could say, “Let’s leave the house out of it tonight. What would you like to do?”
+- [ ] Something else
+- [ ] None of these
+
+*Only when the last answer above is picked:*
+
+**What I won’t do, in my own words** (a few words)  
+Shown in the empty box: Such as talk about the hall at dinner
+
+One is enough, and none is fine. It goes on your page for this week.
+
+Button: **Done**
 
 ## Day 4 · Looking after yourself
 
-Your own limits, and when to bring in more help. About 6 minutes, 9 cards.
+Your own limits, and when to bring in more help. About 6 minutes, 8 cards.
 
 ### 1. You count too
 
@@ -383,21 +554,13 @@ Button: **Continue**
 *Try it · supporter-4-c3 · rests on F18*
 
 **I’m glad to** | **I can’t** (two lists)  
-A few words on each side. They stay on your page, for every visit.
+A few words on each side. They stay on your page, for every visit.  
+To tap: Help for an hour on Saturdays · Drop off what they’ve decided to give away · Keep them company while they sort  
+To tap: Store any more boxes · Lend money for this · Argue over things
 
 Button: **Continue**
 
-### 4. If you live together
-
-*How to · supporter-4-c4 · rests on F15, F18*
-
-Sharing the home is harder than visiting it. Try agreeing on one place that stays clear for both of you: the bed, the table, or the way to the door.
-
-If things land there again, ask where they’d like them to go, the way you would the first time.
-
-Button: **Continue**
-
-### 5. When it can’t wait
+### 4. When it can’t wait
 
 *Idea · supporter-4-c5 · rests on F15, F24*
 
@@ -414,7 +577,7 @@ Second button: **Open Help** (opens `/help`)
 
 Button: **Continue**
 
-### 6. Ask for help out loud
+### 5. Ask for help out loud
 
 *How to · supporter-4-c6 · rests on F15, F17*
 
@@ -426,7 +589,108 @@ Getting help when someone could be hurt isn’t a betrayal. It lands better when
 
 Button: **Continue**
 
-### 7. If their home is at risk
+### 6. If their home is at risk
+
+*How to · supporter-4-c7 · rests on F15*
+
+A letter from a landlord or the city can be too frightening to open. Offer to read it together.
+
+1. Find the date, and what exactly they are asking for. Don’t miss a court date.
+2. Call legal aid or a housing advice line before that date. Ask if more time is possible.
+3. Start with the way out, the stove and the heaters.
+
+Button: **Continue**
+
+### 7. If it doesn’t change
+
+*Idea · supporter-4-c8 · rests on F9, F15, F18*
+
+Some people aren’t ready. Some go slowly, for years. You can be patient and kind and do all of this well, and the rooms may still be full.
+
+That isn’t your fault, and it isn’t yours to finish. A clear way to the door is real progress. So is a visit where nobody fought.
+
+Second button: **If you need time away** (opens `/share/room`)
+
+Button: **Continue**
+
+### 8. Someone for you
+
+*Try it · supporter-4-c9 · rests on F18*
+
+Pick one person who can hear how this is for you. A friend, a sister, your own doctor.
+
+**Someone I can talk to** (a few words)  
+A name is enough. It will be there in Help, and after a fight.
+
+Button: **Done**
+
+## Day 4, if they live together
+
+### 1. You count too
+
+*Idea · supporter-4-c1 · rests on F18*
+
+This kind of worry wears people out. You may lie awake, dread coming home, or feel like the one person who can see the problem.
+
+You’re allowed to be tired of it. You’re allowed a good day that has nothing to do with it. Resting isn’t giving up on them.
+
+Button: **Continue**
+
+### 2. Say your limits kindly
+
+*How to · supporter-4-c2 · rests on F18*
+
+A limit says what you will do. It isn’t a punishment, and it doesn’t need a speech.
+
+- “I can help for an hour on Saturdays.”
+- “I need my half of the bed to stay clear.”
+- “I can’t put our money into this.”
+
+Say it once, kindly, and keep to it. A limit you keep is easier on both of you than one you shout about.
+
+Button: **Continue**
+
+### 3. Find yours
+
+*Try it · supporter-4-c3 · rests on F18*
+
+**I’m glad to** | **I can’t** (two lists)  
+A few words on each side. They stay on your page, week after week.  
+To tap: Help for an hour on Saturdays · Drop off what they’ve decided to give away · Keep them company while they sort  
+To tap: Give up my half of the bed · Put our money into this · Argue over things
+
+Button: **Continue**
+
+### 4. Your half of the home
+
+*How to · supporter-4-c4 · rests on F15, F18*
+
+Sharing the home is harder than visiting it. Agree on one place that stays clear for both of you: the bed, the table, or the way to the door.
+
+Agree on one box or chair for what lands there again. Then you can move it there yourself and say so, and nobody has to ask each time.
+
+Your own shelf, desk and side of the bed are yours to decide about.
+
+Button: **Continue**
+
+### 5. When it can’t wait
+
+*Idea · supporter-4-c5 · rests on F15, F24*
+
+Going at their pace has limits. Get help if:
+
+- the way out is blocked, or something could catch fire
+- a child or frail person isn’t safe
+- there’s no working toilet, water or heat
+- there are more animals than anyone can care for
+
+In danger now: call 911. If they talk about not wanting to live, call or text 988 with them.
+
+Second button: **Open Help** (opens `/help`)
+
+Button: **Continue**
+
+### 7. If your home is at risk
 
 *How to · supporter-4-c7 · rests on F15*
 
@@ -444,19 +708,8 @@ Button: **Continue**
 
 Some people aren’t ready. Some go slowly, for years. You can be patient and kind and do all of this well, and the rooms may still be full.
 
-That isn’t your fault, and it isn’t yours to finish. A clear way to the door is real progress. So is a visit where nobody fought.
+That isn’t your fault, and it isn’t yours to finish. A clear way to the door is real progress. So is an evening where nobody fought. How long you can live with the rest is yours to decide.
+
+Second button: **If you need room, or time away** (opens `/share/room`)
 
 Button: **Continue**
-
-### 9. Someone for you
-
-*Try it · supporter-4-c9 · rests on F18*
-
-Pick one person who can hear how this is for you. A friend, a sister, your own doctor.
-
-**Someone I can talk to** (a few words)  
-A name, or skip it.
-
-You took the time to understand, and that is already help.
-
-Button: **Finish**

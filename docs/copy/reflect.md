@@ -6,21 +6,27 @@ The words are in `packages/content/src/reflect`. This page is made from them by 
 
 - **nav:**
   - **save now:** Save and stop here
-  - **leave:**
-    - **title:** Stop here for now?
-    - **body:**
-      - You can finish this until the end of tomorrow. After that, it’s saved the way you left it.
-      - You can finish this until the end of today. After that, it’s saved the way you left it.
-    - **save:** Save what’s here
-    - **later:** Finish it later
-    - **discard:** Leave without saving
+  - **save:** Save
+  - **done:** Done
+- **brief:**
+  - **title:** What did you do {when}?
+  - **example:** Such as a call about the letter
+  - **else:** Anything else?
+  - **tomorrow:** Tomorrow
+  - **more:**
+    - How was the day?
+    - How was yesterday?
+- **family:**
+  - **title:** Look back on {when}
+  - **day:** How was the day?
+  - **you:** How were you?
+  - **moment:** A moment to keep
+  - **example:** Such as the old radio, and how we laughed
 - **came in:**
-  - **title:**
-    - What came in today?
-    - What came in yesterday?
-  - **body:** It all counts, and none of it is held against you.
-  - **quiet:** Nothing came in or went out
+  - **title:** What came in {when}?
+  - **quiet:** Nothing {when}
   - **only out:** Something went out
+  - **quiet else:** Nothing else
   - **nothing:** Nothing came in
   - **add:** Add something
   - **what:**
@@ -29,27 +35,29 @@ The words are in `packages/content/src/reflect`. This page is made from them by 
   - **how:** How did it come in?
   - **routes:**
     - **bought:** Bought
-    - **free:** Free
     - **gift:** Given to me
     - **found:** Found
+    - **free:** Free
   - **route said:**
     - **bought:** bought
     - **free:** free
-    - **gift:** a gift
+    - **gift:** given to me
     - **found:** found
   - **from earlier:** from earlier
   - **left:**
-    - **label:** Did you want something and leave it there?
-    - **add:** Yes
-    - **add more:** Something else
+    - **add:** I left something there
     - **left:** You left it there
     - **waiting:** Still waiting
+  - **arrived:**
+    - **add:** {what}: it came {when}
+    - **came:** It came {when}
 - **went out:**
-  - **title:**
-    - Did anything go out today?
-    - Did anything go out yesterday?
+  - **title:** Did anything go out {when}?
   - **nothing:** Nothing went out
+  - **waiting:** Waiting to leave
+  - **waiting more:** Show the others
   - **add:** Add something
+  - **add else:** Add something else
   - **what:**
     - **label:** What was it?
     - **placeholder:** Such as old towels
@@ -61,7 +69,7 @@ The words are in `packages/content/src/reflect`. This page is made from them by 
     - **recycle:** Recycled
     - **bin:** Trash
     - **sell:** Sold
-    - **return:** Returned
+    - **return:** Sent back
     - **others:** Someone else took it
   - **way said:**
     - **donate:** donated
@@ -70,9 +78,9 @@ The words are in `packages/content/src/reflect`. This page is made from them by 
     - **recycle:** recycled
     - **bin:** to the trash
     - **sell:** sold
-    - **return:** returned
+    - **return:** sent back
     - **others:** taken by someone else
-  - **from sort:** from your sort
+  - **from earlier:** from earlier
   - **piles:**
     - **sort:**
       - Some things from “{from}”
@@ -80,7 +88,6 @@ The words are in `packages/content/src/reflect`. This page is made from them by 
     - **maybe box:**
       - The Maybe box “{label}”
       - A Maybe box
-  - **planned:** Take this off the list if it’s still at home.
 - **unnamed:** Something
 - **add another:** Add another
 - **change item:** Opens it so you can change it
@@ -93,10 +100,7 @@ The words are in `packages/content/src/reflect`. This page is made from them by 
   - **title:**
     - How was the day overall?
     - How was yesterday overall?
-  - **body:** This is about the day, not about you.
   - **saved:** Your day is saved
-  - **quiet body:** This is extra. You can stop whenever you like.
-  - **done:** Done
   - **more:** Write a little more
   - **ratings:**
     - **1:** Hard
@@ -105,7 +109,7 @@ The words are in `packages/content/src/reflect`. This page is made from them by 
     - **4:** Fairly good
     - **5:** Good
   - **note:** Anything you want to remember about {when}?
-  - **example:** For example, my sister called
+  - **example:** Such as a call from my sister
 - **felt:**
   - **title:**
     - And how were you?
@@ -147,28 +151,26 @@ The words are in `packages/content/src/reflect`. This page is made from them by 
         - **detail:** It costs little or nothing
     - **filled:** The ticks are what you said earlier.
 - **thought:**
-  - **over:** One kinder thought
+  - **over:** If you like
+  - **questions:**
+    - What was behind the way you felt?
+    - What would you like to remember next time something tempts you?
   - **keep:** Keep this to read again
   - **past:** You kept this on {date}
   - **not again:** Don’t show me this again
   - **not again done:** You won’t see that one here again.
-  - **read:** Or read one instead
+  - **read:** Read a thought instead
   - **readings:**
-    - This is one day. It doesn’t decide the next one.
-    - If the day was hard, it was hard. You don’t have to find the good in it.
-    - Being ashamed is tiring. You can set it down for a while.
     - Rest is not something you have to earn.
-    - If you said something harsh to yourself, you can take it back.
-    - You did your best with what you knew at the time.
     - You’d be gentle with a friend who told you about this day. You can have some of that too.
     - Holding on often starts as caring: about people, about memories, about waste. The caring can stay, whatever happens to the things.
     - You can want something and leave it. You can let something go and miss it. Both can be true at once.
     - Making room takes time. You can take yours.
     - What you kept, you kept for a reason. You’re allowed to have reasons.
     - Deciding takes effort, even about small things. If you’re tired, that makes sense.
-    - You don’t have to explain this day to anybody. You looked at it, and that’s enough.
+    - You don’t have to explain this day to anybody.
     - A full shelf says nothing about what kind of person you are.
-    - Some days are for practice, and some are for getting through. Both count.
+    - Some days are for practice, and some are for getting through.
     - Your home doesn’t have to look like anyone else’s. It has to work for you.
     - Nothing more has to be decided right now. The rest will keep.
     - You can miss something and still have made the right choice.
@@ -176,9 +178,9 @@ The words are in `packages/content/src/reflect`. This page is made from them by 
     - Keeping what you love is part of this too.
     - There’s no schedule for this, so you can’t be behind.
     - It’s fine to change your mind, about a thing or about a day.
-    - The person who gave it to you gave you more than the thing.
+    - Somebody who gives you something gives you more than the thing.
     - Some things are hard because they matter to you. That’s not a weakness.
-    - You’ve made hard decisions before, and you took your time. You can take it again.
+    - You can take your time with a hard decision.
     - A small thing done slowly is still done.
     - You can be proud of a day that nobody else would notice.
     - You can like your things and want more room. Plenty of people do both.
@@ -188,14 +190,18 @@ The words are in `packages/content/src/reflect`. This page is made from them by 
     - Worrying about waste means you care. You can care about yourself as well.
     - Nothing you’ve done comes undone when you stop for a while.
     - You’re allowed to take up room in your own home.
+    - A thing can have been right for you once, and be done now.
+    - You can say no to something free.
+    - A photo can hold a memory, and so can a sentence.
+    - You can keep something and still be making room.
 - **closing:**
-  - **title:** Your day is saved
-  - **talk:** Would it help to talk to someone?
-  - **done:** That’s all for now
-- **half changed:**
-  - **body:** You started to change this day and didn’t finish.
-  - **go on:** Go on with it
-  - **drop:** Leave it as it was
+  - **title:** {/ (?=\d)/} is written down.
+  - **talk:** I’d like to talk to someone
+  - **done:** Done
+- **changed:**
+  - **saved:** Your changes are saved.
+  - **undo:** Put it back the way it was
+  - **undone:** It’s back the way it was.
 - **too old:**
   - **title:** This day is closed
   - **body:** You can write about today and yesterday. Nothing is lost by leaving a day blank.
@@ -203,98 +209,54 @@ The words are in `packages/content/src/reflect`. This page is made from them by 
 
 ## Pieces used inside the lines above
 
-- You looked at your day, and that’s enough.
-- It’s on the page now, so you don’t have to carry it.
-- You took a moment for yourself.
-- The day is written down. It can rest there.
-- However it went, you looked.
-- That was the whole job, and you did it.
-- Nothing more is needed for this day.
-- You gave the day a place to be.
-- This day is looked after now.
-- You stopped for a minute and looked. That’s how a habit grows.
-- This page will be here if you ever want it.
-- That’s one more page in your notebook.
-- The day has been told. It needs nothing else from you.
-- Looking is the part that counts, and you looked.
-- You can leave the day here.
-- That’s the day written down.
-- A minute of looking is a kindness to yourself.
-- It’s written. You can let your shoulders down.
-- No day has to be a good one to belong here.
-- You noticed your own day.
-- That’s it. Nothing to add, and nothing to fix.
-- You told it the way it was.
-- You can close the book on this day.
-- Thank you for looking back.
-- That was a hard day. You looked at it anyway, and that counts.
-- Hard days belong here too. Thank you for writing it down.
-- Some days are heavy. This one is on the page now, so you can put it down.
-- You were honest about a hard day. Be easy on yourself now.
+- yesterday
 - It was hard. You don’t have to make it mean anything.
-- You got through it, and you wrote it down.
-- That’s a lot for one day. You can put it down here.
-- Something warm to drink, maybe, and nothing else to decide.
-- Something came in. You wrote it down. That’s the habit.
-- You noticed what came in, and you were honest about it.
-- It’s on the page now, and nothing is lost.
-- Writing it down is the part that counts, and you did it.
-- Something came in, and you looked straight at it.
-- What came in is written down. The rest can wait.
-- Things come in. You noticed, and nobody is keeping score.
-- You saw what came in. That’s how you get to know what pulls at you.
-- You made some choices, and you wrote them down. That’s the habit.
-- You decided some things. Now the day can rest.
-- The choices were yours, and so are these notes.
-- Whatever you chose, it was your choice.
-- You practiced, and you looked back. That’s plenty.
-- Deciding takes effort. You did some, and now you can stop.
-- You gave your things some thought. That’s the practice.
-- However it came out, you did the deciding.
-- Your day is written down. That’s the habit.
-- There was something to say about this day, and you said it.
-- How it felt is part of the day too. Now it’s on the page.
-- You put some of the day into words.
-- A few true words are plenty.
-- You listened to yourself for a minute.
-- You wrote about your day, and that’s worth a minute.
-- Your own words are the best record there is.
+- The day was hard, and you can put it down here.
+- You had a hard day. You can go easy on yourself now.
+- If the day was hard, it was hard. You don’t have to find the good in it.
+- Hard days belong in here too.
+- A hard day can be a hard day. It doesn’t need a lesson.
+- This is one day. It doesn’t decide the next one.
+- It’s on the page now, so you don’t have to carry it.
+- Nothing more has to be decided right now.
+- You can close the book on this day.
+- Whatever is left can wait.
+- Being sad takes the time it takes.
+- You’re allowed to be angry.
+- Being ashamed is tiring. You can set it down for a while.
+- Being lonely is hard. It says nothing bad about you.
+- Being anxious wears you out. Nothing more has to be settled right now.
+- When it’s all too much, one small thing is enough. None is fine too.
+- You’re tired. That’s reason enough to stop here.
 - What would you say to a friend who had this day?
 - What is one thing you handled, even a small one?
-- Is there a gentler way to say what you’ve been telling yourself?
 - What did your home let you do, however small?
 - What is one thing that can wait?
 - Who or what made the day a little easier?
 - What did you do that nobody saw?
 - What would someone who loves you say about this day?
 - What did you look after?
-- What did you need to hear on this day?
 - What was good enough the way it was?
-- What was nobody’s fault?
-- What did you need more of: rest, help or company?
 - What was kind on this day, however small?
 - If this day had a title, what would it be?
 - What did you do for somebody, or for yourself?
 - What would you like less of?
 - What would make the next day a little easier?
 - What did your hands do all day?
-- What are you carrying that isn’t yours to carry?
 - What would you tell a younger you about this day?
 - What helped, even a little?
 - What is true about you on any day?
 - Which moment of the day would you keep?
 - What did you say yes or no to that was right for you?
+- What did you have time for?
+- When was it quiet?
+- Who crossed your mind?
+- What did you notice outside?
+- What would you do the same way again?
+- What is one thing at home you like to look at?
 - What went better than you thought it would?
 - What made you smile, even for a second?
 - What was the best thing you ate or drank?
 - What did you see or hear that you liked?
 - What are you looking forward to?
 - What did you enjoy that cost nothing?
-- What would you like to remember next time something tempts you?
-- What were you hoping for when something came in?
-- What did you decide that was yours to decide?
-- If something was hard to let go, what made it matter to you?
-- What was restful?
-- What kept you company?
-- What was behind the way you felt?
-- What do you want to remember about how it felt?

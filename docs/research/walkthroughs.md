@@ -64,3 +64,32 @@ They found 156 things. What they were, and what changed:
 14. **On pages over the clearing, Help opened behind the page**, so nothing seemed to happen. Found while fixing something else.
 
 Not changed, on purpose: the app doesn't search what people write for signs of danger (D55), "You can keep this" still comes first for a memory (D52), and a day still ends at 4 am (D34).
+
+## Round 3, on commit `ad57f4f`
+
+| Who                                                     | What they did                                                                                 |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Henry, 76, a landlord's letter with an inspection in it | From the letter to the day after the inspection, with the largest text                        |
+| Priya, 29, buys online at night                         | Two weeks in ninety-second visits: a cart, a sale until midnight, a forgotten parcel, returns |
+| Lou, 52, lives with a partner who keeps everything      | Ten days through the door for others, and then through the other one                          |
+| June, 60, has used it for three weeks                   | Two more months, with nine days away, and then her notebook from end to end                   |
+| A tester                                                | What was left from round 2, and every way to break what was new                               |
+| An editor and an art director                           | Every sentence, and every screen                                                              |
+
+They found more than 130 things. What they were, and what changed:
+
+1. **A man with a letter got a lesson.** The day of his inspection was nowhere, and Today went quiet while the stove still wasn't safe. Now "I have a letter, or an inspection" is one of the first answers in the welcome. Its day stands on Today, "You can ask for more time" comes first, and there is a note to the landlord ready to change and send.
+2. **Buying online was treated like a curb.** Every example was a parking lot. Now the lesson, the thoughts, the questions and the ways out know a cart, a parcel, a return and its last day.
+3. **What was planned for a day came up after it.** Now it is on Today that morning, and the evening asks whether it is gone. "Not today" has "Pick another day" beside it. What's waiting has all of it on one page.
+4. **People who live together were told about visits.** Now they are asked once, and every page fits. There are two new pages: "I'm about to throw something out", and "If you need room, or time away".
+5. **It named feelings nobody had picked.** "Being ashamed is tiring", on her mother's birthday. Now a line that names a feeling appears only when they picked it. A test makes up 200 days and reads every line that could show.
+6. **Thoughts for the store were shown at home:** "It was never yours to keep", about a husband's things. They are two lists now.
+7. **Letters were lost** when Back was pressed in the same second. Now every one is saved as it is typed, and the phone's Back goes one step back.
+8. **It said kind things twice, and wise things at the end.** The slogans are gone. An ending says what is saved, shows it, and stops.
+9. **Four things were called clearing, and tools had two names.** One name for each now, and the woods are the woods.
+10. **Seeds were a sum that didn't come out.** No page shows a number of them any more.
+11. **It asked the same person to sort things that weren't theirs.** Now: "Ask first about anything that isn't yours", and "It isn't mine" is one of the answers.
+12. **After the tenth lesson there was nothing.** Now Learn has one page a week, often with a line they wrote themselves.
+13. **In a browser, a week away can clear everything,** and Settings said that nothing could be lost. Now it says what is true, and offers a copy at the right time.
+
+Not changed, on purpose: no counting down to the inspection (D57), no single reminder for a thing that is waiting (it needs a phone to try it on), no link in the message to a relative (D63), the robin and the hedgehog stay European (D42), and the app still doesn't search what people write (D55).

@@ -18,7 +18,7 @@ The words are in `packages/content/src/kit`. This page is made from them by `pnp
   - **start over:** Start over
   - **cleared:** Cleared.
   - **put back:** Put it back
-  - **go on:** Go on writing
+  - **go on:** Continue writing
 - **answers:** Answers
 - **turned off:** {picked}. {{off} is off./The others are off.}
 - **glass:**
@@ -33,7 +33,7 @@ The words are in `packages/content/src/kit`. This page is made from them by `pnp
 - **pages:**
   - **room:** A room
   - **maybe:** Maybe box
-  - **thought:** Stuck on one thing
+  - **thought:** I’m stuck on one thing
 - **main pages:** Main pages
 - **help:** Help
 - **tabs:**
@@ -41,7 +41,7 @@ The words are in `packages/content/src/kit`. This page is made from them by `pnp
   - **learn:** Learn
   - **rooms:** Rooms
   - **notebook:** Notebook
-  - **glade:** Clearing
+  - **glade:** Woods
 - **text size:**
   - **title:** Text size
   - **options:**
@@ -54,7 +54,7 @@ The words are in `packages/content/src/kit`. This page is made from them by `pnp
   - **title:** Your last change isn’t saved yet
   - **body:** It’s still here while the app is open. This device may be out of space.
   - **button:** Try saving again
-  - **again:** It still didn’t save. Keep the app open and make some space on this device, then try again. You can also save a backup file, in Settings.
+  - **again:** It still didn’t save. Keep the app open and make some space on this device, then try again. You can also save a copy, in Settings.
 - **not durable:**
   - **title:** This browser won’t keep what you write
   - **body:** It may be a private window. You can look around, and what you write is gone when you close the page.
@@ -78,6 +78,7 @@ The words are in `packages/content/src/kit`. This page is made from them by `pnp
 
 ## Pieces used inside the lines above
 
+- Clearing
 - Preview tools
 - For trying Clearing out. The real app doesn’t have these.
 - The app thinks it is {when}.

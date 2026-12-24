@@ -37,8 +37,19 @@ Aged 40 to 75, often tired or low, often ashamed, may read slowly, may have shak
 - Don't name or quote _Buried in Treasures_ or any test instrument in the app.
 - Every string a person can see or hear, including accessibility labels specific to a screen, comes from `packages/content/src/<feature>/index.ts`, exported as plain objects and small functions for anything with a number or a name in it. Screens contain no sentences.
 
-- **One name for one thing.** The tool is "Something is tempting me". "Pause" is only its name in the code. "Slip" is only a word for us.
-- **Say it once.** One reassurance per flow, on its first page. Where a button or a heading says it already, the line goes. An example in the field takes the place of "You can leave this blank".
+- **Say it once, and stop.** One reassurance per flow, on its first page. Where a button or a heading says it already, the line goes. An example in the field ("Such as …") takes the place of "You can leave this blank". An ending says what is saved, shows it, and stops. No slogans: "That's the habit." is in the first lesson only, and "You decide" once, in the welcome.
+- **Never say of them what they didn't say.** No feeling, thought, blame or reason is guessed. A line that names a feeling appears only when they picked that feeling. Every line has to be true on every day it can appear.
+- **One name for one thing**, the same in the tool, the lesson, the button, the list and Patterns. "Pause", "glade", "roadmap" and "slip" are only names in the code.
+
+| What                               | Its name                                                                                                                                                                                  |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The app                            | Clearing. Never the place with the animals                                                                                                                                                |
+| The place with the animals         | The woods (tab: Woods)                                                                                                                                                                    |
+| The tools                          | Something is tempting me · Sort a small area · I'm stuck on one thing · A few more questions · Maybe box · Your safety list · Your monthly check · Patterns · Your rules · What's waiting |
+| The five habits, and their lessons | Looking back each evening · Bringing less in · Practicing letting go · A home for what stays · Safe at home. The page of all five: Your five habits                                       |
+| The choice when something tempts   | Leave it · Wait · Get it. Online: Don't buy it · Wait · Buy it                                                                                                                            |
+| What they hope for                 | What you'd like to do at home                                                                                                                                                             |
+| Buttons                            | Continue · Show me another · I've decided · Put this in my notebook · Done · Not today · Skip · Save                                                                                      |
 
 ## 4. Always true
 
@@ -46,11 +57,15 @@ Aged 40 to 75, often tired or low, often ashamed, may read slowly, may have shak
 - Rewards never depend on what was logged. No code path compares amounts, counts items or shows a total of things discarded as an achievement.
 - Nothing is ever lost for being away. No streak, no "you missed".
 - **Choosing only chooses.** No answer turns the page by itself: they press the button. Short questions that belong together share a page.
-- **Nothing typed is lost**, also when the phone's own Back is pressed, the page is reloaded, or they try a ready-made answer (`useDraft`).
+- **Every letter is kept as it is typed**, also when the phone's own Back is pressed in the same second, the page is reloaded, or they try a ready-made answer (`useDraft`). The phone's Back does what the arrow does: one step back, with the answers in place.
 - **A home that somebody else cleared is a normal case.** Every question is true for a full home and for an emptied one. No screen says that a clear room is good news.
+- **A letter with a date leads.** From "I have a letter, or an inspection" on, its day stands under the greeting until it has passed. Its first step, the way out, the paths and the stove come before lessons. No counting down.
+- **What was planned for a day is on Today that morning**, and whether it is gone is asked in the evening. "Not today" has "Pick another day" beside it. No question says that a pile left by itself.
+- **Things at home and things in a store are two lists of thoughts.** "It was never yours" is never shown for a thing that is already home. Buying online, parcels and sending things back are as normal as the curb.
+- **Not everything at home is theirs.** Where something is moved or sorted: "Ask first about anything that isn't yours." Nothing is moved into another room. Whoever comes for somebody else is asked once whether they live together, and from then on every page fits that.
 - **After "It's too much right now"** Today says nothing about sorting for three days. The spot waits where they sort.
-- **What Today offers can be put away** for a week with one X. What they said they'd come back to is answered, and never hidden ("2 more are waiting").
-- **No arithmetic on them.** The number of seeds is the same on every page, and prices are said in words.
+- **What Today offers can be put away** for a week with one X. What they said they'd come back to is answered, and never hidden ("2 more are waiting", and all of it in What's waiting).
+- **No arithmetic on them.** The app counts seeds to know what there is to give. No page shows a number of them, or a price.
 - The app doesn't read what they write to look for signs of danger. It would miss some and frighten others. After both hard kinds of day the offer to talk to someone is there instead.
 - Help (`/help`) can be reached from Today, from the settings, and from any screen that asks about distress or danger, before and after the welcome.
 - The app never sends a photo anywhere, and photos are not in backup files or sync. The app says so where a photo is added. An iPhone's own iCloud backup can still hold them (D10 in `docs/decisions`), and the Privacy page says that.
@@ -89,9 +104,9 @@ supabase           Optional backup. The app runs without it.
 
 - **Visitors:** `robin`, `hedgehog`, `rabbit`, `heron`, `fox`, `owl`, `deer`, `otter`, `traveler`.
 - **Things in the glade:** `basket`, `lantern`, `stool`, `stoneDish`, `windChime`, `teapot`, `umbrella`, `kite`.
-- **Parts of the clearing:** `glade` (always open), `pond`, `stream`, `orchard`, `hilltop`.
+- **Parts of the woods:** `glade` (always open), `pond`, `stream`, `orchard`, `hilltop`.
 - **Flowers:** `bluebells`, `primroses`, `poppies`, `heather`.
 - **Course days:** `me-1` … `me-10`, `supporter-1` … `supporter-4`.
 - **Habits** (`HabitKey`): `reflect` look back each evening · `pause` pause before bringing something in · `sort` practise letting go · `place` give what stays a home · `safe` keep the way clear.
 - **Tabs:** `/` Today, `/learn`, `/rooms`, `/notebook`, `/glade`.
-- **Routes:** `/patterns` (from the notebook), `/welcome`, `/tools`, `/roadmap`, `/course/[id]`, `/pause`, `/pause/waiting`, `/sort`, `/maybe`, `/maybe/[id]`, `/reframes`, `/reflect/[date]`, `/history`, `/notebook/[part]`, `/room/[id]` (`new` to add one), `/safety`, `/check-in`, `/help` (`?need=` opens one part), `/share`, `/share/visit|fight|home|showing` (for a supporter), `/settings`, `/settings/hope|reminders|backup|privacy|about|account`.
+- **Routes:** `/patterns` (from the notebook), `/welcome`, `/tools`, `/roadmap` (Your five habits), `/course/[id]`, `/pause`, `/pause/waiting` (What's waiting), `/sort`, `/maybe`, `/maybe/[id]`, `/reframes`, `/reflect/[date]`, `/history`, `/notebook/[part]`, `/room/[id]` (`new` to add one), `/safety`, `/safety/letter`, `/safety/send`, `/check-in`, `/help` (`?need=` opens one part), `/share`, `/share/visit|fight|home|room|throwing|showing` (for a supporter), `/settings`, `/settings/hope|who|reminders|backup|privacy|about|account`.

@@ -4,24 +4,32 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
 
 ## Flow words
 
-- **next:** Next
+- **next:** Continue
 - **skip:** Skip
 - **resume:**
-  - **body:** You stopped part of the way through. You can go on from there, or start over.
-  - **carry on:** Go on from there
+  - **body:** You stopped part of the way through.
+  - **carry on:** Continue
   - **start over:** Start over
 - **close:**
   - **title:** Stop here?
-  - **body:** If you save it for later, you can go on from the same place.
+  - **body:** If you save it for later, it opens at the same place.
   - **keep:** Save it for later
   - **leave:** Leave without saving
-  - **stay:** Keep going
+  - **stay:** Continue
 
 ## On day
 
 - today
 - tomorrow
 - on {date}
+
+## Price label
+
+- **price label:** ${/\B(?=(\d{3})+$)/g}{.{cents}}
+
+## With price
+
+- **with price:** {name}, {price}
 
 ## Place labels
 
@@ -94,8 +102,8 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
 ## Length labels
 
 - **full:**
-  - **label:** Think it through
-  - **detail:** A few more questions first.
+  - **label:** A few more questions
+  - **detail:** One at a time. You can skip any.
 - **trip:**
   - **label:** Practice trip
   - **detail:** Go, look, and leave with empty hands.
@@ -107,24 +115,24 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
 - **waiting:**
   - **label:** Wait
 - **took:**
-  - **label:** Take it
+  - **label:** Get it
 
 ## Pause words
 
-- **next:** Next
+- **next:** Continue
 - **skip:** Skip
 - **resume:**
-  - **body:** You stopped part of the way through. You can go on from there, or start over.
-  - **carry on:** Go on from there
+  - **body:** You stopped part of the way through.
+  - **carry on:** Continue
   - **start over:** Start over
   - **title:** You started one before
 - **start:**
   - **title:** Something is tempting me
-  - **lede:** Take a minute before you decide. You can still take it.
+  - **lede:** Take a minute before it comes home. You can still get it.
   - **more title:** If you have more time
-  - **carry on:** Go on with the one you started
+  - **carry on:** Continue the one you started
 - **to choice:** I’ve decided
-- **to talk:** I still want it
+- **to talk:** Think a bit longer
 - **item:**
   - **title:** What is it?
   - **item label:** The thing
@@ -148,39 +156,35 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
   - **spot label:** Which spot?
   - **spot placeholder:** Such as the hall hook
   - **lost:** Is it to replace something you lost?
-  - **lost said:**
-    - **yes:** Of course you’d want it back. It’s yours to decide, today or later.
-    - **no:** Something new, then. It’s yours to decide, today or later.
+  - **lost said:** Of course you’d want it back.
 - **questions:**
-  - **title:** A few quick questions
-  - **help:** Skip any you like.
   - **ask:**
     - **already have:** Do you already have something like it?
     - **use soon:** Will you use it in the next month?
     - **where live:** Is there an empty spot for it?
+    - **can pay:** Can you pay for it without borrowing?
     - **get later:** Could you get one later if you needed it?
-    - **helps goal:** Does it help with the room you’re working on?
+    - **which room:** Which room would it go in?
+    - **helps goal:** Would it help with this?
     - **replaces lost:** Is it to replace something you lost?
-  - **helps purpose:** You said your room is for this: {purpose}. Does it help?
+  - **no room:** None of these
 - **verdict:**
-  - **titles:**
-    - **needed:** It sounds like you need this
-    - **between:** This one could go either way
-    - **not needed:** It sounds like you could do without it
   - **reasons label:** What you said
+  - **because label:** Because you said
   - **reasons:**
     - **use soon:** You’d use it in the next month.
     - **has spot:** There’s an empty spot for it.
     - **none like it:** You don’t have one like it.
-    - **helps goal:** It helps with your room.
+    - **helps goal:** It would help with the room.
     - **have one:** You already have something like it.
     - **not soon:** You don’t expect to use it in the next month.
     - **no spot:** There’s no empty spot for it yet.
     - **can get later:** You could get one later.
     - **cant get later:** You don’t think you could get one later.
-    - **not goal:** It doesn’t help with your room.
+    - **not goal:** It wouldn’t help with the room.
+    - **can pay:** You can pay for it without borrowing.
+    - **cant pay:** You’d have to borrow to pay for it.
     - **replaces lost:** It would replace something you lost.
-  - **unsure:** You weren’t sure about the rest.
 - **urge:**
   - **title:** How strong is the pull?
   - **help:** There’s no right number.
@@ -201,7 +205,7 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
     - Put the thing down, or look away from the screen. Let your shoulders drop.
     - Breathe out slowly. Notice where in your body you feel the pull, and let it be there.
     - There’s no clock here. Stay as long as you want.
-  - **another:** Another thought
+  - **another:** Show me another
   - **ready:** I’m ready
 - **urge again:**
   - **title:** How strong is it now?
@@ -211,10 +215,9 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
   - **now:** Now
   - **eased:** It got smaller with a little time.
 - **choice:**
-  - **title:** You decide
+  - **title:** What will you do?
   - **label:** What will you do?
   - **wait label:** When do you want to choose?
-  - **may be gone:** It may be gone by then.
   - **days:**
     - **today:** Later today
     - **tomorrow:** Tomorrow
@@ -222,31 +225,48 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
   - **own date:** Pick a day
   - **date label:** The day
   - **note label:** A note to yourself for that day
-  - **note placeholder:** For example, measure the shelf first
+  - **note placeholder:** Such as measure the shelf first
   - **save:** Save
   - **missing:** Pick one first, and then save.
   - **missing date:** Pick a day first, and then save.
 - **notes:**
-  - **title:** For your notes, if you like
   - **item label:** What was it?
+  - **item help:** You can leave this blank.
   - **place label:** Where were you?
-  - **waiting:**
-    - **title:** So you know it when it comes up
+  - **took:**
     - **item label:** What is it?
+    - **item help:** You can leave this blank.
+    - **place label:** Where were you?
+  - **waiting:**
+    - **item label:** What is it?
+    - **item help:** So you know it when it comes back. You can leave this blank.
     - **place label:** Where is it?
+- **rule offer:**
+  - **label:** A rule for next time, if you like
+  - **rules:**
+    - **online:** Things wait in the cart until morning.
+    - **night:** What I want at night waits until morning.
+  - **save:** Make this my rule
+  - **said:** Your rule is saved. You’ll see it next time something tempts you.
 - **make room:**
   - **label:** What would have to leave first?
   - **placeholder:** Such as the old lamp
   - **plan:** Plan for it to leave
-  - **said:** It’s on your plan. Clearing will ask about it tomorrow.
+  - **said:** It leaves tomorrow. You’ll find it under What’s waiting.
   - **undo:** Take it off the plan
+
+## Choice title
+
+- Your answers lean toward {buying/getting} it
+- Your answers lean toward {not buying/leaving} it
+- Your answers go both ways
 
 ## Trip words
 
 - **to choice:** I’m done here
 - **trip:**
   - **title:** A practice trip
-  - **help:** Practice at wanting something, and letting it be.
+  - **help:** Practice wanting something and leaving it.
   - **steps:**
     - Pick a place that pulls at you a little, not the hardest one.
     - Leave your cards and big bags at home, if that helps.
@@ -268,7 +288,7 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
     - Stand near the thing that pulls the most. You don’t have to argue with it.
     - Breathe out slowly. Let the pull be there without doing anything about it.
     - When you’re ready, walk out. Slowly is fine.
-  - **another:** Another thought
+  - **another:** Show me another
   - **ready:** I’m outside
 - **urge again:**
   - **title:** How strong is it now you’re outside?
@@ -281,11 +301,10 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
   - **title:** How did it end?
   - **label:** How did it end?
   - **wait label:** When do you want to choose?
-  - **may be gone:** It may be gone by then.
   - **own date:** Pick a day
   - **date label:** The day
   - **note label:** A note to yourself for that day
-  - **note placeholder:** For example, measure the shelf first
+  - **note placeholder:** Such as measure the shelf first
   - **save:** Save
   - **missing:** Pick one first, and then save.
   - **missing date:** Pick a day first, and then save.
@@ -299,15 +318,16 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
 - Something came home
 - You went, you looked, and you noticed how it happened. That’s worth as much as empty hands.
 - Give it a place, and enjoy it.
+- You didn’t buy it
 - You left it
 - If it tugs at you later on, that’s normal. It’s often quieter by tomorrow.
 - It can wait
-- It will be on Today when you open Clearing{wait until}. {Your evening reminder comes at {reminder}./There’s no alert for it.}
+- It comes back {wait until/today}. You’ll find it under What’s waiting.
 - It’s coming home
-- You need it, so it’s coming home
+- {When it comes, take/Take} it straight to its spot: {home spot}.
+- {When it comes, give/Give} it a place first.
 - It’s coming home
-- Take it straight to its spot: {home spot}. Then enjoy it.
-- Give it a place first. Then enjoy it.
+- {line} Then enjoy it.
 
 ## Pause finish done
 
@@ -315,7 +335,7 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
 
 ## Pause finish waiting
 
-- **pause finish waiting:** See what I’m waiting on
+- **pause finish waiting:** See what’s waiting
 
 ## Seen at
 
@@ -335,46 +355,46 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
 
 ## Waiting words
 
-- **title:** Things you’re waiting on
-- **lede:** Nothing here is urgent.
+- **title:** What’s waiting
 - **due title:** Ready to decide
-- **later title:** Later
+- **later title:** To decide later
+- **leaving title:** On its way out
+- **boxes title:** Maybe boxes
 - **seen:**
   - Offered {day}.
   - Seen {day}{, {place}}.
-- **comes up:** Comes up{date}.
+- **comes up:** Comes back {date}.
 - **your note:** Your note
 - **you said:** What you said
 - **no spot:** You said there’s no empty spot for it yet.
 - **ask:** Do you still want it?
-- **left:** No, I’ll leave it
-- **took:** Yes, I’ll get it
+- **left:** No, leave it
+- **took:** Yes, get it
+- **online:**
+  - **left:** No, don’t buy it
+  - **took:** Yes, buy it
 - **gone:** It’s gone already
-- **longer:** Ask me another day
+- **longer:** Pick another day
 - **undo:** Change my answer
 - **done:**
-  - **left:** You gave it time, and you let it go by. That’s a good way to choose.
-  - **took:** You gave it time, and you still want it. That’s a good way to choose.
-  - **gone:** Then there’s nothing left to decide. Giving it time was the practice.
-  - **longer:** It will be on Today{date}.
+  - **left:** You gave it time, and it stays where it is.
+  - **took:** You gave it time, and you still want it.
+  - **gone:** Then there’s nothing left to decide.
+  - **longer:** It comes back {date}.
 - **empty:**
   - **title:** Nothing is waiting
-  - **body:** When something tempts you and you’re not sure, choose Wait. It will be here on the day you pick.
-  - **start:** Something is tempting me
+  - **body:** What you’re not sure about, what’s going to leave the house and your Maybe boxes are listed here, each with its day.
 
 ## Pieces used inside the lines above
 
+- Don’t buy it
+- Buy it
 - I left with empty hands
 - Something came with me
 - You said there’s an empty spot for it: {spot}.
 - You said there’s an empty spot for it.
 - You weren’t sure where it would live.
 - You said it would replace something you lost.
-- You stopped, you looked, and you chose. That’s the habit.
-- You gave yourself a minute before you chose. That’s the habit.
-- Something pulled at you, and you stopped to look at it. That’s the habit.
-- You took a breath, and then you chose. That’s the whole habit.
 - {d}:{d}
-- after {from}
-- {until}
+- today after {from}
 - yesterday

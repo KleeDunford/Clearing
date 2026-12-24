@@ -33,20 +33,17 @@ The words are in `packages/content/src/patterns`. This page is made from them by
   - Your guesses
   - By the end of a sort
   - {feeling} days
+  - Your rooms
   - A thought that helped
 - **headline:**
-  - {name}: this room {what}
-  - This room {what}
-  - sorting was easier than you guessed
-  - sorting was harder than you guessed
-  - sorting was as hard as you guessed
-  - Of the last {length} times, sorting was easier than you guessed {times time} and harder {times time}.
+  - easier than
+  - harder than
+  - as hard as
+  - sorting was {code} you guessed
+  - Of the last {length} times {felt/guess}, sorting was easier than you guessed {times time} and harder {times time}.
   - the hard feeling had come down by the end of a sort
-  - The last {length} times, the hard feeling hadn’t come down by the end of a sort.
-  - works better for you than when you first rated it.
-  - is harder to use than when you first rated it.
-  - works the same for you as when you first rated it.
-  - This thought has helped you {times time}: “{name}”
+  - The last {length} times {which}, the hard feeling hadn’t come down by the end of a sort.
+  - This thought has helped you {times time}: “{thought}”
   - This thought has helped you {times time}.
   - Things have tempted you or come in most often on {weekday}s, and that’s today.
   - Things have tempted you or come in most often on {weekday}s.
@@ -54,24 +51,25 @@ The words are in `packages/content/src/patterns`. This page is made from them by
   - Things have tempted you most often at night, and mostly after midnight.
   - Things have tempted you most often {phrase}.
   - What has pulled at you most: “{label}.”
-  - You wrote “{feeling}” more often on days when something tempted you or came in.
-  - “{feeling}” doesn’t stand out anymore on days when something tempts you or comes in.
+  - You picked “{feeling}” {compared} on days when something tempted you or came in{as on other days}.
   - No one {topic} stands out anymore.
 - **place most:**
   - So far, things have tempted you {phrase} every time you said where.
   - So far, things have tempted you most often {phrase}: on {days} of the {of} days when you said where.
 - **note:**
-  - The last 3 times. “Felt” is the hardest moment.
-  - These happened on the same day. That doesn’t mean one led to the other.
+  - “Felt” is the hardest moment.
+  - It counts the days in the last three months when you picked a feeling. It doesn’t say that one led to the other.
 - **action:**
   - Sort one small area
   - Try a smaller area
-  - Go to this room
   - Make a rule for {weekday}s
   - Make a rule for {place}
   - Make a rule for {day part}
   - Make a rule for days like that
   - Thoughts that may help
+- **your rule:** Your rule
+- **worth:**
+  - **says:** Things have tempted you most often {phrase}, and most often {phrase}.
 - **pen:**
   - **guess:** guess
   - **felt:** felt
@@ -83,24 +81,18 @@ The words are in `packages/content/src/patterns`. This page is made from them by
   - **eased:** The hardest moment was {peak}. At the end it was {end}.
   - **days:** {label}: {n day}
   - **part:** {label}: {days} of {of day}
-  - **then:** When you first rated it: {use}.
-  - **now:** The last time: {use}.
+  - **then:** When you started: {use}.
+  - **now:** Now: {use}.
+  - **same:** When you started, and now: {use}.
 - **feeling days:**
   - **those:** Something tempted you or came in
   - **others:** Other days
 - **part:** {n} of {of day}
 
-## Rule about
-
-- weekday-{weekday}
-- place-{place}
-- dayPart-{day part}
-- feeling-{feeling}
-
 ## Rule ideas
 
-- At night nothing goes in the cart.
 - What I want at night waits until morning.
+- At night nothing goes in the cart.
 - middle of the day
 
 ## Less words
@@ -119,12 +111,12 @@ The words are in `packages/content/src/patterns`. This page is made from them by
   - Keep the reminder
   - The reminder is off. You can turn it on in Settings any time.
   - A shorter look-back?
-  - You looked back on {look backs evening} in the last eight weeks. You know how this goes. It could be three things now: what came in, what went out, and how the day felt.
+  - You looked back on {look backs evening} in the last eight weeks. You know how this goes. It could be one page now: what you did that day.
   - Make it shorter
   - Keep it as it is
   - Your look-back is shorter now. You can bring the rest back in Settings any time.
   - Does this one feel settled?
-  - {The way is clear now, from what you’ve said./From what you’ve written down, {settled} is becoming a habit.} The next one on your roadmap is {next}.
+  - {The way is clear now, from what you’ve said./From what you’ve written down, “{settled}” is becoming a habit.} The next of the five is “{next}.”
   - It feels settled
   - Not yet
   - Next: {next}. Everything else stays open to you.
@@ -216,20 +208,34 @@ The words are in `packages/content/src/patterns`. This page is made from them by
 - What I want in the {part} waits until the next day.
 - When I’m {feeling}, I call somebody before I go out.
 - When I’m {feeling}, anything I want waits a day.
-- The last {of} times, {what}.
-- {what}{what}, {times} of the last {of} times.
+- {words}{words}
+- you said how it felt
+- you made a guess and said how it felt
+- you said how it felt and how it ended
+- The last {of} times {which}, {what}.
+- {what}, {times} of the last {of} times {which}.
+- the {usual}
+- the
 - Days of the week
 - Places
 - Time of day
 - What pulls at you
+- more often
+- about as often
+- less often
 - day of the week
 - place
 - time of day
-- Each mark is a day from the last three months. It counts your look-backs and “Something is tempting me.”
-- Each mark is a day when you used “Something is tempting me,” from the last three months.
-- Each mark is a day when you said so, from the last three months.
-- looking back each evening
-- pausing before you bring something in
-- practicing letting go
-- giving what stays a home
-- keeping the way clear
+- Each mark is a day in the last three months when you wrote that something tempted you or came in.
+- Each mark is a day in the last three months when you used “Something is tempting me” and said where.
+- Each mark is a day in the last three months when you used “Something is tempting me.”
+- Each mark is a day in the last three months when you said so.
+- works better
+- work better
+- than when you started
+- is harder to use
+- are harder to use
+- is the same
+- are the same
+- as when you started
+- {[...names]} {more/one}{{than}}.

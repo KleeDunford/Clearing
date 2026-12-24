@@ -29,11 +29,11 @@ const CODE_KEYS = new Set(
 
 /** What each page is called, in the order a person meets the words. A new feature goes last. */
 const PAGES = {
-  onramp: "The welcome and the roadmap",
+  onramp: "The welcome and your five habits",
   today: "Today",
   "course-me": "The course",
   reflect: "The look-back",
-  glade: "The clearing",
+  glade: "The woods",
   learn: "Learn",
   pause: "Something is tempting me",
   reframes: "Thoughts for when you’re stuck",

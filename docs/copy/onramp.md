@@ -1,4 +1,4 @@
-# The welcome and the roadmap
+# The welcome and your five habits
 
 The words are in `packages/content/src/onramp`. This page is made from them by `pnpm copy`, so change them there.
 
@@ -8,7 +8,7 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
   - **title:** Stop for now?
   - **body:** What you’ve said is kept. You can finish this from Today.
   - **stop:** Stop for now
-  - **stay:** Keep going
+  - **stay:** Continue
 - **who:**
   - **name:** Clearing
   - **title:** Hello. Who is this for?
@@ -16,11 +16,10 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
   - **me:** For me
   - **supporter:** For someone I care about
   - **tempted:** Something is tempting me
-  - **backup:** I have a backup file
+  - **backup:** I saved a copy before
 - **about:**
   - **me:**
     - **title:** What Clearing is
-    - **lede:** About five minutes. You can skip any of it.
     - **points:**
       - **1:**
         - **title:** It’s self-help
@@ -39,7 +38,7 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
         - **title:** Four short lessons for you
         - **text:** What tends to help, what tends to make things harder, and what to say. It’s self-help, not treatment.
       - **2:**
-        - **title:** Their things stay their choice
+        - **title:** Their things are theirs to decide about
         - **text:** Nothing here asks you to sort, move or throw away what belongs to someone else.
       - **3:**
         - **title:** Your notes stay with you
@@ -50,14 +49,14 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
   - **title:** Try one small thing
   - **body:** Two minutes, to see how deciding feels. Pick something easy within reach, like a receipt or an empty box.
   - **question:** How uncomfortable will it be to decide about it?
-  - **needs:** Pick a number to go on
+  - **needs:** Pick a number, or skip this
   - **skip:** Nothing to pick, or not now
   - **unnamed:** One small thing
 - **discomfort:**
   - **low:** not at all
   - **high:** the most I can imagine
 - **try decide:**
-  - **title:** Now you decide
+  - **title:** What happens to it?
   - **body:** Hold it for a moment.
   - **options:**
     - **keep:** Keep it
@@ -72,13 +71,15 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
     - **title:** Easier than you guessed
     - **text:** When something feels hard later on, you can think back to this.
   - **same:**
-    - **title:** About what you expected
-    - **text:** You knew what was coming, and you decided.
+    - **title:** Your guess was close
   - **harder:**
     - **title:** Harder than you guessed
-    - **text:** That’s good to know, and it’s why we start small. You decided.
+    - **text:** That happens. It’s worth knowing.
+  - **unsure:**
+    - **title:** It can wait
 - **hope:**
   - **title:** What would you like to be able to do at home?
+  - **help:** A few questions, about five minutes. You can skip any of them.
   - **options:**
     - Have someone over for coffee
     - Cook a real meal
@@ -86,6 +87,7 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
     - Get back to a hobby I miss
     - Let a repair person in
     - Feel calm when I come home
+  - **letter:** I have a letter, or an inspection
   - **own:**
     - **label:** In your own words
     - **placeholder:** Such as having my sister to stay
@@ -107,9 +109,10 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
     - **na:** I don’t have one
   - **needs:** Pick an answer, or skip this
   - **note:** Thank you for saying so. Clearing will start with that, one small step at a time.
+  - **after letter:** Thank you for saying so. That comes right after the first step for your letter.
 - **habits:**
   - **title:** What gets in the way?
-  - **help:** There’s no score. Your answers decide what comes first.
+  - **help:** Your answers pick a good place to start. You can change it.
   - **questions:**
     - **incoming:** Do things keep coming in?
     - **deciding:** Is it hard to decide what to do with a thing?
@@ -145,14 +148,15 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
       - **found:**
         - **label:** I find them
         - **detail:** On the curb, on a walk
-  - **note:** Thank you for saying so. That comes first on your roadmap now.
+  - **note:** Thank you for saying so. That comes first now.
 - **needs:** Pick an answer, or skip this
 - **roadmap:**
-  - **title:** Your roadmap
-  - **body:** Five habits, one at a time. This is the one to start with.
+  - **title:** Your five habits
+  - **body:** One at a time, starting with the first.
   - **again:**
-    - Five habits, one at a time. The open one is the one you’re on now.
-    - Five habits, and all of them feel settled. Come back to any of them when you like.
+    - One at a time, in your order. Open any of them.
+    - All five feel settled. Come back to any of them when you like.
+  - **now:** You’re on this one now
   - **settle:** This one feels settled
   - **settled:** You said this one feels settled.
   - **unsettle:** Work on this again
@@ -175,23 +179,23 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
     - This one can wait its turn.
   - **habits:**
     - **reflect:**
-      - **title:** Look back each evening
+      - **title:** Looking back each evening
       - **what:** Two minutes to write down what came in, what went out and how the day was.
       - **tonight:** Tonight, open Clearing before bed and write about today. One line is plenty.
     - **pause:**
-      - **title:** Pause before bringing something in
+      - **title:** Bringing less in
       - **what:** A few questions to ask before you buy, take or accept something. You can still take it.
       - **tonight:** Tonight, write down anything that came in today. Noticing is where pausing starts.
     - **sort:**
-      - **title:** Practice letting go
+      - **title:** Practicing letting go
       - **what:** A few minutes in one small area. You choose what stays, and you notice how it feels.
       - **tonight:** Tonight, think of one small spot, like a drawer or a bag, and write it down. There’s nothing to sort yet.
     - **place:**
-      - **title:** Give what stays a home
+      - **title:** A home for what stays
       - **what:** Everything you keep gets a spot of its own, so you can find it and use the room.
       - **tonight:** Tonight, pick one thing you use every day and decide where it lives.
     - **safe:**
-      - **title:** Keep the way clear
+      - **title:** Safe at home
       - **what:** Doors, paths, the stove and heaters come first. Safer is progress, even if nothing leaves.
       - **tonight:** Tonight, make a start on the path from your bed to the door. Move small things to one side. Nothing has to go.
   - **reorder:**

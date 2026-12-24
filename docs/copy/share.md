@@ -33,8 +33,8 @@ The words are in `packages/content/src/share`. This page is made from them by `p
 ## Share templates
 
 - **bad night:**
-  - **title:** I’m having a bad night
-  - **message:** Rough night. Could you call me tomorrow?
+  - **title:** Could you call me?
+  - **message:** night
 - **look back:**
   - **title:** I did my look-back
   - **message:** I took a few minutes {day} to look back on my day. You don’t need to do anything. I wanted someone to know.
@@ -61,3 +61,9 @@ The words are in `packages/content/src/share`. This page is made from them by `p
 
 - **cleared:** My things were cleared out without me, and it hurts. Please don’t touch anything else. If any of it is still around, keep it for me and tell me where it is. I’ll talk about the rest when I’m ready.
 - **cleared friend:** Someone cleared out my home without asking me, and I’m having a hard time with it. Could you call me, or come by? You don’t have to fix anything.
+
+## Pieces used inside the lines above
+
+- I’m having a hard time. Could you call me today?
+- Rough evening. Could you call me tonight?
+- Rough night. Could you call me in the morning?

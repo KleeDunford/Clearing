@@ -4,43 +4,35 @@ The words are in `packages/content/src/course`. This page is made from them by `
 
 ## Day 1 · Looking back each evening
 
-Look back on your day in about two minutes. About 4 minutes, 7 cards.
+Look back on your day in about two minutes. About 3 minutes, 5 cards.
 
 ### 1. What to expect
 
-*Idea · me-1-c1 · rests on F3, F9*
+*Idea · me-1-c1 · rests on F3, F9, F17*
 
 Clearing is for the life you want at home, a little at a time. An empty house is not the goal.
 
 It goes slowly for most people. Letting go often gets easier before the rooms look any different.
 
-This lesson is about one thing: a short look back at your day, in the evening. You can stop at any card and come back, and skip any question.
-
-Button: **Start**
-
-### 2. You decide, every time
-
-*Idea · me-1-c2 · rests on F17*
-
-Nothing here gets decided for you. You say what stays and what goes, and you can keep anything.
-
 Maybe somebody has decided for you before. That won’t happen here.
+
+This lesson is about one thing: a short look back at your day, in the evening.
 
 Button: **Continue**
 
-### 3. When something comes in
+### 2. When something comes in
 
 *Idea · me-1-c3 · rests on F9, F10*
 
 Some days a thing will come home that you meant to leave behind. That’s a normal part of this.
 
-All it needs is writing down. You don’t have to explain it, or make up for it tomorrow.
+You don’t have to explain it, or make up for it tomorrow.
 
 > **Something came in. You wrote it down. That’s the habit.**
 
 Button: **Continue**
 
-### 4. What the look-back asks
+### 3. What the look-back asks
 
 *How to · me-1-c4 · rests on F4*
 
@@ -54,7 +46,7 @@ What you write stays on this device, unless you back it up or share it.
 
 Button: **Continue**
 
-### 5. Try it on yesterday
+### 4. Try it on yesterday
 
 *Try it · me-1-c5*
 
@@ -64,7 +56,7 @@ This is for practice. It won’t go in your look-backs.
 
 - [ ] Bought
 - [ ] Free
-- [ ] A gift
+- [ ] Given to me
 - [ ] Found
 - [ ] Nothing
 - [ ] I can’t remember
@@ -79,25 +71,17 @@ After answering: That’s most of a look-back.
 
 Button: **Continue**
 
-### 6. The spring in the clearing
-
-*Idea · me-1-c6 · rests on F6, F9, F19, F23*
-
-The app has its own small clearing in the woods, with a spring of water. When you look back on your day, the spring fills, and a visitor comes by to drink. You can leave it alone if you’d rather.
-
-A hard day fills it the same as an easy one. If you’re away for a while, nothing is lost.
-
-Button: **Continue**
-
-### 7. Tonight
+### 5. Tonight
 
 *Try it · me-1-c7 · rests on F6*
 
 *Only when the evening reminder is on:*
 
+*Left out when it is evening or they have looked back on today:*
+
 You’ve asked Clearing to remind you in the evening, so that part is taken care of.
 
-*Left out when the evening reminder is on:*
+*Left out when the evening reminder is on or it is evening or they have looked back on today:*
 
 **When could you look back tonight?** (pick one)
 
@@ -108,15 +92,21 @@ You’ve asked Clearing to remind you in the evening, so that part is taken care
 
 After answering: Good. If tonight gets away from you, you can still fill it in tomorrow.
 
-If it’s evening already, you can do it now. It takes about two minutes.
+*Only when it is evening:*
+
+You can do it now. It takes about two minutes.
+
+*Only when they have looked back on today:*
+
+Today is written down already. Tomorrow evening goes the same way.
 
 Second button: **Look back on today** (opens `/reflect/today`)
 
-Button: **Finish**
+Button: **Done**
 
 ## Day 2 · What the room is for
 
-Say what you’d like a room for. About 6 minutes, 8 cards.
+Say what you’d like a room for. About 4 minutes, 7 cards.
 
 ### 1. Start with what you want
 
@@ -134,10 +124,10 @@ Button: **Continue**
 
 Picture a morning some way off. One room at home works the way you’d like. You’re in it, and nothing special is going on.
 
-**What are you doing in there?** (a few words)  
+**What would you like to be doing in there?** (a few words)  
 When the app knows already: **You’ve said what you’d like. Still this one?**  
 Clearing can show you this while you decide about a thing.  
-Shown in the empty box: Coffee at the table, with the radio on
+To tap: Have coffee at the table · Cook something at the stove · Sit by the window · Work at my own bench
 
 Button: **Continue**
 
@@ -156,31 +146,32 @@ Button: **Continue**
 
 *Try it · me-2-c4 · rests on F5, F10*
 
-Write one or two reasons for each. The second list is as real as the first, and nobody is going to argue with it.
+The second list is as real as the first, and nobody is going to argue with it.
 
-**Reasons to make more room** | **Reasons to leave things as they are** (two lists)
+**Reasons to make more room** | **Reasons to leave things as they are** (two lists)  
+To tap: I’d like to use the room again · I’d like to have someone over · I’m tired of looking for things  
+To tap: Sorting upsets me · I’m worn out · I might need these things · I’m tired of being told
 
 Button: **Continue**
 
 ### 5. What the second list tells you
 
-*Try it · me-2-c5 · rests on F5, F6, F8, F17*
+*Idea · me-2-c5 · rests on F5, F6, F8, F17*
+
+*Only when they answered “Reasons to leave things as they are”*
 
 Your reasons for leaving things as they are show you what to look after as you go.
 
-You wrote: (what they wrote earlier in the lesson)
-
-**Which of these is loudest right now?** (pick one)
-
-- [ ] Sorting upsets me  
-  → Then start with things you have no feelings about, a few minutes at a time.
-- [ ] I’m worn out  
+The first two that fit what they picked or wrote:
+- **Sorting upsets me**  
+  → Start with things you have no feelings about, a few minutes at a time.
+- **I’m worn out**  
   → Then small is the right size. Some days that’s the look-back, and nothing else.
-- [ ] I might need these things  
-  → Then nothing has to leave on a guess. What you’re not sure about can go in a box with a date on it.
-- [ ] I’m tired of being told  
+- **I might need these things**  
+  → Nothing has to leave on a guess. What you’re not sure about can go in a box with a date on it.
+- **I’m tired of being told**  
   → Fair enough. Nobody here is going to tell you.
-- [ ] Something else  
+- Something of their own  
   → You know it better than we do. Go at the speed it allows.
 
 Button: **Continue**
@@ -211,19 +202,11 @@ When the app knows already: **You’ve picked a room to start with. Still this o
 
 Button: **Continue**
 
-### 7. One question about a room
+### 7. What yours is for
 
-*Idea · me-2-c7 · rests on F1, F15, F17*
+*Try it · me-2-c8 · rests on F5, F15, F17*
 
-Clearing asks one thing about a room: how well can you use it for what it’s for?
-
-It doesn’t ask how the room looks, or how much is in it. If you can cook dinner in the kitchen, the kitchen is working, and the number of saucepans is your own affair.
-
-Button: **Continue**
-
-### 8. What yours is for
-
-*Try it · me-2-c8 · rests on F5*
+If you can cook dinner in the kitchen, the kitchen is working, and the number of saucepans is your own affair.
 
 *Only when they have a room to start with:*
 
@@ -232,7 +215,7 @@ When the app knows already: **You’ve said what it’s for. Still this one?**
 
 *Left out when they have a room to start with:*
 
-When you know which room it is, add it and say what it’s for, such as “Sleep in the bed” or “Cook at the stove”.
+When you know which room it is, add it and say what it’s for.
 
 *Only when they have a room to start with:*
 
@@ -242,11 +225,11 @@ Second button: **Open my room** (opens `/room/mine`)
 
 Second button: **Add a room** (opens `/room/new`)
 
-Button: **Finish**
+Button: **Done**
 
 ## Day 3 · Why letting go is hard
 
-Tell which kind of pull a thing has on you. About 5 minutes, 7 cards.
+Notice what makes a thing hard to let go. About 5 minutes, 7 cards.
 
 ### 1. There are reasons
 
@@ -300,7 +283,7 @@ Putting a decision off often feels better right away. The trouble is that the th
 
 **Is there something you’ve been stepping around?** (a few words)  
 Naming it is enough.  
-Shown in the empty box: The bags by the back door
+Shown in the empty box: Such as the bags by the back door
 
 Button: **Continue**
 
@@ -343,25 +326,17 @@ You can add it to your look-back tonight.
 
 Second button: **Look back on today** (opens `/reflect/today`)
 
-Button: **Finish**
+Button: **Done**
 
 ## Day 4 · Bringing less in
 
-What to ask yourself when something tempts you. About 6 minutes, 8 cards.
+What to ask yourself when something tempts you. About 5 minutes, 13 cards.
 
-### 1. Free things count too
+### 1. How things reach you
 
-*Idea · me-4-c1 · rests on F4*
+*Try it · me-4-c1 · rests on F4*
 
-Shopping gets most of the blame, but a lot arrives with no price on it: a box on the curb, a giveaway table, a cousin who’s moving.
-
-Many people who find letting go hard also find it hard to walk past something good. A free chair takes up as much floor as one you paid for.
-
-Button: **Continue**
-
-### 2. How things reach you
-
-*Try it · me-4-c2 · rests on F4*
+Something new can be hard to pass up. What helps depends on how it gets to you.
 
 **How do most things get into your home? Pick any that fit.** (pick any)
 
@@ -372,47 +347,59 @@ When the app knows already: **You’ve said how things mostly get in. Is that st
 - [ ] People give them to me
 - [ ] I find them
 
-After answering: The same questions work for all four.
+Button: **Continue**
+
+### 2. Eleven at night
+
+*Try it · me-4-c2 · rests on F4, F10, F16*
+
+*Only when “I buy them” is one of the first two they picked under “How do most things get into your home? Pick any that fit.”*
+
+There’s a yellow raincoat in your cart. The page says the sale ends at midnight. You like it.
+
+**What would you do?** (pick one)
+
+- [ ] Don’t buy it  
+  → It may nag at you for a while. For many people that fades.
+- [ ] Wait  
+  → The cart can keep it until morning. “Ends at midnight” is there to hurry you, and there is nearly always another sale.
+- [ ] Buy it  
+  → Then it’s yours. Look up the last day to send it back, in case it looks different in the morning.
 
 Button: **Continue**
 
-### 3. “Something is tempting me”
+### 3. The parcel on the chair
 
-*How to · me-4-c4 · rests on F16*
+*How to · me-4-c3 · rests on F4, F10*
 
-That’s a button on the Today page, for the minute before a thing comes home with you. It asks where the thing would live. If you have more time, it asks a little more:
+*Only when “I buy them” is one of the first two they picked under “How do most things get into your home? Pick any that fit.”*
 
-- Do I have something like it already?
-- Will I use it in the next month?
-- Could I get one later, if I needed to?
+> **Someone like Jess, 29**  
+> Three parcels came on Monday. She had forgotten one of them: a blender, bought in bed after a late shift. It was a good blender. She sent it back, and got her chair back.
 
-Then you choose: leave it, wait, or take it.
-
-Button: **Continue**
-
-### 4. Where will it live?
-
-*Idea · me-4-c5 · rests on F4, F16*
-
-With a free thing there’s no price to think about, so this is the question to lean on.
-
-“Somewhere” is easy to say in a parking lot. At home the closet may be full, and the chair may have a job already. If something else has to move first, it helps to know that before you’re carrying it.
+- Leave things in the cart until morning.
+- Take your card out of the saved ones. Buying then takes a walk to your wallet.
+- When a parcel comes, find the last day to return it.
 
 Button: **Continue**
 
-### 5. The pull often eases
+### 4. No price on it
 
-*Idea · me-4-c6 · rests on F10, F11*
+*Idea · me-4-c10 · rests on F4*
 
-Wanting a thing can feel as if it will go on until you have it. For many people it comes down by itself, even when they do nothing about it. Some of it may hang around.
+*Only when “They’re free” is one of the first two they picked under “How do most things get into your home? Pick any that fit.”*
 
-So give it some time. Walk around the block. Get a coffee. If you’re not sure, choose to wait, and Clearing asks you again another day.
+A lot arrives with no price on it: a box on the curb, a giveaway table, a cousin who’s moving.
+
+Many people who find letting go hard also find it hard to walk past something good. A free chair takes up as much floor as one you paid for.
 
 Button: **Continue**
 
-### 6. The lamp on the curb
+### 5. The lamp on the curb
 
 *Try it · me-4-c7 · rests on F10, F16*
+
+*Only when “They’re free” is one of the first two they picked under “How do most things get into your home? Pick any that fit.”*
 
 You’re walking home. There’s a lamp on the curb with a sign that says Free. The shade is torn. You like it.
 
@@ -420,37 +407,125 @@ You’re walking home. There’s a lamp on the curb with a sign that says Free. 
 
 - [ ] Leave it  
   → It may nag at you for a while. For many people that fades.
-- [ ] Go home and think about it  
+- [ ] Wait  
   → If it’s still there tomorrow and you can name a spot for it, you can decide then. If it’s gone, someone has a lamp.
-- [ ] Take it  
+- [ ] Get it  
   → Then it’s yours. Write it down tonight, and say where it lives now.
 
 Button: **Continue**
 
-### 7. A practice trip
+### 6. Thank you, and no
+
+*How to · me-4-c11 · rests on F4, F7*
+
+*Only when “People give them to me” is one of the first two they picked under “How do most things get into your home? Pick any that fit.”*
+
+It’s harder to say no to a person than to a thing. You can be glad they thought of you and still not have the room.
+
+- “It’s lovely. I don’t have a spot for it.”
+- “Could you hold on to it until I’ve made room?”
+- “No more things, please. Come for coffee.”
+
+And what they’ve given you is yours. You can give it away.
+
+Button: **Continue**
+
+### 7. Your aunt’s teapot
+
+*Try it · me-4-c12 · rests on F10, F16*
+
+*Only when “People give them to me” is one of the first two they picked under “How do most things get into your home? Pick any that fit.”*
+
+Your aunt is moving. She’d love you to have her big teapot. Your cupboard is full, and she’s holding it out to you.
+
+**What would you do?** (pick one)
+
+- [ ] Leave it  
+  → She may be sorry for a minute. “It’s lovely, and I don’t have the room” is a whole answer.
+- [ ] Wait  
+  → “Can I tell you on Sunday?” is a fair thing to ask. By then you’ll know if there’s a shelf for it.
+- [ ] Get it  
+  → Then it’s yours. Write it down tonight, and say where it lives now.
+
+Button: **Continue**
+
+### 8. A good eye
+
+*Idea · me-4-c13 · rests on F4, F7*
+
+*Only when “I find them” is one of the first two they picked under “How do most things get into your home? Pick any that fit.”*
+
+Some people can spot a good thing from across the street. It’s a real talent, and it never takes a day off.
+
+Leaving it there isn’t a waste. The next person with a good eye may be ten minutes behind you.
+
+Button: **Continue**
+
+### 9. The chair by the dumpster
+
+*Try it · me-4-c14 · rests on F10, F16*
+
+*Only when “I find them” is one of the first two they picked under “How do most things get into your home? Pick any that fit.”*
+
+Someone has put out a wooden chair. One leg is loose. It’s a good chair, and you could fix it.
+
+**What would you do?** (pick one)
+
+- [ ] Leave it  
+  → You may think about it tonight. For many people that fades.
+- [ ] Wait  
+  → Walk around the block first. If you still want it, say where it will stand before you pick it up.
+- [ ] Get it  
+  → Then it’s yours. Write it down tonight, and pick a day to fix the leg.
+
+Button: **Continue**
+
+### 10. Where will it live?
+
+*How to · me-4-c5 · rests on F4, F16*
+
+That’s the first thing to ask. “Somewhere” is easy to say before it’s home. Then the closet may be full, and the chair may have a job already.
+
+If you have more time:
+
+- Do I have something like it already?
+- Will I use it in the next month?
+- Could I get one later, if I needed to?
+
+Button: **Continue**
+
+### 11. The pull often eases
+
+*Idea · me-4-c6 · rests on F10, F11*
+
+Wanting a thing can feel as if it will go on until you have it. For many people it comes down by itself, even when they do nothing about it. Some of it may hang around.
+
+So give it some time. Get a coffee. Sleep on it.
+
+Button: **Continue**
+
+### 12. A practice trip
 
 *How to · me-4-c8 · rests on F10*
 
-When you feel steady, go somewhere that tempts you a little. Look all you like. Come home with nothing. Feeling uncomfortable is part of it.
-
-Before you go in, open “Something is tempting me” and pick “Practice trip”.
+When you feel steady, go somewhere that tempts you a little, or open the page of a store. Look all you like. Come home with nothing. Feeling uncomfortable is part of it.
 
 > **Someone like Denise, 58**  
 > She tried it at the yarn store on her lunch break. The first time, she lasted four minutes and came out with something blue. She’s going back on Thursday.
 
 Button: **Continue**
 
-### 8. Today
+### 13. Today
 
 *Try it · me-4-c9 · rests on F16*
 
-Next time something tempts you, open “Something is tempting me” before it comes home with you.
+Next time something tempts you, open “Something is tempting me”. It goes through this with you.
 
 If nothing does today, try it on something you saw this week and are still thinking about.
 
 Second button: **Something is tempting me** (opens `/pause`)
 
-Button: **Finish**
+Button: **Done**
 
 ## Day 5 · Practicing letting go
 
@@ -507,7 +582,7 @@ Button: **Continue**
 
 *Try it · me-5-c4 · rests on F11*
 
-Before you sort, Clearing asks how uncomfortable you think it will be. Afterward, it asks how it was. In time you’ll have your own answers.
+Before you sort, Clearing asks how uncomfortable you think it will be. Afterward, it asks how it was.
 
 *Only when they have rated a sort they guessed about:*
 
@@ -529,7 +604,9 @@ Button: **Continue**
 3. Take one thing at a time: keep, let go, or maybe.
 4. Stop when the time is up, or before.
 
-Stopping early counts the same. So does keeping every single thing.
+It counts even if you keep every single thing.
+
+Ask first about anything that isn’t yours.
 
 Leave needles, chemicals, guns and animal droppings alone. The sorting screen says what to do.
 
@@ -559,6 +636,8 @@ Before you stop, decide how the things you’re letting go will leave, and when.
   → One bag is enough for a trip.
 - [ ] Someone I know  
   → Ask them first, and agree on a day.
+- [ ] Back to the store it came from  
+  → Look up the last day for that before you pack it.
 - [ ] I don’t have one yet  
   → Then start with things that can go in the trash or recycling.
 
@@ -574,7 +653,7 @@ If you’re not up to it, pick the area and leave it at that.
 
 Second button: **Sort a small area** (opens `/sort`)
 
-Button: **Finish**
+Button: **Done**
 
 ## Day 6 · Thinking it through
 
@@ -645,10 +724,12 @@ Button: **Continue**
 
 *Try it · me-6-c6 · rests on F7, F10*
 
-Pick one real thing you can see from where you’re sitting. Write what’s good about each choice.
+Pick one real thing you can see from where you’re sitting. What would be good about each choice?
 
 **If I keep it** | **If I let it go** (two lists)  
-You don’t have to decide at the end.
+You don’t have to decide at the end.  
+To tap: I’d have it if I needed it · I’d still have what it reminds me of · I wouldn’t have to decide today  
+To tap: I’d have the space · Somebody could use it · One thing less to look after
 
 Button: **Continue**
 
@@ -661,7 +742,7 @@ The thought that helps most may be one of your own.
 **A thought that helps me** (a few words)  
 When the app knows already: **You wrote this one. Does it still help?**  
 It comes up when you’re stuck.  
-Shown in the empty box: I can miss it and still like having the shelf.
+Shown in the empty box: Such as “I can miss it and still like having the shelf”
 
 Button: **Continue**
 
@@ -673,7 +754,7 @@ Pick one thing you’ve been stuck on. Clearing has more thoughts like these, so
 
 Second button: **I’m stuck on one thing** (opens `/reframes`)
 
-Button: **Finish**
+Button: **Done**
 
 ## Day 7 · A home for what stays
 
@@ -733,7 +814,7 @@ A good spot tends to be:
 - so plain you could tell someone over the phone where to look
 
 **What do you hunt for most often, and where could it live?** (a few words)  
-Shown in the empty box: Keys. The hook by the door.
+Shown in the empty box: Such as my keys, on the hook by the door
 
 Button: **Continue**
 
@@ -766,14 +847,12 @@ Button: **Continue**
 
 *Try it · me-7-c7 · rests on F8*
 
-Pick one small group you use every day: keys and wallet, coffee things, medicines. Choose one spot and put them there tonight. If they’ve wandered by the weekend, try a different spot.
+Pick one small group of your own that you use every day: keys and wallet, coffee things, medicines. Choose one spot and put them there today. If they’ve wandered off in a few days, try a different spot.
 
 You wrote: (what they wrote earlier in the lesson)  
 It could be that.
 
 If children live with you or visit, medicines need a spot they can’t reach or see.
-
-If it’s in a room you’re working on, you can write it there as a step.
 
 *Only when they have a room to start with:*
 
@@ -783,7 +862,7 @@ Second button: **Open my room** (opens `/room/mine`)
 
 Second button: **Open my rooms** (opens `/rooms`)
 
-Button: **Finish**
+Button: **Done**
 
 ## Day 8 · Safe at home
 
@@ -793,7 +872,7 @@ Find the one or two things that would make home safer. About 6 minutes, 7 cards.
 
 *Idea · me-8-c1 · rests on F15*
 
-Today isn’t about letting go. It’s about being able to get out, cook, wash and sleep without getting hurt.
+Today is about being able to get out, cook, wash and sleep without getting hurt.
 
 Moving a box two feet to the left counts. Safer is progress, even if every single thing is still in the house tonight.
 
@@ -807,7 +886,13 @@ Walk it, or picture it. Then picture it in the dark, in a hurry. Look at the flo
 
 **How is that path today?** (pick one)
 
-When the app knows already: **Your safety list says this about that path. How is it today?**
+By what they said last time: **Last time you said it was clear. And today?**
+
+By what they said last time: **Last time you said it was tight. And today?**
+
+By what they said last time: **Last time you said it was blocked somewhere. And today?**
+
+By what they said last time: **Last time you weren’t sure about it. And today?**
 
 - [ ] Clear  
   → Good. That’s the most important one.
@@ -837,11 +922,17 @@ Button: **Continue**
 
 *Try it · me-8-c4 · rests on F15*
 
-An alarm can wake you while there is still time to get out.
+An alarm can wake you while there is still time to get out. Press the test button on each smoke alarm.
 
-**Press the test button on each smoke alarm. What happens?** (pick one)
+**What happens?** (pick one)
 
-When the app knows already: **Your safety list says this. Press the test button on each one. Is it still so?**
+By what they said last time: **Last time you said they all beep. And today?**
+
+By what they said last time: **Last time you said one was silent, or missing. And today?**
+
+By what they said last time: **Last time you couldn’t reach it. And today?**
+
+By what they said last time: **Last time you weren’t sure. And today?**
 
 - [ ] They all beep  
   → Good. Once a month is enough.
@@ -850,7 +941,7 @@ When the app knows already: **Your safety list says this. Press the test button 
 - [ ] I can’t reach it  
   → Try a broom handle, and keep your feet on the floor. Or ask someone. Please don’t climb.
 - [ ] I’ll try it later  
-  → That’s fine. The safety list asks about it too.
+  → That’s fine. Your safety list asks about it too.
 
 Button: **Continue**
 
@@ -859,7 +950,7 @@ Button: **Continue**
 *Idea · me-8-c6 · rests on F15*
 
 > **Someone like Frank, 68**  
-> He moved eleven boxes out of the hallway and into the spare room, which is now fuller than it has ever been. He didn’t open one of them. He can walk to the front door without turning sideways.
+> He lives alone, and nobody sleeps in his spare room. He moved eleven boxes out of the hallway and into it, and it’s now fuller than it has ever been. He didn’t open one of them. He can walk to the front door without turning sideways.
 
 That’s a good week’s work.
 
@@ -885,17 +976,17 @@ Button: **Continue**
 
 *Left out when the safety list is filled in:*
 
-Go through the safety list. It takes a few minutes, and “I’m not sure” is one of the answers.
+Go through your safety list. It takes a few minutes, and “I’m not sure” is one of the answers.
 
 *Only when the safety list is filled in:*
 
 You’ve been through your safety list. Open it to see what comes first.
 
-Then do one small thing: move whatever is nearest to the stove, or the first thing you’d trip on in the dark.
+Then do one small thing: move whatever is nearest to the stove, or the first thing you’d trip on in the dark. Ask first about anything that isn’t yours.
 
-Second button: **Open the safety list** (opens `/safety`)
+Second button: **Open your safety list** (opens `/safety`)
 
-Button: **Finish**
+Button: **Done**
 
 ## Day 9 · Getting support
 
@@ -907,7 +998,7 @@ Ask for the kind of help you’d welcome. About 6 minutes, 8 cards.
 
 Someone may help you. Someone may yell at you. You may have told no one at all.
 
-Help from other people can make a real difference with this, when it’s the right sort. Today is about working out what sort you’d want, and from whom.
+Help from other people can make a real difference with this, when it’s the right kind. Today is about working out what kind you’d want, and from whom.
 
 Button: **Continue**
 
@@ -915,14 +1006,18 @@ Button: **Continue**
 
 *Try it · me-9-c2 · rests on F18*
 
-Nobody has to touch your things to be useful. They could drive a bag to the donation place. They could sit with you for ten minutes while you sort. They could call on Sunday and talk about something else.
+Nobody has to touch your things to be useful.
 
 **Who comes to mind?** (a few words)  
 If nobody does, Help has people whose job this is.  
-Shown in the empty box: My neighbor with the truck
+Shown in the empty box: Such as my neighbor with the truck
 
-**What’s one small thing you’d let them do?** (a few words)  
-Shown in the empty box: Take a bag to the donation place
+**What’s one small thing you’d let them do?** (pick one)
+
+- [ ] Drive a bag to the donation place
+- [ ] Sit with me for ten minutes while I sort
+- [ ] Call on Sunday and talk about something else
+- [ ] Nothing yet
 
 Second button: **Open Help** (opens `/help`)
 
@@ -998,11 +1093,11 @@ Button: **Continue**
 
 *Try it · me-9-c8 · rests on F18*
 
-Send one message to one person. It doesn’t have to mention any of this. “Are you around this weekend?” will do.
+Send one message to one person. It doesn’t have to mention any of this. “Are you around this week?” will do.
 
 You thought of: (what they wrote earlier in the lesson)
 
-If you’d like them to know how it’s going, start with an update. You’ll see it first.
+If you’d like them to know how it’s going, start with an update.
 
 If there’s nobody to send it to, that’s all right. Help has people you can talk to today.
 
@@ -1010,7 +1105,7 @@ Second button: **Open Help** (opens `/help`)
 
 Second button: **Write an update** (opens `/share`)
 
-Button: **Finish**
+Button: **Done**
 
 ## Day 10 · Keeping it going
 
@@ -1061,7 +1156,7 @@ Button: **Continue**
 
 *How to · me-10-c3 · rests on F6, F9, F10*
 
-One will. It may be a birthday, a bad back, or a very good yard sale. The bags in the hall afterward are bags. They don’t prove anything about you.
+One will. It may be a birthday, a bad back, or a very good yard sale. The bags in the hall afterward are bags.
 
 1. Write down what came in, as well as you can remember.
 2. Do one small thing you know how to do.
@@ -1105,13 +1200,10 @@ Button: **Continue**
 
 A rule you made on a good day means one less decision on a bad one.
 
-- If I can’t say where it will live, it waits a day.
-- The let-go pile leaves on Fridays.
-- No yard sales when I’m hungry.
-
 **My rule** (a few words)  
 When the app knows already: **This is your rule so far. Still this one?**  
-Clearing keeps it in your notebook. It’s yours, so you can bend it.
+It’s yours, so you can bend it.  
+To tap: If I can’t say where it will live, it waits a day. · The let-go pile leaves on Fridays. · No yard sales when I’m hungry.
 
 Button: **Continue**
 
@@ -1131,15 +1223,11 @@ Button: **Continue**
 
 *Only when the monthly check is due:*
 
-Do the monthly check. It’s five short questions about how things have been. It isn’t a test.
-
-*Only when the monthly check is due:*
-
-Clearing offers it about once a month, so you can see for yourself which way things are going.
+Do your monthly check: five short questions, so you can see for yourself which way things are going.
 
 *Left out when the monthly check is due:*
 
-Look at your roadmap, and pick the habit you want to go on with.
+Look at your five habits, and pick the one you want to go on with.
 
 *Left out when the monthly check is due:*
 
@@ -1147,10 +1235,10 @@ About once a month, Clearing offers five short questions, so you can see for you
 
 *Only when the monthly check is due:*
 
-Second button: **Start the monthly check** (opens `/check-in`)
+Second button: **Start your monthly check** (opens `/check-in`)
 
 *Left out when the monthly check is due:*
 
-Second button: **Open my roadmap** (opens `/roadmap`)
+Second button: **Your five habits** (opens `/roadmap`)
 
-Button: **Finish**
+Button: **Done**

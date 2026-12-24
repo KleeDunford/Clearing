@@ -26,17 +26,28 @@ The words are in `packages/content/src/history`. This page is made from them by 
   - You wanted some things, and left them there.
   - “{name}”
   - You left {[...named, "something else"]/named} there.
+- **arrived:** What you ordered came: {names}.
+- **note:**
+  - You wrote down a memory
+  - You decided to wait with “{item}”.
+  - You decided to wait.
+  - You looked into a Maybe box
+  - You did your monthly check.
+  - {“{room}”/A room} works better than before.
+  - A step for your safety: “{step}”
+  - You put this right: {thing}.
+  - For the letter: “{do}”
+  - {from}.
 - **open:**
-  - **unfinished:** You started this one. Keep going?
-  - **half changed:** You started to change this. Keep going?
+  - **unfinished:** You started this one. Continue?
   - **blank:** You can still write about this day.
 - **day:**
   - **hardest:** What was hardest
   - **easier:** What was easier
   - **felt:** You felt {feelings}.
   - **reasons:** What made it hard
-  - **thought:** Your kinder thought
-- **edit:** Change what you wrote
+  - **thought:** Your thought
+- **edit:** Change this day
 - **edit notes:** Change your sorting notes
 - **wrote:** What you wrote
 - **take out:**
@@ -50,13 +61,14 @@ The words are in `packages/content/src/history`. This page is made from them by 
 - **remove:**
   - **button:** Delete this look-back
   - **title:** Delete this look-back?
-  - **body:** What you wrote for this day will be gone for good. The seeds you got for it stay yours.
+  - **body:** What you wrote for this day will be gone for good. Whatever it brought to the woods stays.
   - **yes:** Delete it
   - **no:** Keep it
 - **removed:** That look-back is deleted.
 
 ## Pieces used inside the lines above
 
+- {what}: “{name}”
 - {words} and {words}
 - one
 - two

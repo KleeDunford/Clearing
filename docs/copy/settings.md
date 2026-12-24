@@ -31,7 +31,7 @@ The words are in `packages/content/src/settings`. This page is made from them by
   - Good day, hard day, plain day. All welcome here.
 - **daytime:**
   - A minute to breathe, if you’d like one.
-  - Your pause is one tap away.
+  - A minute to think is one tap away.
   - How are you feeling right now?
   - Slow is a fine speed today.
   - A good moment for a glass of water and a slow breath.
@@ -46,16 +46,16 @@ The words are in `packages/content/src/settings`. This page is made from them by
   - **1:**
     - **heading:** What it is
     - **supporter:**
-      - Clearing helps people let go of things at their own pace. You have the part for someone who cares about them: four short lessons, words for the hard moments, what to look at in their home, and a page to read before a visit.
-      - Their things stay their choice. If they want to use Clearing too, theirs is separate from yours. Neither of you can see the other’s.
+      - Clearing helps people let go of things at their own pace. You have the part for someone who cares about them: four short lessons, words for the hard moments, what to look at so the home is safe, and a page of your own.
+      - Their things are theirs to decide about. If they use Clearing too, theirs is separate from yours. Neither of you can see the other’s.
     - **body:**
-      - Clearing helps you bring less in, let go at your own pace, and get your rooms back for the life you want. It works in small steps, a few minutes at a time.
-      - You make every decision. Clearing never tells you to throw something away, and it never scores how much went. If you’re away for a while, you lose nothing.
+      - Clearing helps you bring less in, let go at your own pace, and use your rooms again. It works in small steps, a few minutes at a time.
+      - You make every decision. Clearing never tells you to throw something away.
   - **2:**
     - **heading:** What it isn’t
     - **supporter:**
       - Clearing is self-help. It isn’t medical care or a medical device. It can’t tell you whether someone has a condition, and it doesn’t replace a doctor or a therapist, for them or for you.
-      - If their home isn’t safe, or it’s too much for you, Help has people you can call.
+      - If the home isn’t safe, or it’s too much for you, Help has people you can call.
     - **body:**
       - Clearing is self-help. It isn’t medical care or a medical device. It can’t tell you whether you have a condition, and it doesn’t replace a doctor or a therapist. If you’re worried about your health, please talk to one.
       - If your home isn’t safe, or things feel too heavy to carry, Help has people you can call.
@@ -67,7 +67,7 @@ The words are in `packages/content/src/settings`. This page is made from them by
   - **4:**
     - **heading:** The name
     - **body:**
-      - A clearing is an open place in the woods, where the light gets in. Room to live.
+      - A clearing is an open place in the woods, where the light gets in.
 - **version:** Version {version}
 
 ## Account
@@ -76,9 +76,9 @@ The words are in `packages/content/src/settings`. This page is made from them by
 - **lede:** You don’t need an account to use Clearing. It does one job: it keeps a copy of your entries online.
 - **copied:**
   - **heading:** What is copied
-  - **body:** Everything you write in Clearing, your answers in the lessons, and the clearing with its visitors.
+  - **body:** Everything you write in Clearing, your answers in the lessons, and the woods.
   - **never:** Photos and this device’s settings are never copied.
-- **unavailable:** This version of Clearing has no online copy. You can save a backup file instead.
+- **unavailable:** This version of Clearing has no online copy. You can save a copy in a file instead.
 - **email:**
   - **label:** Email address
   - **help:** We’ll email you a code to sign in. There is no password.
@@ -96,7 +96,7 @@ The words are in `packages/content/src/settings`. This page is made from them by
   - **wrong code:** That code didn’t work. Check the numbers, or ask for a new one.
   - **too many:** That’s a lot of tries in a short time. Wait a few minutes, then try again.
   - **signed out:** You’ve been signed out here. Everything is safe on this device. To go on copying, sign in again.
-  - **full:** Your online copy is full, so new entries aren’t copied. Everything is safe on this device, and a backup file still saves all of it.
+  - **full:** Your online copy is full, so new entries aren’t copied. Everything is safe on this device, and a copy in a file still holds all of it.
   - **newer version:** Another device of yours has a newer version of Clearing. Update the app here to go on copying. Everything is safe on this device.
   - **not deleted:** We couldn’t tell whether it was deleted. Everything on this device is still here. Check your connection, then try again.
   - **offline:** There’s no connection right now. Everything is safe on this device.
@@ -145,70 +145,80 @@ The words are in `packages/content/src/settings`. This page is made from them by
 
 ## Backup
 
-- **title:** Backup
+- **title:** Keep a copy
 - **lede:**
-  - **phone:** What you write lives on this device. A backup is a second copy, in case the device is lost or replaced.
-  - **browser:** What you write lives in this browser, and some browsers clear it after a week or so without a visit. A backup is a second copy.
-- **browser:**
-  - **title:** Keep a copy of your words
-  - **detail:** Some browsers clear what you wrote after a week or so without a visit.
+  - **phone:** What you write is kept on this device. If it breaks or gets lost, a copy brings your words back.
+  - **kept:** What you write is kept on this device, in your web browser. The browser has agreed not to clear it by itself. If the device breaks or gets lost, a copy brings your words back.
+  - **may clear:** What you write is kept on this device, in your web browser. Some browsers clear it when you haven’t opened Clearing for a week or so. A copy brings your words back.
 - **save:**
-  - **heading:** Save a backup file
-  - **body:** Everything you’ve written goes into one file. Anyone who opens it can read it, so keep it somewhere private.
-  - **photos:** Photos aren’t in it, so keep the ones that matter in your phone’s photo album too.
-  - **button:** Save a backup file
+  - **heading:** Save a copy
+  - **body:** Everything you’ve written goes into one file. Anyone who opens it can read it.
+  - **photos:** Your photos aren’t in it. Keep the ones that matter in your phone’s photo album too.
+  - **button:** Save a copy
   - **where:**
-    - **phone:** You’ll choose where it goes, such as your files or an email to yourself.
-    - **browser:** It goes to your downloads.
-  - **last:** Last file made {date}
+    - **phone:** You’ll choose where it goes, such as an email to yourself.
+    - **browser:** It goes to your downloads. From there you can send it to yourself in an email.
+  - **last:** Last copy made {date}
   - **done:**
-    - **phone:** If you picked a place for it, your backup file is there now. If you didn’t, save it again.
+    - **phone:** If you picked a place for it, your copy is there now. If you didn’t, save it again.
     - **browser:** Look for it in your downloads. Its name starts with “clearing-backup”.
   - **failed:** The file wasn’t saved. Please try again.
   - **file name:** clearing-backup-{date}.json
+- **help:**
+  - **title:** Ask someone to help with this
+  - **message:** Could you help me keep a copy of my notes? They’re in an app called Clearing. Open Settings, then “Keep a copy”, and press “Save a copy”. That makes a file. Please send it to me in an email, so it’s in a second place.
+  - **send:** Send this message
+  - **copy:** Copy this message
+  - **copied:** Copied. You can paste it into a message.
+  - **failed:** That didn’t work. You can show them this page.
 - **unreadable:**
   - **body:** It hasn’t been deleted. It’s still on this device, but the app can’t read it.
-  - **save:** Save a backup file now. It will hold everything the app can still read. Keep your older files too.
-  - **bring:** If you have an older backup file, bring it back. It fills in what’s missing and keeps what’s here.
+  - **save:** Save a copy now. It will hold everything the app can still read. Keep your older files too.
+  - **bring:** If you have an older file, bring it back. It fills in what’s missing and keeps what’s here.
 - **restore:**
-  - **heading:** Bring back a backup
-  - **body:** Choose a file you saved before. You’ll see what’s in it before anything changes.
+  - **heading:** Bring back what you wrote
+  - **body:** Choose the file you saved before. You’ll see what’s in it before anything changes.
   - **button:** Choose a file
-  - **confirm title:** Bring this backup in?
+  - **confirm title:** Bring this back?
   - **from:** This file was made on {date}. In it:
   - **holds:**
-    - Your hopes, and your habits in the order you gave them
-    - Your page for a visit, and the numbers you saved for their town
+    - What you’d like to do at home
+    - Your five habits, in your order
+    - Your page for a visit or a week
+    - What you wrote after a visit or a week
+    - The numbers you saved for their town
     - evening look-back
     - evening look-backs
-    - What tempted you, and what you sorted
+    - What tempted you
+    - What you sorted
     - Maybe box
     - Maybe boxes
     - {rooms room/rooms}, with the steps and what you said about {it/them}
     - Your safety list
+    - Letters about your home, with their days
     - monthly check
     - monthly checks
     - notebook page
     - notebook pages
     - lesson
     - lessons
-    - The clearing, as it was
+    - The woods, the way they were
     - Your text size, and how you like Clearing to look
   - **into:**
     - **new:** What’s in the file comes back the way it was. What you’ve written here since stays too. If your answers differ, the ones in the file lead, and yours from here are kept in your notebook.
     - **lived:** It will be added to what’s on this device. Where both have the same entry, the newer one stays. A room that is in both is there once.
-  - **confirm button:** Bring it in
+  - **confirm button:** Bring it back
   - **cancel:** Go back
-  - **done title:** Your backup is in
+  - **done title:** Your notes are back
   - **done:** Everything from the file is here.
   - **done partly:** Part of the file couldn’t be read, so that part was left out. The rest is here.
-  - **not saved title:** Your backup isn’t saved here yet
+  - **not saved title:** Your notes aren’t saved here yet
   - **not saved:** You can see what’s in it, but this device hasn’t kept it. Make some space, then try saving again. Hold on to the file until then.
-  - **reminders:** Reminders don’t come with a backup. You can turn them on again in Settings.
+  - **reminders:** Reminders don’t come with a copy. You can turn them on again in Settings.
   - **today:** Go to Today
   - **nothing new:** Everything in that file was already here.
   - **problems:**
-    - **not clearing:** That isn’t a Clearing backup file. Nothing has changed.
+    - **not clearing:** That file isn’t from Clearing. Nothing has changed.
     - **newer version:** That file comes from a newer version of Clearing. Update the app, then try again. Nothing has changed.
     - **damaged:** That file is damaged and can’t be read. Nothing has changed.
     - **cant open:** That file couldn’t be opened. Nothing has changed.
@@ -228,29 +238,34 @@ The words are in `packages/content/src/settings`. This page is made from them by
     - **heading:** What Clearing keeps
     - **items:**
       - What you said when you started, and your answers in the lessons
-      - Your look-backs: what came in, what went out, how the day felt, and what you wrote about it
+      - Your look-backs: what came in, what you had ordered that came, what went out, how the day was, how you were, and what you wrote
       - What tempted you and what you chose, your sorting and your Maybe boxes
-      - Your rooms and how well you can use them
-      - Your safety list and monthly checks
-      - Your notebook: memories, your own words, and thank you notes
+      - Your rooms, the steps you chose for them, and how well you can use them
+      - Your safety list and your monthly checks
+      - A letter about your home: who it’s from, its day, what it names, and what you did about it
+      - Your notebook: memories, your own words, your rules, and thank you notes
       - The thoughts you said help you
       - Photos you add
-      - The clearing, its seeds and its visitors
+      - The woods: who came by, what grew there, and what you have to give
       - Anything you started and left halfway, until you finish it
+      - What Clearing has shown or asked you already, so it doesn’t do it again
       - Your settings
     - **supporter:**
       - **items:**
-        - Your place in the lessons, and your answers
-        - Your page for a visit: when you’re going, what you’ll offer, what you can’t do, and what you wrote afterwards
+        - Your place in the lessons, your answers, and whether you live together
+        - “Your next visit” or “This week”: when you’re going, what you’ll offer, what you can’t do, something for you, and what you wrote afterwards
         - The police and fire numbers you saved for their town
-        - The day you last opened “Before a visit” or “If it turned into a fight”
+        - The day you last opened that page, or “If it turned into a fight”
+        - Your look-backs: how the day was, how you were, and a moment to keep
         - Anything you started and left halfway, until you finish it
+        - What Clearing has shown or asked you already, so it doesn’t do it again
         - Your settings
         - What you wrote for yourself, if you ever used Clearing that way on this device
   - **2:**
     - **heading:** Where it is kept
     - **body:**
       - On this device, in Clearing’s own storage. In a browser, it’s in that browser. It goes if you delete the browser’s data. Some browsers do that themselves when you haven’t opened a site for a week or so.
+      - Clearing asks your browser not to. In Settings, “Keep a copy” says whether it agreed.
       - Clearing has no lock of its own. Anyone who can unlock this device and open the app can read what’s in it. The page you had open last can also show in a phone’s list of open apps.
   - **3:**
     - **heading:** What leaves this device
@@ -258,7 +273,7 @@ The words are in `packages/content/src/settings`. This page is made from them by
       - Clearing sends nothing, until you do one of these:
     - **items:**
       - You share a message. The words in the box go to the person you pick, and nothing else does.
-      - You save a backup file. It goes where you put it.
+      - You save a copy of your notes. The file goes where you put it.
       - You call, text or open a website from Help. That can show in your phone’s own history.
     - **account item:** You sign in to an account. Your entries are then copied online.
     - **after:**
@@ -271,7 +286,7 @@ The words are in `packages/content/src/settings`. This page is made from them by
   - **4:**
     - **heading:** Your phone’s own backups
     - **body:**
-      - What you write is left out of the backups your phone makes by itself, so a new phone starts empty. A backup file brings your words over.
+      - What you write is left out of the backups your phone makes by itself, so a new phone starts empty. A copy you saved brings your words over.
     - **after:**
       - On an iPhone, photos you add here can be in its iCloud backup. You can turn that off in the phone’s settings.
   - **5:**
@@ -287,9 +302,9 @@ The words are in `packages/content/src/settings`. This page is made from them by
     - **heading:** How to delete everything
     - **items:**
       - On this device: go to Settings and choose Erase everything. Deleting the app from a phone does it too.
-      - Backup files, messages you sent, and any backup your phone made are out of Clearing’s reach. You’d need to delete those yourself.
+      - Copies you saved, messages you sent, and any backup your phone made are out of Clearing’s reach. You’d need to delete those yourself.
     - **account item:** Online: go to Settings, then Account. You can delete the online copy, or the whole account with your email address.
-- **updated:** Last changed December 23, 2026
+- **updated:** Last changed December 24, 2026
 
 ## Reminders
 
@@ -362,7 +377,8 @@ The words are in `packages/content/src/settings`. This page is made from them by
     - **title:** Reminders
     - **off:** Off
   - **backup:**
-    - **title:** Backup
+    - **title:** Keep a copy
+    - **none:** So your notes don’t get lost
   - **account:**
     - **title:** Account
     - **signed out:** Optional. You don’t need one.
@@ -387,17 +403,17 @@ The words are in `packages/content/src/settings`. This page is made from them by
     - **detail:** A light tap when you press.
 - **daily:**
   - **discreet:**
-    - **title:** Hide details on Today
+    - **title:** Hide names on Today
     - **detail:** No names of things and nothing you wrote, in case others see your screen.
   - **short:**
     - **title:** Shorter look-back
-    - **detail:** What came in, what went out, and how the day felt.
+    - **detail:** One page: what you did, and what’s next tomorrow.
 - **hope:**
-  - **title:** What would you like to be able to do at home?
+  - **title:** What you’d like to do at home
   - **placeholder:** Such as having my sister to stay
   - **needs:** Write a few words
   - **save:** Save
-  - **remove:** Take it away
+  - **remove:** Remove this
   - **removed:** It’s gone from everywhere in Clearing.
   - **undo:** Put it back
 - **who:**
@@ -405,23 +421,29 @@ The words are in `packages/content/src/settings`. This page is made from them by
   - **now:**
     - **me:** You
     - **supporter:** Someone you care about
-  - **ask:**
-    - **supporter:**
-      - **title:** Change to helping someone else?
-      - **body:** You’ll see short lessons on how to help them. Your own tools and reminders are put away. Everything you’ve written stays, and you can change back any time.
+  - **lede:** Everything you write stays, in both parts. You can go back and forth.
+  - **parts:**
     - **me:**
-      - **title:** Change to using it for yourself?
-      - **body:** Your own tools and lessons come back, with everything you’ve written. You can change back any time.
-      - **first:** There are a few questions first, so it fits you. Your lessons on helping someone stay, and you can change back any time.
-  - **confirm:** Change
+      - **title:** You
+      - **detail:** Tools, lessons and a notebook for your own things
+      - **first:** A few questions first. Then tools, lessons and a notebook for your own things
+    - **supporter:**
+      - **title:** Someone you care about
+      - **detail:** Lessons, words to say, and a page of your own
+      - **reminders:** Lessons, words to say, and a page of your own. Your reminders wait until you’re back
+  - **here:** Open now
+  - **live together:**
+    - **title:** Do you live together?
+    - **yes:** Yes
+    - **no:** No
 - **erase:**
   - **button:** Erase everything
   - **title:** Erase everything on this device?
   - **body:**
-    - **me:** Everything you’ve written goes, with your photos, the clearing and your settings. It can’t be undone. Backup files you saved stay where they are.
-    - **supporter:** Everything you’ve written goes, with your place in the lessons and your settings. It can’t be undone. Backup files you saved stay where they are.
+    - **me:** Everything you’ve written goes, with your photos, the woods and your settings. It can’t be undone. Copies you saved stay where they are.
+    - **supporter:** Everything you’ve written goes, with your place in the lessons and your settings. It can’t be undone. Copies you saved stay where they are.
   - **signed in:** You’ll be signed out here. Your online copy stays, and signing in again brings it back. To delete that too, go to Account first.
-  - **backup first:** Save a backup file first
+  - **backup first:** Save a copy first
   - **confirm:** Erase everything
   - **cancel:** Keep it all
   - **done:** Everything on this device is erased

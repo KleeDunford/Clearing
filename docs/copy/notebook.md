@@ -8,7 +8,7 @@ The words are in `packages/content/src/notebook`. This page is made from them by
 - **take:** Take a photo
 - **choose:** Choose one you have
 - **remove:** Remove photo
-- **note:** Clearing never sends your photos anywhere. A backup file leaves them out, so they won’t move to a new phone.
+- **note:** Clearing never sends your photos anywhere. A copy of your notes leaves them out, so they won’t move to a new phone.
 - **label:**
   - Your photo of {item}
   - Your photo
@@ -20,7 +20,7 @@ The words are in `packages/content/src/notebook`. This page is made from them by
 
 ## Notebook words
 
-- **title:** Your notebook
+- **title:** Notebook
 - **blank:** Your days and memories go here, in your own words.
 - **covered:** What you wrote is on this page.
 - **edit:** Change it
@@ -41,7 +41,7 @@ The words are in `packages/content/src/notebook`. This page is made from them by
   - **item label:** What is it?
   - **item placeholder:** Such as Mom’s pan
   - **sentence label:** One sentence about it
-  - **sentence placeholder:** For example, soup every Sunday, windows steamed up
+  - **sentence placeholder:** Such as soup every Sunday, windows steamed up
   - **missing:** Add a photo or a few words to save this.
   - **confirm delete:**
     - **title:** Delete this?
@@ -57,7 +57,7 @@ The words are in `packages/content/src/notebook`. This page is made from them by
   - **help:** Thoughts that help. Now and then one comes back, in the evening or when you’re stuck.
   - **add:** Write a thought down
   - **text label:** The thought
-  - **text placeholder:** For example, she’d laugh at me for keeping the lid
+  - **text placeholder:** Such as how she’d laugh at me for keeping the lid
   - **belief label:** When does it help? Pick one, or none.
   - **missing:** Write a few words to save this.
   - **empty:** When a thought helps you decide, write it down the way you’d say it.
@@ -69,7 +69,7 @@ The words are in `packages/content/src/notebook`. This page is made from them by
   - **help:** Small rules you make for yourself, so you don’t have to decide the same thing twice.
   - **add:** Make a rule
   - **text label:** The rule
-  - **text placeholder:** For example, no spot at home, no coming home
+  - **text placeholder:** Such as no spot at home, no coming home
   - **ideas:**
     - If it has no spot at home, I wait a day.
     - One comes in, one goes out.
@@ -82,5 +82,5 @@ The words are in `packages/content/src/notebook`. This page is made from them by
   - **example:** The let-go pile leaves the same day.
 - **thank yous:**
   - **title:** Thank you notes
-  - **help:** From visitors to the clearing.
-  - **empty:** When you pass something on to a visitor in the clearing, they’ll write you one.
+  - **help:** From those who came by the woods.
+  - **empty:** When you give something away in the woods, whoever gets it will write to you.

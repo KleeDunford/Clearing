@@ -2,6 +2,83 @@
 
 The words are in `packages/content/src/sort`. This page is made from them by `pnpm copy`, so change them there.
 
+## Leaves how
+
+- **leaves how:** {way}, {when}
+
+## Leaving words
+
+- **listed:** Maybe box
+- **line:**
+  - Are they gone?
+  - Is it gone?
+- **going out:**
+  - {Today/Tomorrow} is the last day
+  - {until} to return {name}
+  - Send them back, or take them to the store.
+  - Send it back, or take it to the store.
+  - Going out today: {name}
+  - {until}.
+- **ask:** {Are/Is} {name} gone?
+- **answers:**
+  - They’re gone
+  - It’s gone
+  - Not today
+  - Pick another day
+  - I’ll keep them
+  - I’ll keep it
+- **which day:**
+  - **title:** Which day?
+  - **today:** Today
+  - **yesterday:** Yesterday
+  - **other:** Another day
+  - **save:** Save
+- **another day:**
+  - **title:** Pick another day
+  - **tomorrow:** Tomorrow
+  - **week:** In a week
+  - **own:** Pick a day
+  - **save:** Save
+- **said:**
+  - **gone:**
+    - Written down.
+    - Written down for {day}.
+  - **not today:** That’s fine. It will be here tomorrow.
+  - **moved:** Moved to {day}.
+  - **keep:**
+    - They stay.
+    - It stays.
+
+## Way phrase
+
+- **donate:** to donate
+- **give to:** to give to someone
+- **put out:** to give away for free
+- **recycle:** to recycle
+- **bin:** for the trash
+- **sell:** to sell
+- **return:** back to the store
+
+## Leaving name
+
+- your Maybe box
+- your Maybe box {place}
+- your Maybe box “{place}”
+- it
+- the let-go pile
+- from {name}
+- the things {spot}
+
+## From where
+
+- **from where:** from {where}
+
+## The thing
+
+- “{words}”
+- your
+- the {pointing}
+
 ## Category labels
 
 - **mixed:**
@@ -22,6 +99,9 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
 - **clothes:**
   - **label:** Clothes
   - **detail:** Things that don’t fit, spares, old shoes
+- **new things:**
+  - **label:** Parcels and new things
+  - **detail:** Unopened boxes, things with the tags on
 - **kitchen:**
   - **label:** Kitchen things
   - **detail:** Mugs, pans, lids, gadgets
@@ -57,7 +137,7 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
   - **detail:** It stays, and gets a place.
 - **let go:**
   - **label:** Let go
-  - **detail:** Donate, give, recycle or trash.
+  - **detail:** Donate, send back, give, recycle or trash.
 - **maybe:**
   - **label:** Maybe
   - **detail:** Not sure yet. A box with a date.
@@ -66,33 +146,19 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
 
 - **donate:**
   - **label:** Donate it
-- **give to:**
-  - **label:** Give it to someone
-- **put out:**
-  - **label:** Post it for free, or put it out with a sign
+- **return:**
+  - **label:** Send it back, or take it to the store
 - **recycle:**
   - **label:** Recycle it
 - **bin:**
   - **label:** Put it in the trash
+- **give to:**
+  - **label:** Give it to someone
+- **put out:**
+  - **label:** Post it for free, or put it out with a sign
 - **sell:**
   - **label:** Sell it
   - **detail:** If it hasn’t sold by that day, you can donate it.
-- **return:**
-  - **label:** Take it back to the store
-
-## Way phrase
-
-- **donate:** to donate
-- **give to:** to give to someone
-- **put out:** to give away for free
-- **recycle:** to recycle
-- **bin:** for the trash
-- **sell:** to sell
-- **return:** to take back to the store
-
-## Leaves how
-
-- **leaves how:** {way}, {when}
 
 ## Pile words
 
@@ -103,11 +169,12 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
 
 ## Minutes label
 
-- **minutes label:** {minutes} {minute/minutes}
+- Until I stop
+- {minutes} {minute/minutes}
 
 ## Suggestion line
 
-- Start tiny. Two minutes counts the same as a long one.
+- Two minutes is enough to see what it’s like.
 - You’ve done two minutes. Ten is a good next size.
 - The same again is a good plan. Things tend to settle when you repeat them.
 - The last two like this ended fairly calm. If you like, try {minutes} this time.
@@ -118,7 +185,7 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
 
 ## Started words
 
-- **title:** Go on with
+- **title:** Continue with
 - **line:**
   - Started, under a minute so far
   - Started, {minutes}
@@ -129,28 +196,30 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
 
 ## Sort words
 
-- **next:** Next
+- **next:** Continue
 - **skip:** Skip
 - **resume:**
   - **title:** You started sorting
   - **body:** If you pick another spot, this one will wait for you.
-  - **carry on for:** Go on for {minutes}
-  - **carry on:** Go on from there
+  - **carry on for:**
+    - Continue
+    - Continue for {minutes}
+  - **carry on:** Continue
   - **start over:** Pick another spot
 - **close:**
   - **title:** Stop here?
-  - **body:** If you save it for later, you can go on from the same place.
+  - **body:** If you save it for later, it opens at the same place.
   - **keep:** Save it for later
   - **leave:** Leave without saving
-  - **stay:** Keep going
+  - **stay:** Continue
 - **resume early:**
-  - **body:** You can go on from there, or start over.
-  - **carry on:** Go on from there
+  - **picked:** You picked a spot
+  - **title:** You were about to sort
+  - **carry on:** Continue
   - **start over:** Start over
-  - **title:** You started sorting
 - **area:**
   - **title:** Pick one small area
-  - **help:** One bag, one shelf, one corner of a table. Pick a spot you can reach with your feet on clear floor.
+  - **help:** A bag, a shelf or the corner of a table, with clear floor to stand on. Ask first about anything that isn’t yours.
   - **area label:** Where?
   - **area placeholder:** Such as a drawer
   - **room label:** Which room is it in?
@@ -162,6 +231,7 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
   - **category label:** What kind of things?
   - **size done:** Done
 - **guess:**
+  - **over:** {name}, {until I stop/minutes}
   - **title:** Guess how it will feel
   - **help:** How uncomfortable will it be? You can also start without a guess.
   - **rating label:** Your guess
@@ -170,8 +240,11 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
   - **next:** Start sorting
 - **sorting:**
   - **title:** Put each thing in a pile
-  - **help:** Use three bags, a bed or a table, not the floor. Start with something easy.
+  - **help:** You do this on a table or a bed. Come back here when you’re done.
   - **piles label:** The three piles
+  - **not yours:**
+    - **label:** Not yours
+    - **detail:** Put it aside, and ask.
   - **time spoken:**
     - Under a minute so far
     - {minutes} so far
@@ -179,22 +252,17 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
     - Paused
     - Paused at {minutes}
   - **pause time:** Pause
-  - **start time:** Go on
+  - **start time:** Continue
   - **time reached:**
     - **title:** That’s your {minutes}
     - **help:** Stop here, or keep going if you want to.
+  - **hour in:**
+    - **title:** That’s over an hour
+    - **help:** Sit down for a bit, and drink some water. Then stop here, or keep going if you want to.
   - **help with:**
-    - **open:** Help with this
-    - **detail:** A thing you’re stuck on, tips, and what to be careful with
-    - **tips title:** A few tips
-  - **tips:**
-    - Take from the top of a pile. Leave anything heavy, or higher than your shoulder.
-    - For each thing you keep, ask where it will live.
-    - If it’s the same kind of thing as the last one, use the same answer.
-    - If you go around in circles on something, it’s a Maybe.
-    - Feeling bad for a while is normal. It tends to rise, and then ease.
+    - **open:** A few tips
+    - **detail:** And what to be careful with
   - **stuck:** I’m stuck on one thing
-  - **stuck detail:** Some ways to look at it
   - **done:** I’m done sorting
   - **too much:**
     - **open:** It’s too much right now
@@ -204,6 +272,17 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
     - **rest:** Take a break
 - **stuck:**
   - **ask:** What makes it hard?
+  - **paid:**
+    - **label:** I paid for it
+    - **detail:** Or I could still send it back
+    - **title:** It may still go back
+    - **body:** With its tags or its box, a store often takes it back. Put it with Let go, and pick “Send it back”. After the last day the money is spent, whether the thing stays or goes.
+  - **not mine:**
+    - **label:** It isn’t mine
+    - **detail:** It belongs to someone else
+    - **title:** Put it aside, and ask
+    - **body:** What happens to it is up to them. Put it to one side, and go on to the next thing.
+    - **done:** I’ve put it aside
   - **keep:**
     - **title:** You can keep this
     - **body:** Put it with the things that stay, and go on to the next one. Keeping it is a decision too.
@@ -214,14 +293,19 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
   - **end label:** Right now
   - **low:** not at all
   - **high:** the most I can imagine
-  - **to end:** Finish here
+  - **write:**
+    - **title:** Write a few words about it
+    - **detail:** What was hardest, what was easier
   - **still hard:** That’s a lot to be feeling. Take your time. There’s help here if you want it.
   - **help link:** See ways to get help
 - **piles:**
   - **title:** Which piles do you have?
+  - **unfinished:** There’s more to do here
+  - **unfinished detail:** This spot will be offered again.
 - **notes:**
   - **title:** What did you notice?
-  - **help:** They’re kept with this day and with the room.
+  - **help:** What you write is kept with this day and with the room.
+  - **help no room:** What you write is kept with this day.
   - **hardest label:** What was hardest?
   - **hardest placeholder:** Such as a blue cup
   - **easier label:** What was easier than you expected?
@@ -230,10 +314,10 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
   - **save:** Save
 - **plan:**
   - **title:** The let-go pile
-  - **help:** A pile by the door has a way of coming back in.
+  - **help:** It’s easier to take it out soon.
   - **when label:** When?
   - **way label:** How does it leave?
-  - **what label:** What was in it, in a word or two?
+  - **what label:** What’s in it, in a word or two?
   - **what placeholder:** Such as old towels
   - **today:** Today
   - **tomorrow:** Tomorrow
@@ -242,6 +326,22 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
   - **next:** Save the plan
   - **missing:** Pick how it leaves first.
   - **skip:** No plan for now
+  - **back by:**
+    - **add:** Add the last day it can go back
+    - **title:** The last day it can go back
+    - **set:** It can go back until {day}.
+    - **note:** Clearing brings it up the day before.
+    - **remove:** Remove the day
+  - **other:**
+    - **open:** Some of it goes another way
+    - **title:** What goes another way?
+    - **what label:** What is it?
+    - **what placeholder:** Such as the blue dress
+    - **some:** Some of it
+    - **change:** Change: {what}
+    - **save:** Add it
+    - **save change:** Save
+    - **remove:** Remove it
 - **maybe:**
   - **title:** The Maybe box
   - **help:** Close it and put it out of the way. You’ll be asked about it on its day.
@@ -251,15 +351,11 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
   - **guess:** Your guess
   - **hardest:** Hardest moment
   - **now:** Right now
-  - **offer:**
-    - **after:**
-      - **title:** Say how it was
-      - **detail:** How it felt, and which piles you have
-    - **notes:**
-      - **title:** Write a few words about it
-      - **detail:** What was hardest, what was easier
-  - **unfinished:** There’s more to do here
-  - **unfinished detail:** This spot will be offered again.
+  - **piles:**
+    - **title:** Say which piles you have
+    - **detail:** Where they go, and how it felt
+  - **another:** Do another
+  - **stop:** Stop for today
   - **button:** Done
 
 ## Guessed line
@@ -271,13 +367,17 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
 
 ## Sort finish
 
-- You picked one small area, you worked on it, and you stopped when you needed to.
-- You picked one small area, you worked on it, and you stopped when you were ready. That’s the practice.
-- You picked one small area, and you sorted. That’s the practice.
-- Now something warm to drink, if you like. The piles can wait.
-- Be easy on yourself now: something warm to drink, or someone to call. Next time can be smaller.
 - That was a hard one
+- Be easy on yourself now, or call someone. The next one can be smaller.
 - That’s enough for today
+- That’s this one done
+- You stopped when you needed to. The piles can wait.
+
+## Sort reasons
+
+- home
+- paid
+- notMine
 
 ## Pieces used inside the lines above
 
@@ -289,8 +389,32 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
 - It stayed about there.
 - It was at its hardest at the end. That can happen when you’re tired, and stopping was a good choice.
 - It was at its hardest at the end.
-- The let-go pile: {let go plan}.
-- The let-go pile can leave whenever suits you.
-- The Maybe box will come up on its day. You don’t have to remember it.
-- Some of it is still a maybe. Not knowing yet is an answer too.
-- What you kept, you kept on purpose. That’s deciding too.
+- It got easier before you stopped. It often goes on easing after.
+- It got easier before you stopped.
+- It was still there when you stopped. It often eases after.
+- It was easier than you guessed.
+- It was harder than you guessed.
+- {it}{it} {go/goes} out {when}.
+- Your Maybe box comes up {box on}.
+- Take from the top of a pile. Leave anything heavy, or higher than your shoulder.
+- If it’s the same kind of thing as the last one, use the same answer.
+- If you go around in circles on something, it’s a Maybe.
+- Feeling bad for a while is normal. It tends to rise, and then ease.
+- Go by what fits you now, and what you like to wear.
+- If it still has its tags, look up whether it can go back.
+- Start with envelopes, flyers, and anything you have twice.
+- Keep IDs, tax papers and anything from a court or a landlord together in one folder.
+- Papers with your name and numbers on them go in a bag to shred.
+- Open the parcels first, and keep each receipt with its thing.
+- Leave the tags on, and keep the box, until you’ve decided.
+- Look up the last day it can go back.
+- Who I was when I wore it
+- It’s still good, or it might fit again
+- It needs a button, or a hem
+- I might need it one day
+- It’s in someone’s handwriting
+- It’s still good, and I haven’t used it
+- repair
+- {way}.
+- It makes room for {name}.
+- It makes room for something you took home.

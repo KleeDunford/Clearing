@@ -9,13 +9,10 @@ The words are in `packages/content/src/learn`. This page is made from them by `p
   - **open:** Today’s lesson, about {minutes} minutes
   - **in progress:** Where you stopped
 - **start:** Start the lesson
-- **resume:** Keep going
+- **resume:** Continue
 - **why:**
-  - Why this one? You’ve come across free things more than once.
-  - Why this one? Everyone starts here.
-  - Why this one? You said things come in free, or found.
-  - Why this one? It goes with the habit you’re on: “{title}”.
-  - Why this one? {said}
+  - You’ve come across free things more than once.
+  - You said things come in free, or found.
 - **tomorrow:**
   - **title:** That’s today’s lesson done
   - **detail:** Next is “{next}”, tomorrow or whenever you like.
@@ -24,6 +21,9 @@ The words are in `packages/content/src/learn`. This page is made from them by `p
     - That’s the last of the lessons
     - You’ve done all {count} lessons
   - **detail:** Go back to any of them when it helps.
+- **again:**
+  - **from:** This week, from “{lesson}”
+  - **open:** Open the lesson
 - **list:**
   - **title:** More lessons
   - **detail:** All open. One a day is plenty.
@@ -33,21 +33,19 @@ The words are in `packages/content/src/learn`. This page is made from them by `p
   - **label:** Lessons you’ve read ({count})
   - **done:** Read
 - **roadmap:**
-  - **title:** Your roadmap
-  - **detail:** Five habits, in your order
+  - **title:** Your five habits
+  - **detail:** One at a time, in your order
 - **supporter more:**
   - **title:** More to read
-  - **links:**
-    - **1:**
-      - **title:** What can I say?
-      - **detail:** Words for the hard moments
-    - **2:**
-      - **title:** Is their home safe?
-      - **detail:** What to look at, and what you can do
 
 ## Lesson words
 
-- **example:** For example: {text}
+- **left:**
+  - About a minute left
+  - About {minutes} minutes left
+- **stop:** About {minutes} minutes. Any page is a good place to stop, and you can skip any question.
+- **example:** Such as {text}
+- **own:** In your own words
 - **all:** See the lessons
 - **game:**
   - **progress:** {n} of {total}
@@ -55,7 +53,7 @@ The words are in `packages/content/src/learn`. This page is made from them by `p
   - **next:** Next thing
   - **needs:** Pick a pile first.
   - **last:** Look at the piles
-  - **skip:** Skip the practice
+  - **skip:** Skip
   - **again:** Do it again
   - **empty:** Nothing
 - **ending:**
