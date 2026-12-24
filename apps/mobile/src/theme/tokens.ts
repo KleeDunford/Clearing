@@ -124,8 +124,8 @@ export const size = {
   margin: 22,
   /** The widest line of reading. */
   page: 640,
-  /** A page in two columns. */
-  wide: 960,
+  /** A page beside the menu, in one column or two. Lines of reading in it stop at `page`. */
+  wide: 840,
   /** From `from.wide` on, buttons and controls stop growing here. */
   control: 360,
   /** The tabs down the left side. */

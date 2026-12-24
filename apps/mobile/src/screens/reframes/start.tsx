@@ -31,6 +31,7 @@ export function Start({
       title={reframeWords.title}
       lede={reframeWords.lede}
       back={onBack}
+      sheet
       footer={<Button label={kitWords.next} onPress={onNext} />}
     >
       <Sections>

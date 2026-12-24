@@ -25,8 +25,7 @@ const ONE_COLUMN = 4;
  * Ruled rows that open something have <Lines>, which is a list already.
  *
  * `columns` deals them out over two on a wide screen: the first half down the left, the rest down
- * the right. It is still one list, with one count. Up to four stay in one column, no wider than a
- * page. Give the <Screen> `wide` too.
+ * the right. It is still one list, with one count. Up to four stay in one column.
  */
 export function List({
   children,
@@ -74,5 +73,5 @@ export function List({
 const styles = StyleSheet.create({
   columns: { flexDirection: "row", alignItems: "flex-start", gap: gap.section },
   column: { flex: 1, minWidth: 0 },
-  one: { width: "100%", maxWidth: size.page },
+  one: { width: "100%", maxWidth: size.wide },
 });

@@ -13,6 +13,7 @@ import { tap } from "@/services/haptics";
 import { gap, radius, size, type, useRoom, useTheme } from "@/theme";
 import { Glass, GLASS_SHAPE, levelAt } from "./art/glass";
 import { hearOnce } from "./focus";
+import { useInSight } from "./foot";
 import { Icon } from "./icon";
 import { spoken } from "./spoken";
 import { isDoubleTap, useShownAt } from "./steady";
@@ -139,6 +140,7 @@ function OneGlass({ value, onChange, label, low, high, height, seed, column }: O
   const { color, textScale } = useTheme();
   const [focused, setFocused] = useState(false);
   const shownAt = useShownAt();
+  useInSight();
   const glass = useRef<ViewInstance>(null);
   const typed = useRef({ one: false, at: 0 });
   const ends = kitWords.glass.ends(low, high);
@@ -175,6 +177,8 @@ function OneGlass({ value, onChange, label, low, high, height, seed, column }: O
     setFocused(true);
   };
 
+  // Two short lines, as large as the glass has room for.
+  const letters = Math.max(16, Math.min(16 * textScale, height * 0.115));
   const button = (by: 1 | -1) => (
     <StepButton
       by={by}
@@ -235,6 +239,19 @@ function OneGlass({ value, onChange, label, low, high, height, seed, column }: O
         <View style={styles.still}>
           <Glass level={value} height={height} seed={seed} />
         </View>
+        {/* In the glass itself, so that it is seen with it on every screen. */}
+        {value === null && column > NARROW ? (
+          <View style={styles.hint}>
+            <T
+              as="small"
+              tone="inkSoft"
+              center
+              style={{ fontSize: letters, lineHeight: letters * 1.4, maxWidth: letters * 5 }}
+            >
+              {kitWords.glass.hint}
+            </T>
+          </View>
+        ) : null}
       </View>
       <View style={styles.steps} aria-hidden>
         {button(-1)}
@@ -249,12 +266,6 @@ function OneGlass({ value, onChange, label, low, high, height, seed, column }: O
         </View>
         {button(1)}
       </View>
-      {/* Its room stays when the words go, so that nothing under the glass moves. */}
-      {column > NARROW ? (
-        <T as="small" tone="inkSoft" center aria-hidden>
-          {value === null ? kitWords.glass.hint : " "}
-        </T>
-      ) : null}
     </View>
   );
 }
@@ -322,6 +333,14 @@ const styles = StyleSheet.create({
   one: { alignItems: "center", gap: UNDER },
   glass: { alignItems: "center", justifyContent: "center", borderRadius: radius.field },
   still: { pointerEvents: "none" },
+  // Over the dashed line, which is half-way up.
+  hint: {
+    position: "absolute",
+    top: "11%",
+    height: "39%",
+    justifyContent: "center",
+    pointerEvents: "none",
+  },
   web: { cursor: "pointer", touchAction: "none", userSelect: "none" } as object,
   steps: {
     flexDirection: "row",

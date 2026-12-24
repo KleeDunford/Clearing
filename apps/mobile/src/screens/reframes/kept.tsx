@@ -31,6 +31,7 @@ export function Kept({
     <Screen
       title={words.title}
       back={onBack}
+      sheet
       footer={
         <>
           <Button label={words.done} onPress={onDone} />
@@ -72,6 +73,7 @@ export function WriteSentence({
       title={words.title}
       lede={words.help}
       back={onBack}
+      sheet
       footer={
         <Button label={words.save} onPress={save} needs={!value.sentence.trim() && words.missing} />
       }
@@ -105,7 +107,7 @@ export function InNotebook({ value, onDone }: { value: Sentence; onDone: () => v
   const words = reframeWords.written;
   const item = value.item.trim();
   return (
-    <Screen title={words.title} footer={<Button label={words.done} onPress={onDone} />}>
+    <Screen title={words.title} sheet footer={<Button label={words.done} onPress={onDone} />}>
       <Taped style={styles.note}>
         <Written>{`“${value.sentence.trim()}”`}</Written>
         {item ? (

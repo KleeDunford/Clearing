@@ -126,6 +126,7 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
         return (
           <Screen
             back={goBack}
+            sheet
             footer={
               <>
                 {saysKeep ? (
@@ -179,6 +180,7 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
           <Screen
             title={title}
             back={goBack}
+            sheet
             footer={
               <>
                 {atHome ? (

@@ -44,6 +44,7 @@ export function Helped({
       title={words.title}
       lede={words.body}
       back={onBack}
+      sheet
       footer={
         <>
           {canKeep ? (

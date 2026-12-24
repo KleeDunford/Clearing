@@ -20,5 +20,5 @@ it("makes drawings smaller for large words and small phones, and never takes one
 
 it("makes them half as large again on a wide page, and leaves a low one its words", async () => {
   expect(await on(820, 1180)).toEqual({ page: 285, spot: 168, card: 108, row: 84 });
-  expect((await on(1280, 800)).page).toBe(224);
+  expect(await on(1280, 800)).toMatchObject({ page: 224, spot: 116 });
 });

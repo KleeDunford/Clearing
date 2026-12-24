@@ -31,7 +31,7 @@ export function TwoSided({ onBack }: { onBack: () => void }) {
   };
   const some = sides.keep.length + sides.letGo.length > 0;
   return (
-    <Screen title={words.title} lede={words.help} back={onBack}>
+    <Screen title={words.title} lede={words.help} back={onBack} sheet>
       <View style={wide ? styles.wide : styles.narrow}>
         {SIDES.map((side) => (
           <SideList

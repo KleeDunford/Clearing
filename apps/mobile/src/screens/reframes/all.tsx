@@ -39,7 +39,7 @@ export function AllThoughts({
   const helped = reframesThatHelped(data).flatMap(({ id }) => cardById(id) ?? []);
   const reasons = [...BELIEFS, null];
   return (
-    <Screen title={reframeWords.allTitle} back={onBack}>
+    <Screen title={reframeWords.allTitle} back={onBack} sheet>
       <Sections>
         <Section title={reframeWords.ownTitle}>
           {own.length ? (

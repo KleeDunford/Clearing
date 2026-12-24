@@ -1,10 +1,12 @@
 import { kitWords } from "@clearing/content/kit";
 import { useIsFocused, useNavigation } from "expo-router";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Platform, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
+import { useWide } from "@/theme";
 import { PAGE_WAIT, setPageTitle } from "./focus";
 import { OnTab } from "./help-link";
+import { MenuContext, PageMenu, useHasMenu } from "./menu";
 import { forgetPress, hasActed, PlaceContext, usePlace } from "./place";
 
 /**
@@ -15,6 +17,7 @@ import { forgetPress, hasActed, PlaceContext, usePlace } from "./place";
  * - The browser's tab and history get the page's name: what its <Screen> gives as `pageTitle`, or
  *   else `name`, or else its title.
  * - People can jump to it, past the tabs, and a page behind another one can't be read or reached.
+ * - On a wide window the menu stays beside a page that isn't a step of something.
  */
 export function Page({
   name,
@@ -62,17 +65,32 @@ export function Page({
     );
   }, [here, name, place]);
 
-  const page = (
-    <PlaceContext value={place}>
-      <OnTab value={tab}>{children}</OnTab>
-    </PlaceContext>
-  );
-  if (Platform.OS !== "web") return page;
+  const hasMenu = useHasMenu() && !tab;
+  const { desk } = useWide();
+  const [wanted, setWanted] = useState(false);
+  const menu = hasMenu && wanted;
+  const web = Platform.OS === "web";
   return (
     // What is behind stays laid out, so it is where they left it. Browsers that don't know
     // `inert`, which the tabs rely on, would still read it out.
-    <View role="main" style={{ flex: 1, visibility: here ? "visible" : "hidden" } as object}>
-      {page}
+    <View
+      style={[
+        styles.page,
+        menu && desk && styles.row,
+        web && ({ visibility: here ? "visible" : "hidden" } as object),
+      ]}
+    >
+      {menu && desk ? <PageMenu key="side" /> : null}
+      <View role={web ? "main" : undefined} style={styles.page} key="page">
+        <PlaceContext value={place}>
+          <MenuContext value={hasMenu ? setWanted : null}>
+            <OnTab value={tab}>{children}</OnTab>
+          </MenuContext>
+        </PlaceContext>
+      </View>
+      {menu && !desk ? <PageMenu key="foot" /> : null}
     </View>
   );
 }
+
+const styles = StyleSheet.create({ page: { flex: 1 }, row: { flexDirection: "row" } });

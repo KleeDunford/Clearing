@@ -171,7 +171,7 @@ const ABOVE = 10;
 const BELOW = 4;
 
 const styles = StyleSheet.create({
-  wrap: { gap: gap.under },
+  wrap: { gap: gap.under, maxWidth: size.page },
   // A number has no use for the whole width.
   short: { width: 200, maxWidth: "100%" },
   input: {

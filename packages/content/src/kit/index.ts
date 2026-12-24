@@ -35,7 +35,7 @@ export const kitWords = {
     `${picked}. ${off.length === 1 ? `${off[0]} is off.` : "The others are off."}`,
   /** The glass that says how something feels. */
   glass: {
-    /** Under it, until it is touched. */
+    /** In it, until it is touched. */
     hint: "Tap the glass",
     /** For screen readers. `end` is the word for the bottom or the top, at 0 and at 10. */
     none: "Not answered yet",
@@ -51,7 +51,7 @@ export const kitWords = {
   /** What a browser shows in its tab and keeps in its history. */
   pageTitle: (page: string) => (page && page !== APP ? `${page} · ${APP}` : APP),
   /** Pages whose own title holds the person's words, which stay out of the browser's history. */
-  pages: { room: "A room", maybe: "Maybe box", thought: "Stuck on one thing" },
+  pages: { room: "A room", maybe: "Maybe box", thought: "I’m stuck on one thing" },
   /** The five tabs together, as a place to jump to. */
   mainPages: "Main pages",
   help: "Help",
@@ -60,7 +60,7 @@ export const kitWords = {
     learn: "Learn",
     rooms: "Rooms",
     notebook: "Notebook",
-    glade: "Clearing",
+    glade: "Woods",
   },
   /** In Settings, and at the top of the welcome's pages. */
   textSize: {
