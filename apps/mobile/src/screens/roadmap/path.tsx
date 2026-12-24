@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import Svg, { Line } from "react-native-svg";
-import { Button, Card, Icon, List, Mover, T, useReveal } from "@/components";
+import { Button, Card, Icon, List, Mover, spoken, T, useReveal } from "@/components";
 import { Enter } from "@/components/motion";
 import { Tap } from "@/components/pressable";
 import { useChanged } from "@/components/steady";
@@ -127,6 +127,7 @@ function Habit({
   const head = (
     <Tap
       onPress={() => onOpen(!open)}
+      accessibilityLabel={spoken(over, title, why)}
       accessibilityState={{ expanded: open }}
       aria-expanded={open}
       style={styles.head}

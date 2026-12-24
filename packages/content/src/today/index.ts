@@ -352,8 +352,8 @@ export const today = {
   /** The rest of a welcome they stopped, and the short questions of the second and third day. */
   questions: {
     setup: {
-      title: "Finish the first questions",
-      detail: "Your answers are kept.",
+      title: "The first questions",
+      detail: "A few minutes. You can skip any of them.",
       button: "Continue",
     },
     habits: {

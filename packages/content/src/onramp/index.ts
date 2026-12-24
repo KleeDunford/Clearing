@@ -217,7 +217,7 @@ export const onramp = {
 
   roadmap: {
     title: "Your five habits",
-    body: "One at a time. This is the one to start with.",
+    body: "One at a time, starting with the first.",
     /** When it is opened again later. `building` is false once all five feel settled. */
     again: (building: boolean) =>
       building
