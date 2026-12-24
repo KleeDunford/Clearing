@@ -17,7 +17,7 @@ export const wordsDraft = (date: DateKey) => `day:${date}`;
 
 /**
  * Their own words of one day, to change, however long ago it was. What came in and went out isn't
- * here: on a day that has closed it stays the way it was.
+ * here: on a day that has closed it stays the way it was. In the order of the day's page.
  */
 export function ChangeWords({ date, onLeave }: { date: DateKey; onLeave: () => void }) {
   const today = useToday();
@@ -41,12 +41,27 @@ export function ChangeWords({ date, onLeave }: { date: DateKey; onLeave: () => v
       onSave={save}
       onLeave={onLeave}
     >
-      <Field
-        multiline
-        label={history.wrote}
-        value={value.learned}
-        onChangeText={(learned) => setValue({ ...value, learned })}
-      />
+      {before.learned ? (
+        <Field
+          multiline
+          label={history.wrote}
+          value={value.learned}
+          onChangeText={(learned) => setValue({ ...value, learned })}
+        />
+      ) : null}
+      {Object.entries(before.notes).flatMap(([id, said]) =>
+        (["hardest", "easier"] as const).map((which) =>
+          said[which] ? (
+            <Field
+              key={`${id}:${which}`}
+              multiline
+              label={words[which]}
+              value={value.notes[id]?.[which] ?? ""}
+              onChangeText={(text) => setNote(id, which, text)}
+            />
+          ) : null,
+        ),
+      )}
       {before.reframe ? (
         <>
           <Field
@@ -65,19 +80,6 @@ export function ChangeWords({ date, onLeave }: { date: DateKey; onLeave: () => v
           ) : null}
         </>
       ) : null}
-      {Object.entries(before.notes).flatMap(([id, said]) =>
-        (["hardest", "easier"] as const).map((which) =>
-          said[which] ? (
-            <Field
-              key={`${id}:${which}`}
-              multiline
-              label={words[which]}
-              value={value.notes[id]?.[which] ?? ""}
-              onChangeText={(text) => setNote(id, which, text)}
-            />
-          ) : null,
-        ),
-      )}
     </FormPage>
   );
 }
