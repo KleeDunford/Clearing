@@ -5,7 +5,7 @@ export const me9: CourseDay = {
   audience: "me",
   number: 9,
   title: "Getting support",
-  summary: "Ask for the kind of help you’d welcome, and turn down the other kind.",
+  summary: "Ask for the kind of help you’d welcome.",
   minutes: 6,
   closing: "You get to say what kind of help you’d welcome.",
   required: false,

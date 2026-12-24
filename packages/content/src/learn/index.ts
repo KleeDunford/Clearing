@@ -63,7 +63,7 @@ export const learnWords = {
   /** What is still to come. */
   list: {
     title: "More lessons",
-    detail: "They’re all open, and one a day is plenty.",
+    detail: "All open. One a day is plenty.",
     /** At the end of a lesson's row, where there is something to say. */
     status: {
       done: "",

@@ -109,11 +109,11 @@ export const me3: CourseDay = {
         },
         {
           type: "text",
-          text: "It hurts when that happens. Those things were hers to decide about, and nobody else’s.",
+          text: "It hurts when that happens. Those things were hers to decide about.",
         },
         {
           type: "text",
-          text: "If it has happened to you, these are here for you, today or later.",
+          text: "If it happened to you, these may help.",
         },
         {
           type: "tool",

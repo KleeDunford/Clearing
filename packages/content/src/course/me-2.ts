@@ -6,7 +6,7 @@ export const me2: CourseDay = {
   audience: "me",
   number: 2,
   title: "What the room is for",
-  summary: "Name what you want the room for, and pick the room to start with.",
+  summary: "Say what you’d like a room for.",
   minutes: 6,
   closing: "You started with what you want the room for.",
   required: false,

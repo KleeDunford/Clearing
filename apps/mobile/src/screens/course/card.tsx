@@ -147,14 +147,19 @@ function Links({
   links: readonly Block<"tool">[];
   onTool: (route: ToolRoute) => void;
 }) {
-  return links.map(({ route, label }) =>
-    route === "/help" ? (
-      <HelpLink key={route} label={label} />
-    ) : (
-      <Lines key={route}>
-        <Line title={label} spot={DRAWINGS[route]} onPress={() => onTool(route)} />
-      </Lines>
-    ),
+  const help = links.find(({ route }) => route === "/help");
+  const pages = links.filter((link) => link !== help);
+  return (
+    <>
+      {pages.length ? (
+        <Lines>
+          {pages.map(({ route, label }) => (
+            <Line key={route} title={label} spot={DRAWINGS[route]} onPress={() => onTool(route)} />
+          ))}
+        </Lines>
+      ) : null}
+      {help ? <HelpLink label={help.label} /> : null}
+    </>
   );
 }
 

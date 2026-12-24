@@ -14,9 +14,9 @@ import { RoomPick } from "./room-pick";
 
 type PickBlock = Block<"pick">;
 
-/** Short answers sit beside each other. Sentences get a line each. */
+/** Short answers sit beside each other. Sentences get a line each, and so do two lines of words. */
 export const asPills = (block: PickBlock) =>
-  block.options.every((o) => o.label.length <= 26 && (block.many || !o.reply));
+  block.options.every((o) => o.label.length <= 26 && !o.detail && (block.many || !o.reply));
 
 export interface PickProps {
   block: PickBlock;

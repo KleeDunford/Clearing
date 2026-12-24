@@ -60,8 +60,9 @@ function heightOf(block: CardBlock, width: number): number {
       return 340;
     case "twoSides":
       return 2 * (26 + WRITING) + 28 + (block.help ? 44 : 0);
+    // The question, the thing on the table, the piles, two lines about it, and a second button.
     case "sortGame":
-      return 480;
+      return lines(block.prompt, width) * 28 + 172 + (block.piles.length > 3 ? 162 : 104) + 72 + 64;
     case "tool":
       return block.route === "/help" ? 64 : 88;
   }
