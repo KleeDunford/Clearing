@@ -1,6 +1,6 @@
 /** The word rules in docs/build/BRIEF.md §3, checked on every string in the practice tools. */
-import { BELIEFS, howItWent, SORT_LADDER } from "@clearing/core";
-import type { Place, SortPile, SortSession } from "@clearing/core";
+import { BELIEFS, howItWent, SORT_LADDER, UNTIL_I_STOP } from "@clearing/core";
+import type { Place, SortCategory, SortSession } from "@clearing/core";
 import * as maybe from "../maybe";
 import * as notebook from "../notebook";
 import * as reframes from "../reframes";
@@ -9,6 +9,18 @@ import * as pause from ".";
 
 const TODAY = "2027-01-05";
 const LATER = "2027-02-04";
+
+const LEAVES: sort.Leaves[] = [
+  { from: "sort", what: "jars and lids", name: "Kitchen shelf" },
+  { from: "sort", what: "One dress", name: "Closet" },
+  { from: "sort", what: "", name: "Kitchen drawer" },
+  { from: "sort", what: "", name: "" },
+  { from: "maybeBox", what: "", name: "From beside the bed" },
+  { from: "maybeBox", what: "", name: "Travel books" },
+  { from: "maybeBox", what: "", name: "" },
+  { from: "pause", what: "", name: "", makesRoomFor: "Chair 15" },
+  { from: "pause", what: "A stool", name: "" },
+];
 
 /** What each function says, for every way it can go. */
 const said: unknown[] = [
@@ -66,33 +78,67 @@ const said: unknown[] = [
       [3, null, null],
     ] as const
   ).flatMap(([predicted, peak, end]) =>
-    ([["letGo"], ["maybe"], ["keep"], []] as const).flatMap((piles) =>
-      [true, false].map((early) =>
+    [true, false].flatMap((rest) =>
+      [true, false].map((plan) =>
         sort.sortFinish(
           {
+            area: "Hall shelf",
             predicted,
             peak,
             end,
-            stoppedEarly: early,
-            letGoPlan: early ? { way: "donate", when: LATER, done: false } : null,
-            maybeBoxId: early ? "b" : null,
+            letGoPlan: plan ? { way: "donate", when: LATER, done: false } : null,
+            maybeBoxId: plan ? null : "b",
           },
-          piles,
           TODAY,
-          early,
+          { rest, boxOn: plan ? undefined : LATER },
         ),
       ),
     ),
   ),
+  ...LEAVES.flatMap((it) =>
+    ([null, "donate", "return"] as const).flatMap((way) => {
+      const plan = { way, when: TODAY, done: false };
+      return [
+        sort.leavingWords.listed(it),
+        sort.leavingWords.ask({ ...it, plan }),
+        sort.leavingWords.goingOut({ ...it, plan }, TODAY),
+        sort.leavingWords.goingOut({ ...it, plan: { ...plan, backBy: "2027-01-06" } }, TODAY),
+        sort.leavingWords.goingOut({ ...it, plan: { ...plan, backBy: TODAY } }, TODAY),
+        sort.leavingWords.goingOut(
+          { ...it, plan: { ...plan, when: LATER, backBy: "2027-01-06" } },
+          TODAY,
+        ),
+      ];
+    }),
+  ),
+  [true, false].flatMap((many) => [
+    sort.leavingWords.answers(many),
+    sort.leavingWords.said.keep(many),
+  ]),
+  [TODAY, "2027-01-04"].map((day) => sort.leavingWords.said.gone(day, TODAY)),
+  sort.leavingWords.said.moved(LATER, TODAY),
+  sort.sortWords.plan.backBy.set(LATER),
+  sort.sortWords.plan.other.change("the dress"),
+  Object.keys(sort.categoryLabels).flatMap((category) => [
+    sort.sortTips(category as SortCategory),
+    sort.sortReasons(category as SortCategory),
+  ]),
+  ["", "Workbench"].flatMap((name) => [
+    sort.resumeTitle({ trail: ["area"] }, name),
+    maybe.maybeWords.ask(name),
+  ]),
+  maybe.maybeWords.form.beforeLetter("2027-01-29"),
   [0, 1, 12].map(sort.sortWords.sorting.timeSpoken),
   [1, 12].map(sort.sortWords.sorting.timeReached.title),
-  sort.sortWords.area.size(10, "mixed"),
-  ["Workbench", ""].map((name) => sort.sortWords.guess.over(name, 2)),
+  [10, UNTIL_I_STOP].flatMap((minutes) => [
+    sort.sortWords.area.size(minutes, "mixed"),
+    ["Workbench", ""].map((name) => sort.sortWords.guess.over(name, minutes)),
+    sort.sortWords.resume.carryOnFor(minutes),
+  ]),
   [0, 1, 12].map((minutes) => [
     sort.startedWords.line({ minutes }),
     sort.startedWords.soFar({ minutes }),
   ]),
-  sort.sortWords.resume.carryOnFor(2),
   sort.sortWords.area.changeSize("10 minutes"),
   ["old towels", ""].map((what) => sort.pileWords.out({ what, from: "the hall" })),
   sort.pileWords.some(""),
@@ -110,6 +156,9 @@ const said: unknown[] = [
         letGoPlan: { way: "putOut", when: LATER, done: false } as const,
       };
       return [
+        maybe.maybeFinish({ ...box, tookOut: true }, LATER),
+        maybe.maybeFinish({ ...box, tookOut: true, letGoPlan: null }, LATER),
+        maybe.maybeDecidedLine({ ...box, tookOut: true }),
         maybe.maybeFinish(box, LATER),
         maybe.maybeFinish({ ...box, letGoPlan: null }, LATER),
         maybe.maybeDecidedLine(box),
@@ -231,23 +280,94 @@ test("what stands over the choices says back what they said, and leans no way", 
   });
 });
 
-test("a session ends the same way whatever was kept, and claims only what was set up", () => {
-  const session = { predicted: 5, peak: 4, end: 2, stoppedEarly: false } as const;
+test("a session ends the same way whatever was kept, with one line and no sum of the numbers", () => {
+  const bare = { area: "Closet", predicted: null, peak: null, end: null } as const;
+  const finish = (patch: object, more: object = {}) =>
+    sort.sortFinish({ ...bare, letGoPlan: null, maybeBoxId: null, ...patch }, TODAY, more);
   const plan = { way: "donate", when: "2027-01-06", done: false } as const;
-  const finish = (
-    piles: readonly SortPile[],
-    letGoPlan: SortSession["letGoPlan"],
-    maybeBoxId: string | null,
-  ) => sort.sortFinish({ ...session, letGoPlan, maybeBoxId }, piles, TODAY);
-  const kept = finish(["keep"], null, null);
-  const went = finish(["keep", "letGo"], plan, null);
-  expect(went.title).toBe(kept.title);
-  expect(went.body.slice(0, 2)).toEqual(kept.body.slice(0, 2));
-  expect(went.body).toHaveLength(kept.body.length);
-  expect(went.body[2]).toBe("The let-go pile: to donate, tomorrow.");
-  // They said there was a Maybe pile and finished there: no box was saved, so none is promised.
-  expect(finish(["maybe"], null, null).body.join(" ")).not.toContain("Maybe box");
-  expect(finish(["maybe"], null, "b").body.join(" ")).toContain("Maybe box");
+  const rated = { predicted: 5, peak: 4, end: 2 } as const;
+  expect(finish({ ...rated, letGoPlan: plan })).toEqual(finish(rated));
+  expect(finish(rated)).toEqual({
+    title: "That’s this one done",
+    line: "It got easier before you stopped.",
+    offerHelp: false,
+  });
+  // Nothing said about how it was: what they planned, and nothing they didn't.
+  expect(finish({}).line).toBe("");
+  expect(finish({ letGoPlan: plan, letGoWhat: "Jars and lids" }).line).toBe(
+    "The jars and lids go out tomorrow.",
+  );
+  expect(finish({ letGoPlan: plan, letGoWhat: "a lamp" }).line).toBe("The lamp goes out tomorrow.");
+  expect(finish({}, { boxOn: LATER }).line).toBe(
+    "Your Maybe box comes up on Thursday, February 4.",
+  );
+  expect(finish({}, { rest: true }).title).toBe("That’s enough for today");
+  // Nothing here has a number in it.
+  const lines = [
+    [9, 2],
+    [9, 6],
+    [5, 5],
+    [6, 6],
+    [5, 7],
+    [3, 0],
+    [0, 0],
+    [4, null],
+  ].map(([peak, end]) => finish({ predicted: 4, peak, end }).line);
+  expect(lines.filter((line) => /\d/.test(line))).toEqual([]);
+  // Zero to zero is not a lot of anything, and a high one that stayed is not called easier.
+  expect(finish({ predicted: 6, peak: 6, end: 6 }).line).toContain("still there when you stopped");
+  expect(finish({ predicted: 0, peak: 0, end: 0 }).line).toBe("");
+  expect(finish({ predicted: 9, peak: 9, end: 8 }).offerHelp).toBe(true);
+});
+
+test("a question about what leaves is one a person would ask", () => {
+  const ask = (it: Partial<sort.Leaves>) =>
+    sort.leavingWords.ask({ from: "sort", what: "", name: "", plan: { way: null }, ...it }).title;
+  expect(ask({ what: "Jars and lids" })).toBe("Are the jars and lids gone?");
+  expect(ask({ what: "3 bags of clothes" })).toBe("Are the 3 bags of clothes gone?");
+  expect(ask({ what: "A lamp" })).toBe("Is the lamp gone?");
+  expect(ask({ name: "Kitchen drawer" })).toBe("Are the things from the kitchen drawer gone?");
+  expect(ask({ name: "Under the bed" })).toBe("Are the things from under the bed gone?");
+  expect(ask({})).toBe("Is the let-go pile gone?");
+  expect(ask({ from: "maybeBox", name: "From beside the bed" })).toBe(
+    "Is your Maybe box from beside the bed gone?",
+  );
+  expect(ask({ from: "maybeBox", name: "Travel books" })).toBe(
+    "Is your Maybe box “Travel books” gone?",
+  );
+  expect(maybe.maybeWords.ask("From beside the bed").title).toBe(
+    "Your Maybe box, from beside the bed. Did you need anything in it?",
+  );
+});
+
+test("on its day it goes out, with the way it goes, and the last day to return it", () => {
+  const plan = { way: "return", when: TODAY, done: false } as const;
+  const dress = { from: "sort", what: "Two dresses", name: "" } as const;
+  const said = (patch: object) =>
+    sort.leavingWords.goingOut({ ...dress, plan: { ...plan, ...patch } }, TODAY);
+  expect(said({ way: "donate" })).toEqual({
+    title: "Going out today: the two dresses",
+    detail: "To donate.",
+  });
+  expect(said({ backBy: "2027-01-06" }).detail).toBe(
+    "Back to the store. Tomorrow is the last day.",
+  );
+  expect(said({ when: LATER, backBy: "2027-01-06" })).toEqual({
+    title: "Tomorrow is the last day to return the two dresses",
+    detail: "Send them back, or take them to the store.",
+  });
+});
+
+test("the reasons and the tips know what kind of thing it is", () => {
+  const labels = (kind: SortCategory) => sort.sortReasons(kind).map((r) => r.label);
+  expect(labels("newThings")[0]).toBe("I paid for it");
+  expect(labels("papers")).not.toContain("I could fix it");
+  for (const kind of ["mixed", "clothes", "papers", "newThings"] as const)
+    expect(labels(kind).at(-1)).toBe("It isn’t mine");
+  const first = (["mixed", "clothes", "papers", "newThings"] as const).map(
+    (k) => sort.sortTips(k)[0],
+  );
+  expect(new Set(first).size).toBe(4);
 });
 
 test("a small step down from a very hard one is not called calm, and a rise is not hidden", () => {

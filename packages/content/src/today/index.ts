@@ -12,11 +12,11 @@ import type {
   SafetyStepNow,
   TodayAction,
   TodayMood,
-  WayOut,
 } from "@clearing/core";
 import { learnWords } from "../learn";
 import { noNameAt, waitingWords } from "../pause";
-import { pileWords, placeName, startedWords, wayPhrase } from "../sort";
+import { maybeWords } from "../maybe";
+import { leavingWords, placeName, startedWords } from "../sort";
 
 type Lines = [string, ...string[]];
 interface ActionWords {
@@ -41,15 +41,6 @@ interface About {
 }
 
 /** For a pile nobody named. */
-const wayOut: Record<WayOut, string> = {
-  donate: "It was going to be donated.",
-  giveTo: "It was going to someone else.",
-  putOut: "It was going out for free, online or with a sign.",
-  recycle: "It was going in the recycling.",
-  bin: "It was going in the trash.",
-  sell: "It was going to be sold.",
-  return: "It was going back.",
-};
 
 /** What each one is working toward, and never what is wrong. The urgent ones are in core's `URGENT`. */
 const safeWay: Partial<Record<SafetyItem, string>> = {
@@ -181,30 +172,13 @@ export const today = {
       }
       case "maybe":
         return {
-          label: action.item ? "Your Maybe box" : undefined,
-          title: action.item
-            ? `Did you need anything from “${action.item}”?`
-            : "Did you need anything from your Maybe box?",
-          detail: "Answer before you open it.",
+          ...maybeWords.ask(action.item ?? ""),
           button: "",
         };
       case "letGo": {
-        // One thing that makes room for another. Nobody asked which way it goes.
-        if (!action.way)
-          return {
-            title: action.what ? `Has “${action.what}” left?` : "Has it left?",
-            detail: "It was going to make room for something you took home.",
-            button: "",
-          };
-        const box = action.from === "maybeBox";
-        const which = box
-          ? action.item
-          : (action.what ?? (action.item && pileWords.some(action.item)));
-        return {
-          title: box ? "Has your Maybe box left?" : "Has your let-go pile left?",
-          detail: which ? `${which}, ${wayPhrase[action.way]}.` : wayOut[action.way],
-          button: "",
-        };
+        const { from, what, item } = action;
+        const it = { from, what: what ?? "", name: item ?? "", plan: { way: action.way } };
+        return { ...leavingWords.ask(it), button: "" };
       }
       case "endedUp":
         return {
@@ -271,19 +245,6 @@ export const today = {
     yes: "Yes, I did",
     notToday: "Not today",
     said: "That’s fine. It will be here tomorrow.",
-  },
-
-  /** The answers to "has it left?", by core's `answerLeaving`. */
-  letGo: {
-    left: "It has left",
-    tomorrow: "Not today",
-    kept: "I’ll keep it",
-    /** Said once in place of the question, with a way back. */
-    said: {
-      left: "Written down: it has left.",
-      tomorrow: "That’s fine. It will be here tomorrow.",
-      kept: "It stays. You decided.",
-    },
   },
 
   /** The answers to a safety step, in place. */
