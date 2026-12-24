@@ -16,6 +16,7 @@ import {
   moveLeaving,
   startedPlaces,
   stillLeaving,
+  unanswerLeaving,
   undoLeaving,
 } from ".";
 
@@ -106,6 +107,24 @@ test("another day, and the day it really left", () => {
     const ahead = applyChanges(DATA, leftOnDay(DATA, ref, "2027-02-01", later));
     expect(leavingPlanOf(ahead, ref)).toMatchObject({ leftOn: "2027-01-09" });
   }
+});
+
+test("an answer that is taken back lets the thing wait again, on the day it had", () => {
+  const evening = at("2027-01-09T19:00:00");
+  for (const ref of [SORT, BOX]) {
+    const gone = applyChanges(DATA, answerLeaving(DATA, ref, "left", evening));
+    const again = applyChanges(gone, unanswerLeaving(gone, ref, undefined, evening));
+    expect(leavingPlanOf(again, ref)).toEqual(plan);
+    expect(asked(again, "2027-01-09T19:01:00")).toContain(ref.id);
+    // Kept: nothing is left of the plan, so it takes the one from before.
+    const kept = applyChanges(DATA, answerLeaving(DATA, ref, "kept", evening));
+    expect(unanswerLeaving(kept, ref, undefined, evening)).toEqual([]);
+    const back = applyChanges(kept, unanswerLeaving(kept, ref, plan, evening));
+    expect(leavingPlanOf(back, ref)).toEqual(plan);
+    // No answer to take back.
+    expect(unanswerLeaving(DATA, ref, undefined, evening)).toEqual([]);
+  }
+  expect(unanswerLeaving(DATA, { from: "sort", id: "gone" }, plan, evening)).toEqual([]);
 });
 
 test("which day is asked only when it can have been another one", () => {
