@@ -25,7 +25,7 @@ const asked = (data: Data, time: string) => leavingToAsk(data, at(time)).map((l)
 const SORT = { from: "sort", id: "s" } as const;
 const BOX = { from: "maybeBox", id: "b" } as const;
 
-test("nothing asks before the evening of the day, then the next day, then every third", () => {
+test("nothing asks before the evening of the day, and then it is there until they answer", () => {
   expect(asked(DATA, `${DAY}T09:35:00`)).toEqual([]);
   expect(asked(DATA, `${DAY}T18:00:00`)).toEqual(["s", "b"]);
   // The evening begins with their reminder, and it is the same day until 4 am.
@@ -33,13 +33,8 @@ test("nothing asks before the evening of the day, then the next day, then every 
   const early = applyChanges(DATA, [patchMain(DATA, "settings", { reminder }, 1)]);
   expect(asked(early, `${DAY}T17:05:00`)).toEqual(["s", "b"]);
   expect(asked(DATA, "2027-01-07T02:00:00")).toEqual(["s", "b"]);
-  const days = Array.from({ length: 30 }, (_, i) => i).filter((i) =>
-    askedSince(plan, addDays(DAY, i), false),
-  );
-  expect(days).toEqual([1, 4, 7, 10, 13, 16, 19, 22, 25, 28]);
-  // Asked afresh each time, so it isn't pushed out by newer things.
-  expect(askedSince(plan, "2027-01-07", false)).toBe(DAY);
-  expect(askedSince(plan, "2027-01-10", false)).toBe("2027-01-10");
+  const days = [0, 1, 2, 3, 30].map((i) => askedSince(plan, addDays(DAY, i), false));
+  expect(days).toEqual([null, DAY, DAY, DAY, DAY]);
 });
 
 test("each answer ends the question, for a pile and for a box, and can be taken back", () => {

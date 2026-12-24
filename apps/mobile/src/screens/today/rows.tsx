@@ -2,7 +2,7 @@ import type { TodayAction } from "@clearing/core";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { LinkRow, useReveal } from "@/components";
+import { LinkRow, T, useReveal } from "@/components";
 import { useData } from "@/data";
 import { space, useDrawing, useTheme } from "@/theme";
 import { Answers, awayFor, isAsked } from "./answers";
@@ -10,6 +10,7 @@ import type { Asked, OnAnswer } from "./answers";
 import { ActionArt } from "./art";
 import { PutAway } from "./put-away";
 import { rowWordsFor } from "./words";
+import type { RowWords } from "./words";
 
 /** One quieter thing on Today. A question opens in place. What the app offers has an X. */
 export function Row({
@@ -25,7 +26,7 @@ export function Row({
 }) {
   const data = useData();
   const size = useDrawing().row;
-  const { title, detail } = rowWordsFor(action, data);
+  const { title, detail, whole } = rowWordsFor(action, data);
   const away = awayFor(action, data);
   const row = {
     title,
@@ -37,8 +38,16 @@ export function Row({
   };
   return (
     <Ruled first={first}>
+      {/* With another step on it, it is another question, and closed. */}
       {isAsked(action) ? (
-        <Question action={action} row={row} onAnswer={onAnswer} onOpen={onOpen}>
+        <Question
+          key={detail}
+          action={action}
+          row={row}
+          whole={whole}
+          onAnswer={onAnswer}
+          onOpen={onOpen}
+        >
           {away ? <PutAway label={away.label} onPress={() => onAnswer(away)} /> : null}
         </Question>
       ) : (
@@ -73,11 +82,13 @@ export function Beside({ end, children }: { end: ReactNode; children: ReactNode 
 function Question({
   action,
   row,
+  whole,
   onAnswer,
   onOpen,
   children,
 }: {
   action: Asked;
+  whole: RowWords["whole"];
   row: { title: string; detail?: string; art: ReactNode; first: boolean; end?: ReactNode };
   onAnswer: OnAnswer;
   onOpen: (route: string) => void;
@@ -91,6 +102,7 @@ function Question({
       <Beside end={children}>
         <LinkRow
           {...row}
+          detail={(open && whole?.detail) || row.detail}
           right={open ? "chevron-up" : "chevron-down"}
           expanded={open}
           onPress={() => setOpen(!open)}
@@ -98,6 +110,7 @@ function Question({
       </Beside>
       {open && (
         <View ref={answers} style={styles.answers}>
+          {whole ? <T>{whole.text}</T> : null}
           <Answers action={action} onAnswer={onAnswer} onOpen={onOpen} />
         </View>
       )}
@@ -106,7 +119,7 @@ function Question({
 }
 
 const styles = StyleSheet.create({
-  answers: { paddingBottom: space.l },
+  answers: { paddingBottom: space.l, gap: space.m },
   beside: { flexDirection: "row", alignItems: "center" },
   row: { flex: 1 },
   end: { marginRight: -space.m },

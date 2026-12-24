@@ -126,6 +126,13 @@ const styles = StyleSheet.create({
   note: { gap: space.xs },
   link: { alignSelf: "flex-start", paddingHorizontal: 0 },
   // One line of a page with a press as tall as any other: it reaches into the space round it.
-  small: { flexDirection: "row", alignItems: "center", gap: space.s, marginVertical: -space.m + 2 },
-  words: { flex: 1 },
+  small: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.xs,
+    paddingVertical: 10,
+    marginVertical: -10,
+  },
+  words: { flexShrink: 1 },
 });

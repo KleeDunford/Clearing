@@ -5,7 +5,7 @@ import { onramp } from "@clearing/content/onramp";
 import { lessWords, patternWords } from "@clearing/content/patterns";
 import { roomWords } from "@clearing/content/rooms";
 import { safetyWords } from "@clearing/content/safety";
-import { today as words } from "@clearing/content/today";
+import { inShort, today as words } from "@clearing/content/today";
 import { safetyStepNow, safetyStepsLeft } from "@clearing/core";
 import type { Data, HelpNow, Offer, SafetyItem, TodayAction } from "@clearing/core";
 
@@ -20,7 +20,11 @@ export function wordsFor(action: TodayAction, data: Data) {
   switch (action.kind) {
     case "lesson": {
       const day = COURSE_DAYS[action.dayId];
-      return words.action(action, { lesson: day?.title, minutes: day?.minutes });
+      return words.action(action, {
+        lesson: day?.title,
+        minutes: day?.minutes,
+        about: day?.summary,
+      });
     }
     case "safety":
       return words.action(action, { step: stepFor(data, action.item) });
@@ -36,15 +40,33 @@ export function wordsFor(action: TodayAction, data: Data) {
   }
 }
 
+export interface RowWords {
+  title: string;
+  detail?: string;
+  /** Where the detail says how a step begins: once the row is open, its number and all of it. */
+  whole?: { detail: string; text: string };
+}
 /** The same on a row, which has no label over it. */
-export function rowWordsFor(action: TodayAction, data: Data): { title: string; detail?: string } {
+export function rowWordsFor(action: TodayAction, data: Data): RowWords {
   const { label, title, detail } = wordsFor(action, data);
-  // How long a lesson takes is enough here. Why this one is on the card.
-  if (action.kind === "lesson" || (action.kind === "maybe" && label))
-    return { title, detail: label };
-  if (action.kind === "lookBack" && !action.started) return { title };
-  const step = action.kind === "safety" ? stepFor(data, action.item) : null;
-  return { title, detail: step ? `${words.safety.at(step.at, step.of)}. ${step.text}` : detail };
+  switch (action.kind) {
+    // How long it takes is enough here. Why this one is on the card.
+    case "lesson":
+      return { title, detail: label };
+    case "maybe":
+      return { title, detail: label ?? detail };
+    case "lookBack":
+      return { title, detail: action.started ? detail : undefined };
+    case "safety": {
+      const step = stepFor(data, action.item);
+      if (!step) return { title, detail };
+      const at = words.safety.at(step.at, step.of);
+      const whole = { detail: at, text: step.text };
+      return { title, detail: `${at}. ${inShort(step.text)}`, whole };
+    }
+    default:
+      return { title, detail };
+  }
 }
 
 interface OfferWords {

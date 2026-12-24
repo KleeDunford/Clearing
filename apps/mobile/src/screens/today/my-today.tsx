@@ -101,6 +101,13 @@ export function MyToday() {
         </View>
       </Section>
     ) : null;
+  const lead =
+    answered ??
+    (closed ? null : (
+      <MainAction action={primary} fits={fits} onOpen={open} onAnswer={answerIn("main")} />
+    ));
+  // In two columns the rows are beside the card and "Right now", which is there when there are none.
+  const beside = wide && !!lead && !alsoHere;
   return (
     <Screen
       testID="today"
@@ -127,24 +134,11 @@ export function MyToday() {
         <NotDurable />
         <Unreadable />
         <Columns between={between}>
-          {closed && !answered ? (
-            rightNow
-          ) : (
-            <View>
-              {answered ?? (
-                <MainAction
-                  action={primary}
-                  fits={fits}
-                  onOpen={open}
-                  onAnswer={answerIn("main")}
-                />
-              )}
-            </View>
-          )}
-          <View style={{ gap: wide ? gap.section : gap.group }}>
-            {closed && !answered ? null : rightNow}
-            {alsoHere}
+          <View style={{ gap: between }}>
+            {lead}
+            {beside ? null : rightNow}
           </View>
+          {beside ? rightNow : (alsoHere ?? <View />)}
         </Columns>
         <Links />
       </View>

@@ -32,6 +32,8 @@ interface About {
   /** The title of the course day a "lesson" action opens, and how long it takes. */
   lesson?: string;
   minutes?: number;
+  /** What that lesson is about, for when there is no more to say about why it is this one. */
+  about?: string;
   /** The next small step for something unsafe, and where it is among the others. */
   step?: SafetyStepNow | null;
   /** The sentence for a "pattern", from patterns/. */
@@ -59,11 +61,9 @@ const safeWay: Partial<Record<SafetyItem, string>> = {
   alarms: "A smoke alarm that works",
 };
 
-/** "Clear the path. Boxes can stay closed." is "clear the path." after a few words. */
-const inShort = (step: string) => {
-  const [first = step] = step.split(/(?<=\.)\s/);
-  return first.charAt(0).toLowerCase() + first.slice(1);
-};
+/** "Clear the path. Boxes can stay closed." is "Clear the path." where there is one line for it. */
+export const inShort = (step: string) => step.split(/(?<=\.)\s/)[0] ?? step;
+const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 export const today = {
   hello: {
@@ -104,7 +104,7 @@ export const today = {
 
   action(
     action: TodayAction,
-    { lesson = "", minutes = 5, step, shows = "" }: About = {},
+    { lesson = "", minutes = 5, about = "", step, shows = "" }: About = {},
   ): ActionWords {
     switch (action.kind) {
       case "welcome":
@@ -128,7 +128,9 @@ export const today = {
         return {
           label: learnWords.now.open(minutes),
           title: lesson || "Your next lesson",
-          detail: learnWords.why(action.reason) || "You’re part of the way through.",
+          detail: action.started
+            ? "You’re part of the way through."
+            : learnWords.why(action.reason) || about,
           button: action.started ? learnWords.resume : learnWords.start,
         };
       case "lookBack":
@@ -295,7 +297,9 @@ export const today = {
     said: {
       /** With the step that comes next, which is not on the button they have just pressed. */
       did: (next: string | null) =>
-        next ? `Good. Next, when you like: ${inShort(next)}` : "Good. That was the last step.",
+        next
+          ? `Good. Next, when you like: ${lower(inShort(next))}`
+          : "Good. That was the last step.",
       fixed: "Good. Your home is safer than it was.",
     },
   },
