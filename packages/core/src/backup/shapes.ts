@@ -217,6 +217,7 @@ const SHAPES: { [C in Checked]: Check } = {
     roadmapAskedOn: optional(day),
     settled: optional(list(habit)),
     helped: optional(list(ref)),
+    patternsShown: optional(list(ref)),
     asked: optional(map(word<LaterQuestions>({ habits: true, home: true }), day)),
   }),
   // Never in a file and never sent: this check is for the app's own storage.

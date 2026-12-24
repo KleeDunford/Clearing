@@ -3,6 +3,9 @@ import {
   emptyData,
   FLOWERS,
   gladeView,
+  NOTE_DAYS,
+  put,
+  TIN,
   BLOOM_DAYS,
   journalDateFor,
   BIRD_DAYS,
@@ -15,6 +18,7 @@ import {
   VISITOR_NAMES,
   VISITORS,
 } from "@clearing/core";
+import type { Change, SortSession } from "@clearing/core";
 import {
   answerText,
   describeGlade,
@@ -102,7 +106,7 @@ test("the end of the look-back says what happened in a line", () => {
   const before = emptyData();
   const after = applyChanges(before, rewardReflection(before, "2027-01-05", now));
   expect(rewardLine(rewardSummary(before, after))).toBe(
-    "In the clearing, the spring is full, and the robin has come to drink. You have 3 new seeds.",
+    "In the clearing, the spring is full, and the robin has come to drink. The robin brought a few seeds to start with. You have 3.",
   );
   expect(rewardLine(rewardSummary(after, after))).toBe("");
   expect(rewardLine(rewardSummary(before, applyChanges(before, rewardPractice(before, now))))).toBe(
@@ -110,6 +114,8 @@ test("the end of the look-back says what happened in a line", () => {
   );
   const nothing = {
     seeds: 0,
+    seedsNow: 7,
+    welcome: false,
     springFilled: false,
     visitors: [],
     evenings: null,
@@ -119,6 +125,8 @@ test("the end of the look-back says what happened in a line", () => {
   expect(
     rewardLine({
       seeds: 1,
+      seedsNow: 16,
+      welcome: false,
       springFilled: true,
       visitors: ["heron", "robin", "fox"],
       evenings: 14,
@@ -127,13 +135,12 @@ test("the end of the look-back says what happened in a line", () => {
     }),
   ).toBe(
     "In the clearing, the spring is full, and the heron, the robin, and the fox have come to drink. " +
-      "You’ve looked back on 14 evenings, and there’s a path to the pond now, and poppies and heather have come up. " +
-      "You have 1 new seed.",
+      "You’ve looked back on 14 evenings, and there’s a path to the pond now, and poppies and heather have come up.",
   );
   expect(rewardLine({ ...nothing, parts: ["orchard"] })).toBe(
     "In the clearing, there’s a path to the orchard now.",
   );
-  expect(rewardLine({ ...nothing, seeds: 1 })).toBe("You have 1 new seed for the clearing.");
+  expect(rewardLine({ ...nothing, seeds: 1 })).toBe("You have 7 seeds for the clearing.");
   expect(rewardLine({ ...nothing, evenings: 30, flowers: ["heather"] })).toBe(
     "You’ve looked back on 30 evenings. In the clearing, heather has come up.",
   );
@@ -144,8 +151,37 @@ test("the end of the look-back says what happened in a line", () => {
   expect(describeGlade(gladeView(fed, journalDateFor(now)))).toContain("Small birds");
 });
 
+test("whatever says a number of seeds says the one the clearing shows", () => {
+  const now = new Date("2027-01-05T20:00:00").getTime();
+  const today = journalDateFor(now);
+  const sorted: Change = put("sorts", {
+    id: "s",
+    createdAt: now,
+    updatedAt: now,
+    journalDate: today,
+  } as SortSession);
+  // The welcome's small sort comes before the first look-back, and brings a seed of its own.
+  const start = applyChanges(emptyData(), [sorted]);
+  const practiced = applyChanges(start, rewardPractice(start, now));
+  expect(rewardLine(rewardSummary(start, practiced))).toBe("You have 1 seed for the clearing.");
+  expect(gladeView(practiced, today).seeds).toBe(1);
+  const looked = applyChanges(practiced, rewardReflection(practiced, today, now));
+  expect(rewardLine(rewardSummary(practiced, looked))).toMatch(
+    /The robin brought a few seeds to start with\. You have 4\.$/,
+  );
+  expect(gladeView(looked, today).seeds).toBe(4);
+  expect(glade.seeds.have(4)).toBe("You have 4 seeds.");
+});
+
+test("the way to a story says it is for reading", () => {
+  expect(glade.visitors.read({ visitorId: "robin" })).toBe("Read the robin’s story");
+  expect(glade.visitors.read({ visitorId: "heron", line: 2 })).toBe("Read what the heron says");
+});
+
 test("the numbers in the words match the rules", () => {
   expect(BLOOM_DAYS).toBe(14); // "about two weeks"
   expect(BIRD_DAYS).toBe(7); // "about a week"
+  expect(NOTE_DAYS).toBe(7); // "A note will come in about a week"
+  expect(glade.seeds.more.lines[1]).toContain(` ${TIN} at most`);
   expect([THINGS, PARTS, FLOWERS].map((x) => x.length)).toEqual([8, 4, 4]);
 });

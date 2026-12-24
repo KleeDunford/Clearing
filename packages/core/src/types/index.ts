@@ -95,6 +95,8 @@ export interface Profile extends Stamped {
   settled?: HabitKey[];
   /** Thoughts they said help, outside a Pause or a Sort: "<journalDate>:<reframe id>", oldest first. */
   helped?: string[];
+  /** Patterns they have been shown, by a short name of ours ("place", "feeling-lonely"): those stay. */
+  patternsShown?: string[];
   /** The short questions left for the second and third day: when each was answered or put away. */
   asked?: Partial<Record<LaterQuestions, DateKey>>;
 }

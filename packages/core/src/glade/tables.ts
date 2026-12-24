@@ -83,3 +83,5 @@ export const OFFER_CHANCE = 0.3;
 export const OFFER_REST_DAYS = 5;
 /** Days before a thing that was offered, asked for or passed on comes up again. */
 export const THING_REST_DAYS = 30;
+/** Days until a thank-you note comes: they write it once they've had the thing a while. */
+export const NOTE_DAYS = 7;
