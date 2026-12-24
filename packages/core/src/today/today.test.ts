@@ -96,6 +96,7 @@ const waiting = (id: string, waitUntil: string) =>
     outcome: "waiting",
     waitUntil,
     waitResult: null,
+    ...{ homeSpot: "", messageToSelf: "" },
   } as PauseRecord);
 /** In a browser, where no reminder is offered. */
 const planFor = (d: Data, iso: string) => todayPlan(d, at(iso), days, { browser: true });
@@ -1004,6 +1005,23 @@ test("a thing left for later today comes up in the evening, with what they said 
     mayBeGone: true,
   });
   expect(said({ item: "", place: "shop", price: 89 }, true)).toEqual({ ...door, item: null });
+  // The note they wrote for this day, and that they'd have to borrow. Not where others may read it.
+  const own = {
+    place: "shop",
+    messageToSelf: " there WILL be another sale ",
+    answers: { canPay: "no" },
+  } as const;
+  expect(said(own)).toEqual({
+    ...door,
+    item: "Blue lamp",
+    note: "there WILL be another sale",
+    cantPay: true,
+  });
+  expect(said(own, true)).toEqual({ ...door, item: null });
+  expect(said({ place: "shop", answers: { canPay: "yes" } })).toEqual({
+    ...door,
+    item: "Blue lamp",
+  });
 });
 
 test("what has to leave to make room is asked about like a let-go pile", () => {

@@ -166,18 +166,19 @@ export const today = {
         };
       }
       case "waiting": {
-        const { item, place, noSpot, seenOn, price } = action;
+        const { item, place, seenOn, price, note } = action;
         // What stopped them that day is worth more than anything the app could say.
         // One without a name goes by where it was, and on which day.
         const where = `${noNameAt(place ?? null)}${seenOn ? ` on ${formatDate(seenOn)}` : ""}.`;
         const known = [
           item ? "" : where,
           price ? `It was ${priceLabel(price)}.` : "",
-          noSpot ? waitingWords.noSpot : "",
+          waitingWords.inTheWay(action),
         ];
         return {
           title: item ? `Do you still want “${item}”?` : waitingWords.ask,
-          detail: known.filter(Boolean).join(" ") || "You gave it time.",
+          // Their own note stands over it.
+          detail: known.filter(Boolean).join(" ") || (note ? "" : "You gave it time."),
           button: "",
         };
       }

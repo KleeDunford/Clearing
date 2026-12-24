@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { LinkRow, T, useReveal } from "@/components";
 import { useData } from "@/data";
+import { YourNote } from "@/screens/pause/your-note";
 import { space, useTheme } from "@/theme";
 import { Answers, awayFor, isAskedHere } from "./answers";
 import type { Asked, OnAnswer } from "./answers";
@@ -102,6 +103,7 @@ function Question({
       </Beside>
       {open && (
         <View ref={answers} style={styles.answers}>
+          {action.kind === "waiting" && action.note ? <YourNote text={action.note} /> : null}
           {whole ? <T>{whole.text}</T> : null}
           <Answers action={action} onAnswer={onAnswer} onOpen={onOpen} />
         </View>

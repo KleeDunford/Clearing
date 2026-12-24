@@ -41,6 +41,10 @@ export type Promised =
       price?: number;
       /** It is in an online store. */
       online?: boolean;
+      /** The note they wrote for this day, as they wrote it. */
+      note?: string;
+      /** They said that they'd have to borrow to pay for it. */
+      cantPay?: boolean;
       /** They said that there is no empty spot for it. */
       noSpot?: boolean;
       /** Where they saw it, it may be somebody else's by now. */

@@ -1,14 +1,18 @@
 import type { SoFar, TodayAction } from "@clearing/core";
+import { waitingWords } from "@clearing/content/pause";
 import { today as words } from "@clearing/content/today";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Card, Icon, T } from "@/components";
+import { Button, Card, Icon, More, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Enter, Settle } from "@/components/motion";
 import { useData } from "@/data";
-import { space, useDrawing, useTheme, useWide } from "@/theme";
+import { YourNote } from "@/screens/pause/your-note";
+import { space, useDrawing, useRoom, useTheme, useWide } from "@/theme";
 import { Answers, awayFor, isAsked } from "./answers";
 import type { OnAnswer } from "./answers";
 import { ActionArt } from "./art";
+import { NARROW } from "./fit";
 import type { useFits } from "./fit";
 import { PutAway } from "./put-away";
 import { stepFor, wordsFor } from "./words";
@@ -31,6 +35,8 @@ export function MainAction({
   const data = useData();
   const drawing = useDrawing();
   const { wide } = useWide();
+  const { width } = useRoom();
+  const [unfolded, setUnfolded] = useState(false);
   const { label, title, detail, button } = wordsFor(action, data);
   if (action.kind === "rest")
     return (
@@ -53,20 +59,26 @@ export function MainAction({
   const away = awayFor(action, data);
   const asked = isAsked(action);
   const soFar = action.kind === "lookBack" ? action.soFar : undefined;
-  // A safety step can be long, so it has the whole width.
-  const below = action.kind === "safety";
-  const whole = fits({ label, title, detail, quiet: asked, below });
-  const about = whole && detail ? <T tone="inkSoft">{detail}</T> : null;
+  // What they said about a thing whose day it is: their note comes first, and all of it stays.
+  const waiting = action.kind === "waiting";
+  const note = waiting ? action.note : undefined;
+  // It can be long, like a safety step, so it has the whole width.
+  const below = action.kind === "safety" || (waiting && !wide);
+  const { whole, answers } = fits({ label, note, title, detail, quiet: asked, below });
+  // With no room for it over the answers, all but the beginning of the note folds.
+  const folds = waiting && !whole && !answers;
+  const about = (whole || waiting) && detail ? <T tone="inkSoft">{detail}</T> : null;
   return (
     <Enter key={"id" in action ? action.id : action.kind}>
       <Card style={styles.card}>
+        {note ? <YourNote text={note} lines={folds && !unfolded ? 2 : undefined} /> : null}
         <View style={styles.words}>
           {label ? (
             <T as="label" tone="brand" style={away && styles.clear}>
               {label}
             </T>
           ) : null}
-          <View style={styles.top}>
+          <View style={[styles.top, waiting && below && styles.middle]}>
             <View style={styles.text}>
               {/* A long name of theirs ends in dots here. It is whole where it is kept. */}
               <T as="heading" numberOfLines={wide ? undefined : 4}>
@@ -74,12 +86,22 @@ export function MainAction({
               </T>
               {below ? null : about}
             </View>
-            <View style={away && !label && styles.under}>
-              <ActionArt action={action} size={drawing.card} />
-            </View>
+            {/* On the smallest phone the answers need the room more than the drawing does. */}
+            {folds && width < NARROW ? null : (
+              <View style={away && !label && styles.under}>
+                <ActionArt action={action} size={drawing.card} />
+              </View>
+            )}
           </View>
-          {below ? about : null}
+          {below && !folds ? about : null}
         </View>
+        {folds && (note || about) ? (
+          <View style={styles.fold}>
+            <More label={waitingWords.youSaid} onOpen={setUnfolded}>
+              {about}
+            </More>
+          </View>
+        ) : null}
         {soFar ? <DoneToday soFar={soFar} /> : null}
         {asked ? (
           <Answers lead whole={whole} action={action} onAnswer={onAnswer} onOpen={onOpen} />
@@ -131,6 +153,10 @@ const styles = StyleSheet.create({
   // The label ends before the X, and without one the drawing begins under it.
   clear: { paddingRight: 28 },
   under: { marginTop: 26 },
+  // One short line beside the drawing, with more under both.
+  middle: { alignItems: "center" },
+  // Its button brings air of its own.
+  fold: { marginVertical: -space.s },
   did: { gap: space.s },
   tick: { flexDirection: "row", alignItems: "flex-start", gap: space.s },
   corner: { position: "absolute", top: 4, right: 4 },

@@ -1,7 +1,7 @@
 /** What they said they would come back to, and whose day is here. Nothing here is ever let drop. */
 import { settingsOf } from "../data";
 import { comesUpOn, dueMaybeBoxes } from "../maybe";
-import { mayBeGone, waitingList } from "../pause/waiting";
+import { mayBeGone, saidThen, waitingList } from "../pause/waiting";
 import { goingOutToday, leavingToAsk } from "../sort/leaving";
 import type { Leaving } from "../sort/leaving";
 import { daysBetween, journalDateFor } from "../time";
@@ -74,6 +74,7 @@ function theThing(data: Data, pause: PauseRecord): Promised {
   const item = nameFor(data, pause.item);
   const place = pause.placeSkipped ? null : pause.place;
   const { discreet } = settingsOf(data);
+  const { reasons, words: note } = saidThen(pause);
   return {
     kind: "waiting",
     route: null,
@@ -83,7 +84,9 @@ function theThing(data: Data, pause: PauseRecord): Promised {
     ...(!item && !discreet ? { seenOn: pause.journalDate } : null),
     ...(pause.price && !discreet ? { price: pause.price } : null),
     ...(place === "online" ? { online: true } : null),
-    ...(pause.answers.whereLive === "no" ? { noSpot: true } : null),
+    ...(note && !discreet ? { note } : null),
+    ...(reasons.includes("cantPay") && !discreet ? { cantPay: true } : null),
+    ...(reasons.includes("noSpot") ? { noSpot: true } : null),
     ...(mayBeGone(place) ? { mayBeGone: true } : null),
   };
 }

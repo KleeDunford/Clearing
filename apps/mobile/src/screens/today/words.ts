@@ -54,11 +54,13 @@ export function rowWordsFor(action: TodayAction, data: Data): RowWords {
     // How long it takes is enough here. Why this one is on the card.
     case "lesson":
       return { title, detail: label };
-    // What it is first, and then the question about it.
-    case "waiting":
+    // What it is first, and then the question about it. What they said comes with the answers.
+    case "waiting": {
+      const whole = detail ? { text: detail } : undefined;
       return action.item
-        ? { title: `“${action.item}”`, detail: `${waitingWords.ask} ${detail}` }
+        ? { title: `“${action.item}”`, detail: waitingWords.ask, whole }
         : { title, detail };
+    }
     case "maybe":
       return label ? { title: label, detail: title } : { title, detail };
     case "lookBack":

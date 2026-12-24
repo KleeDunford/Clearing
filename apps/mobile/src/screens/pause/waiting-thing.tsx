@@ -29,7 +29,6 @@ import {
   T,
   useReveal,
   useSay,
-  Written,
 } from "@/components";
 import { Enter } from "@/components/motion";
 import { commit, store } from "@/data";
@@ -39,6 +38,7 @@ import { Lines } from "./lines";
 import { MakeRoom } from "./make-room";
 import { useSaved } from "./use-saved";
 import { WaitDay } from "./wait-day";
+import { YourNote } from "./your-note";
 
 interface ThingProps {
   pause: PauseRecord;
@@ -170,18 +170,13 @@ function Deciding({ pause, before, today }: ThingProps) {
 function Said({ pause }: { pause: PauseRecord }) {
   const { reasons, words: note } = saidThen(pause);
   const lines = reasons.map((r) => pauseWords.verdict.reasons[r]);
+  const [cantPay, noSpot] = [reasons.includes("cantPay"), reasons.includes("noSpot")];
+  const nothingElse = reasons.length === Number(cantPay) + Number(noSpot);
   return (
     <>
-      {note ? (
-        <View>
-          <T as="small" tone="inkSoft">
-            {words.yourNote}
-          </T>
-          <Written>{`“${note}”`}</Written>
-        </View>
-      ) : null}
-      {reasons.length === 1 && reasons[0] === "noSpot" ? (
-        <T>{words.noSpot}</T>
+      {note ? <YourNote text={note} /> : null}
+      {lines.length && nothingElse ? (
+        <T>{words.inTheWay({ cantPay, noSpot })}</T>
       ) : lines.length ? (
         <Group label={words.youSaid}>
           <Lines lines={lines} />

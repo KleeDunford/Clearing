@@ -412,7 +412,7 @@ it("brings a thing back this evening, not the minute after", async () => {
   await render(<WaitingScreen />);
   screen.getByText(waitingWords.dueTitle);
   // It opens on what they said themselves, and has a way to say it's gone.
-  screen.getByText(waitingWords.noSpot);
+  screen.getByText(waitingWords.inTheWay({ noSpot: true }));
   screen.getByText(waitingWords.gone);
 });
 

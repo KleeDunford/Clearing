@@ -1,3 +1,4 @@
+import { waitingWords } from "@clearing/content/pause";
 import { hopeWords } from "@clearing/content/reframes";
 import { roomWords } from "@clearing/content/rooms";
 import { safetyWords } from "@clearing/content/safety";
@@ -8,6 +9,7 @@ import { today as words } from "@clearing/content/today";
 import { DAY_MS, patchMain, profileOf, put, safetyOf } from "@clearing/core";
 import type { PauseRecord, Room, SortSession } from "@clearing/core";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { Dimensions } from "react-native";
 import { setDoubleTap } from "@/components/steady";
 import { store } from "@/data";
 import { TodayScreen } from "./index";
@@ -179,6 +181,35 @@ it("asks about a thing they are waiting on right on the card, and takes the answ
   expect(result()).toBeNull();
   await press(words.waiting.notToday);
   expect(store.getData().pauses.a!.waitUntil).toBe("2027-01-09");
+});
+
+it("begins with the note they wrote for this day, and folds on a small phone, never the answers", async () => {
+  const lamp = thing("a", "Blue lamp");
+  const messageToSelf = "There will be another sale";
+  await store.commit([
+    put("sorts", { ...pile, letGoPlan: null }),
+    put("pauses", { ...(lamp.value as PauseRecord), messageToSelf, answers: { canPay: "no" } }),
+  ]);
+  const before = Dimensions.get("window");
+  const at = async (width: number, height: number) => {
+    await act(async () => Dimensions.set({ window: { width, height, scale: 2, fontScale: 1 } }));
+    return render(<TodayScreen />);
+  };
+  const pay = waitingWords.inTheWay({ cantPay: true });
+  const large = await at(390, 844);
+  screen.getByText(`“${messageToSelf}”`);
+  screen.getByText(pay);
+  expect(screen.queryByText(waitingWords.youSaid)).toBeNull();
+  await large.unmount();
+  const small = await at(320, 460);
+  expect(screen.getByText(`“${messageToSelf}”`).props.numberOfLines).toBe(2);
+  expect(screen.queryByText(pay)).toBeNull();
+  screen.getByRole("button", { name: words.waiting.left });
+  await press(waitingWords.youSaid);
+  screen.getByText(pay);
+  expect(screen.getByText(`“${messageToSelf}”`).props.numberOfLines).toBeUndefined();
+  await small.unmount();
+  await act(async () => Dimensions.set({ window: before }));
 });
 
 it("never hides what they said they'd come back to: it says how many, and opens them there", async () => {

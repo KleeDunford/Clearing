@@ -459,9 +459,16 @@ export const waitingWords = {
   comesUp: (date: DateKey, from: number | null | undefined, today: DateKey) =>
     `Comes back ${backOn(date, from, today)}.`,
   yourNote: "Your note",
-  /** Over more than one thing they said. One alone is a sentence: "You said there's no empty …" */
+  /** Over more they said. What stood in the way is a sentence: "You said there's no empty …" */
   youSaid: "What you said",
-  noSpot: "You said there’s no empty spot for it yet.",
+  /** What stood in the way that day, when that is all they said. Empty without. */
+  inTheWay: ({ cantPay, noSpot }: { cantPay?: boolean; noSpot?: boolean }): string => {
+    const said = [
+      cantPay ? "you’d have to borrow to pay for it" : "",
+      noSpot ? "there’s no empty spot for it yet" : "",
+    ].filter(Boolean);
+    return said.length ? `You said ${said.join(", and ")}.` : "";
+  },
   ask: "Do you still want it?",
   /** The same on Today, where two of them stand side by side. */
   left: "No, leave it",

@@ -47,6 +47,7 @@ import { useOpen } from "@/screens/tools/use-open";
 import { now } from "@/services/clock";
 import { space, useRoom } from "@/theme";
 import { AnotherDay } from "./another-day";
+import { NARROW } from "./fit";
 import { offerWords, stepFor, wordsFor } from "./words";
 
 /** The white card, or the rows. What is said back stands where the question was. */
@@ -396,7 +397,7 @@ export function Answers({
   /** False where there was no room for the words of a safety step. */
   whole?: boolean;
 }) {
-  const narrow = useRoom().width < 300;
+  const narrow = useRoom().width < NARROW;
   const data = useData();
   const { answers, quiet } = answersTo(action, data);
   if (action.kind === "goingOut") return <LeavingAnswers it={action.it} onAnswer={onAnswer} />;
