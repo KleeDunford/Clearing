@@ -266,7 +266,7 @@ export const safetyWords = {
     title: TITLE,
     body: `${PLACES} Where something needs fixing, you’ll get one small step at a time, and who to call.`,
     privacy:
-      "Your answers stay on this device unless you back them up. The phone numbers are for the US.",
+      "Your answers stay on this device unless you save a copy. The phone numbers are for the US.",
     skip: "Skip any question, or stop whenever you like.",
     button: "Start",
   },

@@ -84,7 +84,7 @@ export const reframeWords = {
       keep: { label: "Keep it" },
       letGo: { label: "Let it go, on a day I pick" },
       maybe: { label: "Put it in a Maybe box" },
-      notNow: { label: "Not now" },
+      notNow: { label: "Not today" },
     },
     /** For a thing that isn't theirs. */
     notMine: {
@@ -92,7 +92,7 @@ export const reframeWords = {
       choices: {
         keep: { label: "It stays for now" },
         letGo: { label: "Give it back, on a day I pick" },
-        notNow: { label: "Not now" },
+        notNow: { label: "Not today" },
       },
     },
     missing: "Pick one first.",

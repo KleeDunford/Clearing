@@ -26,6 +26,10 @@ const NEVER: { word: RegExp; allowedIn?: string[]; why?: string }[] = [
   {
     word: /\b(colour|favourite|neighbour|centre|programme|grey|(practi|organi|recogni|reali)s(e|es|ed|ing))\b/i,
   },
+  {
+    word: /\bback(s|ed|ing)? (it|them|this|that|everything|(your|the) \w+) up\b/i,
+    why: "It is called saving a copy, as on the page that does it.",
+  },
 ];
 
 /** Phrases taken out before checking. Keep this short, with a reason for each. */

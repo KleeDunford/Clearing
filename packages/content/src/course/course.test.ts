@@ -187,6 +187,15 @@ test("whatever the app knows, a card has something on it, and a lesson ends with
     }
 });
 
+test("reminders are promised to someone who has them on, and a browser never can", () => {
+  const promises = BLOCKS.filter(({ block }) =>
+    /\bremind(s|er|ers)? you\b/.test(JSON.stringify(block)),
+  );
+  expect(promises.length).toBeGreaterThan(0);
+  const toAnyone = promises.filter(({ block }) => block.when !== "reminder");
+  expect(toAnyone.map(({ card }) => card.id)).toEqual([]);
+});
+
 test("a drawing is used once in a lesson, however it is read", () => {
   for (const day of ME_DAYS)
     for (const cards of readings(day)) {

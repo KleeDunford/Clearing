@@ -173,7 +173,7 @@ export const me10: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "As your evenings settle into a habit, Clearing will offer to remind you less. One day you may notice you haven’t opened it in weeks, and the table is still clear. That’s what it’s for.",
+          text: "As your evenings settle into a habit, you may need Clearing less often. One day you may notice you haven’t opened it in weeks, and the table is still clear. That’s what it’s for.",
         },
         {
           type: "text",
