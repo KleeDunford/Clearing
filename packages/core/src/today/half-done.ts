@@ -6,7 +6,7 @@
 import { list, put, settingsOf } from "../data";
 import { decidedOn, keepDay } from "../pause/decided";
 import { restsFromSorting, startedPlaces } from "../sort/places";
-import { daysBetween, journalDateFor } from "../time";
+import { addDays, daysBetween, journalDateFor } from "../time";
 import type { Change, Data, DateKey, EndedUp, Id, Ms, PauseRecord } from "../types";
 
 /** In a shared home, names can stay off the first screen anyone sees. */
@@ -67,6 +67,9 @@ export function placeLeft(data: Data, now: Ms): PlaceLeft | null {
 /** Guesses. Time for it to find a place, and after four weeks the question comes out of nowhere. */
 const ASK_FROM_DAYS = 4;
 const ASK_UNTIL_DAYS = 28;
+/** Not in the mail yet, and a week to send something back. Guesses. */
+const ASK_AGAIN_DAYS = 7;
+const SEND_BACK_DAYS = 7;
 
 const cameHomeOn = (p: PauseRecord): DateKey | null =>
   p.outcome === "took" || p.waitResult === "took" ? decidedOn(p) : null;
@@ -76,10 +79,33 @@ export function withoutASpot(data: Data, today: DateKey): PauseRecord | null {
   const due = list(data, "pauses").filter((p) => {
     const since = cameHomeOn(p);
     if (!since || p.practiceTrip || p.endedUp || p.answers.whereLive !== "no") return false;
-    const days = daysBetween(since, today);
-    return days >= ASK_FROM_DAYS && days <= ASK_UNTIL_DAYS;
+    // It hadn't come yet the last time. Then it goes by the day they were promised.
+    if (p.askWhereOn && today < p.askWhereOn) return false;
+    const days = daysBetween(p.askWhereOn ?? since, today);
+    return days >= (p.askWhereOn ? 0 : ASK_FROM_DAYS) && days <= ASK_UNTIL_DAYS;
   });
   return due[0] ?? null;
+}
+
+/** It was ordered, or they never said where it was: it can still be on its way in the mail. */
+export const mayComeByMail = (p: PauseRecord): boolean =>
+  !!p.placeSkipped || p.place === "online" || p.place === "post";
+
+/** "It hasn't come yet": the same question again, a week from now. */
+export function notHereYet(data: Data, pauseId: Id, now: Ms): Change[] {
+  const pause = data.pauses[pauseId];
+  if (!pause || !cameHomeOn(pause)) return [];
+  const askWhereOn = addDays(journalDateFor(now), ASK_AGAIN_DAYS);
+  return [put("pauses", { ...pause, ...keepDay(pause), askWhereOn, updatedAt: now })];
+}
+
+/**
+ * "I'm sending it back": the thing itself is then on its way out like anything else that leaves, on
+ * a day they can change on What's waiting. What was to make room for it no longer has to.
+ */
+function sendBack({ item }: PauseRecord, today: DateKey): Partial<PauseRecord> {
+  const when = addDays(today, SEND_BACK_DAYS);
+  return { letGoWhat: item, letGoPlan: { way: "return", when, done: false } };
 }
 
 /** What they say, or "skipped". Every answer is as good as the others, and it isn't asked again. */
@@ -92,13 +118,24 @@ export function sayWhereItIs(
   const pause = data.pauses[pauseId];
   const since = pause && cameHomeOn(pause);
   if (!pause || !since || pause.endedUp === endedUp) return [];
-  return [put("pauses", { ...pause, ...keepDay(pause), endedUp, updatedAt: now })];
+  const back = endedUp === "sendingBack" ? sendBack(pause, journalDateFor(now)) : null;
+  return [put("pauses", { ...pause, ...keepDay(pause), ...back, endedUp, updatedAt: now })];
 }
 
-/** Takes the answer back, so the question returns. */
-export function unsayWhereItIs(data: Data, pauseId: Id, now: Ms): Change[] {
+/** Takes the answer back, so the question returns. `before` is the record as it was then. */
+export function unsayWhereItIs(
+  data: Data,
+  pauseId: Id,
+  now: Ms,
+  before: Pick<PauseRecord, "letGoWhat" | "letGoPlan"> = {},
+): Change[] {
   const pause = data.pauses[pauseId];
-  if (!pause?.endedUp) return [];
-  const { endedUp: _said, ...rest } = pause;
-  return [put("pauses", { ...rest, updatedAt: now })];
+  if (!pause || (!pause.endedUp && !pause.askWhereOn)) return [];
+  const { endedUp, askWhereOn: _on, letGoWhat, letGoPlan, ...rest } = pause;
+  const plan = endedUp === "sendingBack" ? before : { letGoWhat, letGoPlan };
+  const kept = {
+    ...(plan.letGoWhat !== undefined ? { letGoWhat: plan.letGoWhat } : null),
+    ...(plan.letGoPlan !== undefined ? { letGoPlan: plan.letGoPlan } : null),
+  };
+  return [put("pauses", { ...rest, ...kept, updatedAt: now })];
 }

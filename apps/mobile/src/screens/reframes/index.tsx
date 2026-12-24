@@ -1,19 +1,21 @@
-import { beliefLabels, reframeWords, twoSidesWords } from "@clearing/content/reframes";
-import { keepsFirst, markHelped } from "@clearing/core";
+import { beliefLabels, reframeWords } from "@clearing/content/reframes";
+import { keepsFirst, makeId, markHelped, saveOneThing } from "@clearing/core";
 import type { Belief, ReframeCard } from "@clearing/core";
+import { randomUUID } from "expo-crypto";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useState } from "react";
-import { Button, Screen, T } from "@/components";
-import { Spot } from "@/components/art";
+import { Button, Screen } from "@/components";
 import { StepSwap } from "@/components/motion";
+import { useWayBack } from "@/components/way-back";
 import { commit, store, useDraft, useToday } from "@/data";
 import { now } from "@/services/clock";
-import { useDrawing } from "@/theme";
 import { AllThoughts } from "./all";
-import { useHardwareBack } from "./hardware-back";
+import { Goes, nothingYet } from "./goes";
+import type { WhereItGoes } from "./goes";
 import { Helped } from "./helped";
-import { InNotebook, Kept, NO_SENTENCE, WriteSentence } from "./kept";
+import { keptAlready } from "./keep";
+import { InNotebook, Kept, Leaves, NO_SENTENCE, WriteSentence } from "./kept";
 import { Start } from "./start";
 import type { Reason } from "./start";
 import { ThoughtPage } from "./thought-page";
@@ -25,13 +27,16 @@ type Page =
   | { name: "start" }
   /** One thought at a time. Dealt once, so the order holds while they read. */
   | { name: "thought"; belief: Belief | null; pages: Thought[]; at: number }
-  | { name: "helped"; belief: Belief | null; thought: Thought }
-  /** They keep it. */
-  | { name: "kept" }
-  | { name: "sentence" }
-  | { name: "written" }
-  /** Past the last thought. */
-  | { name: "end" }
+  /** The line of a card that helped, to put in the notebook. */
+  | { name: "helped"; belief: Belief | null; card: ReframeCard }
+  /** What happens to the thing. */
+  | { name: "goes"; belief: Belief | null }
+  /** It stays, or it leaves on a day. */
+  | { name: "kept"; belief: Belief | null }
+  | { name: "leaves" }
+  /** `next` is false where they have said already what happens to the thing. */
+  | { name: "sentence"; belief: Belief | null; next: boolean }
+  | { name: "written"; belief: Belief | null; next: boolean }
   | { name: "sides" }
   | { name: "all" };
 
@@ -45,9 +50,10 @@ const isBelief = (value: unknown): value is Belief =>
   typeof value === "string" && Object.hasOwn(beliefLabels, value);
 
 /**
- * /reframes. Stuck on one thing: what makes it hard, then a few other ways to look at it, one page
- * at a time. `?belief=<Belief>` opens on the thoughts for that reason, `?page=sides` on the two
- * lists, and `?page=all` on every thought.
+ * /reframes. Stuck on one thing: what makes it hard, a few other ways to look at it, one page at a
+ * time, and then what happens to the thing. `?belief=<Belief>` opens on the thoughts for that
+ * reason, `?page=sides` on the two lined pages, and `?page=all` on every thought. `?from=pause` is
+ * about a thing in a store, or at the curb: there the choice is made in the Pause.
  */
 export function ReframesScreen() {
   const router = useRouter();
@@ -61,7 +67,6 @@ export function ReframesScreen() {
 function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
   const router = useRouter();
   const today = useToday();
-  const { spot } = useDrawing();
   const { from, belief, page } = useLocalSearchParams<Record<"from" | "belief" | "page", string>>();
   // "I'm stuck on one thing" is about a thing at home. A thing still in the store is a Pause.
   const moment: Moment = from === "pause" ? "pause" : "sort";
@@ -81,15 +86,40 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
   /** These are kept up here, so that a look at the page before loses nothing. */
   const [reason, setReason] = useState<Reason | null>(null);
   const [sentence, setSentence, sentenceDraft] = useDraft("reframes:sentence", NO_SENTENCE);
+  const [goes, setGoes] = useState<WhereItGoes>(() => nothingYet(today));
+  /** One thing, however often they go back and change what happens to it. */
+  const [thingId] = useState(() => makeId(now(), randomUUID()));
+  const [helpedBy, setHelpedBy] = useState<string | null>(null);
   const open = (next: Page) => {
     setBackward(false);
     setTrail([...trail, next]);
   };
-  /** Kept, so that it comes up first another time. A fact from their notes needs no keeping. */
+  /** Whatever they chose under a thought. A thing still in the store is decided in the Pause. */
+  const onward = (about: Belief | null) =>
+    atHome ? open({ name: "goes", belief: about }) : leave();
+  /** Marked, so that it comes up first another time. What is theirs is in the notebook already. */
   const helps = (about: Belief | null, thought: Thought) => {
-    if (thought.kind === "card" || thought.kind === "own")
+    if (thought.kind === "card" || thought.kind === "own") {
       void commit(markHelped(store.getData(), thought.id, now()));
-    open({ name: "helped", belief: about, thought });
+      setHelpedBy(thought.id);
+    }
+    if (thought.kind === "card" && !keptAlready(thought.card.keep))
+      open({ name: "helped", belief: about, card: thought.card });
+    else onward(about);
+  };
+  const itGoes = (about: Belief | null, { choice, item, plan }: WhereItGoes) => {
+    const data = store.getData();
+    const thing = { id: thingId, what: item, belief: about, helped: helpedBy };
+    const save = (to: "keep" | "letGo" | "maybe") =>
+      void commit(saveOneThing(data, { ...thing, goes: to, plan }, now()));
+    if (choice === "keep" || choice === "letGo") {
+      save(choice);
+      return open(choice === "keep" ? { name: "kept", belief: about } : { name: "leaves" });
+    }
+    // They had saved another answer and came back. Now it stays where it is, or goes in a box.
+    if (data.sorts[thingId]) save(choice === "maybe" ? "maybe" : "keep");
+    if (choice === "maybe") router.push("/maybe/new");
+    else leave();
   };
   const goBack = () => {
     // Saved is saved: from there, back leads out and not into the same form again.
@@ -97,7 +127,8 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
     setBackward(true);
     setTrail(trail.slice(0, -1));
   };
-  useHardwareBack(goBack);
+  // Each page answers one Back by itself. These are the pages behind it.
+  useWayBack(trail.length - 1, goBack);
 
   const show = () => {
     const here = trail.at(-1)!;
@@ -120,28 +151,31 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
         const beliefs = about ? [about] : [];
         // "You can keep this", where that is the first thing to say. Its answer is the button.
         const saysKeep = thought.kind === "card" && !!thought.card.first && keepsFirst(beliefs);
-        const keep = (kind?: "quiet") => (
-          <Button kind={kind} label={reframeWords.keep} onPress={() => open({ name: "kept" })} />
-        );
+        const last = at + 1 === pages.length;
         return (
           <Screen
             back={goBack}
             footer={
               <>
                 {saysKeep ? (
-                  keep()
+                  <Button
+                    label={reframeWords.keep}
+                    onPress={() => itGoes(about, { ...goes, choice: "keep" })}
+                  />
                 ) : (
                   <Button label={reframeWords.helps} onPress={() => helps(about, thought)} />
                 )}
-                <Button
-                  kind="secondary"
-                  label={reframeWords.another}
-                  onPress={() =>
-                    open(at + 1 < pages.length ? { ...here, at: at + 1 } : { name: "end" })
-                  }
-                />
-                {/* Always one press away. A thing still in the store is nobody's to keep. */}
-                {saysKeep || !atHome ? null : keep("quiet")}
+                {last ? null : (
+                  <Button
+                    kind="secondary"
+                    label={reframeWords.another}
+                    onPress={() => open({ ...here, at: at + 1 })}
+                  />
+                )}
+                {/* Always one press away, whatever they have decided. */}
+                {atHome ? (
+                  <Button kind="quiet" label={reframeWords.decided} onPress={() => onward(about)} />
+                ) : null}
               </>
             }
           >
@@ -151,16 +185,37 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
                 kind="quiet"
                 icon="edit-2"
                 label={reframeWords.write}
-                onPress={() => open({ name: "sentence" })}
+                onPress={() => open({ name: "sentence", belief: about, next: true })}
               />
             ) : null}
           </Screen>
         );
       }
       case "helped":
-        return <Helped {...here} onBack={goBack} onDone={leave} />;
+        return (
+          <Helped {...here} last={!atHome} onBack={goBack} onDone={() => onward(here.belief)} />
+        );
+      case "goes":
+        return (
+          <Goes
+            value={goes}
+            onChange={setGoes}
+            notMine={here.belief === "notMine"}
+            onBack={goBack}
+            onNext={() => itGoes(here.belief, goes)}
+          />
+        );
       case "kept":
-        return <Kept onBack={goBack} onWrite={() => open({ name: "sentence" })} onDone={leave} />;
+        return (
+          <Kept
+            notMine={here.belief === "notMine"}
+            onBack={goBack}
+            onWrite={() => open({ name: "sentence", belief: here.belief, next: false })}
+            onDone={leave}
+          />
+        );
+      case "leaves":
+        return <Leaves value={goes} onBack={goBack} onDone={leave} />;
       case "sentence":
         return (
           <WriteSentence
@@ -168,40 +223,30 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
             onChange={setSentence}
             draft={sentenceDraft}
             onBack={goBack}
-            onSaved={() => open({ name: "written" })}
+            onSaved={() => {
+              // They have said what it is: nobody asks it twice.
+              if (!goes.item.trim()) setGoes({ ...goes, item: sentence.item });
+              open({ ...here, name: "written" });
+            }}
           />
         );
       case "written":
-        return <InNotebook value={sentence} onDone={leave} />;
-      case "end": {
-        const { title, body } = reframeWords.end;
         return (
-          <Screen
-            title={title}
-            back={goBack}
-            footer={
-              <>
-                {atHome ? (
-                  <Button label={reframeWords.toMaybe} onPress={() => router.push("/maybe/new")} />
-                ) : null}
-                <Button
-                  kind={atHome ? "secondary" : "primary"}
-                  label={twoSidesWords.title}
-                  onPress={() => open({ name: "sides" })}
-                />
-              </>
-            }
-          >
-            <Spot name={atHome ? "box" : "scales"} size={spot} trim />
-            {atHome ? <T>{body}</T> : null}
-          </Screen>
+          <InNotebook
+            value={sentence}
+            onNext={here.next ? () => onward(here.belief) : null}
+            onDone={leave}
+          />
         );
-      }
       case "sides":
-        return <TwoSided onBack={goBack} />;
+        return <TwoSided onBack={goBack} onDone={leave} />;
       case "all":
         return (
-          <AllThoughts onPick={(card) => open(thoughts(reasonFor(card), card))} onBack={goBack} />
+          <AllThoughts
+            moment={moment}
+            onPick={(card) => open(thoughts(reasonFor(card), card))}
+            onBack={goBack}
+          />
         );
     }
   };

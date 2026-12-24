@@ -6,8 +6,15 @@ import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { deletePhoto } from "@/services/photos";
 
-const answers = ({ id: _, startedAt: _at, length: _length, trail: _trail, ...rest }: PauseDraft) =>
-  JSON.stringify(rest);
+const answers = ({
+  id: _,
+  startedAt: _at,
+  length: _length,
+  trail: _trail,
+  asks: _asks,
+  roomId: _room,
+  ...rest
+}: PauseDraft) => JSON.stringify(rest);
 
 /**
  * Nothing to keep: every answer is as it was at the start. On a trip, setting off is something. A

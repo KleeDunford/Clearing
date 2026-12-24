@@ -91,7 +91,7 @@ function withWhatCame<Day extends ReflectionDraft>(data: Data, draft: Day): Day 
   );
   // One thing that left to make room for another, once they said that it did.
   const madeRoom = list(data, "pauses").filter(
-    (p) => p.letGoPlan?.leftOn === date && !boxesSeen.includes(p.id),
+    (p) => p.letGoPlan?.leftOn === date && !boxesSeen.includes(roomSeen(p)),
   );
   // What made something hard on the day it began is that day's, also when it ends on this one.
   const reasons: Belief[] = beliefsIntroduced(data)
@@ -109,7 +109,7 @@ function withWhatCame<Day extends ReflectionDraft>(data: Data, draft: Day): Day 
     ],
     pauseIds: [...draft.pauseIds, ...pauses.map((p) => p.id)],
     sortIds: [...draft.sortIds, ...sorts.map((s) => s.id)],
-    boxIds: [...boxesSeen, ...[...boxes, ...madeRoom].map((x) => x.id)],
+    boxIds: [...boxesSeen, ...boxes.map((b) => b.id), ...madeRoom.map(roomSeen)],
     urgesRidden: draft.urgesRidden + ridden.length,
     beliefs: [...new Set([...draft.beliefs, ...reasons])],
   };
@@ -153,7 +153,7 @@ export function daysToRead(data: Data): Reflection[] {
   const added = new Set([
     ...list(data, "pauses").flatMap((p) => [
       pauses.has(p.id) ? null : endedOn(p),
-      boxes.has(p.id) ? null : p.letGoPlan?.leftOn,
+      boxes.has(roomSeen(p)) ? null : p.letGoPlan?.leftOn,
     ]),
     ...list(data, "sorts").map((s) => (piles.has(s.id) ? null : leftOn(s))),
     ...list(data, "maybeBoxes").map((b) => (boxes.has(b.id) ? null : boxLeftOn(b))),
@@ -228,10 +228,12 @@ const boxWentOut = (b: MaybeBox): WentOut => ({
 });
 
 const ROOM = "room:";
-const roomWentOut = ({ id, letGoWhat = "" }: PauseRecord): WentOut => ({
-  id: ROOM + id,
-  what: letGoWhat,
-  way: null,
+/** What made room for it, and the thing itself when that went back to the store: two lines. */
+const roomSeen = ({ id, letGoPlan }: PauseRecord) => (letGoPlan?.way ? `${id}:back` : id);
+const roomWentOut = (p: PauseRecord): WentOut => ({
+  id: ROOM + roomSeen(p),
+  what: p.letGoWhat ?? "",
+  way: p.letGoPlan?.way ?? null,
   sortId: null,
 });
 

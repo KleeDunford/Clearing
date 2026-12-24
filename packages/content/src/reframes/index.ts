@@ -1,6 +1,7 @@
 /** The reframing library (S5): the cards, and every word around them. */
 import type { Belief, Evidence, Side } from "@clearing/core";
 import type { Labels } from "../pause";
+import { REFRAME_CARDS } from "./cards";
 
 export { REFRAME_CARDS } from "./cards";
 
@@ -12,7 +13,13 @@ export const beliefLabels: Labels<Belief> = {
   responsibility: { label: "It would be a waste", detail: "It’s still good, or I might need it" },
   repair: { label: "I could fix it", detail: "It’s broken, and I know what to do" },
   deal: { label: "It’s free, or a deal", detail: "It costs little or nothing" },
+  paid: { label: "I paid for it", detail: "Or I could still send it back" },
+  notMine: { label: "It isn’t mine", detail: "It belongs to someone else" },
 };
+
+const { paid: _paid, notMine: _notMine, ...aboutADay } = beliefLabels;
+/** What made deciding hard, about a whole day. The other two are about one thing in their hands. */
+export const dayBeliefs = aboutADay;
 
 const AT_HOME: readonly Belief[] = ["emotional", "memory", "control", "responsibility", "repair"];
 const TEMPTED: readonly Belief[] = [
@@ -23,12 +30,35 @@ const TEMPTED: readonly Belief[] = [
   "emotional",
   "control",
 ];
+/** With one thing in their hands. The last two are about a thing, and not about a day of sorting. */
+const STUCK: readonly Belief[] = [...AT_HOME, "paid", "notMine"];
 /**
- * The reasons to offer, likeliest first. A thing they have at home may have been a deal once, and
- * that is no reason now.
+ * The reasons to offer, likeliest first: about something that tempts them, about a day or a whole
+ * sort at home, or about the one thing they are stuck on. A thing they have at home may have been a
+ * deal once, and that is no reason now.
  */
-export const beliefOptions = (moment: "pause" | "home") =>
-  (moment === "pause" ? TEMPTED : AT_HOME).map((value) => ({ value, ...beliefLabels[value] }));
+export const beliefOptions = (moment: "pause" | "home" | "stuck") =>
+  ({ pause: TEMPTED, home: AT_HOME, stuck: STUCK })[moment].map((value) => ({
+    value,
+    ...beliefLabels[value],
+  }));
+
+/** Cards that were called something else, when they were kept by their name. */
+const OLD_TITLES: Record<string, string> = {
+  "Free things send a bill later": "free-sends-a-bill",
+  "This pull has a top": "this-pull-has-a-top",
+};
+const LINES = new Map([
+  ...REFRAME_CARDS.map((card) => [card.title, card.keep] as const),
+  ...Object.entries(OLD_TITLES).map(
+    ([title, id]) => [title, REFRAME_CARDS.find((card) => card.id === id)!.keep] as const,
+  ),
+]);
+/**
+ * A thought from the notebook, the way it is shown. A card used to be kept by its title, and a title
+ * is often a question: the line of that card stands there now. Their own words stay as they are.
+ */
+export const lineToKeep = (text: string): string => LINES.get(text.trim()) ?? text;
 
 export const reframeWords = {
   title: "I’m stuck on one thing",
@@ -38,17 +68,49 @@ export const reframeWords = {
   notSure: { label: "I’m not sure" },
   showAll: "Show all the thoughts",
   another: "Show me another",
+  /** Under every thought: on to what happens to the thing. */
+  decided: "I’ve decided",
   helpedTitle: "These have helped you before",
   allTitle: "All the thoughts",
   /** Over the ones that fit whatever makes it hard. */
   anyTitle: "For anything",
   helps: "This one helps",
-  /** Under every thought. The main button only under the one that says they can. */
+  /** Under the thought that says they can. */
   keep: "I’m keeping it",
+  /** Whatever they chose under a thought, and after the last one. */
+  goes: {
+    title: "What happens to the thing?",
+    choices: {
+      keep: { label: "Keep it" },
+      letGo: { label: "Let it go, on a day I pick" },
+      maybe: { label: "Put it in a Maybe box" },
+      notNow: { label: "Not now" },
+    },
+    /** For a thing that isn't theirs. */
+    notMine: {
+      help: "Ask first about anything that isn’t yours.",
+      choices: {
+        keep: { label: "It stays for now" },
+        letGo: { label: "Give it back, on a day I pick" },
+        notNow: { label: "Not now" },
+      },
+    },
+    missing: "Pick one first.",
+    /** For one that leaves. */
+    itemLabel: "What is it?",
+    itemPlaceholder: "Such as the blue dress",
+  },
   kept: {
     title: "It stays",
-    body: "You looked at it, and you chose. That’s the habit.",
-    place: "Now it needs a place where you’ll see it, or use it.",
+    place: "Give it a place where you’ll see it, or use it.",
+    /** For a thing that isn't theirs. */
+    forNow: { title: "It stays for now", place: "They can say what happens to it, and when." },
+    done: "Done",
+  },
+  leaves: {
+    /** "It leaves on Friday, January 8". */
+    title: (day: string) => `It leaves ${day}`,
+    where: "You’ll find it under What’s waiting.",
     done: "Done",
   },
   /** For a thing that holds a memory: a quiet way to write, under every thought. */
@@ -56,7 +118,7 @@ export const reframeWords = {
   sentence: {
     title: "One sentence about it",
     help: "Who was there, or what comes back when you hold it. It’s yours, whether the thing stays or goes.",
-    save: "Put it in my notebook",
+    save: "Put this in my notebook",
     missing: "Write a few words first.",
   },
   written: {
@@ -64,13 +126,11 @@ export const reframeWords = {
     body: "You can add a photo there any time.",
     done: "Done",
   },
-  /** After "This one helps". */
+  /** After "This one helps": the line of the card, to keep. */
   helped: {
-    title: "Take that with you",
-    body: "What happens to the thing is up to you.",
+    title: "Keep this line?",
     ownLabel: "Say it your way, if you like",
     ownHelp: "It comes back when you’re stuck again.",
-    done: "Done",
   },
   /** Copies the thought, or their version of it, into the notebook. */
   save: "Put this in my notebook",
@@ -82,12 +142,6 @@ export const reframeWords = {
   evidenceTitle: "What happened before",
   /** In a Sort, after the last thought. */
   noneFit: "None of these fits today, and that’s fine. A Maybe box can hold it until you know.",
-  /** On its own page, after the last thought. */
-  end: {
-    title: "None of these fits today",
-    body: "That’s fine. A Maybe box can hold it until you know.",
-  },
-  toMaybe: "Start a Maybe box",
 };
 
 /**
@@ -95,15 +149,15 @@ export const reframeWords = {
  * full and for one that was emptied. It can be changed or taken away wherever it is shown.
  */
 export const hopeWords = {
-  label: "What you’d like at home",
+  label: "What you’d like to do at home",
   /** For what they want one room for, over their own words: "Cook at the stove". */
   room: (name: string) => `${name}, the way you’d like it`,
   change: "Change this",
   title: "What would you like to be able to do at home?",
   fieldLabel: "In your own words",
   save: "Save",
-  missing: "Write a few words first, or take it away.",
-  takeAway: "Take it away",
+  missing: "Write a few words first, or remove it.",
+  takeAway: "Remove it",
   gone: "You won’t see it here again.",
   putBack: "Put it back",
 };
@@ -136,26 +190,23 @@ export function evidenceLine(e: Evidence): string {
   }
 }
 
-/** The two-sided list. */
+/** Two lined pages, the same as in the lesson "For things that hold a memory". */
 export const twoSidesWords = {
   title: "Keep it or let it go?",
-  /** Where the list is offered. */
+  /** Where the two pages are offered. */
   detail: "Write down both sides",
-  help: "Write a few reasons on each side. Be fair to both.",
+  help: "You don’t have to decide at the end.",
   sides: {
-    keep: {
-      label: "Reasons to keep it",
-      starters: ["I use it", "It reminds me of someone", "I’d have to buy another"],
-    },
-    letGo: {
-      label: "Reasons to let it go",
-      starters: ["I’d get the space back", "Someone else could use it", "I’d forgotten I had it"],
-    },
-  } satisfies Record<Side, { label: string; starters: string[] }>,
-  reasonLabel: "A reason",
-  /** Always shown: this list is for the moment, and nothing keeps it. */
-  notKept: "This list isn’t saved. It’s gone when you close the app.",
-  startOver: "Clear the list",
-  close:
-    "There’s no score. One strong reason can outweigh five small ones. Read both sides back. Which feels true?",
+    keep: { label: "If I keep it", placeholder: "Such as I’d wear it on Sundays" },
+    letGo: { label: "If I let it go", placeholder: "Such as I’d get the shelf back" },
+  } satisfies Record<Side, { label: string; placeholder: string }>,
+  save: "Put this in my notebook",
+  missing: "Write a few words first.",
+  /** How it stands in the notebook, on the page with the memories. */
+  kept: (keep: string, letGo: string) =>
+    [keep && `If I keep it: ${keep}`, letGo && `If I let it go: ${letGo}`]
+      .filter(Boolean)
+      .join("\n"),
+  saved: "It’s in your notebook.",
+  done: "Done",
 };

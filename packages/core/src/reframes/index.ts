@@ -12,6 +12,7 @@ import type { Belief, Change, Data, DateKey, Id, Ms, Route, SortCategory } from 
 
 export * from "./evidence";
 export * from "./notebook";
+export * from "./one-thing";
 export * from "./rules";
 export * from "./two-sides";
 
@@ -26,7 +27,13 @@ export interface ReframeCard {
   /** Two or three sentences. */
   body: string;
   /**
-   * What makes it hard, for the people this card speaks to. All of them for one that fits anyone.
+   * The one line of it to keep, for "This one helps". It goes in the notebook and comes back the next
+   * time, so it comforts, it can stand alone, and it is never the question in the title.
+   */
+  keep: string;
+  /**
+   * What makes it hard, for the people this card speaks to. All of them for one that fits anyone,
+   * and never "it isn't mine" unless it fits that too: most of them say that they can keep it.
    * When somebody has said what it is, they are shown no card about something else.
    */
   beliefs: Belief[];
@@ -35,12 +42,18 @@ export interface ReframeCard {
   /** About things of these kinds and no others: shown when the app knows it is one of them. */
   about?: SortCategory[];
   /**
-   * "You can keep this." Read before the others where a thing holds a memory or is part of them.
-   * Where they came with another reason, that is answered first.
+   * Read before the others like it. "You can keep this" is, where a thing holds a memory or is part
+   * of them; where they came with another reason, that is answered first. "Ask them first" is, for a
+   * thing that isn't theirs.
    */
   first?: true;
   style: ThinkingStyle | null;
   moment: ReframeMoment;
+  /**
+   * "online" is about a cart, a sale page or a parcel. "there" is for somebody who has the thing in
+   * front of them, at the curb or in a store. Left out, it fits both.
+   */
+  where?: "online" | "there";
   /** Which ways of coming in it fits. Null fits all: a price means nothing for a free thing (F4). */
   routes: Route[] | null;
   /** The answers in a Pause that this card speaks to, if it was written for one. */
@@ -54,6 +67,8 @@ export interface ReframeWish {
   route?: Route;
   /** From `suggestVerdict`, in a Pause. */
   reasons?: readonly VerdictReason[];
+  /** It is in an online store: see `isOnline`. */
+  online?: boolean;
   /** What is being sorted, when that is known. */
   category?: SortCategory;
   /** Cards already on screen, for "show me another". */
@@ -71,7 +86,7 @@ export interface ReframeWish {
 export function rankReframes(
   cards: readonly ReframeCard[],
   data: Data,
-  { moment, beliefs = [], route, reasons = [], category, exclude = [] }: ReframeWish,
+  { moment, beliefs = [], route, reasons = [], online, category, exclude = [] }: ReframeWish,
 ): ReframeCard[] {
   const answered = (card: ReframeCard) => !!card.fits?.some((r) => reasons.includes(r));
   const helped = helpedCounts(data);
@@ -91,6 +106,8 @@ export function rankReframes(
     // Written for one way of coming in: a guess when that is not known. When it is all that is
     // known about the thing, nothing fits better.
     if (card.routes) n += !route ? -2 : beliefs.length ? 2 : 6;
+    // A cart and a sale before anything else, for somebody who has one open.
+    if (card.where === "online") n += 8;
     n += 3 * Math.min(3, helped[card.id] ?? 0);
     // More than a card that fits is worth, or that one would come up every time.
     if (last?.includes(card.id)) n -= 12;
@@ -103,7 +120,10 @@ export function rankReframes(
       (c) =>
         (moment === "any" || c.moment === "any" || c.moment === moment) &&
         (!route || !c.routes || c.routes.includes(route)) &&
-        (!beliefs.length || c.beliefs.some((b) => beliefs.includes(b)) || answered(c)) &&
+        (!c.where || (c.where === "online") === !!online) &&
+        (beliefs.length
+          ? c.beliefs.some((b) => beliefs.includes(b)) || answered(c)
+          : !onlyWhenSaid(c)) &&
         (!c.about || (category && c.about.includes(category)) || answered(c)) &&
         !exclude.includes(c.id),
     )
@@ -120,14 +140,19 @@ export function rankReframes(
 export const keepsFirst = (beliefs: readonly Belief[]): boolean =>
   !beliefs.length || beliefs.includes("memory") || beliefs.includes("emotional");
 
-export const isForAnyone = (card: ReframeCard): boolean => card.beliefs.length === BELIEFS.length;
+/** Every reason but "it isn't mine", which has cards of its own. */
+export const isForAnyone = (card: ReframeCard): boolean =>
+  BELIEFS.every((belief) => belief === "notMine" || card.beliefs.includes(belief));
+
+/** "They'd like it back" and "could it go back?" guess too much where nobody has said a word of it. */
+const onlyWhenSaid = ({ beliefs }: ReframeCard): boolean =>
+  beliefs.length > 0 && beliefs.every((belief) => belief === "paid" || belief === "notMine");
 
 function inTurns(ranked: readonly ReframeCard[], keepFirst: boolean): ReframeCard[] {
   // "You can keep this" leads the ones that lean to keeping, wherever they begin.
-  const keep = ranked
-    .filter((c) => c.leans === "keep")
-    .sort((a, b) => Number(!!b.first) - Number(!!a.first));
-  const others = ranked.filter((c) => c.leans !== "keep");
+  const inOrder = [...ranked].sort((a, b) => Number(!!b.first) - Number(!!a.first));
+  const keep = inOrder.filter((c) => c.leans === "keep");
+  const others = inOrder.filter((c) => c.leans !== "keep");
   // Two answers to what they said, and then what speaks for keeping.
   const lead = keepFirst && keep[0]?.first ? keep.splice(0, 1) : others.splice(0, 1);
   const turns = Array.from({ length: Math.max(keep.length, others.length) }, (_, i) => i);
@@ -179,6 +204,8 @@ export const BELIEFS: readonly Belief[] = [
   "responsibility",
   "deal",
   "repair",
+  "paid",
+  "notMine",
 ];
 
 /** The belief they have named most often. Null before they have named one. */

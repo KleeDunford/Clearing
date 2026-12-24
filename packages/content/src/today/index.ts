@@ -15,7 +15,7 @@ import type {
   WayOut,
 } from "@clearing/core";
 import { learnWords } from "../learn";
-import { noNameAt, waitingWords } from "../pause";
+import { noNameAt, priceLabel, waitingWords } from "../pause";
 import { letterWords, safetyWords } from "../safety";
 import { pileWords, placeName, startedWords, wayPhrase } from "../sort";
 
@@ -190,10 +190,13 @@ export const today = {
         };
       }
       case "waiting": {
-        const { item, place, noSpot } = action;
+        const { item, place, noSpot, seenOn, price } = action;
         // What stopped them that day is worth more than anything the app could say.
+        // One without a name goes by where it was, and on which day.
+        const where = `${noNameAt(place ?? null)}${seenOn ? ` on ${formatDate(seenOn)}` : ""}.`;
         const known = [
-          item ? "" : `${noNameAt(place ?? null)}.`,
+          item ? "" : where,
+          price ? `It was ${priceLabel(price)}.` : "",
           noSpot ? waitingWords.noSpot : "",
         ];
         return {
@@ -219,6 +222,13 @@ export const today = {
             detail: "It was going to make room for something you took home.",
             button: "",
           };
+        // A thing they took home, and are sending back.
+        if (action.from === "pause")
+          return {
+            title: action.what ? `Is “${action.what}” gone?` : "Is it gone?",
+            detail: wayOut[action.way],
+            button: "",
+          };
         const box = action.from === "maybeBox";
         const which = box
           ? action.item
@@ -232,7 +242,7 @@ export const today = {
       case "endedUp":
         return {
           title: action.item ? `Where did “${action.item}” end up?` : "Where did it end up?",
-          detail: "There was no empty spot for it when it came home.",
+          detail: "There was no empty spot for it.",
           button: "",
         };
       case "questions":
@@ -277,8 +287,10 @@ export const today = {
 
   /** The answers to "do you still want it?". It is a name on the thing until they say. */
   waiting: {
-    left: "No, leave it",
-    took: "Yes, get it",
+    left: waitingWords.left,
+    took: waitingWords.took,
+    /** For a thing in an online store. */
+    online: waitingWords.online,
     notToday: "Not today",
     gone: waitingWords.gone,
     said: {
@@ -305,7 +317,7 @@ export const today = {
     said: {
       left: "Written down: it has left.",
       tomorrow: "That’s fine. It will be here tomorrow.",
-      kept: "It stays. You decided.",
+      kept: "It stays.",
     },
   },
 
@@ -338,14 +350,20 @@ export const today = {
       hasPlace: "It has a place now",
       notYet: "Not yet",
       leftAgain: "It left again",
+      sendingBack: "I’m sending it back",
     } satisfies Record<EndedUp, string>,
+    /** For a thing that comes in the mail, by core's `notHereYet`. */
+    notHere: "It hasn’t come yet",
     skip: "Don’t ask about this",
     said: {
       hasPlace: "Good to know. A thing with a place is easier to find, and to use.",
       notYet: "That’s all right. When you feel like it, pick the spot first and make room there.",
-      leftAgain: "So it came, and it went. It was up to you both times.",
+      leftAgain: "So it came, and it went.",
+      sendingBack:
+        "Clearing asks in a week if it’s gone. The day is under What’s waiting, and you can change it there.",
+      notHere: "That’s fine. Clearing asks again in a week.",
       skipped: "Clearing won’t ask about it again.",
-    } satisfies Record<EndedUp | "skipped", string>,
+    } satisfies Record<EndedUp | "notHere" | "skipped", string>,
   },
 
   /** The rest of a welcome they stopped, and the short questions of the second and third day. */

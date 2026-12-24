@@ -40,6 +40,7 @@ import { spoken } from "./spoken";
 import { ScrollToTop } from "./step";
 import { T } from "./text";
 import { TextSizeButton } from "./text-size";
+import { usePhoneBack, useWayBack } from "./way-back";
 
 /** How much room a picture has: `beside` the page at its full height, or across the top of it. */
 export interface HeroRoom {
@@ -66,6 +67,8 @@ export interface ScreenProps {
   end?: ReactNode;
   /** True shows a back arrow. A function replaces what back does (for example the previous step). */
   back?: boolean | (() => void);
+  /** Flows only: how many steps lie behind this one. Each is one way back. */
+  behind?: number;
   /** Where back goes when this screen was opened from a link or a refresh. Default Today. */
   backTo?: Href;
   /** Flows only: closes the whole flow. Shown as an X at the right. */
@@ -125,6 +128,7 @@ function Frame({
   lede,
   end,
   back,
+  behind = 1,
   backTo,
   onClose,
   progress,
@@ -148,6 +152,11 @@ function Frame({
   const scroller = useRef<ScrollViewInstance>(null);
   useImperativeHandle(scrollRef, () => scroller.current!);
   const scrollToTop = useCallback(() => scroller.current?.scrollTo({ y: 0, animated: false }), []);
+  // The way back of the phone and of the browser does what the arrow does. An arrow with no work
+  // of its own leaves the page, and they do that by themselves.
+  const ownBack = typeof back === "function" ? back : undefined;
+  usePhoneBack(ownBack ?? onClose);
+  useWayBack(ownBack ? Math.max(1, behind) : 0, () => ownBack?.());
   const { reveal, onScroll } = useRevealIn(scroller);
   const below = useMoreBelow();
   const foot = useFoot(step);

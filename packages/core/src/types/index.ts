@@ -27,7 +27,17 @@ export interface Stamped {
  * (evidence.md F7), and two reasons people give that none of the four says: it costs next to
  * nothing, and they could mend it.
  */
-export type Belief = "emotional" | "memory" | "control" | "responsibility" | "deal" | "repair";
+export type Belief =
+  | "emotional"
+  | "memory"
+  | "control"
+  | "responsibility"
+  | "deal"
+  | "repair"
+  /** They paid for it, and it could still go back. For a thing they have. */
+  | "paid"
+  /** It belongs to somebody else. For a thing they have. */
+  | "notMine";
 
 /** How something comes into the home. Free things count as much as bought ones (F4). */
 export type Route = "bought" | "free" | "gift" | "found";
@@ -128,6 +138,8 @@ export interface Profile extends Stamped {
   helped?: string[];
   /** Patterns they have been shown, by a short name of ours ("place", "feeling-lonely"): those stay. */
   patternsShown?: string[];
+  /** The rule that was offered at the end of "Something is tempting me". There is never another. */
+  ruleOffered?: RuleOffer;
   /** The short questions left for the second and third day: when each was answered or put away. */
   asked?: Partial<Record<LaterQuestions, DateKey>>;
   /** For someone who cares about another person: the visits that have been, oldest first. */
@@ -137,6 +149,9 @@ export interface Profile extends Stamped {
   /** The day they last opened the page for after a fight, and a page for a visit with no day on it. */
   lookedAt?: Partial<Record<"fight" | "visit", DateKey>>;
 }
+
+/** A rule for buying online, and one for the night. */
+export type RuleOffer = "online" | "night";
 
 /** A visit that has been: what they had planned to do, and a line for the next one. */
 export interface PastVisit {
@@ -214,6 +229,8 @@ export type PauseQuestionId =
   | "whereLive"
   | "getLater"
   | "helpsGoal"
+  /** Can they pay for it without borrowing? Asked where it has a price, or is in a store. */
+  | "canPay"
   /** Is this to replace something you lost? For a home that was emptied. Never counted. */
   | "replacesLost";
 export type PauseAnswer = "yes" | "no" | "unsure";
@@ -256,11 +273,18 @@ export interface PauseRecord extends Stamped {
   letGoPlan?: LeavingPlan | null;
   /** It came home with no empty spot for it. What they said some days later, asked once. */
   endedUp?: EndedUp | "skipped";
+  /** It hadn't come yet when they were asked, so that is asked again on this day. */
+  askWhereOn?: DateKey;
   /** The day of `waitResult`, for a record that has changed since. Read it with `decidedOn`. */
   decidedOn?: DateKey;
 }
 /** Where a thing that came home without a spot is now. */
-export type EndedUp = "hasPlace" | "notYet" | "leftAgain";
+export type EndedUp =
+  | "hasPlace"
+  | "notYet"
+  | "leftAgain"
+  /** It goes back to the store: `letGoWhat` is then the thing itself, and `letGoPlan` the day. */
+  | "sendingBack";
 
 export interface SortSession extends Stamped {
   journalDate: DateKey;
@@ -289,7 +313,10 @@ export interface SortSession extends Stamped {
   maybeBoxId: Id | null;
   /** Stopped before the timer. Counts exactly the same. */
   stoppedEarly: boolean;
-  /** The one-item try in the onramp. */
+  /**
+   * One thing on its own and not a spot: the try in the welcome, or the one they were stuck on
+   * (`saveOneThing`, which took no minutes).
+   */
   firstTry: boolean;
   /** There is more to do in this spot, so it is offered again: see sort/places. */
   unfinished?: boolean;

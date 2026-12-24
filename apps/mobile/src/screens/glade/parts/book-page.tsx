@@ -4,10 +4,11 @@ import { useContext, useEffect } from "react";
 import type { ReactNode } from "react";
 import { Modal, Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Icon, Screen, Tap, useBrowserBack } from "@/components";
+import { Icon, Screen, Tap } from "@/components";
 import { HelpSign, OnTab } from "@/components/help-link";
 import { PlaceContext, usePlace } from "@/components/place";
 import { useChanged } from "@/components/steady";
+import { useWayBack } from "@/components/way-back";
 import { size, space, useTheme } from "@/theme";
 
 interface BookPageProps {
@@ -51,7 +52,7 @@ function Page({ open: wanted, onClose, onBack, hero, footer, children }: BookPag
       place?.closePanel();
     };
   }, [open, place]);
-  useBrowserBack(open, onBack ?? onClose);
+  useWayBack(open ? (onBack ? 2 : 1) : 0, onBack ?? onClose);
   const bar = hero ? {} : { back: onBack, onClose };
   return (
     <Modal

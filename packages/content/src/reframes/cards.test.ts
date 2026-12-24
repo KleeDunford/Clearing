@@ -9,7 +9,7 @@ import {
   sortReframes,
 } from "@clearing/core";
 import type { Belief, Route } from "@clearing/core";
-import { REFRAME_CARDS } from ".";
+import { lineToKeep, REFRAME_CARDS } from ".";
 
 const ROUTES: Route[] = ["bought", "free", "gift", "found"];
 
@@ -23,9 +23,12 @@ test("every card is its own card, in two or three sentences", () => {
   expect(REFRAME_CARDS.filter((c) => !c.beliefs.length)).toEqual([]);
 });
 
+/** The two that are only ever about a thing at home. */
+const TEMPTED = BELIEFS.filter((b) => b !== "paid" && b !== "notMine");
+
 test("whatever comes in and whatever the pull is about, enough cards answer it", () => {
   for (const route of ROUTES)
-    for (const belief of BELIEFS) {
+    for (const belief of TEMPTED) {
       const top = rankReframes(REFRAME_CARDS, emptyData(), {
         moment: "pause",
         route,
@@ -53,7 +56,8 @@ test("with two reasons for one thing, each is answered before either is answered
 const atHome = (beliefs: Belief[]) =>
   rankReframes(REFRAME_CARDS, emptyData(), { moment: "sort", beliefs });
 
-const AT_HOME = BELIEFS.filter((b) => b !== "deal");
+/** A thing that isn't theirs has a test of its own. */
+const AT_HOME = BELIEFS.filter((b) => b !== "deal" && b !== "notMine");
 
 test("stuck on a thing at home: a memory can stay, and any other reason is answered first", () => {
   for (const belief of AT_HOME) {
@@ -91,6 +95,9 @@ test("a thing that holds a memory is never set against a table, a stack or a she
 
 test("with nothing said about why, the first thoughts fit anyone", () => {
   expect(atHome([]).slice(0, 2).every(isForAnyone)).toBe(true);
+  // Nobody said that they paid for it, or that it is somebody else's.
+  const only = atHome([]).filter((c) => c.beliefs.every((b) => b === "paid" || b === "notMine"));
+  expect(only.map((c) => c.id)).toEqual([]);
 });
 
 test("money is never brought up about a free thing, and gifts get their own", () => {
@@ -122,4 +129,54 @@ test("stuck while sorting gifts or keepsakes, the first cards are about those", 
   const ids = (category: "papers" | "clothes") => after(category).map((c) => c.id);
   expect(ids("papers")).toContain("saved-to-read");
   expect(ids("clothes")).not.toContain("saved-to-read");
+});
+
+/** Said of a thing in a store or at the curb, and never of one at home. */
+const NOT_AT_HOME =
+  /never theirs|leave (it|this one)|put this back|didn’t put it there|stay in the store|the cart|comes? home/i;
+/** Said of a thing at home, and never of one in a store. */
+const AT_HOME_ONLY = /Maybe box|if it stays|keep(ing)? it\b|give it a box|let(ting)? it go/i;
+
+test("things at home and things in a store are two lists of thoughts", () => {
+  const says = (moments: string[], pattern: RegExp) =>
+    REFRAME_CARDS.filter(
+      (c) => moments.includes(c.moment) && pattern.test(`${c.title} ${c.body} ${c.keep}`),
+    ).map((c) => c.id);
+  expect(says(["sort", "any"], NOT_AT_HOME)).toEqual([]);
+  expect(says(["pause", "any"], AT_HOME_ONLY)).toEqual([]);
+});
+
+test("every card has a line to keep, and it is never a question", () => {
+  for (const { id, keep } of REFRAME_CARDS)
+    expect([id, /^[A-Z].*\.$/.test(keep) && !keep.includes("?")]).toEqual([id, true]);
+  // One that was kept by its title says something they can lean on. Their own words stay theirs.
+  expect(lineToKeep("Are you afraid you’ll forget?")).toBe(
+    "It’s in you, and it has been all along.",
+  );
+  expect(lineToKeep("Free things send a bill later")).toBe("Free things still take up room.");
+  expect(lineToKeep("I liked looking.")).toBe("I liked looking.");
+});
+
+test("online, the cards about carts and sales come first, and none is about a curb", () => {
+  const online = (beliefs: Belief[]) =>
+    rankReframes(REFRAME_CARDS, emptyData(), {
+      moment: "pause",
+      route: "bought",
+      online: true,
+      beliefs,
+    });
+  for (const belief of TEMPTED) {
+    const top = online([belief]);
+    expect([belief, top.length >= 5]).toEqual([belief, true]);
+    expect(top.filter((c) => c.where === "there").map((c) => c.id)).toEqual([]);
+  }
+  expect(online([])[0]?.where).toBe("online");
+  expect(online(["deal"])[0]?.where).toBe("online");
+});
+
+test("a thing that isn’t theirs is never theirs to keep, or to give away", () => {
+  const cards = atHome(["notMine"]);
+  expect(cards[0]?.id).toBe("ask-them-first");
+  expect(cards.map((c) => c.id)).not.toContain("you-can-keep-it");
+  expect(cards.length).toBeGreaterThanOrEqual(4);
 });

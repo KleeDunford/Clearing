@@ -12,31 +12,39 @@ const LATER = "2027-02-04";
 
 /** What each function says, for every way it can go. */
 const said: unknown[] = [
-  pause.pauseWords.questions.helpsPurpose("cook dinner at the stove"),
   notebook.photoWords.label(""),
   notebook.photoWords.label("a lamp"),
   (["left", "waiting", "took"] as const).flatMap((outcome) =>
     [true, false].flatMap((practiceTrip) =>
-      (["needed", null] as const).flatMap((verdict) =>
+      [true, false].flatMap((online) =>
         ([{}, { whereLive: "no" }] as const).map((answers) =>
           pause.pauseFinish(
             {
               outcome,
               practiceTrip,
-              verdict,
               answers,
-              homeSpot: verdict ? "hall hook" : "",
+              online,
+              homeSpot: online ? "hall hook" : "",
               waitUntil: LATER,
             },
             TODAY,
-            verdict && "20:00",
           ),
         ),
       ),
     ),
   ),
   pause.outcomeOptions("trip"),
-  (["pause", "home"] as const).map(reframes.beliefOptions),
+  pause.outcomeOptions("quick", true),
+  (["needed", "between", "notNeeded"] as const).flatMap((verdict) =>
+    [true, false].map((both) =>
+      pause.choiceTitle({ verdict, reasons: [], bothWays: both && verdict === "between" }, both),
+    ),
+  ),
+  pause.withPrice("Winter coat", 89),
+  reframes.twoSidesWords.kept("I’d wear it on Sundays", "I’d get the shelf back"),
+  reframes.reframeWords.leaves.title("tomorrow"),
+  pause.waitingWords.leaving.longer(LATER, TODAY),
+  (["pause", "home", "stuck"] as const).map(reframes.beliefOptions),
   (["yes", "no", "unsure"] as const).map((answer) =>
     pause.pauseHelpWords({ kind: "spot", answer, spot: answer === "yes" ? "hall hook" : "" }),
   ),
@@ -170,37 +178,56 @@ test("sentences are short enough to read when tired", () => {
 const finish = (
   outcome: "left" | "waiting" | "took",
   patch: Partial<Parameters<typeof pause.pauseFinish>[0]> = {},
-  reminder: string | null = null,
-) =>
-  pause.pauseFinish(
-    {
-      outcome,
-      practiceTrip: false,
-      verdict: null,
-      answers: {},
-      homeSpot: "",
-      waitUntil: "2027-01-06",
-      ...patch,
-    },
-    TODAY,
-    reminder,
-  ).body;
+) => {
+  const blank = { practiceTrip: false, answers: {}, homeSpot: "", waitUntil: "2027-01-06" };
+  return pause.pauseFinish({ outcome, ...blank, ...patch }, TODAY);
+};
 
-test("every finish says the same thing was done well, whatever was chosen", () => {
-  const [left, waiting, took] = [finish("left"), finish("waiting"), finish("took")];
-  expect(new Set([left[0], waiting[0], took[0]]).size).toBe(1);
-  expect(new Set([left[1], waiting[1], took[1]]).size).toBe(3);
-  // Coming home to no empty spot, a pat on the head is no help. The page asks what could leave.
-  expect(finish("took", { answers: { whereLive: "no" } })).toEqual([]);
+test("every ending says what happens to the thing, in one line, and praises none of them", () => {
+  const all = (["left", "waiting", "took"] as const).map((outcome) => finish(outcome));
+  expect(all.map((end) => end.body.length)).toEqual([1, 1, 1]);
+  expect(JSON.stringify(all)).not.toMatch(/habit|practice|decided|need/i);
+  // Coming home to no empty spot, the page asks what could leave.
+  expect(finish("took", { answers: { whereLive: "no" } }).body).toEqual([]);
 });
 
-test("waiting says where it will be, and promises an alert only where there is one", () => {
-  expect(finish("waiting")[1]).toBe(
-    "It will be on Today when you open Clearing tomorrow. There’s no alert for it.",
-  );
-  expect(finish("waiting", {}, "20:00")[1]).toContain("Your evening reminder comes at 8:00 PM.");
+test("waiting says on which day it comes back, and where it is until then", () => {
+  expect(finish("waiting").body).toEqual([
+    "It comes back tomorrow. You’ll find it under What’s waiting.",
+  ]);
   const tonight = { waitUntil: TODAY, waitFrom: new Date("2027-01-05T18:00:00").getTime() };
-  expect(finish("waiting", tonight)[1]).toContain("when you open Clearing after 6:00 PM.");
+  expect(finish("waiting", tonight).body[0]).toContain("It comes back today after 6:00 PM.");
+});
+
+test("a thing online is bought or not bought, and nobody left it behind", () => {
+  const labels = (online: boolean) => pause.outcomeOptions("quick", online).map((o) => o.label);
+  expect(labels(true)).toEqual(["Don’t buy it", "Wait", "Buy it"]);
+  expect(labels(false)).toEqual(["Leave it", "Wait", "Get it"]);
+  expect(finish("left", { online: true }).title).toBe("You didn’t buy it");
+  expect(finish("took", { online: true }).body[0]).toMatch(/^When it comes, /);
+});
+
+test("the title says which way their answers lean, and never what they need", () => {
+  const title = (verdict: "needed" | "between" | "notNeeded", bothWays = false) =>
+    pause.choiceTitle({ verdict, reasons: [], bothWays });
+  expect(title("needed")).toBe("Your answers lean toward getting it");
+  expect(title("notNeeded")).toBe("Your answers lean toward leaving it");
+  expect(title("between", true)).toBe("Your answers go both ways");
+  expect(title("between")).toBe(pause.choiceTitle(null));
+});
+
+test("a price is written the way it is on the tag", () => {
+  expect([89, 12.5, 1250, 1234567.25].map(pause.priceLabel)).toEqual([
+    "$89",
+    "$12.50",
+    "$1,250",
+    "$1,234,567.25",
+  ]);
+  expect([null, undefined, 0].map((price) => pause.withPrice("Coat", price))).toEqual([
+    "Coat",
+    "Coat",
+    "Coat",
+  ]);
 });
 
 test("a thing without a name goes by where it was and the day they saw it", () => {
@@ -213,11 +240,16 @@ test("a thing without a name goes by where it was and the day they saw it", () =
 });
 
 test("a deal is a reason where something tempts them, and none for a thing at home", () => {
-  const offered = (moment: "pause" | "home") =>
+  const offered = (moment: "pause" | "home" | "stuck") =>
     reframes.beliefOptions(moment).map(({ value }) => value);
+  const aboutAThing = ["paid", "notMine"];
+  const others = BELIEFS.filter((b) => !aboutAThing.includes(b));
   expect(offered("pause").slice(0, 2)).toEqual(["deal", "repair"]);
-  expect([...offered("pause")].sort()).toEqual([...BELIEFS].sort());
-  expect(offered("home")).toEqual(BELIEFS.filter((b) => b !== "deal"));
+  expect([...offered("pause")].sort()).toEqual([...others].sort());
+  expect(offered("home")).toEqual(others.filter((b) => b !== "deal"));
+  // With one thing in their hands: they paid for it, or it isn't theirs.
+  expect(offered("stuck")).toEqual([...offered("home"), ...aboutAThing]);
+  expect(Object.keys(reframes.dayBeliefs).sort()).toEqual([...others].sort());
 });
 
 test("what stands over the choices says back what they said, and leans no way", () => {

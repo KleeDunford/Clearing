@@ -13,7 +13,6 @@ import { StyleSheet, View } from "react-native";
 import {
   Button,
   ChoiceList,
-  Chips,
   Group,
   Line,
   Lines,
@@ -83,18 +82,10 @@ export function Start({
           <View ref={lost}>
             {whereLive === "yes" ? (
               <Enter style={styles.lost}>
-                <Group label={spot.lost}>
-                  <Chips
-                    single
-                    label={spot.lost}
-                    options={LOST}
-                    value={replacesLost ? [replacesLost] : []}
-                    onChange={([said]) => said && answer("replacesLost", said)}
-                  />
-                </Group>
-                {replacesLost === "yes" || replacesLost === "no" ? (
-                  <T>{spot.lostSaid[replacesLost]}</T>
-                ) : null}
+                <ReplacesLost
+                  value={replacesLost}
+                  onChange={(said) => answer("replacesLost", said)}
+                />
               </Enter>
             ) : null}
           </View>
@@ -132,6 +123,25 @@ export function Start({
   );
 }
 
-const LOST = toOptions(answerLabels).filter((o) => o.value !== "unsure");
+const YES_OR_NO = toOptions(answerLabels).filter((o) => o.value !== "unsure");
+
+/** Asked wherever there is an empty spot for it. */
+export function ReplacesLost({
+  value = null,
+  onChange,
+}: {
+  value?: PauseAnswer | null;
+  onChange: (said: PauseAnswer) => void;
+}) {
+  const { lost, lostSaid } = pauseWords.spot;
+  return (
+    <>
+      <Group label={lost}>
+        <ChoiceList label={lost} options={YES_OR_NO} value={value} onChange={onChange} />
+      </Group>
+      {value === "yes" ? <T>{lostSaid}</T> : null}
+    </>
+  );
+}
 
 const styles = StyleSheet.create({ lost: { gap: space.m, paddingTop: space.m } });

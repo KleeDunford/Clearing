@@ -1,8 +1,8 @@
 import { kitWords } from "@clearing/content/kit";
-import { useFocusEffect, useNavigation } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useNavigation } from "expo-router";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { BackHandler, Platform, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Button } from "./button";
 import { StepSwap } from "./motion";
 import { partOf } from "./progress";
@@ -53,9 +53,16 @@ export interface FlowProps extends Pick<
   skip?: (() => void) | { label?: string; onPress: () => void };
 }
 
+/** The step each page of the app was last on. */
+const lastStep = new WeakMap<object, { part: number; behind: number }>();
+/** How many steps lie behind them. One too many does no harm: the way back goes past it. */
+const behindNow = (last: { part: number; behind: number }, part: number) =>
+  Math.max(0, last.behind + (part < last.part ? -1 : 1));
+
 /**
  * One step of a flow (Pause, Sort, the look-back, a lesson, the welcome). Keep the answers above
- * this: each step starts fresh. The phone's own back button goes one step back too, never out.
+ * this: each step starts fresh. The way back of the phone, or of the browser, goes one step back too,
+ * never out.
  *
  * At the bottom: `next`, then anything in `footer`, then `skip`. From 700 px it is a sheet of paper
  * on the page, with its buttons right under what they belong to. Help is at the top of every step.
@@ -79,28 +86,21 @@ export function Flow({
   ...screen
 }: FlowProps) {
   const part = order ?? partOf(progress);
-  const [shown, setShown] = useState({ step, part, back: false });
-  if (shown.step !== step) setShown({ step, part, back: part < shown.part });
+  const navigation = useNavigation();
+  const [shown, setShown] = useState(() => {
+    // Some flows have a component for each step. The count goes on from the one before.
+    const last = lastStep.get(navigation);
+    return { step, part, back: false, behind: last ? behindNow(last, part) : 0 };
+  });
+  if (shown.step !== step)
+    setShown({ step, part, back: part < shown.part, behind: behindNow(shown, part) });
+  useEffect(() => void lastStep.set(navigation, shown), [navigation, shown]);
 
   // An iPhone's swipe from the edge would leave the whole flow without asking, not go one step back.
-  const navigation = useNavigation();
   useEffect(() => {
     navigation.setOptions({ gestureEnabled: false });
     return () => navigation.setOptions({ gestureEnabled: true });
   }, [navigation]);
-
-  const goBack = onBack ?? onClose;
-  // Only while this flow is in front: a screen opened from it has its own way back.
-  useFocusEffect(
-    useCallback(() => {
-      if (!goBack || Platform.OS === "web") return;
-      const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-        goBack();
-        return true;
-      });
-      return () => sub.remove();
-    }, [goBack]),
-  );
 
   const passing: { label?: string; onPress: () => void } | undefined =
     typeof skip === "function" ? { onPress: skip } : skip;
@@ -124,6 +124,7 @@ export function Flow({
       {...screen}
       sheet
       back={onBack}
+      behind={shown.behind}
       onClose={onClose}
       progress={bar ? progress : undefined}
       footer={buttons}

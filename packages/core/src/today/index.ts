@@ -45,7 +45,7 @@ export {
   withAskedOn,
 } from "./asks";
 export { isEvening, isPastMidnight } from "./evening";
-export { sayWhereItIs, unsayWhereItIs } from "./half-done";
+export { mayComeByMail, notHereYet, sayWhereItIs, unsayWhereItIs, withoutASpot } from "./half-done";
 export { lineFor } from "./lines";
 export { isPutAway, noteShown, putAway, undoPutAway } from "./offered";
 

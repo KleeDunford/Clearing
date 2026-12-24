@@ -1,4 +1,6 @@
 import { applyChanges, emptyData, put } from "../data";
+import { draftReflection, pileOf } from "../reflect";
+import { answerLeaving, startedPlaces, stillLeaving, suggestSession } from "../sort";
 import { DAY_MS } from "../time";
 import type { Belief, Data, MaybeBox, PauseRecord, Place, Route, SortSession } from "../types";
 import {
@@ -8,6 +10,7 @@ import {
   BELIEFS,
   deleteMemory,
   deleteOwnWords,
+  isForAnyone,
   markHelped,
   NO_REASONS,
   ownEvidence,
@@ -18,6 +21,7 @@ import {
   reframesThatHelped,
   removeReason,
   ruleFor,
+  saveOneThing,
   usualBelief,
 } from ".";
 import type { ReframeCard } from ".";
@@ -29,6 +33,7 @@ const card = (id: string, patch: Partial<ReframeCard> = {}): ReframeCard => ({
   id,
   title: id,
   body: "",
+  keep: "",
   beliefs: [],
   style: null,
   moment: "any",
@@ -120,6 +125,60 @@ test("for a thing at home: they can keep it, then both sides in turn, and nothin
   expect(sides({ exclude: ["keep"] })[0]?.leans).not.toBe("keep");
 });
 
+test("a card about a cart is for a thing online, and one for the curb never is", () => {
+  const cards = [
+    card("cart", { where: "online" }),
+    card("curb", { where: "there" }),
+    card("sale", { routes: ["bought"] }),
+    ...plain,
+  ];
+  const pick = (online?: boolean) =>
+    ids(rankReframes(cards, emptyData(), { moment: "pause", route: "bought", online }));
+  expect(pick(true).slice(0, 2)).toEqual(["cart", "sale"]);
+  expect(pick(true)).not.toContain("curb");
+  expect(pick()).toContain("curb");
+  expect(pick()).not.toContain("cart");
+});
+
+test("what isn't theirs gets cards of its own, and is never called theirs to keep", () => {
+  const anyone = { beliefs: BELIEFS.filter((b) => b !== "notMine") };
+  const cards = [
+    card("keep", { ...anyone, leans: "keep", first: true }),
+    card("ask", { beliefs: ["notMine"] }),
+    card("wait", { beliefs: [...BELIEFS] }),
+  ];
+  expect(cards.map(isForAnyone)).toEqual([true, false, true]);
+  const pick = (beliefs: Belief[]) =>
+    ids(rankReframes(cards, emptyData(), { moment: "sort", beliefs }));
+  expect(pick(["notMine"])).toEqual(["ask", "wait"]);
+  expect(pick(["memory"])[0]).toBe("keep");
+});
+
+test("one thing they were stuck on: kept, on its way out or in a box, it is one record", () => {
+  const thing = { id: "vase", what: " The blue vase ", belief: "memory" } as const;
+  const plan = { way: "giveTo", when: "2027-01-08" } as const;
+  const save = (data: Data, goes: "keep" | "letGo" | "maybe") =>
+    applyChanges(data, saveOneThing(data, { ...thing, goes, plan }, NOW));
+  const gone = save(emptyData(), "letGo");
+  expect(stillLeaving(gone)).toMatchObject([{ what: "The blue vase", plan: { ...plan } }]);
+  // On its day's page it goes by its own name, and never as "some things from The blue vase".
+  const went = { ...gone, sorts: { vase: { ...gone.sorts.vase!, letGoPlan: null } } };
+  expect(pileOf(went, { id: "sort:vase", what: "The blue vase", way: null, sortId: "vase" })).toBe(
+    null,
+  );
+  const later = applyChanges(gone, answerLeaving(gone, { from: "sort", id: "vase" }, "left", NOW));
+  expect(draftReflection(later, TODAY, NOW).wentOut).toMatchObject([
+    { what: "The blue vase", way: "giveTo" },
+  ]);
+  // Another answer is a correction, and keeping it plans nothing.
+  const kept = save(gone, "keep");
+  expect(stillLeaving(kept)).toEqual([]);
+  expect(Object.keys(kept.sorts)).toEqual(["vase"]);
+  // It says nothing about how long the next sort can be, and isn't a spot they began.
+  expect(suggestSession(kept, NOW)).toEqual(suggestSession(emptyData(), NOW));
+  expect(startedPlaces(kept)).toEqual([]);
+});
+
 test("another reason is answered first, by a card about it, and keeping comes later", () => {
   const anyone = { beliefs: [...BELIEFS] };
   const cards = [
@@ -183,6 +242,11 @@ test("the rule that fits the place comes before the newest", () => {
   expect(shown("freeTable", "free")).toBe(3);
   // Nobody has said where they are: one that holds everywhere.
   expect(texts.indexOf(ruleFor(data, "pause")!.text)).toBe(0);
+  // Made since the last time: they were told they would see it, so it comes before a better fit.
+  const at = { place: "shop", route: "bought" } as const;
+  expect(ruleFor(data, "pause", at)?.text).toBe(texts[0]);
+  expect(ruleFor(data, "pause", at, NOW + 2)?.text).toBe(texts[3]);
+  expect(ruleFor(data, "pause", null, NOW + 1)?.text).toBe(texts[3]);
 });
 
 test("a card written for one answer waits for that answer", () => {

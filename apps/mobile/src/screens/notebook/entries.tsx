@@ -1,7 +1,7 @@
 import type { Id, KeptThought, Memory, OwnWords, ThankYou } from "@clearing/core";
 import { glade } from "@clearing/content/glade";
 import { notebookWords, photoWords } from "@clearing/content/notebook";
-import { beliefLabels } from "@clearing/content/reframes";
+import { beliefLabels, lineToKeep } from "@clearing/content/reframes";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Image, StyleSheet, View } from "react-native";
@@ -110,7 +110,7 @@ export function ThoughtEntry({
     : belief
       ? beliefLabels[belief].label
       : from.collection === "reflections" && dateName(on, today);
-  return <Words text={text} under={under} onPress={onPress} />;
+  return <Words text={lineToKeep(text)} under={under} onPress={onPress} />;
 }
 
 function Words({

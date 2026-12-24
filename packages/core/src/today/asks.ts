@@ -16,7 +16,7 @@ import { roomToRate } from "../rooms";
 import { daysBetween, journalDateFor } from "../time";
 import type { Change, Data, DateKey, HabitKey, Ms, Room } from "../types";
 import type { Asking, Offer } from "./actions";
-import { nameFor, withoutASpot } from "./half-done";
+import { mayComeByMail, nameFor, withoutASpot } from "./half-done";
 import { closeOffer, isClosed, questionsRest } from "./offered";
 
 /** How long Today holds out the rest of a welcome they stopped. A guess (P11). */
@@ -44,6 +44,7 @@ export function askToday(
       route: null,
       pauseId: homeless.id,
       item: nameFor(data, homeless.item),
+      ...(mayComeByMail(homeless) ? { byMail: true } : null),
     };
   const check = checkInDueOn(data);
   if (check && check <= today) return { kind: "checkIn", route: "/check-in" };

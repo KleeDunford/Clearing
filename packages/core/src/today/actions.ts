@@ -20,6 +20,11 @@ export type Promised =
       id: Id;
       item: string | null;
       place?: Place;
+      /** The day they saw it, for one without a name. */
+      seenOn?: DateKey;
+      price?: number;
+      /** It is in an online store. */
+      online?: boolean;
       /** They said that there is no empty spot for it. */
       noSpot?: boolean;
       /** Where they saw it, it may be somebody else's by now. */
@@ -48,7 +53,14 @@ export type Asking =
   /** A few short questions. `setup` is the welcome they stopped half-way. */
   | { kind: "questions"; route: string; which: LaterQuestions | "setup" }
   /** It came home some days ago with no spot for it. No screen of its own: see `sayWhereItIs`. */
-  | { kind: "endedUp"; route: null; pauseId: Id; item: string | null }
+  | {
+      kind: "endedUp";
+      route: null;
+      pauseId: Id;
+      item: string | null;
+      /** It may still be on its way: see `notHereYet`. */
+      byMail?: boolean;
+    }
   | { kind: "checkIn"; route: "/check-in" }
   | { kind: "offer"; route: null; offer: Offer };
 

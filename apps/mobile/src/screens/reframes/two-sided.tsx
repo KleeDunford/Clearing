@@ -1,123 +1,72 @@
 import { twoSidesWords as words } from "@clearing/content/reframes";
-import { addReason, NO_REASONS, removeReason } from "@clearing/core";
-import type { DateKey, Side, TwoSides } from "@clearing/core";
+import { addMemory, makeId } from "@clearing/core";
+import type { Side } from "@clearing/core";
+import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { AddField, Button, Screen, T, TickList } from "@/components";
-import { Enter } from "@/components/motion";
-import { useToday } from "@/data";
-import { onErase } from "@/services/forget";
-import { space } from "@/theme";
-
-/** Held for the day while the app is open, so going to look at the thing loses nothing. Never stored. */
-let held: { day: DateKey; sides: TwoSides } | null = null;
-const hold = (day: DateKey, sides: TwoSides) => (held = { day, sides });
-onErase(() => (held = null));
+import { Button, Field, LeftHere, Screen, T, useSay } from "@/components";
+import { store, useDraft } from "@/data";
+import { now } from "@/services/clock";
+import { gap } from "@/theme";
 
 const SIDES: readonly Side[] = ["keep", "letGo"];
-/** Room for the two sides to stand next to each other. */
+const BLANK: Record<Side, string> = { keep: "", letGo: "" };
+/** Room for the two pages to lie next to each other. */
 const WIDE = 600;
 
-/** Keep it or let it go: two lists, treated the same. Nothing here counts or compares them. */
-export function TwoSided({ onBack }: { onBack: () => void }) {
-  const today = useToday();
-  const [sides, setSides] = useState(() => (held?.day === today ? held.sides : NO_REASONS));
-  /** Counts the fresh starts: their own reasons go from the lists as well. */
-  const [round, setRound] = useState(0);
+/**
+ * Keep it or let it go: two lined pages, treated the same. Nothing here counts or compares them.
+ * What they write is kept on this device as they write it, and goes in the notebook if they like.
+ */
+export function TwoSided({ onBack, onDone }: { onBack: () => void; onDone: () => void }) {
+  const [sides, setSides, draft] = useDraft("reframes:sides", BLANK);
+  const [id] = useState(() => makeId(now(), randomUUID()));
+  /** As it went into the notebook. What they change after that can be put there again. */
+  const [kept, setKept] = useState("");
   const wide = useWindowDimensions().width >= WIDE;
-  const change = (next: TwoSides) => {
-    hold(today, next);
-    setSides(next);
+  const text = words.kept(sides.keep.trim(), sides.letGo.trim());
+  const isKept = kept !== "" && kept === text;
+  useSay(isKept ? words.saved : null);
+  const save = () => {
+    void draft.save(addMemory(store.getData(), { id, item: words.title, sentence: text }, now()));
+    setKept(text);
   };
-  const some = sides.keep.length + sides.letGo.length > 0;
   return (
-    <Screen title={words.title} lede={words.help} back={onBack}>
+    <Screen
+      title={words.title}
+      lede={words.help}
+      back={onBack}
+      footer={
+        <>
+          {isKept ? null : (
+            <Button label={words.save} needs={!text && words.missing} onPress={save} />
+          )}
+          <Button kind={isKept ? "primary" : "quiet"} label={words.done} onPress={onDone} />
+        </>
+      }
+    >
+      <LeftHere draft={draft} />
       <View style={wide ? styles.wide : styles.narrow}>
         {SIDES.map((side) => (
-          <SideList
-            key={`${side}${round}`}
-            side={side}
-            reasons={sides[side]}
-            onAdd={(text) => change(addReason(sides, side, text))}
-            onRemove={(reason) => change(removeReason(sides, side, reason))}
-            style={wide ? styles.half : undefined}
-          />
+          <View key={side} style={wide && styles.half}>
+            <Field
+              multiline
+              label={words.sides[side].label}
+              placeholder={words.sides[side].placeholder}
+              value={sides[side]}
+              onChangeText={(written) => setSides((both) => ({ ...both, [side]: written }))}
+              maxLength={300}
+            />
+          </View>
         ))}
       </View>
-      {sides.keep.length && sides.letGo.length ? (
-        <Enter>
-          <T>{words.close}</T>
-        </Enter>
-      ) : null}
-      <T as="small" tone="inkSoft">
-        {words.notKept}
-      </T>
-      {some ? (
-        <Button
-          kind="quiet"
-          label={words.startOver}
-          onPress={() => {
-            change(NO_REASONS);
-            setRound(round + 1);
-          }}
-        />
-      ) : null}
+      {isKept ? <T tone="brand">{words.saved}</T> : null}
     </Screen>
   );
 }
 
-/** Ready-made reasons and their own, in one list. A tick puts one on this side, or takes it off. */
-function SideList({
-  side,
-  reasons,
-  onAdd,
-  onRemove,
-  style,
-}: {
-  side: Side;
-  reasons: readonly string[];
-  onAdd: (text: string) => void;
-  onRemove: (reason: string) => void;
-  style?: object;
-}) {
-  const { label, starters } = words.sides[side];
-  const [text, setText] = useState("");
-  // One of their own that is taken off stays in its place, so it can be put back.
-  const [own, setOwn] = useState(() => reasons.filter((r) => !starters.includes(r)));
-  const add = (reason: string) => {
-    if (![...starters, ...own].includes(reason)) setOwn([...own, reason]);
-    onAdd(reason);
-  };
-  return (
-    <View style={[styles.side, style]}>
-      <T as="heading">{label}</T>
-      <TickList
-        label={label}
-        options={[...starters, ...own].map((reason) => ({ value: reason, label: reason }))}
-        value={reasons}
-        onChange={(next) => {
-          const added = next.find((r) => !reasons.includes(r));
-          const removed = reasons.find((r) => !next.includes(r));
-          if (added) onAdd(added);
-          if (removed) onRemove(removed);
-        }}
-      />
-      <AddField
-        label={words.reasonLabel}
-        // Both sides say "A reason" to the eye. A screen reader hears which side it is.
-        accessibilityLabel={label}
-        value={text}
-        onChangeText={setText}
-        onAdd={add}
-        maxLength={160}
-      />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  narrow: { gap: space.xxl },
-  wide: { flexDirection: "row", gap: space.xl },
+  narrow: { gap: gap.group },
+  wide: { flexDirection: "row", gap: gap.group },
   half: { flex: 1 },
-  side: { gap: space.m },
 });

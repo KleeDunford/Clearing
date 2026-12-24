@@ -1,5 +1,5 @@
 import { notebookWords } from "@clearing/content/notebook";
-import { beliefLabels, REFRAME_CARDS, reframeWords } from "@clearing/content/reframes";
+import { beliefLabels, lineToKeep, REFRAME_CARDS, reframeWords } from "@clearing/content/reframes";
 import { BELIEFS, ownReframes, reframesThatHelped } from "@clearing/core";
 import type { ReframeCard } from "@clearing/core";
 import { useState } from "react";
@@ -23,12 +23,18 @@ import { space, useDrawing } from "@/theme";
 import { wordsToKeep } from "./keep";
 import { beliefArt } from "./thought-page";
 import { cardById, reasonFor } from "./thoughts";
+import type { Moment } from "./thoughts";
 
-/** The whole library as an index: theirs, what helped before, then a part for each reason. */
+/**
+ * The whole library as an index: theirs, what helped before, then a part for each reason. A thing at
+ * home and a thing in a store each have a list of their own.
+ */
 export function AllThoughts({
+  moment,
   onPick,
   onBack,
 }: {
+  moment: Moment;
   onPick: (card: ReframeCard) => void;
   onBack: () => void;
 }) {
@@ -36,8 +42,12 @@ export function AllThoughts({
   const [writing, setWriting] = useState(false);
   const { card: drawing } = useDrawing();
   const own = ownReframes(data).filter((w) => !w.notAgain);
+  const fits = (card: ReframeCard) => card.moment === "any" || card.moment === moment;
   const helped = reframesThatHelped(data).flatMap(({ id }) => cardById(id) ?? []);
-  const reasons = [...BELIEFS, null];
+  const parts = [...BELIEFS, null].map((reason) => ({
+    reason,
+    cards: REFRAME_CARDS.filter((card) => fits(card) && reasonFor(card) === reason),
+  }));
   return (
     <Screen title={reframeWords.allTitle} back={onBack}>
       <Sections>
@@ -45,7 +55,7 @@ export function AllThoughts({
           {own.length ? (
             <List style={styles.own}>
               {own.map(({ id, text }) => (
-                <Written key={id}>{`“${text}”`}</Written>
+                <Written key={id}>{`“${lineToKeep(text)}”`}</Written>
               ))}
             </List>
           ) : null}
@@ -57,22 +67,21 @@ export function AllThoughts({
             style={styles.add}
           />
         </Section>
-        {helped.length ? (
+        {helped.some(fits) ? (
           <Section title={reframeWords.helpedTitle}>
-            <Titles cards={helped} onPick={onPick} />
+            <Titles cards={helped.filter(fits)} onPick={onPick} />
           </Section>
         ) : null}
-        {reasons.map((reason) => (
-          <View key={reason ?? "any"} style={styles.part}>
-            {reason ? <Spot name={beliefArt[reason]} size={drawing} trim /> : null}
-            <Section title={reason ? beliefLabels[reason].label : reframeWords.anyTitle}>
-              <Titles
-                cards={REFRAME_CARDS.filter((card) => reasonFor(card) === reason)}
-                onPick={onPick}
-              />
-            </Section>
-          </View>
-        ))}
+        {parts.map(({ reason, cards }) =>
+          cards.length ? (
+            <View key={reason ?? "any"} style={styles.part}>
+              {reason ? <Spot name={beliefArt[reason]} size={drawing} trim /> : null}
+              <Section title={reason ? beliefLabels[reason].label : reframeWords.anyTitle}>
+                <Titles cards={cards} onPick={onPick} />
+              </Section>
+            </View>
+          ) : null,
+        )}
       </Sections>
       <WriteOwn open={writing} onClose={() => setWriting(false)} />
     </Screen>

@@ -8,9 +8,9 @@ import { hopeOf } from "../roadmap/hope";
 import type { Evidence } from "../reframes";
 import type { Data, DateKey, Id, PauseAnswer } from "../types";
 import { answersOf } from "./answers";
-import { pauseVerdict, sureOfIt } from "./index";
+import { choseBefore, pauseVerdict } from "./index";
 import type { PauseDraft } from "./index";
-import { routeOf } from "./places";
+import { isOnline, routeOf } from "./places";
 
 export type PauseHelp =
   /** A rule they made for themselves. */
@@ -27,32 +27,47 @@ export type PauseHelp =
   | { kind: "before"; evidence: Evidence };
 
 const MOST = 2;
-/** With the longer way all their answers stand there as well. */
-const MOST_WITH_ANSWERS = 1;
 
 export function pauseHelp(data: Data, draft: PauseDraft, today: DateKey): PauseHelp[] {
-  // A trip is over by then, and a needed thing needs no talking out of.
-  if (draft.length === "trip" || sureOfIt(draft)) return [];
-  const { place } = draft;
-  const rule = ruleFor(data, "pause", place && { place, route: routeOf(draft) });
+  // A trip is over by then.
+  if (draft.length === "trip") return [];
+  // Back at the choice, their rule still holds. The rest they have read, and two glasses show more.
+  const again = choseBefore(draft);
+  const place = draft.place ?? (isOnline(data, draft) ? "online" : null);
+  const last = list(data, "pauses")
+    .filter((p) => p.id !== draft.id)
+    .at(-1);
+  const where = place && { place, route: routeOf({ ...draft, place }) };
+  const rule = ruleFor(data, "pause", where, last?.createdAt);
   const { whereLive, replacesLost } = answersOf(draft);
-  // Said back below only while the page doesn't list all their answers.
+  // Said back below only while the page doesn't list their answers.
   const told = !!pauseVerdict(draft);
   // It stands in for something they lost. Nothing but a rule of their own is set against that.
   const lost = replacesLost === "yes";
-  const purpose = purposeWhere(data, draft.homeSpot);
+  // The page that asked whether it helps had it on it.
+  const purpose = draft.trail.includes("helpsGoal") ? null : purposeWhere(data, draft.homeSpot);
   const hope = hopeOf(data);
   const before = ownEvidence(data, today, "pause").find(
     (e) => e.kind === "pullShrank" || e.kind === "leftBehind",
   );
   const all: (PauseHelp | false | null | undefined)[] = [
     rule && { kind: "rule", id: rule.id, text: rule.text },
-    lost && !told && { kind: "lost" },
-    !lost && !told && whereLive && { kind: "spot", answer: whereLive, spot: draft.homeSpot.trim() },
-    !lost && (purpose ?? (hope !== "" && { kind: "hope", text: hope })),
-    !lost && before && { kind: "before", evidence: before },
+    ...(again
+      ? []
+      : [
+          !lost && (purpose ?? (hope !== "" && { kind: "hope" as const, text: hope })),
+          lost && !told && { kind: "lost" as const },
+          !lost &&
+            !told &&
+            whereLive && {
+              kind: "spot" as const,
+              answer: whereLive,
+              spot: draft.homeSpot.trim(),
+            },
+          !lost && before && { kind: "before" as const, evidence: before },
+        ]),
   ];
-  return all.filter((h) => !!h).slice(0, told ? MOST_WITH_ANSWERS : MOST);
+  return all.filter((h) => !!h).slice(0, MOST);
 }
 
 /** What they want the room for that they named: "kitchen shelf, left side" is in the kitchen. */
