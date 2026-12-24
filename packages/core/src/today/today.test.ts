@@ -18,6 +18,7 @@ import type {
 } from "../types";
 import { answerLeaving, leavingPlanOf, stillLeaving, undoLeaving } from "../sort";
 import type { LeavingAnswer } from "../sort";
+import { addDays } from "../time";
 import {
   isEvening,
   isPastMidnight,
@@ -610,24 +611,35 @@ test("the day after a hard one asks nothing new about them, and the day after th
     return [...plan.more, ...plan.waiting].map((a) => a.kind);
   };
   expect(on("2027-01-09")).not.toContain("questions");
-  expect(on("2027-01-09")).not.toContain("backup");
-  expect(on("2027-01-10")).toEqual(expect.arrayContaining(["questions", "backup"]));
+  expect(on("2027-01-10")).toContain("questions");
 });
 
-test("in a browser a copy is offered once there is something to lose, for three days at most", () => {
+test("a copy is offered after two weeks, for three days a month, and at once after a gap", () => {
   const { settings: _none, ...rest } = settled();
   let d: Data = { ...rest, settings: {} };
-  const on = (day: string) => kinds(d, `${day}T10:00:00`).includes("backup");
-  const plan = todayPlan(d, at("2027-01-08T10:00:00"), days);
-  expect([plan.primary, ...plan.more].map((a) => a.kind)).not.toContain("backup");
-  for (const day of ["2027-01-08", "2027-01-09", "2027-01-10"]) {
-    expect(on(day)).toBe(true);
+  const row = (day: string) => {
+    const { primary, more } = planFor(d, `${day}T10:00:00`);
+    expect(primary.kind).not.toBe("backup");
+    return more.find((a) => a.kind === "backup");
+  };
+  const here = (day: string) => (d = with_(d, lookBack(day)));
+  expect(row("2027-01-09")).toBeUndefined();
+  for (let n = 9; n < 15; n++) here(`2027-01-${String(n).padStart(2, "0")}`);
+  const shown: string[] = [];
+  for (let n = 15; n < 50; n++) {
+    const day = addDays("2027-01-01", n);
     const { more } = planFor(d, `${day}T10:00:00`);
+    if (more.some((a) => a.kind === "backup")) shown.push(day);
     d = with_(d, ...noteShown(d, more, at(`${day}T10:00:00`)));
+    here(day);
   }
-  expect([on("2027-01-11"), on("2027-02-11")]).toEqual([false, false]);
-  expect(kinds(settled(), "2027-01-08T10:00:00")).not.toContain("backup");
-  expect(kinds(onramped("2027-01-01T10:00:00"), "2027-01-02T10:00:00")).not.toContain("backup");
+  expect(shown).toEqual(["2027-01-16", "2027-01-17", "2027-01-18", "2027-02-15"]);
+  // Back after five days away, and everything is still there.
+  expect(row("2027-02-20")).toBeUndefined();
+  expect(row("2027-02-24")).toMatchObject({ afterGap: true });
+  // An X puts it away all the same.
+  d = with_(d, ...putAway(d, row("2027-02-24")!, at("2027-02-24T10:00:00")));
+  expect(row("2027-02-24")).toBeUndefined();
 });
 
 test("a settled habit that got harder is offered again, once, and comes first after a yes", () => {

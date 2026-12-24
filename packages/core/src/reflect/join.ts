@@ -25,12 +25,14 @@ export function joinDay(
     pauseIds: joinSet(base.pauseIds, mine.pauseIds, theirs.pauseIds),
     sortIds: joinSet(base.sortIds, mine.sortIds, theirs.sortIds),
     boxIds: joinSet(base.boxIds ?? [], mine.boxIds ?? [], theirs.boxIds ?? []),
+    arrived: joinThings(base.arrived ?? [], mine.arrived ?? [], theirs.arrived ?? []),
     feelings: joinSet(base.feelings, mine.feelings, theirs.feelings),
     beliefs: joinSet(base.beliefs, mine.beliefs, theirs.beliefs),
     urgesRidden: one(base.urgesRidden, mine.urgesRidden, theirs.urgesRidden),
     dayRating: one(base.dayRating, mine.dayRating, theirs.dayRating),
     learned: joinText(base.learned, mine.learned, theirs.learned),
     reframe: joinText(base.reframe, mine.reframe, theirs.reframe),
+    question: mine.reframe === base.reframe ? theirs.question : mine.question,
     keepThought: one(!!base.keepThought, !!mine.keepThought, !!theirs.keepThought),
   };
 }
@@ -46,6 +48,7 @@ export function baseWithoutLosses(base: ReflectionDraft, mine: ReflectionDraft):
     ...base,
     cameIn: both(base.cameIn, mine.cameIn),
     wentOut: both(base.wentOut, mine.wentOut),
+    arrived: both(base.arrived ?? [], mine.arrived ?? []),
     feelings: base.feelings.filter((f) => mine.feelings.includes(f)),
     beliefs: base.beliefs.filter((b) => mine.beliefs.includes(b)),
     dayRating: mine.dayRating === null ? null : base.dayRating,

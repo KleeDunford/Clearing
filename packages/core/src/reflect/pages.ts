@@ -18,6 +18,7 @@ import type {
 } from "../types";
 import { closingFor } from "./after";
 import { daysToRead, dayToRead, saysQuiet, sortsOn } from "./day";
+import { notesOn } from "./notes";
 
 /* ------------------------------------------------------ what they left where it was */
 
@@ -51,7 +52,10 @@ export const stillWaiting = (data: Data, date: DateKey): PauseRecord[] =>
 
 /** Nothing on it but the day itself, and how it was. */
 export const isPlainDay = (data: Data, day: Reflection): boolean =>
-  closingFor(day) === "quiet" && saysQuiet(day) && !sortsOn(data, day.id).length;
+  closingFor(day) === "quiet" &&
+  saysQuiet(day) &&
+  !sortsOn(data, day.id).length &&
+  !notesOn(data, day.id).length;
 
 /**
  * The rows of a list of days, newest first. Plain days that follow each other are one row, because
@@ -126,7 +130,7 @@ export function changeWords(
 ): Change[] {
   const day = data.reflections[date];
   if (!day) return [];
-  const { keepThought, ...rest } = { ...day, ...edits };
+  const { keepThought, question, ...rest } = { ...day, ...edits };
   const reframe = rest.reframe.trim();
   const words = { learned: rest.learned.trim(), reframe };
   const changed =
@@ -139,6 +143,7 @@ export function changeWords(
           put("reflections", {
             ...rest,
             ...words,
+            ...(question && reframe ? { question } : null),
             ...(keepThought && reframe ? { keepThought } : null),
             updatedAt: now,
           }),
@@ -162,7 +167,7 @@ function changeNotes(data: Data, id: Id, notes: SortNotes): Change[] {
 export type OwnLine =
   | { in: "learned" | "reframe"; at: number }
   | { in: "hardest" | "easier"; id: Id; at: number }
-  | { in: "cameIn" | "wentOut"; id: Id }
+  | { in: "cameIn" | "wentOut" | "arrived"; id: Id }
   | { in: "belief"; belief: Belief }
   | { in: "leftThere" | "feelings" };
 
@@ -224,8 +229,9 @@ export function takeOutLines(
       .join("")
       .trim();
   const reframe = rest(before.reframe, (at) => ({ in: "reframe", at }));
-  const things = lines.some((l) => ["cameIn", "wentOut", "leftThere"].includes(l.in));
-  const { keepThought: _, thingsTakenOut: __, ...stays } = live;
+  const things = lines.some((l) => ["cameIn", "wentOut", "arrived", "leftThere"].includes(l.in));
+  const { keepThought: _, question: _q, arrived: _a, thingsTakenOut: _t, ...stays } = live;
+  const arrived = (before.arrived ?? []).filter(({ id }) => !out({ in: "arrived", id }));
   const day: Reflection = {
     ...stays,
     // With what was added after they had looked back, so nothing they take out comes in again.
@@ -233,7 +239,9 @@ export function takeOutLines(
     ...(before.boxIds && { boxIds: before.boxIds }),
     learned: rest(before.learned, (at) => ({ in: "learned", at })),
     reframe,
+    ...(before.question && reframe ? { question: before.question } : null),
     ...(before.keepThought && reframe ? { keepThought: true } : null),
+    ...(arrived.length ? { arrived } : null),
     cameIn: before.cameIn.filter(({ id }) => !out({ in: "cameIn", id })),
     wentOut: before.wentOut.filter(({ id }) => !out({ in: "wentOut", id })),
     urgesRidden: out({ in: "leftThere" }) ? 0 : before.urgesRidden,

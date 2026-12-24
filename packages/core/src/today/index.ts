@@ -8,6 +8,7 @@
  * the lesson. The rows come in one order too: something unsafe, tonight's look-back, what waits for
  * an answer, what was left with more to do, one question, and what else there is.
  */
+import { needsCopy } from "../backup/needs-copy";
 import { currentLesson, nextLesson } from "../course";
 import type { Lesson } from "../course";
 import { list, profileOf, settingsOf } from "../data";
@@ -149,17 +150,14 @@ export function todayPlan(
   const allRead = !nextLesson(data, days, "me", today);
   const readToday = learned.some((d) => journalDateFor(data.course[d.id]!.completedAt!) === today);
   const theirs = allRead && !readToday ? offered(theirNext(data, today)) : null;
-  const written = !!list(data, "reflections").length;
+  const lastHere = [...datesUsed(data)].filter((date) => date < today).sort().at(-1);
   // The day after a hard one asks nothing new about them.
   const gentle = isHard(data, addDays(today, -1));
   const ask = gentle ? null : askToday(data, today, { browser, dayDone: lookedBack });
+  const copy = gentle ? null : needsCopy(data, now, { browser, lastHere });
   const keepCopy =
-    browser &&
-    !gentle &&
-    (written || !!list(data, "ownWords").length || !!list(data, "memories").length) &&
-    !settingsOf(data).backedUpAt
-      ? offered({ kind: "backup", route: "/settings/backup" })
-      : null;
+    copy &&
+    offered({ kind: "backup", route: "/settings/backup", afterGap: copy === "afterGap" });
   const rows = (tonight: TodayAction | null) => [
     safety,
     tonight,

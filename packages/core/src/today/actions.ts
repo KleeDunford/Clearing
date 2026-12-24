@@ -81,8 +81,8 @@ export type TodayAction =
   | { kind: "yesterday"; route: string; date: DateKey; started?: boolean }
   /** A spot they are sorting this minute, or left with more to do. */
   | ({ kind: "place" } & PlaceLeft)
-  /** A browser may clear what they wrote. Said once. */
-  | { kind: "backup"; route: "/settings/backup" }
+  /** Their words are in one place: core's `needsCopy`. `afterGap`: whatever was offered before. */
+  | { kind: "backup"; route: "/settings/backup"; afterGap?: boolean }
   /** `until`: when the next thing comes. "nothing" when they have put the look-back away. */
   | { kind: "rest"; route: null; until: "evening" | "tomorrow" | "nothing" };
 

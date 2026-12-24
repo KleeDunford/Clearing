@@ -195,7 +195,10 @@ export interface Settings extends Stamped {
   nudge: { on: boolean; time: string; weekdays: number[] };
   /** Hide item names and notes on the Today screen, for shared homes. */
   discreet: boolean;
-  /** The evening look-back shows only what came in, what went out and how the day felt. */
+  /**
+   * The evening look-back is one page: what they did. Left out until they choose: then it is short
+   * for somebody who has a letter about their home (core's `isShort`).
+   */
   shortLookBack?: boolean;
   /** When a backup file was last made on this device. */
   backedUpAt?: Ms;
@@ -404,24 +407,33 @@ export interface WentOut {
   sortId: Id | null;
 }
 
+/** `id` is that of the Pause it was bought in. */
+export interface Arrived {
+  id: Id;
+  what: string;
+}
+
 /** One per journal date; `id` is the date. A quiet day is still a full reflection. */
 export interface Reflection extends Stamped {
   cameIn: CameIn[];
   wentOut: WentOut[];
   pauseIds: Id[];
   sortIds: Id[];
-  /**
-   * Maybe boxes, and things that made room for another, that the app has put on the "went out" list
-   * once, also when they were taken off it.
-   */
+  /** Whatever was to leave and has been on the "went out" list once, also when it was taken off. */
   boxIds?: Id[];
+  /** Things they had bought before, and that came on this day. They came in when they were bought. */
+  arrived?: Arrived[];
   urgesRidden: number;
   feelings: Feeling[];
   beliefs: Belief[];
   /** One kinder thought, in their own words. Optional. */
   reframe: string;
+  /** The question that thought answers, in the words they saw: without it the answer says little. */
+  question?: string;
   /** They chose to be shown that thought again on other evenings. Without it, it stays in its day. */
   keepThought?: boolean;
+  /** The thought from another day that was shown on this evening: see `pastThought`. */
+  thoughtShown?: string;
   /** A thing was taken out of the closed day, so its page doesn't claim that nothing came or went. */
   thingsTakenOut?: boolean;
   /** What they wanted to remember about the day: a note, about anything at all. Optional. */

@@ -241,11 +241,8 @@ export function asksWhichDay(data: Data, ref: LeavingRef, now: Ms): boolean {
 }
 
 /**
- * The day something left, for the look-back of that day. `decidedOn` is the day of the sort, or of
- * the look into the box: a plan for that same day counts as gone, and the page says to take it off
- * the list if it isn't. `changedAt` stands in for `leftOn` in a record from before that was kept.
+ * The day something left, for the look-back of that day. Null until they say that it has. `changedAt`
+ * stands in for `leftOn` in a record from before that was kept.
  */
-export function leftHomeOn(plan: LeavingPlan, decidedOn: DateKey, changedAt: Ms): DateKey | null {
-  if (plan.done) return plan.leftOn ?? journalDateFor(changedAt);
-  return plan.when === decidedOn ? decidedOn : null;
-}
+export const leftHomeOn = ({ done, leftOn }: LeavingPlan, changedAt: Ms): DateKey | null =>
+  done ? (leftOn ?? journalDateFor(changedAt)) : null;

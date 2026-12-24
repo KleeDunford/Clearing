@@ -1,4 +1,10 @@
 /** Words for past look-backs: the list (`/history`) and one day's page. Names, never totals. */
+import type { DayNote } from "@clearing/core";
+import { letterWords, safetyWords } from "../safety";
+
+/** A step goes by its first sentence, which is the thing to do. */
+const firstOf = (step: string) => step.match(/^.*?[.?](?= |$)/)?.[0] ?? step;
+const named = (what: string, name: string) => (name.trim() ? `${what}: “${name.trim()}”` : what);
 
 export const history = {
   title: "Your look-backs",
@@ -38,10 +44,38 @@ export const history = {
     return `You left ${joined(others ? [...named, "something else"] : named)} there.`;
   },
 
+  /** Something they had bought before, and that came that day. */
+  arrived: (names: string[]) => `What you ordered came: ${joined(names.map((n) => `“${n}”`))}.`,
+
+  /** What else they did that day. `room` is what a room is called. */
+  note: (note: DayNote, room = ""): string[] => {
+    switch (note.kind) {
+      case "memory":
+        return [named("You wrote down a memory", note.item)];
+      case "waited":
+        return [note.item ? `You decided to wait with “${note.item}”.` : "You decided to wait."];
+      case "box":
+        return [named("You looked into a Maybe box", note.label)];
+      case "checkIn":
+        return ["You did your monthly check."];
+      case "roomBetter":
+        return [`${room ? `“${room}”` : "A room"} works better than before.`];
+      case "steps":
+        return note.steps.map((step) => `A step for your safety: “${firstOf(step)}”`);
+      case "right":
+        return [`You put this right: ${safetyWords.items[note.item].thing}.`];
+      case "letter": {
+        const steps = letterWords.steps({ from: note.from, day: null });
+        return note.steps.map((step) => `For the letter: “${steps[step].do}”`);
+      }
+      case "letterSettled":
+        return [`${letterWords.settled.title(note.from, note.passed)}.`];
+    }
+  },
+
   /** Days that can still be written, in their place in the list. */
   open: {
-    unfinished: "You started this one. Keep going?",
-    halfChanged: "You started to change this. Keep going?",
+    unfinished: "You started this one. Continue?",
     blank: "You can still write about this day.",
   },
 
@@ -73,7 +107,7 @@ export const history = {
   remove: {
     button: "Delete this look-back",
     title: "Delete this look-back?",
-    body: "What you wrote for this day will be gone for good. The seeds you got for it stay yours.",
+    body: "What you wrote for this day will be gone for good. Whatever it brought to the woods stays.",
     yes: "Delete it",
     no: "Keep it",
   },

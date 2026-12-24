@@ -3,13 +3,25 @@
  * Opening the same day again goes on where they were, with every word still there. One is kept for
  * each day, so last night's and tonight's never replace each other. When its day closes it is saved
  * as it is: nobody has to come back for their words not to be lost.
+ *
+ * A day that has been saved once is never unfinished again: what is written on it is part of it as
+ * it is typed (E22).
  */
 import { applyChanges, draftOf, dropDraft, keepDraft, profileOf, remove } from "../data";
 import { addDays, journalDateFor } from "../time";
 import { isEvening } from "../today";
 import type { Change, Data, DateKey, Ms } from "../types";
-import { blankDay, canReflectOn, draftReflection, REFLECT_STEPS, saveReflection } from "./day";
-import type { ReflectStep } from "./day";
+import {
+  blankDay,
+  canReflectOn,
+  draftReflection,
+  isForAnother,
+  isShort,
+  REFLECT_STEPS,
+  reflectSteps,
+  saveReflection,
+} from "./day";
+import type { ReflectStep, StepsFor } from "./day";
 import { baseWithoutLosses, joinDay } from "./join";
 import type { ReflectionDraft } from "./join";
 
@@ -44,23 +56,34 @@ export function keepUnfinished(
   return keepAll(data, day ? { ...others, [date]: { ...day, at: now } } : others, now);
 }
 
+/** Which look-back is theirs: see `reflectSteps`. */
+export const lookBackFor = (data: Data): StepsFor => ({
+  short: isShort(data),
+  forAnother: isForAnother(data),
+});
+
 /** What to open a day with: the words left half-way if there are any, and what the day has added since. */
 export function openLookBack(data: Data, date: DateKey, now: Ms): UnfinishedDay {
   const fresh = draftReflection(data, date, now);
   const half = unfinishedDay(data, date);
-  if (!half) return { base: fresh, draft: fresh, step: "cameIn", seen: ["cameIn"] };
+  if (!half) {
+    const step = reflectSteps(fresh, lookBackFor(data))[0]!;
+    return { base: fresh, draft: fresh, step, seen: [step] };
+  }
   const draft = joinDay(half.base ?? blankDay(date), half.draft, fresh);
   return { base: fresh, draft, step: half.step, seen: half.seen ?? REFLECT_STEPS };
 }
 
 /**
- * Saves what was left unfinished on days that have closed, with the reward every look-back has. Run
- * at the start and whenever the day turns over. Running it again does nothing, and two tabs that
- * both run it write the same. `writing` is a day they are on this minute: that one can wait.
+ * Saves what was left unfinished on days that have closed, with the reward every look-back has, and
+ * what belongs to a day that was saved meanwhile, in another tab. Run at the start and whenever the
+ * day turns over. Running it again does nothing, and two tabs that both run it write the same.
+ * `writing` is a day they are on this minute: that one can wait.
  */
 export function closeLookBacks(data: Data, now: Ms, writing: DateKey | null = null): Change[] {
+  const yesterday = addDays(journalDateFor(now), -1);
   const closed = Object.entries(allOf(data)).filter(
-    ([date]) => date < addDays(journalDateFor(now), -1) && date !== writing,
+    ([date]) => (date < yesterday || !!data.reflections[date]) && date !== writing,
   );
   if (!closed.length) return [];
   const all: Change[] = [];
@@ -78,10 +101,7 @@ export function closeLookBacks(data: Data, now: Ms, writing: DateKey | null = nu
   return all;
 }
 
-/**
- * Removes one look-back, from any day, with a change to it that was never finished. Seeds already
- * given stay: the ledger is never touched.
- */
+/** Removes one look-back, from any day. Seeds already given stay: the ledger is never touched. */
 export function deleteReflection(data: Data, date: DateKey, now: Ms): Change[] {
   if (!data.reflections[date]) return [];
   const half = unfinishedDay(data, date) ? keepUnfinished(data, date, null, now) : [];
@@ -90,23 +110,21 @@ export function deleteReflection(data: Data, date: DateKey, now: Ms): Change[] {
 
 export interface OpenDay {
   date: DateKey;
-  /** Started and not saved, saved and then half changed, or nothing written yet. */
-  state: "unfinished" | "halfChanged" | "blank";
+  /** Started and not saved, or nothing written yet. */
+  state: "unfinished" | "blank";
 }
 
 /**
- * The days that can still be written and aren't finished, newest first: today and yesterday. Today
- * is blank until evening for everyone, so it is left out until then. So is a day from before they
- * began.
+ * The days that can still be written and aren't yet, newest first: today and yesterday. Today is
+ * blank until evening for everyone, so it is left out until then. So is a day from before they began.
  */
 export function openDays(data: Data, now: Ms): OpenDay[] {
   const today = journalDateFor(now);
   const began = journalDateFor(profileOf(data).onrampDoneAt ?? now);
   return [today, addDays(today, -1)].flatMap((date): OpenDay[] => {
-    const saved = !!data.reflections[date];
-    if (unfinishedDay(data, date) && canReflectOn(date, now))
-      return [{ date, state: saved ? "halfChanged" : "unfinished" }];
-    if (saved || date < began || (date === today && !isEvening(data, now))) return [];
+    if (data.reflections[date]) return [];
+    if (unfinishedDay(data, date)) return [{ date, state: "unfinished" }];
+    if (date < began || (date === today && !isEvening(data, now))) return [];
     return [{ date, state: "blank" }];
   });
 }

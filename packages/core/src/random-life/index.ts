@@ -113,8 +113,12 @@ import {
   daysToRead,
   deleteReflection,
   dontShowAgain,
+  hasChanged,
   keepUnfinished,
   keptThoughts,
+  mayHaveArrived,
+  mayHaveLeft,
+  notesOn,
   openDays,
   openLookBack,
   openPage,
@@ -126,6 +130,8 @@ import {
   showAgain,
   sortFelt,
   takeOutLines,
+  thoughtKey,
+  undoChanges,
   unfinishedDay,
 } from "../reflect";
 import type { OwnLine } from "../reflect";
@@ -477,17 +483,25 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
         urgesRidden: upTo(3),
         dayRating: one([1, 2, 3, 4, 5, null] as const),
       };
-    d.wentOut.forEach((w) => pileOf(data, w));
-    [sortFelt(data, d), pastThought(data, date), closingFor(d), keptThoughts(data)].forEach(freeze);
+    const [left, came] = [mayHaveLeft(data, d), mayHaveArrived(data, d)];
+    if (chance(0.4)) d = { ...d, wentOut: [...d.wentOut, ...some(left)] };
+    if (chance(0.4)) d = { ...d, arrived: [...(d.arrived ?? []), ...came] };
+    [...left, ...d.wentOut].forEach((w) => pileOf(data, w));
+    const past = pastThought(data, date);
+    if (past && chance(0.5)) d = { ...d, thoughtShown: thoughtKey(past) };
+    [sortFelt(data, d), past, closingFor(d), keptThoughts(data), notesOn(data, date)].forEach(
+      freeze,
+    );
     const steps = reflectSteps(d, { short: chance(0.2) });
     const seen = steps.slice(0, 1 + upTo(steps.length - 1));
-    if (chance(0.2)) {
+    // One that was saved before is never left unfinished.
+    if (!data.reflections[date] && chance(0.2)) {
       const half = { draft: d, base, seen, step: seen.at(-1)! };
       return twice(() => keepUnfinished(data, date, half, now));
     }
     const before = data;
     const save = () => [
-      ...saveReflection(data, d, now, { base, seen }),
+      ...saveReflection(data, d, now, { base, seen, opened: before }),
       ...keepUnfinished(data, date, null, now),
     ];
     twice(save);
@@ -511,6 +525,10 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
         "flowers that are announced weren't there before",
       );
     }
+    if (before.reflections[date] && chance(0.2)) {
+      twice(() => undoChanges(data, date, before, now));
+      must(!hasChanged(before, data, date), "a change that is undone left nothing behind");
+    }
     if (chance(0.05)) twice(() => deleteReflection(data, date, now));
     const written = list(data, "reflections");
     if (written.length && chance(0.1)) {
@@ -527,7 +545,6 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
       twice(() => changeWords(data, any, { learned: text(), keepThought: chance(0.5) }, now));
       openPage(data);
     }
-    const past = pastThought(data, date);
     if (past && chance(0.1)) {
       twice(() => dontShowAgain(data, past, now));
       if (chance(0.3)) twice(() => showAgain(data, past, now));

@@ -22,6 +22,7 @@ import { areOwnSettings, isRecord, isTime, OWN_SETTING_NAMES } from "./shapes";
 import type { OwnSettings } from "./shapes";
 
 export type { Start as BackupStart };
+export { needsCopy } from "./needs-copy";
 
 const FORMAT = "clearing-backup";
 

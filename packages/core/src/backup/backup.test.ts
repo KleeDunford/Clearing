@@ -1,6 +1,6 @@
 import { applyChanges, emptyData, patchMain, put, SCHEMA_VERSION, settingsOf } from "../data";
-import type { Data, LedgerEntry, PauseRecord, Reflection } from "../types";
-import { exportData, importChanges, parseBackup, readRecord } from ".";
+import type { Change, Collections, Data, LedgerEntry, PauseRecord, Reflection } from "../types";
+import { exportData, importChanges, needsCopy, parseBackup, readRecord } from ".";
 import type { Migrations } from ".";
 import { optional } from "./shapes";
 
@@ -308,4 +308,26 @@ test("how a migration works: one step per version, in order", () => {
   });
   expect(readRecord("memories", old, 1)).toBeNull();
   expect(readRecord("rooms", null, 1, { 1: () => JSON.parse("{") }, 2)).toBeNull();
+});
+
+test("a copy is needed once there is something to lose, and again when it is old", () => {
+  const at = (day: string) => new Date(`${day}T10:00:00`).getTime();
+  const began = patchMain(emptyData(), "profile", { onrampDoneAt: at("2027-01-01") }, 1);
+  const wrote = (day: string) =>
+    put("ownWords", { id: day, updatedAt: at(day) } as Collections["ownWords"]);
+  const on = (day: string, ...changes: Change[]) =>
+    needsCopy(applyChanges(emptyData(), [began, ...changes]), at(day), { browser: true });
+  expect(on("2027-03-01")).toBeNull();
+  expect(on("2027-01-14", wrote("2027-01-05"))).toBeNull();
+  expect(on("2027-01-15", wrote("2027-01-05"))).toBe("monthly");
+  const copied = patchMain(emptyData(), "settings", { backedUpAt: at("2027-01-20") }, 1);
+  expect(on("2027-03-01", copied, wrote("2027-02-20"))).toBeNull();
+  expect(on("2027-03-21", copied, wrote("2027-02-20"))).toBe("monthly");
+  // Nothing has been written since.
+  expect(on("2027-05-01", copied, wrote("2027-01-05"))).toBeNull();
+  // Back after some days away, which a browser may not wait for.
+  const early = applyChanges(emptyData(), [began, wrote("2027-01-05")]);
+  const back = { lastHere: "2027-01-05" };
+  expect(needsCopy(early, at("2027-01-10"), { ...back, browser: true })).toBe("afterGap");
+  expect(needsCopy(early, at("2027-01-10"), back)).toBeNull();
 });

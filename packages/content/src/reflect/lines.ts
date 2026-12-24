@@ -1,99 +1,62 @@
 /**
  * The lines of an evening that change from one look-back to the next. Core's `lineInTurn` picks the
- * one they have gone longest without, so there are more than thirty for every kind of day that has
- * any: a month of evenings before one comes back. A new line goes in the narrowest list it is true of.
+ * one they have gone longest without.
  *
- * All of them are true of today and of yesterday, morning or night, and none says that one kind of
- * day is better than another.
+ * All of them are true of today and of yesterday, morning or night. None says of a day, or of the
+ * person, what they haven't said themselves: a feeling is named only when they picked it, and a day
+ * is called hard only when they called it that (E15). A test makes up 200 days and checks.
  */
-import type { ReflectClosing } from "@clearing/core";
+import type { Feeling, ReflectionDraft } from "@clearing/core";
+import { closingFor } from "@clearing/core";
 
-/* ------------------------------------------------- at the end of a look-back */
+type Day = Pick<ReflectionDraft, "dayRating" | "feelings">;
 
-const anyEnd = [
-  "You looked at your day, and that’s enough.",
-  "It’s on the page now, so you don’t have to carry it.",
-  "You took a moment for yourself.",
-  "The day is written down. It can rest there.",
-  "However it went, you looked.",
-  "That was the whole job, and you did it.",
-  "Nothing more is needed for this day.",
-  "You gave the day a place to be.",
-  "This day is looked after now.",
-  "You stopped for a minute and looked. That’s how a habit grows.",
-  "This page will be here if you ever want it.",
-  "That’s one more page in your notebook.",
-  "The day has been told. It needs nothing else from you.",
-  "Looking is the part that counts, and you looked.",
-  "You can leave the day here.",
-  "That’s the day written down.",
-  "A minute of looking is a kindness to yourself.",
-  "It’s written. You can let your shoulders down.",
-  "No day has to be a good one to belong here.",
-  "You noticed your own day.",
-  "That’s it. Nothing to add, and nothing to fix.",
-  "You told it the way it was.",
-  "You can close the book on this day.",
-  "Thank you for looking back.",
+/* ------------------------------------------------- at the end of a hard day */
+
+/** For a day they called hard. */
+const hard = [
+  "It was hard. You don’t have to make it mean anything.",
+  "The day was hard, and you can put it down here.",
+  "You had a hard day. You can go easy on yourself now.",
 ];
-
-/** Also among those to read (`thoughtsToRead`). A hard evening asks for nothing and has these. */
-const comfort = [
-  "This is one day. It doesn’t decide the next one.",
+/** For one they called a bit hard as well. */
+const aBitHard = [
   "If the day was hard, it was hard. You don’t have to find the good in it.",
-  "Being ashamed is tiring. You can set it down for a while.",
-  "Rest is not something you have to earn.",
-  "If you said something harsh to yourself, you can take it back.",
-  "You did your best with what you knew at the time.",
+  "Hard days belong in here too.",
+  "A hard day can be a hard day. It doesn’t need a lesson.",
 ];
-
-/** A quiet day has none: "Nothing came in or went out" is on its page, and more would be made up. */
-const ends: Record<Exclude<ReflectClosing, "quiet">, string[]> = {
-  hard: [
-    "That was a hard day. You looked at it anyway, and that counts.",
-    "Hard days belong here too. Thank you for writing it down.",
-    "Some days are heavy. This one is on the page now, so you can put it down.",
-    "You were honest about a hard day. Be easy on yourself now.",
-    "It was hard. You don’t have to make it mean anything.",
-    "You got through it, and you wrote it down.",
-    "That’s a lot for one day. You can put it down here.",
-    "Something warm to drink, maybe, and nothing else to decide.",
-    ...comfort,
-  ],
-  cameIn: [
-    "Something came in. You wrote it down. That’s the habit.",
-    "You noticed what came in, and you were honest about it.",
-    "It’s on the page now, and nothing is lost.",
-    "Writing it down is the part that counts, and you did it.",
-    "Something came in, and you looked straight at it.",
-    "What came in is written down. The rest can wait.",
-    "Things come in. You noticed, and nobody is keeping score.",
-    "You saw what came in. That’s how you get to know what pulls at you.",
-  ],
-  practice: [
-    "You made some choices, and you wrote them down. That’s the habit.",
-    "You decided some things. Now the day can rest.",
-    "The choices were yours, and so are these notes.",
-    "Whatever you chose, it was your choice.",
-    "You practiced, and you looked back. That’s plenty.",
-    "Deciding takes effort. You did some, and now you can stop.",
-    "You gave your things some thought. That’s the practice.",
-    "However it came out, you did the deciding.",
-  ],
-  usual: [
-    "Your day is written down. That’s the habit.",
-    "There was something to say about this day, and you said it.",
-    "How it felt is part of the day too. Now it’s on the page.",
-    "You put some of the day into words.",
-    "A few true words are plenty.",
-    "You listened to yourself for a minute.",
-    "You wrote about your day, and that’s worth a minute.",
-    "Your own words are the best record there is.",
-  ],
+/** For any of them, also when they said it with what they felt and not about the day. */
+const heavy = [
+  "This is one day. It doesn’t decide the next one.",
+  "It’s on the page now, so you don’t have to carry it.",
+  "Rest is not something you have to earn.",
+  "Nothing more has to be decided right now.",
+  "You don’t have to explain this day to anybody.",
+  "You can close the book on this day.",
+  "Whatever is left can wait.",
+];
+/** Only for whoever picked that word. */
+const felt: Partial<Record<Feeling, string>> = {
+  sad: "Being sad takes the time it takes.",
+  angry: "You’re allowed to be angry.",
+  ashamed: "Being ashamed is tiring. You can set it down for a while.",
+  lonely: "Being lonely is hard. It says nothing bad about you.",
+  anxious: "Being anxious wears you out. Nothing more has to be settled right now.",
+  overwhelmed: "When it’s all too much, one small thing is enough. None is fine too.",
+  tired: "You’re tired. That’s reason enough to stop here.",
 };
 
-export const closingLines = (kind: ReflectClosing): string[] =>
-  kind === "quiet" ? [] : [...anyEnd, ...ends[kind]];
+/** One of these stands under a hard day. Any other day is there to read, and nothing is added. */
+export function closingLines(day: ReflectionDraft): string[] {
+  if (closingFor(day) !== "hard") return [];
+  return [
+    ...(day.dayRating === 1 ? hard : []),
+    ...(day.dayRating !== null ? aBitHard : []),
+    ...heavy,
+    ...named(day),
+  ];
+}
+const named = ({ feelings }: Day) => feelings.flatMap((feeling) => felt[feeling] ?? []);
 
 /* ------------------------------------------------- the question for a kinder thought */
 
@@ -101,32 +64,30 @@ export const closingLines = (kind: ReflectClosing): string[] =>
 const anyQuestion = [
   "What would you say to a friend who had this day?",
   "What is one thing you handled, even a small one?",
-  "Is there a gentler way to say what you’ve been telling yourself?",
   "What did your home let you do, however small?",
   "What is one thing that can wait?",
   "Who or what made the day a little easier?",
   "What did you do that nobody saw?",
   "What would someone who loves you say about this day?",
   "What did you look after?",
-  "What did you need to hear on this day?",
   "What was good enough the way it was?",
-  "What was nobody’s fault?",
-  "What did you need more of: rest, help or company?",
   "What was kind on this day, however small?",
   "If this day had a title, what would it be?",
   "What did you do for somebody, or for yourself?",
   "What would you like less of?",
   "What would make the next day a little easier?",
   "What did your hands do all day?",
-  "What are you carrying that isn’t yours to carry?",
   "What would you tell a younger you about this day?",
   "What helped, even a little?",
   "What is true about you on any day?",
   "Which moment of the day would you keep?",
   "What did you say yes or no to that was right for you?",
-];
-
-const lighter = [
+  "What did you have time for?",
+  "When was it quiet?",
+  "Who crossed your mind?",
+  "What did you notice outside?",
+  "What would you do the same way again?",
+  "What is one thing at home you like to look at?",
   "What went better than you thought it would?",
   "What made you smile, even for a second?",
   "What was the best thing you ate or drank?",
@@ -136,44 +97,34 @@ const lighter = [
 ];
 
 /** After a hard day nothing is asked: no question is kind enough to be one more thing to do. */
-const questions: Record<Exclude<ReflectClosing, "hard">, string[]> = {
-  cameIn: [
-    ...lighter,
-    "What would you like to remember next time something tempts you?",
-    "What were you hoping for when something came in?",
-  ],
-  practice: [
-    ...lighter,
-    "What did you decide that was yours to decide?",
-    "If something was hard to let go, what made it matter to you?",
-    "What would you like to remember next time something tempts you?",
-  ],
-  quiet: [...lighter, "What was restful?", "What kept you company?"],
-  usual: [
-    ...lighter,
-    "What was behind the way you felt?",
-    "What do you want to remember about how it felt?",
-  ],
-};
-
-export const thoughtQuestions = (kind: ReflectClosing): string[] =>
-  kind === "hard" ? [] : [...questions[kind], ...anyQuestion];
+export function thoughtQuestions(day: ReflectionDraft): string[] {
+  const kind = closingFor(day);
+  if (kind === "hard") return [];
+  return [
+    ...(day.feelings.length ? ["What was behind the way you felt?"] : []),
+    ...(kind === "cameIn" || kind === "practice"
+      ? ["What would you like to remember next time something tempts you?"]
+      : []),
+    ...anyQuestion,
+  ];
+}
 
 /* ------------------------------------------------- one to read instead */
 
 /**
  * The library's cards are for a thing in the hand ("even if you put this back"), and in the evening
- * that would be a telling-off. These are true of any day.
+ * that would be a telling-off. These are true of any day, a good one too: nobody sees them after a
+ * hard one.
  */
 export const thoughtsToRead = [
-  ...comfort,
+  "Rest is not something you have to earn.",
   "You’d be gentle with a friend who told you about this day. You can have some of that too.",
   "Holding on often starts as caring: about people, about memories, about waste. The caring can stay, whatever happens to the things.",
   "You can want something and leave it. You can let something go and miss it. Both can be true at once.",
   "Making room takes time. You can take yours.",
   "What you kept, you kept for a reason. You’re allowed to have reasons.",
   "Deciding takes effort, even about small things. If you’re tired, that makes sense.",
-  "You don’t have to explain this day to anybody. You looked at it, and that’s enough.",
+  "You don’t have to explain this day to anybody.",
   "A full shelf says nothing about what kind of person you are.",
   "Some days are for practice, and some are for getting through. Both count.",
   "Your home doesn’t have to look like anyone else’s. It has to work for you.",
@@ -183,9 +134,9 @@ export const thoughtsToRead = [
   "Keeping what you love is part of this too.",
   "There’s no schedule for this, so you can’t be behind.",
   "It’s fine to change your mind, about a thing or about a day.",
-  "The person who gave it to you gave you more than the thing.",
+  "Somebody who gives you something gives you more than the thing.",
   "Some things are hard because they matter to you. That’s not a weakness.",
-  "You’ve made hard decisions before, and you took your time. You can take it again.",
+  "You can take your time with a hard decision.",
   "A small thing done slowly is still done.",
   "You can be proud of a day that nobody else would notice.",
   "You can like your things and want more room. Plenty of people do both.",
@@ -195,4 +146,8 @@ export const thoughtsToRead = [
   "Worrying about waste means you care. You can care about yourself as well.",
   "Nothing you’ve done comes undone when you stop for a while.",
   "You’re allowed to take up room in your own home.",
+  "A thing can have been right for you once, and be done now.",
+  "You can say no to something free.",
+  "A photo can hold a memory, and so can a sentence.",
+  "You can keep something and still be making room.",
 ];
