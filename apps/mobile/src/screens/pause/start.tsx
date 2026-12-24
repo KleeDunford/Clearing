@@ -68,6 +68,7 @@ export function Start({
       title={start.title}
       lede={start.lede}
       back={onBack}
+      sheet
       footer={<Button label={kitWords.next} onPress={() => onDraft(pauseNext(draft))} />}
     >
       <Sections>

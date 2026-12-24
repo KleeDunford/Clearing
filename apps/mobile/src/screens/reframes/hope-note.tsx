@@ -7,6 +7,7 @@ import { StyleSheet, View } from "react-native";
 import { Button, Field, LeftHere, Sheet, T, useSay, Written } from "@/components";
 import { commit, store, useData, useDraft } from "@/data";
 import { now } from "@/services/clock";
+import { OnPaper, space } from "@/theme";
 
 /**
  * What they'd like to be able to do at home, in their own words, and a way to change it or take it
@@ -48,34 +49,39 @@ export function HopeNote({ room, level }: { room?: { id: Id; name: string }; lev
       </View>
     );
   return (
-    <View>
+    <View style={styles.note}>
       <T as="small" tone="inkSoft">
         {room ? words.room(room.name) : words.label}
       </T>
       <Written level={level}>{`“${text}”`}</Written>
       <Button kind="quiet" label={words.change} onPress={() => setOpen(true)} style={styles.link} />
-      <Sheet
-        open={open}
-        onClose={() => setOpen(false)}
-        title={room ? roomWords.form.purpose.title : words.title}
-        buttons={
-          <>
-            <Button label={words.save} onPress={save} needs={!value.trim() && words.missing} />
-            <Button kind="quiet" label={words.takeAway} onPress={takeAway} />
-          </>
-        }
-      >
-        <LeftHere draft={draft} />
-        <Field
-          label={words.fieldLabel}
-          value={value}
-          onChangeText={setValue}
-          maxLength={200}
-          multiline
-        />
-      </Sheet>
+      <OnPaper value={false}>
+        <Sheet
+          open={open}
+          onClose={() => setOpen(false)}
+          title={room ? roomWords.form.purpose.title : words.title}
+          buttons={
+            <>
+              <Button label={words.save} onPress={save} needs={!value.trim() && words.missing} />
+              <Button kind="quiet" label={words.takeAway} onPress={takeAway} />
+            </>
+          }
+        >
+          <LeftHere draft={draft} />
+          <Field
+            label={words.fieldLabel}
+            value={value}
+            onChangeText={setValue}
+            maxLength={200}
+            multiline
+          />
+        </Sheet>
+      </OnPaper>
     </View>
   );
 }
 
-const styles = StyleSheet.create({ link: { alignSelf: "flex-start", paddingHorizontal: 0 } });
+const styles = StyleSheet.create({
+  note: { gap: space.xs },
+  link: { alignSelf: "flex-start", paddingHorizontal: 0 },
+});

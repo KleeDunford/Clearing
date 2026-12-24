@@ -425,7 +425,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
     id: "has-one-day-come",
     title: "Has “one day” come yet?",
     body: "Think of three things you saved for one day. How many of them have had their day so far? Which kind do you think this one is?",
-    beliefs: ["responsibility", "repair"],
+    beliefs: ["responsibility"],
     style: "justInCase",
     moment: "sort",
     routes: null,

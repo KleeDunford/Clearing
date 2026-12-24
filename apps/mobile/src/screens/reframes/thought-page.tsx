@@ -59,8 +59,8 @@ export function ThoughtPage({
       {thought.kind === "hope" ? (
         <HopeNote level={level} />
       ) : (
-        <>
-          <T as="label" tone="inkSoft">
+        <View style={styles.theirs}>
+          <T as="small" tone="inkSoft">
             {FROM[thought.kind]}
           </T>
           {thought.kind === "evidence" ? (
@@ -70,7 +70,7 @@ export function ThoughtPage({
           ) : (
             <Written level={level}>{`“${thought.text}”`}</Written>
           )}
-        </>
+        </View>
       )}
       {children}
     </Taped>
@@ -111,4 +111,5 @@ export function AppThought({
 const styles = StyleSheet.create({
   card: { borderRadius: radius.card, borderWidth: 1, padding: space.xl, gap: space.m },
   note: { padding: space.xl, gap: space.m },
+  theirs: { gap: space.xs },
 });

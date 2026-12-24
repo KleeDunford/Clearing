@@ -185,7 +185,7 @@ test("waiting says where it will be, and promises an alert only where there is o
   );
   expect(finish("waiting", {}, "20:00")[1]).toContain("Your evening reminder comes at 8:00 PM.");
   const tonight = { waitUntil: TODAY, waitFrom: new Date("2027-01-05T18:00:00").getTime() };
-  expect(finish("waiting", tonight)[1]).toContain("when you open Clearing from 6:00 PM.");
+  expect(finish("waiting", tonight)[1]).toContain("when you open Clearing after 6:00 PM.");
 });
 
 test("a thing without a name goes by where it was and the day they saw it", () => {

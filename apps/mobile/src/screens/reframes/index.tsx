@@ -48,7 +48,7 @@ const isBelief = (value: unknown): value is Belief =>
 /**
  * /reframes. Stuck on one thing: what makes it hard, then a few other ways to look at it, one page
  * at a time. `?belief=<Belief>` opens on the thoughts for that reason, `?page=sides` on the two
- * lists, and `?from=reflect` on a kind thought about the day.
+ * lists, `?page=all` on every thought, and `?from=reflect` on a kind thought about the day.
  */
 export function ReframesScreen() {
   const router = useRouter();
@@ -74,7 +74,9 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
     at: 0,
   });
   const [trail, setTrail] = useState<Page[]>(() => [
-    isBelief(belief) ? thoughts(belief) : { name: page === "sides" ? "sides" : "start" },
+    isBelief(belief)
+      ? thoughts(belief)
+      : { name: page === "sides" || page === "all" ? page : "start" },
   ]);
   const [backward, setBackward] = useState(false);
   /** These are kept up here, so that a look at the page before loses nothing. */

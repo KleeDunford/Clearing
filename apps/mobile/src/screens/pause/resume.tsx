@@ -26,6 +26,7 @@ export function Resume({
       title={title}
       lede={body}
       back={onBack}
+      sheet
       footer={
         <>
           <Button label={carryOn} onPress={onCarryOn} />

@@ -55,7 +55,6 @@ export function MakeRoom({ pauseId }: { pauseId: Id }) {
     <View style={styles.ask}>
       <Field
         label={words.label}
-        help={words.help}
         placeholder={words.placeholder}
         value={what}
         onChangeText={(text) => {

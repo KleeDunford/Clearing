@@ -8,7 +8,7 @@
  */
 import { applyChanges, makeId, put } from "../data";
 import { rewardPractice } from "../glade";
-import { rankReframes } from "../reframes";
+import { isForAnyone, rankReframes } from "../reframes";
 import type { ReframeCard } from "../reframes";
 import { journalDateFor } from "../time";
 import type {
@@ -240,13 +240,22 @@ export function pauseReframes(
   draft: PauseDraft,
   exclude: readonly Id[] = [],
 ): ReframeCard[] {
-  return rankReframes(cards, data, {
+  const { beliefs } = draft;
+  const ranked = rankReframes(cards, data, {
     moment: "pause",
-    beliefs: draft.beliefs,
+    beliefs,
     route: routeOf(draft),
     reasons: suggestVerdict(answersOf(draft)).reasons,
     exclude,
   });
+  // They gave more than one reason: each is answered once before any of them is answered twice.
+  const firsts = new Set<ReframeCard>();
+  for (const belief of beliefs) {
+    const about = (card: ReframeCard) => !isForAnyone(card) && card.beliefs.includes(belief);
+    const first = [...firsts].some(about) ? undefined : ranked.find(about);
+    if (first) firsts.add(first);
+  }
+  return [...ranked].sort((a, b) => Number(firsts.has(b)) - Number(firsts.has(a)));
 }
 
 /* -------------------------------------------------------------------- saving */

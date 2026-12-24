@@ -36,12 +36,12 @@ export function onDay(date: DateKey, today: DateKey): string {
 export const placeLabels: Labels<Place> = {
   shop: { label: "In a store" },
   online: { label: "Online store" },
+  curbside: { label: "By the curb" },
   home: { label: "At home" },
   post: { label: "Marketplace or free post" },
   thrift: { label: "Thrift store or yard sale" },
   freeTable: { label: "Free table or giveaway" },
   person: { label: "Someone is offering it" },
-  curbside: { label: "By the curb" },
   other: { label: "Somewhere else" },
 };
 export const routeLabels: Labels<Route> = {
@@ -243,7 +243,6 @@ export const pauseWords = {
   /** It is coming home, and they said there is no empty spot. It is only a question. */
   makeRoom: {
     label: "What would have to leave first?",
-    help: "There’s no empty spot for it yet.",
     placeholder: "Such as the old lamp",
     plan: "Plan for it to leave",
     said: "It’s on your plan. Clearing will ask about it tomorrow.",
@@ -343,9 +342,9 @@ const clockOf = (at: number) => {
   return clockLabel(`${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`);
 };
 
-/** When a thing that waits is on Today. "from 6:00 PM", "tomorrow", "on Tuesday, January 12". */
+/** When a thing that waits is on Today. "after 6:00 PM", "tomorrow", "on Tuesday, January 12". */
 const comesBack = (until: DateKey | null, from: number | null | undefined, today: DateKey) =>
-  !until ? "" : until === today && from ? ` from ${clockOf(from)}` : ` ${onDay(until, today)}`;
+  !until ? "" : until === today && from ? ` after ${clockOf(from)}` : ` ${onDay(until, today)}`;
 
 /**
  * The last screen. Leaving it, waiting and taking it are written with the same care. `reminder` is

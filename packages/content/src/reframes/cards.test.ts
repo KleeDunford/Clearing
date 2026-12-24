@@ -3,6 +3,8 @@ import {
   emptyData,
   isForAnyone,
   keepsFirst,
+  newPauseDraft,
+  pauseReframes,
   rankReframes,
   sortReframes,
 } from "@clearing/core";
@@ -32,6 +34,20 @@ test("whatever comes in and whatever the pull is about, enough cards answer it",
       expect([route, belief, top.length >= 5]).toEqual([route, belief, true]);
       expect(top.every((c) => c.beliefs.includes(belief))).toBe(true);
     }
+});
+
+test("with two reasons for one thing, each is answered before either is answered twice", () => {
+  const twoReasons: Belief[][] = [
+    ["deal", "repair"],
+    ["repair", "memory"],
+    ["deal", "responsibility"],
+  ];
+  for (const beliefs of twoReasons) {
+    const draft = { ...newPauseDraft(0, "saw", { place: "post" }), beliefs };
+    const top = pauseReframes(REFRAME_CARDS, emptyData(), draft).slice(0, 2);
+    const own = (b: Belief) => top.some((c) => !isForAnyone(c) && c.beliefs.includes(b));
+    expect([beliefs, beliefs.map(own)]).toEqual([beliefs, [true, true]]);
+  }
 });
 
 const atHome = (beliefs: Belief[]) =>
