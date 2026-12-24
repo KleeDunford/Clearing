@@ -50,7 +50,7 @@ export function Write({ block, value, told, onChange }: Props<Block<"write">> & 
       {name}
       <Question>{block.label}</Question>
       <Field
-        ruled
+        multiline
         asked
         autoFocus={changing}
         label={block.label}
@@ -95,7 +95,7 @@ export function TwoSides({ block, value, onChange }: Props<Block<"twoSides">>) {
   const fields = sides.map(({ label, text, change }) => (
     <View key={label} style={[styles.known, wide && styles.side]}>
       {wide ? null : <Question>{label}</Question>}
-      <Field ruled asked label={label} value={text} onChangeText={change} />
+      <Field multiline asked label={label} value={text} onChangeText={change} />
     </View>
   ));
   return (

@@ -33,7 +33,11 @@ interface SheetProps {
   closeButton?: boolean;
 }
 
-/** A panel from the bottom. Closes with the X, the back gesture, or a tap outside. */
+/**
+ * A panel from the bottom. Closes with the X, Escape, a tap outside, or the way back of the phone
+ * or the browser. It closes when they say so: picking something in it is not enough, so give it a
+ * button when there is something to pick. Focus goes back to what opened it by itself.
+ */
 export function Sheet(props: SheetProps) {
   return (
     <PlaceContext value={usePlace(true)}>
@@ -69,12 +73,14 @@ function Panel({ open, onClose, title, children, buttons, closeButton = true }: 
   useEffect(() => {
     placed.current = false;
     if (!open || Platform.OS !== "web") return;
-    const stop = place?.arrive("page", undefined, 0);
+    const stop = place?.openPanel();
     return () => {
       stop?.();
       place?.closePanel();
     };
   }, [open, place]);
+
+  useBrowserBack(open, onClose);
 
   const below = Math.max(insets.bottom, space.xl);
   const pressing = buttons ? (
@@ -142,6 +148,44 @@ function Panel({ open, onClose, title, children, buttons, closeButton = true }: 
       </KeyboardAvoidingView>
     </Modal>
   );
+}
+
+/**
+ * The browser's Back closes the panel and stays on the page. It is asked not to go, so there is
+ * nothing in the history to put in or take out again. A browser that can't be asked (an older
+ * Safari or Firefox) leaves the page as before. Pressed twice in a row it always leaves, and the
+ * app's own way back is never held up.
+ */
+function useBrowserBack(open: boolean, onClose: () => void) {
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
+  useEffect(() => {
+    const history = Platform.OS === "web" ? (globalThis as Browser).navigation : undefined;
+    if (!open || !history) return;
+    const stay = (e: Going) => {
+      if (e.navigationType !== "traverse" || !e.cancelable || !e.userInitiated) return;
+      if (e.destination.index > (history.currentEntry?.index ?? -1)) return;
+      e.preventDefault();
+      close.current();
+    };
+    history.addEventListener("navigate", stay);
+    return () => history.removeEventListener("navigate", stay);
+  }, [open]);
+}
+interface Going extends Event {
+  navigationType: string;
+  userInitiated: boolean;
+  destination: { index: number };
+}
+type Hear = (type: "navigate", hear: (e: Going) => void) => void;
+interface Browser {
+  navigation?: {
+    currentEntry: { index: number } | null;
+    addEventListener: Hear;
+    removeEventListener: Hear;
+  };
 }
 
 /** Whether there is more of the list past its two edges. */

@@ -224,12 +224,6 @@ export const roomWords = {
     /** On the button, while no kind of room is picked. */
     needs: "Pick the kind of room first.",
     save: "Save this room",
-    leave: {
-      title: "Leave without saving?",
-      body: "What you filled in isn’t saved yet.",
-      confirm: "Leave",
-      cancel: "Stay here",
-    },
   },
 
   edit: {
@@ -288,7 +282,6 @@ export const roomWords = {
       open: "Add a step",
       label: "Your own step",
       help: "Something you can do with your hands in ten minutes.",
-      button: "Add it",
       ideas: "Ideas for this room",
       /** At the end of a step that is on the room's list now, and read aloud. */
       added: "Added",

@@ -1,7 +1,7 @@
 import { reflect } from "@clearing/content/reflect";
 import { useState } from "react";
 import { StyleSheet } from "react-native";
-import { Button, Chips, Group, List, useReveal } from "@/components";
+import { AddPills, Button, Group, List, useReveal } from "@/components";
 import { ThingForm } from "./thing-form";
 import { TakenOff, ThingLine } from "./thing-line";
 
@@ -107,13 +107,7 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
         />
       ) : (
         <Group label={words.add}>
-          <Chips
-            single
-            label={words.add}
-            options={options}
-            value={[]}
-            onChange={([way]) => way && add(way)}
-          />
+          <AddPills label={words.add} options={options} onAdd={add} />
         </Group>
       )}
     </>

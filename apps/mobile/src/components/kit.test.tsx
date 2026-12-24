@@ -52,7 +52,7 @@ it("deleting comes last, after the way out", async () => {
 });
 
 it("a page to write on has a name, though the title already asks it", async () => {
-  await render(<Field ruled asked label="What helped?" value="" onChangeText={() => {}} />);
+  await render(<Field multiline asked label="What helped?" value="" onChangeText={() => {}} />);
   expect(screen.queryByText("What helped?")).toBeNull();
   expect(screen.getByLabelText("What helped?")).toBeTruthy();
 });

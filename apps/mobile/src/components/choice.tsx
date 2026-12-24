@@ -1,3 +1,4 @@
+import { kitWords } from "@clearing/content/kit";
 import { StyleSheet, View } from "react-native";
 import type { ViewStyle } from "react-native";
 import Svg, { Path } from "react-native-svg";
@@ -10,6 +11,7 @@ import type { IconName } from "./icon";
 import { Tap } from "./pressable";
 import { useCurrent } from "./current";
 import { useGroupKeys } from "./roving";
+import { say } from "./say";
 import { spoken } from "./spoken";
 import { T } from "./text";
 
@@ -17,6 +19,11 @@ import { T } from "./text";
  * Two ways to choose, and no more: a ruled list for sentences, pills for one or two words. Each
  * comes for one answer and for any that fit. A circle means one, a square means any that fit, and
  * what is chosen always looks the same: pale green, a dark green line and a tick.
+ *
+ * Choosing only chooses. It can bring up something that belongs to the answer, and the page goes on
+ * when they press its button, never by itself: the arrow keys pick as they go from one to the next.
+ *
+ * To add things to a list, use add.tsx.
  */
 
 export interface Option<V extends string | number> {
@@ -24,13 +31,15 @@ export interface Option<V extends string | number> {
   label: string;
   detail?: string;
   icon?: IconName;
+  /** Where any may be on: this one says there is nothing else, so it and the others take turns. */
+  alone?: boolean;
 }
 
 interface OneProps<V extends string | number> {
   options: readonly Option<V>[];
   value: V | null;
   onChange: (value: V) => void;
-  /** Read out before the options. */
+  /** The question, read out before the options. Give it the words of the title if that asks it. */
   label: string;
 }
 
@@ -66,6 +75,24 @@ interface ManyProps<V extends string | number> {
   label: string;
 }
 
+/** A tick put on, or taken off. What that takes away somewhere else in the list is said. */
+function tick<V extends string | number>(
+  options: readonly Option<V>[],
+  value: readonly V[],
+  picked: V,
+): V[] {
+  if (value.includes(picked)) return value.filter((v) => v !== picked);
+  const optionOf = (v: V) => options.find((o) => o.value === v);
+  const stay = optionOf(picked)?.alone ? [] : value.filter((v) => !optionOf(v)?.alone);
+  const off = value.filter((v) => !stay.includes(v)).map((v) => optionOf(v)?.label ?? "");
+  if (off.length) say(kitWords.turnedOff(optionOf(picked)?.label ?? "", off));
+  return [...stay, picked];
+}
+
+/** One box to tick is no group: its own words say it all. */
+const groupOf = (options: readonly unknown[], label: string) =>
+  options.length > 1 && ({ role: "group", accessibilityLabel: label } as const);
+
 /** Tick any that fit, from sentences. */
 export function TickList<V extends string | number>({
   options,
@@ -73,22 +100,20 @@ export function TickList<V extends string | number>({
   onChange,
   label,
 }: ManyProps<V>) {
+  const group = useGroupKeys();
   return (
-    <View role="group" accessibilityLabel={label}>
-      {options.map((o, i) => {
-        const on = value.includes(o.value);
-        return (
-          <Row
-            key={String(o.value)}
-            kind="any"
-            option={o}
-            on={on}
-            first={i === 0}
-            strong={options.some((other) => other.detail)}
-            onPress={() => onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value])}
-          />
-        );
-      })}
+    <View ref={group} {...groupOf(options, label)}>
+      {options.map((o, i) => (
+        <Row
+          key={String(o.value)}
+          kind="any"
+          option={o}
+          on={value.includes(o.value)}
+          first={i === 0}
+          strong={options.some((other) => other.detail)}
+          onPress={() => onChange(tick(options, value, o.value))}
+        />
+      ))}
     </View>
   );
 }
@@ -216,8 +241,7 @@ export function Chips<V extends string | number>({
   return (
     <View
       ref={group}
-      accessibilityLabel={label}
-      role={single ? "radiogroup" : "group"}
+      {...(single ? { role: "radiogroup", accessibilityLabel: label } : groupOf(options, label))}
       style={styles.chips}
     >
       {options.map((o) => {
@@ -225,11 +249,7 @@ export function Chips<V extends string | number>({
         return (
           <Tap
             key={String(o.value)}
-            onPress={() =>
-              onChange(
-                on ? value.filter((v) => v !== o.value) : single ? [o.value] : [...value, o.value],
-              )
-            }
+            onPress={() => onChange(single ? (on ? [] : [o.value]) : tick(options, value, o.value))}
             accessibilityRole={single ? "radio" : "checkbox"}
             accessibilityState={{ checked: on }}
             aria-checked={on}

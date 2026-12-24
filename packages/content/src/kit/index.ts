@@ -10,13 +10,39 @@ export const kitWords = {
   skip: "Skip",
   /** Over a pale sample on an empty page. */
   example: "An example",
+  /** The button beside a line that adds to a list. */
+  add: "Add",
+  /** Said when something is on a list: "Added: It was a gift". */
+  added: (what: string) => `Added: ${what}`,
+  /** Under a line that takes no more. */
+  full: (letters: number) =>
+    `That’s all that fits here. The first ${letters} letters are kept.`,
+  /** What was typed on a page and not saved, when the page is opened again. */
+  draft: {
+    back: "What you wrote is here.",
+    startOver: "Start over",
+    /** After "Start over". */
+    cleared: "Cleared.",
+    putBack: "Put it back",
+    /** On the button that leads to such a page. */
+    goOn: "Go on writing",
+  },
+  /** For screen readers: the answers, after a title that has asked the question already. */
+  answers: "Answers",
+  /** Said when one answer takes others away: "Nothing. Bought is off." */
+  turnedOff: (picked: string, off: readonly string[]) =>
+    `${picked}. ${off.length === 1 ? `${off[0]} is off.` : "The others are off."}`,
   /** The glass that says how something feels. */
   glass: {
-    /** In place of the number, until it is touched. */
+    /** Under it, until it is touched. */
     hint: "Tap the glass",
     /** For screen readers. `end` is the word for the bottom or the top, at 0 and at 10. */
     none: "Not answered yet",
     of: (level: number, end = "") => `${level} of 10${end && `, ${end}`}`,
+    /** What the two ends stand for, heard with the question. */
+    ends: (low: string, high: string) => `0 is ${low}, 10 is ${high}.`,
+    /** What it is called when the title of the page has asked the question already. */
+    answer: "Your answer",
   },
   progress: "Progress",
   /** Said after the title of a step, to someone who listens to the app. */

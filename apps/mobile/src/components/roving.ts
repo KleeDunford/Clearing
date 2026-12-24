@@ -1,19 +1,29 @@
 /** Keys inside a group: one stop for the Tab key, and the arrows to move. Browsers only. */
+import { kitWords } from "@clearing/content/kit";
 import { addDays, daysBetween, weekdayOf } from "@clearing/core";
 import type { DateKey } from "@clearing/core";
 import { useLayoutEffect, useRef } from "react";
 import { Platform } from "react-native";
 import type { ViewInstance } from "react-native";
+import { hearOnce } from "./focus";
+import { meantToPress } from "./steady";
 
 const itemsIn = (group: ViewInstance | null) => [
   ...((group as unknown as HTMLElement | null)?.querySelectorAll<HTMLElement>(
-    "[role=radio], [role=tab]",
+    "[role=radio], [role=tab], [role=checkbox]",
   ) ?? []),
 ];
+const roleOf = (e: HTMLElement) => e.getAttribute("role");
 const isOn = (e: HTMLElement) =>
   e.getAttribute("aria-checked") === "true" || e.getAttribute("aria-selected") === "true";
 const canUse = (e: HTMLElement) =>
   e.getAttribute("aria-disabled") !== "true" && e.getClientRects().length > 0;
+
+/** The press of an arrow key. It is never the second half of a double tap. */
+function pick(e: HTMLElement) {
+  meantToPress();
+  e.click();
+}
 
 /** Tab comes in at one of them and goes out from it. */
 const stopAt = (items: HTMLElement[], way: HTMLElement | undefined) =>
@@ -35,7 +45,7 @@ function useKeys(
     const element = group.current as unknown as HTMLElement | null;
     if (Platform.OS !== "web" || !element) return;
     const press = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
       const items = itemsIn(group.current);
       const at = items.indexOf(e.target as HTMLElement);
       const to = at < 0 ? undefined : latest.current(e.key, items, at);
@@ -59,28 +69,36 @@ const STEPS: Record<string, number> = {
 };
 
 /**
- * For a group to pick one from: radio buttons, or tabs. Give what comes back to the group as its
- * ref. Everything in it with the role "radio" or "tab" takes part.
+ * For a group of answers, or of tabs. Give what comes back to the group as its ref. Everything in
+ * it with the role "radio", "checkbox" or "tab" takes part.
  *
  *   const group = useGroupKeys();
  *   <View ref={group} accessibilityRole="radiogroup" accessibilityLabel={label}>
  *
- * The arrows, Home and End only move. Enter or the space bar picks, because here picking an answer
- * can go on to the next question, and nobody should be taken there by looking at the answers.
- * A list where any number can be on has no use for this: each of those is a stop of its own.
+ * The Tab key stops once, and the arrows, Home and End go from one to the next. Where one answer is
+ * picked they pick it as they go, as in any browser. So picking may never do more than pick: it
+ * doesn't turn the page, close the panel or save for good. Where any number can be on, the arrows
+ * move and the space bar ticks. Along tabs they move, and Enter or the space bar opens one.
+ *
+ * A name that the title of the page says already isn't read again: see hearOnce.
  */
 export function useGroupKeys() {
   const group = useKeys((key, all, at) => {
     const items = all.filter(canUse);
-    const here = items.indexOf(all[at]!);
-    if (key === "Home") return items[0];
-    if (key === "End") return items.at(-1);
-    if (key === " " && all[at]!.getAttribute("role") === "tab") {
-      all[at]!.click();
+    const here = all[at]!;
+    if (key === " " && roleOf(here) === "tab") {
+      pick(here);
       return null;
     }
     const by = STEPS[key];
-    return by === undefined ? undefined : items[(here + by + items.length) % items.length];
+    const to =
+      key === "Home"
+        ? items[0]
+        : key === "End"
+          ? items.at(-1)
+          : by && items[(items.indexOf(here) + by + items.length) % items.length];
+    if (to && roleOf(to) === "radio" && !isOn(to)) pick(to);
+    return to || undefined;
   });
   // Every time it is drawn, because another one can be picked or turned off.
   useLayoutEffect(() => {
@@ -89,7 +107,10 @@ export function useGroupKeys() {
     // The page can still be on its way in, and then nothing in it has a size yet.
     const usable = items.some(canUse) ? items.filter(canUse) : items;
     const inUse = usable.find((e) => e === document.activeElement);
-    stopAt(items, inUse ?? usable.find(isOn) ?? usable[0]);
+    // Where any number can be on, they come back to the one they were at.
+    const last = usable.find((e) => roleOf(e) === "checkbox" && e.tabIndex === 0);
+    stopAt(items, inUse ?? last ?? usable.find(isOn) ?? usable[0]);
+    hearOnce(group.current, kitWords.answers);
   });
   return group;
 }
@@ -108,18 +129,21 @@ const DAYS: Record<string, (weekday: number) => number> = {
 
 /**
  * The same for a month of days: across for a day, up and down for a week, Home and End for the
- * ends of the week, Page Up and Page Down for four weeks. It turns the month when it has to.
+ * ends of the week, Page Up and Page Down for four weeks. It turns the month when it has to. The
+ * day they come to is picked, as in any group with one answer.
  */
 export function useDayKeys({
   first,
   value,
   can,
+  pick,
   turnTo,
 }: {
   /** The first of the month on show. Its days are the items, in order. */
   first: DateKey;
   value: DateKey | null;
   can: (day: DateKey) => boolean;
+  pick: (day: DateKey) => void;
   turnTo: (day: DateKey) => void;
 }) {
   /** A day in the month that is coming up. */
@@ -132,6 +156,7 @@ export function useDayKeys({
     const step = Math.sign(by);
     let day = addDays(from, by);
     while (day !== from && !can(day)) day = addDays(day, -step);
+    if (day !== from) pick(day);
     const to = items[at + daysBetween(from, day)];
     if (to) return to;
     wanted.current = day;

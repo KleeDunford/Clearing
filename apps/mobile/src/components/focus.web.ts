@@ -167,6 +167,14 @@ export function besides(spot: Spot | null): (title: Spot | null) => Spot | null 
   };
 }
 
+const HEADINGS = "[role=heading], h1, h2, h3";
+export function headingOver(spot: Spot | null): () => Spot | null {
+  const from = asElement(spot);
+  const page = from?.closest(WHOLE);
+  const over = page ? [...page.querySelectorAll(HEADINGS)].filter((h) => isBefore(h, from!)) : [];
+  return () => asSpot(over.findLast((h) => h.isConnected && h.getClientRects().length > 0));
+}
+
 export const nameOf = (spot: Spot | null) => {
   const e = asElement(spot);
   return e ? (e.getAttribute("aria-label") ?? e.textContent ?? "") : "";
@@ -186,6 +194,56 @@ export const wordsOf = (spot: Spot | null) => asElement(spot)?.textContent?.trim
 
 export const setLevel = (spot: Spot, level: number) =>
   asElement(spot)?.setAttribute("aria-level", String(level));
+
+/** What a control was called, and what it is called in place of that. */
+const called = new WeakMap<Element, { own: string; now: string | null }>();
+
+/**
+ * A question stands on the page and is also the name of its answers, so it would be read twice in
+ * a row. Under a title that asks it, the answers get another name. A smaller line that asks it is
+ * left to the eye, and the name says it.
+ */
+export function hearOnce(spot: Spot | null, instead: string | null, asked?: string) {
+  const e = asElement(spot);
+  if (!e) return;
+  const label = e.getAttribute("aria-label");
+  const known = called.get(e);
+  const own = known && known.now === label ? known.own : label;
+  if (!own) return;
+  const question = (asked ?? own).trim();
+  const page = e.closest(WHOLE) ?? document.body;
+  const title = [...page.querySelectorAll(HEADINGS)].some(
+    (h) => h.textContent?.trim() === question && isBefore(h, e),
+  );
+  const now = title ? instead : own;
+  called.set(e, { own, now });
+  if (now === null) e.removeAttribute("aria-label");
+  else if (now !== label) e.setAttribute("aria-label", now);
+  if (!title) labelOver(e, question)?.setAttribute("aria-hidden", "true");
+}
+
+/** The line right over it, in the group they are both in. */
+function labelOver(e: Element, words: string) {
+  let at: Element | null = e;
+  for (let up = 0; up < 3 && at && !at.matches(WHOLE); up++, at = at.parentElement)
+    for (let over = at.previousElementSibling; over; over = over.previousElementSibling) {
+      const lines = [over, ...over.querySelectorAll("*")];
+      const line = lines.find((l) => !l.childElementCount && l.textContent?.trim() === words);
+      if (line) return line;
+    }
+  return null;
+}
+
+/** A panel is called what its title says. The window it is drawn in is the dialog, if any. */
+export function nameDialog(title: Spot | null) {
+  const e = asElement(title);
+  let dialog: Element | null = null;
+  for (let at = e; at; at = at.parentElement) if (at.matches("[aria-modal]")) dialog = at;
+  if (!e || !dialog) return;
+  e.id ||= `title-${(titles += 1)}`;
+  dialog.setAttribute("aria-labelledby", e.id);
+}
+let titles = 0;
 
 export const setPageTitle = (title: string) => {
   document.title = title;

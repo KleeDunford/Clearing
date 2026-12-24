@@ -1,5 +1,6 @@
 import { addMemory, list } from "@clearing/core";
-import { notebookWords, unsavedWords } from "@clearing/content/notebook";
+import { kitWords } from "@clearing/content/kit";
+import { notebookWords } from "@clearing/content/notebook";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { store } from "@/data";
 import { deletePhoto } from "@/services/photos";
@@ -48,17 +49,20 @@ it("writes a rule from an idea, changed to their own words", async () => {
   ]);
 });
 
-it("asks before a memory or a change is lost, and deletes the photo only with the memory", async () => {
+it("keeps a change that wasn't saved, and deletes the photo only with the memory", async () => {
   mockParams = { part: "memories", entry: "pan" };
   const shown = await render(<NotebookScreen />);
   await fireEvent.changeText(screen.getByLabelText(memories.itemLabel), "A saucepan");
   await fireEvent.press(screen.getByLabelText("Back"));
-  await press(unsavedWords.leave);
   expect(store.getData().memories.pan).toMatchObject({ item: "Mom's saucepan", photoId: "p1" });
   expect(deletePhoto).not.toHaveBeenCalled();
   await shown.unmount();
 
   await render(<NotebookScreen />);
+  screen.getByText(kitWords.draft.back);
+  expect(screen.getByLabelText(memories.itemLabel).props.value).toBe("A saucepan");
+  await press(kitWords.draft.startOver);
+  expect(screen.getByLabelText(memories.itemLabel).props.value).toBe("Mom's saucepan");
   await press(notebookWords.remove);
   screen.getByText(memories.confirmDelete.body);
   const buttons = screen.getAllByText(confirmDelete.yes);

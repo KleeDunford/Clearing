@@ -18,7 +18,6 @@ import { AppState } from "react-native";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { tap } from "@/services/haptics";
-import { useBeat } from "./use-beat";
 
 /** Today opens without the rest of it: they stopped before, or came for someone else first. */
 const isOpen = (data: Data) => profileOf(data).onrampDoneAt !== null;
@@ -38,7 +37,6 @@ export function useOnramp() {
   const latest = useRef(draft);
   const kept = useRef(draft);
   const over = useRef(false);
-  const beat = useBeat();
 
   const keep = useCallback(() => {
     if (over.current || latest.current === kept.current) return;
@@ -63,13 +61,8 @@ export function useOnramp() {
     latest.current = next;
     setDraft(next);
   };
-  const change = (patch: Partial<OnrampDraft>) => {
-    // Something else was picked on the way out: this step is still theirs.
-    beat.stop();
-    show({ ...latest.current, ...patch });
-  };
+  const change = (patch: Partial<OnrampDraft>) => show({ ...latest.current, ...patch });
   const move = (next: OnrampDraft) => {
-    beat.stop();
     show(next);
     keep();
   };
@@ -77,7 +70,6 @@ export function useOnramp() {
   /** Once, whatever is tapped after it. */
   const leave = (save: () => void) => {
     if (over.current) return;
-    beat.stop();
     save();
     over.current = true;
   };
@@ -106,11 +98,6 @@ export function useOnramp() {
     canLeave,
     change,
     next,
-    /** For the quick questions: shows the answer for a moment, then goes on by itself. */
-    answer(patch: Partial<OnrampDraft>) {
-      change(patch);
-      beat.after(() => next());
-    },
     back: () => move(onrampBack(latest.current)),
     skip() {
       if (isLastOnrampStep(latest.current)) finish(onrampSkip(latest.current));

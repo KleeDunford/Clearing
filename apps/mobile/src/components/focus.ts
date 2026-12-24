@@ -34,6 +34,12 @@ export const besides =
   () =>
     null;
 
+/** The headings over a control, before it goes. Afterwards: the last one that is still there. */
+export const headingOver =
+  (_spot: Spot | null): (() => Spot | null) =>
+  () =>
+    null;
+
 /** What a control is called, and the one called that when the page has been drawn again. */
 export const nameOf = (_spot: Spot | null) => "";
 export const findAgain = (_name: string, _near: Spot | null): Spot | null => null;
@@ -44,6 +50,12 @@ export const wordsOf = (_spot: Spot | null) => "";
 
 /** Browsers read out how deep a heading lies. */
 export const setLevel = (_spot: Spot, _level: number) => {};
+
+/** A browser reads a question twice when it is both a line on the page and the name of its answers. */
+export const hearOnce = (_spot: Spot | null, _instead: string | null, _asked?: string) => {};
+
+/** A browser says what the panel that has opened is called. */
+export const nameDialog = (_title: Spot | null) => {};
 
 /** What a browser calls the page, in its tab and its history. */
 export const setPageTitle = (_title: string) => {};

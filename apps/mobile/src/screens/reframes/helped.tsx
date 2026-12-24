@@ -68,7 +68,7 @@ export function Helped({
             value={own}
             onChangeText={setOwn}
             maxLength={300}
-            ruled
+            multiline
           />
         ) : null}
       </View>

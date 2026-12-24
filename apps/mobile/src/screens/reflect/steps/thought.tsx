@@ -27,7 +27,7 @@ export function ThoughtStep({ draft, edit }: LookBack) {
   return (
     <>
       <Field
-        ruled
+        multiline
         asked
         label={words.over}
         placeholder={words.placeholder}

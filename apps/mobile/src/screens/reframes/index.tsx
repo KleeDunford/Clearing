@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Button, Screen, T } from "@/components";
 import { Spot } from "@/components/art";
 import { StepSwap } from "@/components/motion";
-import { commit, store, useToday } from "@/data";
+import { commit, store, useDraft, useToday } from "@/data";
 import { now } from "@/services/clock";
 import { AfterDay } from "./after-day";
 import { AllThoughts } from "./all";
@@ -74,7 +74,7 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
   ]);
   const [backward, setBackward] = useState(false);
   /** Kept up here, so that a look at the page before loses nothing. */
-  const [sentence, setSentence] = useState(NO_SENTENCE);
+  const [sentence, setSentence, sentenceDraft] = useDraft("reframes:sentence", NO_SENTENCE);
   const open = (next: Page) => {
     setBackward(false);
     setTrail([...trail, next]);
@@ -150,6 +150,7 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
           <WriteSentence
             value={sentence}
             onChange={setSentence}
+            draft={sentenceDraft}
             onBack={goBack}
             onSaved={() => open({ name: "written" })}
           />

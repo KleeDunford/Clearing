@@ -37,7 +37,13 @@ export function DayPicker({
   const days = Array.from({ length: count }, (_, i) => addDays(month, i));
   const blanks = weekdayOf(month);
   const can = (d: DateKey) => d >= min && (!max || d <= max);
-  const group = useDayKeys({ first: month, value, can, turnTo: (day) => setMonth(firstOf(day)) });
+  const group = useDayKeys({
+    first: month,
+    value,
+    can,
+    pick: onChange,
+    turnTo: (day) => setMonth(firstOf(day)),
+  });
   const turn = (to: DateKey) => {
     setMonth(to);
     say(nameOf(to));

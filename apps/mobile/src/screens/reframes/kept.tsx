@@ -4,9 +4,10 @@ import { addMemory, makeId } from "@clearing/core";
 import type { MemoryInput } from "@clearing/core";
 import { randomUUID } from "expo-crypto";
 import { StyleSheet } from "react-native";
-import { Button, Field, Groups, Screen, T, Taped, Written } from "@/components";
+import { Button, Field, Groups, LeftHere, Screen, T, Taped, Written } from "@/components";
 import { Spot } from "@/components/art";
-import { commit, store } from "@/data";
+import { store } from "@/data";
+import type { PageDraft } from "@/data";
 import { now } from "@/services/clock";
 import { space } from "@/theme";
 
@@ -43,15 +44,17 @@ export function Kept({
   );
 }
 
-/** What it is, and one sentence. What they write is held by the page above, so back loses nothing. */
+/** What it is, and one sentence. What they write is held by the page above and kept there. */
 export function WriteSentence({
   value,
   onChange,
+  draft,
   onBack,
   onSaved,
 }: {
   value: Sentence;
   onChange: (value: Sentence) => void;
+  draft: PageDraft;
   onBack: () => void;
   onSaved: () => void;
 }) {
@@ -60,7 +63,7 @@ export function WriteSentence({
   const save = () => {
     const at = now();
     const id = makeId(at, randomUUID());
-    void commit(addMemory(store.getData(), { id, ...value }, at));
+    void draft.save(addMemory(store.getData(), { id, ...value }, at));
     onSaved();
   };
   return (
@@ -72,11 +75,12 @@ export function WriteSentence({
         <Button label={words.save} onPress={save} needs={!value.sentence.trim() && words.missing} />
       }
     >
+      <LeftHere draft={draft} />
       <Groups>
         <Field
           label={sentenceLabel}
           asked
-          ruled
+          multiline
           placeholder={sentencePlaceholder}
           value={value.sentence}
           onChangeText={(sentence) => onChange({ ...value, sentence })}

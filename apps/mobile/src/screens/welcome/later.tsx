@@ -31,14 +31,12 @@ import { now } from "@/services/clock";
 import { tap } from "@/services/haptics";
 import { Drawing } from "./drawing";
 import { Thanks } from "./thanks";
-import { useBeat } from "./use-beat";
 
 type View = Pick<FlowProps, "above" | "title" | "help" | "children"> & {
   /** Whether there is an answer to go on with. */
   answered: boolean;
 };
-/** Saves an answer. With `on`, the next question comes by itself. */
-type Save = (rule: (data: Data) => Change[], on?: boolean) => void;
+type Save = (rule: (data: Data) => Change[]) => void;
 
 const ART: Record<StickingPoint | HomeQuestion, SpotName> = {
   incoming: "door",
@@ -59,7 +57,6 @@ const ART: Record<StickingPoint | HomeQuestion, SpotName> = {
 export function Later({ which }: { which: LaterQuestions }) {
   const data = useData();
   const router = useRouter();
-  const beat = useBeat();
   // What was open when they came. An answer doesn't take its question off the list.
   const [questions] = useState<readonly (StickingPoint | HomeQuestion)[]>(() =>
     which === "home" ? homeQuestions(store.getData()) : STICKING_POINTS,
@@ -74,7 +71,6 @@ export function Later({ which }: { which: LaterQuestions }) {
   );
   const leave = () => (router.canGoBack() ? router.back() : router.replace("/"));
   const next = () => {
-    beat.stop();
     if (at < questions.length - 1) return setAt(at + 1);
     tap("done");
     void commit(closeLater(store.getData(), which, true, now()));
@@ -82,11 +78,7 @@ export function Later({ which }: { which: LaterQuestions }) {
     if (which === "habits") router.replace("/roadmap?new=1");
     else leave();
   };
-  const save: Save = (rule, on) => {
-    beat.stop();
-    void commit(rule(store.getData()));
-    if (on) beat.after(next);
-  };
+  const save: Save = (rule) => void commit(rule(store.getData()));
 
   const question = questions[at];
   if (!question) return null;
@@ -129,7 +121,7 @@ function sticking(point: StickingPoint, data: Data, save: Save): View {
       <ChoiceList
         options={HOW_OFTEN}
         value={value}
-        onChange={(answer) => save((d) => answerSticking(d, point, answer, now()), true)}
+        onChange={(answer) => save((d) => answerSticking(d, point, answer, now()))}
         label={title}
       />
     ),
@@ -168,10 +160,7 @@ function safety(item: Exclude<HomeQuestion, "comesIn">, data: Data, save: Save):
         <ChoiceList
           options={options}
           value={value}
-          // A "no" is met with a word of thanks, so it waits for them to go on.
-          onChange={(answer) =>
-            save((d) => answerLaterSafety(d, item, answer, now()), answer !== "problem")
-          }
+          onChange={(answer) => save((d) => answerLaterSafety(d, item, answer, now()))}
           label={questions[item]}
         />
         <Thanks>{value === "problem" && note}</Thanks>

@@ -172,26 +172,27 @@ it("moves to the nearest button when the one in use goes away, and to the title 
   expect(focused()).toBe("Rows");
 });
 
-it("a group is one stop, and the arrows, Home and End move in it without picking", async () => {
-  const pick = jest.fn();
-  const options = ["Kitchen", "Hall", "Porch"].map((label) => ({ value: label, label }));
-  await show(<ChoiceList label="Where?" options={options} value="Hall" onChange={pick} />);
+it("where one is picked, a group is one stop and the arrows, Home and End pick", async () => {
+  const names = ["Kitchen", "Hall", "Porch"];
+  function Where() {
+    const [value, setValue] = useState("Hall");
+    const options = names.map((label) => ({ value: label, label }));
+    return <ChoiceList label="Where?" options={options} value={value} onChange={setValue} />;
+  }
+  await show(<Where />);
   const all = [...document.querySelectorAll<HTMLElement>("[role=radio]")];
   const stops = () => all.filter((e) => e.tabIndex === 0).map((e) => e.textContent);
+  const picked = () => all.filter((e) => e.ariaChecked === "true").map((e) => e.textContent);
   expect(stops()).toEqual(["Hall"]);
 
   await act(async () => all[1]!.focus());
-  await key("ArrowDown");
-  expect(focused()).toBe("Porch");
-  await key("ArrowDown");
-  expect(focused()).toBe("Kitchen");
-  await key("End");
-  expect(focused()).toBe("Porch");
-  await key("Home");
-  expect(focused()).toBe("Kitchen");
-  expect(stops()).toEqual(["Kitchen"]);
-  expect(pick).not.toHaveBeenCalled();
-
-  await key(" ");
-  expect(pick).toHaveBeenCalledWith("Kitchen");
+  for (const [name, to] of [
+    ["ArrowDown", "Porch"],
+    ["ArrowDown", "Kitchen"],
+    ["End", "Porch"],
+    ["Home", "Kitchen"],
+  ] as const) {
+    await key(name);
+    expect([focused(), ...picked(), ...stops()]).toEqual([to, to, to]);
+  }
 });
