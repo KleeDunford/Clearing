@@ -1,5 +1,5 @@
 import { visitLines } from "@clearing/content/supporter";
-import { formatDate, settingsOf } from "@clearing/core";
+import { formatDate, journalDateFor, settingsOf } from "@clearing/core";
 import {
   hasBegun,
   hasPlan,
@@ -55,7 +55,7 @@ export function VisitScreen() {
   const page = visitPage(data);
   const something = hasVisitPage(page) || linesFromVisits(data).before.length > 0;
   const wanted: At =
-    asked.after && hasPlan(page)
+    asked.after && hasPlan(page) && !hasSaidHow(data)
       ? "after"
       : asked.new
         ? "new"
@@ -154,7 +154,8 @@ function Read({
         <View style={styles.papers}>
           <Paper
             // Between two visits, the line for next time is all there is.
-            title={day || (planned ? notes.once : mine.last)}
+            // The month and its day stay on one line.
+            title={day.replace(/ (?=\d)/, "\u00a0") || (planned ? notes.once : mine.last)}
             tilt={-0.8}
             lines={[
               [planned ? mine.last : "", last?.note],
@@ -189,7 +190,7 @@ function Read({
         </View>
         <Sections>
           {/* Words for an offer that is behind them would stand between them and the next page. */}
-          {stage === "over" ? null : (
+          {been ? null : (
             <Section title={say.title}>
               <View style={styles.lines}>
                 <Quotes>
@@ -218,7 +219,8 @@ function Read({
                   label={planned ? words.change : words.make}
                   onPress={onChange}
                 />
-                {begun && stage === "today" ? (
+                {/* A week can end before its days do. On its first one it is new already. */}
+                {planned && week && week !== journalDateFor(moment) ? (
                   <Button kind="quiet" label={words.anew} onPress={onNew} />
                 ) : null}
               </View>

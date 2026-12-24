@@ -1,6 +1,7 @@
 import { CLEARED_MESSAGES, share, SHARE_TEMPLATES } from "@clearing/content/share";
 import { choicesFor, OFFERS, wordsFor } from "@clearing/content/supporter";
 import {
+  addDays,
   DEFAULT_PROFILE,
   formatDate,
   journalDateFor,
@@ -164,6 +165,10 @@ it("is a page about this week for two who live together, without a day or a visi
   expect(screen.getByText("The window end is clear")).toBeTruthy();
   expect(screen.getAllByText(title).length).toBeGreaterThan(0);
   expect(screen.getByRole("button", { name: change })).toBeTruthy();
+  // A new one can begin before the week is over, and not on the day it began.
+  expect(screen.queryByRole("button", { name: anew })).toBeNull();
+  const { answers } = profileOf(store.getData());
+  await say({ answers: { ...answers, "visit:since": addDays(journalDateFor(now()), -2) } });
   expect(screen.getByRole("button", { name: anew })).toBeTruthy();
 });
 

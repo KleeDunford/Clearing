@@ -29,8 +29,8 @@ export interface HomeItem {
  */
 export const ASK_AGAIN = {
   exits: either(
-    "Everything else stays where it is. Can we clear this one, so you can get out in a fire?",
-    "Everything else stays where it is. Can we clear this one, so we can both get out in a fire?",
+    "Everything else stays where it is. Can we clear this door, so you can get out in a fire?",
+    "Everything else stays where it is. Can we clear this door, so we can both get out in a fire?",
   ),
   stove: "They stay yours. Can they go on the table for tonight?",
   alarms: either(

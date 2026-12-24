@@ -32,10 +32,8 @@ export const showingWords = {
   },
   open: "Open the page for them",
   phone: {
-    title: "On this phone",
-    body: [
-      "Your own notes are in here. Stay beside them while they read, and close the page yourself.",
-    ],
+    title: "While they read",
+    body: ["Your own notes are in here, so stay beside them, and close the page yourself."],
   },
   no,
 

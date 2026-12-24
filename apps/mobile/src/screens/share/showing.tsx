@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Button, Screen, Section, Sections, T } from "@/components";
 import { Spot } from "@/components/art";
-import { gap, space, useDrawing } from "@/theme";
+import { space, useDrawing } from "@/theme";
 import { SHOWING } from "./messages";
 import { Better } from "./quote";
 import { useTheirWords } from "./words";
@@ -81,4 +81,4 @@ function TheirEyes() {
   );
 }
 
-const styles = StyleSheet.create({ say: { marginBottom: space.m }, page: { gap: gap.under } });
+const styles = StyleSheet.create({ say: { marginBottom: space.m }, page: { gap: space.m } });
