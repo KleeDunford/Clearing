@@ -1,18 +1,20 @@
 import { waitingWords as words } from "@clearing/content/pause";
 import { leavingName, leavingWords } from "@clearing/content/sort";
+import { leavingPlanOf } from "@clearing/core";
 import type { DateKey, Leaving } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, LinkRow, T, useReveal, useSay } from "@/components";
 import { Enter } from "@/components/motion";
-import { commit, store } from "@/data";
+import { commit, store, useData } from "@/data";
 import { LeavingAnswers, type LeavingSaid } from "@/screens/sort/leaving-answers";
 import { now } from "@/services/clock";
 import { space, useTheme } from "@/theme";
 
 /**
  * One thing that is to leave the house, with its day and its way. It opens on whether it is gone,
- * and it can be given another day, or stay after all. `leaving` is what it was when the page opened.
+ * and it can be given another day or another way, or stay after all. `leaving` is what it was when
+ * the page opened. Its last day to go back can be put right without closing it.
  */
 export function LeavingRow({
   leaving,
@@ -29,7 +31,10 @@ export function LeavingRow({
   const [answer, setAnswer] = useState<LeavingSaid | null>(null);
   const node = useReveal(open);
   useSay(answer?.said ?? null);
-  const title = leavingWords.listed(leaving);
+  const it = { ...leaving, plan: leavingPlanOf(useData(), leaving) ?? leaving.plan };
+  const { many } = leavingName(it);
+  const title = leavingWords.listed(it);
+  const late = leavingWords.late(it.plan, today, many);
   return (
     <View ref={node} style={[styles.thing, { borderBottomColor: color.line }]}>
       {answer ? (
@@ -38,7 +43,7 @@ export function LeavingRow({
         <LinkRow
           first
           title={title}
-          detail={leavingWords.line(leaving.plan, today, leavingName(leaving).many)}
+          detail={leavingWords.line(it.plan, today, many)}
           right={open ? "chevron-up" : "chevron-down"}
           expanded={open}
           onPress={onToggle}
@@ -59,12 +64,15 @@ export function LeavingRow({
         </Enter>
       ) : open ? (
         <View style={styles.answers}>
-          <T as="strong">{leavingWords.ask(leaving).title}</T>
+          <View>
+            <T as="strong">{leavingWords.ask(it, today).title}</T>
+            {late ? <T>{late}</T> : null}
+          </View>
           <LeavingAnswers
-            it={leaving}
-            onAnswer={(it) => {
-              void commit(it.rule(store.getData(), now()));
-              setAnswer(it);
+            it={it}
+            onAnswer={(given) => {
+              void commit(given.rule(store.getData(), now()));
+              setAnswer(given);
             }}
           />
         </View>

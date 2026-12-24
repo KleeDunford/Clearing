@@ -31,7 +31,7 @@ export function MainAction({
   const data = useData();
   const drawing = useDrawing();
   const { wide } = useWide();
-  const { label, title, detail, button } = wordsFor(action, data);
+  const { label, title, detail, stays, button } = wordsFor(action, data);
   if (action.kind === "rest")
     return (
       <View style={styles.rest}>
@@ -56,7 +56,8 @@ export function MainAction({
   // A safety step can be long, so it has the whole width.
   const below = action.kind === "safety";
   const whole = fits({ label, title, detail, quiet: asked, below });
-  const about = whole && detail ? <T tone="inkSoft">{detail}</T> : null;
+  const line = whole ? detail : stays;
+  const about = line ? <T tone="inkSoft">{line}</T> : null;
   return (
     <Enter key={"id" in action ? action.id : action.kind}>
       <Card style={styles.card}>

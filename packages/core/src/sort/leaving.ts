@@ -258,9 +258,13 @@ export function moveLeaving(data: Data, ref: LeavingRef, when: DateKey, now: Ms)
   return withPlan(data, ref, { ...rest, when: day, ...said, ...readLate(plan, today) }, now);
 }
 
+/** Nothing is sold by tonight. A guess, and the same week as on the page of a plan. */
+const SELL_DAYS = 7;
+
 /**
  * It leaves another way than they had planned: the last day to return it has passed, or nobody
- * bought it. A day still to come stays. Otherwise that is today, and in the evening tomorrow.
+ * bought it. A day still to come stays. Otherwise that is today, in the evening tomorrow, and for
+ * something to sell a week from now.
  */
 export function leaveAnotherWay(
   data: Data,
@@ -273,8 +277,8 @@ export function leaveAnotherWay(
   if (!plan?.way || plan.done) return [];
   const today = journalDateFor(now);
   const soon = isEvening(data, now) ? addDays(today, 1) : today;
-  const when = plan.when > soon ? plan.when : soon;
-  const next: LeavingPlan = { way, when, done: false };
+  const first = way === "sell" ? addDays(today, SELL_DAYS) : soon;
+  const next: LeavingPlan = { way, when: plan.when > soon ? plan.when : first, done: false };
   return withPlan(data, ref, way === "return" ? backByDay(next, backBy) : next, now);
 }
 

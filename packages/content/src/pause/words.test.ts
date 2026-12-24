@@ -107,7 +107,7 @@ const said: unknown[] = [
       const plan = { way, when: TODAY, done: false };
       return [
         sort.leavingWords.listed(it),
-        sort.leavingWords.ask({ ...it, plan }),
+        sort.leavingWords.ask({ ...it, plan }, TODAY),
         sort.leavingWords.goingOut({ ...it, plan }, TODAY),
         sort.leavingWords.goingOut({ ...it, plan: { ...plan, backBy: "2027-01-06" } }, TODAY),
         sort.leavingWords.goingOut({ ...it, plan: { ...plan, backBy: TODAY } }, TODAY),
@@ -115,15 +115,38 @@ const said: unknown[] = [
           { ...it, plan: { ...plan, when: LATER, backBy: "2027-01-06" } },
           TODAY,
         ),
+        // Every day around the last one it can go back, before and after they have read that it passed.
+        [LATER, "2027-01-06", TODAY, "2027-01-04", "2027-01-01", "2026-12-02"].flatMap((backBy) =>
+          [true, undefined].flatMap((lateSaid) => {
+            const back = { ...plan, backBy, lateSaid };
+            const { many } = sort.leavingName(it);
+            return [
+              sort.leavingWords.goingOut({ ...it, plan: back }, TODAY),
+              sort.leavingWords.ask({ ...it, plan: back }, TODAY),
+              sort.leavingWords.line(back, TODAY, many),
+              sort.leavingWords.line({ ...back, when: LATER }, TODAY, many),
+              sort.leavingWords.line({ ...back, when: "2027-01-03" }, TODAY, many),
+              [true, false].flatMap((named) => [
+                sort.leavingWords.said.notToday({ ...it, plan: back }, TODAY, named),
+                sort.leavingWords.said.moved(LATER, TODAY, { ...it, plan: back }, named),
+              ]),
+            ];
+          }),
+        ),
+        [true, false].flatMap((named) => [
+          sort.leavingWords.said.keep(it, named),
+          sort.leavingWords.said.otherWay(plan, TODAY, it, named),
+        ]),
+        [TODAY, "2027-01-04"].map((day) => sort.leavingWords.said.gone(day, TODAY, it)),
       ];
     }),
   ),
   [true, false].flatMap((many) => [
     sort.leavingWords.answers(many),
-    sort.leavingWords.said.keep(many),
+    sort.leavingWords.afterLastDay(many),
   ]),
   [TODAY, "2027-01-04"].map((day) => sort.leavingWords.said.gone(day, TODAY)),
-  sort.leavingWords.said.moved(LATER, TODAY),
+  sort.leavingWords.anotherDay.lastDay(LATER),
   sort.sortWords.plan.backBy.set(LATER),
   sort.sortWords.plan.other.change("the dress"),
   Object.keys(sort.categoryLabels).flatMap((category) => [
@@ -353,7 +376,8 @@ test("a session ends the same way whatever was kept, with one line and no sum of
 
 test("a question about what leaves is one a person would ask", () => {
   const ask = (it: Partial<sort.Leaves>) =>
-    sort.leavingWords.ask({ from: "sort", what: "", name: "", plan: { way: null }, ...it }).title;
+    sort.leavingWords.ask({ from: "sort", what: "", name: "", plan: { way: null }, ...it }, TODAY)
+      .title;
   expect(ask({ what: "Jars and lids" })).toBe("Are the jars and lids gone?");
   expect(ask({ what: "3 bags of clothes" })).toBe("Are the 3 bags of clothes gone?");
   expect(ask({ what: "A lamp" })).toBe("Is the lamp gone?");
@@ -377,17 +401,88 @@ test("on its day it goes out, with the way it goes, and the last day to return i
   const dress = { from: "sort", what: "Two dresses", name: "" } as const;
   const said = (patch: object) =>
     sort.leavingWords.goingOut({ ...dress, plan: { ...plan, ...patch } }, TODAY);
-  expect(said({ way: "donate" })).toEqual({
+  expect(said({ way: "donate" })).toMatchObject({
     title: "Going out today: the two dresses",
     detail: "To donate.",
   });
   expect(said({ backBy: "2027-01-06" }).detail).toBe(
     "Back to the store. Tomorrow is the last day.",
   );
-  expect(said({ when: LATER, backBy: "2027-01-06" })).toEqual({
+  expect(said({ when: LATER, backBy: "2027-01-06" })).toMatchObject({
     title: "Tomorrow is the last day to return the two dresses",
     detail: "Send them back, or take them to the store.",
   });
+  expect(said({ backBy: "2027-01-14" }).detail).toBe(
+    "Back to the store. They can go back until Thursday, January 14.",
+  );
+  // Once it has passed they read that one time, and what can be done.
+  expect(said({ backBy: "2027-01-04" })).toMatchObject({
+    title: "The last day to return the two dresses was yesterday",
+    detail: "Some stores still take them, or they can go another way.",
+  });
+  expect(said({ backBy: "2027-01-04", lateSaid: true })).toMatchObject({
+    title: "Going out today: the two dresses",
+    detail: "Back to the store.",
+  });
+});
+
+test("the last day it can go back is in the question, in the list, and in what is said back", () => {
+  const boots = { from: "sort", what: "Green boots", name: "" } as const;
+  const plan = { way: "return", when: TODAY, done: false } as const;
+  const { ask, line, late, said } = sort.leavingWords;
+  const asked = (backBy: string, lateSaid?: boolean) =>
+    ask({ ...boots, plan: { ...plan, backBy, lateSaid } }, TODAY);
+  expect(asked(TODAY)).toMatchObject({
+    detail: "Back to the store. Today is the last day.",
+    stays: "Today is the last day.",
+  });
+  const help = "Some stores still take them, or they can go another way.";
+  expect(asked("2027-01-02").detail).toBe(`The last day was Saturday. ${help}`);
+  expect(asked("2026-12-24").detail).toBe(`The last day was Thursday, December 24. ${help}`);
+  expect(asked("2027-01-02", true).detail).toBe("Back to the store.");
+
+  const row = (patch: object) => line({ ...plan, ...patch }, TODAY, true);
+  expect(row({ backBy: TODAY })).toBe("Back to the store, today, the last day");
+  expect(row({ backBy: "2027-01-14" })).toBe(
+    "Back to the store, today. They can go back until Thursday, January 14.",
+  );
+  expect(row({ when: "2027-01-04", backBy: TODAY })).toBe("Are they gone? Today is the last day.");
+  expect(row({ when: "2027-01-04", backBy: "2027-01-04", lateSaid: true })).toBe(
+    "Are they gone? The last day was yesterday.",
+  );
+  expect(late({ ...plan, backBy: "2027-01-04" }, TODAY, true)).toBe(help);
+  expect(late({ ...plan, backBy: "2027-01-04", lateSaid: true }, TODAY, true)).toBe("");
+
+  const notToday = (backBy?: string) =>
+    said.notToday({ ...boots, plan: { ...plan, backBy } }, TODAY, true);
+  expect(notToday()).toBe("That’s fine. The green boots will be here tomorrow.");
+  expect(notToday(TODAY)).toBe(
+    "That’s fine. The green boots will be here tomorrow. Today is the last day they can go back.",
+  );
+  expect(notToday("2027-01-06")).toBe(
+    "That’s fine. The green boots will be here tomorrow, the last day they can go back.",
+  );
+  const moved = (backBy: string, named = true) =>
+    said.moved("2027-01-20", TODAY, { ...boots, plan: { ...plan, backBy } }, named);
+  expect(moved("2027-01-30")).toBe("The green boots: Wednesday, January 20.");
+  expect(moved("2027-01-14")).toBe(
+    "The green boots: Wednesday, January 20. That’s after the last day they can go back.",
+  );
+  // They know that it has passed.
+  expect(moved("2027-01-04", false)).toBe("Moved to Wednesday, January 20.");
+});
+
+test("what is said back on Today names the thing, and one nobody named is not called It", () => {
+  const { said } = sort.leavingWords;
+  const papers = { from: "sort", what: "Newspapers", name: "" } as const;
+  expect(said.gone(TODAY, TODAY, papers)).toBe("The newspapers: written down.");
+  expect(said.keep(papers, true)).toBe("The newspapers stay.");
+  const plan = { way: "donate", when: TODAY, done: false } as const;
+  expect(said.otherWay(plan, TODAY, papers, true)).toBe("The newspapers: to donate, today.");
+  const nameless = { from: "pause", what: "", name: "", plan } as const;
+  expect(said.moved("2027-01-06", TODAY, nameless, true)).toBe("Moved to tomorrow.");
+  expect(said.gone(TODAY, TODAY, nameless)).toBe("Written down.");
+  expect(said.notToday(nameless, TODAY, true)).toBe("That’s fine. It will be here tomorrow.");
 });
 
 test("the reasons and the tips know what kind of thing it is", () => {

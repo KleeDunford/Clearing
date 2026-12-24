@@ -1,6 +1,6 @@
 import { applyChanges, emptyData, patchMain, put } from "../data";
 import { addDays } from "../time";
-import type { Data, LeavingPlan, MaybeBox, PauseRecord, SortSession } from "../types";
+import type { Data, LeavingPlan, MaybeBox, PauseRecord, SortSession, WayOut } from "../types";
 import {
   answerLeaving,
   askedSince,
@@ -212,20 +212,22 @@ test("a last day that has passed is news once, until they answer", () => {
 });
 
 test("it can leave another way, on the day it had or as soon as it can", () => {
-  const way = (d: Data, time: string, how = { way: "donate" } as const) =>
+  const way = (d: Data, time: string, how: { way: WayOut } = { way: "donate" }) =>
     bootsPlan(applyChanges(d, leaveAnotherWay(d, SORT, how, at(time))));
   const late = boots({ notToday: "2027-01-14", lateSaid: true });
   const donate = { way: "donate", done: false };
   // What was said about the store is over with it.
   expect(way(late, "2027-01-15T09:00:00")).toEqual({ ...donate, when: "2027-01-15" });
   expect(way(late, "2027-01-15T19:00:00")).toEqual({ ...donate, when: "2027-01-16" });
+  // Nothing is sold by tonight.
+  expect(way(late, "2027-01-15T19:00:00", { way: "sell" })).toMatchObject({ when: "2027-01-22" });
   const later = boots({ when: "2027-01-20" });
   expect(way(later, "2027-01-15T09:00:00")).toEqual({ ...donate, when: "2027-01-20" });
   const sold = applyChanges(DATA, leaveAnotherWay(DATA, BOX, { way: "sell" }, at(`${DAY}T09:00`)));
   expect(sold.maybeBoxes.b).toMatchObject({ outcome: "letGo", letGoPlan: { way: "sell" } });
   const store = { way: "return", backBy: "2027-01-10" } as const;
   const back = applyChanges(sold, leaveAnotherWay(sold, BOX, store, at(`${DAY}T09:00`)));
-  expect(leavingPlanOf(back, BOX)).toMatchObject({ ...store, when: DAY });
+  expect(leavingPlanOf(back, BOX)).toMatchObject({ ...store, when: "2027-01-10" });
 });
 
 test("the last day can be said later, or put right", () => {

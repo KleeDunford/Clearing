@@ -27,6 +27,8 @@ interface ActionWords {
   label?: string;
   title: string;
   detail: string;
+  /** The part of `detail` that a card keeps when it has no room for all of it. */
+  stays?: string;
   /** Empty when there is nothing to press: rest is not a task. */
   button: string;
 }
@@ -191,9 +193,9 @@ export const today = {
       case "letterWent":
         return { title: letterWords.went.title(action.from, action.day), detail: "", button: "" };
       case "letGo": {
-        const { from, what, item } = action;
-        const it = { from, what: what ?? "", name: item ?? "", plan: { way: action.way } };
-        return { ...leavingWords.ask(it), button: "" };
+        const { from, what, item, plan = { way: action.way } } = action;
+        const it = { from, what: what ?? "", name: item ?? "", plan };
+        return { ...leavingWords.ask(it, on), button: "" };
       }
       case "endedUp":
         return {
