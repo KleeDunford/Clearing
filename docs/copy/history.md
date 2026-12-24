@@ -6,34 +6,39 @@ The words are in `packages/content/src/history`. This page is made from them by 
 
 - **title:** Your look-backs
 - **empty:**
-  - **title:** Nothing here yet
   - **body:** Look back on a day, and you’ll find it here.
   - **button:** Look back on today
   - **example:**
     - **words:** Found Dad’s tape measure in the blue drawer.
-    - **came:**
-      - a library book
-- **came in:** In: {things}
-- **went out:** Out: {things}
-- **quiet:** Nothing came in or went out
-- **sorted:** You sorted{for {minutes}}{: “{area}”}
+    - **came:** A library book
+- **came in:** In
+- **went out:** Out
+- **more:** and more
+- **quiet:** Nothing came in or went out.
+- **quiet day:** A quiet day
+- **quiet days:**
+  - {first} and {last}
+  - {first} to {last}
+  - {last/first} quiet days
+- **sorted:** You sorted{for {a minute/{minutes} minutes}}{: “{area}”}
+- **left there:**
+  - You wanted something, and left it there.
+  - You wanted some things, and left them there.
+  - “{name}”
+  - You left {[...named, "something else"]/named} there.
 - **open:**
   - **unfinished:** You started this one. Keep going?
   - **half changed:** You started to change this. Keep going?
   - **blank:** You can still write about this day.
 - **day:**
-  - **came in:** In
-  - **went out:** Out
-  - **how:** , {way}
-  - **left times:**
-    - Something tempted you, and you left it behind.
-    - Something tempted you {twice/{n} times}, and you left it behind.
   - **hardest:** What was hardest
   - **easier:** What was easier
   - **felt:** You felt {feelings}.
   - **reasons:** What made it hard
   - **thought:** Your kinder thought
 - **edit:** Change what you wrote
+- **edit notes:** Change your sorting notes
+- **wrote:** What you wrote
 - **take out:**
   - **button:** Take out a line
   - **help:** Press the X next to a line. The rest of the day stays.
@@ -52,10 +57,8 @@ The words are in `packages/content/src/history`. This page is made from them by 
 
 ## Pieces used inside the lines above
 
-- something
-- {shown} and more
 - {words} and {words}
-- a
+- one
 - two
 - three
 - four
@@ -65,4 +68,3 @@ The words are in `packages/content/src/history`. This page is made from them by 
 - eight
 - nine
 - ten
-- {minutes} {minute/minutes}

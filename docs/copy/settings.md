@@ -68,7 +68,6 @@ The words are in `packages/content/src/settings`. This page is made from them by
     - **heading:** The name
     - **body:**
       - A clearing is an open place in the woods, where the light gets in. Room to live.
-- **help button:** Open Help
 - **version:** Version {version}
 
 ## Account
@@ -147,14 +146,20 @@ The words are in `packages/content/src/settings`. This page is made from them by
 ## Backup
 
 - **title:** Backup
-- **lede:** What you write lives on this device. A backup is a second copy, in case the device is lost or replaced.
+- **lede:**
+  - **phone:** What you write lives on this device. A backup is a second copy, in case the device is lost or replaced.
+  - **browser:** What you write lives in this browser, and some browsers clear it after a week or so without a visit. A backup is a second copy.
+- **browser:**
+  - **title:** Keep a copy of your words
+  - **detail:** Some browsers clear what you wrote after a week or so without a visit.
 - **save:**
   - **heading:** Save a backup file
-  - **body:** Everything you’ve written goes into one file, without your photos. Anyone who opens the file can read it, so keep it somewhere private.
+  - **body:** Everything you’ve written goes into one file. Anyone who opens it can read it, so keep it somewhere private.
+  - **photos:** Photos aren’t in it, so keep the ones that matter in your phone’s photo album too.
   - **button:** Save a backup file
   - **where:**
     - **phone:** You’ll choose where it goes, such as your files or an email to yourself.
-    - **browser:** It goes to your downloads. Some browsers clear what a site keeps after a week or two without a visit, so a file is worth having.
+    - **browser:** It goes to your downloads.
   - **last:** Last file made {date}
   - **done:**
     - **phone:** If you picked a place for it, your backup file is there now. If you didn’t, save it again.
@@ -173,10 +178,10 @@ The words are in `packages/content/src/settings`. This page is made from them by
   - **from:** This file was made on {date}. In it:
   - **holds:**
     - Your hopes, and your habits in the order you gave them
+    - Your page for a visit, and the numbers you saved for their town
     - evening look-back
     - evening look-backs
-    - Pause or sort
-    - Pauses and sorts
+    - What tempted you, and what you sorted
     - Maybe box
     - Maybe boxes
     - {rooms room/rooms}, with the steps and what you said about {it/them}
@@ -199,8 +204,7 @@ The words are in `packages/content/src/settings`. This page is made from them by
   - **done partly:** Part of the file couldn’t be read, so that part was left out. The rest is here.
   - **not saved title:** Your backup isn’t saved here yet
   - **not saved:** You can see what’s in it, but this device hasn’t kept it. Make some space, then try saving again. Hold on to the file until then.
-  - **settings:** Reminders don’t come with a backup. You can turn them on again in Settings.
-  - **no settings:** Text size, colors and reminders weren’t in this file. You can choose them again in Settings.
+  - **reminders:** Reminders don’t come with a backup. You can turn them on again in Settings.
   - **today:** Go to Today
   - **nothing new:** Everything in that file was already here.
   - **problems:**
@@ -208,10 +212,6 @@ The words are in `packages/content/src/settings`. This page is made from them by
     - **newer version:** That file comes from a newer version of Clearing. Update the app, then try again. Nothing has changed.
     - **damaged:** That file is damaged and can’t be read. Nothing has changed.
     - **cant open:** That file couldn’t be opened. Nothing has changed.
-- **photos:**
-  - **heading:** What happens to photos
-  - **body:** Clearing never sends your photos anywhere, and a backup file leaves them out. On a new device, the words you wrote about a photo come back and the picture doesn’t.
-  - **tip:** If a picture matters to you, keep one in your phone’s own photo album too.
 - **online:**
   - **heading:** Keep a copy online
   - **body:** This is optional and needs an email address. It keeps two devices the same, and a copy safe if you lose one.
@@ -229,7 +229,7 @@ The words are in `packages/content/src/settings`. This page is made from them by
     - **items:**
       - What you said when you started, and your answers in the lessons
       - Your look-backs: what came in, what went out, how the day felt, and what you wrote about it
-      - Your Pauses, your sorting and your Maybe boxes
+      - What tempted you and what you chose, your sorting and your Maybe boxes
       - Your rooms and how well you can use them
       - Your safety list and monthly checks
       - Your notebook: memories, your own words, and thank you notes
@@ -239,10 +239,14 @@ The words are in `packages/content/src/settings`. This page is made from them by
       - Anything you started and left halfway, until you finish it
       - Your settings
     - **supporter:**
-      - Your place in the lessons, and your answers
-      - Your page for a visit: what you’d like to do, what you’ll offer and what you can’t do
-      - Your settings
-      - What you wrote for yourself, if you ever used Clearing that way on this device
+      - **items:**
+        - Your place in the lessons, and your answers
+        - Your page for a visit: when you’re going, what you’ll offer, what you can’t do, and what you wrote afterwards
+        - The police and fire numbers you saved for their town
+        - The day you last opened “Before a visit” or “If it turned into a fight”
+        - Anything you started and left halfway, until you finish it
+        - Your settings
+        - What you wrote for yourself, if you ever used Clearing that way on this device
   - **2:**
     - **heading:** Where it is kept
     - **body:**
@@ -261,10 +265,14 @@ The words are in `packages/content/src/settings`. This page is made from them by
       - Your photos are never part of any of these.
       - Reminders are set on the phone itself. Nothing is sent to make them appear.
       - If someone you know uses Clearing too, your app and theirs aren’t connected. Nobody can look in.
+    - **supporter:**
+      - **after:**
+        - If they use Clearing too, your app and theirs aren’t connected. Neither of you can look in.
   - **4:**
     - **heading:** Your phone’s own backups
     - **body:**
       - What you write is left out of the backups your phone makes by itself, so a new phone starts empty. A backup file brings your words over.
+    - **after:**
       - On an iPhone, photos you add here can be in its iCloud backup. You can turn that off in the phone’s settings.
   - **5:**
     - **heading:** If you use a browser
@@ -286,7 +294,6 @@ The words are in `packages/content/src/settings`. This page is made from them by
 ## Reminders
 
 - **title:** Reminders
-- **lede:** Quiet notes from your phone, if you want them.
 - **evening:**
   - **title:** Evening reminder
   - **detail:** A quiet nudge to look back at your day
@@ -339,7 +346,7 @@ The words are in `packages/content/src/settings`. This page is made from them by
   - **blocked title:** Notifications are off for Clearing
   - **blocked:** Your phone won’t show a reminder until you turn them on in its settings.
   - **open:** Open phone settings
-- **browser:** Reminders need the Clearing app on a phone. If you use a browser, a daily alarm on your phone works well too.
+- **browser:** A browser can’t remind you. A daily alarm on your phone can.
 
 ## Settings
 
@@ -348,16 +355,14 @@ The words are in `packages/content/src/settings`. This page is made from them by
   - **on:** On
   - **off:** Off
 - **pages:**
-  - **help:**
-    - **title:** Help
-    - **detail:** People to call or text
+  - **hope:**
+    - **title:** What you’d like to do at home
+    - **none:** Nothing written yet
   - **reminders:**
     - **title:** Reminders
     - **off:** Off
-    - **browser:** These work in the phone app
   - **backup:**
     - **title:** Backup
-    - **never:** Keep a copy of your words
   - **account:**
     - **title:** Account
     - **signed out:** Optional. You don’t need one.
@@ -367,59 +372,54 @@ The words are in `packages/content/src/settings`. This page is made from them by
   - **about:**
     - **title:** About Clearing
 - **look:**
-  - **heading:** How it looks
+  - **title:** Colors and movement
   - **theme:**
     - **label:** Colors
     - **options:**
       - Same as device
       - Light
       - Dark
-  - **size:**
-    - **label:** Text size
-    - **options:**
-      - Regular
-      - Large
-      - Larger
-    - **sample:** This is how words will look.
   - **less movement:**
     - **title:** Less movement
-    - **detail:** Pages fade instead of sliding, and pictures stay still.
+    - **detail:** Pages fade, and pictures stay still.
   - **taps:**
     - **title:** Small vibrations
-    - **detail:** A light tap from the phone when you press.
+    - **detail:** A light tap when you press.
 - **daily:**
-  - **heading:** Day to day
-  - **short:**
-    - **title:** Shorter look-back
-    - **detail:** Three things: what came in, what went out, and how the day felt.
   - **discreet:**
     - **title:** Hide details on Today
-    - **detail:** Today won’t show names of things or your notes, in case other people see your screen.
+    - **detail:** No names of things and nothing you wrote, in case others see your screen.
+  - **short:**
+    - **title:** Shorter look-back
+    - **detail:** What came in, what went out, and how the day felt.
+- **hope:**
+  - **title:** What would you like to be able to do at home?
+  - **placeholder:** Such as having my sister to stay
+  - **needs:** Write a few words
+  - **save:** Save
+  - **remove:** Take it away
+  - **removed:** It’s gone from everywhere in Clearing.
+  - **undo:** Put it back
 - **who:**
-  - **heading:** Who Clearing is for
+  - **title:** Who Clearing is for
   - **now:**
-    - **me:** It’s set up for you.
-    - **supporter:** It’s set up for helping someone you care about.
-  - **change:**
-    - **me:** I’m here to help someone else
-    - **supporter:** I want to use it for myself
+    - **me:** You
+    - **supporter:** Someone you care about
   - **ask:**
     - **supporter:**
       - **title:** Change to helping someone else?
-      - **body:** You’ll see short lessons on how to help them. Your own tools are put away and your reminders stop. Everything you’ve written stays, and you can change back any time.
+      - **body:** You’ll see short lessons on how to help them. Your own tools and reminders are put away. Everything you’ve written stays, and you can change back any time.
     - **me:**
       - **title:** Change to using it for yourself?
       - **body:** Your own tools and lessons come back, with everything you’ve written. You can change back any time.
       - **first:** There are a few questions first, so it fits you. Your lessons on helping someone stay, and you can change back any time.
   - **confirm:** Change
 - **erase:**
-  - **heading:** Start over
-  - **detail:** This deletes everything Clearing keeps on this device. You’ll be asked first.
   - **button:** Erase everything
   - **title:** Erase everything on this device?
   - **body:**
-    - **me:** This deletes all you’ve written, your photos, your rooms, the clearing and your settings. It can’t be undone. Backup files you saved stay where they are.
-    - **supporter:** This deletes your place in the lessons, all you’ve written and your settings. It can’t be undone. Backup files you saved stay where they are.
+    - **me:** Everything you’ve written goes, with your photos, the clearing and your settings. It can’t be undone. Backup files you saved stay where they are.
+    - **supporter:** Everything you’ve written goes, with your place in the lessons and your settings. It can’t be undone. Backup files you saved stay where they are.
   - **signed in:** You’ll be signed out here. Your online copy stays, and signing in again brings it back. To delete that too, go to Account first.
   - **backup first:** Save a backup file first
   - **confirm:** Erase everything

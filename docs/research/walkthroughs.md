@@ -32,3 +32,35 @@ What they found, and what changed:
 12. **Patterns was long and sometimes wrong for small numbers.** Now up to three sentences, each with one thing to do, and nothing said about a weekday before three weeks of notes.
 
 Left as it was: the browser's Back button leaves the look-back instead of going one step back. Nothing is lost by it.
+
+## Round 2, on commit `b1a4875`
+
+| Who                                                                    | What they did                                                                             |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Gloria, 71, a widow with a narrow hall                                 | Nine days: a safety step, a basket with her husband's shirts in it, one very hard evening |
+| Andre, 37, picks up free things at 1 am                                | Twelve days, starting with a free sofa that had just been posted                          |
+| Tom, 59, whose home was cleared by others while he was in the hospital | Six days, low, short answers                                                              |
+| Carmen, 64, in her fourth week                                         | Four more weeks, every corner of it, then a new phone                                     |
+| Nadia, 33, three hours away from her father                            | Two weeks, with a visit in the middle                                                     |
+| Walt, 70, blind, with a keyboard                                       | Every screen, twice                                                                       |
+| A tester                                                               | Every way to break it                                                                     |
+| A design director                                                      | Every screen, at five sizes                                                               |
+
+They found 156 things. What they were, and what changed:
+
+1. **What they came for sank.** The button Andre needed at 1 am was under a lesson and yesterday's leftovers. Now "Something is tempting me" and two others are always on the first screen of Today, and what a person said they'd come back to leads, with its answers in the card.
+2. **The app didn't know that some homes were emptied by others.** "What would you do with a clear room?" and "They meant well" nearly lost Tom three times. Now every question is true for both, the lesson is told from his side, and Help has a page: "Someone cleared my home without me".
+3. **After "It's too much right now" it asked "Go again?"** Now Today says nothing about sorting for three days.
+4. **The phone's own Back threw away what they had typed** outside the longest flows. Now nothing typed is lost, anywhere.
+5. **Choosing sometimes turned the page and sometimes didn't.** Now it never does.
+6. **The notebook had no tab.** It was what they loved most. It has one now, and opens on their own last words.
+7. **"There's no empty spot" and then "Take it" was praised.** Now it asks what would have to leave first, and once, days later, where the thing ended up.
+8. **A tool that asked ten pages of questions.** Thinking it through is now five, and stops at the answer.
+9. **Seeds that didn't add up**, and a clearing that looked like a shop. One number everywhere now, and prices in words.
+10. **Answers about safety in three places that didn't agree.** One answer now, and one step at a time: "Step 2 of 5".
+11. **A supporter far away was told to use their own address.** Now there is a page for that, and their town's numbers can be saved.
+12. **Too many kind words.** One reassurance per flow. About 1,500 words went from Today, the welcome and the lessons.
+13. **Large text took the drawings away**, and a big screen was a stretched phone. Both fixed.
+14. **On pages over the clearing, Help opened behind the page**, so nothing seemed to happen. Found while fixing something else.
+
+Not changed, on purpose: the app doesn't search what people write for signs of danger (D55), "You can keep this" still comes first for a memory (D52), and a day still ends at 4 am (D34).

@@ -12,8 +12,6 @@ Why letting go is so hard for them, and what you can and can’t change. About 5
 
 It’s hard to love someone whose home is filling up. You may be worried, angry and tired, all before breakfast. None of that makes you unkind.
 
-These four short lessons are for you. Today is about what is going on, because the rest makes more sense after that.
-
 Button: **Start**
 
 ### 2. They are trying
@@ -106,7 +104,7 @@ Button: **Continue**
 When every visit is about the house, the two of you can get lost behind it. This week, do one ordinary thing together and leave the house out of it.
 
 **Something I’d like to do with them** (a few words)  
-A few words, or skip it. It goes on your page for the next visit.  
+It goes on your page for the next visit.  
 Shown in the empty box: Cards, a walk, a phone call about nothing
 
 Button: **Finish**
@@ -121,9 +119,9 @@ How to help without deciding for them. About 5 minutes, 8 cards.
 
 Their things, their home, their decision. Even about something small. Even when the answer is keep.
 
-It can feel slow to watch. But deciding is the skill they are practicing, and every decision you make for them is one they didn’t get to try.
+It can be slow to watch. But when you decide for them, the loss is theirs and the choice was yours.
 
-> **Nobody can do the practice for someone else.**
+> **Nobody can let go for someone else.**
 
 Button: **Continue**
 
@@ -156,25 +154,28 @@ If the answer is no, leave it where it is and stay friendly. That builds trust a
 
 Button: **Continue**
 
-### 4. Think smaller
+### 4. If they don’t want to sort
 
-*How to · supporter-2-c4 · rests on F8, F10*
+*How to · supporter-2-c4 · rests on F5, F15, F18*
 
-A room is too much for one day. So is a closet. Offer something with an edge: one bag, one shelf, one corner of the table.
+Many people don’t, this year or ever. Then leave the sorting alone. You can still do a lot:
 
-Ten minutes is plenty. Stop when they want to stop, even if it’s going well. Ending while it still feels all right can make it easier to start again.
+- a way to the door they can walk in the dark
+- a stove with nothing on it
+- lunch, a walk, a call about nothing
+
+None of it needs them to agree that there’s a problem.
 
 Button: **Continue**
 
-### 5. Helping while they sort
+### 5. If they do
 
 *How to · supporter-2-c5 · rests on F8, F10, F17*
 
-1. Ask which small area they want to do, and for how long.
-2. Hold up one thing at a time.
-3. Ask: “Keep, let go, or not sure yet?” Then wait.
-4. Put it where they say. All three are good answers.
-5. When the time is up, stop. Offer to carry out what they chose to let go.
+1. Let them pick something small: one bag, one shelf, one corner of the table. Ten minutes is plenty.
+2. Hold up one thing at a time. Ask: “Keep, let go, or not sure yet?” Then wait.
+3. Put it where they say. All three are good answers.
+4. Stop when they want to, even if it’s going well. Offer to carry out what they chose to let go.
 
 Button: **Continue**
 
@@ -193,7 +194,7 @@ Button: **Continue**
 *Try it · supporter-2-c7 · rests on F5, F17*
 
 > **An invented example**  
-> Picture helping someone like Sam, your brother. He’s holding a blue jacket that stopped fitting years ago. “I’m not sure,” he says.
+> Someone like Sam, your brother, asks you to help. He’s holding a blue jacket that stopped fitting years ago. “I’m not sure,” he says.
 
 **What could you say?** (pick one)
 
@@ -214,16 +215,23 @@ Button: **Continue**
 
 **Which could you offer this week?** (pick one)
 
-- [ ] Keep them company while they sort  
-  → You could say, “If you ever want company while you sort, I’ll bring the coffee. You’d do the deciding.”
-- [ ] Drop off what they’ve decided to give away  
-  → You could say, “If there’s anything you’ve decided to give away, I can drop it off on my way home.”
+- [ ] Clear the stove together  
+  → You could say, “Can we move the papers off the stove? You tell me where they go.”
+- [ ] Clear the way to the door  
+  → You could say, “I’d sleep better if you could get to the door in the dark. Can we clear that part together?”
 - [ ] Check the smoke alarms together  
   → You could say, “Can I check your smoke alarm while I’m here?”
 - [ ] Do something that isn’t about the house  
   → You could say, “Want to get out for a bit? The house can wait.”
+- [ ] Drop off what they’ve decided to give away  
+  → You could say, “If there’s anything you’ve decided to give away, I can drop it off on my way home.”
+- [ ] Keep them company while they sort  
+  → You could say, “If you ever want company while you sort, I’ll bring the coffee. You’d do the deciding.”
+- [ ] Something else
 
-Say it once, lightly. If it’s a no, the offer still did some good. Your page for the next visit has it, on Today.
+After answering: There’s room for your own words on your page for the visit.
+
+Say it once, lightly. It goes on your page for the next visit.
 
 Button: **Finish**
 
@@ -237,7 +245,7 @@ Four things that feel like help and make it harder. About 5 minutes, 8 cards.
 
 This lesson is about four things that tend to make it worse. Most people who do them are frightened, worn out, or trying to be kind.
 
-You may have done one or two. That doesn’t make you the villain, and it isn’t too late. There is a card for that near the end.
+You may have done one or two. That doesn’t make you the villain, and it isn’t too late.
 
 Button: **Continue**
 
@@ -307,14 +315,14 @@ Button: **Continue**
 *Try it · supporter-3-c7 · rests on F15, F17*
 
 > **An invented example**  
-> You’re visiting someone like your mother. A paper bag full of old letters is leaning on the stove. She’s in the other room.
+> You’re visiting someone like your father. A paper bag full of old letters is leaning on the stove. He’s in the other room.
 
 **What could you do?** (pick one)
 
-- [ ] Tell her, and ask where to put it  
-  → This keeps her safe and keeps her in charge. You asked to move it, not to lose it. If a burner is on, move the bag first, then tell her.
+- [ ] Tell him, and ask where to put it  
+  → This keeps him safe and keeps him in charge. You asked to move it, not to lose it. If a burner is on, move the bag first, then tell him.
 - [ ] Take the bag out with you when you leave  
-  → The stove would be safe, and one day she’d look for those letters. Asking takes a minute and keeps her trust.
+  → The stove would be safe, and one day he’d look for those letters. Asking takes a minute and keeps his trust.
 - [ ] Say nothing and keep the peace  
   → Often that’s wise. Paper on a stove is different, because it’s about fire. A calm word is worth it.
 
@@ -333,12 +341,12 @@ Button: **Continue**
 - [ ] Deadlines and threats  
   → You could say, “I can’t stay over while the hall is blocked. I’d love to take you to lunch.”
 - [ ] Bringing it up on every visit  
-  → You could say, “I’m not here about the house today. How’s your week been?”
+  → You could say, “I’m not here about the house today. I came to see you.”
 - [ ] None of these
 
 After answering: That’s fine too.
 
-One is enough, and none is fine. It helps to have something else ready to say.
+One is enough, and none is fine.
 
 Button: **Finish**
 
@@ -375,7 +383,7 @@ Button: **Continue**
 *Try it · supporter-4-c3 · rests on F18*
 
 **I’m glad to** | **I can’t** (two lists)  
-A few words on each side. This is for you, not for them.
+A few words on each side. They stay on your page, for every visit.
 
 Button: **Continue**
 
@@ -385,7 +393,7 @@ Button: **Continue**
 
 Sharing the home is harder than visiting it. Try agreeing on one place that stays clear for both of you: the bed, the table, or the way to the door.
 
-Begin with one. If things land there again, ask where they’d like them to go, the way you would the first time.
+If things land there again, ask where they’d like them to go, the way you would the first time.
 
 Button: **Continue**
 
@@ -400,7 +408,7 @@ Going at their pace has limits. Get help if:
 - there’s no working toilet, water or heat
 - there are more animals than anyone can care for
 
-If someone is in danger now, call 911, or your local emergency number. In the US, if they talk about not wanting to live, call or text 988 with them.
+In danger now: call 911, or the police in their town if you aren’t there. If they talk about not wanting to live, call or text 988 with them.
 
 Second button: **Open Help** (opens `/help`)
 
@@ -449,6 +457,6 @@ Pick one person who can hear how this is for you. A friend, a sister, your own d
 **Someone I can talk to** (a few words)  
 A name, or skip it.
 
-That was the last lesson. You took the time to understand, and that is already help. Come back to any of it whenever you like.
+You took the time to understand, and that is already help.
 
 Button: **Finish**

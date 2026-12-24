@@ -25,72 +25,70 @@ The words are in `packages/content/src/patterns`. This page is made from them by
 ## Pattern words
 
 - **title:** Patterns
-- **lede:** From what you’ve written down. It shows what has been, not what will be.
-- **empty:**
-  - **title:** Your patterns will show up here
-  - **body:** As you look back in the evening, pause, and practice letting go, this page fills in. There’s nothing extra to do.
-  - **button:** Look back on today
-- **early:**
-  - **title:** You’ve made a start
-  - **body:** A pattern needs a few days of notes behind it.
-- **even:**
-  - **title:** Nothing stands out right now
-  - **body:** Your notes don’t point to one day, one place or one feeling. That’s worth knowing too.
-- **example:** The last 3 times, sorting was easier than you guessed.
-- **more:** See more
-- **less:** See less
-- **waiting:** Still to come
-- **waiting for:** This appears after {more} more {unit}.
-- **topics:**
-  - **guess:** Was it as hard as you guessed?
-  - **weekday:** Which day things tempt you
-  - **day part:** What time things tempt you
-  - **place:** Where things tempt you
-  - **belief:** What pulls at you
-  - **feeling:** Feelings when things tempt you
+- **lede:** From what you’ve written down.
+- **empty:** This page fills in by itself as you write things down.
+- **even:** Nothing stands out in your notes right now. This page fills in by itself as you write things down.
+- **look back:** Look back on today
+- **topic:**
+  - Your guesses
+  - By the end of a sort
+  - {feeling} days
+  - A thought that helped
 - **headline:**
+  - {name}: this room {what}
+  - This room {what}
   - sorting was easier than you guessed
   - sorting was harder than you guessed
+  - sorting was as hard as you guessed
+  - Of the last {length} times, sorting was easier than you guessed {times time} and harder {times time}.
   - the hard feeling had come down by the end of a sort
-  - {name}: this room works better for you than when you first rated it.
+  - The last {length} times, the hard feeling hadn’t come down by the end of a sort.
+  - works better for you than when you first rated it.
+  - is harder to use than when you first rated it.
+  - works the same for you as when you first rated it.
   - This thought has helped you {times time}: “{name}”
   - This thought has helped you {times time}.
   - Things have tempted you or come in most often on {weekday}s, and that’s today.
   - Things have tempted you or come in most often on {weekday}s.
   - Things have tempted you most often {phrase}.
+  - Things have tempted you most often at night, and mostly after midnight.
   - Things have tempted you most often {phrase}.
   - What has pulled at you most: “{label}.”
   - You wrote “{feeling}” more often on days when something tempted you or came in.
+  - “{feeling}” doesn’t stand out anymore on days when something tempts you or comes in.
+  - No one {topic} stands out anymore.
+- **place most:**
+  - So far, things have tempted you {phrase} every time you said where.
+  - So far, things have tempted you most often {phrase}: on {days} of the {of} days when you said where.
 - **note:**
-  - In each pair: your guess, then the hardest moment. It was {by} lower on average.
-  - In each pair: your guess, then the hardest moment. It was {by} higher on average.
-  - In each pair: the hardest moment, then the end. It was {by} lower on average.
-  - It went from {from} to {to}, out of 5.
-  - Counted in days, over the last 90.
+  - The last 3 times. “Felt” is the hardest moment.
   - These happened on the same day. That doesn’t mean one led to the other.
 - **action:**
   - Sort one small area
   - Try a smaller area
   - Go to this room
-  - Start a Pause
   - Make a rule for {weekday}s
   - Make a rule for {place}
   - Make a rule for {day part}
   - Make a rule for days like that
   - Thoughts that may help
+- **pen:**
+  - **guess:** guess
+  - **felt:** felt
+  - **end:** end
+  - **then:** then
+  - **now:** now
 - **said:**
   - **guess:** You guessed {guess}. The hardest moment was {peak}.
   - **eased:** The hardest moment was {peak}. At the end it was {end}.
   - **days:** {label}: {n day}
   - **part:** {label}: {days} of {of day}
-  - **uses:** Your ratings: {String}.
+  - **then:** When you first rated it: {use}.
+  - **now:** The last time: {use}.
 - **feeling days:**
   - **those:** Something tempted you or came in
   - **others:** Other days
-- **part:** {n} of {of}
-- **room:**
-  - **top:** 5: works the way you want
-  - **bottom:** 1: can’t be used right now
+- **part:** {n} of {of day}
 
 ## Rule about
 
@@ -140,7 +138,6 @@ The words are in `packages/content/src/patterns`. This page is made from them by
 
 - {one}s
 - {n} {one/many}
-- about {n point}
 - {words} and {words}
 - Morning
 - in the morning
@@ -154,8 +151,10 @@ The words are in `packages/content/src/patterns`. This page is made from them by
 - at night
 - In a store
 - in stores
-- Online
+- Online store
 - online
+- Marketplace or free post
+- in posts online
 - Thrift store or yard sale
 - at thrift stores and yard sales
 - By the curb
@@ -175,29 +174,14 @@ The words are in `packages/content/src/patterns`. This page is made from them by
 - Lonely
 - Anxious
 - Sad
+- Angry
+- Ashamed
 - Bored
 - Overwhelmed
 - Irritated
-- time you sort and rate how it felt
-- times you sort and rate how it felt
-- day with something that tempted you or came in
-- days with something that tempted you or came in
-- day with a Pause that says where you were
-- days with a Pause that says where you were
-- day with a Pause
-- days with a Pause
-- day when you mark what was pulling at you
-- days when you mark what was pulling at you
-- day when something tempts you or comes in and you write down a feeling
-- days when something tempts you or comes in and you write down a feeling
-- rating of this room
-- ratings of this room
-- week with a look-back, a Pause or a sort
-- weeks with a look-back, a Pause or a sort
-- monthly check
-- monthly checks
 - stores
 - shopping online
+- posts online
 - thrift stores
 - the curb
 - free tables
@@ -213,6 +197,8 @@ The words are in `packages/content/src/patterns`. This page is made from them by
 - I walk past the clearance shelf.
 - Things wait in the cart until morning.
 - I take my card out of the saved ones.
+- I read the posts in the morning, not at night.
+- I know where it’ll go before I write back.
 - I know where it’ll go before I pay for it.
 - I bring somebody with me, or I go another day.
 - I look, and I keep walking. If I still want it at the corner, I can go back.
@@ -224,14 +210,24 @@ The words are in `packages/content/src/patterns`. This page is made from them by
 - Nothing gets ordered from the couch.
 - I look for one I already have first.
 - On {day}s I write a list before I go out.
-- On {day}s I do a Pause before I bring anything in.
+- On {day}s I stop and think before I bring anything in.
 - On {day}s I plan something that isn’t shopping.
-- In the {part} I do a Pause before I bring anything in.
+- In the {part} I stop and think before I bring anything in.
 - What I want in the {part} waits until the next day.
 - When I’m {feeling}, I call somebody before I go out.
 - When I’m {feeling}, anything I want waits a day.
 - The last {of} times, {what}.
 - {what}{what}, {times} of the last {of} times.
+- Days of the week
+- Places
+- Time of day
+- What pulls at you
+- day of the week
+- place
+- time of day
+- Each mark is a day from the last three months. It counts your look-backs and “Something is tempting me.”
+- Each mark is a day when you used “Something is tempting me,” from the last three months.
+- Each mark is a day when you said so, from the last three months.
 - looking back each evening
 - pausing before you bring something in
 - practicing letting go

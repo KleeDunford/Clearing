@@ -10,8 +10,7 @@ The words are in `packages/content/src/check-in`. This page is made from them by
   - **detail:** Five questions, about two minutes
 - **intro:**
   - **title:** Your monthly check
-  - **body:** How has this month been? Here are five questions about it. There are no right answers and there is no score. From the second month on, you can see what has changed.
-  - **privacy:** Your answers stay on this device unless you back them up.
+  - **body:** Five questions about the past month. There are no right answers, and there is no score.
   - **stop:** You can stop at any time and come back to it.
   - **button:** Start
 - **resume:**
@@ -31,7 +30,6 @@ The words are in `packages/content/src/check-in`. This page is made from them by
       - **4:** Hardly any. Most rooms are too full to use.
     - **change:**
       - **easier:** You have more room to live in than in {since}.
-      - **same:** Your room to live in is about the same as in {since}.
       - **harder:** You have less room to live in than in {since}.
   - **letting go:**
     - **name:** Letting go
@@ -44,7 +42,6 @@ The words are in `packages/content/src/check-in`. This page is made from them by
       - **4:** Too hard to try right now.
     - **change:**
       - **easier:** Letting go feels easier than in {since}.
-      - **same:** Letting go feels about the same as in {since}.
       - **harder:** Letting go feels harder than in {since}.
   - **bringing in:**
     - **name:** Bringing things in
@@ -57,7 +54,6 @@ The words are in `packages/content/src/check-in`. This page is made from them by
       - **4:** Most days.
     - **change:**
       - **easier:** Less comes in without a plan than in {since}.
-      - **same:** About as much comes in without a plan as in {since}.
       - **harder:** More comes in without a plan than in {since}.
   - **distress:**
     - **name:** On your mind
@@ -70,7 +66,6 @@ The words are in `packages/content/src/check-in`. This page is made from them by
       - **4:** Heavy nearly all the time.
     - **change:**
       - **easier:** Your home sits lighter on your mind than in {since}.
-      - **same:** Your home sits on your mind about as much as in {since}.
       - **harder:** Your home sits heavier on your mind than in {since}.
   - **life:**
     - **name:** Everyday life
@@ -83,25 +78,22 @@ The words are in `packages/content/src/check-in`. This page is made from them by
       - **4:** Every day, in many ways.
     - **change:**
       - **easier:** Your things get in the way less than in {since}.
-      - **same:** Your things get in the way about as much as in {since}.
       - **harder:** Your things get in the way more than in {since}.
 - **needs:** Pick the one that comes closest.
 - **note:**
   - **title:** Anything you want to remember about this month?
-  - **label:** A few words
-  - **help:** Optional. For you to read later.
   - **button:** Save
 - **saved:**
   - **title:** Saved
-  - **first:** This is your starting point. Clearing will offer the next one in about a month, and then you can see what has changed.
-  - **later:** Thank you for taking the time. Your answers are kept here.
+  - **first:** This is your starting point. The next one is offered in about a month, and then you can see what has changed.
+  - **later:** Your answers are kept here.
   - **see all:** See all your checks
   - **button:** Done
 - **help:**
   - **title:** You don’t have to carry this alone
   - **distress:** Your answers say this has been heavy lately. Talking to someone can help.
   - **life:** Your answers say daily life has been hard. There are people who help with this at home.
-  - **both:** Your answers say this has been heavy, and it gets in the way of daily life. There are people to talk to, and people who help with this at home.
+  - **both:** Your answers say this has been heavy, and daily life has been hard. There are people who help with both.
   - **button:** See who can help
 - **changed:**
   - **title:** What changed since {since}
@@ -111,6 +103,7 @@ The words are in `packages/content/src/check-in`. This page is made from them by
   - **then:** Then
   - **now:** Now
   - **none:** You gave the same five answers as on {since}. Holding steady counts.
+  - **again:** You called this one settled. You can take it up again.
   - **kind:** Some months are heavier than others. It takes nothing away from what you’ve done.
 - **trend:**
   - **title:** Month by month
@@ -123,4 +116,4 @@ The words are in `packages/content/src/check-in`. This page is made from them by
   - **title:** Your checks
   - **next:** The next one is offered around {on}.
   - **again:** Do a check now
-  - **change today:** Change today’s answers
+  - **change:** Change these answers

@@ -35,7 +35,7 @@ const PAGES = {
   reflect: "The look-back",
   glade: "The clearing",
   learn: "Learn",
-  pause: "The Pause",
+  pause: "Something is tempting me",
   reframes: "Thoughts for when you’re stuck",
   sort: "Sorting a small area",
   maybe: "Maybe boxes",

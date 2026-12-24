@@ -29,39 +29,13 @@ The words are in `packages/content/src/today`. This page is made from them by `p
     - Hello
     - Hello there
     - Good to see you
+- **still:** Still {date} night
 - **line:**
-  - **first:**
-    - One thing today. The rest can wait.
-    - Start here. There’s no hurry.
-  - **day:**
-    - One small thing is plenty for today.
-    - Here’s one thing you could do today.
-    - A little practice is enough. So is a rest.
-    - Small is the right size.
-    - Ten minutes is a good amount.
-    - You can stop at any point and it still counts.
-    - Pick this, or something else, or nothing.
-    - Slow is fine.
-  - **evening:**
-    - Two minutes, then the day is done.
-    - Whatever today was like, it belongs here.
-    - Time to put the day down.
-    - Hard day or easy day, it all counts the same.
-    - One line is plenty.
-    - You don’t have to get it right. You’re the one who reads it.
-    - What do you want to remember about today?
-    - A quiet day takes one tap.
   - **again:**
     - Start anywhere you like.
     - Everything is where you left it.
     - One small thing is enough to begin with.
     - There’s nothing to catch up on.
-  - **quiet:**
-    - All quiet for now.
-    - The rest of the day is yours.
-    - No hurry about anything.
-    - Nothing is waiting on you here.
-    - A good day for a cup of tea.
   - **done:**
     - You looked at your day. Now it can rest.
     - That’s plenty. Put your feet up.
@@ -77,78 +51,97 @@ The words are in `packages/content/src/today`. This page is made from them by `p
     - Eat something warm if you can. The rest can wait.
 - **action:**
   - Find where to start
-  - Your answers are kept. Pick up where you stopped.
+  - Your answers are kept.
   - A few short questions. You can skip any of them.
   - Keep going
   - Begin
+  - Safe comes first. {at}
+  - Safe comes first
   - One safe thing
-  - You’ve done the first steps. Is it all right now?
-  - How to do this safely
+  - You’ve done every step. Is it all right now?
   - Your next lesson
-  - You’re part of the way through. Pick up where you stopped.
+  - You’re part of the way through.
   - You started looking back on today
-  - What you wrote is here. Pick up where you stopped.
+  - What you wrote is here.
   - Keep going
   - Look back on today
-  - What came in, what went out, how it felt. One tap on a quiet day.
+  - What came in, what went out, how it felt.
   - Look back
   - You started writing about {date}
   - What you wrote is here, and it’s still open today.
   - Keep going
   - Write about yesterday
-  - It’s still open today, if you’d like to.
+  - It’s still open today.
   - Open yesterday
-  - You started sorting “{name}”
+  - You’re sorting
   - You started sorting
+  - {doing} “{name}”
   - Go on
-  - Some things you were waiting on
-  - Still thinking about it: {item}
-  - Something you were waiting on
-  - You gave yourself time. Now you can decide, or wait longer.
-  - Look at them
-  - Decide
-  - Some Maybe boxes are ready
-  - Your Maybe box: {item}
-  - A Maybe box is ready
-  - One question for each: did you need anything from it?
-  - One question: did you need anything from it?
-  - See the boxes
-  - Open the question
+  - {place/null}.
+  - Do you still want “{item}”?
+  - You gave it time.
+  - Your Maybe box
+  - Did you need anything from “{item}”?
+  - Did you need anything from your Maybe box?
+  - Answer before you open it.
+  - Has “{what}” left?
+  - Has it left?
+  - It was going to make room for something you took home.
+  - Has your Maybe box left?
   - Has your let-go pile left?
-  - {Things from “{item}”.}{way}
+  - {which}, {way}.
   - Where did “{item}” end up?
   - Where did it end up?
   - There was no empty spot for it when it came home.
   - The next step in your room
-  - {A step you chose for “{room}”.}Ten minutes is plenty.
+  - A step you chose for “{room}”.
+  - A step you chose.
   - Open the room
   - Something in your notes
   - See your patterns
   - Your monthly check
-  - Five short questions about how things are at home. There’s no score.
+  - Five short questions. There’s no score.
   - Start the check
-  - Nothing you need to do
-  - Your look-back will be here tonight.
+  - Save a backup file
+  - Some browsers clear what a site keeps.
+  - Save a backup file
   - Done for today
-  - There’s nothing else you need to do. Rest counts too.
+  - Rest counts too.
+  - The rest of the day is yours
+  - Your look-back will be here tonight.
+- **waiting:**
+  - **left:** No, leave it
+  - **took:** Yes, get it
+  - **not today:** Not today
+  - **gone:** It’s gone already
+  - **said:**
+    - **left:** You gave it time, and you let it go by. That’s a good way to choose.
+    - **took:** You gave it time, and you still want it. That’s a good way to choose.
+    - **gone:** Then there’s nothing left to decide. Giving it time was the practice.
+    - **not today:** That’s fine. It will be here tomorrow.
+- **maybe:**
+  - **no:** No, nothing
+  - **yes:** Yes, I did
+  - **not today:** Not today
+  - **said:** That’s fine. It will be here tomorrow.
 - **let go:**
   - **left:** It has left
-  - **tomorrow:** Ask me tomorrow
-  - **kept:** I’m keeping it
+  - **tomorrow:** Not today
+  - **kept:** I’ll keep it
   - **said:**
     - **left:** Written down: it has left.
-    - **tomorrow:** Clearing will ask again tomorrow.
+    - **tomorrow:** That’s fine. It will be here tomorrow.
     - **kept:** It stays. You decided.
 - **safety:**
-  - **first:** Safe comes first
+  - **at:** Step {at} of {of}
   - **did:** This is done
   - **fixed:** It’s all right now
-  - **later:** Not today
   - **how:** How to do this safely
   - **said:**
-    - **did:** Good. That’s safer than it was.
+    - **did:**
+      - Good. Next, when you like: {next}
+      - Good. That was the last step.
     - **fixed:** Good. Your home is safer than it was.
-    - **later:** That’s fine. It will be here tomorrow.
 - **ended up:**
   - **answers:**
     - **has place:** It has a place now
@@ -163,7 +156,7 @@ The words are in `packages/content/src/today`. This page is made from them by `p
 - **questions:**
   - **setup:**
     - **title:** Finish the first questions
-    - **detail:** A room, a hope and a way out. You can skip any of them.
+    - **detail:** A hope, a room and a way out.
     - **button:** Keep going
   - **habits:**
     - **title:** What gets in the way?
@@ -173,25 +166,27 @@ The words are in `packages/content/src/today`. This page is made from them by `p
     - **title:** A few questions about your home
     - **detail:** How things come in, and what’s safe.
     - **button:** Answer them
-- **put away:** Don’t ask again: {what}
-- **put away said:** Clearing won’t ask that again.
+- **put away:**
+  - **label:** Put this away: {what}
+  - **said:**
+    - **week:** Put away for a week.
+    - **questions:** No more questions for a week.
+    - **safety:** Put away for a week. It’s still on your safety list.
+    - **place:** Put away. It’s still there when you sort.
+    - **backup:** Put away. It’s under Settings, in Backup.
+- **noted:** That’s fine.
 - **undo:** Undo
 - **more title:** Also here
+- **waiting more:**
+  - 1 more is waiting
+  - {count} more are waiting
 - **help now:**
   - **title:** Right now
   - **items:**
-    - **tempted:**
-      - **title:** Something is tempting me
-      - **detail:** Take a Pause before you decide
-    - **sort:**
-      - **title:** I want to sort a small area
-      - **detail:** One spot, a few minutes
-    - **stuck:**
-      - **title:** I’m stuck on one thing
-      - **detail:** Find a thought that helps
-    - **talk:**
-      - **title:** I’d like to talk to someone
-      - **detail:** People who answer day and night
+    - **talk:** I’d like to talk to someone
+    - **tempted:** Something is tempting me
+    - **sort:** I want to sort a small area
+    - **stuck:** I’m stuck on one thing
 - **visitors:**
   - {first} and others
   - {first} and {second}
@@ -210,9 +205,11 @@ The words are in `packages/content/src/today`. This page is made from them by `p
   - **yes:** Pick a time
   - **no:** No, thank you
 - **suggestion:**
+  - You called it settled. In your last check it got harder.
   - Your look-backs show things coming in on several days lately.
   - A few times lately, there wasn’t a spot for something new.
   - Your last two sorts felt hard. Smaller spots, more often, may feel easier.
+  - Put this first again? {habit}
   - Put this first? {habit}
   - Put it first
   - Leave it as it is
@@ -222,6 +219,7 @@ The words are in `packages/content/src/today`. This page is made from them by `p
 
 - It was going to be donated.
 - It was going to someone else.
+- It was going out for free, online or with a sign.
 - It was going in the recycling.
 - It was going in the trash.
 - It was going to be sold.

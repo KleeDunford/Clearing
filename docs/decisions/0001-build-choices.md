@@ -24,7 +24,7 @@ The principles themselves (P1 to P13 in `docs/build/BRIEF.md`) come from Kody's 
 | **D5** |     | **No online copy in the first version**, so no accounts either.                                                                                                                           | Turn it on: about $25 a month, and a lawyer's advice first ([how](../backend/README.md)). | Medium. The code is ready, but has never met a real server.                            |
 | **D6** |     | **United States only, in English.** Every number in Help (911, 988, 211) and the housing advice are American. The safety check says so on its first page, and not on the pages behind it. | Another country.                                                                          | Large: each country needs its own Help, checked by someone who lives there.            |
 | **D7** |     | **For adults.** The app doesn't say so anywhere yet. We suggest 18 and over.                                                                                                              | 13 and over. That brings more rules, and nothing here was written for teenagers.          | Easy: one line on the Privacy page, and one answer in each store.                      |
-| **D8** |     | **Every word is a first draft.** `docs/copy` has all of them, about 44,000.                                                                                                               |                                                                                           | Easy, line by line.                                                                    |
+| **D8** |     | **Every word is a first draft.** `docs/copy` has all of them, about 45,000.                                                                                                               |                                                                                           | Easy, line by line.                                                                    |
 
 ## What is left out
 
@@ -49,7 +49,7 @@ The principles themselves (P1 to P13 in `docs/build/BRIEF.md`) come from Kody's 
 | D19  | B4  | Our own five monthly questions, 0 to 4 each. No total, no label.                                                                                                                                                                                             | A tested questionnaire, with its owner's permission. | Medium                        |
 | D20  | B12 | "How well can you use this room for what it's for?", 1 to 5, for one room a week at most.                                                                                                                                                                    | Rate the room against photos of clutter.             | Medium, and needs permission. |
 | D21  |     | Groceries and things that get used up can be left out of the look-back.                                                                                                                                                                                      | Write everything down.                               | Easy: a few lines of text.    |
-| D22  |     | "Slip" is the word for something that came home unplanned.                                                                                                                                                                                                   | Another word, or none.                               | Easy                          |
+| D22  |     | Something that came home unplanned has no name of its own. "Slip" was the word, and no screen says it any more.                                                                                                                                              | Bring "slip" back.                                   | Easy                          |
 
 ## The glade and its visitors
 
@@ -59,6 +59,20 @@ The principles themselves (P1 to P13 in `docs/build/BRIEF.md`) come from Kody's 
 | D24  |     | A few stories are sad. The traveler's is about his wife's coat, and the otter's is about her mother.                                                   | Lighter stories only.                              | Medium: new text for two of the nine. |
 | D25  |     | One new part of a story each evening. Someone who looks back every night hears them all in about 11 weeks.                                             | Add a visitor later, or a second round of stories. | Medium for each visitor.              |
 | D26  |     | Prices, gifts, the tin of 20 seeds and how often visitors come were tried on invented people only ([the numbers](../design/glade-rules.md)).           |                                                    | Easy: one table.                      |
+
+## How it behaves
+
+Picked after two rounds of invented people had lived with the app ([what they ran into](../research/walkthroughs.md)).
+
+| Code | Built as                                                                                                                                                                     | The other way                                                            | To change it     |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------- |
+| D50  | **Five tabs: Today, Learn, Rooms, Notebook, Clearing.** The notebook was what people loved most, and it had no tab. Patterns is a page in it.                                | Patterns as a tab.                                                       | Easy             |
+| D51  | **Choosing an answer never turns the page.** They press Continue, everywhere.                                                                                                | Go on by itself after a choice: one tap less, but some lost their place. | Medium           |
+| D52  | **"You can keep this" comes first** for a thing that holds a memory, is part of them, or when they can't say why. For any other reason the first thought answers the reason. | A thought about the reason first, always.                                | Easy             |
+| D53  | **After "It's too much right now"** Today says nothing about sorting for three days.                                                                                         | Offer the same spot the next day.                                        | Easy: one number |
+| D54  | What the app offers by itself can be put away for a week. **What they said they'd come back to is asked every day until they answer.**                                       | Let that fade too.                                                       | Easy             |
+| D55  | **The app doesn't look for signs of danger in what people write.** After a hard day "Would it help to talk to someone?" is on the page, and on Today for three days.         | Look for words and offer Help. Ask a clinician.                          | Large            |
+| D56  | On a hard day the notebook's first page doesn't show what they wrote. One press opens it.                                                                                    | Always show it.                                                          | Easy             |
 
 ## Safety: read these with an expert
 

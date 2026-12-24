@@ -97,7 +97,7 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **body:** It doesn’t have to be forever or never. Put it in a Maybe box, or give it a week and see if you still think about it. Choosing later, on purpose, is choosing.
 - **now-or-never:**
   - **title:** It feels like now or never
-  - **body:** That feeling is strong, and sale signs and curbs are good at making it. But good things have turned up before, on ordinary days, and more will. What’s hard to find is room.
+  - **body:** That feeling is strong, and sale signs and curbs are good at making it. But good things have turned up before, on ordinary days, and more will.
 - **this-pull-has-a-top:**
   - **title:** This pull has a top
   - **body:** It feels as if it’ll keep climbing until you give in. Many pulls rise, level off and ease, even when you do nothing about them. You can stand here and give this one time to pass.
@@ -142,7 +142,7 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **leans:** letGo
 - **yes-to-them:**
   - **title:** Say yes to them and no to the thing
-  - **body:** They’re offering because they thought of you, and you can take that part home. Try: “That’s so kind. I’m making room at home, so I’ll say no this time.”
+  - **body:** They’re offering because they thought of you, and you can take that part home. Try: “That’s so kind. I’ll say no this time.”
 - **good-enough-home:**
   - **title:** A good enough home is enough
   - **body:** Wanting it to go to the right person is decent of you. But looking for the perfect home can take years, and it waits here all that time. The nearest thrift store could have it on a shelf this week.
@@ -182,6 +182,37 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **about:**
     - papers
     - books
+- **what-the-deal-saves:**
+  - **title:** What does the deal save you?
+  - **body:** On something you need, a low price saves you money. On anything else, it’s what you’d pay to have it. Which is it this time?
+- **same-floor:**
+  - **title:** Free takes up the same floor
+  - **body:** A free chair needs as much floor as one you paid for. Where would this one stand, and what stands there now?
+- **good-eye:**
+  - **title:** You have a good eye
+  - **body:** You spot things other people walk past, and you’ll spot the next one too. Out of all you’ve found this year, would this be the one you’d pick?
+- **when-would-you-fix-it:**
+  - **title:** When would you fix it?
+  - **body:** Think of the day: what else is on it, and how long would this take? If a day comes to mind, write it down now. If none does, that tells you something too.
+- **do-you-have-the-part:**
+  - **title:** Do you have the part?
+  - **body:** A repair takes the part, the right tool and a clear place to work. Which of those do you have today? What would it take to get the rest?
+- **how-many-are-waiting:**
+  - **title:** How many are waiting already?
+  - **body:** Count the things at home that you meant to fix. When did you last finish one? This one would wait its turn behind the others.
+- **the-one-to-fix-first:**
+  - **title:** Would you fix this one first?
+  - **body:** If it’s the one you’d enjoy most, keep it. Put it where you work, with the part beside it, and let it be next.
+  - **leans:** keep
+- **it-can-still-get-fixed:**
+  - **title:** It can still get fixed
+  - **body:** Some people look for exactly this: a good thing with one thing wrong. Say what’s broken when you pass it on. Then it can be on somebody’s bench this week.
+  - **leans:** letGo
+- **the-one-you-lost:**
+  - **title:** Which part do you miss?
+  - **body:** It makes sense to want it back. Is it the thing itself you’d use again, or what came with it? You can take this one for either reason, and either reason can wait a day.
+  - **fits:**
+    - replacesLost
 - **through-the-front-door:**
   - **title:** Walk it through your front door
   - **body:** You’re home, standing in the hall with it in your hands. Where do you put it down? If every spot is taken, what does it sit on top of, tonight and every night after?
@@ -193,78 +224,10 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **leans:** letGo
 - **next-to-what-you-want:**
   - **title:** Put it next to what you want
-  - **body:** Think of what you’re making room for: a bed to sleep in, a table to eat at, someone coming to stay. Put that on one side and this on the other. Which do you want more?
+  - **body:** Think of what you’d like at home: a bed to sleep in, a table to eat at, someone coming to stay. Put that on one side and this on the other. Which do you want more?
   - **fits:**
     - notGoal
   - **leans:** letGo
-
-## Day thoughts
-
-- **day-heavy:**
-  - **title:** You can put this one down
-  - **body:** Some days are heavy, and it isn’t because you did something wrong. You wrote it down, so you don’t have to carry it to bed.
-  - **day:** hard
-- **day-own-side:**
-  - **title:** Be on your own side tonight
-  - **body:** If a friend had a day like yours, you’d put the kettle on and let them talk. You can be that friend for yourself.
-  - **day:** hard
-- **day-tired:**
-  - **title:** Being tired makes it look worse
-  - **body:** Everything looks bigger at the end of a long day. Nothing here has to be settled tonight.
-  - **day:** hard
-- **day-one-hour:**
-  - **title:** One hour isn’t the whole day
-  - **body:** A bad hour can color everything around it. Was there one small good thing too, even a cup of coffee? It belongs to the day as well.
-  - **day:** hard
-- **day-not-undone:**
-  - **title:** Nothing is undone
-  - **body:** A hard day doesn’t take back the ones before it. What you’ve practiced is still yours in the morning.
-  - **day:** hard
-- **day-company:**
-  - **title:** Other people know this feeling
-  - **body:** An evening like this can feel lonely. A lot of people know what it’s like, on a lot of other sofas.
-  - **day:** hard
-- **day-told-the-truth:**
-  - **title:** You said how it was
-  - **body:** It takes some nerve to look at a day like this one. You did, and that’s enough for tonight.
-  - **day:** hard
-- **day-saw-it:**
-  - **title:** You saw it come in
-  - **body:** Things can come in without anyone noticing. This time you noticed, and you wrote it down. That’s where a change starts.
-  - **day:** cameIn
-- **day-about-today:**
-  - **title:** It says something about today
-  - **body:** Something came home today. That’s a fact about the day you had. It isn’t a verdict on you.
-  - **day:** cameIn
-- **day-what-for:**
-  - **title:** What were you hoping for?
-  - **body:** Things often come in on days that are lonely, long or dull. What did you hope it would do for you? That wish deserves some care too.
-  - **day:** cameIn
-- **day-next-one:**
-  - **title:** There will be a next time
-  - **body:** Wanting things is ordinary, and so is taking them home. Another one will come along, and you can stop and look at it first.
-  - **day:** cameIn
-- **day-slow:**
-  - **title:** Nobody is timing you
-  - **body:** You can take one small step and then sit down. Slow counts exactly the same.
-- **day-nice-spot:**
-  - **title:** One spot you like
-  - **body:** Is there a corner at home you like looking at? Sit where you can see it for a minute before bed.
-- **day-tomorrow:**
-  - **title:** One nice thing for tomorrow
-  - **body:** Think of something you’d enjoy tomorrow that has nothing to do with sorting. It can be as small as toast.
-- **day-rest:**
-  - **title:** The day can rest now
-  - **body:** You looked at it, and it’s written down. There’s nothing more you need to do about it.
-- **day-someone:**
-  - **title:** Who was in it?
-  - **body:** Did somebody make you smile today, or say something kind? If so, that’s worth taking to bed with you.
-- **day-small:**
-  - **title:** A little at a time
-  - **body:** One bag, one shelf, one evening of writing it down. That’s how a home changes, and people too.
-- **day-ordinary:**
-  - **title:** An ordinary day is a good day
-  - **body:** Not every day has to teach you something. Some days you eat, you rest, and you look out of the window for a while.
 
 ## Belief labels
 
@@ -280,15 +243,20 @@ The words are in `packages/content/src/reframes`. This page is made from them by
 - **responsibility:**
   - **label:** It would be a waste
   - **detail:** It’s still good, or I might need it
+- **repair:**
+  - **label:** I could fix it
+  - **detail:** It’s broken, and I know what to do
+- **deal:**
+  - **label:** It’s free, or a deal
+  - **detail:** It costs little or nothing
 
 ## Reframe words
 
 - **title:** I’m stuck on one thing
-- **lede:** You can keep it, and you don’t have to decide today. Here are a few ways to look at it.
+- **lede:** You can keep it, and you don’t have to decide today.
 - **filter label:** What makes it hard?
 - **not sure:**
   - **label:** I’m not sure
-  - **detail:** Show me a few thoughts
 - **show all:** Show all the thoughts
 - **another:** Show me another
 - **helped title:** These have helped you before
@@ -304,18 +272,18 @@ The words are in `packages/content/src/reframes`. This page is made from them by
 - **write:** Write one sentence about it
 - **sentence:**
   - **title:** One sentence about it
-  - **help:** Who was there, or what comes back when you hold it. The sentence is yours, whether the thing stays or goes.
+  - **help:** Who was there, or what comes back when you hold it. It’s yours, whether the thing stays or goes.
   - **save:** Put it in my notebook
   - **missing:** Write a few words first.
 - **written:**
   - **title:** It’s in your notebook
-  - **body:** It’s with your memories, and you can add a photo there any time.
+  - **body:** You can add a photo there any time.
   - **done:** Done
 - **helped:**
   - **title:** Take that with you
   - **body:** What happens to the thing is up to you.
   - **own label:** Say it your way, if you like
-  - **own help:** What you put in your notebook comes up first next time.
+  - **own help:** It comes back when you’re stuck again.
   - **done:** Done
 - **save:** Put this in my notebook
 - **saved:** It’s in your notebook.
@@ -323,18 +291,24 @@ The words are in `packages/content/src/reframes`. This page is made from them by
 - **rule title:** Your rule
 - **own add:** Write your own
 - **evidence title:** What happened before
-- **why title:** What you’re making room for
 - **none fit:** None of these fits today, and that’s fine. A Maybe box can hold it until you know.
 - **end:**
   - **title:** None of these fits today
-  - **body:** That’s fine. You don’t have to know yet.
-  - **maybe:** A Maybe box can hold it until you do.
+  - **body:** That’s fine. A Maybe box can hold it until you know.
 - **to maybe:** Start a Maybe box
 
-## Day thought words
+## Hope words
 
-- **another:** Another one
-- **done:** Done
+- **label:** What you’d like at home
+- **room:** {name}, the way you’d like it
+- **change:** Change this
+- **title:** What would you like to be able to do at home?
+- **field label:** In your own words
+- **save:** Save
+- **missing:** Write a few words first, or take it away.
+- **take away:** Take it away
+- **gone:** You won’t see it here again.
+- **put back:** Put it back
 
 ## Evidence line
 
@@ -364,8 +338,6 @@ The words are in `packages/content/src/reframes`. This page is made from them by
       - Someone else could use it
       - I’d forgotten I had it
 - **reason label:** A reason
-- **add:** Add
-- **remove:** Take out: {reason}
 - **not kept:** This list isn’t saved. It’s gone when you close the app.
 - **start over:** Clear the list
 - **close:** There’s no score. One strong reason can outweigh five small ones. Read both sides back. Which feels true?
@@ -375,6 +347,7 @@ The words are in `packages/content/src/reframes`. This page is made from them by
 - emotional
 - control
 - responsibility
+- repair
 - {days} {day/days}
 - about {days} weeks
 - about {days} months

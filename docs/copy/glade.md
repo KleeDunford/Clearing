@@ -11,15 +11,16 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
 - **nobody yet:** When you look back on a day, the spring fills, and somebody comes to drink.
 - **look back:** Look back on today
 - **visitors:**
-  - **listen:** Listen to {id}
+  - **read:**
+    - Answer {who}
+    - Read {who}’s story
+    - Read what {who} says
   - **unread:** Has something to say
   - **asking:** Has a question for you
   - **next:** Next
   - **done:** Done
 - **stories:**
   - **title:** Stories so far
-  - **line:** Every part you’ve heard is here to read again.
-  - **empty:** When you’ve heard part of a story, you can read it again here.
   - **part:** Part {n}
   - **next:** {title}, part {n}
   - **far:**
@@ -30,66 +31,77 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
   - **over:** That’s the whole story. They still come by.
 - **spots:**
   - **title:** In the clearing
-  - **count:**
-    - Every spot has something in it.
-    - {open open spot/open spots}. The more room there is, the more visitors sit down.
+  - **line:** Now and then a visitor brings something. If you say yes, it stands here.
 - **offers:**
   - **accept:** Yes, please
   - **decline:** No, thank you
   - **pass on:** Yes, it’s yours
   - **keep:** I’d like to keep it
-  - **needs spot:** Every spot has something in it. You can pass something on first, or say no, thank you. Both are good answers.
+  - **needs spot:** Every spot has something in it already. Either answer is a good one.
   - **accepted:** {the thing} is in the clearing now.
   - **declined:** You decided. The clearing stays as it is.
-  - **passed on:** You passed on {the thing}. There’s a thank you note in your notebook.
+  - **passed on:** You passed on {the thing}. A note will come in about a week.
   - **kept:** You decided. {the thing} stays.
 - **pass on:**
   - **start:** Pass something on
   - **which:** What would you like to pass on?
   - **title:** Pass on {the thing}
-  - **line:** It goes to somebody who’s here now, and they’ll write you a note. It’s theirs after that.
+  - **line:** It goes to somebody who’s here now. It’s theirs after that.
   - **to:** Give it to {visitor id}
   - **nobody:** There’s nobody here to give it to yet. It can wait.
   - **cancel:** Leave it where it is
 - **thank yous:**
   - **title:** Thank you notes
+  - **come:** A note from {visitor id}
+  - **about:** For {the thing}
   - **from:** From {visitor id}, for {the thing}
 - **seeds:**
-  - **title:** Seeds
+  - **plant:** Plant something
+  - **yours:** Your seeds
   - **have:**
     - You have {n}.
-    - The tin is empty right now.
-  - **open:** Plant something
-  - **choose:** What would you like to grow?
-  - **takes:** It takes {n}.
-  - **few:** {more} more and you can. There’s no rush.
-  - **from:**
-    - **title:** Where seeds come from
-    - **line:** One for each day you look back on, and one for a day when you pause before something comes in or sort a small area. A hard day brings the same as an easy one. What you kept or brought home makes no difference.
-    - **full:** The tin holds {tin}. After that they fall on the ground, and flowers come up by themselves.
+    - You have no seeds right now.
+  - **uses:** Uses {n}.
+  - **later:** There aren’t enough seeds yet for {what or}.
+  - **few:** When there are a few more, you can do something with them.
+  - **all out:** Everything you can plant or set out is out there now. Your seeds will keep.
+  - **from:** A seed comes with each day you look back on, and with a day when you sort something or use “Something is tempting me.”
+  - **more:**
+    - **label:** More about seeds
+    - **lines:**
+      - A hard day brings the same as an easy one. What you kept or brought home makes no difference.
+      - You can have 20 at most. After that they fall on the ground, and flowers come up by themselves.
 - **flowers:**
   - **title:** Plant some flowers
-  - **line:** They bloom for about two weeks, and then they’re over.
+  - **line:** They bloom for about two weeks.
+  - **ask:** Which flowers?
+  - **needs:** Pick some flowers first.
+  - **some:** flowers
   - **button:** Plant {name}
-  - **done:**
-    - The heather is in. It’ll be here for about two weeks.
-    - The {name} are in. They’ll be here for about two weeks.
-  - **until:** {name} until about {date}.
+  - **done:** The {name} {is/are} in.
 - **birds:**
   - **title:** Scatter some for the birds
-  - **line:** Small birds come to the clearing for about a week.
-  - **done:** Small birds are here now. They’ll come by for about a week.
-  - **until:** They’re here until about {date}.
+  - **line:** Small birds come by for about a week.
+  - **ask:** Scatter some for the birds
+  - **some:** the birds
+  - **button:** Scatter the seeds
+  - **done:** Small birds are here now.
 - **meal:**
   - **title:** Set out a meal
-  - **line:** Seeds make good bread. Somebody you’ve met will come for it.
+  - **line:** Somebody you’ve met will come for it.
+  - **ask:** Who is the meal for?
+  - **needs:** Pick who it’s for first.
+  - **some:** a meal
   - **button:** Set out a meal for {id}
   - **done:** There’s a meal out for {id}, who’ll come the next time the spring fills.
 - **paths:**
   - **title:** Open a path
   - **line:** It leads to another part of the clearing, and it stays.
+  - **ask:** Where does it lead?
+  - **needs:** Pick a place first.
+  - **some:** a path
   - **button:** Open the path to {the place}
-  - **done:** There’s a path to {the place} now. It stays open.
+  - **done:** There’s a path to {the place} now.
 
 ## Flower words
 
@@ -574,7 +586,8 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
 - {looked}, and {gifts}.
 - {looked}.
 - {in the clearing,}{gifts}.
-- You have {seeds new seed/new seeds}{for the clearing}.
+- {first} brought a few seeds to start with. You have {seeds now}.
+- You have {seeds now}{for the clearing}.
 
 ## Describe glade
 
@@ -584,7 +597,7 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
 - {here} {is/are} here.
 - Nobody has been by yet.
 - In the clearing: {things}.
-- {open spots open spot/open spots}.
+- Some spots are open.
 - In bloom: {flowers}.
 - Small birds are looking for seeds in the grass.
 - A meal is set out for {meal}.
@@ -592,5 +605,6 @@ The words are in `packages/content/src/glade`. This page is made from them by `p
 
 ## Pieces used inside the lines above
 
-- {names}, and {names}
+- {and}
+- {names}, {and} {names}
 - {n} {one/many}

@@ -10,7 +10,7 @@ A bold name at the start of a line says where the words go. The words after it a
 1. [The look-back](reflect.md)
 1. [The clearing](glade.md)
 1. [Learn](learn.md)
-1. [The Pause](pause.md)
+1. [Something is tempting me](pause.md)
 1. [Thoughts for when you’re stuck](reframes.md)
 1. [Sorting a small area](sort.md)
 1. [Maybe boxes](maybe.md)

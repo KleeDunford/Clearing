@@ -21,7 +21,6 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
 ## Maybe words
 
 - **title:** Your Maybe boxes
-- **lede:** For things you’re not sure about. Close the box, write a date on it, and see if you need it before then.
 - **add:** Start a Maybe box
 - **change:** Change it
 - **remove:** Remove from this app
@@ -32,9 +31,13 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
   - **no:** Leave it here
 - **due title:** Ready to look at
 - **waiting title:** Waiting
+- **leaving title:** On its way out
 - **decided title:** Decided
 - **no name:** Maybe box
 - **opens on:** Comes up {date}
+- **leaves:**
+  - Has it left?
+  - {how}{how}
 - **outcome:**
   - **let go:** You let it go
   - **kept some:** You kept what you wanted
@@ -52,7 +55,7 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
   - **date label:** When do you want to be asked about it?
   - **month:** In 30 days
   - **own date:** Pick a day
-  - **tip:** Write the name and the date on the outside, big enough to read from the door. Keep medicine, keys and papers with a date on them out of the box.
+  - **tip:** Write the name and the date on the outside, big enough to read from the door, or tie on something you can feel. Keep medicine, keys and dated papers out of the box.
   - **save:** Save the box
   - **saved title:** The box is saved
   - **saved:** You don’t have to think about it until then.
@@ -66,7 +69,11 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
   - **date label:** When do you want to be asked again?
   - **save:** Save
   - **missing:** Pick whichever is closest.
-  - **not now:** Not today
+  - **not now:** Not today, ask me tomorrow
+  - **put off:** That’s fine. It will come up again tomorrow.
+- **plan:**
+  - **title:** On its way out
+  - **help:** A box by the door has a way of coming back in.
 - **missing:**
   - **title:** This box isn’t here
   - **body:** It may have been removed, or saved on another device.
@@ -89,6 +96,11 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
 - You kept what you wanted
 - Some of it turned out to be useful, and now you know which. The next step is a place for it to live.
 - {without}, and you still want it around. That’s a good enough reason. The next step is a place for it to live.
+- The box: {let go plan}.
 - You decided
-- You used something from it, and the rest can go. It can leave whenever suits you.
+- You used something from it, and the rest can go.{It can leave whenever suits you.}
 - {without}. Nobody told you that. You found it out for yourself.
+
+## Pieces used inside the lines above
+
+- {how[0]!}{how}

@@ -17,14 +17,12 @@ The words are in `packages/content/src/share`. This page is made from them by `p
 - **edit:**
   - **title:** Write it your way
   - **field:** Your message
-  - **help:** What you see in this box is all that gets sent.
-  - **help copy:** Change anything you like, then copy it.
+  - **help:** What you see here is all that gets sent.
   - **send:** Choose who gets it
   - **copy:** Copy the message
   - **copied:** Copied. You can paste it into any message.
   - **empty:** Write a few words first.
   - **not kept:** You send it yourself. Clearing doesn’t keep a copy.
-  - **no share menu:** Copy it, then paste it where you like. Clearing doesn’t keep a copy.
   - **failed:** The share menu didn’t open. You can copy the message instead.
   - **copy failed:** That didn’t copy. Press and hold the message to select it.
 - **after:**
@@ -34,6 +32,9 @@ The words are in `packages/content/src/share`. This page is made from them by `p
 
 ## Share templates
 
+- **bad night:**
+  - **title:** I’m having a bad night
+  - **message:** Rough night. Could you call me tomorrow?
 - **look back:**
   - **title:** I did my look-back
   - **message:** I took a few minutes {day} to look back on my day. You don’t need to do anything. I wanted someone to know.
@@ -51,7 +52,12 @@ The words are in `packages/content/src/share`. This page is made from them by `p
   - **message:** I’m going to sort one small area this week, and I’d like some company. I’ll do all the deciding. You’d be there to talk to and have coffee with. Do you have an hour?
 - **not now:**
   - **title:** I’d rather not talk about it now
-  - **message:** I’d rather not talk about the house right now. It isn’t about you. I’ll bring it up when I’m ready, and I’d still love to see you.
+  - **message:** I’d rather not talk about the house right now. I’ll bring it up when I’m ready, and I’d still love to see you.
 - **hands off:**
   - **title:** Please don’t touch my things
   - **message:** Please don’t move or throw out any of my things, even to help. When that happens I stop feeling safe, and letting go gets harder. Here is what does help: ask me before you touch anything, keep me company while I sort, and help me carry out what I’ve chosen to let go.
+
+## Cleared messages
+
+- **cleared:** My things were cleared out without me, and it hurts. Please don’t touch anything else. If any of it is still around, keep it for me and tell me where it is. I’ll talk about the rest when I’m ready.
+- **cleared friend:** Someone cleared out my home without asking me, and I’m having a hard time with it. Could you call me, or come by? You don’t have to fix anything.

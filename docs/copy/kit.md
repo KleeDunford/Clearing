@@ -10,10 +10,23 @@ The words are in `packages/content/src/kit`. This page is made from them by `pnp
 - **next:** Continue
 - **skip:** Skip
 - **example:** An example
+- **add:** Add
+- **added:** Added: {what}
+- **full:** That’s all that fits here. The first {letters} letters are kept.
+- **draft:**
+  - **back:** What you wrote is here.
+  - **start over:** Start over
+  - **cleared:** Cleared.
+  - **put back:** Put it back
+  - **go on:** Go on writing
+- **answers:** Answers
+- **turned off:** {picked}. {{off} is off./The others are off.}
 - **glass:**
   - **hint:** Tap the glass
   - **none:** Not answered yet
   - **of:** {level} of 10{end/, {end}}
+  - **ends:** 0 is {low}, 10 is {high}.
+  - **answer:** Your answer
 - **progress:** Progress
 - **step:** Step {at} of {of}
 - **page title:** {page} · {app}
@@ -27,8 +40,16 @@ The words are in `packages/content/src/kit`. This page is made from them by `pnp
   - **today:** Today
   - **learn:** Learn
   - **rooms:** Rooms
-  - **patterns:** Patterns
+  - **notebook:** Notebook
   - **glade:** Clearing
+- **text size:**
+  - **title:** Text size
+  - **options:**
+    - Regular
+    - Large
+    - Larger
+  - **sample:** This is how words will look.
+  - **done:** Done
 - **not saved:**
   - **title:** Your last change isn’t saved yet
   - **body:** It’s still here while the app is open. This device may be out of space.

@@ -18,24 +18,17 @@ The words are in `packages/content/src/notebook`. This page is made from them by
 - **full:** There’s no room left here for the photo. Your words will still be saved.
 - **unreadable:** That photo couldn’t be added. You can try another, or go on without one.
 
-## Unsaved words
-
-- **title:** Leave without saving?
-- **body:** What you changed on this page won’t be kept.
-- **leave:** Leave without saving
-- **stay:** Keep writing
-
 ## Notebook words
 
 - **title:** Your notebook
-- **lede:** Things worth keeping that take up no room.
+- **blank:** Your days and memories go here, in your own words.
+- **covered:** What you wrote is on this page.
 - **edit:** Change it
 - **save:** Save
 - **saved:** Saved.
 - **remove:** Delete
 - **removed:** Deleted.
 - **older:** Turn to older pages
-- **nothing:** Nothing here yet
 - **confirm delete:**
   - **title:** Delete this?
   - **body:** It will be gone from your notebook. You can’t undo this.
@@ -61,13 +54,15 @@ The words are in `packages/content/src/notebook`. This page is made from them by
     - **sentence:** She kept peppermints in the left pocket.
 - **reframe:**
   - **title:** In your own words
-  - **help:** Thoughts that have helped you. They’ll come up first when you’re stuck.
+  - **help:** Thoughts that help. Now and then one comes back, in the evening or when you’re stuck.
   - **add:** Write a thought down
   - **text label:** The thought
   - **text placeholder:** For example, she’d laugh at me for keeping the lid
   - **belief label:** When does it help? Pick one, or none.
   - **missing:** Write a few words to save this.
   - **empty:** When a thought helps you decide, write it down the way you’d say it.
+  - **put aside:** You asked not to see this one again.
+  - **show again:** Show it again
   - **example:** She’d laugh at me for keeping the lid.
 - **rule:**
   - **title:** Your rules

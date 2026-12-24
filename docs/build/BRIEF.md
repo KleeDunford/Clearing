@@ -1,26 +1,26 @@
 # Build brief
 
-Read this first, then your work package. It is the contract between everyone building Clearing. The *why* is in `docs/design/system.md` (features S1–S13, rewards I1–I7, safety X1–X6) and `docs/research/evidence.md` (F1–F20). Where this brief or `docs/decisions/0001-build-choices.md` differs from the design, they win.
+Read this first, then your work package. It is the contract between everyone building Clearing. The _why_ is in `docs/design/system.md` (features S1–S13, rewards I1–I7, safety X1–X6) and `docs/research/evidence.md` (F1–F20). Where this brief or `docs/decisions/0001-build-choices.md` differs from the design, they win.
 
 Dashwood (`/home/user/Dashwood`, read-only) is the reference for patterns. Copy an idea, not a file, unless the file is pure rules. Never edit it.
 
 ## 1. Principles (from Kody's second brain)
 
-| Code | Principle | What it means here |
-|---|---|---|
-| P1 | Show value before asking for anything | No account, email, price, permission or reminder prompt before the person has got something useful. |
-| P2 | Lead with one thing on day one | Day 1 teaches the evening look-back and nothing else. Every screen has one main action. |
-| P3 | Help now, build habits later, need it less | Tools always open. Reminders thin out as habits settle, and the app says so with pride. Never tries to increase time in the app. |
-| P4 | Reflection, reframing, habits, course and incentives feed each other | Finishing something always leads to the next useful thing. The parts working together matters more than stopping cheats. |
-| P5 | A habit roadmap, not a personality type | Results are "the habits to build, biggest sticking point first". Never a type, score or label. |
-| P6 | Organise around the person's real decision | "Something is tempting me", "I want to sort a small area", "I'm stuck on one thing". Not "Pauses" and "Sessions". |
-| P7 | Clear and usable before pretty | If a look makes it harder to read, the look goes. |
-| P8 | Plain, functional copy, approved line by line | Words say what the thing does. All of them live in `packages/content` so Kody can read and change them in one place. |
-| P9 | Don't add what can't be kept up | Nothing that needs a moderator, a server to run, or content that goes stale. |
-| P10 | Plan for store review; ask for the least access; work offline; no lock-in | No health claims. A permission is asked for at the moment it is used. Everything works with no connection. Data can be exported. |
-| P11 | Keep guesses labelled as guesses | A choice nobody has tested says so in code comments or docs. Never invent a fact, number, quote or testimonial. |
-| P12 | Reward the practice, never the things thrown out | Same reward for a slip and a win. No item counts, no streaks, nothing ever lost. |
-| P13 | Fewest steps | Every optional question can be skipped. Pre-fill what the app already knows. |
+| Code | Principle                                                                 | What it means here                                                                                                               |
+| ---- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| P1   | Show value before asking for anything                                     | No account, email, price, permission or reminder prompt before the person has got something useful.                              |
+| P2   | Lead with one thing on day one                                            | Day 1 teaches the evening look-back and nothing else. Every screen has one main action.                                          |
+| P3   | Help now, build habits later, need it less                                | Tools always open. Reminders thin out as habits settle, and the app says so with pride. Never tries to increase time in the app. |
+| P4   | Reflection, reframing, habits, course and incentives feed each other      | Finishing something always leads to the next useful thing. The parts working together matters more than stopping cheats.         |
+| P5   | A habit roadmap, not a personality type                                   | Results are "the habits to build, biggest sticking point first". Never a type, score or label.                                   |
+| P6   | Organise around the person's real decision                                | "Something is tempting me", "I want to sort a small area", "I'm stuck on one thing". Not "Pauses" and "Sessions".                |
+| P7   | Clear and usable before pretty                                            | If a look makes it harder to read, the look goes.                                                                                |
+| P8   | Plain, functional copy, approved line by line                             | Words say what the thing does. All of them live in `packages/content` so Kody can read and change them in one place.             |
+| P9   | Don't add what can't be kept up                                           | Nothing that needs a moderator, a server to run, or content that goes stale.                                                     |
+| P10  | Plan for store review; ask for the least access; work offline; no lock-in | No health claims. A permission is asked for at the moment it is used. Everything works with no connection. Data can be exported. |
+| P11  | Keep guesses labelled as guesses                                          | A choice nobody has tested says so in code comments or docs. Never invent a fact, number, quote or testimonial.                  |
+| P12  | Reward the practice, never the things thrown out                          | Same reward for a slip and a win. No item counts, no streaks, nothing ever lost.                                                 |
+| P13  | Fewest steps                                                              | Every optional question can be skipped. Pre-fill what the app already knows.                                                     |
 
 ## 2. The person
 
@@ -34,14 +34,24 @@ Aged 40 to 75, often tired or low, often ashamed, may read slowly, may have shak
 - A slip is information. "Something came in. You wrote it down. That's the habit."
 - No exclamation marks, no emoji, no em dashes, no "journey", "empower", "unlock your". No guilt ("we missed you"), no urgency, no countdowns.
 - No claims that Clearing treats, cures, or is proven. No statistics in the app unless the research package has checked it at the source.
-- Don't name or quote *Buried in Treasures* or any test instrument in the app.
+- Don't name or quote _Buried in Treasures_ or any test instrument in the app.
 - Every string a person can see or hear, including accessibility labels specific to a screen, comes from `packages/content/src/<feature>/index.ts`, exported as plain objects and small functions for anything with a number or a name in it. Screens contain no sentences.
+
+- **One name for one thing.** The tool is "Something is tempting me". "Pause" is only its name in the code. "Slip" is only a word for us.
+- **Say it once.** One reassurance per flow, on its first page. Where a button or a heading says it already, the line goes. An example in the field takes the place of "You can leave this blank".
 
 ## 4. Always true
 
 - They can always keep, always take, always skip, always stop, always go back. Closing a flow half-way keeps a draft or says clearly that nothing was saved.
 - Rewards never depend on what was logged. No code path compares amounts, counts items or shows a total of things discarded as an achievement.
 - Nothing is ever lost for being away. No streak, no "you missed".
+- **Choosing only chooses.** No answer turns the page by itself: they press the button. Short questions that belong together share a page.
+- **Nothing typed is lost**, also when the phone's own Back is pressed, the page is reloaded, or they try a ready-made answer (`useDraft`).
+- **A home that somebody else cleared is a normal case.** Every question is true for a full home and for an emptied one. No screen says that a clear room is good news.
+- **After "It's too much right now"** Today says nothing about sorting for three days. The spot waits where they sort.
+- **What Today offers can be put away** for a week with one X. What they said they'd come back to is answered, and never hidden ("2 more are waiting").
+- **No arithmetic on them.** The number of seeds is the same on every page, and prices are said in words.
+- The app doesn't read what they write to look for signs of danger. It would miss some and frighten others. After both hard kinds of day the offer to talk to someone is there instead.
 - Help (`/help`) can be reached from Today, from the settings, and from any screen that asks about distress or danger, before and after the welcome.
 - The app never sends a photo anywhere, and photos are not in backup files or sync. The app says so where a photo is added. An iPhone's own iCloud backup can still hold them (D10 in `docs/decisions`), and the Privacy page says that.
 - Nothing personal is ever sent anywhere unless the person turns on backup or shares it themselves. There is no analytics or crash reporting in this build.
@@ -60,7 +70,7 @@ supabase           Optional backup. The app runs without it.
 - **Writing.** Rules are functions `(data, input, now) => Change[]`. Screens call `commit(rule(store.getData(), input, now()))` once per user action, so everything from that action saves together. To chain rules, apply the first result with `applyChanges` before calling the second.
 - **Reading.** `const data = useData()`, then core selectors. `useToday()`, `useNow()` for time. Never `Date.now()` outside `services/clock.ts`.
 - **Ids.** `makeId(now, entropy)`, with entropy from `expo-crypto`'s `randomUUID()` in the app.
-- **Look.** Only `useTheme()` colours and the kit in `components/`. Read the kit files: `Screen` (with `footer`, `progress`, `back`, `onClose`), `T`, `Button`, `RowCard`, `Card`, `ChoiceList`, `Chips`, `RatingTen`, `Field`, `Notice`, `Sheet`, `Confirm`, `Tap`, `Icon`. No hex codes in screens, except in `art/` files. If the kit lacks something two features need, tell the orchestrator in your report; if one feature needs it, keep it in that feature's folder.
+- **Look.** Only `useTheme()` colours and the kit in `components/`. Read the kit files; `components/index.ts` names them all. One white card a page at most. People write on ruled lines (`Field`), in the serif italic, and it looks the same in the notebook. A row has a drawing (`Spot`); line icons are for the tab bar, Help, Settings, X and chevrons. No hex codes in screens, except in `art/` files. If the kit lacks something two features need, tell the orchestrator in your report; if one feature needs it, keep it in that feature's folder.
 - **Accessibility.** Text 16 or more, body 18; targets 48; contrast 4.5:1; never colour alone; labels on every control; focus moves to the new step's title in a flow; works at text size "larger" and at 320 px wide, in light and dark, and with reduced motion.
 - **Works on** iOS, Android and web. Guard native-only calls. No `Alert.alert` (it does nothing on web): use `Confirm`.
 - **Files** in kebab-case, one feature per folder, styles at the bottom, tests beside the file. Comments explain why, in plain words.
@@ -83,4 +93,5 @@ supabase           Optional backup. The app runs without it.
 - **Flowers:** `bluebells`, `primroses`, `poppies`, `heather`.
 - **Course days:** `me-1` … `me-10`, `supporter-1` … `supporter-4`.
 - **Habits** (`HabitKey`): `reflect` look back each evening · `pause` pause before bringing something in · `sort` practise letting go · `place` give what stays a home · `safe` keep the way clear.
-- **Routes:** `/` Today, `/learn`, `/rooms`, `/patterns`, `/glade`, `/welcome`, `/tools`, `/roadmap`, `/course/[id]`, `/pause`, `/pause/waiting`, `/sort`, `/maybe`, `/maybe/[id]`, `/reframes`, `/reflect/[date]`, `/history`, `/notebook`, `/room/[id]` (`new` to add one), `/safety`, `/check-in`, `/help`, `/share`, `/share/visit|fight|home|showing` (for a supporter), `/settings`, `/settings/reminders|backup|privacy|about|account`.
+- **Tabs:** `/` Today, `/learn`, `/rooms`, `/notebook`, `/glade`.
+- **Routes:** `/patterns` (from the notebook), `/welcome`, `/tools`, `/roadmap`, `/course/[id]`, `/pause`, `/pause/waiting`, `/sort`, `/maybe`, `/maybe/[id]`, `/reframes`, `/reflect/[date]`, `/history`, `/notebook/[part]`, `/room/[id]` (`new` to add one), `/safety`, `/check-in`, `/help` (`?need=` opens one part), `/share`, `/share/visit|fight|home|showing` (for a supporter), `/settings`, `/settings/hope|reminders|backup|privacy|about|account`.

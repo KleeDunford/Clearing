@@ -14,7 +14,8 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
       - Eat breakfast at the table
       - Make tea without moving things first
     - **steps:**
-      - With the burners off and cool, take everything off the stovetop and out of the oven.
+      - With the burners off and cool, take everything off the stovetop.
+      - With the oven off and cool, take everything out of it.
       - Move paper, bags and towels 3 feet back from the stove.
       - Clear the floor in front of the stove, so you can stand there steadily.
       - Clear one piece of counter, the size of a cutting board.
@@ -134,8 +135,6 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
   - **body:** Pick one room and what you’d like to do in it. One is plenty.
   - **button:** Add a room
 - **add:** Add another room
-- **card:**
-  - **next:** Next: {step}
 - **order:**
   - **button:** Change the order
   - **help:** The arrows move a room up or down.
@@ -147,25 +146,19 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
   - **kind:** What kind of room is it?
   - **name:**
     - **label:** What do you call it?
-    - **help:** So you can tell it from the others. You can leave it empty.
+    - **help:** So you can tell it from the others.
     - **field:** Its name
     - **placeholder:** Such as the back room
   - **purpose:**
     - **title:** What do you want it for?
-    - **help:** Pick one, or write your own.
     - **label:** In your own words
     - **placeholder:** I want to…
-    - **needs:** Pick one or write a few words. You can skip it too.
+    - **needs:** Pick one, write your own, or skip it.
   - **steps:**
     - **title:** A first small step
-    - **help:** Each takes ten minutes or less. One or two is plenty. You can add more later.
+    - **help:** Each takes ten minutes or less. One or two is plenty.
   - **needs:** Pick the kind of room first.
   - **save:** Save this room
-  - **leave:**
-    - **title:** Leave without saving?
-    - **body:** What you filled in isn’t saved yet.
-    - **confirm:** Leave
-    - **cancel:** Stay here
 - **edit:**
   - **title:** Change this room
   - **steps:** Small steps
@@ -203,7 +196,6 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
     - **open:** Add a step
     - **label:** Your own step
     - **help:** Something you can do with your hands in ten minutes.
-    - **button:** Add it
     - **ideas:** Ideas for this room
     - **added:** Added
     - **off:** Off the list
@@ -213,7 +205,6 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
   - **is off:** Off the list: “{step}”
   - **put back:** Put it back
   - **sorting:**
-    - **title:** Sorting in here
     - **no name:** A small area
     - **start:** Sort a small area in here
   - **written:**
@@ -238,9 +229,7 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
   - **about:** {name}: {purpose}
   - **needs:** Pick the one that fits best.
   - **before:** What you said before
-  - **note:**
-    - **label:** What made the difference?
-    - **help:** Optional.
+  - **note:** What made the difference?
   - **button:** Save
   - **saved:**
     - **first:**

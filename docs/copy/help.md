@@ -74,13 +74,48 @@ The words are in `packages/content/src/help`. This page is made from them by `pn
       - **title:** Someone you know
       - **links:**
         - **1:**
-          - **title:** Share an update
-          - **detail:** Tell someone you trust how it’s going
+          - **title:** “Rough night. Could you call me tomorrow?”
+          - **detail:** Ready to send
         - **2:**
-          - **title:** Please don’t touch my things
-          - **detail:** A message to send to family
+          - **title:** Another message
+          - **detail:** How it’s going, or what you need
     - **who:** Someone who will answer now
     - **onward:** person
+  - **cleared:**
+    - **title:** Someone cleared my home without me
+    - **intro:** They were your things, and nobody asked you. It can hurt for a long time. You don’t have to be thankful, whatever anyone says.
+    - **who:** Someone to talk to tonight
+    - **parts:**
+      - **1:**
+        - **title:** When you’re ready
+        - **links:**
+          - **1:**
+            - **title:** Write to the person who did it
+            - **detail:** What it did, and what you need now
+          - **2:**
+            - **title:** Tell a friend
+            - **detail:** And ask them to call or come by
+          - **3:**
+            - **title:** Write down something you lost
+            - **detail:** Your notebook keeps it. It doesn’t need a photo.
+      - **2:**
+        - **title:** If a landlord or a letter was part of it
+        - **text:** In some states, a landlord can’t clear out a tenant’s things without going to court. A lawyer can tell you what counts where you live.
+        - **tips:**
+          - Write down what’s gone, who took it and when.
+          - Keep every letter and message.
+          - If any of it may still be somewhere, ask in writing for it to be kept.
+        - **resources:**
+          - **legal-aid:**
+            - **name:** LawHelp
+            - **what:** Free legal help from nonprofits, listed by state.
+            - **note:** Each office decides who it can help. If you have a court date, tell them that first.
+            - **actions:**
+              - **1:**
+                - **label:** Find free legal help
+                - **href:** https://www.lawhelp.org/find-help
+            - **source:** https://www.lawhelp.org/find-help
+    - **onward:** housing
   - **home:**
     - **title:** My home isn’t safe
     - **intro:** Safe comes first. Your home doesn’t have to look any particular way.
@@ -140,15 +175,6 @@ The words are in `packages/content/src/help`. This page is made from them by `pn
       - You can ask for more time. In the US, hoarding can count as a disability, and a landlord may have to give more time to someone who has one.
       - Ask in writing, and keep a copy or a photo of what you send.
     - **resources:**
-      - **legal-aid:**
-        - **name:** LawHelp
-        - **what:** Free legal help from nonprofits, listed by state.
-        - **note:** Each office decides who it can help. If you have a court date, tell them that first.
-        - **actions:**
-          - **1:**
-            - **label:** Find free legal help
-            - **href:** https://www.lawhelp.org/find-help
-        - **source:** https://www.lawhelp.org/find-help
       - **housing-counselor:**
         - **name:** Housing counselor
         - **what:** Someone to talk through rent, eviction or a mortgage with.
@@ -309,16 +335,35 @@ The words are in `packages/content/src/help`. This page is made from them by `pn
 - **also there:** Also there, day and night
 - **us only:** US numbers. Not in the US?
 - **rows:**
-  - **talk:** Day or night, and words to send to family
+  - **talk:** Day or night, and a message to send
+  - **cleared:** Who to talk to, words to send, and legal help
   - **home:** Fire, falls, smoke alarms and poison
   - **housing:** Eviction, rent, or a letter from the city
   - **person:** Therapists, support groups and more
   - **family:** What helps, and help for you
   - **animals:** More than you can look after
 - **supporter rows:**
-  - **cant wait:** Fire, a blocked door, and who to call for advice
+  - **cant wait:** Who to call, and what happens then
+  - **far:** The number to have before you need it
   - **talk:** A helpline for families, and 988
   - **animals:** More than they can look after
+- **not there:**
+  - **text:** Not there with them? 911 rings where you are. Call the police in their town.
+  - **save:** Save their number now
+  - **call:** Call {number}
+- **town:**
+  - **title:** Numbers for their town
+  - **police:** Police where they live
+  - **fire:** Fire department where they live
+  - **fire note:** The everyday number, for advice.
+  - **short:** That looks short. Use the full number, with its area code. 911 won’t reach their town.
+  - **save:** Save the numbers
+  - **saved:** Saved. The police number is on the first page of Help too.
+  - **change:** Change the numbers
+- **closed:** Closed now. Opens {when}.
+- **opens:** {day} at {hour}{, your time}
+- **today:** today
+- **tomorrow:** tomorrow
 - **copy:** Copy
 - **copy this:** Copy {what}
 - **copied:** Copied
@@ -330,6 +375,7 @@ The words are in `packages/content/src/help`. This page is made from them by `pn
 - danger
 - hardTime
 - cantWait
+- far
 - talk
 - home
 - housing
@@ -371,5 +417,21 @@ The words are in `packages/content/src/help`. This page is made from them by `pn
 - It’s normal to talk to more than one before choosing.
 - Questions they can ask
 - When it can’t wait
-- If someone is in danger now, call 911. Going at their pace has limits. Even when they say no, get help soon if:
+- If someone is in danger now, call 911, or the police in their town if you aren’t there. Going at their pace has limits. Even when they say no, get help soon if:
 - If it’s safe to, tell them first: “I’m worried about the stove, so I’m going to ask for advice.”
+- What happens if you call
+- You can ask for advice first, without a name or an address. Most states take a report without your name too.
+- For an older adult, someone usually comes to see them and offers help. An adult who can decide for themselves can say no, and that service can’t move them out without a judge.
+- Fire and housing inspectors can order changes and, in the worst cases, close a home. Ask how they work before you give an address.
+- Who to call
+- If you live somewhere else
+- 911 rings where you are, and it mostly can’t pass a call on to another town. If they’re in danger and you aren’t there, call the police where they live, on their full number.
+- Look for it now, on the police department’s website. For everything else in Help, give their address and ZIP code, not yours.
+- Their local fire department
+- Use the everyday number, not 911. You can ask first what happens if they find a problem.
+- Not in every area. Enter their ZIP code to find out.
+- Finds help near them with housing, heat, power, food and more.
+- Private, day and night, with no name needed. 211 connects you near where you are, so for another town, search with their ZIP code.
+- Finds services near them, for older adults and the people who help them.
+- Some work with housing inspectors, so you can ask how they work before you give a name. If their area isn’t listed, call the health department there.
+- Enter where they live, then look for someone who treats hoarding.

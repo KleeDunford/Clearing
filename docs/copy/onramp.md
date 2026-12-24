@@ -6,7 +6,7 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
 
 - **stop:**
   - **title:** Stop for now?
-  - **body:** What you’ve said is kept. Clearing opens on Today from now on, and you can finish this from there.
+  - **body:** What you’ve said is kept. You can finish this from Today.
   - **stop:** Stop for now
   - **stay:** Keep going
 - **who:**
@@ -20,11 +20,11 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
 - **about:**
   - **me:**
     - **title:** What Clearing is
-    - **lede:** About five minutes to begin. You can skip any of it.
+    - **lede:** About five minutes. You can skip any of it.
     - **points:**
       - **1:**
         - **title:** It’s self-help
-        - **text:** Short lessons and a little practice each day. It isn’t treatment, and it doesn’t replace a doctor or a therapist.
+        - **text:** Short lessons and a little practice. It isn’t treatment.
       - **2:**
         - **title:** You decide, always
         - **text:** You can keep anything, skip anything and stop at any time. Nobody will tell you to throw something away.
@@ -46,24 +46,19 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
         - **text:** They’re kept on this phone or computer. Clearing never sends them to the person you care about.
     - **button:** Start the first lesson
   - **skip all:** Skip all of this
-  - **help:** In danger, or in a crisis? Open Help
 - **try thing:**
   - **title:** Try one small thing
-  - **body:** Pick one thing within reach. Something easy, like a receipt or an empty box. It takes about two minutes.
-  - **thing:**
-    - **label:** What is it? You can leave this empty.
-    - **placeholder:** Such as an old receipt
+  - **body:** Two minutes, to see how deciding feels. Pick something easy within reach, like a receipt or an empty box.
+  - **question:** How uncomfortable will it be to decide about it?
+  - **needs:** Pick a number to go on
+  - **skip:** Nothing to pick, or not now
   - **unnamed:** One small thing
-  - **button:** I’ve picked one
 - **discomfort:**
   - **low:** not at all
   - **high:** the most I can imagine
-- **try guess:**
-  - **title:** How uncomfortable will it be to decide?
-  - **needs:** Tap the glass, or skip this
 - **try decide:**
   - **title:** Now you decide
-  - **body:** Hold it for a moment. Every answer is fine.
+  - **body:** Hold it for a moment.
   - **options:**
     - **keep:** Keep it
     - **let go:** Let it go
@@ -74,18 +69,16 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
   - **guess:** Your guess
   - **end:** How it felt
   - **easier:**
-    - Easier than you guessed
-    - You guessed {guess}. It ended at {end}. When something feels hard later on, you can think back to this.
+    - **title:** Easier than you guessed
+    - **text:** When something feels hard later on, you can think back to this.
   - **same:**
-    - About what you expected
-    - You guessed {guess}, and that’s how it felt. You knew what was coming, and you decided.
+    - **title:** About what you expected
+    - **text:** You knew what was coming, and you decided.
   - **harder:**
-    - Harder than you guessed
-    - You guessed {guess}. It ended at {end}. That’s good to know, and it’s why we start small. You decided.
-  - **note:** That was your first practice: guess, decide, notice how it felt.
+    - **title:** Harder than you guessed
+    - **text:** That’s good to know, and it’s why we start small. You decided.
 - **hope:**
-  - **title:** What would you do with a clear room?
-  - **body:** Pick one, or write your own.
+  - **title:** What would you like to be able to do at home?
   - **options:**
     - Have someone over for coffee
     - Cook a real meal
@@ -96,10 +89,10 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
   - **own:**
     - **label:** In your own words
     - **placeholder:** Such as having my sister to stay
-  - **needs:** Pick one, or skip this
+  - **needs:** Pick one or write one, or skip this
 - **room:**
   - **title:** Which room matters most to you?
-  - **body:** One is enough for now. You can add more later.
+  - **body:** You can add more later.
   - **name:**
     - **label:** What do you call it?
     - **placeholder:** Such as the back room
@@ -114,10 +107,9 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
     - **na:** I don’t have one
   - **needs:** Pick an answer, or skip this
   - **note:** Thank you for saying so. Clearing will start with that, one small step at a time.
-  - **help:** In danger now? Open Help
 - **habits:**
-  - **over:** What gets in the way?
-  - **help:** Six short questions. There’s no score. Your answers decide what comes first.
+  - **title:** What gets in the way?
+  - **help:** There’s no score. Your answers decide what comes first.
   - **questions:**
     - **incoming:** Do things keep coming in?
     - **deciding:** Is it hard to decide what to do with a thing?
@@ -128,10 +120,9 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
   - **answers:**
     - **often:** Often
     - **sometimes:** Sometimes
-    - **rarely:** Not really
+    - **rarely:** No
 - **home:**
-  - **over:** About your home
-  - **help:** A few short questions. The ones about safety decide what comes first.
+  - **title:** Is it safe at home?
   - **questions:**
     - **comes in:** How do things usually come in?
     - **paths:** Can you walk from your bed to a door, and out, without stepping over things?
@@ -140,7 +131,7 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
     - **heaters:** Is there open space around every heater?
     - **alarms:** Do you have a smoke alarm that works?
   - **comes in:**
-    - **help:** Pick as many as fit. Free things count as much as bought ones.
+    - **help:** Free things count as much as bought ones.
     - **options:**
       - **bought:**
         - **label:** I buy them
@@ -154,8 +145,7 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
       - **found:**
         - **label:** I find them
         - **detail:** On the curb, on a walk
-  - **note:** Thank you for saying so. Keeping the way clear comes first on your roadmap now.
-  - **danger help:** In danger now? Open Help
+  - **note:** Thank you for saying so. That comes first on your roadmap now.
 - **needs:** Pick an answer, or skip this
 - **roadmap:**
   - **title:** Your roadmap
