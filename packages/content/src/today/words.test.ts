@@ -113,18 +113,33 @@ const evenings = ([1, 2, null, 4] as const).map((dayRating) => ({
   ...blankDay("2027-01-05"),
   ...{ dayRating, feelings: Object.keys(felt.feelings) as Feeling[] },
 }));
-const { sorted, leftThere, arrived, note, day: page, ...historyRest } = history;
-const on = { on: "2027-01-05", at: 1 };
+const { sorted, started, leftThere, note, day: page, ...historyRest } = history;
+const on = { on: "2027-01-05", at: 1, key: "" };
 const notes: DayNote[] = [
   { ...on, kind: "memory", item: "Mom’s pan" },
   { ...on, kind: "waited", item: "" },
   { ...on, kind: "waited", item: "Bandsaw" },
+  { ...on, kind: "trip" },
   { ...on, kind: "box", id: "b", label: "Hall box" },
+  { ...on, kind: "boxMade", id: "b", label: "" },
+  { ...on, kind: "decided", id: "s", item: "Red coat" },
+  { ...on, kind: "decided", id: "s", item: "" },
   { ...on, kind: "checkIn" },
   { ...on, kind: "roomBetter", roomId: "k", use: 3 },
-  { ...on, kind: "steps", item: "exits", steps: safetyWords.items.exits.fixes },
+  { ...on, kind: "roomRated", roomId: "k" },
+  { ...on, kind: "roomStep", roomId: "k", step: "Clear the table. One corner is enough." },
+  ...safetyWords.items.exits.fixes.map((step): DayNote => ({
+    ...on,
+    kind: "step",
+    item: "exits",
+    step,
+  })),
   { ...on, kind: "right", item: "stove" },
-  { ...on, kind: "letter", from: "court", steps: ["clerk", "someone"] },
+  { ...on, kind: "letterCame", from: "court" },
+  { ...on, kind: "letterStep", from: "court", step: "clerk" },
+  { ...on, kind: "letterStep", from: "court", step: "someone" },
+  { ...on, kind: "visit", from: "court" },
+  { ...on, kind: "visit", from: "city" },
   { ...on, kind: "letterSettled", from: "city", passed: true },
 ];
 const all = [
@@ -175,9 +190,10 @@ const all = [
     suggestion(r, "Practice letting go"),
   ),
   [1, 2, 3].map((n) => visitors(["the robin", "the fox", "the owl"].slice(0, n))),
-  [leftThere([], 1), leftThere([], 2), leftThere(["Blue lamp"], 1), arrived(["Jacket", "Rug"])],
-  notes.flatMap((n) => note(n, "Kitchen")),
+  [leftThere([], 1), leftThere([], 2), leftThere(["Blue lamp"], 1)],
+  notes.flatMap((n) => [note(n, "Kitchen"), note(n)]),
   [0, 1, 10, 25].flatMap((n) => [sorted(n, ""), sorted(n, "the yarn basket")]),
+  [started(""), started("the yarn basket")],
   { ...page, felt: page.felt(["Tired", "Proud"]) },
 ].flatMap(words);
 
@@ -214,19 +230,28 @@ test("what they left is said by its name, when it has one", () => {
 });
 
 test("what else there was on a day is a line each, by its name", () => {
-  expect(notes.flatMap((n) => note(n, "Kitchen"))).toEqual([
+  expect(notes.map((n) => note(n, "Kitchen"))).toEqual([
     "You wrote down a memory: “Mom’s pan”",
     "You decided to wait.",
     "You decided to wait with “Bandsaw”.",
+    "You went on a practice trip.",
     "You looked into a Maybe box: “Hall box”",
+    "You made a Maybe box",
+    "You decided about “Red coat”.",
+    "You decided about one thing.",
     "You did your monthly check.",
     "“Kitchen” works better than before.",
+    "You looked at how well you can use “Kitchen”.",
+    "A step for “Kitchen”: “Clear the table.”",
     "A step for your safety: “Open your front door.”",
     "A step for your safety: “Clear the floor in front of your front door, as wide as the door.”",
     "A step for your safety: “Pick a second way out, a door or a window.”",
     "You put this right: the stove.",
+    "You started on the letter about your home.",
     "For the letter: “Call the court clerk.”",
     "For the letter: “Ask someone to go with you.”",
+    "It was the day of your court date.",
+    "It was the day of the inspection.",
     "The inspection passed.",
   ]);
 });
@@ -240,6 +265,11 @@ test("a sort says how long it was, and what it was of when they named it", () =>
   expect(sorted(10, "the yarn basket")).toBe("You sorted for ten minutes: “the yarn basket”");
   expect(sorted(1, "")).toBe("You sorted for a minute");
   expect(sorted(0, "a shelf")).toBe("You sorted: “a shelf”");
+  // Stopped before anything was put anywhere.
+  expect([started("the chair"), started("")]).toEqual([
+    "You started on “the chair”.",
+    "You started on a small area.",
+  ]);
 });
 
 test("feelings read as a sentence", () => {

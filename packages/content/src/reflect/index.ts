@@ -75,7 +75,9 @@ export const reflect = {
       left: "You left it there",
       waiting: "Still waiting",
     },
-    /** Something they bought before. It came in on that day, so it isn't counted again. */
+    /** Something from an online store, on the evening they bought it. */
+    ordered: "Ordered",
+    /** On the day it is there. */
     arrived: {
       add: (what: string, when: When) => `${what}: it came ${onDay(when)}`,
       came: (when: When) => `It came ${onDay(when)}`,

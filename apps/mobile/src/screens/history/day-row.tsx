@@ -14,7 +14,7 @@ import { Facts, factsHeard, inList } from "./facts";
 import type { DayFacts } from "./facts";
 
 type Rating = Reflection["dayRating"];
-const NONE: DayFacts = { cameIn: [], wentOut: [], lines: [] };
+const NONE: DayFacts = { cameIn: [], ordered: [], wentOut: [], lines: [] };
 const weatherOf = (rating: Rating | undefined) => (rating ? reflect.day.ratings[rating] : null);
 
 /**

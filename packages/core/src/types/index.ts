@@ -421,7 +421,7 @@ export interface Reflection extends Stamped {
   sortIds: Id[];
   /** Whatever was to leave and has been on the "went out" list once, also when it was taken off. */
   boxIds?: Id[];
-  /** Things they had bought before, and that came on this day. They came in when they were bought. */
+  /** What they had bought in an online store, and that came on this day. It came in on this one. */
   arrived?: Arrived[];
   urgesRidden: number;
   feelings: Feeling[];
@@ -436,6 +436,8 @@ export interface Reflection extends Stamped {
   thoughtShown?: string;
   /** A thing was taken out of the closed day, so its page doesn't claim that nothing came or went. */
   thingsTakenOut?: boolean;
+  /** Lines about sorting, and about what else there was, that were taken out of the closed day. */
+  linesOut?: string[];
   /** What they wanted to remember about the day: a note, about anything at all. Optional. */
   learned: string;
   /** 1 hard … 5 good. */

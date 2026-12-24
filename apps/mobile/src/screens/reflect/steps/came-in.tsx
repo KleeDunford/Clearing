@@ -1,6 +1,6 @@
 import { kitWords } from "@clearing/content/kit";
 import { reflect } from "@clearing/content/reflect";
-import { leftThere, makeId, mayHaveArrived, stillWaiting } from "@clearing/core";
+import { isOrdered, leftThere, makeId, mayHaveArrived, stillWaiting } from "@clearing/core";
 import type { CameIn, ReflectionDraft } from "@clearing/core";
 import { randomUUID } from "expo-crypto";
 import { say } from "@/components";
@@ -47,6 +47,7 @@ export function CameInStep({ draft, edit }: LookBack) {
         pauseId: null,
       })}
       source={(thing) => (thing.pauseId ? words.fromEarlier : null)}
+      known={(thing) => (isOrdered(data, thing) ? words.ordered : null)}
       offers={mayHaveArrived(data, draft).map((it) => {
         const label = words.arrived.add(onLine(it.what), when);
         return {

@@ -6,12 +6,15 @@ import {
   dayToRead,
   deleteReflection,
   dropDraft,
+  lineKey,
+  notesOn,
   pilesSaid,
   saysQuiet,
+  saysSort,
   sortsOn,
   undoChanges,
 } from "@clearing/core";
-import type { Data, DateKey, Reflection, SortSession, WentOut } from "@clearing/core";
+import type { Data, DateKey, OwnLine, Reflection, SortSession, WentOut } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -19,11 +22,11 @@ import { Button, Confirm, Notice, scaleOf, Screen, T, useSay, Written } from "@/
 import { Ruled, Weather } from "@/components/art";
 import { commit, store, useData, useToday } from "@/data";
 import {
-  arrivedLine,
   feltLine,
+  inAndOrdered,
   leftLine,
   Margin,
-  noteLines,
+  noteLine,
   onLine,
   quietLine,
   sortedLine,
@@ -67,7 +70,11 @@ export function DayPage({
   const sortNotes = sorts.some((s) => s.hardest || s.easier);
   const wrote = !!(day.learned || day.reframe || sortNotes);
   const lines =
-    wrote || !saysQuiet(day) || day.urgesRidden > 0 || day.feelings.length + day.beliefs.length > 0;
+    wrote ||
+    !!(day.cameIn.length || day.wentOut.length || day.arrived?.length) ||
+    !!(day.urgesRidden || day.feelings.length || day.beliefs.length) ||
+    notesOn(data, day).length > 0 ||
+    sorts.some((sort) => saysSort(day, sort));
   const remove = () => {
     setRemoving(false);
     noteRemoved(date);
@@ -167,8 +174,20 @@ function Page({ day, sorts }: { day: Reflection; sorts: SortSession[] }) {
   const kept = !learned && reframe && day.keepThought;
   const left = leftLine(data, day);
   const felt = feltLine(day);
-  const notes = noteLines(data, day);
-  const some = learned || reframe || left || felt || notes.length || sorts.length;
+  const notes = notesOn(data, day);
+  const { cameIn, ordered, arrived } = inAndOrdered(data, day);
+  const inLine = (label: string, lines: { line: OwnLine; what: string; how?: string | null }[]) =>
+    lines.length ? (
+      <Margin label={label} wide={ordered.length > 0}>
+        {lines.map(({ line, what, how }) => (
+          <Own key={lineKey(line)} line={line} said={what}>
+            <Thing what={what} how={how} />
+          </Own>
+        ))}
+      </Margin>
+    ) : null;
+  const sorted = sorts.some((s) => saysSort(day, s) || s.hardest || s.easier);
+  const some = learned || reframe || left || felt || notes.length || sorted;
   const plain = some ? "" : quietLine(data, day);
   const thought = (at: number) => ({ in: "reframe", at }) as const;
   return (
@@ -188,17 +207,27 @@ function Page({ day, sorts }: { day: Reflection; sorts: SortSession[] }) {
       {plain || left || felt || notes.length || day.beliefs.length || !saysQuiet(day) ? (
         <View style={styles.facts}>
           {plain ? <T>{plain}</T> : null}
-          {day.cameIn.length ? (
-            <Margin label={history.cameIn}>
-              {day.cameIn.map((t) => (
-                <Own key={t.id} line={{ in: "cameIn", id: t.id }} said={onLine(t.what)}>
-                  <Thing what={onLine(t.what)} how={t.route && reflect.cameIn.routeSaid[t.route]} />
-                </Own>
-              ))}
-            </Margin>
-          ) : null}
+          {inLine(history.cameIn, [
+            ...cameIn.map(({ id, what, route }) => ({
+              line: { in: "cameIn", id } as const,
+              what: onLine(what),
+              how: route && reflect.cameIn.routeSaid[route],
+            })),
+            ...arrived.map(({ id, what }) => ({
+              line: { in: "arrived", id } as const,
+              what: onLine(what),
+              how: history.orderedBefore,
+            })),
+          ])}
+          {inLine(
+            history.ordered,
+            ordered.map(({ id, what }) => ({
+              line: { in: "cameIn", id } as const,
+              what: onLine(what),
+            })),
+          )}
           {day.wentOut.length ? (
-            <Margin label={history.wentOut}>
+            <Margin label={history.wentOut} wide={ordered.length > 0}>
               {day.wentOut.map((t) => {
                 const what = onLine(wentOutName(data, t));
                 return (
@@ -213,14 +242,14 @@ function Page({ day, sorts }: { day: Reflection; sorts: SortSession[] }) {
               })}
             </Margin>
           ) : null}
-          {day.arrived?.map((it) => (
-            <Own key={it.id} line={{ in: "arrived", id: it.id }} said={onLine(it.what)}>
-              <T>{arrivedLine({ ...day, arrived: [it] })}</T>
-            </Own>
-          ))}
-          {notes.map((line) => (
-            <T key={line}>{line}</T>
-          ))}
+          {notes.map((note) => {
+            const said = noteLine(data, note);
+            return (
+              <Own key={note.key} line={{ in: "note", id: note.key }} said={said}>
+                <T>{said}</T>
+              </Own>
+            );
+          })}
           {left ? (
             <Own line={{ in: "leftThere" }} said={left}>
               <T>{left}</T>
@@ -244,12 +273,15 @@ function Page({ day, sorts }: { day: Reflection; sorts: SortSession[] }) {
         </View>
       ) : null}
       {sorts.map((s) => {
-        // "Out: Some things from …" says it already, for a pile that left the same day.
-        const said = !day.wentOut.some((t) => t.sortId === s.id);
+        const said = saysSort(day, s);
         if (!said && !s.hardest && !s.easier) return null;
         return (
           <View key={s.id} style={styles.facts}>
-            {said ? <T>{sortedLine(s)}</T> : null}
+            {said ? (
+              <Own line={{ in: "sorted", id: s.id }} said={sortedLine(s)}>
+                <T>{sortedLine(s)}</T>
+              </Own>
+            ) : null}
             {(["hardest", "easier"] as const).map((which) =>
               s[which] ? (
                 <View key={which}>
@@ -304,7 +336,7 @@ const Label = ({ children }: { children: string }) => (
 );
 
 /** "Some things from “the laundry basket”, to the trash. You kept some too." */
-function Thing({ what, how, also }: { what: string; how: string | null; also?: string }) {
+function Thing({ what, how, also }: { what: string; how?: string | null; also?: string }) {
   return (
     <T>
       {what}

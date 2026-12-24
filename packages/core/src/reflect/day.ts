@@ -38,6 +38,7 @@ import type {
 import { closingFor } from "./after";
 import { joinDay } from "./join";
 import type { ReflectionDraft } from "./join";
+import { isOnlineBuy } from "./ordered";
 
 /** In the order they come. */
 const LONG = ["cameIn", "wentOut", "day", "felt", "thought"] as const;
@@ -351,8 +352,8 @@ const ORDERED_WITHIN_DAYS = 30;
 const ARRIVALS = 3;
 
 /**
- * What they bought in an online store and may have found at the door that day: it came in when they
- * bought it, so it isn't written down as coming in twice. The latest first, and three at most.
+ * What they bought in an online store and may have found at the door that day. The latest first, and
+ * three at most.
  */
 export function mayHaveArrived(data: Data, day: ReflectionDraft): Arrived[] {
   const there = new Set(
@@ -361,7 +362,7 @@ export function mayHaveArrived(data: Data, day: ReflectionDraft): Arrived[] {
   return list(data, "pauses")
     .filter((p) => {
       if (p.outcome !== "took" && p.waitResult !== "took") return false;
-      if (p.place !== "online" || p.placeSkipped || p.practiceTrip || there.has(p.id)) return false;
+      if (!isOnlineBuy(p) || there.has(p.id)) return false;
       // They have said where it is by now.
       if (p.endedUp && p.endedUp !== "skipped") return false;
       const days = daysBetween(endedOn(p)!, day.id);
@@ -544,6 +545,20 @@ export function undoChanges(data: Data, date: DateKey, before: Data, now: Ms): C
   return changes;
 }
 
-/** The sorting they did on a day, for its page. The one small thing of a first try is on its list. */
+/** The sorting they did on a day, for its page. One thing they decided about by itself is a note. */
 export const sortsOn = (data: Data, date: DateKey): SortSession[] =>
   list(data, "sorts").filter((s) => s.journalDate === date && !s.firstTry);
+
+/**
+ * Whether the day has a line for a sort. "Out: Some things from …" says it already, for a pile that
+ * left the same day, and they can have taken the line out.
+ */
+export const saysSort = (
+  { wentOut, linesOut = [] }: Pick<Reflection, "wentOut" | "linesOut">,
+  { id }: SortSession,
+): boolean => !linesOut.includes(sortKey(id)) && !wentOut.some((w) => w.sortId === id);
+export const sortKey = (id: Id) => SORT + id;
+
+/** They stopped before anything was put anywhere, so it isn't said that they sorted. */
+export const onlyStarted = ({ piles, counts, actualSeconds, leaveAlone }: SortSession): boolean =>
+  !piles?.length && !counts && (leaveAlone === "tooMuch" || actualSeconds < 60);

@@ -17,13 +17,25 @@ import type {
   SortSession,
 } from "../types";
 import { closingFor } from "./after";
-import { answerWithLines, asAnswered, daysToRead, dayToRead, saysQuiet, sortsOn } from "./day";
+import {
+  answerWithLines,
+  asAnswered,
+  daysToRead,
+  dayToRead,
+  saysQuiet,
+  saysSort,
+  sortKey,
+  sortsOn,
+} from "./day";
 import { notesOn } from "./notes";
 
 /* ------------------------------------------------------ what they left where it was */
 
 export interface LeftThere {
-  /** Those the app knows about: they said so under "Something is tempting me". */
+  /**
+   * Those the app knows about: they said so under "Something is tempting me". A practice trip on
+   * which nothing caught their eye is a line of its own: see `notesOn`.
+   */
   known: PauseRecord[];
   /** Those they only counted, in the look-back. */
   others: number;
@@ -39,7 +51,8 @@ export function leftThere(
     .filter((p) => p.outcome === "left" || p.waitResult === "left")
     // Taken off the count again: then it isn't said.
     .slice(0, urgesRidden);
-  return { known, others: urgesRidden - known.length };
+  const others = urgesRidden - known.length;
+  return { known: known.filter((p) => !p.practiceTrip || p.item.trim()), others };
 }
 
 /** Things they put off deciding about on that day, and still haven't decided. */
@@ -54,7 +67,7 @@ export const stillWaiting = (data: Data, date: DateKey): PauseRecord[] =>
 export const isPlainDay = (data: Data, day: Reflection): boolean =>
   closingFor(day) === "quiet" &&
   saysQuiet(day) &&
-  !sortsOn(data, day.id).length &&
+  !sortsOn(data, day.id).some((sort) => saysSort(day, sort)) &&
   !notesOn(data, day).length;
 
 /**
@@ -167,9 +180,16 @@ function changeNotes(data: Data, id: Id, notes: SortNotes): Change[] {
 export type OwnLine =
   | { in: "learned" | "reframe"; at: number }
   | { in: "hardest" | "easier"; id: Id; at: number }
-  | { in: "cameIn" | "wentOut" | "arrived"; id: Id }
+  | { in: "cameIn" | "wentOut" | "arrived" | "sorted"; id: Id }
+  /** What else there was on the day, by the key of the line. */
+  | { in: "note"; id: string }
   | { in: "belief"; belief: Belief }
   | { in: "leftThere" | "feelings" };
+
+/** Without one of these, the day isn't one on which nothing happened. */
+const THINGS: readonly OwnLine["in"][] = [
+  ...(["cameIn", "wentOut", "arrived", "leftThere", "sorted", "note"] as const),
+];
 
 /** One name for a line, to tell it from every other on the same day. */
 export const lineKey = (line: OwnLine): string =>
@@ -229,8 +249,15 @@ export function takeOutLines(
       .join("")
       .trim();
   const reframe = rest(before.reframe, (at) => ({ in: "reframe", at }));
-  const things = lines.some((l) => ["cameIn", "wentOut", "arrived", "leftThere"].includes(l.in));
-  const { keepThought: _, question: _q, arrived: _a, thingsTakenOut: _t, ...stays } = live;
+  const things = lines.some((l) => THINGS.includes(l.in));
+  const linesOut = [
+    ...(before.linesOut ?? []),
+    ...lines.flatMap((l) => (l.in === "sorted" ? sortKey(l.id) : l.in === "note" ? l.id : [])),
+  ];
+  const stays = { ...live };
+  // Each of these is said again below, when the day still has it.
+  for (const said of ["keepThought", "question", "arrived", "thingsTakenOut", "linesOut"] as const)
+    delete stays[said];
   const arrived = (before.arrived ?? []).filter(({ id }) => !out({ in: "arrived", id }));
   const wentOut = before.wentOut.filter(({ id }) => !out({ in: "wentOut", id }));
   const was = dayToRead(data, live.id)!.wentOut;
@@ -252,6 +279,7 @@ export function takeOutLines(
     feelings: out({ in: "feelings" }) ? [] : before.feelings,
     beliefs: before.beliefs.filter((belief) => !out({ in: "belief", belief })),
     ...(things || before.thingsTakenOut ? { thingsTakenOut: true } : null),
+    ...(linesOut.length ? { linesOut } : null),
     updatedAt: now,
   };
   return [

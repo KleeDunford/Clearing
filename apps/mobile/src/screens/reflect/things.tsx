@@ -24,6 +24,8 @@ export interface ThingsProps<Thing extends { id: string; what: string }, Way ext
   nameOf?: (thing: Thing) => string;
   /** Where a line came from, when the app filled it in. */
   source: (thing: Thing) => string | null;
+  /** Said of a line in place of its way and where it came from, which nobody is asked about then. */
+  known?: (thing: Thing) => string | null;
   /** Things the app can name, to add with one press. They stand before the ways. */
   offers?: readonly Extra[];
   /** One more thing to add, that nothing more is asked about. It stands after them. */
@@ -51,6 +53,7 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
   noMore,
   nameOf = (thing) => thing.what.trim(),
   source,
+  known = () => null,
   offers = [],
   also,
   more = [],
@@ -90,7 +93,7 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
         onWhat={(what) => change({ ...thing, what })}
         ways={options}
         way={wayOf(thing)}
-        askWay={!noMore || wayOf(thing) !== noMore}
+        askWay={!known(thing) && (!noMore || wayOf(thing) !== noMore)}
         onWay={(way) => change(withWay(thing, way))}
         onDone={() => setOpenId(null)}
         onRemove={() => remove(thing)}
@@ -99,7 +102,7 @@ export function Things<Thing extends { id: string; what: string }, Way extends s
       <ThingLine
         key={thing.id}
         what={onLine(nameOf(thing))}
-        how={[waySaid(thing), source(thing)].filter(Boolean).join(", ")}
+        how={known(thing) ?? [waySaid(thing), source(thing)].filter(Boolean).join(", ")}
         onOpen={() => setOpenId(thing.id)}
         onRemove={() => remove(thing)}
       />

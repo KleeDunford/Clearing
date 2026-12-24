@@ -268,6 +268,7 @@ const daySays: Fields<ReflectionDraft> = {
   keepThought: optional(flag),
   thoughtShown: optional(text),
   thingsTakenOut: optional(flag),
+  linesOut: optional(list(text)),
   learned: text,
   dayRating: maybe(between(1, 5)),
 };

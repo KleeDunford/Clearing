@@ -1,6 +1,6 @@
 import { history } from "@clearing/content/history";
 import { reflect } from "@clearing/content/reflect";
-import { formatDate, isQuiet, lineInTurn } from "@clearing/core";
+import { formatDate, isQuiet, lineInTurn, somethingCameIn } from "@clearing/core";
 import type { Data, DateKey, ReflectStep } from "@clearing/core";
 import type { ComponentType } from "react";
 import { Button, Flow, LeftHere } from "@/components";
@@ -74,7 +74,7 @@ export function WriteLookBack({
       : book.finish;
     return {
       ...headOf(book, when),
-      ...buttonsOf(book, when, onlyLeft, finish),
+      ...buttonsOf(book, when, { onlyLeft, cameIn: somethingCameIn(data, book.draft) }, finish),
       bar: !book.onePage,
       onBack: book.back,
       onClose: leave,
@@ -120,7 +120,7 @@ function headOf(
 function buttonsOf(
   book: LookBack,
   when: When,
-  onlyLeft: boolean,
+  { onlyLeft, cameIn }: { onlyLeft: boolean; cameIn: boolean },
   finish: () => void,
 ): Pick<FlowProps, "next" | "footer" | "skip"> {
   const { step, draft, next, saved } = book;
@@ -150,7 +150,7 @@ function buttonsOf(
       skip: { label: reflect.brief.more(when), onPress: next },
     };
   const nothing =
-    step === "cameIn" && !draft.cameIn.length && !draft.arrived?.length
+    step === "cameIn" && !cameIn
       ? reflect.cameIn.nothing
       : step === "wentOut" && !draft.wentOut.length
         ? reflect.wentOut.nothing

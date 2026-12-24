@@ -7,6 +7,7 @@
  * turns, and each has a list of its own that it goes round, so it is never the same twice in a row.
  */
 import { list, profileOf } from "../data";
+import { somethingCameIn } from "../reflect/ordered";
 import { addDays, dayNumber, weekdayOf } from "../time";
 import type { Data, DateKey } from "../types";
 import type { Lesson } from ".";
@@ -39,7 +40,7 @@ function momentsIn(data: Data, from: DateKey, to: DateKey): Set<LessonMoment> {
   const days = Object.keys(data.reflections).filter((date) => within({ date }));
   const moments = new Set<LessonMoment>();
   if (list(data, "pauses").some((p) => !p.practiceTrip && on(p))) moments.add("tempted");
-  if (days.some((date) => data.reflections[date]!.cameIn.length)) moments.add("cameIn");
+  if (days.some((date) => somethingCameIn(data, data.reflections[date]!))) moments.add("cameIn");
   if (list(data, "sorts").some((s) => !s.firstTry && on(s))) moments.add("sorted");
   if (!moments.size && !days.length) moments.add("away");
   return moments;

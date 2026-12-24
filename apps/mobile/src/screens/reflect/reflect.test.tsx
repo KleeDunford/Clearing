@@ -193,11 +193,30 @@ test("what was ordered can arrive, and what waits to leave can go, each with one
   await press("Continue");
   await press("Jars and lids");
   await press("Save and stop here");
-  // It came in on the day they bought it, and not twice.
+  // It comes in on this day, and not on the one they bought it.
   expect(saved()).toMatchObject({ cameIn: [], arrived: [{ id: "jacket", what: "jacket" }] });
   expect(store.getData().sorts.jars!.letGoPlan).toMatchObject({ done: true, leftOn: today });
-  screen.getByText("What you ordered came: “jacket”.");
+  screen.getByText("Jacket");
   screen.getByText("Jars and lids");
+});
+
+test("on the evening it was bought it is ordered, and nobody asks how it came in", async () => {
+  await jarsAndJacket();
+  const { jacket } = store.getData().pauses;
+  await store.commit([put("pauses", { ...jacket!, journalDate: today })]);
+  await render(<ReflectScreen date="today" />);
+  screen.getByText("Ordered");
+  await press("Jacket. Ordered");
+  expect(screen.queryByText("How did it come in?")).toBeNull();
+  await press("Take off the list: jacket");
+  expect(screen.queryByText("Ordered")).toBeNull();
+  await fireEvent.press(screen.getByText("Put it back"));
+  // Something was ordered, and nothing came in.
+  await press("Nothing came in");
+  await press("Save and stop here");
+  screen.getByText("Ordered");
+  screen.getByText("Jacket");
+  expect(screen.queryByText("In")).toBeNull();
 });
 
 test("with a letter it is one page: what they did, what goes out, and what is next", async () => {
