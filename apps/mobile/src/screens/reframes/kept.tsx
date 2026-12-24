@@ -1,15 +1,18 @@
 import { notebookWords } from "@clearing/content/notebook";
+import { onDay } from "@clearing/content/pause";
 import { reframeWords } from "@clearing/content/reframes";
+import { wayLabels } from "@clearing/content/sort";
 import { addMemory, makeId } from "@clearing/core";
 import type { MemoryInput } from "@clearing/core";
 import { randomUUID } from "expo-crypto";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Button, Field, Groups, LeftHere, Screen, T, Taped, Written } from "@/components";
 import { Spot } from "@/components/art";
-import { store } from "@/data";
+import { store, useToday } from "@/data";
 import type { PageDraft } from "@/data";
 import { now } from "@/services/clock";
 import { space, useDrawing } from "@/theme";
+import type { WhereItGoes } from "./goes";
 
 /** One sentence about a thing, on its way to the notebook. */
 export type Sentence = Pick<MemoryInput, "item" | "sentence">;
@@ -17,19 +20,23 @@ export const NO_SENTENCE: Sentence = { item: "", sentence: "" };
 
 /** They keep it. That is an ending like any other, and it says what the thing needs next. */
 export function Kept({
+  notMine,
   onBack,
   onWrite,
   onDone,
 }: {
+  /** It is somebody else's: it stays until they say. */
+  notMine: boolean;
   onBack: () => void;
   onWrite: () => void;
   onDone: () => void;
 }) {
   const words = reframeWords.kept;
+  const { title, place } = notMine ? words.forNow : words;
   const { spot } = useDrawing();
   return (
     <Screen
-      title={words.title}
+      title={title}
       back={onBack}
       footer={
         <>
@@ -39,8 +46,37 @@ export function Kept({
       }
     >
       <Spot name="shelf" size={spot} trim />
-      <T>{words.body}</T>
-      <T>{words.place}</T>
+      <T>{place}</T>
+    </Screen>
+  );
+}
+
+/** It leaves: on which day, how, and where to find it until then. */
+export function Leaves({
+  value: { item, plan },
+  onBack,
+  onDone,
+}: {
+  value: WhereItGoes;
+  onBack: () => void;
+  onDone: () => void;
+}) {
+  const words = reframeWords.leaves;
+  const { spot } = useDrawing();
+  const today = useToday();
+  const name = item.trim();
+  return (
+    <Screen
+      title={words.title(onDay(plan.when, today))}
+      back={onBack}
+      footer={<Button label={words.done} onPress={onDone} />}
+    >
+      <Spot name="bundle" size={spot} trim />
+      <View>
+        {name ? <T as="strong">{name}</T> : null}
+        {plan.way ? <T>{wayLabels[plan.way].label}</T> : null}
+      </View>
+      <T>{words.where}</T>
     </Screen>
   );
 }

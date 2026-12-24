@@ -23,7 +23,7 @@ import { ThenNow } from "./charts/then-now";
 
 /** What a marked thought says. Undefined for one of their own that they have deleted since. */
 const thought = (data: Data, id: Id) =>
-  data.ownWords[id]?.text ?? REFRAME_CARDS.find((card) => card.id === id)?.title;
+  data.ownWords[id]?.text ?? REFRAME_CARDS.find((card) => card.id === id)?.keep;
 
 /** Whether it can still be said: the thought may be gone. */
 export const canSay = (data: Data, f: Finding) =>

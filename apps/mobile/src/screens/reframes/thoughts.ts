@@ -1,4 +1,10 @@
-import { evidenceLine, hopeWords, REFRAME_CARDS, reframeWords } from "@clearing/content/reframes";
+import {
+  evidenceLine,
+  hopeWords,
+  lineToKeep,
+  REFRAME_CARDS,
+  reframeWords,
+} from "@clearing/content/reframes";
 import {
   hopeOf,
   isForAnyone,
@@ -40,7 +46,7 @@ const HOPE_FITS: readonly Belief[] = ["control", "responsibility", "repair", "de
 const ownThoughts = (data: Data, beliefs: readonly Belief[]): Thought[] =>
   ownWordsFor(data, beliefs)
     .slice(0, MOST_OF_THEIRS)
-    .map(({ id, text }) => ({ kind: "own", id, text }));
+    .map(({ id, text }) => ({ kind: "own", id, text: lineToKeep(text) }));
 
 /**
  * One more thing of theirs: a rule that fits, a fact from their notes, or their hope.
@@ -56,13 +62,14 @@ function alsoTheirs(
   beliefs: readonly Belief[],
 ): Thought[] {
   if (beliefs.includes("memory")) return [];
-  // Something is tempting them: their rule stands over the choice already. Read twice, it nags.
+  // Something is tempting them: their rule and their hope stand over the choice already. Read twice,
+  // they nag.
   const rule = moment === "pause" ? null : ruleFor(data, moment);
   if (rule) return [{ kind: "rule", id: rule.id, text: rule.text }];
   const [fact] = ownEvidence(data, today, moment);
   if (fact) return [{ kind: "evidence", id: "evidence", text: evidenceLine(fact) }];
-  const hope = hopeOf(data);
-  const fits = moment === "pause" || HOPE_FITS.some((b) => beliefs.includes(b));
+  const hope = moment === "pause" ? "" : hopeOf(data);
+  const fits = HOPE_FITS.some((b) => beliefs.includes(b));
   return hope && fits ? [{ kind: "hope", id: "hope", text: hope }] : [];
 }
 

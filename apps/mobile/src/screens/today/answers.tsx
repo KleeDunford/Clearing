@@ -12,6 +12,7 @@ import {
   maybeNotToday,
   maybeRevisitDate,
   notFixedYet,
+  notHereYet,
   putAway,
   resolveWaiting,
   sayWhereItIs,
@@ -23,7 +24,7 @@ import {
   unsayWhereItIs,
   waitLonger,
 } from "@clearing/core";
-import type { Change, Data, Ms, TodayAction } from "@clearing/core";
+import type { Change, Data, EndedUp, Ms, TodayAction } from "@clearing/core";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -159,10 +160,13 @@ function answersTo(action: Asked, data: Data): Choices {
       return { answers: [answer("left"), answer("kept")], quiet: [answer("tomorrow")] };
     }
     case "waiting": {
-      const { id, mayBeGone } = action;
+      const { id, mayBeGone, online } = action;
       const { waitUntil, waitFrom = null } = data.pauses[id] ?? {};
       const answer = (key: "left" | "took" | "gone" | "notToday", rule: Rule): Answer => ({
-        label: words.waiting[key],
+        label:
+          online && (key === "left" || key === "took")
+            ? words.waiting.online[key]
+            : words.waiting[key],
         said: words.waiting.said[key],
         rule,
         undo: (d, at) =>
@@ -216,14 +220,29 @@ function answersTo(action: Asked, data: Data): Choices {
       return { answers: [needed(false), needed(true)], quiet: [later] };
     }
     case "endedUp": {
-      const answer = (key: "hasPlace" | "notYet" | "leftAgain" | "skipped"): Answer => ({
+      const { pauseId, byMail } = action;
+      const before = data.pauses[pauseId];
+      const undo: Rule = (d, at) => unsayWhereItIs(d, pauseId, at, before);
+      const answer = (key: EndedUp | "skipped"): Answer => ({
         label: key === "skipped" ? words.endedUp.skip : words.endedUp.answers[key],
         said: words.endedUp.said[key],
-        rule: (d, at) => sayWhereItIs(d, action.pauseId, key, at),
-        undo: (d, at) => unsayWhereItIs(d, action.pauseId, at),
+        rule: (d, at) => sayWhereItIs(d, pauseId, key, at),
+        undo,
       });
+      const notHere: Answer = {
+        label: words.endedUp.notHere,
+        said: words.endedUp.said.notHere,
+        rule: (d, at) => notHereYet(d, pauseId, at),
+        undo,
+      };
       return {
-        answers: [answer("hasPlace"), answer("notYet"), answer("leftAgain")],
+        answers: [
+          ...(byMail ? [notHere] : []),
+          answer("hasPlace"),
+          answer("notYet"),
+          answer("leftAgain"),
+          answer("sendingBack"),
+        ],
         quiet: [answer("skipped")],
       };
     }

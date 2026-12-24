@@ -1,5 +1,5 @@
 import { pauseWords } from "@clearing/content/pause";
-import { addDays, mayBeGone, waitingAt } from "@clearing/core";
+import { addDays, waitingAt } from "@clearing/core";
 import type { Place, WaitDay as Day, WaitTime } from "@clearing/core";
 import { useState } from "react";
 import { View } from "react-native";
@@ -39,7 +39,7 @@ export function WaitDay({
     { value: "own", label: words.ownDate },
   ];
   return (
-    <Group label={words.waitLabel} help={mayBeGone(place) ? words.mayBeGone : undefined}>
+    <Group label={words.waitLabel}>
       <Chips single label={words.waitLabel} options={options} value={shown} onChange={pick} />
       {picking ? (
         <View ref={month}>

@@ -1,5 +1,6 @@
 import { kitWords } from "@clearing/content/kit";
 import {
+  choiceTitle,
   lengthLabels,
   noNameAt,
   outcomeLabels,
@@ -9,18 +10,23 @@ import {
   waitingWords,
 } from "@clearing/content/pause";
 import { hopeWords } from "@clearing/content/reframes";
+import { today } from "@clearing/content/today";
 import {
   addOwnWords,
+  createMaybeBox,
   draftOf,
-  hopeOf,
   keepDraft,
+  leavingPlanOf,
   list,
   newPauseDraft,
+  ownRules,
   patchMain,
   profileOf,
+  put,
+  saveOneThing,
   savePause,
 } from "@clearing/core";
-import type { PauseDraft } from "@clearing/core";
+import type { PauseDraft, Room } from "@clearing/core";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { AppState } from "react-native";
@@ -91,8 +97,7 @@ it("goes from one question to a saved answer, takes a name after, and lets them 
   await press(words.choice.days.tomorrow);
   await press(words.choice.save);
   screen.getByText("It can wait");
-  // It says what is true: Today has it. This phone's reminder is off.
-  screen.getByText(/on Today when you open Clearing tomorrow\. There’s no alert/);
+  screen.getByText("It comes back tomorrow. You’ll find it under What’s waiting.");
   expect(pauses()).toMatchObject([
     { item: "", outcome: "waiting", waitUntil: "2027-01-06", answers: { whereLive: "no" } },
   ]);
@@ -182,7 +187,7 @@ it("keeps their place when the screen goes away, through a quick one in between"
   await press(lengthLabels.trip.label);
   screen.getByText(words.resume.title);
   await press(words.resume.carryOn);
-  screen.getByText(words.questions.title);
+  screen.getByText(words.questions.ask.whereLive);
 });
 
 it("says when a price can’t be read, and takes a comma for the point", async () => {
@@ -198,8 +203,10 @@ it("says when a price can’t be read, and takes a comma for the point", async (
   }
   await fireEvent.changeText(price(), "12,50");
   await press("Continue");
-  screen.getByText(words.questions.title);
+  screen.getByText(words.questions.ask.whereLive);
   await press(words.toChoice);
+  // It stands where they decide, and it is money: one of the questions was about that.
+  screen.getByText("$12.50");
   await choose("left");
   expect(pauses()).toMatchObject([{ price: 12.5 }]);
 });
@@ -216,23 +223,58 @@ it("goes back to the first page from the long way with what they typed, and on a
   expect(screen.getByLabelText(words.item.itemLabel).props.value).toBe("Kettle");
 });
 
-it("leaves a question on the page once it is answered", async () => {
+it("asks one question on a page, about money where it costs any, and never needs an answer", async () => {
+  const { ask } = words.questions;
   await render(<PauseScreen />);
   await press(lengthLabels.full.label);
+  await press(placeLabels.shop.label);
   await press("Continue");
-  const ask = words.questions.ask;
-  await fireEvent.press(screen.getAllByText("Yes")[0]!);
   screen.getByText(ask.whereLive);
+  await press(words.spot.choices.yes.label);
   screen.getByLabelText(words.spot.spotLabel);
   screen.getByText(ask.replacesLost);
+  await press("Continue");
+  screen.getByText(ask.alreadyHave);
+  expect(screen.queryByText(ask.useSoon)).toBeNull();
+  await press("Continue");
+  screen.getByText(ask.useSoon);
+  await press("No");
+  await press("Continue");
+  screen.getByText(ask.canPay);
+  // One step back, with the answer still there.
+  await fireEvent.press(screen.getByLabelText("Back"));
+  screen.getByText(ask.useSoon);
+  expect(screen.getByRole("radio", { name: "No" })).toBeChecked();
+  await press("Continue");
+  await press("No");
+  await press("Continue");
+  screen.getByText(choiceTitle(null));
+  screen.getByText(words.verdict.reasons.cantPay);
+});
+
+it("asks which room, and shows what they want it for on the page that asks if it helps", async () => {
+  const room = (id: string, name: string, purpose: string) =>
+    put("rooms", { id, createdAt: 1, name, purpose, archived: false } as Room);
+  await commit([room("k", "Kitchen", "Cook at the stove"), room("d", "Den", "Read by the window")]);
+  await render(<PauseScreen />);
+  await answerSpot();
+  await press(lengthLabels.full.label);
+  while (!screen.queryByText(words.questions.ask.whichRoom)) await press("Continue");
+  await press("Den");
+  await press("Continue");
+  screen.getByText(words.questions.ask.helpsGoal);
+  screen.getByText("“Read by the window”");
+  await fireEvent.press(screen.getByLabelText("Back"));
+  await press(words.questions.noRoom);
+  await press("Continue");
+  // Then there is nothing to ask whether it helps with.
+  screen.getByText(outcomeLabels.left.label);
 });
 
 it("stops at the choice once the answers are in, and goes on to the pull only when asked", async () => {
   await render(<PauseScreen />);
   await press(lengthLabels.full.label);
-  await press("Continue");
-  await press("Continue");
-  screen.getByText(words.choice.title);
+  while (!screen.queryByText(words.choice.title)) await press("Continue");
   screen.getByText(outcomeLabels.took.label);
   await press(words.toTalk);
   screen.getByText(words.urge.title);
@@ -241,13 +283,65 @@ it("stops at the choice once the answers are in, and goes on to the pull only wh
   expect(screen.queryByText(words.toTalk)).toBeNull();
 });
 
+it("shows the two glasses side by side where they decide, and only once there are two", async () => {
+  const draft: PauseDraft = {
+    ...newPauseDraft(mockNow, "boots", { length: "full" }),
+    talk: true,
+    urgeBefore: 8,
+    trail: ["item", "choice", "urge", "ride", "urgeAgain"],
+  };
+  const decide = async (urgeAfter: PauseDraft["urgeAfter"]) => {
+    await store.commit(
+      keepDraft(store.getData(), "pause", { ...draft, urgeAfter, item: `${urgeAfter}` }, mockNow),
+    );
+    const shown = await render(<PauseScreen />);
+    await press(words.start.carryOn);
+    await press("Continue");
+    return shown;
+  };
+  const { before, now, eased } = words.urgeAgain;
+  const one = await decide(null);
+  expect(screen.queryByLabelText(`${before}: 8`)).toBeNull();
+  await one.unmount();
+  await decide(3);
+  screen.getByLabelText(`${before}: 8`);
+  screen.getByLabelText(`${now}: 3`);
+  screen.getByText(eased);
+});
+
+it("buys or doesn’t buy what is online, and offers one rule after the second time, once", async () => {
+  const again = async () => {
+    const shown = await render(<PauseScreen />);
+    await press(lengthLabels.full.label);
+    await press(placeLabels.online.label);
+    await press(words.toChoice);
+    screen.getByText("Buy it");
+    expect(screen.queryByText(outcomeLabels.left.label)).toBeNull();
+    await press("Don’t buy it");
+    await press(words.choice.save);
+    screen.getByText("You didn’t buy it");
+    return shown;
+  };
+  const { save, said, rules } = words.ruleOffer;
+  const first = await again();
+  expect(screen.queryByText(save)).toBeNull();
+  await first.unmount();
+  mockNow += 60_000;
+  const second = await again();
+  await press(save);
+  screen.getByText(said);
+  expect(ownRules(store.getData()).map((rule) => rule.text)).toEqual([rules.online]);
+  await second.unmount();
+  mockNow += 60_000;
+  await again();
+  expect(screen.queryByText(save)).toBeNull();
+});
+
 it("asks what could leave when there is no spot, and puts that on the plan", async () => {
   await render(<PauseScreen />);
   await answerSpot();
   await choose("took");
   screen.getByText("It’s coming home");
-  // No praise for the habit here.
-  expect(screen.queryByText(/habit/)).toBeNull();
   await fireEvent.changeText(screen.getByLabelText(words.makeRoom.label), "the old lamp");
   await press(words.makeRoom.plan);
   screen.getByText(words.makeRoom.said);
@@ -276,23 +370,21 @@ it("asks whether it replaces something lost only where there is an empty spot", 
   await press(words.spot.choices.yes.label);
   screen.getByText(words.spot.lost);
   await press("Yes");
-  screen.getByText(words.spot.lostSaid.yes);
+  screen.getByText(words.spot.lostSaid);
   await press("No");
-  screen.getByText(words.spot.lostSaid.no);
+  expect(screen.queryByText(words.spot.lostSaid)).toBeNull();
 });
 
-it("lets them take their hope away where it stands over the choice, and put it back", async () => {
+it("has their hope over the choice once, and only to read", async () => {
   await commit([patchMain(store.getData(), "profile", { why: "Have people over" }, mockNow)]);
   await render(<PauseScreen />);
   await answerSpot();
   screen.getByText("“Have people over”");
-  await press(hopeWords.change);
-  await press(hopeWords.takeAway);
-  expect(hopeOf(store.getData())).toBe("");
-  screen.getByText(hopeWords.gone);
-  await press(hopeWords.putBack);
-  screen.getByText("“Have people over”");
-  expect(hopeOf(store.getData())).toBe("Have people over");
+  expect(screen.queryByText(hopeWords.change)).toBeNull();
+  await press(lengthLabels.full.label);
+  await press(words.toChoice);
+  screen.getByText(outcomeLabels.left.label);
+  expect(screen.queryByText("“Have people over”")).toBeNull();
 });
 
 it("has Today open from then on for somebody who came straight here from a link", async () => {
@@ -309,7 +401,7 @@ it("brings a thing back this evening, not the minute after", async () => {
   await press(outcomeLabels.waiting.label);
   await press(words.choice.days.today);
   await press(words.choice.save);
-  screen.getByText(/on Today when you open Clearing after \d+:00 PM/);
+  screen.getByText(/It comes back today after \d+:00 PM\./);
   await press(placeLabels.curbside.label);
   await screen.unmount();
 
@@ -361,5 +453,40 @@ it("moves a thing up when its day comes while the page is open, and asks about i
   await press("Red kettle");
   await press(waitingWords.gone);
   screen.getByText(waitingWords.done.gone);
+  expect(pauses()).toMatchObject([{ waitResult: "left" }]);
+});
+
+it("has what is leaving and the Maybe boxes on the same page, and another day for what leaves", async () => {
+  const plan = { way: "return", when: "2027-01-06" } as const;
+  const dress = { id: "dress", what: "The dress", goes: "letGo", plan, belief: "paid" } as const;
+  await commit(saveOneThing(store.getData(), dress, mockNow));
+  const box = { id: "box", label: "Cables", where: "", revisitOn: "2027-02-05" };
+  await commit(createMaybeBox(store.getData(), box, mockNow));
+  await render(<WaitingScreen />);
+  screen.getByText(waitingWords.leavingTitle);
+  screen.getByText(waitingWords.boxesTitle);
+  await press("Cables");
+  expect(mockRouter.push).toHaveBeenCalledWith("/maybe/box");
+
+  const planNow = () => leavingPlanOf(store.getData(), { from: "sort", id: "dress" });
+  await press("The dress");
+  await press(waitingWords.longer);
+  await press("In a week");
+  await press(words.choice.save);
+  expect(planNow()?.when).toBe("2027-01-12");
+  screen.getByText(waitingWords.leaving.longer("2027-01-12", "2027-01-05"));
+  await press(waitingWords.undo);
+  expect(planNow()).toMatchObject(plan);
+  await press(today.letGo.left);
+  expect(planNow()).toMatchObject({ done: true, leftOn: "2027-01-05" });
+});
+
+it("has the price beside the thing on the list, and says buy where it is online", async () => {
+  const coat = waitingSince({ item: "Winter coat", price: 89, place: "online" });
+  await commit(savePause(store.getData(), coat, mockNow));
+  mockNow = new Date("2027-01-06T10:00:00").getTime();
+  await render(<WaitingScreen />);
+  screen.getByText("Winter coat, $89");
+  await press(waitingWords.online.left);
   expect(pauses()).toMatchObject([{ waitResult: "left" }]);
 });

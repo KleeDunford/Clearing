@@ -142,7 +142,6 @@ export const reframeWords = {
   evidenceTitle: "What happened before",
   /** In a Sort, after the last thought. */
   noneFit: "None of these fits today, and that’s fine. A Maybe box can hold it until you know.",
-  toMaybe: "Start a Maybe box",
 };
 
 /**

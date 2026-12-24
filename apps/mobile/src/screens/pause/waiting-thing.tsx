@@ -4,6 +4,7 @@ import {
   placeLabels,
   toOptions,
   waitingWords as words,
+  withPrice,
 } from "@clearing/content/pause";
 import {
   mayBeGone,
@@ -65,11 +66,11 @@ export function WaitingRow({
 }: ThingProps & { due: boolean; open: boolean; onToggle: () => void }) {
   const { color } = useTheme();
   const { pause, before, today } = thing;
-  const { item, journalDate, waitFrom, waitUntil } = pause;
+  const { item, journalDate, price, waitFrom, waitUntil } = pause;
   const answered = isAnswered(pause, before);
   const node = useReveal(open);
   const place = placeOf(pause);
-  const name = item || noNameAt(place);
+  const name = withPrice(item || noNameAt(place), price);
   const seen = words.seen(journalDate, item ? place : null, today);
   return (
     <View ref={node} style={[styles.thing, { borderBottomColor: color.line }]}>
@@ -103,6 +104,7 @@ function Deciding({ pause, before, today }: ThingProps) {
   const { id, waitResult, waitUntil, waitFrom, photoId } = pause;
   const place = placeOf(pause);
   const answered = isAnswered(pause, before);
+  const answers = place === "online" ? words.online : words;
   const said = waitResult
     ? words.done[gone && waitResult === "left" ? "gone" : waitResult]
     : words.done.longer(waitUntil ?? today, waitFrom, today);
@@ -137,8 +139,8 @@ function Deciding({ pause, before, today }: ThingProps) {
       <Said pause={pause} />
       {bare ? <Name pause={pause} /> : null}
       <T as="strong">{words.ask}</T>
-      <Button kind="secondary" label={words.left} onPress={() => decide("left")} />
-      <Button kind="secondary" label={words.took} onPress={() => decide("took")} />
+      <Button kind="secondary" label={answers.left} onPress={() => decide("left")} />
+      <Button kind="secondary" label={answers.took} onPress={() => decide("took")} />
       {mayBeGone(place) ? (
         <Button kind="secondary" label={words.gone} onPress={() => decide("left", true)} />
       ) : null}

@@ -1,19 +1,28 @@
+import { maybeWords } from "@clearing/content/maybe";
 import { waitingWords as words } from "@clearing/content/pause";
-import { waitingList } from "@clearing/core";
-import type { Data, Id, PauseRecord, WaitingThing } from "@clearing/core";
+import { comesUpOn, whatsWaiting } from "@clearing/core";
+import type { Data, Id, Leaving, PauseRecord, WaitingThing } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Button, Empty, List, Screen, Section, Sections } from "@/components";
+import { Empty, Line, Lines, List, Screen, Section, Sections } from "@/components";
 import { useData, useNow, useToday } from "@/data";
+import { LeavingRow } from "./leaving";
 import { isAnswered, WaitingRow } from "./waiting-thing";
 
-/** /pause/waiting. The things they gave some time. The ones whose day has come are first. */
+/**
+ * /pause/waiting. What's waiting: the things they gave some time, the ones whose day has come first,
+ * then what is to leave the house, and the Maybe boxes. Each has its day, and can be answered here or
+ * given another one.
+ */
 export function WaitingScreen() {
   const router = useRouter();
   const data = useData();
   const [now, today] = [useNow(), useToday()];
-  const shown = useShown(data, waitingList(data, now));
+  const all = whatsWaiting(data, now);
+  const shown = useShown(data, all.toDecide);
+  const leaving = useLeaving(all.leaving);
   const [open, setOpen] = useState<Id | null>(() => shown.find((w) => w.due)?.pause.id ?? null);
+  const toggle = (id: Id) => () => setOpen(open === id ? null : id);
 
   const rows = (due: boolean) =>
     shown.flatMap((w) => {
@@ -28,36 +37,71 @@ export function WaitingScreen() {
           due={due}
           today={today}
           open={open === id}
-          onToggle={() => setOpen(open === id ? null : id)}
+          onToggle={toggle(id)}
         />,
       ];
     });
-  const [ready, later] = [rows(true), rows(false)];
+  const lists = [
+    { title: words.dueTitle, rows: rows(true) },
+    { title: words.laterTitle, rows: rows(false) },
+    {
+      title: words.leavingTitle,
+      rows: leaving.map((it) => (
+        <LeavingRow
+          key={keyOf(it)}
+          leaving={it}
+          today={today}
+          open={open === keyOf(it)}
+          onToggle={toggle(keyOf(it))}
+        />
+      )),
+    },
+  ].filter((list) => list.rows.length);
 
-  if (!ready.length && !later.length)
+  if (!lists.length && !all.boxes.length)
     return (
-      <Screen back>
-        <Empty art="priceTag" title={words.empty.title} body={words.empty.body}>
-          <Button label={words.empty.start} onPress={() => router.push("/pause")} />
-        </Empty>
+      <Screen back title={words.title}>
+        <Empty art="priceTag" title={words.empty.title} body={words.empty.body} />
       </Screen>
     );
   return (
-    <Screen title={words.title} lede={words.lede} back>
+    <Screen title={words.title} back>
       <Sections>
-        {ready.length ? (
-          <Section title={words.dueTitle}>
-            <List>{ready}</List>
+        {lists.map((list) => (
+          <Section key={list.title} title={list.title}>
+            <List>{list.rows}</List>
           </Section>
-        ) : null}
-        {later.length ? (
-          <Section title={words.laterTitle}>
-            <List>{later}</List>
+        ))}
+        {all.boxes.length ? (
+          <Section title={words.boxesTitle}>
+            <Lines>
+              {all.boxes.map((box) => (
+                <Line
+                  key={box.id}
+                  title={box.label || maybeWords.noName}
+                  detail={maybeWords.opensOn(comesUpOn(box), today)}
+                  onPress={() => router.push(`/maybe/${box.id}`)}
+                />
+              ))}
+            </Lines>
           </Section>
         ) : null}
       </Sections>
     </Screen>
   );
+}
+
+const keyOf = ({ from, id }: Leaving) => `${from}:${id}`;
+
+/** What was leaving when the page opened stays on it, with what they said. New ones come after. */
+function useLeaving(now: readonly Leaving[]): Leaving[] {
+  const [shown, setShown] = useState<Leaving[]>([...now]);
+  const known = new Set(shown.map(keyOf));
+  const added = now.filter((it) => !known.has(keyOf(it)));
+  if (!added.length) return shown;
+  const all = [...shown, ...added];
+  setShown(all);
+  return all;
 }
 
 /**

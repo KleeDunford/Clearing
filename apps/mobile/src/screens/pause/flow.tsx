@@ -1,4 +1,5 @@
 import {
+  choiceTitle,
   lengthLabels,
   pauseFinishDone,
   pauseStepWords,
@@ -7,6 +8,7 @@ import {
 } from "@clearing/content/pause";
 import {
   canContinuePause,
+  isOnline,
   pauseBack,
   pauseInFull,
   pauseNext,
@@ -16,7 +18,6 @@ import {
   pauseToChoice,
   pauseVerdict,
   priceUnclear,
-  sureOfIt,
 } from "@clearing/core";
 import type { PauseDraft } from "@clearing/core";
 import { useRouter } from "expo-router";
@@ -25,14 +26,14 @@ import type { ReactNode } from "react";
 import { StyleSheet } from "react-native";
 import { Button, Flow, Sheet, T } from "@/components";
 import type { FlowProps } from "@/components";
-import { commit, store, useToday } from "@/data";
+import { commit, store, useData, useToday } from "@/data";
 import { tap } from "@/services/haptics";
 import { deletePhoto } from "@/services/photos";
 import { todayIsOpen, writePause } from "./save";
 import { ChoiceStep } from "./steps/choice";
 import { FinishStep, finishTitle, useNextThing } from "./steps/finish";
 import { ItemStep } from "./steps/item";
-import { QuestionsStep } from "./steps/questions";
+import { QuestionStep } from "./steps/question";
 import { RideStep } from "./steps/ride";
 import { ThoughtsStep } from "./steps/thoughts";
 import { TripStep } from "./steps/trip";
@@ -61,7 +62,7 @@ export function PauseFlow({
   onStart: () => void;
 }) {
   const router = useRouter();
-  const today = useToday();
+  const [data, today] = [useData(), useToday()];
   const [stopping, setStopping] = useState(false);
   /** A photo is on its way in. The buttons onward wait the few seconds it takes. */
   const [adding, setAdding] = useState(false);
@@ -102,10 +103,14 @@ export function PauseFlow({
         return { ...tripWords.trip, body: <TripStep {...at} /> };
       case "item":
         return { ...words.item, body: <ItemStep {...at} onAdding={setAdding} /> };
-      case "questions": {
-        const { title, help } = words.questions;
-        return { title, help, body: <QuestionsStep {...at} /> };
-      }
+      case "whereLive":
+      case "alreadyHave":
+      case "useSoon":
+      case "canPay":
+      case "getLater":
+      case "whichRoom":
+      case "helpsGoal":
+        return { title: words.questions.ask[step], body: <QuestionStep ask={step} {...at} /> };
       case "urge":
         return { ...words.urge, body: <UrgeStep {...at} /> };
       case "reframes":
@@ -119,16 +124,17 @@ export function PauseFlow({
         return { title: words.urgeAgain.title, body: <UrgeAgainStep {...at} /> };
       // The quick way's first question. It has a page of its own: start.tsx.
       case "spot":
-      case "choice": {
-        const verdict = pauseVerdict(draft);
+      case "choice":
         return {
-          title: verdict ? words.verdict.titles[verdict.verdict] : words.choice.title,
+          title:
+            draft.length === "trip"
+              ? words.choice.title
+              : choiceTitle(draft.talk ? null : pauseVerdict(draft), isOnline(data, draft)),
           body: <ChoiceStep {...at} />,
         };
-      }
       case "done":
         return {
-          title: finishTitle(draft, today),
+          title: finishTitle(data, draft, today),
           body: <FinishStep draft={draft} set={set} earned={earned} />,
         };
     }
@@ -182,11 +188,11 @@ export function PauseFlow({
     };
   };
   const { title, help, body } = frame();
-  /** Under the choice: a closer look, and then the pull itself. Never for what they need. */
+  /** Under the choice: a closer look, and then the pull itself, whichever way their answers lean. */
   const further = quick
-    ? { label: lengthLabels.full.label, then: pauseInFull }
-    : draft.length === "full" && !draft.talk && !sureOfIt(draft)
-      ? { label: pauseWords.toTalk, then: pauseTalk }
+    ? { label: lengthLabels.full.label, then: () => pauseInFull(store.getData(), draft) }
+    : draft.length === "full" && !draft.talk
+      ? { label: pauseWords.toTalk, then: () => pauseTalk(draft) }
       : null;
   const progress = pauseProgress(draft);
 
@@ -212,7 +218,7 @@ export function PauseFlow({
           <Button
             kind="quiet"
             label={further.label}
-            onPress={() => onDraft(further.then(draft))}
+            onPress={() => onDraft(further.then())}
             style={styles.further}
           />
         ) : null}

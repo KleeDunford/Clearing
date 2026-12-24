@@ -1,4 +1,5 @@
 import { reflect } from "@clearing/content/reflect";
+import { lineToKeep } from "@clearing/content/reframes";
 import {
   dontShowAgain,
   kindBeforeThought,
@@ -79,7 +80,7 @@ function Kept({ past, date }: { past: PastThought; date: string }) {
       <T as="small" tone="inkSoft">
         {words.past(dateName(past.on, date))}
       </T>
-      <Written>{past.text}</Written>
+      <Written>{lineToKeep(past.text)}</Written>
       <GreyLink
         label={words.notAgain}
         onPress={() => {

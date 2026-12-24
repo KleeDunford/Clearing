@@ -23,7 +23,7 @@ export function Start({
   onBack: () => void;
 }) {
   const options = [
-    ...beliefOptions("home"),
+    ...beliefOptions("stuck"),
     { value: "notSure" as const, ...reframeWords.notSure },
   ];
   return (

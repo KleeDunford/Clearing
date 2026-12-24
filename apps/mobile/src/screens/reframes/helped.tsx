@@ -1,68 +1,63 @@
+import { kitWords } from "@clearing/content/kit";
 import { reframeWords } from "@clearing/content/reframes";
-import type { Belief } from "@clearing/core";
+import type { Belief, ReframeCard } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Field, Screen, T, Taped, useSay, Written } from "@/components";
 import { useDraft } from "@/data";
 import { space } from "@/theme";
-import { keptAlready, wordsToKeep } from "./keep";
-import type { Thought } from "./thoughts";
+import { wordsToKeep } from "./keep";
 
-/** After "This one helps". They choose what happens to the thing, and can keep the thought. */
+/** After "This one helps": the line of that card, to put in the notebook as it is or in their way. */
 export function Helped({
-  thought,
+  card,
   belief,
+  last,
   onBack,
   onDone,
 }: {
-  thought: Thought;
+  card: ReframeCard;
   belief: Belief | null;
+  /** Nothing comes after this page. */
+  last: boolean;
   onBack: () => void;
   onDone: () => void;
 }) {
   const words = reframeWords.helped;
-  const line = thought.kind === "card" ? thought.card.title : thought.text;
-  const [own, setOwn, draft] = useDraft(`reframes:own:${thought.id}`, "");
+  const [own, setOwn, draft] = useDraft(`reframes:own:${card.id}`, "");
   /** What went into the notebook. */
-  const [kept, setKept] = useState(() =>
-    thought.kind === "card" && keptAlready(line) ? line : null,
-  );
+  const [kept, setKept] = useState<string | null>(null);
   useSay(kept === null ? null : reframeWords.saved);
-  // Their own words are in the notebook already, and a fact about them is always at hand.
-  const canKeep = thought.kind === "card" && kept === null;
-  const keep = (text: string) => {
+  const keep = () => {
+    const text = own.trim() || card.keep;
     void draft.save(wordsToKeep(text, belief));
-    setKept(text.trim());
+    setKept(text);
   };
   const done = () => {
     // Words they went to the trouble of writing are kept, whichever button they press.
-    if (canKeep && own.trim()) void draft.save(wordsToKeep(own, belief));
+    if (kept === null && own.trim()) void draft.save(wordsToKeep(own, belief));
     onDone();
   };
   return (
     <Screen
-      title={words.title}
-      lede={words.body}
+      title={kept === null ? words.title : reframeWords.saved}
       back={onBack}
       footer={
         <>
-          {canKeep ? (
-            <Button label={reframeWords.save} onPress={() => keep(own.trim() || line)} />
-          ) : null}
-          <Button kind={canKeep ? "quiet" : "primary"} label={words.done} onPress={done} />
+          {kept === null ? <Button label={reframeWords.save} onPress={keep} /> : null}
+          <Button
+            kind={kept === null ? "quiet" : "primary"}
+            label={last ? reframeWords.kept.done : kitWords.next}
+            onPress={done}
+          />
         </>
       }
     >
       <View style={styles.page}>
         <Taped style={styles.note}>
-          {thought.kind === "evidence" ? (
-            <T as="strong">{line}</T>
-          ) : (
-            <Written>{`“${kept ?? line}”`}</Written>
-          )}
+          <Written>{`“${kept ?? card.keep}”`}</Written>
         </Taped>
-        {kept !== null ? <T tone="brand">{reframeWords.saved}</T> : null}
-        {canKeep ? (
+        {kept === null ? (
           <Field
             label={words.ownLabel}
             help={words.ownHelp}
@@ -71,7 +66,9 @@ export function Helped({
             maxLength={300}
             multiline
           />
-        ) : null}
+        ) : (
+          <T>{words.ownHelp}</T>
+        )}
       </View>
     </Screen>
   );

@@ -49,13 +49,12 @@ export function PauseScreen() {
     setEarned(null);
     setDraft(next);
   };
-  /** What they said about its place comes along when they think it through. */
-  const beginLong = (length: LongPause) =>
-    begin(
-      length === "full" && earned === null
-        ? pauseInFull(draft)
-        : newPauseDraft(now(), randomUUID(), { length }),
-    );
+  /** What they said about its place comes along to the questions. */
+  const beginLong = (length: LongPause) => {
+    if (length === "trip") return begin(newPauseDraft(now(), randomUUID(), { length }));
+    const from = earned === null ? draft : newPauseDraft(now(), randomUUID());
+    begin(pauseInFull(store.getData(), from));
+  };
 
   const view = asked
     ? "resume"

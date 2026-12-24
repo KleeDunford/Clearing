@@ -17,6 +17,8 @@ export const beliefArt: Record<Belief, SpotName> = {
   responsibility: "thread",
   repair: "toolbox",
   deal: "priceTag",
+  paid: "bag",
+  notMine: "bundle",
 };
 
 const cardArt = (card: ReframeCard, about: readonly Belief[]): SpotName =>

@@ -5,22 +5,24 @@ import {
   pauseWords,
   tripWords,
 } from "@clearing/content/pause";
-import { answersOf, canWaitUntil, pauseHelp, pauseVerdict, waitingAt } from "@clearing/core";
+import { canWaitUntil, isOnline, pauseHelp, pauseVerdict, waitingAt } from "@clearing/core";
 import type { PauseHelp, PauseOutcome } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { ChoiceList, Field, Group, T, Taped, useReveal, Written } from "@/components";
+import { Glass } from "@/components/art/glass";
 import { Enter } from "@/components/motion";
-import { store, useNow, useToday } from "@/data";
-import { space } from "@/theme";
+import { store, useData, useNow, useToday } from "@/data";
+import { space, useDrawing } from "@/theme";
 import { HopeNote } from "../../reframes/hope-note";
 import type { StepProps } from "../flow";
 import { Lines } from "../lines";
+import { TheThing } from "../the-thing";
 import { WaitDay } from "../wait-day";
 
 /** What they said, something of theirs, and three answers of the same size, colour and weight. */
 export function ChoiceStep({ draft, set }: StepProps) {
-  const [now, today] = [useNow(), useToday()];
+  const [data, now, today] = [useData(), useNow(), useToday()];
   const words = pauseStepWords(draft.length).choice;
   // Read once: a hope they take away here stays in its place, to be put back.
   const [theirs] = useState(() => pauseHelp(store.getData(), draft, today));
@@ -37,6 +39,8 @@ export function ChoiceStep({ draft, set }: StepProps) {
   };
   return (
     <>
+      {draft.length === "trip" ? null : <TheThing {...draft} />}
+      <TwoGlasses draft={draft} />
       <Answers draft={draft} />
       {theirs.length ? (
         <View style={styles.theirs}>
@@ -47,7 +51,7 @@ export function ChoiceStep({ draft, set }: StepProps) {
       ) : null}
       <ChoiceList
         label={words.label}
-        options={outcomeOptions(draft.length)}
+        options={outcomeOptions(draft.length, isOnline(data, draft))}
         value={draft.outcome}
         onChange={choose}
       />
@@ -82,17 +86,47 @@ export function ChoiceStep({ draft, set }: StepProps) {
   );
 }
 
-/** Everything they answered, also what points the other way. The title says what it adds up to. */
+/**
+ * Under a title that says which way their answers lean, the ones that do. Where they don't, all of
+ * them. Once they have thought a bit longer they have read this.
+ */
 function Answers({ draft }: Pick<StepProps, "draft">) {
-  const verdict = pauseVerdict(draft);
-  if (!verdict) return null;
-  const words = pauseWords.verdict;
-  const said = verdict.reasons.map((r) => words.reasons[r]);
-  const unsure = Object.values(answersOf(draft)).includes("unsure");
+  const weighed = draft.talk ? null : pauseVerdict(draft);
+  if (!weighed?.reasons.length) return null;
+  const { reasons, becauseLabel, reasonsLabel } = pauseWords.verdict;
   return (
-    <Group label={words.reasonsLabel}>
-      <Lines lines={unsure ? [...said, words.unsure] : said} />
+    <Group label={weighed.verdict === "between" ? reasonsLabel : becauseLabel}>
+      <Lines lines={weighed.reasons.map((r) => reasons[r])} />
     </Group>
+  );
+}
+
+/** How strong the pull was, and how strong it is now that they have given it time. */
+function TwoGlasses({ draft }: Pick<StepProps, "draft">) {
+  const { spot } = useDrawing();
+  const { urgeBefore, urgeAfter, trail } = draft;
+  // Only for somebody who has just sat it out: an answer from before they went back stays out of it.
+  if (urgeBefore === null || urgeAfter === null || !trail.includes("urgeAgain")) return null;
+  const { before, now: after, eased } = pauseWords.urgeAgain;
+  const glass = (label: string, level: number, seed: number) => (
+    <View accessible accessibilityLabel={`${label}: ${level}`} style={styles.glass}>
+      <Glass level={level} height={spot} seed={seed} />
+      <T as="small" tone="inkSoft">
+        {label}
+      </T>
+      <T as="heading" accessibilityRole={undefined}>
+        {level}
+      </T>
+    </View>
+  );
+  return (
+    <View style={styles.pull}>
+      <View style={styles.glasses}>
+        {glass(before, urgeBefore, 3)}
+        {glass(after, urgeAfter, 11)}
+      </View>
+      {urgeAfter < urgeBefore ? <T>{eased}</T> : null}
+    </View>
   );
 }
 
@@ -120,6 +154,9 @@ function TheirWords({ help }: { help: PauseHelp }) {
 
 const styles = StyleSheet.create({
   waiting: { gap: space.xl, paddingTop: space.s },
+  pull: { gap: space.m },
+  glasses: { flexDirection: "row", gap: space.xl },
+  glass: { alignItems: "center" },
   theirs: { gap: space.m },
   paper: { padding: space.l, gap: space.xs },
 });

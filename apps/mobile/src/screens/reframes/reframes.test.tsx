@@ -1,7 +1,13 @@
 import { kitWords } from "@clearing/content/kit";
 import { notebookWords } from "@clearing/content/notebook";
-import { beliefLabels, reframeWords } from "@clearing/content/reframes";
-import { addOwnWords, listMemories, ownReframes, patchMain } from "@clearing/core";
+import {
+  beliefLabels,
+  REFRAME_CARDS,
+  reframeWords,
+  twoSidesWords,
+} from "@clearing/content/reframes";
+import { sortWords, wayLabels } from "@clearing/content/sort";
+import { addOwnWords, listMemories, ownReframes, patchMain, stillLeaving } from "@clearing/core";
 import type { Belief, OwnWordsInput } from "@clearing/core";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { store } from "@/data";
@@ -83,17 +89,123 @@ it("puts their own words first, also those saved without a reason, but after “
     expect(first(belief)).toEqual(["You can keep this", mine.text]);
 });
 
-it("has “I’m keeping it” under every thought, whatever makes it hard", async () => {
+it("has what happens to the thing one press away under every thought, also the last", async () => {
   await render(<ReframesScreen />);
   await stuckOn("repair");
-  let pages = 0;
+  let pages = 1;
   while (screen.queryByText(reframeWords.another)) {
-    screen.getByText(reframeWords.keep);
+    screen.getByText(reframeWords.decided);
     pages++;
     await press(reframeWords.another);
   }
   expect(pages).toBeGreaterThan(2);
-  screen.getByText(reframeWords.end.title);
+  await press(reframeWords.decided);
+  screen.getByText(reframeWords.goes.title);
+});
+
+const { goes, leaves } = reframeWords;
+
+it("lets a thing go on a day they pick, and says where to find it", async () => {
+  await render(<ReframesScreen />);
+  await stuckOn("paid");
+  await press(reframeWords.decided);
+  await press(kitWords.next);
+  screen.getByText(goes.missing);
+  await press(goes.choices.letGo.label);
+  await fireEvent.changeText(screen.getByLabelText(goes.itemLabel), "The blue dress");
+  await press(kitWords.next);
+  screen.getByText(sortWords.plan.missing);
+  await press(wayLabels.return.label);
+  await press(kitWords.next);
+  screen.getByText(leaves.title("tomorrow"));
+  screen.getByText(leaves.where);
+  expect(stillLeaving(store.getData())).toMatchObject([
+    { what: "The blue dress", plan: { way: "return", done: false } },
+  ]);
+  // Back, and they keep it after all. It is the same thing, and nothing is leaving.
+  await fireEvent.press(screen.getByLabelText("Back"));
+  await press(goes.choices.keep.label);
+  await press(kitWords.next);
+  screen.getByText(reframeWords.kept.title);
+  expect(stillLeaving(store.getData())).toEqual([]);
+  expect(Object.keys(store.getData().sorts)).toHaveLength(1);
+});
+
+it("saves nothing for “Not now”", async () => {
+  await render(<ReframesScreen />);
+  await stuckOn("responsibility");
+  await press(reframeWords.decided);
+  await press(goes.choices.notNow.label);
+  await press(kitWords.next);
+  expect(mockRouter.back).toHaveBeenCalled();
+  expect(store.getData().sorts).toEqual({});
+});
+
+it("never says that they can keep, or let go, what isn’t theirs", async () => {
+  await render(<ReframesScreen />);
+  await stuckOn("notMine");
+  screen.getByText("Ask them first");
+  while (screen.queryByText(reframeWords.another)) {
+    expect(screen.queryByText("You can keep this")).toBeNull();
+    await press(reframeWords.another);
+  }
+  await press(reframeWords.decided);
+  screen.getByText(goes.notMine.help);
+  expect(screen.queryByText(goes.choices.maybe.label)).toBeNull();
+  await press(goes.notMine.choices.keep.label);
+  await press(kitWords.next);
+  screen.getByText(reframeWords.kept.forNow.title);
+});
+
+it("keeps the line of a card and never its question, and asks only once", async () => {
+  const card = REFRAME_CARDS.find((c) => c.id === "afraid-to-forget")!;
+  const keepIt = async () => {
+    const shown = await render(<ReframesScreen />);
+    await stuckOn("memory");
+    while (!screen.queryByText(card.title)) await press(reframeWords.another);
+    await press(reframeWords.helps);
+    return shown;
+  };
+  const first = await keepIt();
+  await press(reframeWords.save);
+  expect(ownReframes(store.getData()).map((w) => w.text)).toEqual([card.keep]);
+  await first.unmount();
+  await keepIt();
+  screen.getByText(goes.title);
+});
+
+it("has two lined pages that go in the notebook, and loses none of it without", async () => {
+  mockParams = { page: "sides" };
+  const { sides, save, saved, done, missing, kept } = twoSidesWords;
+  const first = await render(<ReframesScreen />);
+  await press(save);
+  screen.getByText(missing);
+  await fireEvent.changeText(screen.getByLabelText(sides.keep.label), "I’d wear it");
+  await press(done);
+  await first.unmount();
+  await render(<ReframesScreen />);
+  expect(screen.getByLabelText(sides.keep.label).props.value).toBe("I’d wear it");
+  await fireEvent.changeText(screen.getByLabelText(sides.letGo.label), "I’d get the shelf back");
+  await press(save);
+  screen.getByText(saved);
+  expect(listMemories(store.getData())).toMatchObject([
+    { item: twoSidesWords.title, sentence: kept("I’d wear it", "I’d get the shelf back") },
+  ]);
+});
+
+it("shows the thoughts for a thing at home, or for one in a store, and never both", async () => {
+  const titles = (moment: "pause" | "sort") =>
+    REFRAME_CARDS.filter((c) => c.moment === moment).map((c) => c.title);
+  const shows = (title: string) => !!screen.queryByText(title);
+  mockParams = { page: "all" };
+  const home = await render(<ReframesScreen />);
+  expect(titles("sort").every(shows)).toBe(true);
+  expect(titles("pause").some(shows)).toBe(false);
+  await home.unmount();
+  mockParams = { from: "pause", page: "all" };
+  await render(<ReframesScreen />);
+  expect(titles("pause").every(shows)).toBe(true);
+  expect(titles("sort").some(shows)).toBe(false);
 });
 
 it("opens on every thought for somebody who comes from “Find more like these”", async () => {
@@ -129,7 +241,9 @@ it("keeps a thought in their own words, and shows it early the next time", async
   await press(reframeWords.save);
   screen.getByText(reframeWords.saved);
   // Done never saves the same words twice.
-  await press(reframeWords.helped.done);
+  await press(kitWords.next);
+  await press(goes.choices.notNow.label);
+  await press(kitWords.next);
   expect(ownReframes(store.getData())).toMatchObject([
     { text: "I still have the day", belief: "memory" },
   ]);
