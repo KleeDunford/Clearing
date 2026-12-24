@@ -145,7 +145,7 @@ test("the end of the look-back says what happened in a line", () => {
     "You’ve looked back on 30 evenings. In the clearing, heather has come up.",
   );
   expect(describeGlade(gladeView(after, journalDateFor(now)))).toBe(
-    "A clearing in the woods. The spring is full. The robin is here. In the clearing: a basket. 4 open spots.",
+    "A clearing in the woods. The spring is full. The robin is here. In the clearing: a basket. Some spots are open.",
   );
   const fed = applyChanges(after, feedBirds(after, now));
   expect(describeGlade(gladeView(fed, journalDateFor(now)))).toContain("Small birds");

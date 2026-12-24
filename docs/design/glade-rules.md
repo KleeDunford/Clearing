@@ -16,7 +16,7 @@ What `packages/core/src/glade` does, and why each number is what it is. The desi
 | Rule | Number | Why |
 |---|---|---|
 | A look-back | 1 seed per journal date, today's or yesterday's | I1, I2 |
-| The first one | 2 extra seeds, once | Enough for the small birds straight away |
+| The first one | 2 extra seeds, once. The robin brought them, and the first evening says so | Enough for the small birds straight away |
 | A day with a Pause or a Sort session in it | 1 seed, however many there were | I4. Whatever the outcome |
 | The tin | holds 20 seeds. A seed past that falls on the ground: flowers come up, at most one patch every 3 days | Nothing piles up (I5), and nothing is taken away |
 | A gift | at 14, 30, 45 and 60 journal days, then every 15 | The next closed path. When all are open, flowers. When all four kinds are in bloom, two more weeks for the one nearest its end |
@@ -44,9 +44,11 @@ What `packages/core/src/glade` does, and why each number is what it is. The desi
 - **Stories wait.** A chapter nobody has opened is told again at the next visit. Someone who comes back to the glade after a month finds one chapter waiting, not thirty. An offer nobody saw was never made.
 - **Nobody leaves because of the person.** The last visitors stay however long the spring is low, and no text says otherwise.
 - **"No, thank you" costs nothing and earns nothing extra**, the same as yes. The visitors are warm about both. With no open spot, the answer is no, or pass something on first.
-- **Passing on works at any time**, to anyone who is there, and always brings a note. There are 72 notes, one for every visitor and thing. The visitor says a word of thanks there and then; the note reads as if written later, once they've had it a while.
+- **Passing on works at any time**, to anyone who is there, and always brings a note. There are 72 notes, one for every visitor and thing. The visitor says a word of thanks there and then, and that a note will come. It comes 7 days later (`NOTE_DAYS`), because it reads as if they've had the thing a while. It is news in the clearing for 14 days, and stays in the notebook.
 - **Odd clocks.** Visits dated in the future are left out until their day comes. Otherwise one evening with the device's clock set ahead would stay "the latest visit" for years, and nobody new would ever appear.
 - **Flowers do nothing** except bloom, and the words say so.
+- **One number of seeds.** Wherever seeds are named, it is all they have now (`seedsNow`), never how many are new. The clearing shows them from the first one, also before anybody has come. (The welcome's small sort pays one without a word, so "3 new" on one page was 4 on the next.)
+- **The seeds page is not a shop.** It lists what can be done now, as sentences. The rest is one line with no number in it.
 
 ## What the simulation shows
 

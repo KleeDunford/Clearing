@@ -190,8 +190,7 @@ export const glade = {
     decline: "No, thank you",
     passOn: "Yes, it’s yours",
     keep: "I’d like to keep it",
-    needsSpot:
-      "Every spot has something in it. You can pass something on first, or say no, thank you. Both are good answers.",
+    needsSpot: "Every spot has something in it already. Either answer is a good one.",
     /** A plain word after each answer, under what the visitor says. */
     accepted: (thingId: string) => `${sentence(thingWords(thingId).the)} is in the clearing now.`,
     declined: "You decided. The clearing stays as it is.",
@@ -248,9 +247,7 @@ export const glade = {
     some: "flowers",
     button: (id: string) => `Plant ${flowerWords(id).name.toLowerCase()}`,
     done: (id: string) =>
-      id === "heather"
-        ? "The heather is in. It’ll be here for about two weeks."
-        : `The ${flowerWords(id).name.toLowerCase()} are in. They’ll be here for about two weeks.`,
+      `The ${flowerWords(id).name.toLowerCase()} ${id === "heather" ? "is" : "are"} in.`,
   },
   birds: {
     title: "Scatter some for the birds",
@@ -259,7 +256,7 @@ export const glade = {
     needs: "",
     some: "the birds",
     button: () => "Scatter the seeds",
-    done: () => "Small birds are here now. They’ll come by for about a week.",
+    done: () => "Small birds are here now.",
   },
   meal: {
     title: "Set out a meal",
@@ -278,7 +275,7 @@ export const glade = {
     needs: "Pick a place first.",
     some: "a path",
     button: (id: string) => `Open the path to ${partWords(id).the}`,
-    done: (id: string) => `There’s a path to ${partWords(id).the} now. It stays open.`,
+    done: (id: string) => `There’s a path to ${partWords(id).the} now.`,
   },
 };
 
@@ -298,7 +295,7 @@ export function describeGlade(view: GladeView): string {
       ? `${sentence(listed(here))} ${here.length === 1 ? "is" : "are"} here.`
       : "Nobody has been by yet.",
     things.length && `In the clearing: ${listed(things)}.`,
-    view.openSpots && `${sentence(count(view.openSpots, "open spot", "open spots"))}.`,
+    view.openSpots && "Some spots are open.",
     flowers.length && `In bloom: ${listed(flowers)}.`,
     view.birds && "Small birds are looking for seeds in the grass.",
     view.meal && `A meal is set out for ${theVisitor(view.meal)}.`,

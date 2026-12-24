@@ -5,6 +5,7 @@ import {
   checkInsOf,
   checkInTrend,
   findings,
+  isEvening,
   list,
   rememberPatterns,
 } from "@clearing/core";
@@ -12,7 +13,7 @@ import type { Data, DateKey } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useEffect, useMemo } from "react";
 import { Button, Columns, Empty, Line, Lines, Screen, Sections } from "@/components";
-import { commit, store, useData, useToday } from "@/data";
+import { commit, store, useData, useNow, useToday } from "@/data";
 import { now } from "@/services/clock";
 import { canSay, FindingRow, keyOf, OpenFinding } from "./finding";
 
@@ -20,6 +21,7 @@ import { canSay, FindingRow, keyOf, OpenFinding } from "./finding";
 export function PatternsScreen() {
   const data = useData();
   const today = useToday();
+  const evening = isEvening(data, useNow());
   const router = useRouter();
   const [first, ...others] = useMemo(
     () => findings(data, today).filter((f) => canSay(data, f)),
@@ -42,7 +44,7 @@ export function PatternsScreen() {
       <Screen title={words.title} back backTo="/notebook">
         <Sections>
           <Empty art="seedling" body={written ? words.even : words.empty}>
-            {!written && (
+            {!written && evening && (
               <Button
                 label={words.lookBack}
                 onPress={() =>
