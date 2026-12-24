@@ -14,9 +14,11 @@ import {
   hasOtherPart,
   hasPlan,
   hasVisitPage,
+  livesTogether,
   lookedAt,
   notesFromVisits,
   saveTheirTown,
+  saveVisitAnswer,
   saveVisitPage,
   sayLiveTogether,
   supporterPlan,
@@ -184,6 +186,18 @@ describe("two people who live together", () => {
     for (const answer of ["yes", "no", "skipped"] as const)
       expect(asksLiveTogether(say(here, answer))).toBe(false);
     expect(asksLiveTogether(say(say(here, "yes"), undefined))).toBe(true);
+  });
+
+  test("only a yes makes it their home too", () => {
+    expect(livesTogether(say(here, "yes"))).toBe(true);
+    for (const answer of ["no", "skipped", undefined] as const)
+      expect(livesTogether(say(here, answer))).toBe(false);
+  });
+
+  test("one answer from a lesson is on the page, and the rest of it stays", () => {
+    const data = say(planned(), "yes");
+    const said = and(data, saveVisitAnswer(data, "forMe", "A swim", NOW));
+    expect(visitPage(said)).toMatchObject({ together: "Breakfast", forMe: "A swim" });
   });
 
   test("their page is about a week: it has no day on it, and is asked about when the week is over", () => {
