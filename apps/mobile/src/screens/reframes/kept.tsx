@@ -2,10 +2,9 @@ import { kitWords } from "@clearing/content/kit";
 import { notebookWords } from "@clearing/content/notebook";
 import { onDay } from "@clearing/content/pause";
 import { reframeWords } from "@clearing/content/reframes";
-import { wayLabels } from "@clearing/content/sort";
-import { addMemory, makeId } from "@clearing/core";
-import type { MemoryInput } from "@clearing/core";
-import { randomUUID } from "expo-crypto";
+import { lastDayLine, wayLabels } from "@clearing/content/sort";
+import { addMemory } from "@clearing/core";
+import type { Id, MemoryInput } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { Button, Field, Groups, LeftHere, Screen, T, Taped, Written } from "@/components";
 import { Spot } from "@/components/art";
@@ -78,6 +77,7 @@ export function Leaves({
       <View>
         {name ? <T as="strong">{name}</T> : null}
         {plan.way ? <T>{wayLabels[plan.way].label}</T> : null}
+        {plan.backBy ? <T>{lastDayLine(plan, today, false)}</T> : null}
       </View>
       <T>{words.where}</T>
     </Screen>
@@ -86,12 +86,15 @@ export function Leaves({
 
 /** What it is, and one sentence. What they write is held by the page above and kept there. */
 export function WriteSentence({
+  id,
   value,
   onChange,
   draft,
   onBack,
   onSaved,
 }: {
+  /** Of the note it becomes. Saving it again changes that one. */
+  id: Id;
   value: Sentence;
   onChange: (value: Sentence) => void;
   draft: PageDraft;
@@ -101,9 +104,7 @@ export function WriteSentence({
   const words = reframeWords.sentence;
   const { itemLabel, itemPlaceholder, sentenceLabel, sentencePlaceholder } = notebookWords.memories;
   const save = () => {
-    const at = now();
-    const id = makeId(at, randomUUID());
-    void draft.save(addMemory(store.getData(), { id, ...value }, at));
+    void draft.save(addMemory(store.getData(), { id, ...value }, now()));
     onSaved();
   };
   return (
@@ -144,11 +145,13 @@ export function WriteSentence({
 export function InNotebook({
   value,
   onNext,
+  onBack,
   onDone,
 }: {
   value: Sentence;
   /** To what happens to the thing, while they haven't said. */
   onNext: (() => void) | null;
+  onBack: () => void;
   onDone: () => void;
 }) {
   const words = reframeWords.written;
@@ -156,6 +159,7 @@ export function InNotebook({
   return (
     <Screen
       title={words.title}
+      back={onBack}
       sheet
       footer={
         onNext ? (

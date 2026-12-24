@@ -1,6 +1,6 @@
 import { beliefLabels, reframeWords } from "@clearing/content/reframes";
-import { keepsFirst, makeId, markHelped, saveOneThing } from "@clearing/core";
-import type { Belief, ReframeCard } from "@clearing/core";
+import { boxOfThing, keepsFirst, makeId, markHelped, saveOneThing } from "@clearing/core";
+import type { Belief, MaybeBox, OneThing, ReframeCard } from "@clearing/core";
 import { randomUUID } from "expo-crypto";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { Href } from "expo-router";
@@ -9,6 +9,8 @@ import { Button, Screen } from "@/components";
 import { StepSwap } from "@/components/motion";
 import { useWayBack } from "@/components/way-back";
 import { commit, store, useDraft, useToday } from "@/data";
+import { BoxForm } from "@/screens/maybe/box-form";
+import { Saved } from "@/screens/maybe/saved";
 import { now } from "@/services/clock";
 import { AllThoughts } from "./all";
 import { Goes, nothingYet } from "./goes";
@@ -34,6 +36,9 @@ type Page =
   /** It stays, or it leaves on a day. */
   | { name: "kept"; belief: Belief | null }
   | { name: "leaves" }
+  /** It goes in a Maybe box: which one, and then what to write on it. */
+  | { name: "box"; belief: Belief | null }
+  | { name: "boxed"; box: MaybeBox }
   /** `next` is false where they have said already what happens to the thing. */
   | { name: "sentence"; belief: Belief | null; next: boolean }
   | { name: "written"; belief: Belief | null; next: boolean }
@@ -63,9 +68,11 @@ export function ReframesScreen() {
   return <StuckOnOne onLeave={leave} />;
 }
 
-/** Every page they turn is remembered, so back always goes to the one before. */
+/**
+ * Every page they turn is remembered, so back always goes to the one before. What they have saved is
+ * then there as they said it, and saving it again changes that and never makes a second.
+ */
 function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
-  const router = useRouter();
   const today = useToday();
   const { from, belief, page } = useLocalSearchParams<Record<"from" | "belief" | "page", string>>();
   // "I'm stuck on one thing" is about a thing at home. A thing still in the store is a Pause.
@@ -89,6 +96,8 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
   const [goes, setGoes] = useState<WhereItGoes>(() => nothingYet(today));
   /** One thing, however often they go back and change what happens to it. */
   const [thingId] = useState(() => makeId(now(), randomUUID()));
+  const [noteId] = useState(() => makeId(now(), randomUUID()));
+  const boxId = boxOfThing(thingId);
   const [helpedBy, setHelpedBy] = useState<string | null>(null);
   const open = (next: Page) => {
     setBackward(false);
@@ -107,23 +116,34 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
       open({ name: "helped", belief: about, card: thought.card });
     else onward(about);
   };
+  const saveThing = (
+    about: Belief | null,
+    { what, ...how }: Pick<OneThing, "what" | "goes" | "plan" | "box">,
+  ) =>
+    saveOneThing(
+      store.getData(),
+      { id: thingId, what, belief: about, helped: helpedBy, ...how },
+      now(),
+    );
   const itGoes = (about: Belief | null, { choice, item, plan }: WhereItGoes) => {
     const data = store.getData();
-    const thing = { id: thingId, what: item, belief: about, helped: helpedBy };
-    const save = (to: "keep" | "letGo" | "maybe") =>
-      void commit(saveOneThing(data, { ...thing, goes: to, plan }, now()));
+    const save = (to: OneThing["goes"]) =>
+      void commit(saveThing(about, { what: item, goes: to, plan }));
     if (choice === "keep" || choice === "letGo") {
       save(choice);
       return open(choice === "keep" ? { name: "kept", belief: about } : { name: "leaves" });
     }
-    // They had saved another answer and came back. Now it stays where it is, or goes in a box.
-    if (data.sorts[thingId]) save(choice === "maybe" ? "maybe" : "keep");
-    if (choice === "maybe") router.push("/maybe/new");
-    else leave();
+    // They had saved another answer and came back. Now it goes in a box, or stays where it is.
+    const before = data.sorts[thingId];
+    if (choice === "maybe") {
+      if (before && !data.maybeBoxes[boxId]) save("maybe");
+      return open({ name: "box", belief: about });
+    }
+    if (before) save("keep");
+    leave();
   };
   const goBack = () => {
-    // Saved is saved: from there, back leads out and not into the same form again.
-    if (trail.length === 1 || trail.at(-1)?.name === "written") return leave();
+    if (trail.length === 1) return leave();
     setBackward(true);
     setTrail(trail.slice(0, -1));
   };
@@ -217,9 +237,26 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
         );
       case "leaves":
         return <Leaves value={goes} onBack={goBack} onDone={leave} />;
+      case "box":
+        return (
+          <BoxForm
+            box={store.getData().maybeBoxes[boxId]}
+            one={{
+              id: boxId,
+              label: goes.item.trim(),
+              save: (box) =>
+                saveThing(here.belief, { what: goes.item.trim() || box.label, goes: "maybe", box }),
+            }}
+            onSaved={(box) => open({ name: "boxed", box })}
+            onLeave={goBack}
+          />
+        );
+      case "boxed":
+        return <Saved box={here.box} onBack={goBack} onDone={leave} />;
       case "sentence":
         return (
           <WriteSentence
+            id={noteId}
             value={sentence}
             onChange={setSentence}
             draft={sentenceDraft}
@@ -236,6 +273,7 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
           <InNotebook
             value={sentence}
             onNext={here.next ? () => onward(here.belief) : null}
+            onBack={goBack}
             onDone={leave}
           />
         );

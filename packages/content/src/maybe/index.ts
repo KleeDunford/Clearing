@@ -3,7 +3,7 @@ import type { DateKey, LeavingPlan, MaybeAnswer, MaybeBox } from "@clearing/core
 import { daysBetween, formatDate, journalDateFor } from "@clearing/core";
 import { onDay } from "../pause";
 import type { Labels } from "../pause";
-import { fromWhere, leavesHow, leavingWords, saysWhere } from "../sort";
+import { fromWhere, lastDayLine, leavesHow, leavingWords, saysWhere } from "../sort";
 
 export const neededLabels: Labels<"no" | "yes"> = {
   no: { label: "No, nothing" },
@@ -188,6 +188,10 @@ export function maybeFinish(
   if (!letGoPlan) lines.push(`${it} can leave whenever suits you.`);
   // Once the day has gone by, the question stands there instead: see `leavingWords`.
   else if (!letGoPlan.done && letGoPlan.when >= today)
-    lines.push(`${it}: ${leavesHow(letGoPlan, today)}.`);
+    lines.push(
+      [`${it}: ${leavesHow(letGoPlan, today)}.`, lastDayLine(letGoPlan, today, false)]
+        .filter(Boolean)
+        .join(" "),
+    );
   return { title: tookOut ? maybeWords.outcome.keptSome : "It can go", lines };
 }
