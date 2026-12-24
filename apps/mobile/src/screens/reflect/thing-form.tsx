@@ -18,6 +18,7 @@ export function ThingForm<Way extends string>({
   onWhat,
   ways,
   way,
+  askWay,
   onWay,
   onDone,
   onRemove,
@@ -29,6 +30,7 @@ export function ThingForm<Way extends string>({
   onWhat: (what: string) => void;
   ways: readonly Option<Way>[];
   way: Way | null;
+  askWay: boolean;
   onWay: (way: Way | null) => void;
   onDone: () => void;
   onRemove: () => void;
@@ -46,15 +48,17 @@ export function ThingForm<Way extends string>({
             returnKeyType="done"
             onSubmitEditing={onDone}
           />
-          <Group label={words.how}>
-            <Chips
-              single
-              label={words.how}
-              options={ways}
-              value={way ? [way] : []}
-              onChange={([next = null]) => onWay(next)}
-            />
-          </Group>
+          {askWay ? (
+            <Group label={words.how}>
+              <Chips
+                single
+                label={words.how}
+                options={ways}
+                value={way ? [way] : []}
+                onChange={([next = null]) => onWay(next)}
+              />
+            </Group>
+          ) : null}
           <View style={styles.corner}>
             <Remove what={what.trim()} onPress={onRemove} />
           </View>

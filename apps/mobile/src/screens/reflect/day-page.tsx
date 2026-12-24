@@ -1,51 +1,74 @@
 import { history } from "@clearing/content/history";
 import { reflect } from "@clearing/content/reflect";
 import { beliefLabels } from "@clearing/content/reframes";
+import { pileWords } from "@clearing/content/sort";
 import {
+  dayToRead,
   deleteReflection,
+  dropDraft,
   keepUnfinished,
+  pilesSaid,
   saysQuiet,
   sortsOn,
   unfinishedDay,
 } from "@clearing/core";
-import type { DateKey, Reflection, SortSession } from "@clearing/core";
+import type { DateKey, Reflection, SortSession, WentOut } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Confirm, Notice, scaleOf, Screen, T, Written } from "@/components";
 import { Ruled, Weather } from "@/components/art";
 import { commit, store, useData, useToday } from "@/data";
+import { feltLine, leftLine, Margin, onLine, sortedLine } from "@/screens/history/facts";
 import { GreyLink } from "@/screens/notebook/grey-link";
 import { now } from "@/services/clock";
 import { gap, space, type, useTheme } from "@/theme";
+import { wordsDraft } from "./change-words";
 import { wentOutName } from "./names";
-import { Own, TakeOutContext, useTakeOut, useTakeOutList } from "./own-lines";
+import { Own, OwnText, TakeOutContext, useTakeOut } from "./own-lines";
 import { noteRemoved } from "./removed";
 import { dateName } from "./when";
 
 const words = history.day;
 
 /** One day as it was written: a page of a notebook, with their own words first. */
-export function DayPage({ date, onChange }: { date: DateKey; onChange?: () => void }) {
+export function DayPage({
+  date,
+  onChange,
+  onChangeWords,
+}: {
+  date: DateKey;
+  /** All of it, while the day is open. */
+  onChange?: () => void;
+  /** Their own words, on any day. */
+  onChangeWords: () => void;
+}) {
   const router = useRouter();
   const today = useToday();
   const data = useData();
-  const day = data.reflections[date];
   const out = useTakeOut(date);
+  const day = out.before?.day ?? dayToRead(data, date);
   const [removing, setRemoving] = useState(false);
   // Gone for the moment between deleting it and leaving.
   if (!day) return <Screen back>{null}</Screen>;
 
-  const sorts = sortsOn(data, date);
+  const sorts = out.before?.sorts ?? sortsOn(data, date);
   const half = onChange && unfinishedDay(data, date);
-  const sorted = sorts.some((s) => s.hardest || s.easier);
-  const own = day.learned || day.reframe || sorted || day.cameIn.length || day.wentOut.length;
+  const sortNotes = sorts.some((s) => s.hardest || s.easier);
+  const wrote = !!(day.learned || day.reframe || sortNotes);
+  const lines =
+    wrote ||
+    day.cameIn.length + day.wentOut.length + day.urgesRidden > 0 ||
+    day.feelings.length + day.beliefs.length > 0;
   const remove = () => {
     setRemoving(false);
     noteRemoved(date);
     router.dismissTo("/history");
-    void commit(deleteReflection(store.getData(), date, now()));
+    const from = store.getData();
+    void commit([
+      ...deleteReflection(from, date, now()),
+      ...dropDraft(from, `words:${wordsDraft(date)}`),
+    ]);
   };
 
   return (
@@ -53,7 +76,7 @@ export function DayPage({ date, onChange }: { date: DateKey; onChange?: () => vo
       back
       backTo="/history"
       footer={
-        out.on ? (
+        out.before ? (
           <>
             <T as="small" tone="inkSoft">
               {history.takeOut.help}
@@ -84,17 +107,19 @@ export function DayPage({ date, onChange }: { date: DateKey; onChange?: () => vo
         ) : null}
         <Page day={day} sorts={sorts} />
       </TakeOutContext>
-      {out.on ? null : (
+      {out.before ? null : (
         <View style={styles.end}>
           {onChange && !half ? (
             <Button label={history.edit} kind="secondary" onPress={onChange} />
+          ) : !onChange && wrote ? (
+            <Button label={history.edit} kind="secondary" onPress={onChangeWords} />
           ) : null}
           <View>
-            {/* While the day is open, changing it does this too. What they wrote after a sort is
-                on no other page. */}
-            {own && (!onChange || sorted) ? (
-              <GreyLink label={history.takeOut.button} onPress={out.start} />
+            {/* What they wrote after a sort is on no page of the look-back. */}
+            {onChange && sortNotes ? (
+              <GreyLink label={history.editNotes} onPress={onChangeWords} />
             ) : null}
+            {lines ? <GreyLink label={history.takeOut.button} onPress={out.start} /> : null}
             <GreyLink label={history.remove.button} onPress={() => setRemoving(true)} />
           </View>
         </View>
@@ -119,89 +144,115 @@ export function DayPage({ date, onChange }: { date: DateKey; onChange?: () => vo
  */
 function Page({ day, sorts }: { day: Reflection; sorts: SortSession[] }) {
   const data = useData();
-  const out = useTakeOutList();
-  const learned = { in: "learned" } as const;
-  const reframe = { in: "reframe" } as const;
-  const note = day.learned || out.was(learned);
-  const thought = day.reframe || out.was(reframe);
-  const kept = !note && day.reframe && day.keepThought;
-  const cameIn = out.with("cameIn", day.cameIn);
-  const wentOut = out.with("wentOut", day.wentOut);
+  const { learned, reframe } = day;
+  const kept = !learned && reframe && day.keepThought;
+  const left = leftLine(data, day);
+  const felt = feltLine(day);
+  const plain = saysQuiet(day) && !sorts.length && !left;
+  const thought = (at: number) => ({ in: "reframe", at }) as const;
   return (
     <>
-      {note ? (
-        <Own line={learned} said={day.learned}>
-          <First>{day.learned}</First>
-        </Own>
+      {learned ? (
+        <OwnText text={learned} line={(at) => ({ in: "learned", at })}>
+          {(text) => <First whole={learned}>{text}</First>}
+        </OwnText>
       ) : kept ? (
-        <Own line={reframe} said={day.reframe}>
-          <First>{day.reframe}</First>
-        </Own>
+        <OwnText text={reframe} line={thought}>
+          {(text) => <First whole={reframe}>{text}</First>}
+        </OwnText>
       ) : null}
-      <View style={styles.facts}>
-        {saysQuiet(day) && !sorts.length && !day.urgesRidden && <T>{history.quiet}</T>}
-        {cameIn.length > 0 && (
-          <Margin label={words.cameIn}>
-            {cameIn.map((t) => (
-              <Own key={t.id} line={{ in: "cameIn", id: t.id }} said={t.what}>
-                <Thing what={t.what} how={t.route && reflect.cameIn.routes[t.route]} />
-              </Own>
-            ))}
-          </Margin>
-        )}
-        {wentOut.length > 0 && (
-          <Margin label={words.wentOut}>
-            {wentOut.map((t) => (
-              <Own key={t.id} line={{ in: "wentOut", id: t.id }} said={wentOutName(data, t)}>
-                <Thing what={wentOutName(data, t)} how={t.way && reflect.wentOut.ways[t.way]} />
-              </Own>
-            ))}
-          </Margin>
-        )}
-        {day.urgesRidden > 0 && <T>{words.leftTimes(day.urgesRidden)}</T>}
-        {day.feelings.length > 0 && (
-          <T>{words.felt(day.feelings.map((f) => reflect.felt.feelings[f]))}</T>
-        )}
-        {day.beliefs.length > 0 && (
-          <View>
-            <Label>{words.reasons}</Label>
-            {day.beliefs.map((b) => (
-              <T key={b}>{beliefLabels[b].label}</T>
-            ))}
-          </View>
-        )}
-      </View>
-      {sorts.map((s) => (
-        <View key={s.id} style={styles.facts}>
-          <T>{history.sorted(Math.round(s.actualSeconds / 60), s.area)}</T>
-          {(["hardest", "easier"] as const).map((which) =>
-            s[which] || out.was({ in: which, id: s.id }) ? (
-              <View key={which}>
-                <Label>{words[which]}</Label>
-                <Own line={{ in: which, id: s.id }} said={s[which]}>
-                  <Written ruled>{s[which]}</Written>
+      {plain || left || felt || day.beliefs.length || !saysQuiet(day) ? (
+        <View style={styles.facts}>
+          {plain ? <T>{history.quiet}</T> : null}
+          {day.cameIn.length ? (
+            <Margin label={history.cameIn}>
+              {day.cameIn.map((t) => (
+                <Own key={t.id} line={{ in: "cameIn", id: t.id }} said={onLine(t.what)}>
+                  <Thing what={onLine(t.what)} how={t.route && reflect.cameIn.routeSaid[t.route]} />
                 </Own>
-              </View>
-            ) : null,
-          )}
+              ))}
+            </Margin>
+          ) : null}
+          {day.wentOut.length ? (
+            <Margin label={history.wentOut}>
+              {day.wentOut.map((t) => {
+                const what = onLine(wentOutName(data, t));
+                return (
+                  <Own key={t.id} line={{ in: "wentOut", id: t.id }} said={what}>
+                    <Thing
+                      what={what}
+                      how={t.way && reflect.wentOut.waySaid[t.way]}
+                      also={keptToo(data.sorts, t) ? pileWords.keptToo : undefined}
+                    />
+                  </Own>
+                );
+              })}
+            </Margin>
+          ) : null}
+          {left ? (
+            <Own line={{ in: "leftThere" }} said={left}>
+              <T>{left}</T>
+            </Own>
+          ) : null}
+          {felt ? (
+            <Own line={{ in: "feelings" }} said={felt}>
+              <T>{felt}</T>
+            </Own>
+          ) : null}
+          {day.beliefs.length ? (
+            <View>
+              <Label>{words.reasons}</Label>
+              {day.beliefs.map((belief) => (
+                <Own key={belief} line={{ in: "belief", belief }} said={beliefLabels[belief].label}>
+                  <T>{beliefLabels[belief].label}</T>
+                </Own>
+              ))}
+            </View>
+          ) : null}
         </View>
-      ))}
-      {thought && !kept ? (
+      ) : null}
+      {sorts.map((s) => {
+        // "Out: Some things from …" says it already, for a pile that left the same day.
+        const said = !day.wentOut.some((t) => t.sortId === s.id);
+        if (!said && !s.hardest && !s.easier) return null;
+        return (
+          <View key={s.id} style={styles.facts}>
+            {said ? <T>{sortedLine(s)}</T> : null}
+            {(["hardest", "easier"] as const).map((which) =>
+              s[which] ? (
+                <View key={which}>
+                  <Label>{words[which]}</Label>
+                  <OwnText text={s[which]} line={(at) => ({ in: which, id: s.id, at })}>
+                    {(text) => <Written ruled>{text}</Written>}
+                  </OwnText>
+                </View>
+              ) : null,
+            )}
+          </View>
+        );
+      })}
+      {reframe && !kept ? (
         <View>
           <Label>{words.thought}</Label>
-          <Own line={reframe} said={day.reframe}>
-            <Written ruled>{day.reframe}</Written>
-          </Own>
+          <OwnText text={reframe} line={thought}>
+            {(text) => <Written ruled>{text}</Written>}
+          </OwnText>
         </View>
       ) : null}
     </>
   );
 }
 
+/** They made a keep pile too. Without this the day reads as if all of it went. */
+const keptToo = (sorts: Record<string, SortSession>, { sortId }: WentOut) => {
+  const sort = sorts[sortId ?? ""];
+  return !!sort && pilesSaid(sort).keptToo;
+};
+
 /** Their first words of the day, larger than the rest unless there are a lot of them. */
-function First({ children }: { children: string }) {
+function First({ whole, children }: { whole: string; children: string }) {
   const { textScale } = useTheme();
-  if (children.length > LONG) return <Written ruled>{children}</Written>;
+  if (whole.length > LONG) return <Written ruled>{children}</Written>;
   const scale = scaleOf("title", textScale);
   const line = 42 * scale;
   return (
@@ -214,35 +265,21 @@ function First({ children }: { children: string }) {
 }
 const LONG = 110;
 
-/** "In" and "Out" stand in the margin, and the things beside them. */
-function Margin({ label, children }: { label: string; children: ReactNode }) {
-  const { textScale } = useTheme();
-  return (
-    <View style={styles.margin}>
-      <T
-        as="label"
-        tone="inkSoft"
-        level={3}
-        style={{ width: 40 * textScale, lineHeight: type.body.line * textScale }}
-      >
-        {label}
-      </T>
-      <View style={styles.things}>{children}</View>
-    </View>
-  );
-}
-
 const Label = ({ children }: { children: string }) => (
   <T as="small" tone="inkSoft" level={3}>
     {children}
   </T>
 );
 
-function Thing({ what, how }: { what: string; how: string | null }) {
+/** "Some things from “the laundry basket”, to the trash. You kept some too." */
+function Thing({ what, how, also }: { what: string; how: string | null; also?: string }) {
   return (
     <T>
-      {what || reflect.unnamed}
-      {how ? <T tone="inkSoft">{words.how(how)}</T> : null}
+      {what}
+      <T tone="inkSoft">
+        {how ? `, ${how}` : ""}
+        {also ? `. ${also}` : ""}
+      </T>
     </T>
   );
 }
@@ -251,7 +288,5 @@ const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", gap: space.m, marginBottom: space.s },
   date: { flex: 1, gap: gap.overTitle },
   facts: { gap: space.m },
-  margin: { flexDirection: "row", gap: space.s },
-  things: { flex: 1, gap: space.xs },
   end: { gap: space.m, marginTop: space.l },
 });

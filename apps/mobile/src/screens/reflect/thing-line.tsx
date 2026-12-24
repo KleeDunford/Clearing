@@ -3,7 +3,10 @@ import { StyleSheet, View } from "react-native";
 import { Icon, spoken, T, Tap, useSay } from "@/components";
 import { radius, space, useTheme } from "@/theme";
 
-/** One thing, written down. Tapping the words opens it. */
+/**
+ * One thing, written down. Tapping the words opens it, and the X takes it off. What they told the
+ * app another time has neither: it is there to be seen.
+ */
 export function ThingLine({
   what,
   how,
@@ -14,31 +17,40 @@ export function ThingLine({
   what: string;
   how: string;
   note?: string | null;
-  onOpen: () => void;
-  onRemove: () => void;
+  onOpen?: () => void;
+  onRemove?: () => void;
 }) {
   const { color } = useTheme();
+  const inside = (
+    <>
+      <T as="strong">{what}</T>
+      {how ? (
+        <T as="small" tone="inkSoft">
+          {how}
+        </T>
+      ) : null}
+      {note ? (
+        <T as="small" tone="gold" style={styles.note}>
+          {note}
+        </T>
+      ) : null}
+    </>
+  );
   return (
     <View style={[styles.line, { borderBottomColor: color.line }]}>
-      <Tap
-        onPress={onOpen}
-        accessibilityLabel={spoken(what, how, note)}
-        accessibilityHint={reflect.changeItem}
-        style={styles.words}
-      >
-        <T as="strong">{what}</T>
-        {how ? (
-          <T as="small" tone="inkSoft">
-            {how}
-          </T>
-        ) : null}
-        {note ? (
-          <T as="small" tone="gold" style={styles.note}>
-            {note}
-          </T>
-        ) : null}
-      </Tap>
-      <Remove what={what} onPress={onRemove} />
+      {onOpen ? (
+        <Tap
+          onPress={onOpen}
+          accessibilityLabel={spoken(what, how, note)}
+          accessibilityHint={reflect.changeItem}
+          style={styles.words}
+        >
+          {inside}
+        </Tap>
+      ) : (
+        <View style={styles.words}>{inside}</View>
+      )}
+      {onRemove ? <Remove what={what} onPress={onRemove} /> : null}
     </View>
   );
 }

@@ -38,14 +38,17 @@ export function useLookBack(date: DateKey) {
   const [draft, setDraft] = useState(opened.draft);
   /** The day as it is on record, or as the app filled it in: leaving loses nothing beyond this. */
   const [base, setBase] = useState(opened.base);
-  const [step, setStep] = useState<ReflectStep | "done">(opened.step);
+  const [stepped, setStep] = useState<ReflectStep | "done">(opened.step);
   const [seen, setSeen] = useState(opened.seen);
   /** Everything as it was before the first save, to tell what that save brought. */
   const [before, setBefore] = useState<Data | null>(null);
   const [quiet, setQuiet] = useState(false);
 
   const steps = reflectSteps(draft, { quiet, short });
-  const at = step === "done" ? steps.length : Math.max(0, steps.indexOf(step));
+  // A step can go away while they are on it: another tab says it was a hard day.
+  const gone = stepped !== "done" && !steps.includes(stepped);
+  const step = gone ? steps.at(-1)! : stepped;
+  const at = step === "done" ? steps.length : steps.indexOf(step);
   const changed = wordsOf(draft) !== wordsOf(base);
   const savedQuiet = quiet && isQuiet(draft);
 

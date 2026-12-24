@@ -1,12 +1,12 @@
 import { history } from "@clearing/content/history";
-import { formatDate, openDays, reflectionsByMonth } from "@clearing/core";
-import type { DateKey, OpenDay, Reflection } from "@clearing/core";
+import { daysToRead, formatDate, isPlainDay, joinPlainDays, openDays } from "@clearing/core";
+import type { Data, DateKey, OpenDay, Reflection } from "@clearing/core";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { Button, Empty, List, More, Notice, Screen, Section, Sections, useSay } from "@/components";
 import { useData, useNow } from "@/data";
 import { takeRemoved } from "@/screens/reflect/removed";
-import { DayRow, ExampleRow, OpenRow } from "./day-row";
+import { DayRow, ExampleRow, OpenRow, QuietDays } from "./day-row";
 
 /** Newer months lie open. Older ones are folded under their name, so a long year stays findable. */
 const OPEN_MONTHS = 2;
@@ -15,7 +15,8 @@ type Row = { date: DateKey; day?: Reflection; open?: OpenDay };
 
 /**
  * Every look-back they have, newest first, and the days that can still be written in their place
- * among them. The other days between are not shown, and nothing is counted.
+ * among them. The other days between are not shown, and nothing is counted. Quiet days take one line,
+ * and share it with their neighbours, so the days with something to read have the page.
  */
 export function HistoryScreen() {
   const router = useRouter();
@@ -27,7 +28,7 @@ export function HistoryScreen() {
   const gone = removed && !data.reflections[removed] ? history.removed : null;
   useSay(gone);
 
-  const months = monthsWith(data.reflections, reflectionsByMonth(data), open);
+  const months = monthsWith(daysToRead(data), open);
   const notice = gone ? <Notice kind="good">{gone}</Notice> : null;
   if (!months.length || (!Object.keys(data.reflections).length && !open.some(started)))
     return (
@@ -66,33 +67,35 @@ export function HistoryScreen() {
 
 const started = ({ state }: OpenDay) => state !== "blank";
 
-/** The months of the list, with the open days put in at their date. */
-function monthsWith(
-  saved: Record<DateKey, Reflection>,
-  written: { month: string; days: Reflection[] }[],
-  open: OpenDay[],
-): { month: string; rows: Row[] }[] {
+/** The months of the list, newest first, with the open days put in at their date. */
+function monthsWith(days: Reflection[], open: OpenDay[]): { month: string; rows: Row[] }[] {
+  const rows = new Map<DateKey, Row>(days.map((day) => [day.id, { date: day.id, day }]));
+  for (const day of open) rows.set(day.date, { ...rows.get(day.date), date: day.date, open: day });
   const months = new Map<string, Row[]>();
-  const add = (row: Row) => {
+  for (const row of [...rows.values()].sort((a, b) => (a.date < b.date ? 1 : -1))) {
     const month = row.date.slice(0, 7);
     months.set(month, [...(months.get(month) ?? []), row]);
-  };
-  for (const day of open) add({ date: day.date, day: saved[day.date], open: day });
-  for (const { days } of written)
-    for (const day of days) if (!open.some((o) => o.date === day.id)) add({ date: day.id, day });
-  return [...months]
-    .sort(([a], [b]) => (a < b ? 1 : -1))
-    .map(([month, rows]) => ({ month, rows: rows.sort((a, b) => (a.date < b.date ? 1 : -1)) }));
+  }
+  return [...months].map(([month, rows]) => ({ month, rows }));
 }
 
-const Days = ({ rows, label }: { rows: Row[]; label: string }) => (
-  <List label={label}>
-    {rows.map(({ date, day, open }) =>
-      day ? (
-        <DayRow key={date} day={day} halfChanged={!!open} />
-      ) : (
-        <OpenRow key={date} date={date} started={!!open && started(open)} />
-      ),
-    )}
-  </List>
-);
+const isPlain = (data: Data, { day, open }: Row) => !!day && !open && isPlainDay(data, day);
+
+function Days({ rows, label }: { rows: Row[]; label: string }) {
+  const data = useData();
+  return (
+    <List label={label}>
+      {joinPlainDays(rows, (row) => isPlain(data, row)).map((group) => {
+        const [first] = group;
+        const { date, day, open } = first!;
+        if (isPlain(data, first!))
+          return <QuietDays key={date} days={group.flatMap((row) => row.day ?? [])} />;
+        return day ? (
+          <DayRow key={date} day={day} halfChanged={!!open} />
+        ) : (
+          <OpenRow key={date} date={date} started={!!open && started(open)} />
+        );
+      })}
+    </List>
+  );
+}

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button, Empty, Screen } from "@/components";
 import { store, useData, useNow } from "@/data";
 import { now } from "@/services/clock";
+import { ChangeWords } from "./change-words";
 import { DayPage } from "./day-page";
 import { WriteLookBack } from "./look-back";
 
@@ -15,15 +16,16 @@ export function ReflectScreen({ date }: { date: string }) {
 }
 
 /**
- * One day. A day with a look-back opens to read, whole, and can be changed from there while it is
- * open. A day without one opens to write. Any other day says kindly that it has closed.
+ * One day. A day with a look-back opens to read, whole, and can be changed from there: all of it
+ * while the day is open, and their own words for good. A day without one opens to write. Any other
+ * day says kindly that it has closed.
  */
 function Day({ date: asked }: { date: string }) {
   const router = useRouter();
   const time = useNow();
   // "Today" stays the day it was when this opened, also when 4 am goes by.
   const [date] = useState<DateKey>(() => (asked === "today" ? journalDateFor(now()) : asked));
-  const [view, setView] = useState<"read" | "write" | "closed">(() =>
+  const [view, setView] = useState<"read" | "write" | "words" | "closed">(() =>
     store.getData().reflections[date] ? "read" : canReflectOn(date, now()) ? "write" : "closed",
   );
   const [rereading] = useState(view === "read");
@@ -36,8 +38,10 @@ function Day({ date: asked }: { date: string }) {
       <DayPage
         date={date}
         onChange={canReflectOn(date, time) ? () => setView("write") : undefined}
+        onChangeWords={() => setView("words")}
       />
     );
+  if (view === "words") return <ChangeWords date={date} onLeave={() => setView("read")} />;
   if (view === "write")
     return (
       <WriteLookBack

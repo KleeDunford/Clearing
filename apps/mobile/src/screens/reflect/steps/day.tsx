@@ -1,6 +1,6 @@
 import { reflect } from "@clearing/content/reflect";
 import { StyleSheet, View } from "react-native";
-import { Field, HelpLink } from "@/components";
+import { Field } from "@/components";
 import { gap } from "@/theme";
 import { DayRating } from "../day-rating";
 import type { LookBack } from "../use-look-back";
@@ -22,12 +22,11 @@ export function DayStep({ draft, edit }: LookBack) {
         <Field
           multiline
           label={words.note(when)}
-          placeholder={words.blank}
+          placeholder={words.example}
           value={draft.learned}
           onChangeText={(learned) => edit({ learned })}
         />
       </View>
-      <HelpLink />
     </>
   );
 }

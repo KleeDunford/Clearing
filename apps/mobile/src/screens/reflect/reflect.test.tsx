@@ -1,5 +1,5 @@
 import { addDays, blankDay, journalDateFor, put, unfinishedDay } from "@clearing/core";
-import type { Collections } from "@clearing/core";
+import type { Collections, PauseRecord } from "@clearing/core";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { setDoubleTap } from "@/components/steady";
 import { store } from "@/data";
@@ -38,15 +38,16 @@ beforeEach(async () => {
   jest.clearAllMocks();
 });
 
-test("a quiet day is saved with one tap, and the spring fills", async () => {
+test("a quiet day is saved with one tap, and its page is there with who came by", async () => {
   await render(<ReflectScreen date="today" />);
   await press("Nothing came in or went out");
   expect(saved()).toMatchObject({ cameIn: [], wentOut: [], dayRating: null });
 
   await press("Good");
-  await press("Continue");
+  await press("Done");
   expect(saved()!.dayRating).toBe(5);
-  expect(screen.getByText(/the spring is full, and the robin has come to drink/)).toBeTruthy();
+  expect(screen.getByText("Nothing came in or went out.")).toBeTruthy();
+  expect(screen.queryByText("Would it help to talk to someone?")).toBeNull();
   expect(store.getData().visits[`${today}:robin`]!.seenAt).toBeNull();
   // Their story opens there and then, and the end of it leads to Today.
   await press("Read the robin’s story");
@@ -93,7 +94,56 @@ test("something that came in brings the same reward, and is saved as it was writ
   await fireEvent.changeText(screen.getByLabelText("What was it?"), " A lamp ");
   await press("Save and stop here");
   expect(saved()!.cameIn).toMatchObject([{ what: "A lamp", route: "free", pauseId: null }]);
-  expect(screen.getByText(/the spring is full, and the robin has come to drink/)).toBeTruthy();
+  // The page they wrote is on the last page, and the robin comes for this day too.
+  expect(screen.getByText("A lamp")).toBeTruthy();
+  expect(screen.getByLabelText("Read the robin’s story")).toBeTruthy();
+});
+
+test("after a hard day nothing more is asked, and somebody to talk to is there", async () => {
+  await render(<ReflectScreen date="today" />);
+  await press("Something went out");
+  // Somebody else's doing: it is on the list, and no form asks about it.
+  await press("Someone else took it");
+  expect(screen.queryByLabelText("What was it?")).toBeNull();
+  await press("Continue");
+  await press("Hard");
+  await fireEvent.changeText(
+    screen.getByLabelText("Anything you want to remember about today?"),
+    "They took her coats",
+  );
+  await press("Continue");
+  // The heavy ones first, and then the end.
+  const names = screen.getAllByRole("checkbox").map((chip) => chip.props.accessibilityLabel);
+  expect(names.slice(0, 3)).toEqual(["Sad", "Angry", "Ashamed"]);
+  await press("Angry");
+  await press("Save and stop here");
+  expect(saved()).toMatchObject({
+    dayRating: 1,
+    feelings: ["angry"],
+    learned: "They took her coats",
+  });
+  expect(saved()!.wentOut).toMatchObject([{ way: "others" }]);
+  expect(screen.getByText("They took her coats")).toBeTruthy();
+  await press("Would it help to talk to someone?");
+  expect(mockRouter.push).toHaveBeenCalledWith("/help?need=talk");
+});
+
+test("what they told the app they left is there already, and nothing is answered for them", async () => {
+  const lamp = { id: "lamp", journalDate: today, item: "blue lamp", waitResult: null };
+  const stamps = { beliefs: [], route: null, createdAt: 1, updatedAt: 1 };
+  await store.commit([
+    put("pauses", { ...lamp, ...stamps, outcome: "left" } as unknown as PauseRecord),
+    put("pauses", {
+      ...{ ...lamp, ...stamps, id: "saw", item: "Bandsaw", outcome: "waiting" },
+    } as unknown as PauseRecord),
+  ]);
+  await render(<ReflectScreen date="today" />);
+  screen.getByText("Blue lamp");
+  screen.getByText("Bandsaw");
+  screen.getByText("Still waiting");
+  await press("Something else");
+  await press("Nothing came in or went out");
+  expect(saved()!.urgesRidden).toBe(2);
 });
 
 test("closing part of the way asks first, and what was left unfinished is there again", async () => {
@@ -165,26 +215,57 @@ test("left unfinished, it is saved when its day closes, and not while it is bein
   mockTime = before;
 });
 
-test("a line can be taken out of a closed day, and put back", async () => {
-  const date = "2026-12-01";
-  await store.commit([
+const closed = "2026-12-01";
+const closedDay = () => store.getData().reflections[closed]!;
+const writeClosedDay = () =>
+  store.commit([
     put("reflections", {
-      ...blankDay(date),
+      ...blankDay(closed),
       cameIn: [{ id: "k", what: "Kettle", route: null, pauseId: null }],
-      learned: "Carol called",
+      learned: "Carol called. It rained.",
       reframe: "I am a silly old woman",
+      feelings: ["tired"],
       createdAt: 1,
       updatedAt: 1,
     }),
   ]);
-  await render(<ReflectScreen date={date} />);
+
+test("each sentence of a closed day can be taken out, and each put back", async () => {
+  await writeClosedDay();
+  await render(<ReflectScreen date={closed} />);
   await press("Take out a line");
   await press("Take out: I am a silly old woman");
-  const day = () => store.getData().reflections[date]!;
-  expect(day()).toMatchObject({ reframe: "", learned: "Carol called" });
   await press("Take out: Kettle");
-  await press("Put it back");
-  expect(day()).toMatchObject({ reframe: "", cameIn: [{ what: "Kettle" }] });
+  await press("Take out: It rained.");
+  await press("Take out: You felt tired.");
+  expect(closedDay()).toMatchObject({ reframe: "", cameIn: [], learned: "Carol called." });
+  expect(closedDay().feelings).toEqual([]);
+  // In the order of the page: the sentence, the kettle, the feelings, the thought.
+  expect(screen.getAllByText("Put it back")).toHaveLength(4);
+  await fireEvent.press(screen.getAllByText("Put it back")[1]!);
+  expect(closedDay()).toMatchObject({ reframe: "", cameIn: [{ what: "Kettle" }] });
+  await press("Done");
+  expect(screen.queryByText("Put it back")).toBeNull();
+  screen.getByText("Carol called.");
+});
+
+test("their own words on a closed day can be changed, and what came in stays", async () => {
+  await writeClosedDay();
+  await render(<ReflectScreen date={closed} />);
+  await press("Change what you wrote");
+  expect(screen.queryByText("Kettle")).toBeNull();
+  await fireEvent.changeText(
+    screen.getByLabelText("What you wrote"),
+    "Carol called, and it rained.",
+  );
+  await fireEvent.changeText(screen.getByLabelText("Your kinder thought"), "");
+  await press("Save");
+  expect(closedDay()).toMatchObject({
+    learned: "Carol called, and it rained.",
+    reframe: "",
+    cameIn: [{ what: "Kettle" }],
+  });
+  screen.getByText("Carol called, and it rained.");
 });
 
 test("a day that is written opens to read, and changing it says nothing about rewards", async () => {
@@ -205,7 +286,7 @@ test("a day that is written opens to read, and changing it says nothing about re
   await press("Save and stop here");
   expect(saved()!.wentOut).toHaveLength(1);
   expect(screen.getByText("Your day is saved")).toBeTruthy();
-  expect(screen.queryByText(/spring/)).toBeNull();
+  expect(screen.queryByLabelText(/^Read the /)).toBeNull();
 });
 
 test("a day that has closed says so, and offers today", async () => {
