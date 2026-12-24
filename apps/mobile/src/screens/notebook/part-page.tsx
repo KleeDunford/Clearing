@@ -42,7 +42,6 @@ export function PartPage({ part }: { part: Part }) {
       <Screen back backTo="/notebook" title={words.title}>
         <Empty
           art={ART[part]}
-          title={notebookWords.nothing}
           body={words.empty}
           example={part === "thankYous" ? undefined : <Example part={part} />}
         >

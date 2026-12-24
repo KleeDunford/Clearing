@@ -3,7 +3,6 @@
 export const history = {
   title: "Your look-backs",
   empty: {
-    title: "Nothing here yet",
     body: "Look back on a day, and you’ll find it here.",
     button: "Look back on today",
     /** The pale sample under it. */

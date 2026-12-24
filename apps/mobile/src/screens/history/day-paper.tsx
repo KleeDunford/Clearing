@@ -49,6 +49,9 @@ export function DayPaper({
   );
 }
 
+/** A long evening is whole on its own page. Here it leaves room for what stands under it. */
+const LINES = 6;
+
 const styles = StyleSheet.create({
   paper: { paddingHorizontal: space.l, paddingTop: space.m, paddingBottom: space.l, gap: space.s },
   head: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 48 },

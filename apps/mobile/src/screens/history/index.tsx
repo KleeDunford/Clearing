@@ -34,12 +34,7 @@ export function HistoryScreen() {
     return (
       <Screen title={history.title} back backTo="/notebook">
         {notice}
-        <Empty
-          art="notebook"
-          title={history.empty.title}
-          body={history.empty.body}
-          example={<ExampleRow />}
-        >
+        <Empty art="notebook" body={history.empty.body} example={<ExampleRow />}>
           <Button label={history.empty.button} onPress={() => router.push("/reflect/today")} />
         </Empty>
       </Screen>

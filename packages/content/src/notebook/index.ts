@@ -38,8 +38,6 @@ export const notebookWords = {
   removed: "Deleted.",
   /** Under a long list, for the next few. */
   older: "Turn to older pages",
-  /** Over the empty part of the notebook. */
-  nothing: "Nothing here yet",
   confirmDelete,
 
   memories: {

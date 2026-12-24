@@ -93,20 +93,23 @@ export const RuleEntry = ({ rule, onPress }: { rule: OwnWords; onPress?: () => v
   <Words text={rule.text} onPress={onPress} />
 );
 
-/** A thought to read again. One from an evening has its date, and opens that day. */
+/**
+ * A thought to read again. One from an evening has its date, and opens that day. One they asked not
+ * to see again says so: it can be shown again from its own page.
+ */
 export function ThoughtEntry({
-  thought: { text, belief, on, from },
+  thought: { text, belief, on, from, notAgain },
   onPress,
 }: {
   thought: KeptThought;
   onPress?: () => void;
 }) {
   const today = useToday();
-  const under = belief
-    ? beliefLabels[belief].label
-    : from.collection === "reflections"
-      ? dateName(on, today)
-      : null;
+  const under = notAgain
+    ? notebookWords.reframe.putAside
+    : belief
+      ? beliefLabels[belief].label
+      : from.collection === "reflections" && dateName(on, today);
   return <Words text={text} under={under} onPress={onPress} />;
 }
 
@@ -116,7 +119,7 @@ function Words({
   onPress,
 }: {
   text: string;
-  under?: string | null;
+  under?: string | false;
   onPress?: () => void;
 }) {
   return (
