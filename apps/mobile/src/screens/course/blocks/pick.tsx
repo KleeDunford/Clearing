@@ -21,8 +21,8 @@ export const asPills = (block: PickBlock) =>
 export interface PickProps {
   block: PickBlock;
   value: Answer | undefined;
-  /** The app knew the answer when the lesson was opened. */
-  told: boolean;
+  /** The answer the app knew when the lesson was opened. */
+  told: Answer | undefined;
   onChange: (value: Answer) => void;
 }
 
@@ -34,11 +34,13 @@ export function Pick(props: PickProps) {
   if (block.savesTo === "profile.firstRoom") return <RoomPick {...props} />;
   // What they said another day is only shown. An answer they give now is answered.
   const given = value !== before;
-  const said = told && !given ? undefined : replyTo(block, value, data, today);
+  const known = told !== undefined;
+  const said = known && !given ? undefined : replyTo(block, value, data, today);
+  const again = known ? (block.last?.[asText(told)] ?? block.again) : undefined;
   const one = asText(value);
   return (
     <View style={styles.wrap}>
-      <Question>{(told && block.again) || block.question}</Question>
+      <Question>{again ?? block.question}</Question>
       {block.many ? (
         <Many block={block} picked={asList(value)} onChange={onChange} />
       ) : asPills(block) ? (

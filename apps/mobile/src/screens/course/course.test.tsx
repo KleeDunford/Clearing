@@ -42,10 +42,11 @@ const press = async (name: string, role: "button" | "radio" = "button") => {
   await act(async () => jest.advanceTimersByTime(1000));
 };
 /** One tap on an answer. A second one would take it back. */
-const pick = async (name: string) => {
-  await fireEvent.press(screen.getByRole("radio", { name }));
+const pick = async (name: string, role: "radio" | "checkbox" = "radio") => {
+  await fireEvent.press(screen.getByRole(role, { name }));
   await act(async () => jest.advanceTimersByTime(1000));
 };
+const tick = (name: string) => pick(name, "checkbox");
 const saved = (id: string) => store.getData().course[id];
 const startsWith = (words: string) => new RegExp(`^${words.replace(/[?.]/g, "\\$&")}`);
 /** The title is heard first, and then which lesson and which card it is. */
@@ -72,9 +73,14 @@ afterEach(() => {
 });
 
 it("goes from card to card without needing answers, and finishes once", async () => {
-  const { cards, closing } = COURSE_DAYS["me-1"]!;
+  const { cards, closing, title, minutes } = COURSE_DAYS["me-1"]!;
   const { unmount } = await render(<CourseDayScreen id="me-1" />);
+  // It says how long it takes on every card, and once that any of them is a good place to stop.
+  expect(screen.getByText(title)).toBeTruthy();
+  expect(screen.getByText(lessonWords.stop(minutes))).toBeTruthy();
   await press(cards[0]!.button);
+  expect(screen.queryByText(lessonWords.stop(minutes))).toBeNull();
+  expect(screen.getByText(/minutes left$/)).toBeTruthy();
   await press(cards[1]!.button);
   titled(cards[2]!.title);
 
@@ -135,8 +141,10 @@ it("shows what they said before, and saves a new answer where it belongs", async
   expect(screen.getByText("Supper at the table")).toBeTruthy();
   expect(screen.queryByLabelText(block.label)).toBeNull();
 
+  // The way to change it has ready ones to tap and a line to write on.
   await press(lessonWords.known.change);
-  await fireEvent.changeText(screen.getByLabelText(block.label), "Cards with Dot");
+  expect(screen.getByRole("radio", { name: block.ideas![0]! })).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText(lessonWords.own), "Cards with Dot");
   await act(async () => jest.advanceTimersByTime(1000));
   expect(profileOf(store.getData()).why).toBe("Cards with Dot");
 });
@@ -170,14 +178,9 @@ it("asks what the room is for that they have picked now, and about no other", as
   );
   await store.commit([patchMain(store.getData(), "profile", { firstRoomId: "r1" }, now)]);
   await openAt("me-2", "room");
-  const onward = async () => {
-    await press("Continue");
-    await press("Continue");
-  };
-  const back = async () => {
-    await press(kitWords.back);
-    await press(kitWords.back);
-  };
+  const onward = () => press("Continue");
+  const back = () => press(kitWords.back);
+  const line = () => screen.getByLabelText(lessonWords.own);
 
   // A room nobody has said anything about: an empty box, with its own name over it.
   await press(lessonWords.known.anotherRoom);
@@ -186,8 +189,9 @@ it("asks what the room is for that they have picked now, and about no other", as
   await onward();
   expect(screen.queryByText("Cook")).toBeNull();
   expect(screen.getByText(roomWords.kinds.bathroom.name)).toBeTruthy();
-  expect(screen.getByLabelText(purpose.label)).toHaveDisplayValue("");
-  await fireEvent.changeText(screen.getByLabelText(purpose.label), "A long bath");
+  expect(line()).toHaveDisplayValue("");
+  expect(screen.getByRole("radio", { name: roomWords.kinds.bathroom.purposes[0] })).toBeTruthy();
+  await fireEvent.changeText(line(), "A long bath");
   await act(async () => jest.advanceTimersByTime(1000));
 
   // And back to the first one, which has a purpose.
@@ -214,7 +218,7 @@ it("answers where things tempt them most from their own notes, with the count", 
   ).toBeTruthy();
 });
 
-it("keeps what they say about the path as the answer on the safety list, at once", async () => {
+it("asks how the path is today, with nothing filled in, and keeps the answer at once", async () => {
   await store.commit(answerSafety(store.getData(), "paths", "problem", Date.now()));
   const block = await openAt("me-8", "way-out");
   if (block.type !== "pick") throw new Error("Not a question with answers");
@@ -224,8 +228,67 @@ it("keeps what they say about the path as the answer on the safety list, at once
     await act(async () => jest.advanceTimersByTime(1000));
     return safetyOf(store.getData()).answers.paths;
   };
-  expect(screen.getByRole("radio", { name: blocked })).toBeChecked();
+  expect(screen.getByText(block.last!.blocked!)).toBeTruthy();
+  for (const { label } of block.options)
+    expect(screen.getByRole("radio", { name: label })).not.toBeChecked();
+  // Going on without a word leaves the list as it is.
+  await press("Continue");
+  expect(safetyOf(store.getData()).answers.paths).toBe("problem");
+  await press(kitWords.back);
   expect(await say(clear)).toBe("ok");
   expect(await say(tight)).toBe("unsure");
   expect(await say(blocked)).toBe("problem");
+});
+
+it("speaks to how things come in, and leaves out what doesn’t fit", async () => {
+  const day = COURSE_DAYS["me-4"]!;
+  const titleOf = (value: string) =>
+    day.cards.filter((card) => card.needs?.value === value).map((card) => card.title);
+  await render(<CourseDayScreen id="me-4" />);
+  const read = async () => {
+    const titles: string[] = [];
+    while (!screen.queryByRole("button", { name: "Something is tempting me" })) {
+      await press("Continue");
+      titles.push(...day.cards.flatMap((c) => (screen.queryByText(c.title) ? [c.title] : [])));
+    }
+    return titles;
+  };
+  await tick("I buy them");
+  const titles = await read();
+  expect(titles.slice(0, 2)).toEqual(titleOf("bought"));
+  for (const other of ["free", "gift", "found"])
+    for (const title of titleOf(other)) expect(titles).not.toContain(title);
+  expect(JSON.stringify(day)).not.toMatch(/parking lot/i);
+});
+
+it("offers ready reasons to tap, keeps their own beside them, and answers the second side", async () => {
+  const sides = await openAt("me-2", "both-sides");
+  if (sides.type !== "twoSides") throw new Error("Not two sides");
+  const [left, right] = [sides.ideas.left[0]!, sides.ideas.right[1]!];
+  await tick(left);
+  await tick(right);
+  const [, own] = screen.getAllByLabelText(lessonWords.own);
+  await fireEvent.changeText(own!, "It was Dad’s");
+  expect(screen.getByRole("checkbox", { name: right })).toBeChecked();
+  // The very next moment, and nothing of it is lost.
+  await press("Continue");
+  expect(saved("me-2")?.answers["both-sides"]).toEqual([left, `${right}\nIt was Dad’s`]);
+  const [, back] = COURSE_DAYS["me-2"]!.cards.flatMap((c) =>
+    c.blocks.flatMap((b) => (b.type === "replies" ? b.to : [])),
+  );
+  expect(screen.getByText(back!.reply)).toBeTruthy();
+});
+
+it("keeps every letter, also when they leave in the same moment", async () => {
+  const block = await openAt("me-3", "stepping-around");
+  if (block.type !== "write") throw new Error("Not a question to write on");
+  await fireEvent.changeText(screen.getByLabelText(block.label), "The bags");
+  await screen.unmount();
+  expect(saved("me-3")?.answers["stepping-around"]).toBe("The bags");
+});
+
+it("has one main heading on the page of a lesson that isn’t there", async () => {
+  await render(<CourseDayScreen id="me-99" />);
+  const heading = screen.getByRole("header", { name: kitWords.notFound.title });
+  expect(heading.props["aria-level"]).toBe(1);
 });

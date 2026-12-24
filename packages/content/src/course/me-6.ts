@@ -93,6 +93,7 @@ export const me6: CourseDay = {
     {
       id: "me-6-c4",
       kind: "insight",
+      goesWith: "sorted",
       title: "“It would be a waste”",
       spot: "thread",
       blocks: [
@@ -111,6 +112,7 @@ export const me6: CourseDay = {
     {
       id: "me-6-c5",
       kind: "insight",
+      goesWith: "sorted",
       title: "“All of it, or why bother”",
       spot: "seedling",
       blocks: [
@@ -134,7 +136,7 @@ export const me6: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Pick one real thing you can see from where you’re sitting. Write what’s good about each choice.",
+          text: "Pick one real thing you can see from where you’re sitting. What would be good about each choice?",
         },
         {
           type: "twoSides",
@@ -142,6 +144,14 @@ export const me6: CourseDay = {
           left: "If I keep it",
           right: "If I let it go",
           help: "You don’t have to decide at the end.",
+          ideas: {
+            left: [
+              "I’d have it if I needed it",
+              "I’d still have what it reminds me of",
+              "I wouldn’t have to decide today",
+            ],
+            right: ["I’d have the space", "Somebody could use it", "One thing less to look after"],
+          },
         },
       ],
       button: "Continue",
@@ -163,7 +173,7 @@ export const me6: CourseDay = {
           label: "A thought that helps me",
           again: "You wrote this one. Does it still help?",
           help: "It comes up when you’re stuck.",
-          placeholder: "I can miss it and still like having the shelf.",
+          placeholder: "“I can miss it and still like having the shelf”",
           savesTo: "ownWords.reframe",
         },
       ],
@@ -182,7 +192,7 @@ export const me6: CourseDay = {
         },
         { type: "tool", route: "/reframes", label: "I’m stuck on one thing" },
       ],
-      button: "Finish",
+      button: "Done",
       evidence: ["F7"],
     },
   ],

@@ -5,6 +5,7 @@
  *
  * What they said they'd come back to is never kept here: it is asked until they answer.
  */
+import { lessonAwayKey } from "../course";
 import { applyChanges, patchMain, profileOf, safetyOf, settingsOf } from "../data";
 import { closeLater, dropOnramp } from "../roadmap";
 import { safetyNotToday, undoSafetyNotToday } from "../safety";
@@ -138,6 +139,14 @@ export function putAway(data: Data, what: TodayAction | "visitors", now: Ms): Ch
   // Pressed twice is pressed once.
   if (!key || isAway(data, key, today)) return [];
   const away: OnToday = { days: 0, last: today, back: addDays(today, WEEK) };
+  // This one also loses its place in front: course/next.
+  if (what !== "visitors" && what.kind === "lesson")
+    return keep(
+      data,
+      { [key]: away, [lessonAwayKey(what.dayId)]: { days: 0, last: today } },
+      today,
+      now,
+    );
   if (what === "visitors" || what.kind !== "questions")
     return keep(data, { [key]: away }, today, now);
   const set = setKey(what);
@@ -164,7 +173,11 @@ export function undoPutAway(
   if (!key) return [];
   // What was put away since stays away.
   const was = all(before);
-  const put = [key, ...(what !== "visitors" && what.kind === "questions" ? [setKey(what)] : [])];
+  const put = [
+    key,
+    ...(what !== "visitors" && what.kind === "questions" ? [setKey(what)] : []),
+    ...(what !== "visitors" && what.kind === "lesson" ? [lessonAwayKey(what.dayId)] : []),
+  ];
   const others = Object.entries(all(data)).filter(([k]) => !put.includes(k));
   const again = put.flatMap((k) => (was[k] ? [[k, was[k]] as const] : []));
   const onToday = Object.fromEntries([...others, ...again]);

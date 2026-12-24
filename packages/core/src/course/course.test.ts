@@ -3,8 +3,11 @@ import { newPauseDraft, savePause } from "../pause";
 import type { Trail } from "../pause/trail";
 import { blankDay } from "../reflect";
 import { activeRooms, addRoom, addStep, roomInFocus } from "../rooms";
+import { answerSafety, saveLetter } from "../safety";
 import { newSortDraft, saveSort, sortStop } from "../sort";
 import type { SortStep } from "../sort";
+import { putAway, undoPutAway } from "../today";
+import type { TodayAction } from "../today";
 import type { Data, HabitKey, Place, Profile, Reflection, Route } from "../types";
 import {
   chosenBeliefs,
@@ -57,12 +60,12 @@ const withProfile = (d: Data, patch: Partial<Profile>) =>
   applyChanges(d, [patchMain(d, "profile", patch, 1)]);
 const STREET: Partial<Profile> = { roadmap: ["reflect", "pause", "sort"], acquires: ["found"] };
 
-test("the lesson for the habit they are on comes second, and the rest as numbered", () => {
+test("the lesson of the habit they put first is first, then lesson 1, and the rest as numbered", () => {
   expect(ids(emptyData())).toEqual([1, 2, 3, 4, 5, 6]);
-  expect(ids(withRoadmap(emptyData(), ["sort"]))).toEqual([1, 5, 2, 3, 4, 6]);
+  expect(ids(withRoadmap(emptyData(), ["sort"]))).toEqual([5, 1, 2, 3, 4, 6]);
   expect(ids(withRoadmap(emptyData(), ["reflect"]))).toEqual([1, 2, 3, 4, 5, 6]);
   const settled = withProfile(emptyData(), { roadmap: ["pause", "sort"], settled: ["pause"] });
-  expect(ids(settled)).toEqual([1, 5, 2, 3, 4, 6]);
+  expect(ids(settled)).toEqual([5, 1, 2, 3, 4, 6]);
   expect(courseOrder(emptyData(), days, "supporter", TODAY).map((d) => d.id)).toEqual([
     "supporter-1",
   ]);
@@ -73,10 +76,28 @@ test("things that come in free or found bring that lesson forward, and buying do
   expect(ids(withProfile(emptyData(), { ...STREET, acquires: ["bought"] }))).toEqual([
     1, 2, 3, 4, 5, 6,
   ]);
-  // The habit they are on still goes first.
+  // It never goes before the habit they put first.
   expect(ids(withProfile(emptyData(), { ...STREET, roadmap: ["sort"] }))).toEqual([
-    1, 5, 4, 2, 3, 6,
+    5, 1, 4, 2, 3, 6,
   ]);
+});
+
+test("with a letter and something at home that isn't right, the lesson is Safe at home", () => {
+  const all = [...days, lesson(7, "safe")];
+  const next = (d: Data) => nextLesson(d, all, "me", TODAY)?.day.number;
+  const withLetter = (d: Data) =>
+    applyChanges(d, saveLetter(d, { from: "landlord", day: "2027-03-09" }, 1));
+  const said = (d: Data, answer: "ok" | "problem") =>
+    applyChanges(d, answerSafety(d, "stove", answer, 2));
+  const roadmap = withRoadmap(emptyData(), ["pause"]);
+  // The letter alone has its own page, and an open step without a letter its own card.
+  expect(next(withLetter(roadmap))).toBe(4);
+  expect(next(said(roadmap, "problem"))).toBe(4);
+  const both = said(withLetter(roadmap), "problem");
+  expect(next(both)).toBe(7);
+  expect(next(said(both, "ok"))).toBe(4);
+  const read = finishDay(both, all.at(-1)!, {}, at("2027-02-20T09:00:00"));
+  expect(next(applyChanges(both, read))).toBe(4);
 });
 
 test("a roadmap that changes later moves what is ahead, not what is done", () => {
@@ -90,12 +111,11 @@ test("a roadmap that changes later moves what is ahead, not what is done", () =>
 test("it says why a lesson is suggested", () => {
   const why = (d: Data) => nextLesson(d, days, "me", TODAY)?.reason;
   const first = finish(emptyData(), 1, "2027-01-05T09:00:00");
-  expect(why(emptyData())).toEqual({ kind: "first" });
-  expect(why(first)).toEqual({ kind: "next" });
+  expect(why(emptyData())).toEqual({ kind: "next" });
   expect(why(withProfile(first, STREET))).toEqual({ kind: "comesIn" });
-  expect(why(withRoadmap(first, ["sort"]))).toEqual({ kind: "habit", habit: "sort", said: "next" });
+  expect(why(withRoadmap(first, ["sort"]))).toEqual({ kind: "next" });
   const said = withProfile(first, { roadmap: ["pause"], answers: { incoming: "often" } });
-  expect(why(said)).toEqual({ kind: "habit", habit: "pause", said: "incoming" });
+  expect(why(said)).toEqual({ kind: "habit", said: "incoming" });
 });
 
 /** Evenings they looked back on, with what came in on the first of them. */
@@ -131,16 +151,20 @@ test("after three evenings of looking back, the lesson about it isn't put forwar
   expect(dayStatus(d, days, "me", "me-1", TODAY)).toBe("done");
 });
 
-test("two things that were free or found bring the lesson about it first, and it says so", () => {
-  const next = (d: Data) => nextLesson(d, days, "me", TODAY);
+test("two things that were free or found bring the lesson about it next, and it says so", () => {
+  const next = (d: Data) => nextLesson(finish(d, 1, "2027-01-02T09:00:00"), days, "me", TODAY);
   const free = [thing("a", "free"), thing("b", "found")];
   expect(next(evenings(emptyData(), 1, free))).toMatchObject({
     day: { id: "me-4" },
     reason: { kind: "freeThings" },
   });
-  expect(next(evenings(emptyData(), 1, free.slice(1)))?.day.id).toBe("me-1");
+  expect(next(evenings(emptyData(), 1, free.slice(1)))?.day.id).toBe("me-2");
+  // Not before the first lesson, or the one of the habit they put first.
+  const early = evenings(emptyData(), 1, free);
+  expect(ids(early).slice(0, 2)).toEqual([1, 4]);
+  expect(ids(withRoadmap(early, ["sort"])).slice(0, 3)).toEqual([5, 1, 4]);
   const bought = [thing("a", "bought"), thing("b", "gift"), thing("c", "free")];
-  expect(next(evenings(emptyData(), 1, bought))?.day.id).toBe("me-1");
+  expect(next(evenings(emptyData(), 1, bought))?.day.id).toBe("me-2");
 
   // One that tempted them and then came home is one thing, and left alone it counts too.
   const pause = (d: Data, id: string, place: Place) => {
@@ -148,9 +172,9 @@ test("two things that were free or found bring the lesson about it first, and it
     return applyChanges(d, savePause(d, { ...draft, id, outcome: "left" }, 5));
   };
   const sofa = pause(emptyData(), "sofa", "post");
-  expect(next(evenings(sofa, 1, [thing("a", "free", "sofa")]))?.day.id).toBe("me-1");
+  expect(next(evenings(sofa, 1, [thing("a", "free", "sofa")]))?.day.id).toBe("me-2");
   expect(next(pause(sofa, "chair", "curbside"))?.day.id).toBe("me-4");
-  expect(next(pause(sofa, "coat", "shop"))?.day.id).toBe("me-1");
+  expect(next(pause(sofa, "coat", "shop"))?.day.id).toBe("me-2");
 });
 
 test("after a sort that was too much, the lesson about sorting waits a few days", () => {
@@ -202,6 +226,27 @@ describe("a lesson nobody opens", () => {
     // Days away are not days it was seen.
     expect(offers(emptyData(), ["2027-01-01", "2027-01-20", "2027-02-20"]).seen).toEqual([1, 1, 1]);
     expect(offers(emptyData(), january(1, 19)).seen.slice(-2)).toEqual([6, 1]);
+  });
+
+  test("stays when it is the one of the habit they put first, until they put it away", () => {
+    const pause = withRoadmap(emptyData(), ["pause"]);
+    const { seen, d } = offers(pause, january(1, 14));
+    expect(seen).toEqual(Array(14).fill(4));
+    const now = at("2027-01-14T10:00:00");
+    const lead: TodayAction = {
+      kind: "lesson",
+      route: "/course/me-4",
+      dayId: "me-4",
+      started: false,
+      reason: { kind: "next" },
+    };
+    const away = applyChanges(d, putAway(d, lead, now));
+    expect(on(away, "2027-01-15")).toBe(1);
+    expect(ids(away)).toEqual([1, 2, 3, 5, 6, 4]);
+    expect(on(applyChanges(away, undoPutAway(away, lead, d, now)), "2027-01-15")).toBe(4);
+    // Opened and left, it is one like the others: where they stopped, for three days.
+    const open = applyChanges(d, saveCard(d, days[3]!, 1, {}, now));
+    expect(offers(open, january(14, 18)).seen).toEqual([4, 4, 4, 4, 1]);
   });
 
   test("starts anew once they have opened it", () => {

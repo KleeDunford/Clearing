@@ -53,14 +53,14 @@ const DAYS: Written<CourseDay>[] = [
             ),
           },
         ],
-        button: "Start",
+        button: "Continue",
         evidence: ["F18"],
       },
       {
         id: "supporter-1-c2",
         kind: "insight",
         title: "They are trying",
-        spot: "hands",
+        spot: "boots",
         blocks: [
           {
             type: "text",
@@ -238,7 +238,7 @@ const DAYS: Written<CourseDay>[] = [
             ),
           },
         ],
-        button: "Finish",
+        button: "Done",
         evidence: ["F18"],
       },
     ],
@@ -258,7 +258,7 @@ const DAYS: Written<CourseDay>[] = [
         id: "supporter-2-c1",
         kind: "insight",
         title: "They decide, every time",
-        spot: "hands",
+        spot: "key",
         blocks: [
           {
             type: "text",
@@ -379,7 +379,7 @@ const DAYS: Written<CourseDay>[] = [
         id: "supporter-2-c6",
         kind: "insight",
         title: "Let it be quiet",
-        spot: "cup",
+        spot: "vine",
         blocks: [
           {
             type: "text",
@@ -468,7 +468,7 @@ const DAYS: Written<CourseDay>[] = [
             ),
           },
         ],
-        button: "Finish",
+        button: "Done",
         evidence: ["F18"],
       },
     ],
@@ -572,7 +572,7 @@ const DAYS: Written<CourseDay>[] = [
         id: "supporter-3-c5",
         kind: "insight",
         title: "Throwing things away in secret",
-        spot: "hands",
+        spot: "key",
         blocks: [
           {
             type: "text",
@@ -679,7 +679,7 @@ const DAYS: Written<CourseDay>[] = [
             ),
           },
         ],
-        button: "Finish",
+        button: "Done",
         evidence: ["F17", "F18"],
       },
     ],
@@ -760,6 +760,18 @@ const DAYS: Written<CourseDay>[] = [
               "A few words on each side. They stay on your page, for every visit.",
               "A few words on each side. They stay on your page, week after week.",
             ),
+            ideas: {
+              left: [
+                "Help for an hour on Saturdays",
+                "Drop off what they’ve decided to give away",
+                "Keep them company while they sort",
+              ],
+              right: [
+                either("Store any more boxes", "Give up my half of the bed"),
+                either("Lend money for this", "Put our money into this"),
+                "Argue over things",
+              ],
+            },
             savesTo: "visit",
           },
         ],
@@ -893,7 +905,7 @@ const DAYS: Written<CourseDay>[] = [
             help: "A name is enough. It will be there in Help, and after a fight.",
           },
         ],
-        button: "Finish",
+        button: "Done",
         evidence: ["F18"],
       },
     ],

@@ -11,13 +11,19 @@ import { headline, whenItComesIn } from "../insights";
 import { roomInFocus } from "../rooms";
 import { SAFETY_ITEMS } from "../safety";
 import { howItWent } from "../sort";
-import type { Data, DateKey, Rating10 } from "../types";
+import { journalDateFor } from "../time";
+import { isEvening } from "../today/evening";
+import type { Data, Ms, Rating10 } from "../types";
 
 export type LessonFact =
   /** There is a room they are starting with. */
   | "room"
   /** The evening reminder is on. */
   | "reminder"
+  /** It is evening, and today isn't written down yet. */
+  | "evening"
+  /** Today is written down. */
+  | "lookedBack"
   /** They have rated a sort, and guessed before it. */
   | "guess"
   /** Every question on the safety list has an answer. */
@@ -29,12 +35,17 @@ export type LessonFact =
   /** Not that yet, but Patterns has something else to say. */
   | "patterns";
 
-export function lessonFact(data: Data, fact: LessonFact, today: DateKey): boolean {
+export function lessonFact(data: Data, fact: LessonFact, now: Ms): boolean {
+  const today = journalDateFor(now);
   switch (fact) {
     case "room":
       return roomInFocus(data) !== null;
     case "reminder":
       return settingsOf(data).reminder.on;
+    case "evening":
+      return isEvening(data, now) && !data.reflections[today];
+    case "lookedBack":
+      return Boolean(data.reflections[today]);
     case "guess":
       return lastGuess(data) !== null;
     case "safetyDone":
@@ -52,9 +63,9 @@ export function lessonFact(data: Data, fact: LessonFact, today: DateKey): boolea
 export function lessonShows(
   data: Data,
   { when, unless = [] }: { when?: LessonFact; unless?: LessonFact | readonly LessonFact[] },
-  today: DateKey,
+  now: Ms,
 ): boolean {
-  const known = (fact: LessonFact) => lessonFact(data, fact, today);
+  const known = (fact: LessonFact) => lessonFact(data, fact, now);
   return (!when || known(when)) && ![unless].flat().some(known);
 }
 

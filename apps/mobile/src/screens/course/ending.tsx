@@ -8,7 +8,7 @@ import { Flow, T } from "@/components";
 import { Plate } from "@/components/art";
 import { useData, useNow } from "@/data";
 import { lessonsDone, ownDrawing } from "@/screens/learn/lessons";
-import { usePicture } from "./picture";
+import { useDrawing } from "@/theme";
 
 const words = lessonWords.ending;
 const LOOK_BACK = "/reflect/today";
@@ -30,10 +30,6 @@ export function Ending({ day, onDone }: { day: CourseDay; onDone: () => void }) 
   const done = { label: words.done, onPress: onDone };
 
   const title = next ? tomorrow.title : finished.title(lessonsDone(data, days, day.audience));
-  const blocks = [day.closing, next ? tomorrow.detail(next.title) : words.stay].map(
-    (text) => ({ type: "text", text }) as const,
-  );
-  const picture = usePicture()(title, blocks, offer ? 2 : 1);
 
   return (
     <Flow
@@ -45,10 +41,9 @@ export function Ending({ day, onDone }: { day: CourseDay; onDone: () => void }) 
       next={offer ? { label: words.lookBack, onPress: () => router.replace(LOOK_BACK) } : done}
       skip={offer ? done : undefined}
     >
-      <Plate name={ownDrawing(day)} height={picture} />
-      {blocks.map(({ text }) => (
-        <T key={text}>{text}</T>
-      ))}
+      <Plate name={ownDrawing(day)} height={useDrawing().spot} />
+      <T>{day.closing}</T>
+      <T>{next ? tomorrow.detail(next.title) : words.stay}</T>
     </Flow>
   );
 }

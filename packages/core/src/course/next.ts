@@ -2,12 +2,14 @@
  * Which lesson to put forward, and why that one. Today and Learn both ask here.
  *
  * Any lesson can be read at any time. One a day is put forward, and a gap costs nothing: the next
- * one waits where it was. What they do counts for more than an order somebody made up: a lesson
- * about something they do already isn't pushed, and one they leave alone makes way for others.
+ * one waits where it was. The lesson of the habit they put first comes first and stays until they
+ * open it or put it away. What they do counts for more than an order somebody made up: a lesson
+ * about something they do already isn't pushed, and any other they leave alone makes way.
  */
 import { list, patchMain, profileOf, settingsOf } from "../data";
 import { habitInFocus, roadmapOf } from "../roadmap/habits";
 import type { RoadmapReason } from "../roadmap/habits";
+import { openLetter, safetyOpen } from "../safety";
 import { restsFromSorting } from "../sort/places";
 import { daysBetween, journalDateFor } from "../time";
 import type { Audience, Change, Data, DateKey, HabitKey, Id, Ms, Route } from "../types";
@@ -22,16 +24,15 @@ export type LessonStatus = "done" | "inProgress" | "open" | "tomorrow" | "later"
 
 /** Why a lesson is put forward. The words are in content/learn. */
 export type LessonReason =
-  /** Everyone starts with this one. */
-  | { kind: "first" }
   /** They stopped partway. */
   | { kind: "started" }
-  /** It teaches the habit they are on, or one they said something about. */
-  | { kind: "habit"; habit: HabitKey; said: RoadmapReason }
+  /** It teaches a habit they said something about. */
+  | { kind: "habit"; said: Exclude<RoadmapReason, "next"> }
   /** Their own notes have more than one thing in them that was free, or found. */
   | { kind: "freeThings" }
   /** They said things come in free, or found. */
   | { kind: "comesIn" }
+  /** They said nothing that brings it up. */
   | { kind: "next" };
 
 export interface NextLesson<D extends Lesson> {
@@ -91,6 +92,13 @@ function stoppedIn<D extends Lesson>(data: Data, mine: readonly D[]): D | undefi
 
 /* -------------------------------------------------- the ones they leave alone */
 
+/**
+ * Put away on Today with an X. For as long as the app remembers that, it has no place in front any
+ * more, not even as the lesson of the habit they put first. Written in today/offered.
+ */
+export const lessonAwayKey = (id: Id) => `lesson:${id}`;
+const isPutAway = (data: Data, id: Id) => Boolean(settingsOf(data).onToday?.[lessonAwayKey(id)]);
+
 /** On how many days before today it was put forward since they last opened it. */
 function daysLeftAlone(data: Data, id: Id, today: DateKey): number {
   const shown = settingsOf(data).lessonsShown?.[id];
@@ -106,7 +114,7 @@ const openedSince = (data: Data, id: Id, date: DateKey) => {
 
 /** How many times it has had its three days. The others go first then. */
 const turnsHad = (data: Data, id: Id, today: DateKey) =>
-  Math.floor(daysLeftAlone(data, id, today) / LIMITS.daysShown);
+  Math.floor(daysLeftAlone(data, id, today) / LIMITS.daysShown) + Number(isPutAway(data, id));
 
 /** Sorting was too much for them today or in the last days, and this one ends in sorting. */
 const tooSoon = (data: Data, day: Lesson, today: DateKey) =>
@@ -116,8 +124,9 @@ const tooSoon = (data: Data, day: Lesson, today: DateKey) =>
  * It is too soon for it, or it has had its three days and a week isn't over. That matters when no
  * other is left to take its place.
  */
-function rests(data: Data, day: Lesson, today: DateKey): boolean {
+function rests(data: Data, day: Lesson, today: DateKey, first: Lesson | undefined): boolean {
   if (tooSoon(data, day, today)) return true;
+  if (day === first) return false;
   const { id } = day;
   const days = daysLeftAlone(data, id, today);
   const last = settingsOf(data).lessonsShown?.[id]?.last ?? today;
@@ -152,11 +161,30 @@ export function noteLessonShown(data: Data, id: Id, now: Ms): Change[] {
 /* ------------------------------------------------------------- the order, and why */
 
 /**
+ * The lesson that comes first and stays: the one about a safe home while there is a letter and
+ * something on the safety list is open (E17), and otherwise the one of the habit they put first.
+ * Nothing the app thinks of goes before it. It is theirs to open, or to put away.
+ */
+function firstOf<D extends Lesson>(data: Data, mine: readonly D[], today: DateKey): D | undefined {
+  const waits = (habit: HabitKey | null) =>
+    mine.find(
+      (d) =>
+        d.audience === "me" &&
+        d.habit !== null &&
+        d.habit === habit &&
+        !data.course[d.id] &&
+        !isPutAway(data, d.id),
+    );
+  const unsafe =
+    openLetter(data) !== null && safetyOpen(data, today).some(({ item }) => item !== "housing");
+  return (unsafe ? waits("safe") : undefined) ?? waits(habitInFocus(data));
+}
+
+/**
  * The lessons in the order they were finished, then the order to put the rest forward, then what
- * they do already. The rest: the one they stopped in, the one about bringing less in once free
- * things keep turning up, the first lesson, the one for the habit they are on, the one about
- * bringing less in if they said that things come in free, and then as numbered. One that has had
- * its days goes behind the others, and so does the one about sorting while that is too much.
+ * they do already. The rest: the one they stopped in, the one that comes first, lesson 1, the one
+ * about bringing less in if things come in free, and then as numbered. One that has had its days
+ * goes behind the others, and so does the one about sorting while that is too much.
  */
 export function courseOrder<D extends Lesson>(
   data: Data,
@@ -171,19 +199,15 @@ export function courseOrder<D extends Lesson>(
     .sort((a, b) => doneAt(a) - doneAt(b) || a.number - b.number);
 
   const stopped = stoppedIn(data, mine);
-  const teaches = (habit: HabitKey | null) =>
-    audience === "me" ? mine.find((d) => d.habit !== null && d.habit === habit) : undefined;
-  const lessIn = teaches("pause");
-  const finds = findsFreeThings(data);
-  const said = saidFree(data);
-  const focus = teaches(habitInFocus(data));
+  const first = firstOf(data, mine, today);
+  const free = audience === "me" && (findsFreeThings(data) || saidFree(data));
   const rank = (d: D) => {
     if (d === stopped) return 0;
-    if (d === lessIn && finds) return 1;
+    if (d === first) return 1;
     if (d.number === 1) return 2;
-    return d === focus ? 3 : d === lessIn && said ? 4 : 5;
+    return d.habit === "pause" && free ? 3 : 4;
   };
-  const turns = (d: D) => turnsHad(data, d.id, today);
+  const turns = (d: D) => (d === first ? 0 : turnsHad(data, d.id, today));
   const later = (d: D) => Number(tooSoon(data, d, today));
   const left = mine.filter((d) => !finished(data, d));
   const ahead = left
@@ -215,14 +239,11 @@ export function nextLesson<D extends Lesson>(
 
 function reasonFor(data: Data, day: Lesson): LessonReason {
   if (data.course[day.id]) return { kind: "started" };
-  if (day.audience === "me" && day.habit === "pause" && findsFreeThings(data))
-    return { kind: "freeThings" };
-  if (day.number === 1) return { kind: "first" };
-  if (day.audience !== "me" || day.habit === null) return { kind: "next" };
+  if (day.audience !== "me") return { kind: "next" };
   const said = roadmapOf(data).find((step) => step.habit === day.habit)?.reason ?? "next";
-  if (said === "next" && day.habit === "pause" && saidFree(data)) return { kind: "comesIn" };
-  if (said !== "next" || day.habit === habitInFocus(data))
-    return { kind: "habit", habit: day.habit, said };
+  if (said !== "next") return { kind: "habit", said };
+  if (day.habit === "pause" && findsFreeThings(data)) return { kind: "freeThings" };
+  if (day.habit === "pause" && saidFree(data)) return { kind: "comesIn" };
   return { kind: "next" };
 }
 
@@ -250,13 +271,10 @@ export function currentLesson<D extends Lesson>(
   today: DateKey,
 ): NextLesson<D> | null {
   const next = nextLesson(data, days, audience, today);
-  if (!next || rests(data, next.day, today)) return null;
+  const mine = mineOf(days, audience);
+  if (!next || rests(data, next.day, today, firstOf(data, mine, today))) return null;
   // One a day is enough, unless they went on to another by themselves.
-  if (
-    lessonReadOn(data, days, audience, today) &&
-    stoppedIn(data, mineOf(days, audience)) !== next.day
-  )
-    return null;
+  if (lessonReadOn(data, days, audience, today) && stoppedIn(data, mine) !== next.day) return null;
   return next;
 }
 

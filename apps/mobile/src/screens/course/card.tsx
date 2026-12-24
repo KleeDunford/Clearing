@@ -1,14 +1,17 @@
 import type { CardBlock, CourseCard, ToolRoute } from "@clearing/content/course";
+import { wordsFor } from "@clearing/content/supporter";
 import type { LessonAnswers, Rating10 } from "@clearing/core";
+import { livesTogether } from "@clearing/core/share";
 import { StyleSheet, View } from "react-native";
 import { HelpLink, Line, Lines, RatingTen, T } from "@/components";
 import type { SpotName } from "@/components/art";
+import { useData } from "@/data";
 import { gap } from "@/theme";
-import type { Answer, Block } from "./answers";
+import type { Answer, Block, Told as Known } from "./answers";
 import { Pick } from "./blocks/pick";
 import { Example, Items, KeyIdea, Question } from "./blocks/reading";
 import { SortGameTable } from "./blocks/sort-game";
-import { Told, Wrote } from "./blocks/told";
+import { Replies, Told, Wrote } from "./blocks/told";
 import { TwoSides, Write } from "./blocks/write";
 import type { SortGame } from "./use-sort-game";
 
@@ -40,7 +43,7 @@ export function LessonCard({
   blocks: readonly CardBlock[];
   answers: LessonAnswers;
   /** The questions that the app could answer itself. */
-  told: ReadonlySet<string>;
+  told: Known;
   onAnswer: (id: string, value: Answer) => void;
   /** For words, which come a letter at a time. */
   onType: (id: string, value: Answer) => void;
@@ -62,6 +65,8 @@ export function LessonCard({
         return <Example key={key} block={block} />;
       case "wrote":
         return <Wrote key={key} block={block} value={answers[block.answer]} />;
+      case "replies":
+        return <Replies key={key} block={block} value={answers[block.answer]} />;
       case "told":
         return <Told key={key} block={block} />;
       case "pick":
@@ -70,7 +75,7 @@ export function LessonCard({
             key={key}
             block={block}
             value={answers[block.id]}
-            told={told.has(block.id)}
+            told={told.get(block.id)}
             onChange={(value) => onAnswer(block.id, value)}
           />
         );
@@ -104,7 +109,7 @@ export function LessonCard({
   return (
     <>
       {cards}
-      {links.length ? <Links links={links} onTool={onTool} /> : null}
+      {links.length ? <Links links={links} over={card.spot} onTool={onTool} /> : null}
     </>
   );
 }
@@ -136,26 +141,35 @@ function Rate({
 const DRAWINGS: Partial<Record<ToolRoute, SpotName>> = {
   "/help?need=cleared": "call",
   "/notebook/memories?entry=new": "photo",
-  "/patterns": "calendar",
-  "/share/room": "bed",
+  "/patterns": "glasses",
 };
 
 /** Where a card in the middle of a lesson leads. They come back to the same card. */
 function Links({
   links,
+  over,
   onTool,
 }: {
   links: readonly Block<"tool">[];
+  /** The drawing of the card, which is not drawn again here. */
+  over?: SpotName;
   onTool: (route: ToolRoute) => void;
 }) {
+  const { art } = wordsFor(livesTogether(useData()));
   const help = links.find(({ route }) => route === "/help");
+  const drawing = (route: ToolRoute) => (route === "/share/room" ? art.room : DRAWINGS[route]);
   const pages = links.filter((link) => link !== help);
   return (
     <>
       {pages.length ? (
         <Lines>
           {pages.map(({ route, label }) => (
-            <Line key={route} title={label} spot={DRAWINGS[route]} onPress={() => onTool(route)} />
+            <Line
+              key={route}
+              title={label}
+              spot={drawing(route) === over ? undefined : drawing(route)}
+              onPress={() => onTool(route)}
+            />
           ))}
         </Lines>
       ) : null}

@@ -37,20 +37,25 @@ export const me9: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Nobody has to touch your things to be useful. They could drive a bag to the donation place. They could sit with you for ten minutes while you sort. They could call on Sunday and talk about something else.",
+          text: "Nobody has to touch your things to be useful.",
         },
         {
           type: "write",
           id: "who",
           label: "Who comes to mind?",
           help: "If nobody does, Help has people whose job this is.",
-          placeholder: "My neighbor with the truck",
+          placeholder: "my neighbor with the truck",
         },
         {
-          type: "write",
+          type: "pick",
           id: "what",
-          label: "What’s one small thing you’d let them do?",
-          placeholder: "Take a bag to the donation place",
+          question: "What’s one small thing you’d let them do?",
+          options: [
+            { value: "drive", label: "Drive a bag to the donation place" },
+            { value: "sit", label: "Sit with me for ten minutes while I sort" },
+            { value: "call", label: "Call on Sunday and talk about something else" },
+            { value: "none", label: "Nothing yet" },
+          ],
         },
         { type: "tool", route: "/help", label: "Open Help" },
       ],
@@ -61,7 +66,7 @@ export const me9: CourseDay = {
       id: "me-9-c3",
       kind: "howTo",
       title: "What to tell them first",
-      spot: "page",
+      spot: "vine",
       blocks: [
         {
           type: "text",
@@ -84,7 +89,7 @@ export const me9: CourseDay = {
       id: "me-9-c4",
       kind: "practice",
       title: "“Why don’t you throw it all out?”",
-      spot: "hands",
+      spot: "page",
       blocks: [
         {
           type: "text",
@@ -178,12 +183,12 @@ export const me9: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Send one message to one person. It doesn’t have to mention any of this. “Are you around this weekend?” will do.",
+          text: "Send one message to one person. It doesn’t have to mention any of this. “Are you around this week?” will do.",
         },
         { type: "wrote", answer: "who", before: "You thought of:" },
         {
           type: "text",
-          text: "If you’d like them to know how it’s going, start with an update. You’ll see it first.",
+          text: "If you’d like them to know how it’s going, start with an update.",
         },
         {
           type: "text",
@@ -192,7 +197,7 @@ export const me9: CourseDay = {
         { type: "tool", route: "/help", label: "Open Help" },
         { type: "tool", route: "/share", label: "Write an update" },
       ],
-      button: "Finish",
+      button: "Done",
       evidence: ["F18"],
     },
   ],

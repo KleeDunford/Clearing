@@ -2,7 +2,7 @@
  * The course's card model. A day is a short deck; every card shows its blocks top to bottom and
  * one button. Answers are saved under the block's `id` in CourseProgress.answers.
  */
-import type { Audience, HabitKey, LessonFact } from "@clearing/core";
+import type { Audience, CardNeeds, HabitKey, LessonFact, LessonMoment } from "@clearing/core";
 
 /**
  * Drawings in apps/mobile/src/components/art, and what each one means. One drawing, one meaning,
@@ -183,13 +183,12 @@ export type CardBlock = {
    */
   | { type: "example"; title: string; text: string }
   /** What they wrote or picked earlier in the same lesson, given back. Nothing when they didn't. */
-  | {
-      type: "wrote";
-      /** The `id` of the question. Of two sides, the second one is given back. */
-      answer: string;
-      before: string;
-      after?: string;
-    }
+  | { type: "wrote"; answer: string; before: string; after?: string }
+  /**
+   * What there is to say to the second of two sides: to the first two lines they tapped there, or
+   * else to what they wrote themselves.
+   */
+  | { type: "replies"; answer: string; to: { line: string; reply: string }[]; own: string }
   /** A sentence from what they've written down in the app. The words are in learn/. */
   | { type: "told"; what: "guess" | "patterns" }
   /**
@@ -202,6 +201,11 @@ export type CardBlock = {
       question: string;
       /** The question when the app knows the answer already, which is then filled in. */
       again?: string;
+      /**
+       * The same for what can change from day to day, by what they said last time. It is asked anew,
+       * so nothing is filled in. "" is for "I'm not sure" on the safety list.
+       */
+      last?: Record<string, string>;
       /**
        * `detail` is a second line under the label, for one of several. `alone`: picking it clears
        * the others, such as "Nothing".
@@ -236,7 +240,10 @@ export type CardBlock = {
       /** In place of the label, over what they wrote before. */
       again?: string;
       help?: string;
+      /** It stands after "Such as", so it starts without a capital. */
       placeholder?: string;
+      /** Ready ones to tap, over the line to write on. For a room its own purposes are the ready ones. */
+      ideas?: string[];
       savesTo?:
         | "profile.why"
         /** What the room they are starting with is for. Only `when: "room"`. */
@@ -247,13 +254,15 @@ export type CardBlock = {
     }
   /** 0 to 10. */
   | { type: "rate"; id: string; question: string; low: string; high: string }
-  /** Two short lists side by side: reasons for each side of a choice. */
+  /** Two short lists side by side: reasons for each side of a choice, to tap or to write. */
   | {
       type: "twoSides";
       id: string;
       left: string;
       right: string;
       help?: string;
+      /** The ready lines of each side. */
+      ideas: { left: string[]; right: string[] };
       savesTo?: "visit";
     }
   /** Sorting practice with named things, not real ones (F14). Any pile is accepted. */
@@ -278,8 +287,15 @@ export interface CourseCard {
   title: string;
   /** The first card's drawing is the lesson's own: Today, Learn and the end of the lesson show it. */
   spot?: SpotName;
+  /** It speaks to an answer on an earlier card, and isn't there for anybody else: see `cardsFor`. */
+  needs?: CardNeeds;
+  /**
+   * Once all lessons are read, Learn may show this card again in a week it goes with. Only for a
+   * card that says something by itself and asks nothing. See `pageAgain`.
+   */
+  goesWith?: LessonMoment;
   blocks: CardBlock[];
-  /** The main button. "Continue" unless the card asks for something. */
+  /** The main button. "Continue", and "Done" on the last card. */
   button: string;
   /** Evidence codes this card rests on, for review. Never shown. */
   evidence?: string[];
@@ -294,11 +310,12 @@ export interface CourseDay {
   title: string;
   /** One line on the Learn tab: what they will be able to do. */
   summary: string;
+  /** For somebody who answers what is asked. The lesson says how many are left on every card. */
   minutes: number;
   required: boolean;
   /** One line at the end: what this lesson was. True even if every question was skipped. */
   closing: string;
-  /** The roadmap habit this day teaches, if one. Brings the day forward for people who need it most. */
+  /** Which of the five habits this day teaches, if one. For the habit they put first it comes first. */
   habit: HabitKey | null;
   cards: CourseCard[];
 }
