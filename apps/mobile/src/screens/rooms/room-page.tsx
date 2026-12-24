@@ -7,7 +7,8 @@ import {
   Button,
   Columns,
   Heading,
-  LinkRow,
+  Line,
+  Lines,
   Notice,
   Screen,
   Sections,
@@ -58,13 +59,14 @@ export function RoomPage({ room }: { room: Room }) {
       <Columns>
         <Steps room={room} />
         <Sections>
-          <LinkRow
-            boxed
-            title={words.history}
-            detail={last ? words.use(last.use, day(last.journalDate)) : words.rate}
-            onPress={() => router.push(`/room/${room.id}?rate=room`)}
-          />
-          <SortingHere room={room} />
+          <Lines>
+            <Line
+              title={words.history}
+              detail={last ? words.use(last.use, day(last.journalDate)) : words.rate}
+              onPress={() => router.push(`/room/${room.id}?rate=room`)}
+            />
+            <SortingHere room={room} />
+          </Lines>
           <WrittenHere room={room} />
           <Button kind="quiet" icon="edit-2" label={roomWords.edit.title} onPress={edit} />
         </Sections>

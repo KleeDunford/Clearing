@@ -17,7 +17,7 @@ export const backup = {
    */
   browser: {
     title: "Keep a copy of your words",
-    detail: "Some browsers clear them after a week or so without a visit.",
+    detail: "Some browsers clear what you wrote after a week or so without a visit.",
   },
   save: {
     heading: "Save a backup file",

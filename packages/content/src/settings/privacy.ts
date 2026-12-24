@@ -86,13 +86,11 @@ export const privacy: {
       heading: "Your phone’s own backups",
       body: [
         "What you write is left out of the backups your phone makes by itself, so a new phone starts empty. A backup file brings your words over.",
+      ],
+      after: [
         "On an iPhone, photos you add here can be in its iCloud backup. You can turn that off in the phone’s settings.",
       ],
-      supporter: {
-        body: [
-          "What you write is left out of the backups your phone makes by itself, so a new phone starts empty. A backup file brings your words over.",
-        ],
-      },
+      supporter: { after: [] },
     },
     {
       heading: "If you use a browser",

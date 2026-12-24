@@ -292,7 +292,6 @@ export const roomWords = {
     putBack: "Put it back",
 
     sorting: {
-      title: "Sorting in here",
       /** When they gave the place no name. */
       noName: "A small area",
       start: "Sort a small area in here",
