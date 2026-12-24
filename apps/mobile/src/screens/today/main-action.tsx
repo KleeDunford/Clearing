@@ -53,13 +53,13 @@ export function MainAction({
   const away = awayFor(action, data);
   const asked = isAsked(action);
   const soFar = action.kind === "lookBack" ? action.soFar : undefined;
-  // A safety step can be long, so it has the whole width.
-  const below = action.kind === "safety";
-  const whole = fits({ label, title, detail, quiet: asked || action.kind === "visit", below });
   const visit = action.kind === "visit";
+  // A safety step can be long, and so can what they wrote, so those have the whole width.
+  const below = action.kind === "safety" || visit;
+  const whole = fits({ label, title, detail, quiet: asked || action.kind === "visit", below });
   const about = !detail ? null : visit ? (
     // What they wrote about the day is there on any phone. All of it is on the letter's page.
-    <Written numberOfLines={whole ? 6 : 2}>{detail}</Written>
+    <Written numberOfLines={whole ? 8 : 4}>{detail}</Written>
   ) : whole ? (
     <T tone="inkSoft">{detail}</T>
   ) : null;

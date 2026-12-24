@@ -364,7 +364,7 @@ export const safetyWords = {
     goOn: "Continue",
     look: "Take a look",
     /** Over the others that aren't right. */
-    then: "Then, when you’re ready",
+    then: "Also to fix",
     /** Under "Not asked yet": "The stairs, the heaters and the bed." */
     names(which: readonly SafetyItem[]): string {
       const things = which.map((item) => items[item].thing);

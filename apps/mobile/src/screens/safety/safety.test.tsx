@@ -1,20 +1,29 @@
-import { letterWords, safetyWords } from "@clearing/content/safety";
+import { letterWords, safetyAnswers, safetyWords } from "@clearing/content/safety";
 import {
   addDays,
+  addRoom,
+  addStep,
   answerSafety,
+  createMaybeBox,
+  doLetterStep,
   doSafetyStep,
+  formatDate,
   journalDateFor,
+  SAFETY_PLACES,
   safetyForToday,
   safetyOf,
   safetyStepsLeft,
   saveLetter,
+  sayHowItWent,
 } from "@clearing/core";
 import type { SafetyAnswer, SafetyItem } from "@clearing/core";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Reveal } from "@/components/reveal";
 import { setDoubleTap } from "@/components/steady";
 import { commit, store } from "@/data";
+import { startingWords } from "../share/messages";
 import { SafetyScreen } from ".";
+import { SendListScreen } from "./send";
 import { asText, listToSend } from "./send-text";
 import { StepCard } from "./step-card";
 import { inTwo } from "./step-now";
@@ -164,6 +173,24 @@ it("shows the answer they gave as a row, and asks what they weren't sure of righ
   screen.getByText(words.step(1, 5));
 });
 
+it("a look that ends in I'm not sure leads to who can help, and isn't asked again that day", async () => {
+  await commit(answerSafety(store.getData(), "paths", "unsure", now));
+  mockParams = { item: "paths" };
+  await render(<SafetyScreen />);
+  // Nothing is filled in for them.
+  for (const { label } of safetyAnswers("paths"))
+    expect(screen.getByRole("radio", { name: label })).not.toBeChecked();
+  await press("I’m not sure", "radio");
+  await press(safetyWords.save);
+  screen.getByText(did.stays);
+  screen.getByText(items.paths.call);
+  expect(screen.queryByText(items.paths.question)).toBeNull();
+  expect(answerOf("paths")).toBe("unsure");
+  expect(safetyForToday(store.getData(), today())).toBeNull();
+  await press(words.back);
+  expect(mockRouter.back).toHaveBeenCalled();
+});
+
 it("asks who a letter is from and which day, and then helps with one step at a time", async () => {
   mockParams = { item: "housing" };
   await render(<SafetyScreen />);
@@ -214,9 +241,114 @@ it("asks once how the day went, and They're coming back keeps the letter open", 
   await press(letterWords.went.options("city")[1]!.label, "radio");
   await press(letterWords.went.save);
   screen.getByText(letterWords.went.said.back);
-  screen.getByText(letterWords.newDay);
   expect(answerOf("housing")).toBe("problem");
+  // Nothing about the visit that is over, and each button is there once.
+  expect(screen.queryByText(letterWords.first)).toBeNull();
+  expect(screen.queryByRole("button", { name: /^All \d steps$/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: did.label })).toBeNull();
+  screen.getByRole("button", { name: letterWords.settle });
+  await press(letterWords.newDay);
+  expect(mockRouter.push).toHaveBeenLastCalledWith("/safety/letter?edit=day");
   after.mockRestore();
+});
+
+it("a new day is a calendar alone, and from Today the letter's page takes its place", async () => {
+  const day = addDays(today(), 1);
+  await commit(saveLetter(store.getData(), { from: "city", day }, now));
+  const data = store.getData();
+  await commit(sayHowItWent(data, "back", now));
+  mockParams = { item: "housing", edit: "new" };
+  await render(<SafetyScreen />);
+  screen.getByText(letterWords.newDay);
+  expect(screen.queryByText(letterWords.ask.from)).toBeNull();
+  await press(formatDate(today()), "radio");
+  await press(letterWords.ask.save);
+  expect(safetyOf(store.getData()).letters?.at(-1)).toMatchObject({ from: "city", day: today() });
+  expect(mockRouter.replace).toHaveBeenLastCalledWith("/safety/letter");
+});
+
+it("after another day it says which Maybe box moved, and whom to tell", async () => {
+  const [old, day] = [addDays(today(), 8), addDays(today(), 10)];
+  await commit(saveLetter(store.getData(), { from: "landlord", day: old }, now));
+  for (const step of ["note", "names", "someone", "list"] as const)
+    await commit(doLetterStep(store.getData(), step, now));
+  const box = { id: "b", label: "coats", revisitOn: addDays(old, -1) };
+  await commit(createMaybeBox(store.getData(), box, now));
+  mockParams = { item: "housing" };
+  await render(<SafetyScreen />);
+  screen.getByText(letterWords.step.done);
+  await act(async () => commit(saveLetter(store.getData(), { from: "landlord", day }, now)));
+  screen.getByText(letterWords.day("landlord", day, today()));
+  screen.getByText(letterWords.movedBoxes(["coats"], addDays(day, -1)));
+  screen.getByText("Tell the person you asked.");
+  await press("Write to them");
+  expect(startingWords("letterCompany", store.getData(), now)).toBe(
+    letterWords.company({ from: "landlord", day }, old),
+  );
+});
+
+it("with every step done it leads to the safety list, and then to a room", async () => {
+  await commit(saveLetter(store.getData(), { from: "unsure", day: null }, now));
+  for (const step of ["who", "legal", "names", "list"] as const)
+    await commit(doLetterStep(store.getData(), step, now));
+  await commit(answerSafety(store.getData(), "stove", "problem", now));
+  mockParams = { item: "housing" };
+  await render(<SafetyScreen />);
+  await press(letterWords.list);
+  expect(mockRouter.push).toHaveBeenLastCalledWith("/safety");
+  await act(async () => commit(answerSafety(store.getData(), "stove", "ok", now)));
+  await press(letterWords.rooms.openAll);
+  expect(mockRouter.push).toHaveBeenLastCalledWith("/rooms");
+  const room = { id: "l", kind: "living", name: "Living room", purpose: "" } as const;
+  await act(async () => commit(addRoom(store.getData(), room, now)));
+  screen.getByText(letterWords.rooms.start("Living room"));
+  await act(async () =>
+    commit(addStep(store.getData(), "l", { id: "s", text: "One seat.", safety: false }, now)),
+  );
+  screen.getByText(letterWords.rooms.next("Living room", "One seat."));
+  await press(letterWords.rooms.open);
+  expect(mockRouter.push).toHaveBeenLastCalledWith("/room/l");
+});
+
+it("on the day it holds out the list, with what they wrote, and no step", async () => {
+  const letter = { from: "landlord" as const, day: today(), about: "10 in the morning" };
+  await commit(saveLetter(store.getData(), letter, now));
+  mockParams = { item: "housing" };
+  await render(<SafetyScreen />);
+  screen.getByText("Inspection today");
+  screen.getByText("10 in the morning");
+  expect(screen.queryByText(letterWords.first)).toBeNull();
+  expect(screen.queryByRole("button", { name: did.label })).toBeNull();
+  await press(letterWords.show);
+  expect(mockRouter.push).toHaveBeenLastCalledWith("/safety/send");
+});
+
+it("a list that is mostly empty offers its questions first, and can still be sent", async () => {
+  const { send } = safetyWords;
+  const empty = await render(<SendListScreen />);
+  await press(send.answer);
+  expect(mockRouter.push).toHaveBeenLastCalledWith("/safety?ask=rest");
+  await empty.unmount();
+  await commit(answerSafety(store.getData(), "paths", "problem", now));
+  const some = await render(<SendListScreen />);
+  screen.getByText(send.mostlyEmpty);
+  screen.getByRole("button", { name: send.answer });
+  screen.getByRole("button", { name: send.copy });
+  await some.unmount();
+  for (const item of SAFETY_PLACES.slice(0, 5))
+    await commit(answerSafety(store.getData(), item, "ok", now));
+  await render(<SendListScreen />);
+  expect(screen.queryByRole("button", { name: send.answer })).toBeNull();
+});
+
+it("no two buttons on the list have the same name", async () => {
+  await commit(answerSafety(store.getData(), "exits", "problem", now));
+  await commit(doSafetyStep(store.getData(), "exits", items.exits.fixes[0]!, now));
+  await render(<SafetyScreen />);
+  const names = screen.getAllByRole("button").map((b) => b.props.accessibilityLabel as string);
+  expect(new Set(names).size).toBe(names.length);
+  await press(safetyWords.list.carryOn);
+  expect(mockRouter.push).toHaveBeenLastCalledWith("/safety?ask=rest");
 });
 
 it("sends what is right and what is being worked on, and nothing about a letter", async () => {

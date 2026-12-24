@@ -59,8 +59,8 @@ const PAGE = "/safety/letter";
 /**
  * /safety/letter: "I have a letter, or an inspection". It asks who it is from and whether there is a
  * day in it, and then it is that letter's page: what to do first, one step at a time. ?edit=1 is the
- * two questions again, and ?edit=day the same with the calendar open. ?edit=new is that too, straight
- * from Today, so the letter's page takes its place.
+ * two questions again, and ?edit=day the calendar alone. ?edit=new is that too, straight from Today,
+ * so the letter's page takes its place.
  */
 export function LetterScreen() {
   const { edit } = useLocalSearchParams<{ edit?: string }>();

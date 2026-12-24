@@ -1,11 +1,11 @@
 import { hopeWords } from "@clearing/content/reframes";
 import { roomWords } from "@clearing/content/rooms";
-import { safetyWords } from "@clearing/content/safety";
+import { letterWords, safetyWords } from "@clearing/content/safety";
 import { learnWords } from "@clearing/content/learn";
 import { wordsFor } from "@clearing/content/supporter";
 import { leavingWords } from "@clearing/content/sort";
 import { today as words } from "@clearing/content/today";
-import { DAY_MS, patchMain, profileOf, put, safetyOf } from "@clearing/core";
+import { DAY_MS, patchMain, profileOf, put, safetyOf, saveLetter } from "@clearing/core";
 import type { PauseRecord, Room, SortSession } from "@clearing/core";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { setDoubleTap } from "@/components/steady";
@@ -230,6 +230,65 @@ it("asks how a room is working in one tap, right on its row, and takes the answe
   await press(words.undo);
   expect(said()).toEqual([]);
   expect(screen.getByText(roomWords.rate.ask("Kitchen"))).toBeTruthy();
+});
+
+const letterFor = (day: string, about = "") =>
+  store.commit([
+    put("sorts", { ...pile, letGoPlan: null }),
+    ...saveLetter(store.getData(), { from: "landlord", day, about }, NOW - 9 * DAY_MS),
+  ]);
+const { letter } = words.safety;
+
+it("on the day of the inspection that is the card, with their words, and it says the day once", async () => {
+  await letterFor("2027-01-08", "10 in the morning");
+  await render(<TodayScreen />);
+  expect(screen.getAllByText("Inspection today")).toHaveLength(1);
+  expect(screen.getByText("10 in the morning")).toBeTruthy();
+  await press(letterWords.show);
+  expect(mockRouter.push).toHaveBeenLastCalledWith("/safety/send");
+  await act(async () => jest.advanceTimersByTime(500));
+  await press(letter);
+  expect(mockRouter.push).toHaveBeenLastCalledWith("/safety/letter");
+});
+
+it("after They're coming back no step returns, and one row asks for the new day", async () => {
+  await letterFor("2027-01-07");
+  await render(<TodayScreen />);
+  await press(letterWords.went.back("landlord"));
+  expect(screen.getByText(letterWords.went.said.back)).toBeTruthy();
+  expect(screen.queryByText(safetyWords.items.housing.name)).toBeNull();
+  await press(`${letterWords.went.back("landlord")}. ${letterWords.newDay}`);
+  expect(mockRouter.push).toHaveBeenLastCalledWith("/safety/letter?edit=new");
+});
+
+it("asks about a settled habit in plain words, and puts that away with an X", async () => {
+  await store.commit([
+    put("sorts", { ...pile, letGoPlan: null }),
+    patchMain(
+      store.getData(),
+      "profile",
+      {
+        roadmap: ["safe", "pause", "sort", "place", "reflect"],
+        onrampDoneAt: NOW - 9 * DAY_MS,
+        asked: { habits: "2027-01-02", home: "2027-01-02" },
+      },
+      NOW,
+    ),
+    patchMain(store.getData(), "settings", { reminderOffered: "2027-01-01" }, NOW),
+    patchMain(
+      store.getData(),
+      "safety",
+      { answers: { paths: "ok" }, fixedAt: { paths: NOW } },
+      NOW,
+    ),
+  ]);
+  await render(<TodayScreen />);
+  const title = "Does your home feel safe to you now?";
+  await press(words.putAway.label(title));
+  expect(screen.queryByText(title)).toBeNull();
+  expect(screen.getByText(words.putAway.said.questions)).toBeTruthy();
+  await press(words.undo);
+  expect(screen.getByText(title)).toBeTruthy();
 });
 
 it("shows their own words in the first days, and lets them take those away", async () => {
