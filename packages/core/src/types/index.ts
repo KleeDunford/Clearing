@@ -104,10 +104,14 @@ export interface LeavingPlan {
   done: boolean;
   /** The day it left. A record from before this was kept goes by its last change. */
   leftOn?: DateKey;
-  /** They said "not today" on this day, so nothing asks again before the next one. */
+  /** On this day they said "not today", or picked another, so nothing asks again before the next one. */
   notToday?: DateKey;
   /** For something that goes back to a store: the last day it can, if they know it. */
   backBy?: DateKey;
+  /** That day had passed, they read it, and answered. It is said once. */
+  lateSaid?: boolean;
+  /** They deleted the look-back of the day it left, so it doesn't bring that day up again. */
+  offTheDays?: boolean;
 }
 
 /** Part of a let-go pile that leaves another way than the rest of it. */

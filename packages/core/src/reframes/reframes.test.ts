@@ -24,7 +24,7 @@ import {
   saveOneThing,
   usualBelief,
 } from ".";
-import type { ReframeCard } from ".";
+import type { OneThing, ReframeCard } from ".";
 
 const NOW = new Date("2027-01-05T15:00:00").getTime();
 const TODAY = "2027-01-05";
@@ -177,6 +177,30 @@ test("one thing they were stuck on: kept, on its way out or in a box, it is one 
   // It says nothing about how long the next sort can be, and isn't a spot they began.
   expect(suggestSession(kept, NOW)).toEqual(suggestSession(emptyData(), NOW));
   expect(startedPlaces(kept)).toEqual([]);
+});
+
+test("one thing keeps the last day it can go back, and has one Maybe box or none", () => {
+  const thing = { id: "coat", what: "Puffer coat", belief: "paid" } as const;
+  const plan = { way: "return", when: "2027-01-20", backBy: "2027-01-22" } as const;
+  const box = { label: "Coat", where: "", revisitOn: "2027-02-04" };
+  const save = (data: Data, input: Pick<OneThing, "goes" | "plan" | "box">) =>
+    applyChanges(data, saveOneThing(data, { ...thing, ...input }, NOW));
+  const back = save(emptyData(), { goes: "letGo", plan });
+  expect(back.sorts.coat!.letGoPlan).toEqual({ ...plan, done: false });
+  // They go back, and it goes in a box, which they then call something else.
+  const first = save(back, { goes: "maybe", box });
+  const second = save(first, { goes: "maybe", box: { ...box, label: "Winter coat" } });
+  expect(stillLeaving(second)).toEqual([]);
+  expect(Object.values(second.maybeBoxes)).toMatchObject([
+    { label: "Winter coat", sortId: "coat", revisitOn: "2027-02-04" },
+  ]);
+  expect(second.sorts.coat).toMatchObject({ piles: ["maybe"], maybeBoxId: "coat-maybe" });
+  // And they keep it after all: nothing asks about a box that isn't there.
+  const kept = save(second, { goes: "keep" });
+  expect(kept.maybeBoxes).toEqual({});
+  expect(kept.sorts.coat).toMatchObject({ piles: ["keep"], maybeBoxId: null });
+  // Whichever it was, it earned the same, once.
+  expect(Object.keys(kept.ledger)).toEqual(Object.keys(back.ledger));
 });
 
 test("another reason is answered first, by a card about it, and keeping comes later", () => {

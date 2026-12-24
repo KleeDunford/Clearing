@@ -970,6 +970,24 @@ test("a let-go pile leads Today from the morning of its day, by the words they g
   });
 });
 
+test("the last day something can go back leads, before what can wait", () => {
+  const [last, plan] = ["2027-01-14", { way: "donate", when: "2027-01-14", done: false } as const];
+  const sort = { ...stamps, journalDate: "2027-01-08", area: "", letGoPlan: plan };
+  const boots = { ...plan, way: "return", when: "2027-01-10", backBy: last } as const;
+  const d = with_(
+    settled(),
+    put("sorts", { id: "lamp", ...sort, letGoWhat: "Lamp" } as SortSession),
+    put("sorts", { id: "boots", ...sort, letGoWhat: "Boots", letGoPlan: boots } as SortSession),
+  );
+  const lead = (time: string) => todayPlan(d, at(time), days).primary;
+  const asked = { kind: "letGo", id: "boots", plan: boots };
+  for (const time of [`${last}T09:00:00`, `${last}T23:30:00`, "2027-01-15T03:30:00"])
+    expect(lead(time)).toMatchObject(asked);
+  // Then it is one of those that are still at home, and the fact comes with it.
+  const next = todayPlan(d, at("2027-01-15T09:00:00"), days);
+  expect([next.primary, ...next.more]).toContainEqual(expect.objectContaining(asked));
+});
+
 test("a thing left for later today comes up in the evening, with what they said about it", () => {
   const later = (patch: Partial<PauseRecord>) => {
     const { value } = waiting("p", "2027-01-08");

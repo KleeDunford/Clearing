@@ -31,6 +31,7 @@ import type {
   SortSession,
   WayOut,
 } from "../types";
+import { planToSave } from "./leaving";
 import { FIRST_TRY_MINUTES, suggestSession, UNTIL_I_STOP, VERY_HARD_END } from "./suggest";
 import { HOUR_IN, NEW_TIMER, sortedFor, startTimer, stopTimer } from "./timer";
 import type { SortTimer } from "./timer";
@@ -353,11 +354,6 @@ export function sortReframes(
 /* -------------------------------------------------------------------- saving */
 
 const maybeIdFor = (sortId: Id): Id => `${sortId}-maybe`;
-/** What has been said about it since it was last saved stays: that it has left, or "not today". */
-function planToSave({ way, when, backBy }: SortPlan, before?: LeavingPlan | null): LeavingPlan {
-  const { backBy: _was, ...said } = before ?? { done: false };
-  return { ...said, way, when, ...(way === "return" && backBy ? { backBy } : null) };
-}
 
 /**
  * Writes the session, its Maybe box, and whatever the practice earned. Saving the same draft again

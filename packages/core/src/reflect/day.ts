@@ -26,6 +26,7 @@ import type {
   Data,
   DateKey,
   Id,
+  LeavingPlan,
   MaybeBox,
   Ms,
   PauseRecord,
@@ -159,7 +160,24 @@ const cameInFrom = (p: PauseRecord): CameIn => ({
 
 /* ------------------------------------------------------------- what left, and what may have */
 
-/** Everything they said has left, with the day it did and its line for "went out". */
+/** Something they said has left. */
+export interface LeftHome {
+  on: DateKey;
+  /** The line for it on the "went out" list. */
+  line: WentOut;
+  /** Its plan, and where that is kept. A first try had none: they let it go there and then. */
+  ref: LeavingRef | null;
+  plan: LeavingPlan | null;
+}
+/** Everything they said has left, with the day it did. */
+export function leftHome(data: Data): LeftHome[] {
+  return whatLeft(data).map((left) => {
+    const ref = refOf(left.line);
+    const plan = ref && leavingPlanOf(data, ref);
+    return { ...left, ref: plan && ref, plan };
+  });
+}
+/** The same, without its plan. */
 function whatLeft(data: Data): { on: DateKey; line: WentOut }[] {
   const lines: { on: DateKey | null; line: WentOut }[] = [
     ...list(data, "sorts").map((s) => ({

@@ -7,13 +7,17 @@ import {
   asksWhichDay,
   backByDay,
   goingOutToday,
+  isAfterLastDay,
   lastDayBack,
+  lastDayGone,
+  leaveAnotherWay,
   leavingPlanOf,
   leavingToAsk,
   leftHomeOn,
   leftOnDay,
   leftSince,
   moveLeaving,
+  sayLastDay,
   startedPlaces,
   stillLeaving,
   unanswerLeaving,
@@ -158,6 +162,82 @@ test("something that goes back to the store is brought up a day before its last 
   expect(out(d, "2027-01-21T09:00:00")).toEqual([]);
   expect(lastDayBack({ ...dress, way: "donate" }, "2027-01-19")).toBeNull();
   expect(lastDayBack({ ...dress, done: true }, "2027-01-19")).toBeNull();
+});
+
+const boots = (last: Partial<LeavingPlan>) =>
+  applyChanges(emptyData(), [
+    put("sorts", {
+      ...sort,
+      letGoPlan: { way: "return", when: "2027-01-14", backBy: "2027-01-14", done: false, ...last },
+    } as SortSession),
+  ]);
+const bootsPlan = (data: Data) => leavingPlanOf(data, SORT)!;
+
+test("once they have picked another day, the last day isn't said again on that day", () => {
+  const noon = at("2027-01-13T12:42:00");
+  const d = boots({ when: "2027-01-13" });
+  expect(out(d, "2027-01-13T12:41:00")).toEqual(["s"]);
+  const moved = applyChanges(d, moveLeaving(d, SORT, "2027-01-14", noon));
+  expect(out(moved, "2027-01-13T12:43:00")).toEqual([]);
+  expect(asked(moved, "2027-01-13T22:00:00")).toEqual([]);
+  // One that was planned for its last day long before comes up on the day before, as promised.
+  expect(out(boots({}), "2027-01-13T09:00:00")).toEqual(["s"]);
+  // Picked for after the last day, it still comes up on the last one.
+  const after = applyChanges(d, moveLeaving(d, SORT, "2027-01-17", noon));
+  expect(isAfterLastDay(bootsPlan(after), "2027-01-17")).toBe(true);
+  expect(isAfterLastDay(bootsPlan(after), "2027-01-14")).toBe(false);
+  expect(out(after, "2027-01-14T09:00:00")).toEqual(["s"]);
+  expect(out(after, "2027-01-15T09:00:00")).toEqual([]);
+});
+
+test("a last day that has passed is news once, until they answer", () => {
+  const d = boots({});
+  const [late, today] = ["2027-01-15T09:00:00", "2027-01-15"];
+  expect(lastDayGone(bootsPlan(d), "2027-01-14")).toBeNull();
+  expect(lastDayGone(bootsPlan(d), today)).toBe("2027-01-14");
+  // It is as fresh as the day it passed, however long ago it was to leave.
+  const old = boots({ when: "2027-01-08" });
+  const since = (time: string) => leavingToAsk(old, at(time)).map((l) => l.since);
+  expect(since("2027-01-10T09:00:00")).toEqual(["2027-01-08"]);
+  expect(since("2027-01-13T09:00:00")).toEqual(["2027-01-13"]);
+  expect(since("2027-01-20T09:00:00")).toEqual(["2027-01-15"]);
+  for (const answer of [
+    (data: Data) => answerLeaving(data, SORT, "tomorrow", at(late)),
+    (data: Data) => moveLeaving(data, SORT, "2027-01-18", at(late)),
+  ])
+    expect(bootsPlan(applyChanges(d, answer(d)))).toMatchObject({ lateSaid: true });
+  // "Not today" on the last day itself is no answer to that.
+  const night = answerLeaving(d, SORT, "tomorrow", at("2027-01-14T23:00:00"));
+  expect(bootsPlan(applyChanges(d, night)).lateSaid).toBeUndefined();
+});
+
+test("it can leave another way, on the day it had or as soon as it can", () => {
+  const way = (d: Data, time: string, how = { way: "donate" } as const) =>
+    bootsPlan(applyChanges(d, leaveAnotherWay(d, SORT, how, at(time))));
+  const late = boots({ notToday: "2027-01-14", lateSaid: true });
+  const donate = { way: "donate", done: false };
+  // What was said about the store is over with it.
+  expect(way(late, "2027-01-15T09:00:00")).toEqual({ ...donate, when: "2027-01-15" });
+  expect(way(late, "2027-01-15T19:00:00")).toEqual({ ...donate, when: "2027-01-16" });
+  const later = boots({ when: "2027-01-20" });
+  expect(way(later, "2027-01-15T09:00:00")).toEqual({ ...donate, when: "2027-01-20" });
+  const sold = applyChanges(DATA, leaveAnotherWay(DATA, BOX, { way: "sell" }, at(`${DAY}T09:00`)));
+  expect(sold.maybeBoxes.b).toMatchObject({ outcome: "letGo", letGoPlan: { way: "sell" } });
+  const store = { way: "return", backBy: "2027-01-10" } as const;
+  const back = applyChanges(sold, leaveAnotherWay(sold, BOX, store, at(`${DAY}T09:00`)));
+  expect(leavingPlanOf(back, BOX)).toMatchObject({ ...store, when: DAY });
+});
+
+test("the last day can be said later, or put right", () => {
+  const morning = at("2027-01-10T09:00:00");
+  const plain = { way: "return", when: "2027-01-17", done: false };
+  const d = boots({ when: "2027-01-17", backBy: undefined });
+  const known = applyChanges(d, sayLastDay(d, SORT, "2027-01-14", morning));
+  expect(bootsPlan(known)).toMatchObject({ when: "2027-01-14", backBy: "2027-01-14" });
+  const off = applyChanges(known, sayLastDay(known, SORT, null, morning));
+  expect(bootsPlan(off)).toEqual({ ...plain, when: "2027-01-14" });
+  // Only for what goes to a store.
+  expect(sayLastDay(DATA, SORT, "2027-01-14", morning)).toEqual([]);
 });
 
 test("a part of a pile leaves its own way, on its own day, and is answered by itself", () => {

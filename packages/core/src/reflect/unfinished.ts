@@ -23,6 +23,7 @@ import {
 import type { ReflectStep, StepsFor } from "./day";
 import { baseWithoutLosses, joinDay } from "./join";
 import type { ReflectionDraft } from "./join";
+import { keepLeftOff } from "./left-days";
 
 export interface UnfinishedDay {
   draft: ReflectionDraft;
@@ -104,7 +105,7 @@ export function closeLookBacks(data: Data, now: Ms, writing: DateKey | null = nu
 export function deleteReflection(data: Data, date: DateKey, now: Ms): Change[] {
   if (!data.reflections[date]) return [];
   const half = unfinishedDay(data, date) ? keepUnfinished(data, date, null, now) : [];
-  return [remove("reflections", date), ...half];
+  return [remove("reflections", date), ...half, ...keepLeftOff(data, date, now)];
 }
 
 export interface OpenDay {

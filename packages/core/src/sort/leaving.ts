@@ -22,6 +22,7 @@ import type {
   Ms,
   OtherWay,
   SortSession,
+  WayOut,
 } from "../types";
 
 /** Which record holds the plan. Give it back as it came: the id can be that of a part of a pile. */
@@ -101,24 +102,44 @@ export function askedSince(plan: LeavingPlan, today: DateKey, evening: boolean):
   return days > 0 || evening ? plan.when : null;
 }
 
-/** What "Is it gone?" is asked about now. `since` says how fresh the question is. */
+/**
+ * What "Is it gone?" is asked about now. `since` says how fresh the question is: the last day it can
+ * go back is something new, and so is that it has passed.
+ */
 export function leavingToAsk(data: Data, now: Ms): (Leaving & { since: DateKey })[] {
   const today = journalDateFor(now);
   const evening = isEvening(data, now);
   return stillLeaving(data).flatMap((leaving) => {
-    const since = askedSince(leaving.plan, today, evening);
-    return since ? [{ ...leaving, since }] : [];
+    const { plan } = leaving;
+    const since = askedSince(plan, today, evening);
+    if (!since) return [];
+    if (lastDayBack(plan, today)) return [{ ...leaving, since: today }];
+    const late = plan.lateSaid ? null : lastDayGone(plan, today);
+    return [{ ...leaving, since: late && late >= since ? addDays(late, 1) : since }];
   });
 }
 
-/**
- * The last day something can go back to the store, when that is today or tomorrow. Null the rest of
- * the time: nothing counts down.
- */
-export function lastDayBack({ way, backBy, done }: LeavingPlan, today: DateKey): DateKey | null {
-  if (way !== "return" || !backBy || done) return null;
-  const days = daysBetween(today, backBy);
+/** What it takes to know about the last day something can go back to the store. */
+type GoesBack = Pick<LeavingPlan, "way" | "backBy"> & Partial<LeavingPlan>;
+/** The last day it can go back, for something that does and is still at home. */
+const backBefore = ({ way, backBy, done }: GoesBack): DateKey | null =>
+  way === "return" && backBy && !done ? backBy : null;
+
+/** That day when it is today or tomorrow. Null the rest of the time: nothing counts down. */
+export function lastDayBack(plan: GoesBack, today: DateKey): DateKey | null {
+  const backBy = backBefore(plan);
+  const days = backBy && daysBetween(today, backBy);
   return days === 0 || days === 1 ? backBy : null;
+}
+/** That day once it has gone by. */
+export function lastDayGone(plan: GoesBack, today: DateKey): DateKey | null {
+  const backBy = backBefore(plan);
+  return backBy && backBy < today ? backBy : null;
+}
+/** Whether it would leave after that day. */
+export function isAfterLastDay(plan: GoesBack, when: DateKey): boolean {
+  const backBy = backBefore(plan);
+  return !!backBy && when > backBy;
 }
 
 /**
@@ -137,13 +158,28 @@ export function goingOutToday(data: Data, now: Ms): Leaving[] {
   );
 }
 
-/** With the last day it can go back. Something that goes back leaves on that day at the latest. */
+/**
+ * With the last day it can go back. Something that goes back is planned for that day at the latest.
+ * They can still pick a later one: then they read that it is (`isAfterLastDay`).
+ */
 export function backByDay<P extends Pick<LeavingPlan, "when" | "backBy">>(
   { backBy: _was, ...plan }: P,
   backBy: DateKey | null,
 ): Omit<P, "backBy"> & { backBy?: DateKey } {
   if (!backBy || !isDateKey(backBy)) return plan;
   return { ...plan, when: plan.when > backBy ? backBy : plan.when, backBy };
+}
+
+/**
+ * The plan to save from what they picked on a page. What has been said about it since it was last
+ * saved stays: that it has left, or "not today".
+ */
+export function planToSave(
+  { way, when, backBy }: Pick<LeavingPlan, "way" | "when" | "backBy">,
+  before?: LeavingPlan | null,
+): LeavingPlan {
+  const { backBy: _was, ...said } = before ?? { done: false };
+  return { ...said, way, when, ...(way === "return" && backBy ? { backBy } : null) };
 }
 
 /* ------------------------------------------------------------------ the answers */
@@ -193,9 +229,12 @@ export function answerLeaving(
   const today = journalDateFor(now);
   if (!plan) return [];
   if (answer === "left") return leftOnDay(data, ref, today, now);
-  const later = { ...plan, when: addDays(today, 1), notToday: today };
+  const later = { ...plan, when: addDays(today, 1), notToday: today, ...readLate(plan, today) };
   return withPlan(data, ref, answer === "kept" ? null : later, now);
 }
+/** An answer to a page that said the last day has passed. It isn't said again. */
+const readLate = (plan: LeavingPlan, today: DateKey) =>
+  lastDayGone(plan, today) ? { lateSaid: true } : null;
 
 /** It is gone, and it left on this day: today, or a day before that (see `leftSince`). */
 export function leftOnDay(data: Data, ref: LeavingRef, day: DateKey, now: Ms): Change[] {
@@ -205,13 +244,48 @@ export function leftOnDay(data: Data, ref: LeavingRef, day: DateKey, now: Ms): C
   return withPlan(data, ref, { ...plan, done: true, leftOn: day > today ? today : day }, now);
 }
 
-/** Another day, today at the earliest. It goes out and is asked about on that one. */
+/**
+ * Another day, today at the earliest. It goes out and is asked about on that one. With a later day
+ * they have answered for today, like with "Not today", and nothing says the same thing again.
+ */
 export function moveLeaving(data: Data, ref: LeavingRef, when: DateKey, now: Ms): Change[] {
   const plan = leavingPlanOf(data, ref);
   const today = journalDateFor(now);
   if (!plan) return [];
   const { notToday: _said, ...rest } = plan;
-  return withPlan(data, ref, { ...rest, when: when < today ? today : when }, now);
+  const day = when < today ? today : when;
+  const said = day > today ? { notToday: today } : null;
+  return withPlan(data, ref, { ...rest, when: day, ...said, ...readLate(plan, today) }, now);
+}
+
+/**
+ * It leaves another way than they had planned: the last day to return it has passed, or nobody
+ * bought it. A day still to come stays. Otherwise that is today, and in the evening tomorrow.
+ */
+export function leaveAnotherWay(
+  data: Data,
+  ref: LeavingRef,
+  { way, backBy = null }: { way: WayOut; backBy?: DateKey | null },
+  now: Ms,
+): Change[] {
+  const plan = leavingPlanOf(data, ref);
+  // What makes room for something else goes some way that nobody asks about.
+  if (!plan?.way || plan.done) return [];
+  const today = journalDateFor(now);
+  const soon = isEvening(data, now) ? addDays(today, 1) : today;
+  const when = plan.when > soon ? plan.when : soon;
+  const next: LeavingPlan = { way, when, done: false };
+  return withPlan(data, ref, way === "return" ? backByDay(next, backBy) : next, now);
+}
+
+/** The last day it can go back, said or put right after the plan was made. Null takes it off. */
+export function sayLastDay(data: Data, ref: LeavingRef, backBy: DateKey | null, now: Ms): Change[] {
+  const plan = leavingPlanOf(data, ref);
+  if (plan?.way !== "return" || plan.done) return [];
+  const { lateSaid: _read, notToday, ...rest } = plan;
+  // "Not today" was about a day like any other, and today is the last one.
+  const said = notToday && backBy !== journalDateFor(now) ? { notToday } : null;
+  return withPlan(data, ref, backByDay({ ...rest, ...said }, backBy), now);
 }
 
 /** Takes the last answer back. `before` is the plan as it was; whatever else has changed since stays. */

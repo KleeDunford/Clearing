@@ -11,6 +11,7 @@ import type {
   HabitKey,
   Id,
   LaterQuestions,
+  LeavingPlan,
   LetterFrom,
   Place,
   WayOut,
@@ -49,6 +50,8 @@ export type Promised =
   | { kind: "maybe"; route: string; id: Id; item: string | null }
   /** A let-go pile, a Maybe box, or a thing that makes room, that was to leave by now: `answerLeaving`. */
   | ({ kind: "letGo"; route: null; way: WayOut | null } & LeavingRef & {
+        /** Only with a last day it can go back: that is said beside the question. */
+        plan?: LeavingPlan;
         /** What was in the pile, in their words. */
         what: string | null;
         /** The spot it came from, or the name of the box. */
