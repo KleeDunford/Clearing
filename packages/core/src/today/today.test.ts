@@ -14,16 +14,15 @@ import type {
   Reflection,
   SortSession,
 } from "../types";
+import { answerLeaving, leavingPlanOf, undoLeaving } from "../sort";
+import type { LeavingAnswer } from "../sort";
 import {
-  answerLetGo,
-  letGoPlanOf,
   isEvening,
   lineFor,
   reminderToOffer,
   roomToAskAbout,
   sayWhereItIs,
   todayPlan,
-  undoLetGo,
   unsayWhereItIs,
   withAskedOn,
 } from ".";
@@ -282,6 +281,8 @@ test("what they left half-done is held out by name", () => {
   d = with_(settled(), ...keepDraft(settled(), "sort", open, at("2027-01-07T20:00:00")));
   expect(row("2027-01-08T09:00:00", "place")).toEqual({
     kind: "place",
+    sortId: null,
+    running: false,
     area: "Workbench",
     room: null,
     minutes: 3,
@@ -298,7 +299,32 @@ test("what they left half-done is held out by name", () => {
     minutes: 10,
     route: "/sort?again=s",
   });
-  expect(row("2027-01-20T09:00:00", "place")).toBeUndefined();
+  // For three days, and one they put down to go on later for a week. After that they find it.
+  expect(row("2027-01-10T09:00:00", "place")).toBeTruthy();
+  expect(row("2027-01-11T09:00:00", "place")).toBeUndefined();
+  // Never on the day they stopped, and not after it was too much or they put the offer away.
+  expect(row("2027-01-07T20:00:00", "place")).toBeUndefined();
+  for (const leaveAlone of ["tooMuch", "putAway"] as const) {
+    d = with_(settled(), put("sorts", { ...sort, unfinished: true, leaveAlone } as SortSession));
+    expect(row("2027-01-08T09:00:00", "place")).toBeUndefined();
+  }
+});
+
+test("a sort that is still running shows the time that the sort shows", () => {
+  const started = at("2027-01-08T14:00:00");
+  const open = {
+    area: "Magazines",
+    roomId: null,
+    trail: ["area", "guess", "sorting"],
+    timer: { startedAt: started, counted: 0 },
+    earlier: 5 * 60_000,
+  };
+  const d = with_(settled(), ...keepDraft(settled(), "sort", open, started));
+  const row = (time: string) =>
+    todayPlan(d, at(time), days).more.find((a) => a.kind === "place") as object;
+  expect(row("2027-01-08T14:16:00")).toMatchObject({ running: true, minutes: 16 });
+  // Nobody sorts all night: it stopped when the app was last seen, and the first five count again.
+  expect(row("2027-01-09T09:00:00")).toMatchObject({ running: false, minutes: 5 });
 });
 
 test("a hard day is quiet: rest, someone to talk to, and nothing to start", () => {
@@ -377,36 +403,40 @@ test("discreet mode keeps names off the first screen", () => {
   expect(text(quiet)).not.toMatch(/lamp|closet/i);
 });
 
-test("a let-go pile is asked about on its day, and not once it has left", () => {
-  const pile = (done: boolean) =>
-    put("sorts", {
-      id: "s",
-      ...stamps,
-      journalDate: "2027-01-06",
-      area: "Hall shelf",
-      letGoPlan: { way: "donate", when: "2027-01-08", done },
-    } as SortSession);
-  expect(kinds(with_(settled(), pile(false)), "2027-01-07T09:00:00")).not.toContain("letGo");
-  const due = todayPlan(with_(settled(), pile(false)), at("2027-01-08T09:00:00"), days);
-  expect(due.primary).toMatchObject({ kind: "letGo", sortId: "s", item: "Hall shelf" });
-  expect(kinds(with_(settled(), pile(true)), "2027-01-08T09:00:00")).not.toContain("letGo");
-
-  // It has left, ask tomorrow, or keep it after all: each answer ends the question for today.
-  const d = with_(settled(), pile(false));
-  const after = (answer: Parameters<typeof answerLetGo>[2]) =>
-    with_(d, ...answerLetGo(d, "s", answer, at("2027-01-08T09:00:00")));
-  for (const answer of ["left", "tomorrow", "kept"] as const)
-    expect(kinds(after(answer), "2027-01-08T09:05:00")).not.toContain("letGo");
-  expect(kinds(after("tomorrow"), "2027-01-09T09:00:00")).toContain("letGo");
-  expect(after("kept").sorts.s!.letGoPlan).toBeNull();
-  expect(answerLetGo(d, "gone", "left", 1)).toEqual([]);
-
-  // Taken back: the question returns, and what was written about the sort since then stays.
-  const plan = d.sorts.s!.letGoPlan;
-  const edited = with_(after("kept"), put("sorts", { ...after("kept").sorts.s!, hardest: "Dad" }));
-  const undone = with_(edited, ...undoLetGo(edited, "s", plan, 9)).sorts.s!;
-  expect(undone).toMatchObject({ letGoPlan: plan, hardest: "Dad", updatedAt: 9 });
-  expect(undoLetGo(d, "gone", plan, 1)).toEqual([]);
+test("a let-go pile leads Today from the evening of its day, by the words they gave it", () => {
+  const plan = { way: "donate", when: "2027-01-08", done: false } as const;
+  const sort = { ...stamps, journalDate: "2027-01-07", area: "Hall shelf", letGoPlan: plan };
+  const box = { id: "b", ...stamps, label: "Cables", outcome: "letGo", letGoPlan: plan };
+  const d = with_(
+    settled(),
+    put("sorts", { id: "s", ...sort, letGoWhat: "Old towels" } as SortSession),
+    put("maybeBoxes", box as MaybeBox),
+  );
+  expect(kinds(d, "2027-01-08T09:00:00")).not.toContain("letGo");
+  expect(kinds(d, "2027-01-08T19:00:00")).toContain("letGo");
+  // The next morning each of them is asked about.
+  const { primary, more } = todayPlan(d, at("2027-01-09T09:00:00"), days);
+  expect(primary).toEqual({
+    kind: "letGo",
+    route: null,
+    from: "sort",
+    id: "s",
+    way: "donate",
+    what: "Old towels",
+    item: "Hall shelf",
+  });
+  expect(more).toContainEqual({
+    ...primary,
+    from: "maybeBox",
+    id: "b",
+    what: null,
+    item: "Cables",
+  });
+  const quiet = with_(d, patchMain(d, "settings", { discreet: true }, 2));
+  expect(todayPlan(quiet, at("2027-01-09T09:00:00"), days).primary).toMatchObject({
+    what: null,
+    item: null,
+  });
 });
 
 test("a thing left for later today comes up in the evening, with what they said about it", () => {
@@ -448,30 +478,36 @@ test("what has to leave to make room is asked about like a let-go pile", () => {
     settled(),
     put("pauses", { ...chair, letGoWhat: "The loose chair", letGoPlan: plan }),
   );
-  const morning = "2027-01-08T09:00:00";
-  expect(kinds(d, "2027-01-07T09:00:00")).not.toContain("letGo");
-  expect(todayPlan(d, at(morning), days).primary).toEqual({
+  const evening = "2027-01-08T19:00:00";
+  const ref = { from: "pause", id: "p" } as const;
+  expect(kinds(d, "2027-01-08T09:00:00")).not.toContain("letGo");
+  const asked = todayPlan(d, at(evening), days);
+  expect([asked.primary, ...asked.more]).toContainEqual({
     kind: "letGo",
     route: null,
-    sortId: "p",
+    ...ref,
     way: null,
-    item: "The loose chair",
+    what: "The loose chair",
+    item: null,
   });
-  const after = (answer: Parameters<typeof answerLetGo>[2]) =>
-    with_(d, ...answerLetGo(d, "p", answer, at(morning)));
-  expect(letGoPlanOf(after("left"), "p")).toEqual({
+  const after = (answer: LeavingAnswer) => with_(d, ...answerLeaving(d, ref, answer, at(evening)));
+  expect(leavingPlanOf(after("left"), ref)).toEqual({
     ...plan,
     done: true,
     leftOn: "2027-01-08",
   });
-  expect(letGoPlanOf(after("tomorrow"), "p")).toEqual({ ...plan, when: "2027-01-09" });
-  expect(letGoPlanOf(after("kept"), "p")).toBeNull();
+  expect(leavingPlanOf(after("tomorrow"), ref)).toEqual({
+    ...plan,
+    when: "2027-01-09",
+    notToday: "2027-01-08",
+  });
+  expect(leavingPlanOf(after("kept"), ref)).toBeNull();
   for (const answer of ["left", "tomorrow", "kept"] as const) {
-    expect(kinds(after(answer), morning)).not.toContain("letGo");
+    expect(kinds(after(answer), evening)).not.toContain("letGo");
     // The day they decided about the chair itself stays what it was.
     expect(decidedOn(after(answer).pauses.p!)).toBe("2027-01-07");
-    const undone = with_(after(answer), ...undoLetGo(after(answer), "p", plan, 9));
-    expect(letGoPlanOf(undone, "p")).toEqual(plan);
+    const undone = with_(after(answer), ...undoLeaving(after(answer), ref, plan, 9));
+    expect(leavingPlanOf(undone, ref)).toEqual(plan);
   }
 });
 

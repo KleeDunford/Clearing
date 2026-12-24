@@ -88,7 +88,14 @@ const said: unknown[] = [
   [1, 12].map(sort.sortWords.sorting.timeReached.title),
   sort.sortWords.area.size(10, "mixed"),
   ["Workbench", ""].map((name) => sort.sortWords.guess.over(name, 2)),
-  [0, 1, 12].map((minutes) => sort.startedWords.ask({ minutes })),
+  [0, 1, 12].map((minutes) => [
+    sort.startedWords.line({ minutes }),
+    sort.startedWords.soFar({ minutes }),
+  ]),
+  sort.sortWords.resume.carryOnFor(2),
+  sort.sortWords.area.changeSize("10 minutes"),
+  ["old towels", ""].map((what) => sort.pileWords.out({ what, from: "the hall" })),
+  sort.pileWords.some(""),
   [sort.startedWords.finished("Workbench"), sort.startedWords.gone("Workbench")],
   [0, 1, 12].map(sort.sortWords.sorting.pausedAt),
   [true, false].map(maybe.nextLabels),
@@ -100,11 +107,19 @@ const said: unknown[] = [
         journalDate: TODAY,
         revisitedAt: new Date("2027-02-04T12:00:00").getTime(),
         revisitOn: LATER,
+        letGoPlan: { way: "putOut", when: LATER, done: false } as const,
       };
-      return [maybe.maybeFinish(box), maybe.maybeDecidedLine(box)];
+      return [
+        maybe.maybeFinish(box, LATER),
+        maybe.maybeFinish({ ...box, letGoPlan: null }, LATER),
+        maybe.maybeDecidedLine(box),
+      ];
     }),
   ),
-  maybe.maybeWords.opensOn(LATER),
+  maybe.maybeWords.opensOn(LATER, TODAY),
+  [TODAY, LATER].map((when) =>
+    maybe.maybeWords.leaves({ way: "donate", when, done: false }, "2027-01-06"),
+  ),
   maybe.maybeWords.revisit.where("the closet"),
   reframes.evidenceLine({ kind: "easierThanGuessed", id: "s", area: "", predicted: 7, peak: 4 }),
   reframes.evidenceLine({ kind: "cameDown", id: "s", area: "Hall shelf", peak: 8, end: 2 }),

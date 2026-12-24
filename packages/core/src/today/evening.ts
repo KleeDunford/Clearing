@@ -1,4 +1,4 @@
-/** Apart from the rest of Today, because a thing that waits for the evening needs it as well. */
+/** Apart from the rest of Today, because the rules for what is due use it too. */
 import { settingsOf } from "../data";
 import { DAY_CUTOFF_HOUR } from "../time";
 import type { Data, Ms } from "../types";

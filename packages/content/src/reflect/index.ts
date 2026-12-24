@@ -4,6 +4,7 @@
  */
 import type { Feeling, FollowOn, Reflection, Route, WayOut } from "@clearing/core";
 import { beliefLabels } from "../reframes";
+import { pileWords } from "../sort";
 import { closingLines, thoughtQuestions, thoughtsToRead } from "./lines";
 
 type When = "today" | "yesterday";
@@ -65,6 +66,7 @@ export const reflect = {
     ways: {
       donate: "Donated",
       giveTo: "Given to someone",
+      putOut: "Given away for free",
       recycle: "Recycled",
       bin: "Trash",
       sell: "Sold",
@@ -73,7 +75,7 @@ export const reflect = {
     fromSort: "from your sort",
     /** A sort or a Maybe box the app filled in goes by its place, and the place is still there. */
     piles: {
-      sort: (area: string) => (area ? `Things from “${area}”` : "Things you sorted"),
+      sort: pileWords.some,
       maybeBox: (label: string) => (label ? `The Maybe box “${label}”` : "A Maybe box"),
     },
     /** Next to a pile that was to leave that day (core's `isPlanned`). */

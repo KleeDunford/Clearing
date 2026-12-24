@@ -1,5 +1,5 @@
 import { applyChanges, emptyData } from "../data";
-import { newSortDraft, saveSort } from "../sort";
+import { leavingToAsk, newSortDraft, saveSort } from "../sort";
 import { DAY_MS } from "../time";
 import {
   canAskOn,
@@ -9,8 +9,10 @@ import {
   dueMaybeBoxes,
   keepMaybeLook,
   maybeLookAt,
+  maybeNotToday,
   openMaybeBoxes,
   revisitMaybeBox,
+  undoMaybeNotToday,
 } from ".";
 import type { MaybeLook } from ".";
 
@@ -39,6 +41,37 @@ test("waiting longer brings it back later; deciding closes it", () => {
   expect(openMaybeBoxes(d)).toEqual([]);
   expect(closedMaybeBoxes(d)[0]).toMatchObject({ outcome: "keptSome", note: "The tape" });
   expect(revisitMaybeBox(d, "nothing", { needed: false, next: "letGo" }, then)).toEqual([]);
+});
+
+test('"not today" puts a box off until tomorrow, and the date on the box stays', () => {
+  const due = NOW + 30 * DAY_MS;
+  expect(maybeNotToday(data, "b", NOW)).toEqual([]);
+  const off = applyChanges(data, maybeNotToday(data, "b", due));
+  expect(dueMaybeBoxes(off, "2027-02-04")).toEqual([]);
+  expect(dueMaybeBoxes(off, "2027-02-05")).toMatchObject([{ revisitOn: "2027-02-04" }]);
+  expect(openMaybeBoxes(off)).toHaveLength(1);
+  const back = applyChanges(off, undoMaybeNotToday(off, data.maybeBoxes["b"]!, due));
+  expect(dueMaybeBoxes(back, "2027-02-04")).toHaveLength(1);
+});
+
+test("a box they let go leaves like a let-go pile, and is asked about until it has", () => {
+  const then = NOW + 30 * DAY_MS;
+  const plan = { way: "donate", when: "2027-02-05" } as const;
+  const answer = { needed: false, next: "letGo", plan } as const;
+  const going = applyChanges(data, revisitMaybeBox(data, "b", answer, then));
+  expect(going.maybeBoxes["b"]).toMatchObject({
+    outcome: "letGo",
+    letGoPlan: { ...plan, done: false },
+  });
+  const asked = (d: typeof data, now: number) => leavingToAsk(d, now).map((l) => l.name);
+  expect(asked(going, then)).toEqual([]);
+  expect(asked(going, then + 2 * DAY_MS)).toEqual(["Cables"]);
+  // Another answer to the same look takes the plan away.
+  const kept = applyChanges(
+    going,
+    revisitMaybeBox(going, "b", { ...answer, next: "keptSome" }, then),
+  );
+  expect(kept.maybeBoxes["b"]!.letGoPlan).toBeNull();
 });
 
 test("a box they once used something from is never called one they needed nothing from", () => {

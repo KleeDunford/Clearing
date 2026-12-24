@@ -14,7 +14,7 @@ import type {
 } from "@clearing/core";
 import { learnWords } from "../learn";
 import { seenAt, waitingWords } from "../pause";
-import { placeName, startedWords } from "../sort";
+import { pileWords, placeName, startedWords, wayPhrase } from "../sort";
 
 type Lines = [string, ...string[]];
 interface ActionWords {
@@ -36,9 +36,11 @@ interface About {
   shows?: string;
 }
 
+/** For a pile nobody named. */
 const wayOut: Record<WayOut, string> = {
   donate: "It was going to be donated.",
   giveTo: "It was going to someone else.",
+  putOut: "It was going out for free, online or with a sign.",
   recycle: "It was going in the recycling.",
   bin: "It was going in the trash.",
   sell: "It was going to be sold.",
@@ -173,7 +175,7 @@ export const today = {
         const name = placeName({ area: action.area ?? "" }, action.room ?? "");
         return {
           title: name ? `You started sorting “${name}”` : "You started sorting",
-          detail: startedWords.ask(action),
+          detail: startedWords.soFar(action),
           button: "Go on",
         };
       }
@@ -207,18 +209,24 @@ export const today = {
               : "One question: did you need anything from it?",
           button: action.count > 1 ? "See the boxes" : "Open the question",
         };
-      case "letGo":
+      case "letGo": {
+        // One thing that makes room for another. Nobody asked which way it goes.
         if (!action.way)
           return {
-            title: action.item ? `Has “${action.item}” left?` : "Has it left?",
+            title: action.what ? `Has “${action.what}” left?` : "Has it left?",
             detail: "It was going to make room for something you took home.",
             button: today.letGo.left,
           };
+        const box = action.from === "maybeBox";
+        const which = box
+          ? action.item
+          : (action.what ?? (action.item && pileWords.some(action.item)));
         return {
-          title: "Has your let-go pile left?",
-          detail: `${action.item ? `Things from “${action.item}”. ` : ""}${wayOut[action.way]}`,
+          title: box ? "Has your Maybe box left?" : "Has your let-go pile left?",
+          detail: which ? `${which}, ${wayPhrase[action.way]}.` : wayOut[action.way],
           button: today.letGo.left,
         };
+      }
       case "endedUp":
         return {
           title: action.item ? `Where did “${action.item}” end up?` : "Where did it end up?",
@@ -256,7 +264,7 @@ export const today = {
     }
   },
 
-  /** The answers to "has it left?", by core's `answerLetGo`. */
+  /** The answers to "has it left?", by core's `answerLeaving`. */
   letGo: {
     left: "It has left",
     tomorrow: "Ask me tomorrow",

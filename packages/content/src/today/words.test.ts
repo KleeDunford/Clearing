@@ -18,13 +18,24 @@ const actions: TodayAction[] = [
     {
       kind: "place",
       route: "",
+      sortId: started ? null : "s",
       area: started ? "Workbench" : null,
       room: null,
       minutes: 3,
+      running: started,
       open: started,
     },
   ]),
-  { kind: "place", route: "", area: null, room: "Den", minutes: 0, open: true },
+  {
+    kind: "place",
+    route: "",
+    sortId: null,
+    area: null,
+    room: "Den",
+    minutes: 0,
+    running: false,
+    open: true,
+  },
   ...URGENT.map((item): TodayAction => ({ kind: "safety", route: "", item })),
   { kind: "endedUp", route: null, pauseId: "p", item: "table saw" },
   { kind: "endedUp", route: null, pauseId: "p", item: null },
@@ -36,8 +47,19 @@ const actions: TodayAction[] = [
   { kind: "maybe", route: "", count: 1, item: null },
   { kind: "maybe", route: "", count: 1, item: "Hall closet" },
   { kind: "maybe", route: "", count: 3, item: null },
-  { kind: "letGo", route: null, sortId: "s", way: "donate", item: null },
-  { kind: "letGo", route: null, sortId: "s", way: "sell", item: "Hall shelf" },
+  ...(["sort", "maybeBox"] as const).flatMap((from): TodayAction[] => [
+    { kind: "letGo", route: null, from, id: "s", way: "donate", what: null, item: null },
+    { kind: "letGo", route: null, from, id: "s", way: "sell", what: null, item: "Hall shelf" },
+    {
+      kind: "letGo",
+      route: null,
+      from,
+      id: "s",
+      way: "putOut",
+      what: "A chair",
+      item: "Hall shelf",
+    },
+  ]),
   { kind: "checkIn", route: "/check-in" },
   { kind: "rest", route: null, until: "evening" },
   { kind: "rest", route: null, until: "tomorrow" },
@@ -109,8 +131,8 @@ test("sentences are short enough to read when tired", () => {
 
 test("a listed day names things without counting them", () => {
   expect(inLine(["A lamp", ""])).toBe("In: a lamp, something");
-  expect(outLine(["Mom’s pan", "The blue chair", "Things from “The hall”", "d"])).toBe(
-    "Out: Mom’s pan, the blue chair, things from “The hall” and more",
+  expect(outLine(["Mom’s pan", "The blue chair", "Some things from “The hall”", "d"])).toBe(
+    "Out: Mom’s pan, the blue chair, some things from “The hall” and more",
   );
 });
 

@@ -6,14 +6,18 @@ import {
   canContinueSort,
   howItWent,
   isCounting,
+  leavePlaceAlone,
   LONGEST_STRETCH,
   markPlace,
   NEW_TIMER,
   newSortDraft,
+  pilesSaid,
   putDownSort,
+  restsFromSorting,
   saveSort,
   sortBack,
   sortedFor,
+  sortMinutes,
   sortNext,
   sortOpen,
   sortProgress,
@@ -97,10 +101,17 @@ test("it was too much: straight to the end, nothing asked, and the spot is remem
   expect(sortStep(d)).toBe("done");
   expect(saveSort(emptyData(), d, NOW)[0]?.value).toMatchObject({
     unfinished: true,
+    leaveAlone: "tooMuch",
     stoppedEarly: true,
     peak: null,
     end: null,
   });
+  // Nothing brings up sorting for a few days, and one that ends another way ends that.
+  const data = save(emptyData(), d, NOW);
+  const rests = (d: Data) =>
+    ["2027-01-05", "2027-01-07", "2027-01-08"].map((day) => restsFromSorting(d, day));
+  expect(rests(data)).toEqual([true, true, false]);
+  expect(rests(sorted(data, "next", 0, { area: "Desk" }))).toEqual([false, false, false]);
 });
 
 test("what is opened from the end leads back to it, and the bar stays full", () => {
@@ -226,6 +237,21 @@ test("saving again corrects the same records, even after the pile has gone", () 
   expect(list(data, "maybeBoxes")).toEqual([]);
 });
 
+test("the record says which piles there were, and what was in the one that goes", () => {
+  const d = start({
+    predicted: 5,
+    area: "Laundry basket",
+    piles: ["keep", "letGo"],
+    what: " Towels ",
+  });
+  const [saved] = list(save(emptyData(), d, NOW), "sorts");
+  expect(saved).toMatchObject({ piles: ["keep", "letGo"], letGoWhat: "Towels" });
+  expect(pilesSaid(saved!)).toEqual({ what: "Towels", from: "Laundry basket", keptToo: true });
+  // No pile, no words about it.
+  const [none] = list(save(emptyData(), { ...d, piles: [] }, NOW), "sorts");
+  expect(pilesSaid(none!)).toEqual({ what: "", from: "Laundry basket", keptToo: false });
+});
+
 test("stopping early, keeping everything and letting go are rewarded alike", () => {
   rewarded.mockClear();
   const ran = { startedAt: null, counted: 30 * MINUTE_MS };
@@ -279,7 +305,15 @@ test("a spot that was left is remembered by its name and room, until they finish
   data = sorted(data, "b", 1, { area: "Coats", roomId: "hall" });
   data = sorted(data, "c", 2, { area: "", roomId: null, unfinished: true });
   expect(startedPlaces(data)).toEqual([
-    { sortId: "a", ...bench, minutes: 3, lastOn: TODAY, route: "/sort?again=a" },
+    {
+      sortId: "a",
+      ...bench,
+      minutes: 3,
+      running: false,
+      leaveAlone: false,
+      lastOn: TODAY,
+      route: "/sort?again=a",
+    },
   ]);
   expect(startedPlaces(data, "garage")).toHaveLength(1);
   expect(startedPlaces(data, "hall")).toEqual([]);
@@ -310,6 +344,32 @@ test("a spot can be called finished without sorting there again, and put back", 
   data = applyChanges(data, [put("sorts", gone)]);
   const [marked] = markPlace(data, "a", false, NOW + 9 * DAY_MS);
   expect(marked?.value).toMatchObject({ updatedAt: before.updatedAt + 1 });
+});
+
+test("the offer of a spot can be put away, and the spot stays where they sort", () => {
+  let data = sorted(ROOMS, "a", 0, { area: "Workbench", unfinished: true });
+  const before = data.sorts.a;
+  const put_ = (d: Data, id: string | null, alone: boolean) =>
+    applyChanges(d, leavePlaceAlone(d, id, alone, NOW));
+  data = put_(data, "a", true);
+  expect(startedPlaces(data)).toMatchObject([{ sortId: "a", leaveAlone: true }]);
+  expect(leavePlaceAlone(data, "a", true, NOW)).toEqual([]);
+  expect(put_(data, "a", false).sorts.a).toEqual({ ...before, updatedAt: NOW });
+  // Sorted there again: it can be offered again.
+  data = sorted(data, "b", 1, { area: "Workbench", unfinished: true });
+  expect(startedPlaces(data)).toMatchObject([{ sortId: "b", leaveAlone: false }]);
+
+  // One that is still open keeps its page and its time.
+  const open = start({
+    trail: ["area", "guess", "sorting"],
+    area: "Desk",
+    timer: { startedAt: null, counted: 3 * MINUTE_MS },
+  });
+  const kept = applyChanges(ROOMS, keepDraft(ROOMS, "sort", open, NOW));
+  const away = put_(kept, null, true);
+  expect(startedPlaces(away)).toMatchObject([{ sortId: null, minutes: 3, leaveAlone: true }]);
+  expect(startedPlaces(put_(away, null, false))).toEqual(startedPlaces(kept));
+  expect(sortResume(away.drafts.sort!.value as SortDraft, NOW).leaveAlone).toBeUndefined();
 });
 
 test("going to another spot keeps what was done in the first", () => {
@@ -355,13 +415,33 @@ test("going back from the sorting stops the clock, and coming again carries on",
   expect(sortedFor(d.timer, NOW + HOUR_MS + MINUTE_MS)).toBe(2 * MINUTE_MS);
 });
 
+test("going on with a sort that was put down is a fresh start, and no time is lost", () => {
+  const later = NOW + 8 * DAY_MS;
+  const three = { startedAt: null, counted: 3 * MINUTE_MS };
+  const put_ = start({
+    trail: ["area", "guess", "sorting"],
+    area: "Chairs",
+    minutes: 10,
+    timer: three,
+  });
+  let d = sortResume(put_, later);
+  expect(d).toMatchObject({ earlier: 3 * MINUTE_MS, timer: { startedAt: later, counted: 0 } });
+  // Two minutes to begin again, and what they picked when they had barely begun.
+  expect([sortMinutes(put_), sortMinutes(d)]).toEqual([10, 2]);
+  expect(sortMinutes(sortResume({ ...put_, timer: { startedAt: null, counted: 9 } }, later))).toBe(
+    10,
+  );
+  // Running, the time is that of the sort itself. Put down, all of it. In the record, all of it.
+  const kept = applyChanges(ROOMS, keepDraft(ROOMS, "sort", d, later));
+  const minutes = (data: Data, now?: Ms) => startedPlaces(data, undefined, now)[0]?.minutes;
+  expect(minutes(kept, later + 2 * MINUTE_MS)).toBe(2);
+  d = { ...d, timer: stopTimer(d.timer, later + 2 * MINUTE_MS) };
+  expect(minutes(applyChanges(ROOMS, keepDraft(ROOMS, "sort", d, later)))).toBe(5);
+  expect(saveSort(emptyData(), d, later + HOUR_MS)[0]?.value).toMatchObject({ actualSeconds: 300 });
+});
+
 test("a session put down for days goes on from there, with no day that has already gone", () => {
   const later = NOW + 40 * DAY_MS;
-  const sorting = start({
-    trail: ["area", "guess", "sorting"],
-    timer: { startedAt: null, counted: 9 },
-  });
-  expect(sortResume(sorting, later).timer).toEqual({ startedAt: later, counted: 9 });
   const plan = { way: "sell", when: TODAY } as const;
   expect(sortResume(start({ trail: ["area", "plan"], plan }), later)).toMatchObject({
     plan: { way: "sell", when: "2027-02-14" },
@@ -411,6 +491,8 @@ test("the first session is two minutes, and the next is ten", () => {
   // Nothing said about how it was: perhaps it was too much, whether or not the time was up.
   expect(next(history(["kitchen", 2, null]))).toEqual([2, "again"]);
   expect(next(history(["kitchen", 2, null, EARLY]))).toEqual([2, "again"]);
+  // It was too much, and "the same again is a good plan" is not the thing to say.
+  expect(next(history(["kitchen", 2, null, { leaveAlone: "tooMuch" }]))).toEqual([2, "easeIn"]);
   expect(next(history(["mixed", 2, null, { firstTry: true }]))).toEqual([2, "first"]);
   // It didn't settle, so nothing gets longer yet.
   expect(next(history(["kitchen", 2, 6]))).toEqual([2, "again"]);

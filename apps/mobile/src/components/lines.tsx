@@ -51,6 +51,8 @@ export function Line(props: Omit<LinkRowProps, "first" | "boxed">) {
 
 export interface LinkRowProps {
   title: string;
+  /** Read out in place of the title, where that alone doesn't say what a press does. */
+  heard?: string;
   detail?: string;
   /** Something they wrote themselves, under the title and in their hand. */
   own?: string;
@@ -113,6 +115,7 @@ const ownSize = (textScale: number) => ({
 /** A place to go: what it is, a few quiet words if they help, and an arrow. */
 export function LinkRow({
   title,
+  heard = title,
   detail,
   own,
   icon,
@@ -172,7 +175,7 @@ export function LinkRow({
   return (
     <Tap
       onPress={onPress}
-      accessibilityLabel={spoken(title, typeof end === "string" && end, own, detail)}
+      accessibilityLabel={spoken(heard, typeof end === "string" && end, own, detail)}
       accessibilityState={expanded === undefined ? undefined : { expanded }}
       aria-expanded={expanded}
       testID={testID}

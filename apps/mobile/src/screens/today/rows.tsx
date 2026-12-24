@@ -30,7 +30,7 @@ export function Rows({
         const row = { title, detail: about, icon: ICONS[action.kind], first: true };
         return (
           <View
-            key={`${action.kind} ${action.kind === "letGo" ? action.sortId : ""}`}
+            key={`${action.kind} ${action.kind === "letGo" ? action.id : ""}`}
             role="listitem"
             style={i > 0 && { borderTopWidth: 1, borderTopColor: color.line }}
           >

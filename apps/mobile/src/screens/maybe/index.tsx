@@ -1,4 +1,11 @@
-import { closedMaybeBoxes, isDueBox, maybeRevisitDate, openMaybeBoxes } from "@clearing/core";
+import {
+  closedMaybeBoxes,
+  comesUpOn,
+  isDueBox,
+  isLeavingBox,
+  maybeRevisitDate,
+  openMaybeBoxes,
+} from "@clearing/core";
 import type { MaybeBox } from "@clearing/core";
 import { maybeDecidedLine, maybeWords } from "@clearing/content/maybe";
 import { useRouter } from "expo-router";
@@ -6,7 +13,10 @@ import { Button, Empty, Line, Lines, Screen, Section, Sections } from "@/compone
 import { useData, useToday } from "@/data";
 import { BoxLabel } from "./box-fields";
 
-/** /maybe. The boxes whose day has come, the ones still waiting, and what the others showed. */
+/**
+ * /maybe. The boxes whose day has come, the ones they let go that are still at home, the ones still
+ * waiting, and what the others showed.
+ */
 export function MaybeBoxesScreen() {
   const router = useRouter();
   const data = useData();
@@ -14,19 +24,26 @@ export function MaybeBoxesScreen() {
   const open = openMaybeBoxes(data);
   const due = open.filter((b) => isDueBox(b, today));
   const waiting = open.filter((b) => !isDueBox(b, today));
-  const decided = closedMaybeBoxes(data);
+  const closed = closedMaybeBoxes(data);
+  const leaving = closed.filter(isLeavingBox);
+  const decided = closed.filter((b) => !isLeavingBox(b));
   const parts: { title: string; boxes: MaybeBox[]; detail: (box: MaybeBox) => string }[] = [
     { title: maybeWords.dueTitle, boxes: due, detail: (b) => b.where },
     {
+      title: maybeWords.leavingTitle,
+      boxes: leaving,
+      detail: (b) => (b.letGoPlan ? maybeWords.leaves(b.letGoPlan, today) : ""),
+    },
+    {
       title: maybeWords.waitingTitle,
       boxes: waiting,
-      detail: (b) => maybeWords.opensOn(b.revisitOn),
+      detail: (b) => maybeWords.opensOn(comesUpOn(b), today),
     },
     { title: maybeWords.decidedTitle, boxes: decided, detail: maybeDecidedLine },
   ];
   const add = () => router.push("/maybe/new");
 
-  if (!open.length && !decided.length)
+  if (!open.length && !closed.length)
     return (
       <Screen back title={maybeWords.title}>
         <Empty
@@ -46,7 +63,6 @@ export function MaybeBoxesScreen() {
     <Screen
       back
       title={maybeWords.title}
-      lede={maybeWords.lede}
       footer={
         <Button kind={due.length ? "secondary" : "primary"} label={maybeWords.add} onPress={add} />
       }
@@ -60,7 +76,7 @@ export function MaybeBoxesScreen() {
                 {boxes.map((box) => (
                   <Line
                     key={box.id}
-                    spot={boxes === due ? "box" : undefined}
+                    spot={boxes === due ? "box" : boxes === leaving ? "bundle" : undefined}
                     title={box.label || maybeWords.noName}
                     detail={detail(box)}
                     onPress={() => router.push(`/maybe/${box.id}`)}

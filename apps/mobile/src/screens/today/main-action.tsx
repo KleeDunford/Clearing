@@ -45,7 +45,7 @@ export function MainAction({
   const asked = isAsked(action);
   const tight = height < TIGHT;
   return (
-    <Enter key={action.kind === "letGo" ? action.sortId : action.kind}>
+    <Enter key={action.kind === "letGo" ? action.id : action.kind}>
       <Card style={[styles.card, tight && styles.tight]}>
         <View style={styles.words}>
           {label ? (

@@ -54,8 +54,8 @@ export function FinishStep({ draft, reward, move }: StepProps) {
         </View>
       ) : null}
       <View style={styles.extra}>
-        {/* Too much, and nothing said since: the spot is kept, and there is nothing to decide. */}
-        {placeName(draft, room) && (rated || !draft.tooMuch) ? (
+        {/* After too much the spot is kept, and there is nothing to decide. */}
+        {placeName(draft, room) && !draft.tooMuch ? (
           <TickList
             label={words.unfinished}
             options={[{ value: "more", label: words.unfinished, detail: words.unfinishedDetail }]}
@@ -81,7 +81,7 @@ export function FinishStep({ draft, reward, move }: StepProps) {
             <Line
               title={words.offer[offer].title}
               detail={words.offer[offer].detail}
-              icon={offer === "after" ? "message-circle" : "edit-2"}
+              spot={offer === "after" ? "wave" : "notebook"}
               onPress={() => move((d, at) => sortOpen(d, offer, at))}
             />
           </Lines>

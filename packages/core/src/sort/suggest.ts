@@ -56,7 +56,7 @@ export type SuggestionReason =
   | "shorter"
   /** The last one was very hard. */
   | "gentler"
-  /** It has been a while. */
+  /** It has been a while, or a short one was too much. */
   | "easeIn";
 
 export interface SortSuggestion {
@@ -79,6 +79,7 @@ export function suggestSession(data: Data, now: Ms): SortSuggestion {
   if (minutes < SORT_MINUTES[0]) {
     // Nothing said is also how "It's too much right now" ends. Nobody is offered five times as much
     // on that.
+    if (last.leaveAlone === "tooMuch" && unrated) return { minutes, reason: "easeIn" };
     if (landed > BEARABLE_END || unrated)
       return { minutes, reason: last.firstTry && unrated ? "first" : "again" };
     return { minutes: SORT_MINUTES[0], reason: "afterShort" };

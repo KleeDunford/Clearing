@@ -137,6 +137,7 @@ function leadsTo(f: Finding): Href {
 const PLACE_ART: Record<Place, SpotName> = {
   shop: "bag",
   online: "phone",
+  post: "phone",
   thrift: "priceTag",
   curbside: "door",
   freeTable: "table",

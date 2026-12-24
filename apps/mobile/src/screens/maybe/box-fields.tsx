@@ -49,7 +49,6 @@ export function BoxFields({
           onChange={(revisitOn) => onChange({ ...box, revisitOn })}
         />
       </Group>
-      <T tone="inkSoft">{words.tip}</T>
     </Groups>
   );
 }

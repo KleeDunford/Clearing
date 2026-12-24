@@ -126,6 +126,38 @@ test("editing keeps their changes and adds what happened since", () => {
   expect(draftReflection(d, DAY, EVENING).cameIn.map((c) => c.what)).toEqual(["rug"]);
 });
 
+test("a Maybe box with a way out is on the list of the day it leaves", () => {
+  const box = (letGoPlan: MaybeBox["letGoPlan"]) =>
+    put("maybeBoxes", {
+      id: "b",
+      createdAt: 1,
+      updatedAt: EVENING,
+      label: "Cables",
+      outcome: "letGo",
+      revisitedAt: EVENING - 1000,
+      letGoPlan,
+    } as MaybeBox);
+  const lines = (d: Data, day = DAY, now = EVENING) => draftReflection(d, day, now).wentOut;
+  // For another day it waits. For the same day it is filled in, and says that nobody has said so.
+  expect(lines(data(box({ way: "donate", when: "2027-01-09", done: false })))).toEqual([]);
+  const today = data(box({ way: "donate", when: DAY, done: false }));
+  expect(lines(today)).toMatchObject([{ id: "maybe:b", what: "Cables", way: "donate" }]);
+  expect(isPlanned(today, lines(today)[0]!)).toBe(true);
+  // Saved with it, it has left, on that day. Taken off, it is still to go.
+  const draft = draftReflection(today, DAY, EVENING);
+  const saved = (d: typeof draft) => applyChanges(today, saveReflection(today, d, EVENING));
+  expect(saved(draft).maybeBoxes.b!.letGoPlan).toMatchObject({ done: true, leftOn: DAY });
+  expect(saved({ ...draft, wentOut: [] }).maybeBoxes.b!.letGoPlan).toMatchObject({ done: false });
+});
+
+test("a pile goes by what was in it, when they said", () => {
+  const plan = { way: "bin", when: DAY, done: false } as const;
+  const d = data(sort("basket", { letGoPlan: plan, letGoWhat: "Old towels" }));
+  const [line] = draftReflection(d, DAY, EVENING).wentOut;
+  expect(line).toMatchObject({ what: "Old towels", way: "bin" });
+  expect(pileOf(d, line!)).toBeNull();
+});
+
 test("a Maybe box answered a second time is still one line", () => {
   const box = (revisitedAt: number) =>
     put("maybeBoxes", {

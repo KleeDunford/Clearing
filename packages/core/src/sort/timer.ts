@@ -30,6 +30,13 @@ export function startTimer(timer: SortTimer, now: Ms): SortTimer {
 export function stopTimer(timer: SortTimer, now: Ms): SortTimer {
   return { startedAt: null, counted: sortedFor(timer, now) };
 }
+/**
+ * The timer of a sort that was left open, as it is now. If nobody stopped it and it can't still be
+ * running, it stopped when the app was last seen there.
+ */
+export const timerNow = (timer: SortTimer, lastSeen: Ms, now: Ms): SortTimer =>
+  timer.startedAt === null || isCounting(timer, now) ? timer : stopTimer(timer, lastSeen);
+
 /** Running, and not for so long that the phone must have been put down and forgotten. */
 export const isCounting = (timer: SortTimer, now: Ms): boolean =>
   timer.startedAt !== null && now - timer.startedAt < LONGEST_STRETCH;

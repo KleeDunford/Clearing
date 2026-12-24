@@ -1,9 +1,12 @@
-import { createMaybeBox, list } from "@clearing/core";
+import { createMaybeBox, list, revisitMaybeBox } from "@clearing/core";
 import { kitWords } from "@clearing/content/kit";
 import { maybeWords } from "@clearing/content/maybe";
 import { flowWords } from "@clearing/content/pause";
+import { sortWords } from "@clearing/content/sort";
+import { today as todayWords } from "@clearing/content/today";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { store } from "@/data";
+import { MaybeBoxesScreen } from "./index";
 import { MaybeRevisitScreen } from "./revisit";
 
 const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
@@ -39,36 +42,89 @@ it("asks what they needed on the day, and says back what they found out", async 
   await press("No, nothing");
   await press(kitWords.next);
   await press("Let it go");
-  await press(maybeWords.revisit.save);
+  await press(kitWords.next);
+  // It goes the same way as a let-go pile: how, and when.
+  await press(sortWords.plan.next);
+  screen.getByText(sortWords.plan.missing);
+  await press("Donate it");
+  await press(sortWords.plan.tomorrow);
+  await press(sortWords.plan.next);
   screen.getByText(/You went 30 days without needing it/);
+  screen.getByText("The box: to donate, tomorrow.");
   expect(store.getData().maybeBoxes.cables).toMatchObject({
     neededAnything: false,
     outcome: "letGo",
     revisitedAt: mockNow,
+    letGoPlan: { way: "donate", when: "2027-02-05", done: false },
   });
 
   // A slip of the finger: going back and answering again leaves no trace of the first answer.
-  await fireEvent.press(screen.getByLabelText("Back"));
-  await fireEvent.press(screen.getByLabelText("Back"));
+  for (let i = 0; i < 3; i++) await fireEvent.press(screen.getByLabelText("Back"));
   await press("Yes, I used something");
   await press(kitWords.next);
   await press("Wait a while longer");
-  await press(maybeWords.revisit.save);
+  await press(kitWords.next);
   expect(store.getData().maybeBoxes.cables).toMatchObject({
     neededAnything: true,
     outcome: "waitMore",
   });
+  expect(store.getData().maybeBoxes.cables!.letGoPlan ?? null).toBeNull();
   await fireEvent.press(screen.getByLabelText("Back"));
   await fireEvent.press(screen.getByLabelText("Back"));
   await press("No, nothing");
   await press(kitWords.next);
   await press("Keep what I want");
-  await press(maybeWords.revisit.save);
+  await press(kitWords.next);
   expect(store.getData().maybeBoxes.cables).toMatchObject({
     neededAnything: false,
     outcome: "keptSome",
     revisitOn: "2027-02-04",
   });
+});
+
+it("puts a box off until tomorrow, and it is waiting until then", async () => {
+  mockNow += 30 * DAY;
+  const first = await render(<MaybeRevisitScreen id="cables" />);
+  await press(maybeWords.revisit.notNow);
+  expect(mockRouter.back).toHaveBeenCalledTimes(1);
+  await first.unmount();
+
+  const all = await render(<MaybeBoxesScreen />);
+  screen.getByText(maybeWords.waitingTitle);
+  screen.getByText("Comes up tomorrow");
+  expect(screen.queryByText(maybeWords.dueTitle)).toBeNull();
+  await all.unmount();
+
+  mockNow += DAY;
+  await render(<MaybeRevisitScreen id="cables" />);
+  screen.getByText(maybeWords.revisit.neededLabel);
+});
+
+it("has a box that is still at home on its way out, until they say it left or stays", async () => {
+  mockNow += 30 * DAY;
+  await store.commit(
+    revisitMaybeBox(
+      store.getData(),
+      "cables",
+      { needed: false, next: "letGo", plan: { way: "donate", when: "2027-02-05" } },
+      mockNow,
+    ),
+  );
+  const all = await render(<MaybeBoxesScreen />);
+  screen.getByText(maybeWords.leavingTitle);
+  screen.getByText("To donate, tomorrow");
+  await all.unmount();
+
+  const box = () => store.getData().maybeBoxes.cables!;
+  await render(<MaybeRevisitScreen id="cables" />);
+  await press(todayWords.letGo.left);
+  screen.getByText(todayWords.letGo.said.left);
+  expect(box().letGoPlan).toMatchObject({ done: true, leftOn: "2027-02-04" });
+  await press(todayWords.undo);
+  expect(box().letGoPlan).toMatchObject({ done: false });
+  await press(todayWords.letGo.kept);
+  expect(box()).toMatchObject({ outcome: "keptSome", letGoPlan: null });
+  screen.getByText(maybeWords.outcome.keptSome);
 });
 
 it("lets a waiting box be changed or taken out, and asks nothing before its day", async () => {
