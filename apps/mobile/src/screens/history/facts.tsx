@@ -2,7 +2,7 @@ import { history, onItsLine } from "@clearing/content/history";
 import { notebookWords } from "@clearing/content/notebook";
 import { reflect } from "@clearing/content/reflect";
 import { leftThere, lookBackFor, notesOn, ownWordsOn, saysQuiet, sortsOn } from "@clearing/core";
-import type { Data, Reflection, ReflectionDraft, SortSession } from "@clearing/core";
+import type { Data, LeftDay, Reflection, ReflectionDraft, SortSession } from "@clearing/core";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { T } from "@/components";
@@ -86,6 +86,13 @@ export function inList(data: Data, day: Reflection): DayFacts {
   const said = feltLine(day) || (day.reframe ? notebookWords.covered : quietLine(data, day));
   return { ...facts, lines: said ? [said] : [] };
 }
+
+/** A day without a look-back, and with something that left the house on it. */
+export const leftFacts = (data: Data, { wentOut }: LeftDay): DayFacts => ({
+  cameIn: [],
+  wentOut: short(wentOut.map((t) => onLine(wentOutName(data, t)))),
+  lines: [],
+});
 
 /** Three names at most, and one that has none is said once. */
 function short(names: string[]): string[] {
