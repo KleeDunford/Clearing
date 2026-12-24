@@ -206,6 +206,22 @@ test("what was ordered can arrive, and what waits to leave can go, each with one
   screen.getByText("Jars and lids");
 });
 
+test("a line taken out that had left waits to leave again, and it says so", async () => {
+  await jarsAndJacket();
+  const { unmount } = await render(<ReflectScreen date="today" />);
+  await press("Something went out");
+  await press("Jars and lids");
+  await press("Save and stop here");
+  await unmount();
+  await render(<ReflectScreen date={today} />);
+  await press("Take out a line");
+  await press("Take out: Jars and lids");
+  screen.getByText("Taken out, and back under What’s waiting.");
+  expect(store.getData().sorts.jars!.letGoPlan).toMatchObject({ done: false });
+  await fireEvent.press(screen.getByText("Put it back"));
+  expect(store.getData().sorts.jars!.letGoPlan).toMatchObject({ done: true, leftOn: today });
+});
+
 test("on the evening it was bought it is ordered, and nobody asks how it came in", async () => {
   await jarsAndJacket();
   const { jacket } = store.getData().pauses;

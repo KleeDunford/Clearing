@@ -119,6 +119,8 @@ export const history = {
     one: (line: string) => `Take out: ${line}`,
     done: "Done",
     taken: "Taken out.",
+    /** For something they had planned to let go: without the line it hasn't left yet. */
+    waits: "Taken out, and back under What’s waiting.",
     putBack: "Put it back",
     back: "It’s back.",
   },

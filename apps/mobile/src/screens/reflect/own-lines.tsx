@@ -1,5 +1,5 @@
 import { history } from "@clearing/content/history";
-import { dayBefore, lineKey, sentencesOf, takeOutLines } from "@clearing/core";
+import { dayBefore, lineKey, sentencesOf, takeOutLines, waitsToLeave } from "@clearing/core";
 import type { DateKey, DayBefore, OwnLine } from "@clearing/core";
 import { createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
@@ -19,11 +19,11 @@ const words = history.takeOut;
 export function useTakeOut(date: DateKey) {
   const [before, setBefore] = useState<DayBefore | null>(null);
   const [lines, setLines] = useState<OwnLine[]>([]);
-  const change = (next: OwnLine[], said: string) => {
+  const change = (next: OwnLine[], said: () => string) => {
     if (!before) return;
     setLines(next);
-    say(said);
     void commit(takeOutLines(store.getData(), before, next, now()));
+    say(said());
   };
   const without = (line: OwnLine) => lines.filter((l) => lineKey(l) !== lineKey(line));
   return {
@@ -35,11 +35,15 @@ export function useTakeOut(date: DateKey) {
       setBefore(null);
       setLines([]);
     },
-    takeOut: (line: OwnLine) => change([...without(line), line], words.taken),
-    putBack: (line: OwnLine) => change(without(line), words.back),
+    takeOut: (line: OwnLine) => change([...without(line), line], () => takenSaid(line)),
+    putBack: (line: OwnLine) => change(without(line), () => words.back),
   };
 }
 export type TakeOut = ReturnType<typeof useTakeOut>;
+
+/** What was planned to leave waits for its day again, once no line says that it left. */
+const takenSaid = (line: OwnLine) =>
+  line.in === "wentOut" && waitsToLeave(store.getData(), line.id) ? words.waits : words.taken;
 
 export const TakeOutContext = createContext<TakeOut | null>(null);
 
@@ -62,7 +66,7 @@ export function Own({
     return (
       <View style={styles.taken}>
         <T as="small" tone="inkSoft">
-          {words.taken}
+          {takenSaid(line)}
         </T>
         <GreyLink label={words.putBack} onPress={() => out.putBack(line)} />
       </View>

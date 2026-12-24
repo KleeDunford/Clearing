@@ -283,7 +283,7 @@ function refOf({ id, sortId }: Pick<WentOut, "id"> & Partial<WentOut>): LeavingR
   return id.startsWith(BOX) ? { from: "maybeBox", id: id.slice(BOX.length) } : null;
 }
 /** Whether what a line is about is at home, and waits for its day. By the id of the line. */
-function waitsToLeave(data: Data, id: string): boolean {
+export function waitsToLeave(data: Data, id: string): boolean {
   const ref = refOf({ id });
   return !!ref && leavingPlanOf(data, ref)?.done === false;
 }
