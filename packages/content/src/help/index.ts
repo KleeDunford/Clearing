@@ -13,6 +13,9 @@
 import { opensNext } from "@clearing/core/help";
 import type { EasternHours } from "@clearing/core/help";
 import type { Audience, Ms } from "@clearing/core";
+import { either, read } from "../supporter/either";
+import type { Written } from "../supporter/either";
+import { homeWords } from "../supporter/home";
 import { CANT_WAIT } from "./cant-wait";
 
 export { helpScreen } from "./screen";
@@ -432,8 +435,8 @@ const sections: HelpSection[] = [
       title: "Someone you know",
       links: [
         {
-          title: "“Rough night. Could you call me tomorrow?”",
-          detail: "Ready to send",
+          title: "Ask someone to call you",
+          detail: "A message, ready to send",
           route: "/share?say=badNight",
         },
         {
@@ -567,9 +570,10 @@ const sections: HelpSection[] = [
 
 /**
  * What reads differently for someone who is here for another person. Their two own pages:
- * "cantWait" is what to get help with even when the answer is no, "talk" is for them.
+ * "cantWait" is what to get help with even when the answer is no, "talk" is for them. Where both
+ * live in the same home, it is theirs as well.
  */
-const forSupporter: Partial<Record<HelpSectionId, Partial<HelpSection>>> = {
+const forSupporter: Partial<Record<HelpSectionId, Written<Partial<HelpSection>>>> = {
   danger: {
     title: "Someone is in danger now",
     intro: "Call too if someone is hurt or being hurt, or can’t get out.",
@@ -589,17 +593,23 @@ const forSupporter: Partial<Record<HelpSectionId, Partial<HelpSection>>> = {
     onward: undefined,
   },
   home: {
-    title: "Their home isn’t safe",
+    title: either("Their home isn’t safe", "Our home isn’t safe"),
     intro: "Safe comes first. The home doesn’t have to look any particular way.",
     tips: [
-      "Clear one path from where they sleep to a door that opens.",
+      either(
+        "Clear one path from where they sleep to a door that opens.",
+        "Clear one path from where each of you sleeps to a door that opens.",
+      ),
       "Keep things at least 3 feet from the stove and from heaters.",
-      "Press the test button on their smoke alarm.",
+      either(
+        "Press the test button on their smoke alarm.",
+        "Press the test button on every smoke alarm.",
+      ),
     ],
     ways: {
       links: [
         {
-          title: "Is their home safe?",
+          title: homeWords.title,
           detail: "What to look at, and what you can do",
           route: "/share/home",
         },
@@ -613,11 +623,14 @@ const forSupporter: Partial<Record<HelpSectionId, Partial<HelpSection>>> = {
     onward: "cantWait",
   },
   housing: {
-    title: "They might lose their home",
+    title: either("They might lose their home", "We might lose our home"),
     intro:
       "A letter from a landlord, a court or the city can be too frightening to open. Offer to read it together. It’s easier early, and the home doesn’t have to be fixed before you call.",
     tips: [
-      "Look for a date in the letter. If it’s from a court, they need to answer by that date, even if the home isn’t ready.",
+      either(
+        "Look for a date in the letter. If it’s from a court, they need to answer by that date, even if the home isn’t ready.",
+        "Look for a date in the letter. If it’s from a court, whoever it’s addressed to needs to answer by that date, even if the home isn’t ready.",
+      ),
       "They can ask for more time. In the US, hoarding can count as a disability, and a landlord may have to give more time to someone who has one.",
       "Ask in writing, and keep a copy or a photo of what is sent.",
     ],
@@ -645,11 +658,13 @@ const forSupporter: Partial<Record<HelpSectionId, Partial<HelpSection>>> = {
 };
 
 /** For someone who cares about them. These two aren't in the other list. */
-const cantWait: HelpSection = {
+const cantWait: Written<HelpSection> = {
   id: "cantWait",
   title: "When it can’t wait",
-  intro:
+  intro: either(
     "If someone is in danger now, call 911, or the police in their town if you aren’t there. Going at their pace has limits. Even when they say no, get help soon if:",
+    "If someone is in danger now, call 911. Going at their pace has limits. Even when they say no, get help soon if:",
+  ),
   tips: CANT_WAIT,
   then: [
     "If it’s safe to, tell them first: “I’m worried about the stove, so I’m going to ask for advice.”",
@@ -728,13 +743,17 @@ export const help = {
   cantOpen: "That didn’t open here. You can use this on another phone or computer.",
 };
 
-/** The sections as this person needs to read them, in the order they are likely to need them. */
-export function helpFor(audience: Audience): HelpSection[] {
+/**
+ * The sections as this person needs to read them, in the order they are likely to need them.
+ * `together`: they live with the person they help, so nothing is about another town.
+ */
+export function helpFor(audience: Audience, together = false): HelpSection[] {
   if (audience === "me") return sections;
   const theirs = Object.fromEntries(
-    [...sections, cantWait, far].map((s) => {
-      const section = { ...s, ...forSupporter[s.id] };
-      return [s.id, { ...section, resources: section.resources.map(forThem) }];
+    [...sections, read(cantWait, together) as HelpSection, far].map((s) => {
+      const section = { ...s, ...(read(forSupporter[s.id], together) as Partial<HelpSection>) };
+      const resources = together ? section.resources : section.resources.map(forThem);
+      return [s.id, { ...section, resources }];
     }),
   ) as Record<HelpSectionId, HelpSection>;
   return (
@@ -742,7 +761,7 @@ export function helpFor(audience: Audience): HelpSection[] {
       "danger",
       "hardTime",
       "cantWait",
-      "far",
+      ...(together ? [] : ["far" as const]),
       "talk",
       "home",
       "housing",

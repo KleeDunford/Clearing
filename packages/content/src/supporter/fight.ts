@@ -1,4 +1,5 @@
 /** After it went wrong (B21). For them first, then for the other person. */
+import { either } from "./either";
 
 export const fightWords = {
   title: "If it turned into a fight",
@@ -11,14 +12,20 @@ export const fightWords = {
     "This is hard because you love them. You’re allowed to be tired of it.",
   ] as [string, ...string[]],
 
-  send: { title: "A few words to send", note: "Tonight or tomorrow." },
+  send: {
+    title: either("A few words to send", "A few words to say or send"),
+    note: "Tonight or tomorrow.",
+  },
 
   nextTime: {
     title: "What to try next time",
     items: [
       "Start with something that isn’t the house.",
       "Talk about one thing that’s dangerous, or about none.",
-      "Stop when voices go up. Go for a walk, or go home.",
+      either(
+        "Stop when voices go up. Go for a walk, or go home.",
+        "Stop when voices go up. Go for a walk, or sit somewhere else for a while.",
+      ),
     ],
   },
 
@@ -29,7 +36,11 @@ export const fightWords = {
       "Say what you did. “I threw out your magazines while you were away.”",
       "Say sorry, and leave out the reasons.",
       "If you still have any of it, offer it back.",
-      "Say what happens now. “I won’t move or throw out anything unless you ask me to.”",
+      either(
+        "Say what happens now. “I won’t move or throw out anything unless you ask me to.”",
+        // Nobody can share a kitchen and never move anything. This one can be kept.
+        "Say what happens now. “I won’t throw out anything of yours. If I have to move something, I’ll tell you where it is.”",
+      ),
       "Then keep to it.",
     ],
   },
@@ -38,6 +49,8 @@ export const fightWords = {
     title: "Someone for you",
     /** The name they gave in the last lesson. */
     person: (name: string) => `You wrote down “${name}”. Tonight could be a good night to call.`,
+    /** Too late in the evening to call anybody. */
+    personLate: (name: string) => `You wrote down “${name}”. Tomorrow could be a good day to call.`,
     hurt: { title: "If someone was hurt or frightened", detail: "Help, day or night" },
   },
 };

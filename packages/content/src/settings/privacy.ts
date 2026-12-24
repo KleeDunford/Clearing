@@ -45,10 +45,10 @@ export const privacy: {
       ],
       supporter: {
         items: [
-          "Your place in the lessons, and your answers",
-          "Your page for a visit: when you’re going, what you’ll offer, what you can’t do, and what you wrote afterwards",
+          "Your place in the lessons, your answers, and whether you live together",
+          "“Your next visit” or “This week”: when you’re going, what you’ll offer, what you can’t do, something for you, and what you wrote afterwards",
           "The police and fire numbers you saved for their town",
-          "The day you last opened “Before a visit” or “If it turned into a fight”",
+          "The day you last opened that page, or “If it turned into a fight”",
           "Anything you started and left halfway, until you finish it",
           "Your settings",
           "What you wrote for yourself, if you ever used Clearing that way on this device",
@@ -116,5 +116,5 @@ export const privacy: {
         "Online: go to Settings, then Account. You can delete the online copy, or the whole account with your email address.",
     },
   ],
-  updated: "Last changed December 23, 2026",
+  updated: "Last changed December 24, 2026",
 };

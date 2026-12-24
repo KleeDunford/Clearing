@@ -147,6 +147,8 @@ export type ToolRoute =
   /** Help's page for someone whose home was cleared without them. */
   | "/help?need=cleared"
   | "/share"
+  /** For someone who needs room themselves, or time away. */
+  | "/share/room"
   /** One new memory, on the page where it is written. */
   | "/notebook/memories?entry=new"
   | "/settings/reminders";
@@ -155,7 +157,12 @@ export type ToolRoute =
  * `when` keeps a block back until the app knows something, and `unless` leaves it out once it does:
  * a lesson never asks for what it has been told, or teaches past it.
  */
-export type CardBlock = { when?: LessonFact; unless?: LessonFact | LessonFact[] } & (
+export type CardBlock = {
+  when?: LessonFact;
+  unless?: LessonFact | LessonFact[];
+  /** Only once this was picked on the same card: the line to write on for "Something else". */
+  ifPicked?: { id: string; value: string };
+} & (
   | { type: "text"; text: string }
   /** A short list. `numbered` for steps that go in order. */
   | { type: "items"; items: string[]; numbered?: boolean }

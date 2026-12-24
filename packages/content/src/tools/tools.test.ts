@@ -24,8 +24,8 @@ const titles: Record<string, string[]> = {
   "/share": [share.title],
   "/help": [help.title],
 };
-/** This one opens on its first question, so there is no title to match. */
-const QUESTIONS = ["/sort"];
+/** One opens on its first question, and one on the choice between two parts: no title to match. */
+const QUESTIONS = ["/sort", "/settings/who"];
 
 const rows = tools.groups.flatMap((group) => group.links);
 

@@ -2,13 +2,17 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Belief, LessonFact, RoomKind, Route } from "@clearing/core";
-import { COURSE_DAYS, ME_DAYS, SUPPORTER_DAYS } from ".";
+import { COURSE_DAYS, courseDays, ME_DAYS, SUPPORTER_DAYS } from ".";
 import type { CardBlock } from ".";
 import { roomWords } from "../rooms";
 
 const REPO = join(__dirname, "../../../..");
 const DAYS = [...ME_DAYS, ...SUPPORTER_DAYS];
-const CARDS = DAYS.flatMap((day) => day.cards.map((card) => ({ day, card })));
+const cardsOf = (days: typeof DAYS) =>
+  days.flatMap((day) => day.cards.map((card) => ({ day, card })));
+/** Every card there is. A supporter's can read differently for someone who lives with them. */
+const TOGETHER = Object.values(courseDays(true)).filter((day) => day.audience === "supporter");
+const CARDS = [...cardsOf(DAYS), ...cardsOf(TOGETHER)];
 const BLOCKS = CARDS.flatMap(({ day, card }) => card.blocks.map((block) => ({ day, card, block })));
 
 const words = (...texts: (string | undefined)[]) =>
@@ -83,10 +87,12 @@ test("the ten days are in order, and the first is the one that is asked for", ()
 });
 
 test("card ids are unique and belong to their day, and answers do not overwrite each other", () => {
-  const ids = CARDS.map(({ card }) => card.id);
-  expect(new Set(ids).size).toBe(ids.length);
+  for (const days of [DAYS, TOGETHER]) {
+    const ids = cardsOf(days).map(({ card }) => card.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  }
   for (const { day, card } of CARDS) expect(card.id).toMatch(new RegExp(`^${day.id}-c\\d+$`));
-  for (const day of DAYS) {
+  for (const day of [...DAYS, ...TOGETHER]) {
     const answers = day.cards.flatMap((card) =>
       card.blocks.flatMap((b) => ("id" in b ? b.id : [])),
     );

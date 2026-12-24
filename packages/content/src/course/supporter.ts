@@ -1,24 +1,32 @@
 /**
  * The short course for a family member or friend (S12, B2). Four lessons, all our own words.
- * People in the examples are invented, and the card says so.
+ * People in the examples are invented, and the card says so. Where someone who lives there needs
+ * another line than someone who visits, both stand side by side: see supporter/either.
  *
  * "Hoarding disorder" appears once, in supporter-1, which explains it. Nowhere else.
  */
 import { CANT_WAIT } from "../help/cant-wait";
+import { either, read } from "../supporter/either";
+import type { Written } from "../supporter/either";
 import { fightWords } from "../supporter/fight";
-import { OFFERS, PUT_DOWN } from "../supporter/visit";
+import { roomWords } from "../supporter/room";
+import { choicesFor, OFFERS, PUT_DOWN, visitWords } from "../supporter/visit";
 import type { Choice } from "../supporter/visit";
 import type { CourseDay } from "./types";
 
 /** What to say for the one they picked, so they don't have to leave the lesson to find it. */
-const withWords = (choices: Choice[]) =>
-  choices.map(({ value, label, say }) => ({
-    value,
-    label,
-    reply: say ? `You could say, “${say}”` : undefined,
-  }));
+const withWords = (choices: Written<Choice[]>) => {
+  const options = (together: boolean) =>
+    choicesFor(choices, together).map(({ value, label, say }) => ({
+      value,
+      label,
+      reply: say ? `You could say, “${say}”` : undefined,
+    }));
+  return either(options(false), options(true));
+};
+const { ask } = visitWords;
 
-export const SUPPORTER_DAYS: CourseDay[] = [
+const DAYS: Written<CourseDay>[] = [
   {
     id: "supporter-1",
     audience: "supporter",
@@ -34,12 +42,15 @@ export const SUPPORTER_DAYS: CourseDay[] = [
       {
         id: "supporter-1-c1",
         kind: "insight",
-        title: "You’re here because you care",
+        title: "When a home fills up",
         spot: "shoulder",
         blocks: [
           {
             type: "text",
-            text: "It’s hard to love someone whose home is filling up. You may be worried, angry and tired, all before breakfast. None of that makes you unkind.",
+            text: either(
+              "It’s hard to love someone whose home is filling up. You may be worried, angry and tired, all before breakfast. None of that makes you unkind.",
+              "It’s hard to share a home that is filling up, with someone you love. You may be worried, angry and tired, all before breakfast. None of that makes you unkind.",
+            ),
           },
         ],
         button: "Start",
@@ -207,15 +218,24 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         blocks: [
           {
             type: "text",
-            text: "When every visit is about the house, the two of you can get lost behind it. This week, do one ordinary thing together and leave the house out of it.",
+            text: either(
+              "When every visit is about the house, the two of you can get lost behind it. This week, do one ordinary thing together and leave the house out of it.",
+              "When every evening is about the house, the two of you can get lost behind it. This week, do one ordinary thing together and leave the house out of it.",
+            ),
           },
           {
             type: "write",
             id: "together",
-            label: "Something I’d like to do with them",
-            help: "It goes on your page for the next visit.",
+            label: ask.together.label,
+            help: either(
+              "It goes on your page for the next visit.",
+              "It goes on your page for this week.",
+            ),
             savesTo: "visit",
-            placeholder: "Cards, a walk, a phone call about nothing",
+            placeholder: either(
+              "cards, a walk, a phone call about nothing",
+              "breakfast out, a film, a walk",
+            ),
           },
         ],
         button: "Finish",
@@ -242,7 +262,10 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         blocks: [
           {
             type: "text",
-            text: "Their things, their home, their decision. Even about something small. Even when the answer is keep.",
+            text: either(
+              "Their things, their home, their decision. Even about something small. Even when the answer is keep.",
+              "Their things, their decision. Even about something small. Even when the answer is keep. Your own things, and your own side of the room, are yours to decide about in the same way.",
+            ),
           },
           {
             type: "text",
@@ -285,19 +308,25 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         blocks: [
           {
             type: "text",
-            text: "Before you pick up, move or straighten anything, ask. Every time, even if you’ve known them for forty years.",
+            text: either(
+              "Before you pick up, move or straighten anything, ask. Every time, even if you’ve known them for forty years.",
+              "Before you pick up, move or straighten something of theirs, ask.",
+            ),
           },
           {
             type: "items",
             items: [
               "“Is it OK if I move this?”",
               "“Where would you like it?”",
-              "“Want me to hold it while you think?”",
+              either("“Want me to hold it while you think?”", undefined),
             ],
           },
           {
             type: "text",
-            text: "If the answer is no, leave it where it is and stay friendly. That builds trust as well.",
+            text: either(
+              "If the answer is no, leave it where it is and stay friendly. That builds trust as well.",
+              "You live here too, so now and then something has to move first. Then keep it in one pile, and tell them where it is: “Your papers are on the chair, all of them. I needed the table.”",
+            ),
           },
         ],
         button: "Continue",
@@ -318,7 +347,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             items: [
               "a way to the door they can walk in the dark",
               "a stove with nothing on it",
-              "lunch, a walk, a call about nothing",
+              either("lunch, a walk, a call about nothing", "lunch, a walk, a film on the couch"),
             ],
           },
           { type: "text", text: "None of it needs them to agree that there’s a problem." },
@@ -422,12 +451,21 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             question: "Which could you offer this week?",
             savesTo: "visit",
             options: withWords(OFFERS),
-            // For "Something else", which has no words yet.
-            reply: "There’s room for your own words on your page for the visit.",
+          },
+          {
+            type: "write",
+            id: "offerOwn",
+            ifPicked: { id: "offer", value: "own" },
+            label: ask.offerOwn.label,
+            placeholder: "fix the porch light",
+            savesTo: "visit",
           },
           {
             type: "text",
-            text: "Say it once, lightly. It goes on your page for the next visit.",
+            text: either(
+              "Say it once, lightly. It goes on your page for the next visit.",
+              "Say it once, lightly. It goes on your page for this week.",
+            ),
           },
         ],
         button: "Finish",
@@ -514,11 +552,17 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         blocks: [
           {
             type: "text",
-            text: "“Clear this by Sunday or I’m not coming back.” A threat may bring a rush of panic. It rarely brings trust, and the next offer of help is harder to accept.",
+            text: either(
+              "“Clear this by Sunday or I’m not coming back.” A threat may bring a rush of panic. It rarely brings trust, and the next offer of help is harder to accept.",
+              "“Clear this by Sunday or I’m leaving.” A threat may bring a rush of panic. It rarely brings trust, and the next offer of help is harder to accept.",
+            ),
           },
           {
             type: "text",
-            text: "A limit is different. It’s about what you will do, and you can say it calmly: “I can’t stay over while the hall is blocked. I’d love to take you to lunch.”",
+            text: either(
+              "A limit is different. It’s about what you will do, and you can say it calmly: “I can’t stay over while the hall is blocked. I’d love to take you to lunch.”",
+              "A limit is different. It’s about what you will do, and you can say it calmly: “I can’t sleep in here while the bed is full, so I’ll stay at my sister’s tonight. I’ll call you in the morning.”",
+            ),
           },
         ],
         button: "Continue",
@@ -569,7 +613,10 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           {
             type: "example",
             title: "An invented example",
-            text: "You’re visiting someone like your father. A paper bag full of old letters is leaning on the stove. He’s in the other room.",
+            text: either(
+              "You’re visiting someone like your father. A paper bag full of old letters is leaning on the stove. He’s in the other room.",
+              "You share a kitchen with someone like your father. A paper bag full of old letters is leaning on the stove. He’s in the other room.",
+            ),
           },
           {
             type: "pick",
@@ -584,7 +631,10 @@ export const SUPPORTER_DAYS: CourseDay[] = [
               },
               {
                 value: "take",
-                label: "Take the bag out with you when you leave",
+                label: either(
+                  "Take the bag out with you when you leave",
+                  "Take the bag out with the trash tonight",
+                ),
                 reply:
                   "The stove would be safe, and one day he’d look for those letters. Asking takes a minute and keeps his trust.",
               },
@@ -603,20 +653,30 @@ export const SUPPORTER_DAYS: CourseDay[] = [
       {
         id: "supporter-3-c8",
         kind: "practice",
-        title: "Put one down",
+        title: "One thing you won’t do",
         spot: "path",
         blocks: [
           {
             type: "pick",
             id: "putDown",
-            question: "Is there one you’d like to put down this week?",
+            question: "Is there one you’d like to leave out this week?",
             savesTo: "visit",
             options: withWords(PUT_DOWN),
-            reply: "That’s fine too.",
+          },
+          {
+            type: "write",
+            id: "putDownOwn",
+            ifPicked: { id: "putDown", value: "own" },
+            label: ask.putDownOwn.label,
+            placeholder: either("talk about the garage", "talk about the hall at dinner"),
+            savesTo: "visit",
           },
           {
             type: "text",
-            text: "One is enough, and none is fine.",
+            text: either(
+              "One is enough, and none is fine. It goes on your page for the next visit.",
+              "One is enough, and none is fine. It goes on your page for this week.",
+            ),
           },
         ],
         button: "Finish",
@@ -631,7 +691,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
     title: "Looking after yourself",
     summary: "Your own limits, and when to bring in more help.",
     minutes: 6,
-    closing: "Your limits count, and so do you.",
+    closing: "You have a few ways to say what you can’t do, and people to call.",
     required: false,
     habit: null,
     cards: [
@@ -643,7 +703,10 @@ export const SUPPORTER_DAYS: CourseDay[] = [
         blocks: [
           {
             type: "text",
-            text: "This kind of worry wears people out. You may lie awake, dread the next visit, or feel like the one person who can see the problem.",
+            text: either(
+              "This kind of worry wears people out. You may lie awake, dread the next visit, or feel like the one person who can see the problem.",
+              "This kind of worry wears people out. You may lie awake, dread coming home, or feel like the one person who can see the problem.",
+            ),
           },
           {
             type: "text",
@@ -667,8 +730,11 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             type: "items",
             items: [
               "“I can help for an hour on Saturdays.”",
-              "“I can’t store any more boxes at my place.”",
-              "“I can’t lend money for this.”",
+              either(
+                "“I can’t store any more boxes at my place.”",
+                "“I need my half of the bed to stay clear.”",
+              ),
+              either("“I can’t lend money for this.”", "“I can’t put our money into this.”"),
             ],
           },
           {
@@ -690,31 +756,39 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             id: "limits",
             left: "I’m glad to",
             right: "I can’t",
-            help: "A few words on each side. They stay on your page, for every visit.",
+            help: either(
+              "A few words on each side. They stay on your page, for every visit.",
+              "A few words on each side. They stay on your page, week after week.",
+            ),
             savesTo: "visit",
           },
         ],
         button: "Continue",
         evidence: ["F18"],
       },
-      {
+      // Only for whoever lives there. A visitor's lesson goes on without it.
+      either(undefined, {
         id: "supporter-4-c4",
-        kind: "howTo",
-        title: "If you live together",
-        spot: "bed",
+        kind: "howTo" as const,
+        title: "Your half of the home",
+        spot: "bed" as const,
         blocks: [
           {
-            type: "text",
-            text: "Sharing the home is harder than visiting it. Try agreeing on one place that stays clear for both of you: the bed, the table, or the way to the door.",
+            type: "text" as const,
+            text: "Sharing the home is harder than visiting it. Agree on one place that stays clear for both of you: the bed, the table, or the way to the door.",
           },
           {
-            type: "text",
-            text: "If things land there again, ask where they’d like them to go, the way you would the first time.",
+            type: "text" as const,
+            text: "Agree on one box or chair for what lands there again. Then you can move it there yourself and say so, and nobody has to ask each time.",
+          },
+          {
+            type: "text" as const,
+            text: "Your own shelf, desk and side of the bed are yours to decide about.",
           },
         ],
         button: "Continue",
         evidence: ["F15", "F18"],
-      },
+      }),
       {
         id: "supporter-4-c5",
         kind: "insight",
@@ -725,7 +799,10 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           { type: "items", items: CANT_WAIT },
           {
             type: "text",
-            text: "In danger now: call 911, or the police in their town if you aren’t there. If they talk about not wanting to live, call or text 988 with them.",
+            text: either(
+              "In danger now: call 911, or the police in their town if you aren’t there. If they talk about not wanting to live, call or text 988 with them.",
+              "In danger now: call 911. If they talk about not wanting to live, call or text 988 with them.",
+            ),
           },
           { type: "tool", route: "/help", label: "Open Help" },
         ],
@@ -757,7 +834,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
       {
         id: "supporter-4-c7",
         kind: "howTo",
-        title: "If their home is at risk",
+        title: either("If their home is at risk", "If your home is at risk"),
         spot: "letter",
         blocks: [
           {
@@ -789,8 +866,12 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "text",
-            text: "That isn’t your fault, and it isn’t yours to finish. A clear way to the door is real progress. So is a visit where nobody fought.",
+            text: either(
+              "That isn’t your fault, and it isn’t yours to finish. A clear way to the door is real progress. So is a visit where nobody fought.",
+              "That isn’t your fault, and it isn’t yours to finish. A clear way to the door is real progress. So is an evening where nobody fought. How long you can live with the rest is yours to decide.",
+            ),
           },
+          { type: "tool", route: "/share/room", label: roomWords.title },
         ],
         button: "Continue",
         evidence: ["F9", "F15", "F18"],
@@ -809,11 +890,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             type: "write",
             id: "myPerson",
             label: "Someone I can talk to",
-            help: "A name, or skip it.",
-          },
-          {
-            type: "text",
-            text: "You took the time to understand, and that is already help.",
+            help: "A name is enough. It will be there in Help, and after a fight.",
           },
         ],
         button: "Finish",
@@ -822,3 +899,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
     ],
   },
 ];
+
+/** The four lessons for someone who visits, or for someone who lives there. */
+export const supporterDays = (together: boolean) =>
+  DAYS.map((day) => read(day, together) as CourseDay);
