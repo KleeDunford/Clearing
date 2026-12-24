@@ -442,8 +442,34 @@ export interface Safety extends Stamped {
   fixedAt: Partial<Record<SafetyItem, Ms>>;
   /** The first steps they have done for a problem, in the words they saw. */
   stepsDone?: Partial<Record<SafetyItem, { text: string; doneAt: Ms }[]>>;
-  /** They said "not today" on this day, so Today leaves it alone until the next one. */
+  /** From before each thing was put off by itself. Nothing reads it any more. */
   notToday?: DateKey;
+  /** "Not today", for one thing: the day it was put off on. */
+  putOff?: Partial<Record<SafetyItem, DateKey>>;
+  /** "Not quite", after the last step: the steps start again, and what was done before stays kept. */
+  again?: Partial<Record<SafetyItem, Ms>>;
+  /** Letters about their home, and inspections, oldest first. Only the last one can be open. */
+  letters?: Letter[];
+}
+
+export type LetterFrom = "landlord" | "city" | "court" | "unsure";
+/** What there is to do about a letter. Which of them, and in what order, is up to who it is from. */
+export type LetterStepId =
+  "who" | "call" | "clerk" | "legal" | "note" | "answer" | "names" | "someone" | "list";
+/** How the day went: it passed, they are coming back, or something else. */
+export type LetterWent = "passed" | "back" | "else";
+export interface Letter {
+  from: LetterFrom;
+  /** The inspection or the hearing. Null when no day is known. */
+  day: DateKey | null;
+  /** What it names, in their words. */
+  about: string;
+  savedAt: Ms;
+  done: { step: LetterStepId; doneAt: Ms }[];
+  /** The days there have been. `how` is null when they didn't want to say. */
+  went?: { day: DateKey; how: LetterWent | null; at: Ms }[];
+  /** When it was behind them. */
+  settledAt?: Ms;
 }
 
 /** Monthly self-check: five questions of our own, 0 to 4 each. A trend, never a label (S10). */

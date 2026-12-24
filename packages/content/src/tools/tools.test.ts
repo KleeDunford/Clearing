@@ -6,7 +6,7 @@ import { maybeWords } from "../maybe";
 import { onramp } from "../onramp";
 import { pauseWords, waitingWords } from "../pause";
 import { reframeWords } from "../reframes";
-import { safetyWords } from "../safety";
+import { letterWords, safetyWords } from "../safety";
 import { share } from "../share";
 import { sortWords } from "../sort";
 import { supporterSay, supporterToday } from "../supporter";
@@ -21,6 +21,7 @@ const titles: Record<string, string[]> = {
   "/roadmap": [onramp.roadmap.title],
   "/check-in": [checkInWords.title, checkInWords.intro.title],
   "/safety": [safetyWords.title, safetyWords.intro.title, safetyWords.list.title],
+  "/safety/letter": [letterWords.title],
   "/share": [share.title],
   "/help": [help.title],
 };

@@ -4,6 +4,7 @@ import {
   addStep,
   archivedRooms,
   archiveRoom,
+  closeSpot,
   editRoom,
   finishSteps,
   latestRating,
@@ -18,9 +19,11 @@ import {
   roomToRate,
   stepsInOrder,
   toggleStep,
+  unrateRoom,
 } from ".";
 import { applyChanges, emptyData, patchMain, put } from "../data";
 import { rewardRoomBetter } from "../glade";
+import { startedPlaces } from "../sort";
 import { DAY_MS, journalDateFor } from "../time";
 import type { Change, Data, RoomUse, SortSession } from "../types";
 
@@ -193,4 +196,37 @@ test("one room a week is asked about, the longest wait first", () => {
   expect(roomToRate(d, on(14))?.id).toBe("b");
   d = run(d, (d) => archiveRoom(d, "b", true, day(14)));
   expect(roomToRate(d, on(14))?.id).toBe("a");
+});
+
+test("a rating of today can be taken back, also to the one it replaced", () => {
+  let d = run(home("a"), (d) => rateRoom(d, "a", 3, "fine", day(1)));
+  const before = latestRating(d, "a")!;
+  d = run(d, (d) => rateRoom(d, "a", 2, "", day(1) + 1));
+  d = run(d, (d) => unrateRoom(d, "a", day(1) + 2, before));
+  expect(latestRating(d, "a")).toMatchObject({ use: 3, note: "fine" });
+  d = run(d, (d) => unrateRoom(d, "a", day(1) + 3));
+  expect(latestRating(d, "a")).toBeNull();
+  expect(unrateRoom(d, "a", day(1) + 4)).toEqual([]);
+});
+
+test("a spot they began can be called finished, or left as it is", () => {
+  const spot = {
+    id: "s",
+    createdAt: day(1),
+    updatedAt: day(1),
+    journalDate: on(1),
+    area: "Under the bed",
+    roomId: "a",
+    category: "other",
+    unfinished: true,
+    actualSeconds: 540,
+  } as unknown as SortSession;
+  const d = run(home("a"), () => [put("sorts", spot)]);
+  expect(startedPlaces(d, "a")).toHaveLength(1);
+  const finished = run(d, (d) => closeSpot(d, "s", "finished", day(2)));
+  const left = run(d, (d) => closeSpot(d, "s", "left", day(2)));
+  expect([startedPlaces(finished, "a"), startedPlaces(left, "a")]).toEqual([[], []]);
+  expect([finished.sorts.s!.leaveAlone, left.sorts.s!.leaveAlone]).toEqual([undefined, "putAway"]);
+  expect(closeSpot(left, "s", "left", day(3))).toEqual([]);
+  expect(closeSpot(d, null, "left", day(3))).toEqual([]);
 });

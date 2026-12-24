@@ -4,7 +4,7 @@ import { applyChanges, emptyData, keepDraft, patchMain, profileOf, put, settings
 import { decidedOn } from "../pause";
 import { closeLater, finishOnramp, keepOnramp, newOnramp, stopOnramp } from "../roadmap";
 import { addRoom, rateRoom } from "../rooms";
-import { doSafetyStep, safetyNotToday } from "../safety";
+import { doSafetyStep, safetyNotToday, saveLetter } from "../safety";
 import type {
   Change,
   Collections,
@@ -168,11 +168,12 @@ test("a way out that isn't clear leads, over the lesson, and other unsafe things
   expect(planFor(d, "2027-01-05T18:05:00").primary).toEqual({
     kind: "safety",
     item: "paths",
+    state: "problem",
     route: "/safety?item=paths",
   });
-  // Not today: the lesson is next, and tomorrow it is back.
-  d = with_(d, ...safetyNotToday(d, at("2027-01-05T18:10:00")));
-  expect(kinds(d, "2027-01-05T18:15:00")).toEqual(["day", "lesson", "lookBack"]);
+  // Not today: the lesson is next, the other thing has its row, and tomorrow the path is back.
+  d = with_(d, ...safetyNotToday(d, "paths", at("2027-01-05T18:10:00")));
+  expect(kinds(d, "2027-01-05T18:15:00")).toEqual(["day", "lesson", "safety", "lookBack"]);
   expect(kinds(d, "2027-01-06T10:00:00").slice(0, 2)).toEqual(["day", "safety"]);
   d = unsafe(onramped("2027-01-01T10:00:00"), "alarms");
   expect(kinds(d, "2027-01-02T10:00:00").slice(0, 3)).toEqual(["day", "lesson", "safety"]);
@@ -180,13 +181,17 @@ test("a way out that isn't clear leads, over the lesson, and other unsafe things
   expect(kinds(d, "2027-01-08T19:00:00")).toEqual(["day", "lookBack", "safety"]);
   // Once the day is written, it can wait until tomorrow.
   expect(kinds(with_(d, lookBack("2027-01-08")), "2027-01-08T20:00:00")).toEqual(["done", "rest"]);
-  // Not everything on the list is urgent.
-  expect(kinds(unsafe(settled(), "bed"), "2027-01-08T10:00:00")).not.toContain("safety");
+  // As long as anything isn't right, it is there.
+  expect(kinds(unsafe(settled(), "bed"), "2027-01-08T10:00:00")).toContain("safety");
 });
 
-test("a safety step nobody takes up steps back to once a week, and a step done brings it back", () => {
-  let d = unsafe(settled(), "exits");
-  const on = (day: string, data = d) => kinds(data, `${day}T10:00:00`).includes("safety");
+test("a safety step nobody takes up stops leading and stays in its row, except with a letter", () => {
+  let d = unsafe(onramped("2027-01-01T10:00:00"), "exits");
+  const on = (day: string, data = d) => {
+    const now = `${day}T10:00:00`;
+    expect(kinds(data, now)).toContain("safety");
+    return planFor(data, now).primary.kind === "safety";
+  };
   const show = (day: string) => {
     const now = at(`${day}T10:00:00`);
     const { primary, more } = todayPlan(d, now, days);
@@ -203,6 +208,10 @@ test("a safety step nobody takes up steps back to once a week, and a step done b
   expect([on("2027-01-15"), on("2027-01-20"), on("2027-01-21")]).toEqual([false, false, true]);
   show("2027-01-21");
   expect([on("2027-01-22"), on("2027-01-28")]).toEqual([false, true]);
+  const letter = { from: "landlord", day: "2027-01-29" } as const;
+  expect(on("2027-01-22", with_(d, ...saveLetter(d, letter, at("2027-01-21T10:00:00"))))).toBe(
+    true,
+  );
   const did = with_(d, ...doSafetyStep(d, "exits", "Clear the door", at("2027-01-22T10:00:00")));
   expect(on("2027-01-22", did)).toBe(true);
   expect(on("2027-01-23", did)).toBe(true);
@@ -289,7 +298,10 @@ test("anything else it offers is away for a week with one X, and can come back a
   for (const action of [primary, ...more]) {
     const away = with_(d, ...putAway(d, action, now));
     expect(kinds(away, "2027-01-11T09:00:00")).not.toContain(action.kind);
-    expect(kinds(away, "2027-01-17T09:00:00")).not.toContain(action.kind);
+    // Something unsafe is there again tomorrow.
+    const unsafeOne = action.kind === "safety";
+    expect(kinds(away, "2027-01-12T09:00:00").includes(action.kind)).toBe(unsafeOne);
+    expect(kinds(away, "2027-01-17T09:00:00").includes(action.kind)).toBe(unsafeOne);
     expect(kinds(away, "2027-01-18T09:00:00")).toContain(action.kind);
     const back = with_(away, ...undoPutAway(away, action, d, now));
     expect(kinds(back, "2027-01-11T09:00:00")).toEqual(kinds(d, "2027-01-11T09:00:00"));
@@ -817,6 +829,11 @@ test("a room is asked about once a week, and not in the week after another quest
     "r",
     "r",
   ]);
+  // Opened, and closed again to think: it is still there. "Not now" is an answer.
+  const offer = { kind: "room", id: "r", name: "Kitchen" } as const;
+  const said = (yes: boolean) =>
+    with_(start, ...answerOffer(start, offer, yes, at("2027-01-08T10:00:00")));
+  expect([asks(said(true), "2027-01-08"), asks(said(false), "2027-01-08")]).toEqual(["r", null]);
   // Rated: a week until the next time.
   const rated = with_(start, ...rateRoom(start, "r", 3, "", at("2027-01-08T10:00:00")));
   expect([asks(rated, "2027-01-08"), asks(rated, "2027-01-15")]).toEqual([null, "r"]);

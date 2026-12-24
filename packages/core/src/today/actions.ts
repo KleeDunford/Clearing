@@ -2,17 +2,9 @@
 import type { LessonReason } from "../course";
 import type { LessOffer } from "../needless";
 import type { RoadmapSuggestion } from "../roadmap";
+import type { SafetyNow } from "../safety";
 import type { LeavingRef } from "../sort/leaving";
-import type {
-  DateKey,
-  DayPart,
-  HabitKey,
-  Id,
-  LaterQuestions,
-  Place,
-  SafetyItem,
-  WayOut,
-} from "../types";
+import type { DateKey, DayPart, HabitKey, Id, LaterQuestions, Place, WayOut } from "../types";
 import type { PlaceLeft } from "./half-done";
 import type { TheirAction } from "./theirs";
 
@@ -65,8 +57,11 @@ export type TodayAction =
   | Promised
   | Asking
   | TheirAction
-  /** Something unsafe at home, until it is fixed. It is answered in place, or on its own page. */
-  | { kind: "safety"; route: string; item: SafetyItem }
+  /**
+   * Something at home that isn't right, or that is worth a look, until it is fixed: see
+   * `safetyForToday`. It is answered in place, or on its own page.
+   */
+  | ({ kind: "safety" } & Omit<SafetyNow, "leads">)
   | { kind: "lesson"; route: string; dayId: Id; started: boolean; reason: LessonReason }
   /** `started`: some of it is written and not saved yet. */
   | { kind: "lookBack"; route: string; date: DateKey; started?: boolean }

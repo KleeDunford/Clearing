@@ -1,4 +1,6 @@
-import { opensNext } from ".";
+import { goodTimeToCall, opensNext, someoneToHelp } from ".";
+import { emptyData } from "../data";
+import type { CourseProgress } from "../types";
 
 const FAMILY = { days: [1, 2, 3, 4, 5], from: 10, to: 22 };
 /** What a line with these hours says at this moment in New York, given as UTC. */
@@ -26,4 +28,24 @@ test("summer time moves it by an hour, on the days the clocks change too", () =>
   // The clocks go forward on March 14, 2027 and back on November 7.
   expect(next("2027-03-13T12:00:00Z")).toBe("2027-03-15T14:00:00.000Z");
   expect(next("2027-11-06T12:00:00Z")).toBe("2027-11-08T15:00:00.000Z");
+});
+
+test("late at night, also after midnight, tomorrow is the day to call somebody", () => {
+  const when = (hour: string) => goodTimeToCall(new Date(`2027-01-14T${hour}:20:00`).getTime());
+  expect(["01", "03", "08", "16", "18", "20", "22"].map(when)).toEqual([
+    "tomorrow",
+    "tomorrow",
+    "today",
+    "today",
+    "tonight",
+    "tonight",
+    "tomorrow",
+  ]);
+});
+
+test("who came to mind in the lesson about support is somebody to ask for a hand", () => {
+  const data = emptyData();
+  expect(someoneToHelp(data)).toBe("");
+  const lesson = { answers: { who: "  My neighbor Ana " } } as unknown as CourseProgress;
+  expect(someoneToHelp({ ...data, course: { "me-9": lesson } })).toBe("My neighbor Ana");
 });

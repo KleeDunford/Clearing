@@ -42,8 +42,10 @@ export function RoomTile({
       <View style={styles.art}>
         {art ? <Spot name={art} size={56} /> : <Icon name="plus" color={color.brand} />}
       </View>
-      <T as="label" center>
+      <T as="label" center style={styles.name}>
         {name}
+        {/* With something after it, "room" may stand on a line by itself: a tile can be that narrow. */}
+        {""}
       </T>
       {on ? (
         <View style={styles.tick}>
@@ -65,5 +67,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   art: { height: 56, justifyContent: "center" },
+  // As wide as the tile and no wider, so a long name goes on to a second line inside it.
+  name: { alignSelf: "stretch" },
   tick: { position: "absolute", top: space.s, right: space.s },
 });

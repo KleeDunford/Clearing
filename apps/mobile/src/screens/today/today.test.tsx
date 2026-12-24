@@ -131,7 +131,9 @@ it("puts away what it offers with one X, for a week, and takes that back", async
   await render(<TodayScreen />);
   const [step] = fixes;
   await press(
-    words.putAway.label(words.action({ kind: "safety", route: "", item: "paths" }).title),
+    words.putAway.label(
+      words.action({ kind: "safety", route: "", item: "paths", state: "problem" }).title,
+    ),
   );
   expect(screen.queryByText(step!)).toBeNull();
   expect(screen.getByText(words.putAway.said.safety)).toBeTruthy();

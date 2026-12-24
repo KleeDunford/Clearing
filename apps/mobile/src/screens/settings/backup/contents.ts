@@ -44,6 +44,7 @@ export function contentsOf({ records, settings }: Backup): Has {
     maybeBoxes: count("maybeBoxes"),
     rooms: count("rooms"),
     safety: !!records.safety?.some((s) => Object.keys(s.answers).length),
+    letter: !!records.safety?.some((s) => s.letters?.length),
     checkIns: count("checkIns"),
     notes: count("notes"),
     lessons: records.course?.filter((day) => day.completedAt !== null).length ?? 0,

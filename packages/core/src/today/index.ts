@@ -13,10 +13,10 @@ import type { Lesson } from "../course";
 import { list, profileOf, settingsOf } from "../data";
 import { closingFor, unfinishedDay } from "../reflect";
 import { onrampStarted, practiceDates } from "../roadmap";
-import { safetyForToday } from "../safety";
+import { openLetter, safetyForToday } from "../safety";
 import { restsFromSorting } from "../sort/places";
 import { addDays, dayPartFor, daysBetween, journalDateFor } from "../time";
-import type { Data, DateKey, Ms, SafetyItem } from "../types";
+import type { Data, DateKey, Ms } from "../types";
 import { HELP_NOW } from "./actions";
 import type { HelpNow, Promised, TodayAction, TodayMood, TodayPlan } from "./actions";
 import { askToday } from "./asks";
@@ -60,9 +60,6 @@ const LIMITS = {
   talkDays: 3,
   hopeDays: 3,
 } as const;
-
-/** What could keep someone from getting out. It leads, until it is done or has been put off. */
-const WAY_OUT: readonly SafetyItem[] = ["exits", "paths", "stairs"];
 
 /** `browser`: here a page keeps their words, and a browser may clear it. It can't send reminders. */
 export function todayPlan(
@@ -125,8 +122,16 @@ export function todayPlan(
       ? plan("hard", rest("tomorrow"))
       : plan("hard", rest(evening ? "tomorrow" : "nothing"), [offered(lookBack)]);
 
-  const item = safetyForToday(data, today);
-  const safety = offered(item && { kind: "safety", route: `/safety?item=${item}`, item });
+  // It is here as long as anything at home isn't right. Without a letter it stops leading after some
+  // days that nobody took it up, and stays in its row.
+  const open = safetyForToday(data, today);
+  const safety: TodayAction | null = open && {
+    kind: "safety",
+    route: open.route,
+    item: open.item,
+    state: open.state,
+  };
+  const wayOut = open?.leads && (openLetter(data) || offered(safety)) ? safety : null;
   const due = promisesDue(data, now);
   const promises = due.map((d) => d.action);
   const fresh = due.find((d) => d.fresh)?.action;
@@ -172,7 +177,6 @@ export function todayPlan(
   const begunToday = tonight?.kind === "lookBack" && tonight.started ? tonight : null;
   // On the first evening they are only getting to know it, so the way out or the first lesson leads.
   const firstTime = journalDateFor(profile.onrampDoneAt) === today && !learned.length;
-  const wayOut = item && WAY_OUT.includes(item) ? safety : null;
   const lead =
     running ??
     fresh ??
@@ -271,6 +275,7 @@ function datesUsed(data: Data): Set<DateKey> {
     ...Object.keys(data.reflections),
     ...practiceDates(data, "pause"),
     ...practiceDates(data, "sort"),
+    ...practiceDates(data, "safe"),
     ...list(data, "course").map((c) => journalDateFor(c.updatedAt)),
     journalDateFor(profileOf(data).onrampDoneAt ?? 0),
   ]);

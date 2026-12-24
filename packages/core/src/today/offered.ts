@@ -7,6 +7,7 @@
  */
 import { applyChanges, patchMain, profileOf, safetyOf, settingsOf } from "../data";
 import { closeLater, dropOnramp } from "../roadmap";
+import { safetyNotToday, undoSafetyNotToday } from "../safety";
 import { leavePlaceAlone } from "../sort/places";
 import { addDays, daysBetween, journalDateFor } from "../time";
 import type { Change, Data, DateKey, Ms, OnToday } from "../types";
@@ -15,7 +16,7 @@ import type { TodayAction } from "./actions";
 const WEEK = 7;
 /**
  * On how many days it is there before it steps back to once a week. Guesses (P11). The lessons have
- * a rule of their own, in course/next.ts.
+ * a rule of their own, in course/next.ts. Something unsafe only stops leading then: its row stays.
  */
 const DAYS_SHOWN = { safety: 5, place: 1, backup: 3 } as const;
 /** An entry nobody has met for this long says nothing any more. */
@@ -35,7 +36,6 @@ function awayKey(action: TodayAction): string | null {
     case "lookBack":
     case "yesterday":
       return action.started ? `${action.kind}:${action.date}` : action.kind;
-    case "safety":
     case "lesson":
     case "backup":
     case "roomStep":
@@ -131,6 +131,8 @@ export function putAway(data: Data, what: TodayAction | "visitors", now: Ms): Ch
   const today = journalDateFor(now);
   if (what !== "visitors" && what.kind === "place")
     return leavePlaceAlone(data, what.sortId, true, now);
+  // Only until tomorrow, and only this one: the next thing on the list stands there instead.
+  if (what !== "visitors" && what.kind === "safety") return safetyNotToday(data, what.item, now);
   const key = what === "visitors" ? what : awayKey(what);
   // Pressed twice is pressed once.
   if (!key || isAway(data, key, today)) return [];
@@ -155,6 +157,8 @@ export function undoPutAway(
 ): Change[] {
   if (what !== "visitors" && what.kind === "place")
     return leavePlaceAlone(data, what.sortId, false, now);
+  if (what !== "visitors" && what.kind === "safety")
+    return undoSafetyNotToday(data, what.item, now);
   const key = what === "visitors" ? what : awayKey(what);
   if (!key) return [];
   // What was put away since stays away.

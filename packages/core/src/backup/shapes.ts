@@ -20,6 +20,10 @@ import type {
   LaterQuestions,
   LeavingPlan,
   LedgerKind,
+  Letter,
+  LetterFrom,
+  LetterStepId,
+  LetterWent,
   LessKind,
   OnToday,
   PastVisit,
@@ -190,6 +194,19 @@ const safetyItem = word<SafetyItem>({
   housing: true,
 });
 const safetyAnswer = word<SafetyAnswer>({ ok: true, problem: true, unsure: true, na: true });
+const letterFrom = word<LetterFrom>({ landlord: true, city: true, court: true, unsure: true });
+const letterStep = word<LetterStepId>({
+  who: true,
+  call: true,
+  clerk: true,
+  legal: true,
+  note: true,
+  answer: true,
+  names: true,
+  someone: true,
+  list: true,
+});
+const letterWent = word<LetterWent>({ passed: true, back: true, else: true });
 const ledgerKind = word<LedgerKind>({
   welcome: true,
   journal: true,
@@ -394,6 +411,25 @@ const SHAPES: { [C in Checked]: Check } = {
     fixedAt: map(safetyItem, time),
     stepsDone: optional(map(safetyItem, list(shape<SafetyStepDone>({ text, doneAt: time })))),
     notToday: optional(day),
+    putOff: optional(map(safetyItem, day)),
+    again: optional(map(safetyItem, time)),
+    letters: optional(
+      list(
+        shape<Letter>({
+          from: letterFrom,
+          day: maybe(day),
+          about: text,
+          savedAt: time,
+          done: list(shape<Letter["done"][number]>({ step: letterStep, doneAt: time })),
+          went: optional(
+            list(
+              shape<NonNullable<Letter["went"]>[number]>({ day, how: maybe(letterWent), at: time }),
+            ),
+          ),
+          settledAt: optional(time),
+        }),
+      ),
+    ),
   }),
   checkIns: shape<Collections["checkIns"]>({
     ...stamped,

@@ -1,11 +1,13 @@
-import { openFirst } from "@clearing/content/help";
+import { helpScreen, openFirst } from "@clearing/content/help";
 import type { HelpPart, HelpResource, HelpWay } from "@clearing/content/help";
+import { goodTimeToCall, someoneToHelp } from "@clearing/core";
+import { someoneForMe } from "@clearing/core/share";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { Line, LinkRow, Lines, More, Screen, Section, T } from "@/components";
+import { Line, LinkRow, Lines, More, Screen, Section, T, Written } from "@/components";
 import { Spot } from "@/components/art";
-import { useNow } from "@/data";
+import { useData, useNow } from "@/data";
 import { Items } from "@/screens/course/blocks/reading";
 import { gap, space, useDrawing, useTheme } from "@/theme";
 import type { HelpPage, HelpPages } from "./pages";
@@ -24,23 +26,36 @@ export function HelpPageScreen({
 }) {
   const { color } = useTheme();
   const router = useRouter();
+  const data = useData();
   const { spot } = useDrawing();
+  const rows: Partial<Record<string, string>> = {
+    ...helpScreen.rows,
+    ...(pages.supporter && helpScreen.supporterRows),
+  };
   const { title, intro, tips, then = [], ways, before, who, resources, parts = [] } = page;
   const { more, onward } = page;
-  const next = onward && pages.list.find((line) => line.id === onward);
+  const next = onward && {
+    id: onward,
+    title: pages.page(onward)?.title ?? "",
+    detail: rows[onward],
+  };
   // A heading or the last of the links above has set the first of them apart already.
   const apart = who !== undefined || (ways !== undefined && !ways.title);
 
   return (
     <Screen title={title} back backTo="/help" noHelp>
       {need === "cleared" ? <Spot name="chairByWindow" size={spot} trim /> : null}
+      {need === "talk" && pages.supporter ? <Someone name={someoneForMe(data)} call /> : null}
       <T>{intro}</T>
       {tips ? <Items block={{ type: "items", items: tips }} /> : null}
       {then.map((line) => (
         <T key={line}>{line}</T>
       ))}
       {ways?.title ? (
-        <Part title={ways.title} links={ways.links} />
+        <Section title={ways.title}>
+          {need === "person" ? <Someone name={someoneToHelp(data)} /> : null}
+          <Links links={ways.links} />
+        </Section>
       ) : ways ? (
         <Links links={ways.links} />
       ) : null}
@@ -72,6 +87,29 @@ export function HelpPageScreen({
         />
       ) : null}
     </Screen>
+  );
+}
+
+/**
+ * Somebody whose name they wrote down in a lesson. For the one they can talk to there is a good time
+ * to call, and a message for when it is too late for that.
+ */
+function Someone({ name, call }: { name: string; call?: boolean }) {
+  const now = useNow();
+  if (!name) return null;
+  const { title, call: when, wrote, message } = helpScreen.someone;
+  const lines = (
+    <View>
+      <Written>{name}</Written>
+      <T tone={call ? "ink" : "inkSoft"}>{call ? when[goodTimeToCall(now)] : wrote}</T>
+    </View>
+  );
+  if (!call) return lines;
+  return (
+    <Section title={title}>
+      {lines}
+      <Links links={[message]} />
+    </Section>
   );
 }
 

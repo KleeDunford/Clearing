@@ -2,7 +2,7 @@
  * The Help screen (X2, X6): people who can help, in the order someone is likely to need them.
  *
  * Every number and address was read on the organization's own page, or the page in `source`, on
- * the date in `checkedOn`. Check them all again before each release and change CHECKED once. How
+ * the date in `checkedOn`. Check them all again before each release, and give them all one date. How
  * each one was checked is in docs/research/verification-2026-12.md.
  *
  * Outside the course, this is the one place that may say "hoarding" (BRIEF, section 3).
@@ -13,6 +13,7 @@
 import { opensNext } from "@clearing/core/help";
 import type { EasternHours } from "@clearing/core/help";
 import type { Audience, Ms } from "@clearing/core";
+import { letterWords } from "../safety/letter";
 import { CANT_WAIT } from "./cant-wait";
 
 export { helpScreen } from "./screen";
@@ -69,6 +70,9 @@ export type HelpSectionId =
   | "home"
   | "housing"
   | "person"
+  | "therapist"
+  | "money"
+  | "shopping"
   | "family";
 
 /** A part of a page with a heading of its own. */
@@ -107,6 +111,8 @@ export interface HelpSection {
 }
 
 const CHECKED = "2026-12-23";
+/** Added a day later: the credit counselors, Debtors Anonymous and the SAMHSA line. */
+const CHECKED_LATER = "2026-12-24";
 
 const web = (label: string, href: string): HelpAction => ({ kind: "web", label, href });
 
@@ -187,8 +193,8 @@ const fireDepartment: HelpResource = {
   note: "Use their everyday number, not 911. You can ask first what happens if they find a problem.",
   actions: [
     web(
-      "Read about fire safety",
-      "https://usfa.fema.gov/prevention/home-fires/at-risk-audiences/hoarding",
+      "Read about smoke alarms",
+      "https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/",
     ),
   ],
   source: "https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/",
@@ -337,6 +343,51 @@ const childhelp: HelpResource = {
   checkedOn: CHECKED,
 };
 
+const creditCounselor: HelpResource = {
+  id: "nfcc",
+  name: "National Foundation for Credit Counseling",
+  what: "A nonprofit that puts you in touch with a trained credit counselor.",
+  note: "By phone, online or in person. Most of what they do is free or low cost.",
+  actions: [
+    {
+      kind: "call",
+      label: "Call 1-800-388-2227",
+      spoken: "Call 1, 8 0 0, 3 8 8, 2 2 2 7",
+      href: "tel:+18003882227",
+    },
+    web("Read about them first", "https://www.nfcc.org/"),
+  ],
+  source: "https://www.nfcc.org/contact-us/",
+  checkedOn: CHECKED_LATER,
+};
+
+const debtorsAnonymous: HelpResource = {
+  id: "debtors-anonymous",
+  name: "Debtors Anonymous",
+  what: "Free groups of people who have had trouble with spending or debt.",
+  note: "By phone, by video or in person. They follow twelve steps, so some of the talk is about a higher power.",
+  actions: [web("Find a meeting", "https://debtorsanonymous.org/meeting-search-virtual/")],
+  source: "https://debtorsanonymous.org/",
+  checkedOn: CHECKED_LATER,
+};
+
+const samhsa: HelpResource = {
+  id: "samhsa",
+  name: "SAMHSA National Helpline",
+  what: "Tells you where to find a therapist or a group near you, if you don’t have a doctor to ask.",
+  note: "Run by the US health department for mental health, drugs and alcohol. Free and private, day and night, in English and Spanish.",
+  actions: [
+    {
+      kind: "call",
+      label: "Call 1-800-662-4357",
+      spoken: "Call 1, 8 0 0, 6 6 2, 4 3 5 7",
+      href: "tel:+18006624357",
+    },
+  ],
+  source: "https://www.samhsa.gov/find-help/helplines/national-helpline",
+  checkedOn: CHECKED_LATER,
+};
+
 const familyGuide: HelpResource = {
   id: "iocdf-family",
   name: "International OCD Foundation: for families",
@@ -405,6 +456,14 @@ const THERAPIST_QUESTIONS = [
   "What does it cost, and do you take my insurance?",
 ];
 
+const HOUSING_LAW: HelpList = {
+  title: "What the law says about hoarding",
+  items: [
+    "In the US, hoarding can count as a disability. A landlord may then have to give more time to someone who needs it.",
+    "This can be true even after an eviction has started. A legal aid office can tell you what counts where you live.",
+  ],
+};
+
 const sections: HelpSection[] = [
   {
     id: "danger",
@@ -448,6 +507,116 @@ const sections: HelpSection[] = [
     onward: "person",
   },
   {
+    id: "housing",
+    title: "I might lose my home",
+    intro:
+      "A letter from a landlord, a court or the city is a good reason to call someone, and it’s easier early. You don’t have to fix the home before you call.",
+    tips: [
+      "You can ask for more time. Ask in writing, and keep a copy or a photo of what you send.",
+      "If a letter is from a court, answer by the date in it, even if the home isn’t ready.",
+      "If a health condition makes this hard, the law may give you the right to ask for more time.",
+    ],
+    ways: {
+      links: [{ title: letterWords.title, detail: "Step by step", route: "/safety/letter" }],
+    },
+    resources: [legalAid, housingCounselor, twoOneOne],
+    more: [HOUSING_LAW],
+  },
+  {
+    id: "home",
+    title: "My home isn’t safe",
+    intro: "Safe comes first. Your home doesn’t have to look any particular way.",
+    tips: [
+      "Clear one path from where you sleep to a door that opens.",
+      "Keep things at least 3 feet from the stove and from heaters.",
+      "Press the test button on your smoke alarm, or ask someone to.",
+    ],
+    ways: {
+      links: [
+        {
+          title: "Your safety list",
+          detail: "One thing at a time, with first steps",
+          route: "/safety",
+        },
+      ],
+    },
+    resources: [fireDepartment, redCross, poisonHelp, twoOneOne],
+  },
+  {
+    id: "person",
+    title: "I want a person to help me",
+    intro: "You don’t have to get the home ready before you ask.",
+    ways: {
+      title: "Someone you know",
+      links: [
+        {
+          title: "“Could you give me a hand at home?”",
+          detail: "Ready to send",
+          route: "/share?say=hand",
+        },
+        {
+          title: "“I’d like some company while I sort.”",
+          detail: "Ready to send",
+          route: "/share?say=company",
+        },
+      ],
+    },
+    who: "People whose job it is",
+    resources: [twoOneOne, eldercare, fireDepartment],
+    onward: "therapist",
+  },
+  {
+    id: "therapist",
+    title: "I want a therapist or a group",
+    intro:
+      "There are people whose work is to help with letting go. The word to look for is hoarding, and you don’t have to like the word.",
+    resources: [iocdf, supportGroups, taskForces],
+    more: [
+      {
+        title: "How to look for a therapist",
+        items: [
+          "Your doctor is a good first call. You can say, “I have trouble letting things go, and it’s affecting my home. Who could I see?”",
+          "Look for someone who has worked with hoarding. The kind of therapy with the most research behind it is CBT, short for cognitive behavioral therapy.",
+          "If nobody near you does this, ask about video visits. They can help too.",
+          "It’s normal to talk to more than one before you choose.",
+        ],
+      },
+      {
+        title: "Questions to ask them",
+        items: THERAPIST_QUESTIONS,
+      },
+      {
+        title: "What a good answer sounds like",
+        items: [
+          "They’re glad you asked, and they answer plainly.",
+          "They say the decisions about your things are yours.",
+          "If they seem annoyed, or won’t answer, you can look for someone else.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "money",
+    title: "I owe money",
+    intro:
+      "A credit counselor can go through it with you: what you owe, what to pay first, and what to say to the people you owe.",
+    tips: [
+      "Have your bills beside you when you call. The ones you can find are enough to start.",
+      "Stay away from a company that wants money first to settle your debts.",
+    ],
+    resources: [creditCounselor, twoOneOne],
+  },
+  {
+    id: "shopping",
+    title: "I can’t stop buying",
+    intro: "There are people who help with this, and you can start with one call or one meeting.",
+    tips: [
+      "Your doctor is a good first call. You can say, “I buy more than I want to, and I can’t stop. Who could I see?”",
+    ],
+    resources: [debtorsAnonymous, samhsa],
+    onward: "money",
+  },
+  {
     id: "cleared",
     title: "Someone cleared my home without me",
     intro:
@@ -487,68 +656,6 @@ const sections: HelpSection[] = [
       },
     ],
     onward: "housing",
-  },
-  {
-    id: "home",
-    title: "My home isn’t safe",
-    intro: "Safe comes first. Your home doesn’t have to look any particular way.",
-    tips: [
-      "Clear one path from where you sleep to a door that opens.",
-      "Keep things at least 3 feet from the stove and from heaters.",
-      "Press the test button on your smoke alarm, or ask someone to.",
-    ],
-    ways: {
-      links: [
-        {
-          title: "Your safety list",
-          detail: "One thing at a time, with first steps",
-          route: "/safety",
-        },
-      ],
-    },
-    resources: [fireDepartment, redCross, poisonHelp, twoOneOne],
-  },
-  {
-    id: "housing",
-    title: "I might lose my home",
-    intro:
-      "A letter from a landlord, a court or the city is a good reason to call someone, and it’s easier early. You don’t have to fix the home before you call.",
-    tips: [
-      "Look for a date in the letter. If it’s from a court, answer by that date, even if the home isn’t ready.",
-      "You can ask for more time. In the US, hoarding can count as a disability, and a landlord may have to give more time to someone who has one.",
-      "Ask in writing, and keep a copy or a photo of what you send.",
-    ],
-    resources: [legalAid, housingCounselor, twoOneOne],
-  },
-  {
-    id: "person",
-    title: "I want a person to help me",
-    intro:
-      "Many people live with hoarding, and there are people whose work is to help with it. You don’t have to get the home ready before you ask.",
-    resources: [iocdf, supportGroups, taskForces, eldercare],
-    more: [
-      {
-        title: "How to look for a therapist",
-        items: [
-          "Your doctor is a good first call. You can say, “I have trouble letting things go, and it’s affecting my home. Who could I see?”",
-          "Look for someone who has worked with hoarding. The kind of therapy with the most research behind it is CBT, short for cognitive behavioral therapy.",
-          "If nobody near you does this, ask about video visits. They can help too.",
-          "It’s normal to talk to more than one before you choose.",
-        ],
-      },
-      {
-        title: "Questions to ask them",
-        items: THERAPIST_QUESTIONS,
-      },
-      {
-        title: "What a good answer sounds like",
-        items: [
-          "They’re glad you asked, and they answer plainly.",
-          "They say the decisions about your things are yours.",
-          "If they seem annoyed, or won’t answer, you can look for someone else.",
-        ],
-      },
-    ],
   },
   {
     id: "family",
@@ -617,15 +724,22 @@ const forSupporter: Partial<Record<HelpSectionId, Partial<HelpSection>>> = {
     intro:
       "A letter from a landlord, a court or the city can be too frightening to open. Offer to read it together. It’s easier early, and the home doesn’t have to be fixed before you call.",
     tips: [
-      "Look for a date in the letter. If it’s from a court, they need to answer by that date, even if the home isn’t ready.",
-      "They can ask for more time. In the US, hoarding can count as a disability, and a landlord may have to give more time to someone who has one.",
-      "Ask in writing, and keep a copy or a photo of what is sent.",
+      "They can ask for more time. Ask in writing, and keep a copy or a photo of what is sent.",
+      "If a letter is from a court, they need to answer by the date in it, even if the home isn’t ready.",
+      "If a health condition makes this hard, the law may give them the right to ask for more time.",
     ],
+    ways: undefined,
   },
   person: {
     title: "They want a person to help them",
+    intro: "They don’t have to get the home ready before they ask.",
+    ways: undefined,
+    who: undefined,
+  },
+  therapist: {
+    title: "They want a therapist or a group",
     intro:
-      "Many people live with hoarding, and there are people whose work is to help with it. They don’t have to get the home ready before they ask.",
+      "There are people whose work is to help with letting go. The word to look for is hoarding.",
     more: [
       {
         title: "How to look for a therapist",
@@ -723,10 +837,17 @@ export const help = {
   notCare:
     "Clearing is self-help. It isn’t medical care and doesn’t replace it. For decisions about your health, talk to a doctor or therapist.",
   checked:
-    "We looked up these numbers and links on December 23, 2026. If one has changed, call 211 and ask.",
+    "We looked up these numbers and links on December 23, 2026, and the newest of them on December 24, 2026. If one has changed, call 211 and ask.",
   /** When the device has no phone, or nothing opens. */
   cantOpen: "That didn’t open here. You can use this on another phone or computer.",
 };
+
+/** Who can help with a letter, on the letter's own page: free legal help, and somebody to read it with. */
+export const letterHelp = { legal: legalAid, counselor: housingCounselor };
+
+/** Words to start from, for a message the page about somebody to help opens: /share?say=hand. */
+export const HAND_MESSAGE =
+  "I could use a hand at home: carrying, driving, or fixing something. Could you come by for an hour? I’ll do the deciding, so please ask before you pick anything up.";
 
 /** The sections as this person needs to read them, in the order they are likely to need them. */
 export function helpFor(audience: Audience): HelpSection[] {
@@ -747,6 +868,7 @@ export function helpFor(audience: Audience): HelpSection[] {
       "home",
       "housing",
       "person",
+      "therapist",
     ] satisfies HelpSectionId[]
   ).map((id) => theirs[id]);
 }

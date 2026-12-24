@@ -16,10 +16,13 @@ test("starts with danger, then distress, then someone to talk to", () => {
     "danger",
     "hardTime",
     "talk",
-    "cleared",
-    "home",
     "housing",
+    "home",
     "person",
+    "therapist",
+    "money",
+    "shopping",
+    "cleared",
     "family",
   ]);
   expect(help.sections[0]?.resources[0]?.id).toBe("911");
@@ -52,7 +55,7 @@ test("someone here for another person gets the same numbers, and their own pages
   const reached = (section?: { resources: HelpResource[] }) =>
     section?.resources.map(({ id, actions }) => ({ id, actions }));
   for (const section of help.sections)
-    if (!["family", "talk", "cleared"].includes(section.id))
+    if (!["family", "talk", "cleared", "money", "shopping"].includes(section.id))
       expect(reached(theirs.find((s) => s.id === section.id))).toEqual(reached(section));
 });
 
@@ -115,4 +118,23 @@ test("every page a line in Help opens is there", () => {
   ]);
   expect(ways.length).toBeGreaterThan(0);
   for (const { route } of ways) expect(pages).toContain(route.replace(/\?.*/, ""));
+});
+
+test("somebody who asks for a hand or about a letter isn't given a name for themselves", () => {
+  for (const audience of ["me", "supporter"] as const)
+    for (const { id, title, intro, tips = [], ways, resources: who } of helpFor(audience)) {
+      if (!["person", "housing", "home", "money", "shopping"].includes(id)) continue;
+      const first = [
+        title,
+        intro,
+        ...tips,
+        ...(ways?.links ?? []).flatMap((w) => [w.title, w.detail]),
+      ];
+      const all = [...first, ...who.flatMap((r) => [r.name, r.what, r.note ?? ""])];
+      expect({ audience, id, named: all.filter((s) => /hoard|disab/i.test(s)) }).toEqual({
+        audience,
+        id,
+        named: [],
+      });
+    }
 });

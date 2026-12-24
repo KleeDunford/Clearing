@@ -25,7 +25,10 @@ import { SortingHere, WrittenHere } from "./kept-here";
 import { useRoomTitle } from "./page-title";
 import { Steps } from "./steps";
 
-/** One room: its name, what it is for, the next small step, and what they did and wrote here. */
+/**
+ * One room: its name, what it is for, the next small step, and what they did and wrote here. What it
+ * is for comes first, so a room without that has one main button, and no list of steps yet.
+ */
 export function RoomPage({ room }: { room: Room }) {
   const router = useRouter();
   const words = roomWords.room;
@@ -41,7 +44,10 @@ export function RoomPage({ room }: { room: Room }) {
         {room.purpose ? (
           <Written>{room.purpose}</Written>
         ) : (
-          <Button kind="secondary" label={words.noPurpose} onPress={edit} />
+          <Button
+            label={words.noPurpose}
+            onPress={() => router.push(`/room/${room.id}?edit=purpose`)}
+          />
         )}
       </View>
 
@@ -57,14 +63,17 @@ export function RoomPage({ room }: { room: Room }) {
       ) : null}
 
       <Columns>
-        <Steps room={room} />
+        {room.purpose || room.steps.length ? <Steps room={room} main={!!room.purpose} /> : null}
         <Sections>
           <Lines>
-            <Line
-              title={words.history}
-              detail={last ? words.use(last.use, day(last.journalDate)) : words.rate}
-              onPress={() => router.push(`/room/${room.id}?rate=room`)}
-            />
+            {/* The question is about what it's for. */}
+            {room.purpose || last ? (
+              <Line
+                title={words.history}
+                detail={last ? words.use(last.use, day(last.journalDate)) : words.rate}
+                onPress={() => router.push(`/room/${room.id}?rate=room`)}
+              />
+            ) : null}
             <SortingHere room={room} />
           </Lines>
           <WrittenHere room={room} />

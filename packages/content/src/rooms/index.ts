@@ -212,6 +212,8 @@ export const roomWords = {
       label: "In your own words",
       placeholder: "I want to…",
       needs: "Pick one, write your own, or skip it.",
+      /** On a page of its own, where nothing is skipped: back is right there. */
+      pick: "Pick one, or write your own.",
     },
     steps: {
       title: "A first small step",
@@ -249,8 +251,10 @@ export const roomWords = {
   },
 
   room: {
-    /** When a room has no purpose yet. */
+    /** The one button of a room that has no purpose yet. Steps come after it. */
     noPurpose: "Choose what it’s for",
+    /** On the page that opens. */
+    savePurpose: "Save",
     /** A row that shows the last answer, and asks again when it is pressed. */
     history: "How it’s working",
     use: (use: RoomUse, on: string) => `${levels[use]}. ${on}.`,
@@ -262,10 +266,10 @@ export const roomWords = {
     safety: "Safety first",
     /** Shown with the steps. The full list is `careful` in content/safety. */
     careful:
-      "Keep your feet on clear floor. Leave anything heavy, or higher than your shoulder, for when someone is with you.",
+      "Ask first about anything that isn’t yours. Keep your feet on clear floor. Leave anything heavy, or higher than your shoulder, for when someone is with you.",
     didIt: "This is done",
     stepDone: "Step done",
-    stopOrGo: "Stop here or do another. Both are fine.",
+    stopOrGo: "You can stop here, or do another.",
     another: "Show me the next one",
     allDone: "Every step here is done",
     tryIt: "Try the room out.",
@@ -285,9 +289,7 @@ export const roomWords = {
       off: "Off the list",
       close: "Done",
     },
-    /** Under the steps, about one that has come or gone. */
-    isOn: (step: string) => `On the list now: “${step}”`,
-    takeOff: "Take it off",
+    /** Under the steps, about one that they took off. */
     isOff: (step: string) => `Off the list: “${step}”`,
     putBack: "Put it back",
 
@@ -295,6 +297,15 @@ export const roomWords = {
       /** When they gave the place no name. */
       noName: "A small area",
       start: "Sort a small area in here",
+      /** For a spot they began: what the row opens. */
+      goOn: "Continue",
+      finished: "It’s finished",
+      leave: "Leave it as it is",
+      said: {
+        finished: (area: string) => `“${area}” is finished.`,
+        left: (area: string) => `“${area}” stays as it is.`,
+      },
+      undo: "Undo",
     },
     written: {
       title: "What you wrote",
@@ -321,19 +332,14 @@ export const roomWords = {
     before: "What you said before",
     note: "What made the difference?",
     button: "Save",
+    /** After the first answer, or the same one again, there is no page of its own: `title` is said. */
     saved: {
-      first: { title: "Saved", body: "This is where you’re starting from." },
-      better: {
-        title: "This room works better for you than last time",
-        body: "That’s more room to live.",
-      },
-      same: { title: "About the same as last time", body: "Keeping a room steady takes care too." },
-      harder: {
-        title: "Harder to use than last time",
-        body: "Rooms go up and down. One small step is enough.",
-      },
-    } satisfies Record<RoomChange, { title: string; body: string }>,
-    clearing: "See the clearing",
+      first: { title: "Saved" },
+      better: { title: "This room works better for you than last time" },
+      same: { title: "Saved", body: "About the same as last time." },
+      harder: { title: "Harder to use than last time", body: "Rooms go up and down." },
+    } as Record<RoomChange, { title: string; body?: string }>,
+    woods: "See the woods",
     pickStep: "Pick one small step",
     done: "Done",
   },

@@ -95,8 +95,12 @@ export function habitToTakeUp(data: Data, today: DateKey): HabitKey | null {
   return habit && !isClosed(data, againKey(habit), today) ? habit : null;
 }
 
-/** What they say to one of them. A yes to a reminder or a room only opens its page. */
+/**
+ * What they say to one of them. A yes to a reminder or a room only opens its page, and the question
+ * about a room stays until it is answered there.
+ */
 export function answerOffer(data: Data, offer: Offer, yes: boolean, now: Ms): Change[] {
+  if (offer.kind === "room" && yes) return [];
   return withAskedOn(data, whatItChanges(data, offer, yes, now), now);
 }
 function whatItChanges(data: Data, offer: Offer, yes: boolean, now: Ms): Change[] {

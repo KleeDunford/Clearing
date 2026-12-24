@@ -4,7 +4,6 @@ import {
   answerLeaving,
   answerOffer,
   answerSafety,
-  doSafetyStep,
   journalDateFor,
   keepMaybeLook,
   leavingPlanOf,
@@ -12,14 +11,16 @@ import {
   maybeNotToday,
   maybeRevisitDate,
   notFixedYet,
+  patchMain,
   putAway,
   resolveWaiting,
+  safetyNotQuite,
+  safetyOf,
   sayWhereItIs,
   undoLeaving,
   undoMaybeNotToday,
   undoOffer,
   undoPutAway,
-  undoSafetyStep,
   unsayWhereItIs,
   waitLonger,
 } from "@clearing/core";
@@ -228,28 +229,36 @@ function answersTo(action: Asked, data: Data): Choices {
       };
     }
     case "safety": {
-      const { item } = action;
-      const step = stepFor(data, item);
-      if (!step)
+      const { item, state } = action;
+      const step = stepFor(data, action);
+      if (step)
         return {
           answers: [
             {
-              label: words.safety.fixed,
-              said: words.safety.said.fixed,
-              rule: (d, at) => answerSafety(d, item, "ok", at),
-              undo: (d, at) => notFixedYet(d, item, at),
+              label: words.safety.did,
+              said: words.safety.said.did(step.next),
+              rule: step.done,
+              undo: step.undo,
             },
           ],
           quiet: [],
         };
-      const { text, next } = step;
+      // Its question, and what a letter says, are on their own pages.
+      if (state === "unsure" || item === "housing") return { answers: [], quiet: [] };
+      const { again = {} } = safetyOf(data);
       return {
         answers: [
           {
-            label: words.safety.did,
-            said: words.safety.said.did(next),
-            rule: (d, at) => doSafetyStep(d, item, text, at),
-            undo: (d, at) => undoSafetyStep(d, item, text, at),
+            label: words.safety.fixed,
+            said: words.safety.said.fixed,
+            rule: (d, at) => answerSafety(d, item, "ok", at),
+            undo: (d, at) => notFixedYet(d, item, at),
+          },
+          {
+            label: words.safety.notQuite,
+            said: words.safety.said.notQuite,
+            rule: (d, at) => safetyNotQuite(d, item, at),
+            undo: (d, at) => [patchMain(d, "safety", { again }, at)],
           },
         ],
         quiet: [],
@@ -335,10 +344,27 @@ export function Answers({
   whole?: boolean;
 }) {
   const narrow = useRoom().width < 300;
-  const { answers, quiet } = answersTo(action, useData());
-  // Nobody can say they did what they haven't read. Its own page has the step, and the same button.
-  if (action.kind === "safety" && !whole)
-    return <Button label={words.safety.how} onPress={() => onOpen(action.route)} />;
+  const data = useData();
+  const { answers, quiet } = answersTo(action, data);
+  if (action.kind === "safety") {
+    const page = (
+      <Button
+        label={wordsFor(action, data).button}
+        kind={lead ? "primary" : "secondary"}
+        onPress={() => onOpen(action.route)}
+      />
+    );
+    // Nobody can say they did what they haven't read. Its own page has it, and the same buttons.
+    if (!whole || !answers.length) return page;
+    // The page of a letter helps with the step: the words to say, the note, the number.
+    if (action.item === "housing")
+      return (
+        <View style={styles.answers}>
+          {page}
+          <Button kind="quiet" label={answers[0]!.label} onPress={() => onAnswer(answers[0]!)} />
+        </View>
+      );
+  }
   const pair = answers.length === 2 && !narrow;
   const row = [
     ...quiet.map((answer) => ({ label: answer.label, onPress: () => onAnswer(answer) })),

@@ -6,6 +6,7 @@
  * Every number in LIMITS is a guess that nobody has tested yet (P11).
  */
 import { list, patchMain, profileOf, safetyOf } from "../data";
+import { letterDates } from "../safety/letter";
 import { daysBetween, journalDateFor } from "../time";
 import type {
   Change,
@@ -202,6 +203,7 @@ export function practiceDates(data: Data, habit: HabitKey): Set<DateKey> {
         ...Object.values(safetyOf(data).stepsDone ?? {}).flatMap((done) =>
           done.map((s) => journalDateFor(s.doneAt)),
         ),
+        ...letterDates(data),
       ]);
   }
 }

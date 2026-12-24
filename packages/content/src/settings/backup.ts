@@ -64,6 +64,7 @@ export const backup = {
       maybeBoxes?: number;
       rooms?: number;
       safety?: boolean;
+      letter?: boolean;
       checkIns?: number;
       notes?: number;
       lessons?: number;
@@ -79,6 +80,7 @@ export const backup = {
         has.rooms &&
           `${count(has.rooms, "room", "rooms")}, with the steps and what you said about ${has.rooms === 1 ? "it" : "them"}`,
         has.safety && "Your safety list",
+        has.letter && "Letters about your home, with their days",
         has.checkIns && count(has.checkIns, "monthly check", "monthly checks"),
         has.notes && count(has.notes, "notebook page", "notebook pages"),
         has.lessons && count(has.lessons, "lesson", "lessons"),

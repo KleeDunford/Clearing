@@ -5,29 +5,27 @@ import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { AddField, Button, Group, say, Sheet } from "@/components";
-import { commit, store } from "@/data";
+import { commit, store, useDraft } from "@/data";
 import { now } from "@/services/clock";
 import { gap } from "@/theme";
 import { StepIdeas } from "./step-ideas";
 
 /**
  * A step of one's own, and ideas for this kind of room, in one list. Each is on the room's list as
- * soon as it says "Added". Words that were still in the box when the sheet closes go on it too, and
- * `onKept` says which step they became.
+ * soon as it says "Added". "Done" adds what is in the box as well. Closed another way, the words wait
+ * in the box for the next time.
  */
 export function AddStepSheet({
   room,
   open,
   onClose,
-  onKept,
 }: {
   room: Room;
   open: boolean;
   onClose: () => void;
-  onKept: (stepId: string) => void;
 }) {
   const words = roomWords.room.addStep;
-  const [own, setOwn] = useState("");
+  const [own, setOwn] = useDraft(`room:${room.id}:step`, "");
   // Their own words come first and stay there, also when they are taken off again. The ideas are the
   // ones that weren't on the list yet when the sheet opened, so no line moves under a finger.
   const [written, setWritten] = useState<string[]>([]);
@@ -43,27 +41,27 @@ export function AddStepSheet({
 
   const add = (text: string) => {
     const at = now();
-    const id = makeId(at, randomUUID());
     const safety = ideas.some((s) => s.text === text && s.safety);
-    void commit(addStep(store.getData(), room.id, { id, text, safety }, at));
-    return id;
+    const step = { id: makeId(at, randomUUID()), text, safety };
+    void commit(addStep(store.getData(), room.id, step, at));
   };
   const takeOff = (text: string) => {
     const step = room.steps.find((s) => s.doneAt === null && s.text === text);
     if (step) void commit(removeStep(store.getData(), room.id, step.id, now()));
   };
   const addOwn = (text: string) => {
-    if (waiting.includes(text)) return null;
+    if (waiting.includes(text)) return;
     if (!written.includes(text) && !ideas.some((s) => s.text === text))
       setWritten([text, ...written]);
-    return add(text);
+    add(text);
   };
-  const close = (pressed: boolean) => () => {
+  const done = () => {
     const text = own.trim();
-    const kept = text ? addOwn(text) : null;
-    if (text) say(words.added);
-    setOwn("");
-    if (kept && !pressed) onKept(kept);
+    if (text) {
+      addOwn(text);
+      say(words.added);
+      setOwn("");
+    }
     onClose();
   };
   const list = (label: string, steps: string[]) => (
@@ -78,9 +76,9 @@ export function AddStepSheet({
   return (
     <Sheet
       open={open}
-      onClose={close(false)}
+      onClose={onClose}
       title={words.open}
-      buttons={<Button label={words.close} onPress={close(true)} />}
+      buttons={<Button label={words.close} onPress={done} />}
     >
       <View style={styles.wrap}>
         <View style={styles.own}>

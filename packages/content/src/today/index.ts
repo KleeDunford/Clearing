@@ -16,6 +16,7 @@ import type {
 } from "@clearing/core";
 import { learnWords } from "../learn";
 import { noNameAt, waitingWords } from "../pause";
+import { letterWords, safetyWords } from "../safety";
 import { pileWords, placeName, startedWords, wayPhrase } from "../sort";
 
 type Lines = [string, ...string[]];
@@ -52,13 +53,18 @@ const wayOut: Record<WayOut, string> = {
 };
 
 /** What each one is working toward, and never what is wrong. The urgent ones are in core's `URGENT`. */
-const safeWay: Partial<Record<SafetyItem, string>> = {
+const safeWay: Record<SafetyItem, string> = {
   exits: "A door that opens all the way",
   paths: "A clear path to the door",
   stairs: "Clear stairs",
   stove: "Nothing near the stove that burns",
   heaters: "Open space around the heat",
   alarms: "A smoke alarm that works",
+  outlets: "Outlets and cords that are safe",
+  water: "Water that runs, and no leaks",
+  bathroom: "A bathroom you can use",
+  bed: "A bed to sleep in",
+  housing: letterWords.name,
 };
 
 /** "Clear the path. Boxes can stay closed." is "Clear the path." where there is one line for it. */
@@ -115,15 +121,32 @@ export const today = {
             : "A few short questions. You can skip any of them.",
           button: action.started ? "Keep going" : "Begin",
         };
-      case "safety":
+      case "safety": {
+        const { item, state } = action;
+        const title = safeWay[item];
+        // Something they weren't sure of: its own question, to go and look.
+        if (state === "unsure")
+          return {
+            label: "Worth a look",
+            title,
+            detail: safetyWords.items[item].question,
+            button: today.safety.look,
+          };
+        const at = step && today.safety.at(step.at, step.of);
+        if (item === "housing")
+          return {
+            label: at ?? undefined,
+            title,
+            detail: step?.text ?? letterWords.start,
+            button: today.safety.letter,
+          };
         return {
-          label: step
-            ? `Safe comes first. ${today.safety.at(step.at, step.of)}`
-            : "Safe comes first",
-          title: safeWay[action.item] ?? "One safe thing",
-          detail: step?.text ?? "You’ve done every step. Is it all right now?",
+          label: at ? `Safe comes first. ${at}` : "Safe comes first",
+          title,
+          detail: step?.text ?? safetyWords.did.ask,
           button: today.safety.how,
         };
+      }
       case "lesson":
         return {
           label: learnWords.now.open(minutes),
@@ -230,9 +253,9 @@ export const today = {
         };
       case "backup":
         return {
-          title: "Save a backup file",
-          detail: "Some browsers clear what a site keeps.",
-          button: "Save a backup file",
+          title: "Keep a copy, so your notes don’t get lost",
+          detail: "It takes a minute.",
+          button: "Save a copy",
         };
       // Its words come from the question it holds: see `offer`.
       case "offer":
@@ -290,10 +313,14 @@ export const today = {
   safety: {
     at: (at: number, of: number) => `Step ${at} of ${of}`,
     /** The step is done, and the next one takes its place. */
-    did: "This is done",
-    /** Once every step is done. */
-    fixed: "It’s all right now",
+    did: safetyWords.did.label,
+    /** Once every step is done: `safetyWords.did.ask` is the question, and these are its answers. */
+    fixed: safetyWords.did.yes,
+    notQuite: safetyWords.did.notQuite,
     how: "How to do this safely",
+    /** The way to its page, for something they weren't sure of, and for a letter. */
+    look: "Take a look",
+    letter: "Open the letter",
     said: {
       /** With the step that comes next, which is not on the button they have just pressed. */
       did: (next: string | null) =>
@@ -301,6 +328,7 @@ export const today = {
           ? `Good. Next, when you like: ${lower(inShort(next))}`
           : "Good. That was the last step.",
       fixed: "Good. Your home is safer than it was.",
+      notQuite: "It stays on your list.",
     },
   },
 
@@ -345,7 +373,7 @@ export const today = {
       week: "Put away for a week.",
       /** About a question. The others wait as well. */
       questions: "No more questions for a week.",
-      safety: "Put away for a week. It’s still on your safety list.",
+      safety: "Not today, then. It’s still on your safety list.",
       place: "Put away. It’s still there when you sort.",
       backup: "Put away. It’s under Settings, in Backup.",
     },
@@ -382,7 +410,7 @@ export const today = {
    * About one room, a week or more after any other question here. The title is `rate.ask` with the
    * room's name, and yes is `room.rate`, both from rooms/.
    */
-  room: { body: "One tap. It shows how a room changes over time.", no: "Not now" },
+  room: { body: "One question. It shows how a room changes over time.", no: "Not now" },
 
   /** After a yes that changed the roadmap. */
   seeRoadmap: "See your roadmap",

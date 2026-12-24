@@ -1,5 +1,5 @@
 import type { HelpAction } from "@clearing/content/help";
-import { safetyWords } from "@clearing/content/safety";
+import { safetyAnswerSaid, safetyWords } from "@clearing/content/safety";
 import {
   doSafetyStep,
   safetyOf,
@@ -11,7 +11,7 @@ import type { SafetyItem } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import type { TextInstance } from "react-native";
-import { Line, Lines, Screen, Sections, T } from "@/components";
+import { Button, Line, Lines, Notice, Screen, Sections, T } from "@/components";
 import { useChanged } from "@/components/steady";
 import { useData } from "@/data";
 import { Actions } from "../help/actions";
@@ -30,7 +30,7 @@ const words = safetyWords.item;
 export function SafetyItemPage({ item }: { item: SafetyItem }) {
   const router = useRouter();
   const data = useData();
-  /** Every step is done and it still isn't right: who to call is open then. */
+  /** Every step is done and it still isn't right: who can help comes first then. */
   const [stuck, setStuck] = useState(false);
   const heading = useRef<TextInstance>(null);
   const {
@@ -41,7 +41,6 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
     keep,
     call: whoToCall,
     phone,
-    none,
   } = safetyWords.items[item];
   const { state } = safetySteps(data).find((s) => s.item === item)!;
   const answer = safetyOf(data).answers[item];
@@ -56,12 +55,13 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
     <Screen back backTo="/safety" title={name} lede={why}>
       <Sections>
         {state === "problem" ? (
-          <StepCard item={item} heading={heading} onStuck={() => setStuck(true)} />
+          <StepCard item={item} heading={heading} onNotQuite={() => setStuck(true)} />
         ) : state === "fixed" ? (
           <FixedCard item={item} heading={heading} />
         ) : open ? (
-          <AskCard item={item} heading={heading} asked={state === "unsure"} />
+          <AskCard item={item} heading={heading} />
         ) : null}
+        {callNow ? <WhoCanHelp title={safetyWords.did.stays} /> : null}
         {state === "problem" && careful ? <T tone="inkSoft">{careful}</T> : null}
 
         <Lines>
@@ -114,13 +114,28 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
           {answer && answer !== "unsure" ? (
             <Line
               title={words.answer}
-              detail={answer === "na" ? none : safetyWords.answers[answer]}
+              detail={`${safetyWords.items[item].question} ${safetyAnswerSaid(item, answer)}`}
               onPress={() => router.push(`/safety?ask=${item}`)}
             />
           ) : null}
         </Lines>
       </Sections>
     </Screen>
+  );
+}
+
+/** The way to people who carry, drive and fix. On the list, and when a thing isn't right yet. */
+export function WhoCanHelp({ title, body }: { title: string; body?: string }) {
+  const router = useRouter();
+  return (
+    <Notice kind="help" title={title}>
+      {body ? <T>{body}</T> : null}
+      <Button
+        kind="secondary"
+        label={safetyWords.support.button}
+        onPress={() => router.push("/help?need=person")}
+      />
+    </Notice>
   );
 }
 
