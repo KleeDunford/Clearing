@@ -91,11 +91,16 @@ export function withoutASpot(data: Data, today: DateKey): PauseRecord | null {
 export const mayComeByMail = (p: PauseRecord): boolean =>
   !!p.placeSkipped || p.place === "online" || p.place === "post";
 
-/** "It hasn't come yet": the same question again, a week from now. */
-export function notHereYet(data: Data, pauseId: Id, now: Ms): Change[] {
+/** "It hasn't come yet": the same question again, a week from now. "Not today": tomorrow. */
+export const notHereYet = (data: Data, pauseId: Id, now: Ms): Change[] =>
+  askAgainIn(ASK_AGAIN_DAYS, data, pauseId, now);
+export const askWhereTomorrow = (data: Data, pauseId: Id, now: Ms): Change[] =>
+  askAgainIn(1, data, pauseId, now);
+
+function askAgainIn(days: number, data: Data, pauseId: Id, now: Ms): Change[] {
   const pause = data.pauses[pauseId];
   if (!pause || !cameHomeOn(pause)) return [];
-  const askWhereOn = addDays(journalDateFor(now), ASK_AGAIN_DAYS);
+  const askWhereOn = addDays(journalDateFor(now), days);
   return [put("pauses", { ...pause, ...keepDay(pause), askWhereOn, updatedAt: now })];
 }
 

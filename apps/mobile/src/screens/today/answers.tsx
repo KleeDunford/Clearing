@@ -7,6 +7,7 @@ import {
   addOwnWords,
   answerOffer,
   answerSafety,
+  askWhereTomorrow,
   deleteOwnWords,
   journalDateFor,
   makeId,
@@ -273,6 +274,12 @@ function answersTo(action: Asked, data: Data): Choices {
         rule: (d, at) => notHereYet(d, pauseId, at),
         undo,
       };
+      const notToday: Answer = {
+        label: words.endedUp.notToday,
+        said: words.endedUp.said.notToday,
+        rule: (d, at) => askWhereTomorrow(d, pauseId, at),
+        undo,
+      };
       return {
         answers: [
           ...(byMail ? [notHere] : []),
@@ -281,7 +288,7 @@ function answersTo(action: Asked, data: Data): Choices {
           answer("leftAgain"),
           answer("sendingBack"),
         ],
-        quiet: [answer("skipped")],
+        quiet: [notToday, answer("skipped")],
       };
     }
     case "safety": {

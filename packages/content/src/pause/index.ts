@@ -481,13 +481,16 @@ export const waitingWords = {
   /** Offered where a thing may be somebody else's by now. */
   gone: "It’s gone already",
   /** Beside every answer, for all that waits. */
+  notToday: "Not today",
   longer: "Pick another day",
-  undo: "Change my answer",
+  /** Takes the answer back, here and on Today. */
+  undo: "Undo",
   /** Said once, after they decide. */
   done: {
     left: "You gave it time, and it stays where it is.",
     took: "You gave it time, and you still want it.",
     gone: "Then there’s nothing left to decide.",
+    notToday: "That’s fine. It will be here tomorrow.",
     longer: (date: DateKey, from: number | null | undefined, today: DateKey) =>
       `It comes back ${backOn(date, from, today)}.`,
   },

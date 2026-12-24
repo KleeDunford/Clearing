@@ -53,7 +53,14 @@ export {
 } from "./asks";
 export type { DidForHome, SoFar } from "./been-here";
 export { isEvening, isPastMidnight } from "./evening";
-export { mayComeByMail, notHereYet, sayWhereItIs, unsayWhereItIs, withoutASpot } from "./half-done";
+export {
+  askWhereTomorrow,
+  mayComeByMail,
+  notHereYet,
+  sayWhereItIs,
+  unsayWhereItIs,
+  withoutASpot,
+} from "./half-done";
 export { lineFor } from "./lines";
 export { isPutAway, noteShown, putAway, undoPutAway } from "./offered";
 

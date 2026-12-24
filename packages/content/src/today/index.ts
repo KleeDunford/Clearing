@@ -15,7 +15,7 @@ import type {
 } from "@clearing/core";
 import { checkInWords } from "../check-in";
 import { learnWords } from "../learn";
-import { maybeWords } from "../maybe";
+import { maybeWords, neededLabels } from "../maybe";
 import { patternWords } from "../patterns";
 import { noNameAt, pauseWords, priceLabel, waitingWords } from "../pause";
 import { letterWords, safetyWords } from "../safety";
@@ -287,23 +287,23 @@ export const today = {
     took: waitingWords.took,
     /** For a thing in an online store. */
     online: waitingWords.online,
-    notToday: "Not today",
+    notToday: waitingWords.notToday,
     another: waitingWords.longer,
     gone: waitingWords.gone,
     said: {
       left: waitingWords.done.left,
       took: waitingWords.done.took,
       gone: waitingWords.done.gone,
-      notToday: "That’s fine. It will be here tomorrow.",
+      notToday: waitingWords.done.notToday,
     },
   },
   /** The answers to a Maybe box. Either one opens its page, to say what happens to it. */
   maybe: {
-    no: "No, nothing",
-    yes: "Yes, I did",
-    notToday: "Not today",
+    no: neededLabels.no.label,
+    yes: neededLabels.yes.label,
+    notToday: maybeWords.revisit.notToday,
     pick: "Which day?",
-    said: "That’s fine. It will be here tomorrow.",
+    said: maybeWords.revisit.putOff,
     moved: (day: DateKey, now: DateKey) => `${maybeWords.opensOn(day, now)}.`,
   },
 
@@ -341,6 +341,7 @@ export const today = {
     } satisfies Record<EndedUp, string>,
     /** For a thing that comes in the mail, by core's `notHereYet`. */
     notHere: "It hasn’t come yet",
+    notToday: "Not today",
     skip: "Don’t ask about this",
     said: {
       hasPlace: "Good to know. A thing with a place is easier to find, and to use.",
@@ -349,8 +350,9 @@ export const today = {
       sendingBack:
         "Clearing asks in a week if it’s gone. The day is under What’s waiting, and you can change it there.",
       notHere: "That’s fine. Clearing asks again in a week.",
+      notToday: "That’s fine. It will be here tomorrow.",
       skipped: "Clearing won’t ask about it again.",
-    } satisfies Record<EndedUp | "notHere" | "skipped", string>,
+    } satisfies Record<EndedUp | "notHere" | "notToday" | "skipped", string>,
   },
 
   /** The rest of a welcome they stopped, and the short questions of the second and third day. */
@@ -385,7 +387,7 @@ export const today = {
   },
   /** After a no to a gentle question. */
   noted: "That’s fine.",
-  undo: "Undo",
+  undo: waitingWords.undo,
 
   /** Over the quieter rows. */
   moreTitle: "Also here",
@@ -415,7 +417,11 @@ export const today = {
    * About one room, a week or more after any other question here. The title is `rate.ask` with the
    * room's name, and one tap on one of the `rate.levels` is the answer, both from rooms/.
    */
-  room: { body: "One tap. It shows how a room changes over time.", no: "Not now", said: "Saved." },
+  room: {
+    body: "One tap. It shows how a room changes over time.",
+    no: "Not today",
+    said: "Saved.",
+  },
 
   /** After a yes that changed the order of the habits. */
   seeRoadmap: "See your five habits",

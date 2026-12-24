@@ -418,6 +418,12 @@ it("brings a thing back this evening, not the minute after", async () => {
   // It opens on what they said themselves, and has a way to say it's gone.
   screen.getByText(waitingWords.inTheWay({ noSpot: true }));
   screen.getByText(waitingWords.gone);
+  // It can wait until tomorrow, as on Today, and that can be taken back.
+  await press(waitingWords.notToday);
+  screen.getByText(waitingWords.done.notToday);
+  expect(pauses()[0]).toMatchObject({ waitUntil: "2027-01-06", waitResult: null });
+  await press(waitingWords.undo);
+  screen.getByText(waitingWords.ask);
 });
 
 it("lets them name a thing in the list that was put there in a hurry", async () => {
