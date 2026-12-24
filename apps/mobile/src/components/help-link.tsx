@@ -26,6 +26,7 @@ export function HelpLink({ label = kitWords.help, need }: { label?: string; need
       icon="life-buoy"
       label={label}
       onPress={() => router.push(helpRoute(need))}
+      style={styles.link}
     />
   );
 }
@@ -145,6 +146,8 @@ export function HelpCorner() {
 }
 
 const styles = StyleSheet.create({
+  // In a page it is one more line of it, and begins where the others do.
+  link: { alignSelf: "flex-start", paddingHorizontal: 0 },
   corner: { position: "absolute", zIndex: 1, flexDirection: "row", gap: space.s },
   thing: {
     flexDirection: "row",

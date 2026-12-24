@@ -4,7 +4,7 @@ import { Button, Card, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Enter, Settle } from "@/components/motion";
 import { useData } from "@/data";
-import { space, useRoom } from "@/theme";
+import { space, useDrawing, useRoom } from "@/theme";
 import { Answers, isAsked } from "./answers";
 import type { OnAnswer } from "./answers";
 import { drawingFor, wordsFor } from "./words";
@@ -23,13 +23,14 @@ export function MainAction({
   onAnswer: OnAnswer;
 }) {
   const data = useData();
-  const { width, height } = useRoom();
+  const { height } = useRoom();
+  const drawing = useDrawing();
   const { label, title, detail, button } = wordsFor(action, data);
   if (action.kind === "rest")
     return (
       <View style={styles.rest}>
         <Settle>
-          <Spot name={drawingFor(action)} size={112} />
+          <Spot name={drawingFor(action)} size={drawing.spot} />
         </Settle>
         <View style={styles.words}>
           <T as="heading" center>
@@ -42,8 +43,6 @@ export function MainAction({
       </View>
     );
   const asked = isAsked(action);
-  // On a small screen, or with big words, the drawing would push the button out of sight.
-  const drawn = height >= 640 && width >= 320;
   const tight = height < TIGHT;
   return (
     <Enter key={action.kind === "letGo" ? action.sortId : action.kind}>
@@ -58,7 +57,7 @@ export function MainAction({
             <T as="heading" style={styles.title}>
               {title}
             </T>
-            {drawn && <Spot name={drawingFor(action)} size={84} />}
+            <Spot name={drawingFor(action)} size={drawing.card} />
           </View>
         </View>
         {/* A safety step is never cut short. With no room for all of it, it's read on its own page. */}

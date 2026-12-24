@@ -10,7 +10,7 @@ import { Button, Card, Columns, LinkRow, Screen, T, Written } from "@/components
 import { Spot } from "@/components/art";
 import type { SpotName } from "@/components/art";
 import { useData, useNow, useToday } from "@/data";
-import { gap, space, useRoom } from "@/theme";
+import { gap, space, useDrawing } from "@/theme";
 import { NotDurable } from "./not-durable";
 import { Unreadable } from "./unreadable";
 
@@ -112,10 +112,10 @@ function NextVisit() {
 }
 
 function MainCard({ art, children }: { art: SpotName; children: React.ReactNode }) {
-  const drawn = useRoom().height >= 640;
+  const { spot } = useDrawing();
   return (
     <Card style={styles.card}>
-      {drawn && <Spot name={art} size={96} trim />}
+      <Spot name={art} size={spot} trim />
       {children}
     </Card>
   );

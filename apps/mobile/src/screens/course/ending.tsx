@@ -49,7 +49,7 @@ export function Ending({ day, onDone }: { day: CourseDay; onDone: () => void }) 
       next={offer ? { label: words.lookBack, onPress: () => router.replace(LOOK_BACK) } : done}
       skip={offer ? done : undefined}
     >
-      {picture ? <Plate name={next ? "cup" : "seedling"} height={picture} /> : null}
+      <Plate name={next ? "cup" : "seedling"} height={picture} />
       {blocks.map(({ text }) => (
         <T key={text}>{text}</T>
       ))}

@@ -1,7 +1,7 @@
 import { Children } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { gap, useWide } from "@/theme";
+import { from, gap, InColumns, size, useRoom, useWide } from "@/theme";
 import { T } from "./text";
 
 /** Questions one under the other, 28 apart. */
@@ -67,10 +67,16 @@ export function Section({
   );
 }
 
+/** A list up to here is one column on every screen: two short ones say less than one. */
+const ONE_COLUMN = 4;
+
 /**
- * Side by side from 768 px, one under the other below that. For the parts of a page (a main card,
- * and what goes beside it) and for a list that suits two columns. Give the <Screen> `wide` too.
- * `flow` deals a list of <Line>s out: the first half down the left, the rest down the right.
+ * Side by side from 700 px, one under the other below that, and also where large text leaves each
+ * column too narrow. For the parts of a page (a main card, and what goes beside it) and for a long
+ * list. Give the <Screen> `wide` too, or they stay in the width of a page.
+ *
+ * `flow` deals a list of <Line>s out: the first half down the left, the rest down the right. Up to
+ * four of them stay in one column, no wider than a page.
  */
 export function Columns({
   children,
@@ -83,11 +89,12 @@ export function Columns({
   flow?: boolean;
 }) {
   const { wide } = useWide();
+  const enough = useRoom().width >= from.wide;
   const items = Children.toArray(children);
   const role = flow ? "list" : undefined;
-  if (!wide)
+  if (!wide || !enough || (flow && items.length <= ONE_COLUMN))
     return (
-      <View role={role} style={{ gap: flow ? 0 : between }}>
+      <View role={role} style={[{ gap: flow ? 0 : between }, flow && styles.one]}>
         {items}
       </View>
     );
@@ -95,11 +102,13 @@ export function Columns({
   const columns = flow ? [items.slice(0, half), items.slice(half)] : items;
   return (
     <View role={role} style={[styles.columns, { gap: between }]}>
-      {columns.map((column, i) => (
-        <View key={i} style={styles.column}>
-          {column}
-        </View>
-      ))}
+      <InColumns value={true}>
+        {columns.map((column, i) => (
+          <View key={i} style={styles.column}>
+            {column}
+          </View>
+        ))}
+      </InColumns>
     </View>
   );
 }
@@ -112,4 +121,5 @@ const styles = StyleSheet.create({
   heading: { flex: 1 },
   columns: { flexDirection: "row", alignItems: "flex-start" },
   column: { flex: 1, minWidth: 0 },
+  one: { width: "100%", maxWidth: size.page },
 });

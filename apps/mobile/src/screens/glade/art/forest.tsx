@@ -22,11 +22,14 @@ export function Forest({
   spring = "full",
   flowers = [],
   calm,
+  torn = "bottom",
 }: Partial<Pick<GladeSceneProps, "areas" | "spring" | "flowers" | "calm">> & {
   height: number;
   bleed?: { sides?: number; top?: number };
   /** The light. The hour's own unless it is given: one place never looks two ways. */
   phase?: GladePhase;
+  /** Where the page goes on: under it, or at its right on a wide window. */
+  torn?: "bottom" | "right";
 }) {
   const theme = useTheme();
   const now = useNow();
@@ -36,7 +39,7 @@ export function Forest({
   // On a wide page it would lose its sky and its ground, so it stops before that.
   const width = Math.round(Math.min(room, Math.max(height * 1.6, 640)));
   // Where it doesn't reach the sides of the window, those are torn too.
-  const framed = width < window.width;
+  const framed = torn === "bottom" && width < window.width;
   return (
     <View
       onLayout={(e) => setRoom(e.nativeEvent.layout.width)}
@@ -54,9 +57,9 @@ export function Forest({
           flowers={flowers}
           calm={calm ?? theme.calm}
         />
-        <PaperEdge length={width} side="bottom" />
+        {torn === "bottom" && <PaperEdge length={width} side="bottom" />}
         {framed && <PaperEdge length={height} side="left" />}
-        {framed && <PaperEdge length={height} side="right" />}
+        {(framed || torn === "right") && <PaperEdge length={height} side="right" />}
       </View>
     </View>
   );

@@ -6,7 +6,7 @@ import { useCallback, useRef, useState } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import type { ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, HelpCorner, LinkRow, Section, Sections, T } from "@/components";
+import { Button, Corner, LinkRow, Section, Sections, T } from "@/components";
 import { size, space, useTheme } from "@/theme";
 import { Packet } from "./art/packet";
 import { ListenPage } from "./listen-page";
@@ -72,6 +72,7 @@ export function GladeScreen() {
     <View style={[styles.page, { backgroundColor: color.page }]}>
       {focused && !covered && <StatusBar style={isDark(phase) ? "light" : "dark"} />}
       <ScrollView ref={scroller} contentContainerStyle={styles.scroll}>
+        <Corner onPicture />
         <GladePicture
           {...picture}
           framed={picture.width < window.width}
@@ -85,10 +86,7 @@ export function GladeScreen() {
         />
         <View style={styles.words}>
           <View style={styles.top}>
-            <View style={styles.titleLine}>
-              <T as="title">{glade.title}</T>
-              <HelpCorner />
-            </View>
+            <T as="title">{glade.title}</T>
             <T tone="inkSoft" accessibilityLiveRegion="polite">
               {news ?? says}
             </T>
@@ -147,5 +145,4 @@ const styles = StyleSheet.create({
     gap: space.xl,
   },
   top: { gap: space.xs, paddingTop: space.s },
-  titleLine: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
 });

@@ -25,8 +25,7 @@ export function RoomsScreen() {
     <Screen
       title={roomWords.title}
       lede={rooms.length === 1 ? roomWords.intro : undefined}
-
-      wide
+      wide={rooms.length > 4}
     >
       {rooms.length === 0 ? (
         <>

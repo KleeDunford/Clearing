@@ -1,7 +1,7 @@
 import { kitWords } from "@clearing/content/kit";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { gap, space } from "@/theme";
+import { gap, space, useDrawing } from "@/theme";
 import { Spot } from "./art";
 import type { SpotName } from "./art";
 import { T } from "./text";
@@ -25,11 +25,12 @@ export function Empty({
   /** One entry the way it could look (a taped card, a line), shown pale and marked "An example". */
   example?: ReactNode;
 }) {
+  const { spot } = useDrawing();
   return (
     <View style={styles.wrap}>
       {art ? (
         <View style={styles.art}>
-          <Spot name={art} size={112} />
+          <Spot name={art} size={spot} />
         </View>
       ) : null}
       <View style={styles.words}>

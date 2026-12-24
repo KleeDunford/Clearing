@@ -1,11 +1,7 @@
 import type { CardBlock } from "@clearing/content/course";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { size, useRoom } from "@/theme";
+import { drawing, size, useDrawing, useRoom } from "@/theme";
 import { asPills } from "./blocks/pick";
-
-const FULL = 190;
-/** On a smaller phone, or with more to read. */
-const LESS = 130;
 
 /** How wide a letter is on average, for body text and for small text. Measured on the page. */
 const LETTER = 8.7;
@@ -71,9 +67,9 @@ const BUTTONS = 12 + 16;
 const BUTTON = 56 + 8;
 
 /**
- * How tall the drawing of a card can be, or 0. It goes under the title and takes the room the words
- * leave, so the last answer, and what is said back, are on the screen with it. When there is not
- * enough left it steps aside, and the title stays where it is.
+ * How tall the drawing of a card is. It goes under the title and takes the room the words leave, so
+ * the last answer, and what is said back, are on the screen with it. When there is not enough left
+ * it is the small one, and the page scrolls. It is never left out.
  */
 export function usePicture(): (
   title: string,
@@ -81,6 +77,8 @@ export function usePicture(): (
   buttons: number,
 ) => number {
   const { width: across, height, scale } = useRoom();
+  const { page: full } = useDrawing();
+  const least = Math.min(full, drawing.page[1]);
   const { top, bottom } = useSafeAreaInsets();
   const width = Math.min(across, size.page) - (2 * size.margin) / scale;
   return (title, blocks, buttons) => {
@@ -88,6 +86,6 @@ export function usePicture(): (
     const taken = (OVER + lines(title, width, 13.6) * 36 + 28 + words) * scale;
     const edges = top + BAR + BUTTONS + buttons * BUTTON + bottom;
     const left = height * scale - edges - taken;
-    return left >= FULL ? FULL : left >= LESS ? LESS : 0;
+    return left >= full ? full : least;
   };
 }

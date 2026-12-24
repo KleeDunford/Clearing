@@ -77,6 +77,7 @@ function Plain({
 }: Omit<ButtonProps, "needs"> & { faded?: boolean }) {
   const { color } = useTheme();
   const { wide } = useWide();
+  const plain = kind === "quiet" || kind === "danger";
   // Not ready yet, it goes pale and flat but can still be read. Fading it would lose the words.
   const pale = {
     bg: kind === "primary" ? color.brandWash : kind === "secondary" ? color.wash : "transparent",
@@ -100,7 +101,7 @@ function Plain({
       testID={testID}
       style={[
         styles.button,
-        wide && styles.wide,
+        wide && (plain ? styles.onEdge : styles.wide),
         { backgroundColor: look.bg, borderColor: look.border },
         style,
       ]}
@@ -134,6 +135,8 @@ const styles = StyleSheet.create({
   },
   // On a tablet a button as wide as the page has its words a hand's width from everything.
   wide: { maxWidth: size.control },
+  // And one of words alone begins where the words of the page do.
+  onEdge: { alignSelf: "flex-start", paddingHorizontal: 0 },
   row: { flexDirection: "row", alignItems: "center", gap: space.s },
   label: { flexShrink: 1 },
   needs: { paddingBottom: space.s },

@@ -1,4 +1,3 @@
-import { kitWords } from "@clearing/content/kit";
 import { lengthLabels, pauseWords, toOptions, waitingWords } from "@clearing/content/pause";
 import { pauseNext, waitingList } from "@clearing/core";
 import type { PauseAnswer, PauseDraft, PauseLength } from "@clearing/core";
@@ -38,16 +37,7 @@ export function Start({
   const answer = (whereLive: PauseAnswer) =>
     onAnswer(pauseNext({ ...draft, answers: { ...draft.answers, whereLive } }));
   return (
-    <Screen
-      title={start.title}
-      lede={start.lede}
-      back={onBack}
-      action={{
-        icon: "life-buoy",
-        label: kitWords.help,
-        onPress: () => router.push("/help"),
-      }}
-    >
+    <Screen title={start.title} lede={start.lede} back={onBack}>
       <Sections>
         <Section title={spot.title} note={spot.help}>
           <Lines label={spot.choiceLabel}>

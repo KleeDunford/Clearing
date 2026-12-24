@@ -1,8 +1,8 @@
 import type { SpotName } from "@clearing/content";
 import { Spot } from "@/components/art";
-import { useRoom } from "@/theme";
+import { useDrawing } from "@/theme";
 
-/** A drawing over a question. On a short screen it stays away, so the question isn't pushed off. */
+/** A drawing over a question. */
 export function Drawing({ name }: { name: SpotName }) {
-  return useRoom().height >= 640 ? <Spot name={name} size={112} /> : null;
+  return <Spot name={name} size={useDrawing().spot} />;
 }

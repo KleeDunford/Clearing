@@ -1,4 +1,3 @@
-import { kitWords } from "@clearing/content/kit";
 import {
   pauseFinishDone,
   pauseHelpWords,
@@ -203,15 +202,6 @@ export function PauseFlow({
         bar={!quick}
         onBack={draft.trail.length > 1 ? () => onDraft(pauseBack(draft)) : onStart}
         onClose={quick ? undefined : close}
-        action={
-          quick
-            ? {
-                icon: "life-buoy",
-                label: kitWords.help,
-                onPress: () => router.push("/help"),
-              }
-            : undefined
-        }
         title={title}
         help={help}
         {...onward()}

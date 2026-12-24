@@ -78,7 +78,7 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
       title={card.title}
       {...buttons}
     >
-      {card.spot && picture ? <Plate name={card.spot} height={picture} /> : null}
+      {card.spot ? <Plate name={card.spot} height={picture} /> : null}
       <LessonCard
         card={card}
         blocks={rest}

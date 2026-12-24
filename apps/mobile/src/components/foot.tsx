@@ -1,10 +1,13 @@
 import { useId, useState } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import type { LayoutChangeEvent } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
-import { space, useTheme } from "@/theme";
+import { space, useRoom, useTheme } from "@/theme";
 
-/** As much of the window as buttons may take from what is being asked. */
+/**
+ * As much of the window as buttons may take from what is being asked. Large text makes the window
+ * smaller by its own measure: then there is less to read over the buttons, and they give way sooner.
+ */
 const SHARE = 1 / 3;
 /** The space around the buttons. */
 const AROUND = space.m + space.l;
@@ -14,7 +17,7 @@ const AROUND = space.m + space.l;
  * no room for that: they would cover the question. Then they come after it and scroll with it.
  */
 export function useFoot(step?: string) {
-  const { height } = useWindowDimensions();
+  const { height } = useRoom();
   const { textScale } = useTheme();
   const [at, setAt] = useState({ step, height, foot: 0, stays: true });
   const fits = (foot: number) => foot + AROUND <= height * SHARE;

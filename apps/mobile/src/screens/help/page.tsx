@@ -33,7 +33,7 @@ export function HelpPageScreen({ page, pages }: { page: HelpPage; pages: HelpPag
   ));
 
   return (
-    <Screen title={title} back backTo="/help">
+    <Screen title={title} back backTo="/help" noHelp>
       <T>{intro}</T>
       {tips ? <Items block={{ type: "items", items: tips }} /> : null}
       {then.map((line) => (
