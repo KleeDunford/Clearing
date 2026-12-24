@@ -4,7 +4,7 @@ import { ownReframes, ownRules, roomInFocus } from "@clearing/core";
 import type { Data } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { Button, Field, T, Written } from "@/components";
+import { Button, Field, PickOrWrite, T, TickList, Written } from "@/components";
 import { useData } from "@/data";
 import { gap, space } from "@/theme";
 import { asList, asText } from "../answers";
@@ -18,8 +18,8 @@ interface Props<B> {
 }
 
 /**
- * A few words of their own, on the lines of a page. What the app knows already is shown as they
- * wrote it, with a way to change it.
+ * A few words of their own: ready ones to tap where there are any, and one line that grows as they
+ * write. What the app knows already is shown as they wrote it, with a way to change it.
  */
 export function Write({ block, value, told, onChange }: Props<Block<"write">> & { told: boolean }) {
   const data = useData();
@@ -42,23 +42,32 @@ export function Write({ block, value, told, onChange }: Props<Block<"write">> & 
         />
       </View>
     );
-  // An example from the room they have in mind says more than one from ours.
-  const example = room ? roomWords.kinds[room.kind].purposes[0] : block.placeholder;
+  // For a room they have picked, what people use such a room for.
+  const ideas = room ? roomWords.kinds[room.kind].purposes : block.ideas;
   return (
     <View style={styles.known}>
       <Already data={data} block={block} />
       {name}
       <Question>{block.label}</Question>
-      <Field
-        multiline
-        asked
-        autoFocus={changing}
-        label={block.label}
-        help={block.help}
-        placeholder={example && lessonWords.example(example)}
-        value={text}
-        onChangeText={onChange}
-      />
+      {ideas ? (
+        <PickOrWrite
+          label={block.label}
+          ideas={ideas}
+          own={{ label: lessonWords.own, help: block.help }}
+          value={text}
+          onChange={onChange}
+        />
+      ) : (
+        <Field
+          asked
+          autoFocus={changing}
+          label={block.label}
+          help={block.help}
+          placeholder={block.placeholder && lessonWords.example(block.placeholder)}
+          value={text}
+          onChangeText={onChange}
+        />
+      )}
     </View>
   );
 }
@@ -84,38 +93,64 @@ function Already({ data, block }: { data: Data; block: Block<"write"> }) {
   );
 }
 
-/** Two short lists, side by side when there is room. Saved as [left, right]. */
+/**
+ * Two short lists, side by side when there is room: ready lines to tap, and one to write on. Saved as
+ * [left, right], each as the lines they picked with their own under them.
+ */
 export function TwoSides({ block, value, onChange }: Props<Block<"twoSides">>) {
   const wide = useWindowDimensions().width >= 620;
   const [left = "", right = ""] = asList(value);
-  const sides = [
-    { label: block.left, text: left, change: (text: string) => onChange([text, right]) },
-    { label: block.right, text: right, change: (text: string) => onChange([left, text]) },
-  ];
-  const fields = sides.map(({ label, text, change }) => (
-    <View key={label} style={[styles.known, wide && styles.side]}>
-      {wide ? null : <Question>{label}</Question>}
-      <Field multiline asked label={label} value={text} onChangeText={change} />
-    </View>
-  ));
   return (
     <View style={styles.wrap}>
       {block.help ? <T tone="inkSoft">{block.help}</T> : null}
-      {wide ? (
-        <View style={styles.known}>
-          {/* In a row of their own, so that both pages start at the same height. */}
-          <View style={[styles.beside, styles.labels]}>
-            {sides.map(({ label }) => (
-              <View key={label} style={styles.side}>
-                <Question>{label}</Question>
-              </View>
-            ))}
-          </View>
-          <View style={styles.beside}>{fields}</View>
-        </View>
-      ) : (
-        <View style={styles.sides}>{fields}</View>
-      )}
+      <View style={wide ? styles.beside : styles.sides}>
+        <Side
+          label={block.left}
+          ideas={block.ideas.left}
+          text={left}
+          wide={wide}
+          onChange={(text) => onChange([text, right])}
+        />
+        <Side
+          label={block.right}
+          ideas={block.ideas.right}
+          text={right}
+          wide={wide}
+          onChange={(text) => onChange([left, text])}
+        />
+      </View>
+    </View>
+  );
+}
+
+function Side({
+  label,
+  ideas,
+  text,
+  wide,
+  onChange,
+}: {
+  label: string;
+  ideas: readonly string[];
+  text: string;
+  wide: boolean;
+  onChange: (text: string) => void;
+}) {
+  const lines = text.split("\n");
+  const picked = ideas.filter((idea) => lines.includes(idea));
+  const own = lines.filter((line) => !ideas.includes(line)).join(" ");
+  const save = (ready: readonly string[], theirs: string) =>
+    onChange([...ready, ...(theirs ? [theirs] : [])].join("\n"));
+  return (
+    <View style={[styles.known, wide && styles.side]}>
+      <Question>{label}</Question>
+      <TickList
+        label={label}
+        options={ideas.map((idea) => ({ value: idea, label: idea }))}
+        value={picked}
+        onChange={(next) => save(next, own)}
+      />
+      <Field label={lessonWords.own} value={own} onChangeText={(next) => save(picked, next)} />
     </View>
   );
 }
@@ -128,6 +163,5 @@ const styles = StyleSheet.create({
   wrap: { gap: space.m },
   sides: { gap: gap.group },
   beside: { flexDirection: "row", gap: gap.group },
-  labels: { alignItems: "flex-end" },
   side: { flex: 1 },
 });

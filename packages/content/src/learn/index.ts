@@ -10,7 +10,7 @@ import { wordsFor } from "../supporter";
 import { tools } from "../tools";
 import type { ToolLink } from "../tools";
 
-/** The roadmap, in the words and with the drawing of the All tools page. */
+/** The page of the five habits, in the words and with the drawing of the All tools page. */
 const roadmap = () => {
   const link = tools.groups.flatMap((group) => group.links).find((l) => l.route === "/roadmap");
   if (!link) throw new Error("No words for the roadmap");
@@ -20,31 +20,32 @@ const roadmap = () => {
 const numbers: Record<number, string> = { 4: "four", 10: "ten" };
 const inWords = (count: number) => numbers[count] ?? String(count);
 
+const left = (minutes: number) =>
+  minutes === 1 ? "About a minute left" : `About ${minutes} minutes left`;
+
 export const learnWords = {
   title: "Learn",
   /** Over the title of the lesson that is suggested now. */
   now: {
     open: (minutes: number) => `Today’s lesson, about ${minutes} minutes`,
     inProgress: "Where you stopped",
+    /** The same on Learn, which has the room to say how long is left. */
+    stoppedWith: (minutes: number) => `Where you stopped. ${left(minutes)}`,
   },
   start: "Start the lesson",
-  resume: "Keep going",
-  /** Under the lesson that is suggested: why this one. Blank when there's no more to it than order. */
+  resume: "Continue",
+  /** Under the lesson that is suggested: what they said that brings it up. Blank when nothing does. */
   why(reason: LessonReason): string {
     switch (reason.kind) {
       case "started":
       case "next":
         return "";
       case "freeThings":
-        return "Why this one? You’ve come across free things more than once.";
-      case "first":
-        return "Why this one? Everyone starts here.";
+        return "You’ve come across free things more than once.";
       case "comesIn":
-        return "Why this one? You said things come in free, or found.";
+        return "You said things come in free, or found.";
       case "habit":
-        return reason.said === "next"
-          ? `Why this one? It goes with the habit you’re on: “${onramp.roadmap.habits[reason.habit].title}”.`
-          : `Why this one? ${onramp.roadmap.reasons[reason.said]}`;
+        return onramp.roadmap.reasons[reason.said];
     }
   },
   /** After today's lesson. The next one is suggested tomorrow, and can be read now. */
@@ -59,6 +60,12 @@ export const learnWords = {
         ? "That’s the last of the lessons"
         : `You’ve done all ${inWords(count)} lessons`,
     detail: "Go back to any of them when it helps.",
+  },
+
+  /** Once none is left: one page of a lesson a week, or something they wrote in one. */
+  again: {
+    from: (lesson: string) => `This week, from “${lesson}”`,
+    open: "Open the lesson",
   },
 
   /** What is still to come. */
@@ -95,8 +102,14 @@ export const learnWords = {
 };
 
 export const lessonWords = {
+  /** Over the title of every card, with the name of the lesson. */
+  over: (lesson: string, minutes: number) => `${lesson} · ${left(minutes).toLowerCase()}`,
+  /** On the first card, once. */
+  stop: "Any page is a good place to stop. You can skip any question.",
   /** Before the example in an empty box, so nobody takes it for something they wrote. */
-  example: (text: string) => `For example: ${text}`,
+  example: (text: string) => `Such as ${text}`,
+  /** The line to write on, under the ready ones. */
+  own: "In your own words",
   /** The way out of an address that has no lesson. */
   all: "See the lessons",
 
@@ -108,7 +121,7 @@ export const lessonWords = {
     /** When the main button is pressed before a pile. */
     needs: "Pick a pile first.",
     last: "Look at the piles",
-    skip: "Skip the practice",
+    skip: "Skip",
     again: "Do it again",
     empty: "Nothing",
   },

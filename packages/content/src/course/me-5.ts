@@ -7,7 +7,7 @@ export const me5: CourseDay = {
   title: "Practicing letting go",
   summary: "Sort one small area for a few minutes.",
   minutes: 6,
-  closing: "One small area and a short time. That’s the whole practice.",
+  closing: "One small area and a short time is plenty.",
   required: false,
   habit: "sort",
   cards: [
@@ -76,6 +76,7 @@ export const me5: CourseDay = {
     {
       id: "me-5-c3",
       kind: "insight",
+      goesWith: "sorted",
       title: "It rises, and then it eases",
       spot: "wave",
       blocks: [
@@ -139,6 +140,7 @@ export const me5: CourseDay = {
           type: "text",
           text: "Stopping early counts the same. So does keeping every single thing.",
         },
+        { type: "text", text: "Ask first about anything that isn’t yours." },
         {
           type: "text",
           text: "Leave needles, chemicals, guns and animal droppings alone. The sorting screen says what to do.",
@@ -150,6 +152,7 @@ export const me5: CourseDay = {
     {
       id: "me-5-c6",
       kind: "howTo",
+      goesWith: "sorted",
       title: "What to do with a maybe",
       spot: "box",
       blocks: [
@@ -196,6 +199,11 @@ export const me5: CourseDay = {
               reply: "Ask them first, and agree on a day.",
             },
             {
+              value: "return",
+              label: "Back to the store it came from",
+              reply: "Look up the last day for that before you pack it.",
+            },
+            {
               value: "none",
               label: "I don’t have one yet",
               reply: "Then start with things that can go in the trash or recycling.",
@@ -222,7 +230,7 @@ export const me5: CourseDay = {
         },
         { type: "tool", route: "/sort", label: "Sort a small area" },
       ],
-      button: "Finish",
+      button: "Done",
       evidence: ["F8", "F14"],
     },
   ],

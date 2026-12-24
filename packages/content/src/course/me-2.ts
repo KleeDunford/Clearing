@@ -1,13 +1,19 @@
 import { roomWords } from "../rooms";
 import type { CourseDay } from "./types";
 
+/** On the second list, and answered on the next card. */
+const UPSETTING = "Sorting upsets me";
+const WORN_OUT = "I’m worn out";
+const MIGHT_NEED = "I might need these things";
+const TOLD = "I’m tired of being told";
+
 export const me2: CourseDay = {
   id: "me-2",
   audience: "me",
   number: 2,
   title: "What the room is for",
   summary: "Say what you’d like a room for.",
-  minutes: 6,
+  minutes: 4,
   closing: "You started with what you want the room for.",
   required: false,
   habit: null,
@@ -43,10 +49,15 @@ export const me2: CourseDay = {
         {
           type: "write",
           id: "why",
-          label: "What are you doing in there?",
+          label: "What would you like to be doing in there?",
           again: "You’ve said what you’d like. Still this one?",
           help: "Clearing can show you this while you decide about a thing.",
-          placeholder: "Coffee at the table, with the radio on",
+          ideas: [
+            "Have coffee at the table",
+            "Cook something at the stove",
+            "Sit by the window",
+            "Work at my own bench",
+          ],
           savesTo: "profile.why",
         },
       ],
@@ -56,6 +67,7 @@ export const me2: CourseDay = {
     {
       id: "me-2-c3",
       kind: "insight",
+      goesWith: "quiet",
       title: "Of two minds",
       spot: "scales",
       blocks: [
@@ -79,13 +91,21 @@ export const me2: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Write one or two reasons for each. The second list is as real as the first, and nobody is going to argue with it.",
+          text: "The second list is as real as the first, and nobody is going to argue with it.",
         },
         {
           type: "twoSides",
           id: "both-sides",
           left: "Reasons to make more room",
           right: "Reasons to leave things as they are",
+          ideas: {
+            left: [
+              "I’d like to use the room again",
+              "I’d like to have someone over",
+              "I’m tired of looking for things",
+            ],
+            right: [UPSETTING, WORN_OUT, MIGHT_NEED, TOLD],
+          },
         },
       ],
       button: "Continue",
@@ -93,7 +113,8 @@ export const me2: CourseDay = {
     },
     {
       id: "me-2-c5",
-      kind: "practice",
+      kind: "insight",
+      needs: { id: "both-sides" },
       title: "What the second list tells you",
       spot: "path",
       blocks: [
@@ -101,40 +122,27 @@ export const me2: CourseDay = {
           type: "text",
           text: "Your reasons for leaving things as they are show you what to look after as you go.",
         },
-        { type: "wrote", answer: "both-sides", before: "You wrote:" },
         {
-          type: "pick",
-          id: "loudest",
-          question: "Which of these is loudest right now?",
-          options: [
+          type: "replies",
+          answer: "both-sides",
+          to: [
             {
-              value: "upsetting",
-              label: "Sorting upsets me",
-              reply: "Then start with things you have no feelings about, a few minutes at a time.",
+              line: UPSETTING,
+              reply: "Start with things you have no feelings about, a few minutes at a time.",
             },
             {
-              value: "tired",
-              label: "I’m worn out",
+              line: WORN_OUT,
               reply:
                 "Then small is the right size. Some days that’s the look-back, and nothing else.",
             },
             {
-              value: "need",
-              label: "I might need these things",
+              line: MIGHT_NEED,
               reply:
-                "Then nothing has to leave on a guess. What you’re not sure about can go in a box with a date on it.",
+                "Nothing has to leave on a guess. What you’re not sure about can go in a box with a date on it.",
             },
-            {
-              value: "told",
-              label: "I’m tired of being told",
-              reply: "Fair enough. Nobody here is going to tell you.",
-            },
-            {
-              value: "other",
-              label: "Something else",
-              reply: "You know it better than we do. Go at the speed it allows.",
-            },
+            { line: TOLD, reply: "Fair enough. Nobody here is going to tell you." },
           ],
+          own: "You know it better than we do. Go at the speed it allows.",
         },
       ],
       button: "Continue",
@@ -169,29 +177,15 @@ export const me2: CourseDay = {
       evidence: ["F5", "F15"],
     },
     {
-      id: "me-2-c7",
-      kind: "insight",
-      title: "One question about a room",
-      spot: "kettle",
-      blocks: [
-        {
-          type: "text",
-          text: "Clearing asks one thing about a room: how well can you use it for what it’s for?",
-        },
-        {
-          type: "text",
-          text: "It doesn’t ask how the room looks, or how much is in it. If you can cook dinner in the kitchen, the kitchen is working, and the number of saucepans is your own affair.",
-        },
-      ],
-      button: "Continue",
-      evidence: ["F1", "F15", "F17"],
-    },
-    {
       id: "me-2-c8",
       kind: "practice",
       title: "What yours is for",
       spot: "seedling",
       blocks: [
+        {
+          type: "text",
+          text: "If you can cook dinner in the kitchen, the kitchen is working, and the number of saucepans is your own affair.",
+        },
         {
           type: "write",
           when: "room",
@@ -203,13 +197,13 @@ export const me2: CourseDay = {
         {
           type: "text",
           unless: "room",
-          text: "When you know which room it is, add it and say what it’s for, such as “Sleep in the bed” or “Cook at the stove”.",
+          text: "When you know which room it is, add it and say what it’s for.",
         },
         { type: "tool", when: "room", route: "/room/mine", label: "Open my room" },
         { type: "tool", unless: "room", route: "/room/new", label: "Add a room" },
       ],
-      button: "Finish",
-      evidence: ["F5"],
+      button: "Done",
+      evidence: ["F5", "F15", "F17"],
     },
   ],
 };

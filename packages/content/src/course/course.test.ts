@@ -1,9 +1,10 @@
 /// <reference types="node" />
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { cardsFor } from "@clearing/core";
 import type { Belief, LessonFact, RoomKind, Route } from "@clearing/core";
 import { COURSE_DAYS, courseDays, ME_DAYS, SUPPORTER_DAYS } from ".";
-import type { CardBlock } from ".";
+import type { CardBlock, CourseDay } from ".";
 import { roomWords } from "../rooms";
 
 const REPO = join(__dirname, "../../../..");
@@ -14,6 +15,22 @@ const cardsOf = (days: typeof DAYS) =>
 const TOGETHER = Object.values(courseDays(true)).filter((day) => day.audience === "supporter");
 const CARDS = [...cardsOf(DAYS), ...cardsOf(TOGETHER)];
 const BLOCKS = CARDS.flatMap(({ day, card }) => card.blocks.map((block) => ({ day, card, block })));
+
+/**
+ * A lesson as different people read it: with nothing answered, with any one or two of the answers
+ * that a card speaks to, and with something on the second of two sides.
+ */
+function readings(day: CourseDay) {
+  const spokenTo = day.cards.flatMap(({ needs }) => (needs ? [needs] : []));
+  const values = spokenTo.flatMap(({ id, value }) => (value ? [{ id, value }] : []));
+  const sides = spokenTo.filter(({ value }) => !value).map(({ id }) => [id, ["", "x"]]);
+  const picked = values.flatMap((a) =>
+    values.map((b) => ({ [a.id]: [...new Set([a.value, b.value])] })),
+  );
+  return [{}, ...picked].map((answers) =>
+    cardsFor(day, { ...Object.fromEntries(sides), ...answers }),
+  );
+}
 
 const words = (...texts: (string | undefined)[]) =>
   texts.filter(Boolean).join(" ").split(/\s+/).filter(Boolean).length;
@@ -43,6 +60,9 @@ function reading(block: CardBlock): number {
     // Their own words, whose length nobody knows.
     case "wrote":
       return words(block.before, block.after);
+    // At most two of them.
+    case "replies":
+      return 2 * Math.max(...block.to.map(({ line, reply }) => words(line, reply)));
     case "told":
       return 15;
     case "tool":
@@ -55,6 +75,8 @@ const FACTS: (LessonFact | null)[] = [
   null,
   "room",
   "reminder",
+  "evening",
+  "lookedBack",
   "guess",
   "safetyDone",
   "checkDue",
@@ -103,10 +125,12 @@ test("card ids are unique and belong to their day, and answers do not overwrite 
 test.each(ME_DAYS.map((day) => [day.id, day] as const))(
   "%s is short, asks for something, and ends with one thing to do",
   (_, day) => {
-    expect(day.cards.length).toBeGreaterThanOrEqual(6);
-    expect(day.cards.length).toBeLessThanOrEqual(10);
-    expect(day.minutes).toBeGreaterThanOrEqual(4);
-    expect(day.minutes).toBeLessThanOrEqual(7);
+    for (const cards of readings(day)) {
+      expect(cards.length).toBeGreaterThanOrEqual(5);
+      expect(cards.length).toBeLessThanOrEqual(10);
+    }
+    expect(day.minutes).toBeGreaterThanOrEqual(3);
+    expect(day.minutes).toBeLessThanOrEqual(6);
     const asks = day.cards.filter((card) => card.blocks.some((block) => "id" in block));
     expect(asks.length).toBeGreaterThanOrEqual(2);
     expect(day.cards.at(-1)?.blocks.at(-1)?.type).toBe("tool");
@@ -163,11 +187,64 @@ test("whatever the app knows, a card has something on it, and a lesson ends with
     }
 });
 
-test("a drawing is used once in a lesson", () => {
-  for (const day of ME_DAYS) {
-    const spots = day.cards.flatMap((card) => card.spot ?? []);
-    expect([day.id, spots.length]).toEqual([day.id, new Set(spots).size]);
+test("a drawing is used once in a lesson, however it is read", () => {
+  for (const day of ME_DAYS)
+    for (const cards of readings(day)) {
+      const spots = cards.flatMap((card) => card.spot ?? []);
+      expect([day.id, spots.length]).toEqual([day.id, new Set(spots).size]);
+    }
+});
+
+test("a drawing stands for one thing: the hands for “I’m stuck on one thing” only", () => {
+  const withHands = CARDS.filter(({ card }) => card.spot === "hands");
+  for (const { card } of withHands)
+    expect(card.blocks.at(-1)).toMatchObject({ type: "tool", route: "/reframes" });
+});
+
+test("a card that speaks to an answer comes after the question, and the answer can be given", () => {
+  const asked = (day: CourseDay, before: string, id: string) =>
+    day.cards
+      .slice(
+        0,
+        day.cards.findIndex((card) => card.id === before),
+      )
+      .flatMap((card) => card.blocks)
+      .find((block) => "id" in block && block.id === id);
+  for (const { day, card } of CARDS) {
+    if (card.needs) {
+      const question = asked(day, card.id, card.needs.id);
+      expect([card.id, question?.type]).toEqual([card.id, card.needs.value ? "pick" : "twoSides"]);
+      if (question?.type === "pick")
+        expect(question.options.map((o) => o.value)).toContain(card.needs.value);
+    }
+    for (const block of card.blocks) {
+      if (block.type !== "replies") continue;
+      const sides = asked(day, card.id, block.answer);
+      if (sides?.type !== "twoSides") throw new Error(`${card.id} answers nothing`);
+      expect(block.to.map(({ line }) => line)).toEqual(sides.ideas.right);
+    }
   }
+});
+
+test("a card that comes back after the lessons says something by itself and asks nothing", () => {
+  const back = CARDS.filter(({ card }) => card.goesWith);
+  for (const moment of ["tempted", "cameIn", "sorted", "away", "quiet"])
+    expect(back.map(({ card }) => card.goesWith)).toContain(moment);
+  // Two at least, or the same one would come every other week.
+  expect(back.filter(({ card }) => card.goesWith === "quiet").length).toBeGreaterThan(1);
+  for (const { card } of back)
+    for (const block of card.blocks) {
+      expect([card.id, block.when, block.unless]).toEqual([card.id, undefined, undefined]);
+      expect(["text", "items", "key", "example"]).toContain(block.type);
+    }
+});
+
+test("an example in an empty box goes on after “Such as”", () => {
+  const examples = BLOCKS.flatMap(({ block }) =>
+    block.type === "write" && block.placeholder ? [block.placeholder] : [],
+  );
+  expect(examples.length).toBeGreaterThan(0);
+  for (const text of examples) expect(text).toMatch(/^[a-z“]/);
 });
 
 test("every lesson has a drawing of its own, which is the one on its first card", () => {
@@ -204,6 +281,10 @@ test("answers the app uses elsewhere are in the app's own terms", () => {
       expect(values).toEqual(["clear", "tight", "blocked", "private"]);
     if (block.savesTo === "safety.alarms")
       expect(values).toEqual(["work", "silent", "reach", "later"]);
+    // "" is for "I'm not sure" on the list. "I'd rather not say" is never said back.
+    if (block.last)
+      expect([...values, ""]).toEqual(expect.arrayContaining(Object.keys(block.last)));
+    if (block.savesTo.startsWith("safety.")) expect(Object.keys(block.last ?? {})).toHaveLength(4);
     if (block.savesTo === "reminder.time") expect(values).toEqual(["dinner", "tv", "bed", "see"]);
   }
 });

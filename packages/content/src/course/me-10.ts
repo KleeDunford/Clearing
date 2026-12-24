@@ -14,6 +14,7 @@ export const me10: CourseDay = {
     {
       id: "me-10-c1",
       kind: "insight",
+      goesWith: "quiet",
       title: "How it tends to go",
       spot: "tree",
       blocks: [
@@ -33,7 +34,7 @@ export const me10: CourseDay = {
       id: "me-10-c2",
       kind: "practice",
       title: "What you’ve written down",
-      spot: "notebook",
+      spot: "glasses",
       blocks: [
         {
           type: "text",
@@ -68,12 +69,13 @@ export const me10: CourseDay = {
     {
       id: "me-10-c3",
       kind: "howTo",
+      goesWith: "cameIn",
       title: "When a bad week comes",
       spot: "bag",
       blocks: [
         {
           type: "text",
-          text: "One will. It may be a birthday, a bad back, or a very good yard sale. The bags in the hall afterward are bags. They don’t prove anything about you.",
+          text: "One will. It may be a birthday, a bad back, or a very good yard sale. The bags in the hall afterward are bags.",
         },
         {
           type: "items",
@@ -91,6 +93,7 @@ export const me10: CourseDay = {
     {
       id: "me-10-c4",
       kind: "insight",
+      goesWith: "away",
       title: "Starting again",
       spot: "seedling",
       blocks: [
@@ -111,7 +114,7 @@ export const me10: CourseDay = {
       id: "me-10-c5",
       kind: "practice",
       title: "Your early signs",
-      spot: "door",
+      spot: "armchair",
       blocks: [
         {
           type: "pick",
@@ -138,26 +141,23 @@ export const me10: CourseDay = {
       id: "me-10-c6",
       kind: "practice",
       title: "A rule of your own",
-      spot: "page",
+      spot: "door",
       blocks: [
         {
           type: "text",
           text: "A rule you made on a good day means one less decision on a bad one.",
         },
         {
-          type: "items",
-          items: [
-            "If I can’t say where it will live, it waits a day.",
-            "The let-go pile leaves on Fridays.",
-            "No yard sales when I’m hungry.",
-          ],
-        },
-        {
           type: "write",
           id: "rule",
           label: "My rule",
           again: "This is your rule so far. Still this one?",
-          help: "Clearing keeps it in your notebook. It’s yours, so you can bend it.",
+          help: "It’s yours, so you can bend it.",
+          ideas: [
+            "If I can’t say where it will live, it waits a day.",
+            "The let-go pile leaves on Fridays.",
+            "No yard sales when I’m hungry.",
+          ],
           savesTo: "ownWords.rule",
         },
       ],
@@ -167,6 +167,7 @@ export const me10: CourseDay = {
     {
       id: "me-10-c7",
       kind: "insight",
+      goesWith: "quiet",
       title: "Needing this less",
       spot: "cup",
       blocks: [
@@ -191,27 +192,22 @@ export const me10: CourseDay = {
         {
           type: "text",
           when: "checkDue",
-          text: "Do the monthly check. It’s five short questions about how things have been. It isn’t a test.",
-        },
-        {
-          type: "text",
-          when: "checkDue",
-          text: "Clearing offers it about once a month, so you can see for yourself which way things are going.",
+          text: "Do your monthly check: five short questions, so you can see for yourself which way things are going.",
         },
         {
           type: "text",
           unless: "checkDue",
-          text: "Look at your roadmap, and pick the habit you want to go on with.",
+          text: "Look at your five habits, and pick the one you want to go on with.",
         },
         {
           type: "text",
           unless: "checkDue",
           text: "About once a month, Clearing offers five short questions, so you can see for yourself which way things are going.",
         },
-        { type: "tool", when: "checkDue", route: "/check-in", label: "Start the monthly check" },
-        { type: "tool", unless: "checkDue", route: "/roadmap", label: "Open my roadmap" },
+        { type: "tool", when: "checkDue", route: "/check-in", label: "Start your monthly check" },
+        { type: "tool", unless: "checkDue", route: "/roadmap", label: "Your five habits" },
       ],
-      button: "Finish",
+      button: "Done",
       evidence: ["F20"],
     },
   ],

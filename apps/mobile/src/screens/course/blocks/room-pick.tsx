@@ -18,7 +18,7 @@ export function RoomPick({ block, value, told, onChange }: PickProps) {
   // As it was when the card came up, so that a pick doesn't move the others.
   const [mine] = useState(() => roomsToOffer(store.getData()));
 
-  if (told && room && !another)
+  if (told !== undefined && room && !another)
     return (
       <View style={styles.wrap}>
         <Question>{block.again ?? block.question}</Question>

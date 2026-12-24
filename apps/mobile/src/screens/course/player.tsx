@@ -2,43 +2,45 @@ import type { CourseDay, ToolRoute } from "@clearing/content/course";
 import { lessonWords } from "@clearing/content/learn";
 import { isEvening, journalDateFor, lessonShows, roomInFocus } from "@clearing/core";
 import { useRouter } from "expo-router";
-import { Flow, HelpLink } from "@/components";
+import { Flow, HelpLink, T } from "@/components";
 import { Plate } from "@/components/art";
-import { useData, useNow, useToday } from "@/data";
+import { useData, useNow } from "@/data";
 import { useOpen } from "@/screens/tools/use-open";
+import { useDrawing } from "@/theme";
 import { footerTool, LessonCard } from "./card";
 import { Ending } from "./ending";
-import { usePicture } from "./picture";
 import { useLesson } from "./use-lesson";
 import { useSortGame } from "./use-sort-game";
 
 /**
  * Plays one lesson, a card at a time. Every question can be left: the main button moves on. The
- * title is always right under the bar, with the drawing under it, so nothing jumps between cards.
+ * title is always right under the bar, with the drawing under it, of one size and in one place, so
+ * nothing jumps between cards. Every card says how long is left.
  */
 export function LessonPlayer({ day }: { day: CourseDay }) {
   const router = useRouter();
   const data = useData();
-  const today = useToday();
-  const { index, answers, told, answer, type, goTo, finish, finished, rereading } = useLesson(day);
-  const card = day.cards[index]!;
+  const now = useNow();
+  const { cards, at, minutes, answers, told, answer, type, goTo, finish, finished, rereading } =
+    useLesson(day);
+  const card = cards[at]!;
   const game = useSortGame(card, answers, answer);
-  const isLast = index === day.cards.length - 1;
+  const isLast = at === cards.length - 1;
+  const { spot: tall } = useDrawing();
   const { tool, rest } = footerTool(
     card.blocks.filter(
       (block) =>
-        lessonShows(data, block, today) &&
+        lessonShows(data, block, now) &&
         (!block.ifPicked || answers[block.ifPicked.id] === block.ifPicked.value),
     ),
     isLast,
   );
-  const picture = usePicture()(card.title, rest, isLast ? 2 : tool ? 2 : 1);
 
   const openTool = useOpen();
   const open = (route: ToolRoute) =>
     openTool(route === "/room/mine" ? `/room/${roomInFocus(data)?.id}` : route);
   const leave = () => (router.canGoBack() ? router.back() : router.replace("/learn"));
-  const next = () => goTo(index + 1);
+  const next = () => goTo(at + 1);
   const last = useLastButtons(card.button, tool, {
     finish() {
       finish();
@@ -75,14 +77,14 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
     <Flow
       // The piles at the end of the sorting practice are read from the top, like a new card.
       step={game?.over ? `${card.id}-piles` : card.id}
-      progress={{ at: index + 1, of: day.cards.length }}
-      onBack={index > 0 ? () => goTo(index - 1) : undefined}
+      progress={{ at: at + 1, of: cards.length }}
+      onBack={at > 0 ? () => goTo(at - 1) : undefined}
       onClose={leave}
-      over={day.title}
+      over={lessonWords.over(day.title, minutes)}
       title={card.title}
       {...buttons}
     >
-      {card.spot ? <Plate name={card.spot} height={picture} /> : null}
+      {card.spot ? <Plate name={card.spot} height={tall} /> : null}
       <LessonCard
         card={card}
         blocks={rest}
@@ -93,6 +95,11 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
         onTool={open}
         game={game}
       />
+      {at === 0 && !rereading ? (
+        <T as="small" tone="inkSoft">
+          {lessonWords.stop}
+        </T>
+      ) : null}
     </Flow>
   );
 }

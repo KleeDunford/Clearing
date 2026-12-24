@@ -1,10 +1,12 @@
 import type { CourseDay } from "@clearing/content/course";
 import { learnWords } from "@clearing/content/learn";
+import { minutesLeft } from "@clearing/core";
 import type { LessonReason } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Button, Card, T } from "@/components";
 import { Plate } from "@/components/art";
+import { useData } from "@/data";
 import { gap, space, useDrawing } from "@/theme";
 import { ownDrawing } from "./lessons";
 
@@ -19,6 +21,7 @@ export function LessonNow({
   reason: LessonReason;
 }) {
   const router = useRouter();
+  const progress = useData().course[day.id];
   const started = status === "inProgress";
   const why = learnWords.why(reason);
   return (
@@ -26,9 +29,11 @@ export function LessonNow({
       <Plate name={ownDrawing(day)} height={useDrawing().page} />
       <View style={styles.words}>
         <T as="small" tone="inkSoft">
-          {started ? learnWords.now.inProgress : learnWords.now.open(day.minutes)}
+          {started
+            ? learnWords.now.stoppedWith(minutesLeft(day, progress?.answers, progress?.cardIndex))
+            : learnWords.now.open(day.minutes)}
         </T>
-        <T as="title" style={styles.title}>
+        <T as="title" level={2} style={styles.title}>
           {day.title}
         </T>
         <T>{day.summary}</T>

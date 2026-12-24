@@ -6,7 +6,7 @@ export const me1: CourseDay = {
   number: 1,
   title: "Looking back each evening",
   summary: "Look back on your day in about two minutes.",
-  minutes: 4,
+  minutes: 3,
   closing: "You know what the look-back asks now.",
   required: true,
   habit: "reflect",
@@ -27,29 +27,15 @@ export const me1: CourseDay = {
         },
         {
           type: "text",
-          text: "This lesson is about one thing: a short look back at your day, in the evening. You can stop at any card and come back, and skip any question.",
-        },
-      ],
-      button: "Start",
-      evidence: ["F3", "F9"],
-    },
-    {
-      id: "me-1-c2",
-      kind: "insight",
-      title: "You decide, every time",
-      spot: "hands",
-      blocks: [
-        {
-          type: "text",
-          text: "Nothing here gets decided for you. You say what stays and what goes, and you can keep anything.",
-        },
-        {
-          type: "text",
           text: "Maybe somebody has decided for you before. That won’t happen here.",
+        },
+        {
+          type: "text",
+          text: "This lesson is about one thing: a short look back at your day, in the evening.",
         },
       ],
       button: "Continue",
-      evidence: ["F17"],
+      evidence: ["F3", "F9", "F17"],
     },
     {
       id: "me-1-c3",
@@ -63,7 +49,7 @@ export const me1: CourseDay = {
         },
         {
           type: "text",
-          text: "All it needs is writing down. You don’t have to explain it, or make up for it tomorrow.",
+          text: "You don’t have to explain it, or make up for it tomorrow.",
         },
         { type: "key", text: "Something came in. You wrote it down. That’s the habit." },
       ],
@@ -111,7 +97,7 @@ export const me1: CourseDay = {
           options: [
             { value: "bought", label: "Bought" },
             { value: "free", label: "Free" },
-            { value: "gift", label: "A gift" },
+            { value: "gift", label: "Given to me" },
             { value: "found", label: "Found" },
             { value: "nothing", label: "Nothing", alone: true },
             { value: "forgot", label: "I can’t remember", alone: true },
@@ -132,24 +118,6 @@ export const me1: CourseDay = {
       button: "Continue",
     },
     {
-      id: "me-1-c6",
-      kind: "insight",
-      title: "The spring in the clearing",
-      spot: "spring",
-      blocks: [
-        {
-          type: "text",
-          text: "The app has its own small clearing in the woods, with a spring of water. When you look back on your day, the spring fills, and a visitor comes by to drink. You can leave it alone if you’d rather.",
-        },
-        {
-          type: "text",
-          text: "A hard day fills it the same as an easy one. If you’re away for a while, nothing is lost.",
-        },
-      ],
-      button: "Continue",
-      evidence: ["F6", "F9", "F19", "F23"],
-    },
-    {
       id: "me-1-c7",
       kind: "practice",
       title: "Tonight",
@@ -158,11 +126,12 @@ export const me1: CourseDay = {
         {
           type: "text",
           when: "reminder",
+          unless: ["evening", "lookedBack"],
           text: "You’ve asked Clearing to remind you in the evening, so that part is taken care of.",
         },
         {
           type: "pick",
-          unless: "reminder",
+          unless: ["reminder", "evening", "lookedBack"],
           id: "when",
           savesTo: "reminder.time",
           question: "When could you look back tonight?",
@@ -176,11 +145,17 @@ export const me1: CourseDay = {
         },
         {
           type: "text",
-          text: "If it’s evening already, you can do it now. It takes about two minutes.",
+          when: "evening",
+          text: "You can do it now. It takes about two minutes.",
+        },
+        {
+          type: "text",
+          when: "lookedBack",
+          text: "Today is written down already. Tomorrow evening goes the same way.",
         },
         { type: "tool", route: "/reflect/today", label: "Look back on today" },
       ],
-      button: "Finish",
+      button: "Done",
       evidence: ["F6"],
     },
   ],

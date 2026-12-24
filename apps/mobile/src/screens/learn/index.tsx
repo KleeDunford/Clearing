@@ -7,6 +7,7 @@ import {
   dayStatus,
   lessonReadOn,
   nextLesson,
+  pageAgain,
   profileOf,
 } from "@clearing/core";
 import { livesTogether } from "@clearing/core/share";
@@ -16,9 +17,13 @@ import { Columns, Line, Lines, More, Screen, Section, Sections, Tick } from "@/c
 import { useData, useToday } from "@/data";
 import { LessonNow, NoLessonNow } from "./lesson-now";
 import { lessonsDone, ownDrawing } from "./lessons";
+import { PageAgain } from "./page-again";
 import { useLessonShown } from "./use-lesson-shown";
 
-/** The lesson for today and why it is that one, then what is still to come. All of them are open. */
+/**
+ * The lesson for today, then what is still to come. All of them are open. Once all are read there is
+ * one page of them a week in its place.
+ */
 export function LearnScreen() {
   const router = useRouter();
   const data = useData();
@@ -33,6 +38,8 @@ export function LearnScreen() {
     currentLesson(data, DAYS, audience, today) ??
     (readToday ? null : nextLesson(data, DAYS, audience, today));
   const next = nextLesson(data, DAYS, audience, today)?.day;
+  // The day they read the last one is for that.
+  const again = !next && !readToday && audience === "me" ? pageAgain(data, DAYS, today) : null;
   useLessonShown(now?.day.id);
 
   const lessons = courseOrder(data, DAYS, audience, today);
@@ -54,6 +61,8 @@ export function LearnScreen() {
       <Columns>
         {now ? (
           <LessonNow {...now} />
+        ) : again ? (
+          <PageAgain {...again} />
         ) : (
           <NoLessonNow
             next={next}

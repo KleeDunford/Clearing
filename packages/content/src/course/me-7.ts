@@ -63,6 +63,7 @@ export const me7: CourseDay = {
     {
       id: "me-7-c3",
       kind: "insight",
+      goesWith: "quiet",
       title: "A few big groups",
       spot: "cupboard",
       blocks: [
@@ -97,7 +98,7 @@ export const me7: CourseDay = {
           type: "write",
           id: "often-lost",
           label: "What do you hunt for most often, and where could it live?",
-          placeholder: "Keys. The hook by the door.",
+          placeholder: "my keys, on the hook by the door",
         },
       ],
       button: "Continue",
@@ -106,6 +107,7 @@ export const me7: CourseDay = {
     {
       id: "me-7-c5",
       kind: "howTo",
+      goesWith: "cameIn",
       title: "Let the shelf decide how many",
       spot: "cup",
       blocks: [
@@ -153,21 +155,17 @@ export const me7: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Pick one small group you use every day: keys and wallet, coffee things, medicines. Choose one spot and put them there tonight. If they’ve wandered by the weekend, try a different spot.",
+          text: "Pick one small group of your own that you use every day: keys and wallet, coffee things, medicines. Choose one spot and put them there tonight. If they’ve wandered by the weekend, try a different spot.",
         },
         { type: "wrote", answer: "often-lost", before: "You wrote:", after: "It could be that." },
         {
           type: "text",
           text: "If children live with you or visit, medicines need a spot they can’t reach or see.",
         },
-        {
-          type: "text",
-          text: "If it’s in a room you’re working on, you can write it there as a step.",
-        },
         { type: "tool", when: "room", route: "/room/mine", label: "Open my room" },
         { type: "tool", unless: "room", route: "/rooms", label: "Open my rooms" },
       ],
-      button: "Finish",
+      button: "Done",
       evidence: ["F8"],
     },
   ],

@@ -15,7 +15,7 @@ export const me8: CourseDay = {
       id: "me-8-c1",
       kind: "insight",
       title: "Nothing has to leave today",
-      spot: "nightLight",
+      spot: "alarm",
       blocks: [
         {
           type: "text",
@@ -44,7 +44,12 @@ export const me8: CourseDay = {
           id: "way-out",
           savesTo: "safety.paths",
           question: "How is that path today?",
-          again: "Your safety list says this about that path. How is it today?",
+          last: {
+            clear: "Last time you said it was clear. And today?",
+            tight: "Last time you said it was tight. And today?",
+            blocked: "Last time you said it was blocked somewhere. And today?",
+            "": "Last time you weren’t sure about it. And today?",
+          },
           options: [
             { value: "clear", label: "Clear", reply: "Good. That’s the most important one." },
             {
@@ -101,15 +106,23 @@ export const me8: CourseDay = {
       id: "me-8-c4",
       kind: "practice",
       title: "Press the button",
-      spot: "alarm",
+      spot: "nightLight",
       blocks: [
-        { type: "text", text: "An alarm can wake you while there is still time to get out." },
+        {
+          type: "text",
+          text: "An alarm can wake you while there is still time to get out. Press the test button on each smoke alarm.",
+        },
         {
           type: "pick",
           id: "alarm",
           savesTo: "safety.alarms",
-          question: "Press the test button on each smoke alarm. What happens?",
-          again: "Your safety list says this. Press the test button on each one. Is it still so?",
+          question: "What happens?",
+          last: {
+            work: "Last time you said they all beep. And today?",
+            silent: "Last time you said one was silent, or missing. And today?",
+            reach: "Last time you couldn’t reach it. And today?",
+            "": "Last time you weren’t sure. And today?",
+          },
           options: [
             { value: "work", label: "They all beep", reply: "Good. Once a month is enough." },
             {
@@ -127,7 +140,7 @@ export const me8: CourseDay = {
             {
               value: "later",
               label: "I’ll try it later",
-              reply: "That’s fine. The safety list asks about it too.",
+              reply: "That’s fine. Your safety list asks about it too.",
             },
           ],
         },
@@ -138,13 +151,14 @@ export const me8: CourseDay = {
     {
       id: "me-8-c6",
       kind: "insight",
+      goesWith: "quiet",
       title: "What progress can look like",
       spot: "cupboard",
       blocks: [
         {
           type: "example",
           title: "Someone like Frank, 68",
-          text: "He moved eleven boxes out of the hallway and into the spare room, which is now fuller than it has ever been. He didn’t open one of them. He can walk to the front door without turning sideways.",
+          text: "He lives alone, and nobody sleeps in his spare room. He moved eleven boxes out of the hallway and into it, and it’s now fuller than it has ever been. He didn’t open one of them. He can walk to the front door without turning sideways.",
         },
         {
           type: "text",
@@ -183,7 +197,7 @@ export const me8: CourseDay = {
         {
           type: "text",
           unless: "safetyDone",
-          text: "Go through the safety list. It takes a few minutes, and “I’m not sure” is one of the answers.",
+          text: "Go through your safety list. It takes a few minutes, and “I’m not sure” is one of the answers.",
         },
         {
           type: "text",
@@ -192,11 +206,11 @@ export const me8: CourseDay = {
         },
         {
           type: "text",
-          text: "Then do one small thing: move whatever is nearest to the stove, or the first thing you’d trip on in the dark.",
+          text: "Then do one small thing: move whatever is nearest to the stove, or the first thing you’d trip on in the dark. Ask first about anything that isn’t yours.",
         },
-        { type: "tool", route: "/safety", label: "Open the safety list" },
+        { type: "tool", route: "/safety", label: "Open your safety list" },
       ],
-      button: "Finish",
+      button: "Done",
       evidence: ["F15"],
     },
   ],

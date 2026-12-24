@@ -6,7 +6,7 @@ export const me3: CourseDay = {
   audience: "me",
   number: 3,
   title: "Why letting go is hard",
-  summary: "Tell which kind of pull a thing has on you.",
+  summary: "Notice what makes a thing hard to let go.",
   minutes: 5,
   closing: "You know the kinds of pull now. You may begin to notice them.",
   required: false,
@@ -56,6 +56,7 @@ export const me3: CourseDay = {
     {
       id: "me-3-c4",
       kind: "insight",
+      goesWith: "sorted",
       title: "Deciding is work",
       spot: "scales",
       blocks: [
@@ -90,7 +91,7 @@ export const me3: CourseDay = {
           id: "stepping-around",
           label: "Is there something you’ve been stepping around?",
           help: "Naming it is enough.",
-          placeholder: "The bags by the back door",
+          placeholder: "the bags by the back door",
         },
       ],
       button: "Continue",
@@ -152,7 +153,7 @@ export const me3: CourseDay = {
       id: "me-3-c8",
       kind: "practice",
       title: "Today",
-      spot: "hands",
+      spot: "notebook",
       blocks: [
         {
           type: "text",
@@ -161,7 +162,7 @@ export const me3: CourseDay = {
         { type: "text", text: "You can add it to your look-back tonight." },
         { type: "tool", route: "/reflect/today", label: "Look back on today" },
       ],
-      button: "Finish",
+      button: "Done",
       evidence: ["F7"],
     },
   ],
