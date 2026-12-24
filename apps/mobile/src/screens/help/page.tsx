@@ -54,6 +54,7 @@ export function HelpPageScreen({
       {ways?.title ? (
         <Section title={ways.title}>
           {need === "person" ? <Someone name={someoneToHelp(data)} /> : null}
+          {need === "talk" ? <Someone name={someoneForMe(data)} when /> : null}
           <Links links={ways.links} />
         </Section>
       ) : ways ? (
@@ -91,17 +92,18 @@ export function HelpPageScreen({
 }
 
 /**
- * Somebody whose name they wrote down in a lesson. For the one they can talk to there is a good time
- * to call, and a message for when it is too late for that.
+ * Somebody whose name they wrote down in a lesson. `when`: the one they can talk to, with a good time
+ * to call. `call`: the same with a heading of its own, and a message for when it is too late for that.
  */
-function Someone({ name, call }: { name: string; call?: boolean }) {
+function Someone({ name, when, call }: { name: string; when?: boolean; call?: boolean }) {
   const now = useNow();
   if (!name) return null;
-  const { title, call: when, wrote, message } = helpScreen.someone;
+  const { title, call: time, wrote, message } = helpScreen.someone;
+  const talk = when || call;
   const lines = (
     <View>
       <Written>{name}</Written>
-      <T tone={call ? "ink" : "inkSoft"}>{call ? when[goodTimeToCall(now)] : wrote}</T>
+      <T tone={talk ? "ink" : "inkSoft"}>{talk ? time[goodTimeToCall(now)] : wrote}</T>
     </View>
   );
   if (!call) return lines;

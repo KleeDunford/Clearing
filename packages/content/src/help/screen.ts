@@ -56,13 +56,13 @@ export const helpScreen = {
   },
   /** Beside a line that has hours. */
   closed: (when: string) => `Closed now. Opens ${when}.`,
-  /** "Monday at 10 am". After midnight "today" and "tomorrow" are two days at once, so it says neither. */
-  opens: (day: string, hour: string, local: boolean) =>
-    `${day} at ${hour}${local ? ", your time" : ""}`,
+  /** "today at 10 am", and "Monday at 10 am" for any other day. */
+  opens: (day: string | null, hour: string, local: boolean) =>
+    `${day ?? "today"} at ${hour}${local ? ", your time" : ""}`,
   /** Somebody whose name they wrote down in a lesson, first under "Someone you know". */
   someone: {
     title: "Someone you know",
-    /** A supporter's own person, on "Someone for you to talk to". */
+    /** The one they can talk to, from the last lesson for somebody who helps. In both parts. */
     call: {
       today: "Today could be a good day to call.",
       tonight: "Tonight could be a good night to call.",

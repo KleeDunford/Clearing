@@ -1,4 +1,4 @@
-import { goodTimeToCall, opensNext, someoneToHelp } from ".";
+import { goodTimeToCall, opensNext, opensToday, someoneToHelp } from ".";
 import { emptyData } from "../data";
 import type { CourseProgress } from "../types";
 
@@ -21,6 +21,17 @@ test("it is open from ten in the morning until ten at night", () => {
   expect(next("2027-01-12T03:00:00Z")).toBe("2027-01-12T15:00:00.000Z");
   // Friday night waits for Monday.
   expect(next("2027-01-16T04:00:00Z")).toBe("2027-01-18T15:00:00.000Z");
+});
+
+test("it opens today on the morning of the same day, and on no other", () => {
+  const at = (local: string) => new Date(local).getTime();
+  const opens = at("2027-01-12T10:00:00");
+  expect(opensToday(opens, at("2027-01-12T08:10:00"))).toBe(true);
+  expect(opensToday(opens, at("2027-01-11T23:10:00"))).toBe(false);
+  // Before they have slept it could be either day.
+  expect(opensToday(opens, at("2027-01-12T01:10:00"))).toBe(false);
+  // Far west of New York one opens at three in the morning. That is tomorrow for everybody.
+  expect(opensToday(at("2027-01-12T03:00:00"), at("2027-01-11T20:00:00"))).toBe(false);
 });
 
 test("summer time moves it by an hour, on the days the clocks change too", () => {

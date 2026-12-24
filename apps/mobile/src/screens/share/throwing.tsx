@@ -16,7 +16,7 @@ import { useTheirWords } from "./words";
  */
 export function ThrowingScreen() {
   const words = useTheirWords().throwing;
-  const { whose, look, hour, mend } = words;
+  const { whose, over, spoiled, hour, mend } = words;
   const name = someoneForMe(useData());
   const { spot } = useDrawing();
   const [picked, setPicked] = useState<Whose | null>(null);
@@ -36,30 +36,33 @@ export function ThrowingScreen() {
           />
           {/* Here before its words are, or a screen reader won't notice them arrive. */}
           <View ref={shown} accessibilityLiveRegion="polite" style={styles.answer}>
-            {answer?.reply ? <T>{answer.reply}</T> : null}
-            {answer && !answer.reply ? (
+            {answer ? <T>{answer.reply}</T> : null}
+            {answer?.ask ? (
               <>
-                <T as="strong">{look.title}</T>
-                <T>{look.body}</T>
                 <View role="list">
-                  <Quote over={look.over}>{look.ask}</Quote>
+                  <Quote over={over}>{answer.ask}</Quote>
                 </View>
-                <T tone="inkSoft">{look.spoiled}</T>
+                <T tone="inkSoft">{spoiled}</T>
               </>
             ) : null}
           </View>
         </Section>
-        <Section title={hour.title}>
-          <Items
-            block={{
-              type: "items",
-              items: [hour.own, name ? hour.person(name) : hour.call, hour.out],
-            }}
-          />
-        </Section>
-        <More label={mend.title}>
-          <Items block={{ type: "items", numbered: true, items: mend.steps }} />
-        </More>
+        {/* Their own bag needs nothing in its place, and there is nothing to mend. */}
+        {picked === "mine" ? null : (
+          <Section title={hour.title}>
+            <Items
+              block={{
+                type: "items",
+                items: [hour.own, name ? hour.person(name) : hour.call, hour.out],
+              }}
+            />
+          </Section>
+        )}
+        {picked === "mine" ? null : (
+          <More label={mend.title}>
+            <Items block={{ type: "items", numbered: true, items: mend.steps }} />
+          </More>
+        )}
       </Sections>
     </Screen>
   );

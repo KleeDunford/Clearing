@@ -12,6 +12,9 @@ export type HelpPage = Omit<HelpSection, "id" | "short">;
 /** These two are on the first screen itself, always open. */
 type OpenId = "danger" | "hardTime";
 export type PageId = Exclude<HelpSectionId, OpenId> | "animals" | "elsewhere";
+/** After a fight. For somebody who may have left since, the number for the other town is one more. */
+const hurtFor = (elsewhere: boolean): HelpPage =>
+  elsewhere ? { ...help.hurt, onward: "far" } : help.hurt;
 
 export interface HelpLine {
   id: PageId | "letter";
@@ -69,7 +72,9 @@ export function pagesFor(audience: Audience, together = false): HelpPages {
         ? animals
         : id === "elsewhere"
           ? help.outsideUS
-          : all.find((s) => s.id === id && !isOpen(s.id)),
+          : id === "hurt"
+            ? hurtFor(supporter && !together)
+            : all.find((s) => s.id === id && !isOpen(s.id)),
   };
 }
 

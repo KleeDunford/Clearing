@@ -787,15 +787,19 @@ const DAYS: Written<CourseDay>[] = [
         blocks: [
           {
             type: "text" as const,
-            text: "Sharing the home is harder than visiting it. Agree on one place that stays clear for both of you: the bed, the table, or the way to the door.",
-          },
-          {
-            type: "text" as const,
-            text: "Agree on one box or chair for what lands there again. Then you can move it there yourself and say so, and nobody has to ask each time.",
-          },
-          {
-            type: "text" as const,
             text: "Your own shelf, desk and side of the bed are yours to decide about.",
+          },
+          {
+            type: "text" as const,
+            text: "Agree on one place that stays clear for both of you: the bed, the table, or the way to the door. And on one box or chair for what lands there again. Then you can move it there yourself, and nobody has to ask each time.",
+          },
+          {
+            type: "write" as const,
+            id: "agreed",
+            label: ask.agreed.label,
+            help: "It stays on your page, week after week.",
+            placeholder: "the window end of the table stays clear",
+            savesTo: "visit" as const,
           },
         ],
         button: "Continue",

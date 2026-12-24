@@ -8,12 +8,18 @@ import { OWN } from "@clearing/core/share";
 import type { VisitPage, VisitPart } from "@clearing/core/share";
 import { either, read } from "./either";
 import type { Written } from "./either";
+import { ASK_AGAIN } from "./home";
 
 export interface Choice {
   value: string;
   label: string;
   /** What to say for it. Shown in the lesson when it is picked, and on the page. */
   say?: string;
+  /**
+   * For an offer about fire or the way out: what to say to a no. Those are asked again (./home), and
+   * for anything else a no is the end of it.
+   */
+  ifNo?: string;
   /** For an offer: it is about the house. Then nothing on the page may say to leave the house out. */
   house?: true;
   /** For something they won't do: "Instead of arguing over things". */
@@ -26,6 +32,7 @@ export const OFFERS: Written<Choice[]> = [
     value: "stove",
     label: "Clear the stove together",
     say: "Can we move the papers off the stove? You tell me where they go.",
+    ifNo: ASK_AGAIN.stove,
     house: true,
   },
   {
@@ -35,6 +42,7 @@ export const OFFERS: Written<Choice[]> = [
       "I’d sleep better if you could get to the door in the dark. Can we clear that part together?",
       "I’d sleep better if we could both get to the door in the dark. Can we clear that part together?",
     ),
+    ifNo: ASK_AGAIN.exits,
     house: true,
   },
   {
@@ -44,6 +52,7 @@ export const OFFERS: Written<Choice[]> = [
       "Can I check your smoke alarm while I’m here?",
       "Can we test the smoke alarms? You press, and I’ll listen in the bedroom.",
     ),
+    ifNo: ASK_AGAIN.alarms,
     house: true,
   },
   {
@@ -112,6 +121,8 @@ export const PUT_DOWN: Written<Choice[]> = [
   { value: OWN, label: "Something else" },
   { value: "none", label: "None of these" },
 ];
+/** To a no, unless it is about something dangerous. */
+const LEAVE_IT = "OK. The offer’s still there if you ever want it.";
 /** In its place when the offer is about the house: the two would cancel each other out. */
 const ONE_THING = "One thing about the house, and then we’re done with it.";
 
@@ -130,6 +141,8 @@ export function visitLines({ offer, offerOwn, putDown, putDownOwn }: VisitPage, 
     /** What they'll offer, by name or in their own words. */
     offer: own ? offerOwn : (chosen?.label ?? ""),
     sayOffer: own ? undefined : chosen?.say,
+    /** And what to say to a no. */
+    sayNo: chosen?.ifNo ?? LEAVE_IT,
     /** What they won't do. "None of these" is nothing. */
     putDown: putDown === OWN ? putDownOwn : down?.say ? down.label : "",
     insteadOf: down?.instead ?? "",
@@ -166,12 +179,12 @@ export const visitWords = {
     forMe: "Something for me",
     glad: "What I’m glad to do",
     cant: "What I can’t do",
+    agreed: "What we agreed",
   },
   say: {
     title: "A line or two to say",
     /** First and last. The one for their offer goes between. */
     hello: either("It’s good to see you. How’s your week been?", "Hi. How was your day?"),
-    no: "OK. The offer’s still there if you ever want it.",
     voices: "Let’s leave it for today. I’m going for a walk.",
     whenYouWalkIn: either("When you walk in", "When you come home"),
     offer: "To make the offer",
@@ -180,11 +193,15 @@ export const visitWords = {
     putDown: (what: string) => `Instead of ${what}`,
   },
   change: "Change my page",
+  /** Its time is over, or they say so. It begins with everything on the one before. */
+  anew: "Start a new page",
   /** When there is nothing on it about the next one. */
   make: either("Plan the next visit", "Plan this week"),
   /** The questions. Everything can be left empty. */
   ask: {
     lede: "Skip anything you like.",
+    /** On a new page that begins with the one before. */
+    again: "This is what you had. Change anything you like.",
     when: "When are you going?",
     /** The days close by come as pills. Any other is on a calendar. */
     days: { today: "Today", tomorrow: "Tomorrow", other: "Another day" },
@@ -221,6 +238,11 @@ export const visitWords = {
         "Such as pay for more shelves, give up my desk",
       ),
     },
+    /** Only for a home they share. The lesson asks it in the same words. */
+    agreed: {
+      label: "What we agreed",
+      placeholder: "Such as the window end of the table stays clear",
+    },
     done: "Save",
     /** In a browser, which may forget it between two visits. */
     browser:
@@ -245,8 +267,8 @@ export const visitWords = {
     save: "Save",
     needs: "Write a few words, or skip this.",
     skip: "Nothing to add",
-    /** The same plan: with another day on it, or for the week that starts now. */
-    notYet: either("It didn’t happen. Pick another day", "Keep the same page for another week"),
+    /** The same plan, with another day on it. A week can't not happen. */
+    notYet: either("It didn’t happen. Pick another day", undefined),
     /** Said once it is kept. */
     saved: "It’s on your page.",
     /** The lines from the ones before. */

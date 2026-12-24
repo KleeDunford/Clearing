@@ -17,25 +17,32 @@ import {
 } from "@clearing/core";
 import type { Profile } from "@clearing/core";
 import {
-  finishVisit,
   hasPlan,
+  hideNames,
+  hidingWasOffered,
   livesTogether,
+  offersHiding,
+  sayHowVisitWent,
   sayLiveTogether,
   supporterPlan,
   visitPage,
+  weekFrom,
 } from "@clearing/core/share";
 import type { LiveTogether, SupporterLead, SupporterRow } from "@clearing/core/share";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
+import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Card, Columns, LinkRow, Screen, Section, T, Written } from "@/components";
 import { Spot } from "@/components/art";
 import { Enter } from "@/components/motion";
-import { useData, useNow } from "@/data";
+import { commit, store, useData, useNow } from "@/data";
 import { ownDrawing } from "@/screens/learn/lessons";
 import { useTheirWords } from "@/screens/share/words";
+import { now as clock } from "@/services/clock";
 import { gap, space, useDrawing, useRoom } from "@/theme";
+import { AcrossRow } from "./across-row";
 import { useAnswers } from "./answers";
 import type { Answer, OnAnswer } from "./answers";
 import { Greeting } from "./greeting";
@@ -73,12 +80,14 @@ export function SupporterToday() {
           <View style={styles.lead}>
             {said("main")}
             <Lead lead={lead} onAnswer={answerIn("main")} />
+            {said("rows")}
+            {offersHiding(data, now) ? <Hiding onAnswer={answerIn("rows")} /> : null}
           </View>
           <Section title={words.moreTitle}>
             <View role="list">
               {rows.map((row, i) => (
                 <Ruled key={row.kind} first={!i}>
-                  <Row row={row} />
+                  {row.kind === "own" ? <AcrossRow to="own" /> : <Row row={row} />}
                 </Ruled>
               ))}
             </View>
@@ -87,6 +96,32 @@ export function SupporterToday() {
         <Links tools={false} />
       </View>
     </Screen>
+  );
+}
+
+/** One line under the card, on the day they said they live together, and on no other. */
+function Hiding({ onAnswer }: { onAnswer: OnAnswer }) {
+  const { ask, button, said } = useTheirWords().today.hiding;
+  useEffect(() => void commit(hidingWasOffered(store.getData(), clock())), []);
+  return (
+    <View style={styles.hiding}>
+      <T as="small" tone="inkSoft">
+        {ask}
+      </T>
+      <Button
+        kind="quiet"
+        label={button}
+        onPress={() =>
+          onAnswer({
+            label: button,
+            said,
+            rule: (data, now) => hideNames(data, true, now),
+            undo: (data, now) => hideNames(data, false, now),
+          })
+        }
+        style={styles.hide}
+      />
+    </View>
   );
 }
 
@@ -170,6 +205,16 @@ function Lead({ lead, onAnswer }: { lead: SupporterLead<Day>; onAnswer: OnAnswer
           </View>
         </Main>
       );
+    case "newPage":
+      return (
+        <Main
+          title={quiet ? theirs.today.quiet.visit : visit.title}
+          detail={quiet ? undefined : visit.ask}
+          art={theirs.art.visit}
+        >
+          <Button label={visit.anew} onPress={go("/share/visit?new=1")} />
+        </Main>
+      );
     case "lookBack":
       return (
         <Main title={lookBack.title} detail={lookBack.detail} art="lamp">
@@ -222,14 +267,14 @@ const saidSo = (key: LiveTogether, label: string, { today }: SupporterWords): An
   undo: (data, now) => sayLiveTogether(data, undefined, now),
 });
 
-/** "Nothing to add": the plan goes, and can come back while they are still on Today. */
+/** "Nothing to add": it isn't asked again. It can be, while they are still on Today. */
 const putAway = (
   { answers, pastVisits }: Profile,
   { skip, skipped }: SupporterWords["today"]["after"],
 ): Answer => ({
   label: skip,
   said: skipped,
-  rule: (data, now) => [...finishVisit(data, "", now), ...dropDraft(data, "words:visit:after")],
+  rule: (data, now) => [...sayHowVisitWent(data, "", now), ...dropDraft(data, "words:visit:after")],
   undo: (data, now) => [patchMain(data, "profile", { answers, pastVisits }, now)],
 });
 
@@ -272,22 +317,26 @@ function Main({
 }
 
 /** What a row says, and where it goes. The drawing is the one its own page has. */
-function Row({ row }: { row: SupporterRow<Day> }) {
+function Row({ row }: { row: Exclude<SupporterRow<Day>, { kind: "own" }> }) {
   const router = useRouter();
   const quiet = useQuiet();
   const theirs = useTheirWords();
   const dayFor = useDay();
-  const page = visitPage(useData());
+  const data = useData();
+  const page = visitPage(data);
   const { today } = theirs;
   const line = (() => {
     switch (row.kind) {
       case "visit": {
         const { visit } = today;
         const planned = hasPlan(page);
+        const been = row.stage === "after" || row.stage === "over";
+        const from = been && weekFrom(data);
+        const day = from ? theirs.visit.from(formatDate(from)) : dayOf(row, page.part, theirs);
         return {
-          title: row.stage === "after" ? visit.been : visit.title,
+          title: been ? visit.been : visit.title,
           own: page.together || undefined,
-          detail: dayOf(row, page.part, theirs) ?? (page.together ? undefined : visit.detail),
+          detail: day ?? (page.together ? undefined : visit.detail),
           spot: theirs.art.visit,
           to: planned ? "/share/visit" : "/share/visit?write=1",
         };
@@ -336,6 +385,8 @@ const styles = StyleSheet.create({
   buttons: { gap: space.xs },
   // It brings air of its own.
   skip: { marginBottom: -10 },
+  hiding: { alignItems: "flex-start" },
+  hide: { paddingHorizontal: 0 },
   pair: { flexDirection: "row", gap: space.s },
   half: { flex: 1, paddingHorizontal: space.s },
 });

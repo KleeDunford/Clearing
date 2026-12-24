@@ -3,6 +3,7 @@ import type { HelpResource } from "@clearing/content/help";
 import type { Ms } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { T } from "@/components";
+import { useNow } from "@/data";
 import { space } from "@/theme";
 import { Actions } from "./actions";
 import { whenItOpens } from "./hours";
@@ -20,13 +21,16 @@ export function Resource({
   opens?: Ms | null;
 }) {
   const { name, what, note, hours, actions } = resource;
+  const now = useNow();
   return (
     <View style={styles.resource}>
       <View style={styles.words}>
         <T as="strong" accessibilityRole="header" level={level}>
           {name}
         </T>
-        {opens === null ? null : <T as="label">{helpScreen.closed(whenItOpens(opens, hours))}</T>}
+        {opens === null ? null : (
+          <T as="label">{helpScreen.closed(whenItOpens(opens, hours, now))}</T>
+        )}
         <T>{what}</T>
         {note ? (
           <T as="small" tone="inkSoft">

@@ -5,10 +5,10 @@ import { letterWords } from "@clearing/content/safety";
 import { dayPartFor, journalDateFor, lastLetter, safetyOf } from "@clearing/core";
 import type { Data, Ms } from "@clearing/core";
 import { CLEARED_MESSAGES, SHARE_TEMPLATES } from "@clearing/content/share";
-import { wordsFor } from "@clearing/content/supporter";
+import { CLEARING_ADDRESS, wordsFor } from "@clearing/content/supporter";
 
 export const OWN = "own";
-/** The one that tells the other person about Clearing. */
+/** The one that tells the other person about Clearing. There is none while they couldn't get it. */
 export const SHOWING = "showing";
 
 /** The supporter's messages have no ids of their own, so they go by group and place. */
@@ -19,7 +19,8 @@ export function startingWords(say: unknown, data: Data, now: Ms): string | null 
   if (typeof say !== "string") return null;
   if (say === OWN) return "";
   const theirs = wordsFor(livesTogether(data));
-  if (say === SHOWING) return theirs.showing.message;
+  if (say === SHOWING)
+    return CLEARING_ADDRESS ? theirs.showing.app.message(CLEARING_ADDRESS) : null;
   if (say === "hand") return HAND_MESSAGE;
   if (say === "letter" || say === "letterCompany") {
     const letter = lastLetter(data) ?? { from: "landlord", day: null };

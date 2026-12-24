@@ -1,9 +1,9 @@
 import { today as words } from "@clearing/content/today";
 import { settingsOf } from "@clearing/core";
-import { hasOtherPart } from "@clearing/core/share";
+import { hasOtherPart, ownIsDue, theirPageIsDue } from "@clearing/core/share";
 import { StyleSheet, View } from "react-native";
 import { Button } from "@/components";
-import { useData } from "@/data";
+import { useData, useNow } from "@/data";
 import { useTheirWords } from "@/screens/share/words";
 import { useOpen } from "@/screens/tools/use-open";
 import { space, useTheme } from "@/theme";
@@ -14,14 +14,17 @@ export { HelpCorner } from "@/components";
 /**
  * The foot of the page: everything else there is. `tools` is for the person's own practice. The way
  * across to the part for helping somebody is here for whoever has been in it. Whoever helps has
- * the way to their own part from the first day. While details are hidden it is only in Settings.
+ * the way to their own part from the first day. While details are hidden it is only in Settings, and
+ * while the other part has something for today a row leads there (./across-row).
  */
 export function Links({ tools = true }: { tools?: boolean }) {
   const open = useOpen();
   const { color } = useTheme();
   const data = useData();
   const { across } = useTheirWords().today;
-  const way = tools ? hasOtherPart(data) && across.helping : across.own;
+  const now = useNow();
+  const due = tools ? theirPageIsDue(data, now) : ownIsDue(data, now);
+  const way = !due && (tools ? hasOtherPart(data) && across.helping : across.own);
   return (
     <View style={[styles.links, { borderTopColor: color.line }]}>
       {tools ? (

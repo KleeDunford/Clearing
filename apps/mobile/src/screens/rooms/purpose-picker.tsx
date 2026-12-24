@@ -18,6 +18,8 @@ export function PurposePicker({
       label={title}
       ideas={roomWords.kinds[kind].purposes}
       own={{ label, placeholder, maxLength: 160 }}
+      // Nobody knows what a room with a name of its own is for.
+      ownFirst={kind === "other"}
       value={value}
       onChange={onChange}
     />

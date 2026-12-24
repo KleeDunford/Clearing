@@ -1,5 +1,5 @@
 import { help, helpScreen } from "@clearing/content/help";
-import { patchMain } from "@clearing/core";
+import { patchMain, put } from "@clearing/core";
 import { store } from "@/data";
 import { router } from "expo-router";
 import { act, fireEvent, renderRouter, screen } from "expo-router/testing-library";
@@ -33,6 +33,33 @@ it.each(help.sections.slice(2).map((s) => [s.id, s.title, s.resources.map((r) =>
     for (const name of names as string[]) expect(screen.getByText(name)).toBeTruthy();
   },
 );
+
+it("has 911 beside the number for whoever was hurt or frightened, and a word first", async () => {
+  await renderRouter({ help: HelpScreen }, { initialUrl: "/help?need=hurt" });
+  const { title, intro, resources } = help.hurt;
+  expect(screen.getByRole("header", { name: title })).toBeTruthy();
+  expect(screen.getByText(intro!)).toBeTruthy();
+  expect(resources.length).toBeGreaterThan(1);
+  for (const { name } of resources) expect(screen.getByText(name)).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Call 9 1 1" })).toBeTruthy();
+});
+
+it.each(["me", "supporter"] as const)("names who they can talk to: %s", async (audience) => {
+  const at = { createdAt: 1, updatedAt: 1 };
+  await store.commit([
+    patchMain(store.getData(), "profile", { audience }, 1),
+    put("course", {
+      ...at,
+      id: "supporter-4",
+      cardIndex: 0,
+      furthest: 0,
+      answers: { myPerson: "Ana" },
+      completedAt: null,
+    }),
+  ]);
+  await renderRouter({ help: HelpScreen }, { initialUrl: "/help?need=talk" });
+  expect(screen.getByText(/Ana/)).toBeTruthy();
+});
 
 it("calls the police in their town, once a supporter has written the number down", async () => {
   const { notThere, town } = helpScreen;

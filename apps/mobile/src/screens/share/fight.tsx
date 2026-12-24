@@ -1,5 +1,5 @@
 import { dayPartFor, lineFor } from "@clearing/core";
-import { lookedAt, someoneForMe } from "@clearing/core/share";
+import { lookedAt, someoneForMe, visitStage } from "@clearing/core/share";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
@@ -25,7 +25,10 @@ export function FightScreen() {
   const name = someoneForMe(data);
   const { fight: words, today: rows, art } = useTheirWords();
   const { send, nextTime, mend, you } = words;
-  const person = dayPartFor(useNow()) === "night" ? you.personLate : you.person;
+  const moment = useNow();
+  const person = dayPartFor(moment) === "night" ? you.personLate : you.person;
+  const over = ["after", "over"].includes(visitStage(data, moment));
+  const hurt = () => router.push({ pathname: "/help", params: { need: "hurt" } });
   useEffect(() => {
     const changes = lookedAt(store.getData(), "fight", now());
     if (changes.length) void commit(changes);
@@ -53,7 +56,7 @@ export function FightScreen() {
                   onPress={() => router.push({ pathname: "/help", params: { need: "talk" } })}
                 />
               ) : null}
-              <Line icon="life-buoy" {...you.hurt} onPress={() => router.push("/help")} />
+              <Line icon="life-buoy" {...you.hurt} onPress={hurt} />
             </Lines>
           </Section>
         </Sections>
@@ -68,7 +71,7 @@ export function FightScreen() {
             <Line spot={art.room} {...rows.room} onPress={() => router.push("/share/room")} />
             <Line
               spot={art.visit}
-              title={rows.visit.title}
+              title={over ? rows.visit.been : rows.visit.title}
               detail={rows.visit.detail}
               onPress={() => router.push("/share/visit")}
             />

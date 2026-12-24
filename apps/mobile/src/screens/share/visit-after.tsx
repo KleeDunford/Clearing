@@ -1,14 +1,17 @@
-import { finishVisit } from "@clearing/core/share";
+import { goesOn, sayHowVisitWent } from "@clearing/core/share";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Button, Field, LeftHere, Line, Lines, say, Screen } from "@/components";
 import { Spot } from "@/components/art";
-import { store, useDraft } from "@/data";
+import { store, useData, useDraft, useNow } from "@/data";
 import { now } from "@/services/clock";
 import { gap, space, useDrawing } from "@/theme";
 import { useTheirWords } from "./words";
 
-/** After a visit or a week: one line for the next one, or nothing. Either way the plan is put away. */
+/**
+ * After a visit or a week, or in the middle of one: a line for the next one, or nothing. The line is
+ * added to their page, and everything else on it stays.
+ */
 export function AfterVisit({
   onBack,
   onKept,
@@ -24,7 +27,9 @@ export function AfterVisit({
   const words = visit.after;
   const { spot } = useDrawing();
   const [note, setNote, draft] = useDraft("visit:after", "");
-  const finish = (text: string) => draft.save(finishVisit(store.getData(), text, now()));
+  // In the middle of a week there is nothing to be done with: back is enough.
+  const stays = goesOn(useData(), useNow());
+  const finish = (text: string) => draft.save(sayHowVisitWent(store.getData(), text, now()));
   const keep = () => {
     void finish(note);
     say(words.saved);
@@ -32,7 +37,8 @@ export function AfterVisit({
   };
   const skip = () => {
     void finish("");
-    if (router.canGoBack()) router.back();
+    if (onBack) onBack();
+    else if (router.canGoBack()) router.back();
     else router.replace("/");
   };
   return (
@@ -48,8 +54,10 @@ export function AfterVisit({
       />
       <View style={styles.buttons}>
         <Button label={words.save} needs={!note.trim() && words.needs} onPress={keep} />
-        <Button kind="secondary" label={words.skip} onPress={skip} />
-        <Button kind="quiet" label={words.notYet} onPress={onNotYet} />
+        {stays ? null : <Button kind="secondary" label={words.skip} onPress={skip} />}
+        {stays || !words.notYet ? null : (
+          <Button kind="quiet" label={words.notYet} onPress={onNotYet} />
+        )}
       </View>
       <View style={styles.fight}>
         <Lines>

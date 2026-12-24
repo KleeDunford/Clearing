@@ -51,6 +51,6 @@ export const fightWords = {
     person: (name: string) => `You wrote down “${name}”. Tonight could be a good night to call.`,
     /** Too late in the evening to call anybody. */
     personLate: (name: string) => `You wrote down “${name}”. Tomorrow could be a good day to call.`,
-    hurt: { title: "If someone was hurt or frightened", detail: "Help, day or night" },
+    hurt: { title: "If someone was hurt or frightened", detail: "Who to call, day or night" },
   },
 };

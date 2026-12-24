@@ -155,7 +155,7 @@ const kinds: Record<RoomKind, Kind> = {
     name: "Another room",
     purposes: [
       "Walk in and use it",
-      "Give a guest a place to sleep",
+      "Find what I need in there",
       "Have a place to do something I love",
     ],
     steps: [

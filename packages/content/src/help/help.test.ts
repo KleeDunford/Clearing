@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { help, helpFor, openFirst } from "./index";
 import type { HelpResource } from "./index";
 
-const every = [...help.sections, ...helpFor("supporter"), ...helpFor("supporter", true)];
+const every = [...help.sections, ...helpFor("supporter"), ...helpFor("supporter", true), help.hurt];
 const resources: HelpResource[] = [
   ...every.flatMap((s) => [...s.resources, ...(s.parts ?? []).flatMap((p) => p.resources ?? [])]),
   ...help.outsideUS.resources,
@@ -67,6 +67,13 @@ test("for someone who lives there it is their home too, and nothing is about ano
   );
   expect(text).not.toMatch(/their (home|town|ZIP)|where they (live|sleep)/);
   expect(text).toMatch(/Is our home safe/);
+});
+
+test("whoever was hurt or frightened gets the number for that, with 911 beside it", () => {
+  expect(help.hurt.resources.map((r) => r.id)).toEqual(["911", "hotline"]);
+  // It is behind one line, and doesn't make either list longer.
+  for (const sections of [help.sections, helpFor("supporter")])
+    expect(sections.map((s) => s.id)).not.toContain("hurt");
 });
 
 test("what is open now stands first, and a closed line says when it opens", () => {

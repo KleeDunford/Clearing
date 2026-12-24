@@ -123,6 +123,17 @@ test("messages that get sent hold no numbers, links, blanks to fill, or words fr
   expect(sent.filter((s) => never.test(s))).toEqual([]);
 });
 
+test("until somebody else can get Clearing, nobody is told to look for it", () => {
+  const { app, ...showing } = supporter.showingWords;
+  expect(supporter.CLEARING_ADDRESS).toBe("");
+  expect(supporter.supporterToday.showing.title).toBe(showing.title);
+  expect(app.message("the address")).toContain("the address");
+  // The page the other person reads names no app, and says nothing about them or whoever shows it.
+  expect(
+    words(showing.page).filter((s) => /clearing|\bapp\b|\b(I|my|we|our|notes?)\b/i.test(s)),
+  ).toEqual([]);
+});
+
 test("reminders give nothing away on a lock screen, and fit on one", () => {
   const { evening, daytime, actions } = settings.notifications;
   const lines = [...evening, ...daytime, ...Object.values(actions)];
@@ -164,6 +175,7 @@ test("and says what is kept for someone who is here for another person", () => {
   const kept = settings.privacy.sections[0]?.supporter?.items?.join("\n") ?? "";
   for (const text of [
     "when you’re going",
+    "what you agreed",
     "what you wrote afterwards",
     "numbers you saved",
     "day",
@@ -196,6 +208,21 @@ describe("the page for a visit, or a week", () => {
       expect(visitLines(base, together).sayPutDown).toMatch(leaveItOut);
     },
   );
+
+  test("a no is the end of it, except about fire and the way out: that is asked again", () => {
+    for (const together of READINGS) {
+      const { moments, homeItems } = supporter.wordsFor(together);
+      const goodbye = moments.find(({ id }) => id === "no")!.pairs[0]!.say;
+      const safety = words(homeItems).join(" ");
+      for (const { value } of choicesFor(supporter.OFFERS, together)) {
+        const { sayNo } = visitLines({ ...base, offer: value }, together);
+        const danger = ["stove", "path", "alarms"].includes(value);
+        expect({ value, end: sayNo === goodbye }).toEqual({ value, end: !danger });
+        // The words are the ones of the safety list, where it has them.
+        if (value === "stove" || value === "path") expect(safety).toContain(sayNo);
+      }
+    }
+  });
 
   test("both readings have the same choices, so an answer can be read in either", () => {
     for (const list of [supporter.OFFERS, supporter.PUT_DOWN]) {

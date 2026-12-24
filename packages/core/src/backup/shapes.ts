@@ -274,7 +274,9 @@ const SHAPES: { [C in Checked]: Check } = {
         skipped: true,
       }),
     ),
-    pastVisits: optional(list(shape<PastVisit>({ on: day, together: text, note: text }))),
+    pastVisits: optional(
+      list(shape<PastVisit>({ on: day, together: text, note: text, wroteOn: optional(day) })),
+    ),
     theirTown: optional(shape({ police: text, fire: text })),
     lookedAt: optional(map(word({ fight: true, visit: true }), day)),
   }),
@@ -297,6 +299,7 @@ const SHAPES: { [C in Checked]: Check } = {
       map(ref, shape<OnToday>({ days: between(0, 1_000_000), last: day, back: optional(day) })),
     ),
     reminderOffered: optional(day),
+    hidingOffered: optional(day),
     lessAskAgain: optional(
       map(word<LessKind>({ fewerReminders: true, shorterLookBack: true, nextHabit: true }), day),
     ),

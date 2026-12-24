@@ -4,7 +4,7 @@
  *
  * The rule for summer time is written out, because not every phone knows the time in other places.
  */
-import { DAY_MS, HOUR_MS } from "../time";
+import { DAY_CUTOFF_HOUR, DAY_MS, HOUR_MS } from "../time";
 import type { Data, Ms } from "../types";
 
 /** On the clock in New York: `from` 10 `to` 22 is 10 am to 10 pm. `days`: 0 is Sunday. */
@@ -44,6 +44,14 @@ export function opensNext({ days, from, to }: EasternHours, now: Ms): Ms | null 
   }
   return null;
 }
+
+/**
+ * Whether it opens later today. After midnight, before they have slept, "today" is two days at once,
+ * so then it is a weekday like any other.
+ */
+export const opensToday = (opens: Ms, now: Ms): boolean =>
+  new Date(opens).toDateString() === new Date(now).toDateString() &&
+  new Date(now).getHours() >= DAY_CUTOFF_HOUR;
 
 /** Who came to mind in the lesson about support, in their words: somebody who could give a hand. */
 export function someoneToHelp(data: Data): string {

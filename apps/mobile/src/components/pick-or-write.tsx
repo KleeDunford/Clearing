@@ -15,6 +15,7 @@ export function PickOrWrite({
   label,
   ideas,
   own,
+  ownFirst,
   value,
   onChange,
 }: {
@@ -23,6 +24,8 @@ export function PickOrWrite({
   ideas: readonly string[];
   /** The line to write on. */
   own: Pick<FieldProps, "label" | "placeholder" | "help" | "maxLength">;
+  /** The line stands over the ready-made ones: where those can only be a guess. */
+  ownFirst?: boolean;
   value: string;
   /** `isIdea`: it is one of the ready-made answers, word for word. */
   onChange: (value: string, isIdea: boolean) => void;
@@ -38,15 +41,17 @@ export function PickOrWrite({
     tell(text);
   };
   const all = theirs === null || ideas.includes(theirs) ? ideas : [...ideas, theirs];
+  const line = <Field {...own} multiline value={value} onChangeText={write} />;
   return (
     <>
+      {ownFirst ? line : null}
       <ChoiceList
         label={label}
         options={all.map((text) => ({ value: text, label: text }))}
         value={value}
         onChange={pick}
       />
-      <Field {...own} multiline value={value} onChangeText={write} />
+      {ownFirst ? null : line}
     </>
   );
 }

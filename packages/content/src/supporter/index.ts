@@ -13,7 +13,7 @@ import { fightWords } from "./fight";
 import { HOME_ITEMS, homeWords } from "./home";
 import type { HomeItem } from "./home";
 import { roomWords } from "./room";
-import { showingWords } from "./showing";
+import { CLEARING_ADDRESS, showingWords } from "./showing";
 import { throwingWords } from "./throwing";
 import { visitWords } from "./visit";
 
@@ -56,6 +56,8 @@ export const supporterToday = {
       "One thing to do together, one thing you won’t do, and something for you.",
     ),
     start: "Make my page",
+    /** Its time is over, and this is on the card for the next one. */
+    anew: visitWords.anew,
     open: "Open my page",
     detail: "Your own page",
   },
@@ -65,7 +67,7 @@ export const supporterToday = {
     write: "Write it down",
     skip: visitWords.after.skip,
     /** In its place, with a way back. */
-    skipped: either("That visit is put away.", "That week is put away."),
+    skipped: "Your next page starts with what you had.",
   },
   /** In the evening. */
   lookBack: {
@@ -74,16 +76,35 @@ export const supporterToday = {
     start: "Look back on today",
   },
   fight: { title: fightWords.title, detail: "For you, and a few words to send" },
-  throwing: { title: throwingWords.title, detail: "Whose is it, and what else this hour could be" },
+  throwing: { title: throwingWords.title, detail: throwingWords.row },
   say: { title: "What can I say?", detail: "Words for the hard moments" },
   home: { title: homeWords.title, detail: "What to look at, and what you can do" },
   /** On Learn. The page about room is on Help and after a fight, too. */
-  showing: { title: showingWords.title, detail: "Whether to, and how" },
+  showing: CLEARING_ADDRESS
+    ? { title: showingWords.app.title, detail: showingWords.app.row }
+    : { title: showingWords.title, detail: showingWords.row },
   room: { title: roomWords.title, detail: roomWords.row },
   /** The way across to the other part, at the foot of Today: from here, and from there. */
   across: {
     own: either("I’d like this for myself, too", "Some of it is mine, too"),
     helping: either("I’m helping someone, too", "Someone I live with keeps things too"),
+    /**
+     * One row in the part they are in, when the other one has something for today. It never says
+     * what. The detail stays off while names are hidden.
+     */
+    due: {
+      own: { title: "Something of your own is waiting", detail: "In the part for you" },
+      helping: {
+        title: "Your other page has something for today",
+        detail: "In the part for someone you care about",
+      },
+    },
+  },
+  /** Once, for two who live together. The button is the name of the switch in Settings. */
+  hiding: {
+    ask: "Someone at home may see this screen.",
+    button: "Hide names on Today",
+    said: "Names are hidden now. You can change it in Settings.",
   },
   /** In place of the titles while details are hidden: whoever looks on learns nothing from them. */
   quiet: {

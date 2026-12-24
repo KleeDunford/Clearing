@@ -17,6 +17,7 @@ import { letterWords } from "../safety/letter";
 import { either, read } from "../supporter/either";
 import type { Written } from "../supporter/either";
 import { homeWords } from "../supporter/home";
+import { fightWords } from "../supporter/fight";
 import { roomWords } from "../supporter/room";
 import { CANT_WAIT } from "./cant-wait";
 
@@ -77,7 +78,8 @@ export type HelpSectionId =
   | "therapist"
   | "money"
   | "shopping"
-  | "family";
+  | "family"
+  | "hurt";
 
 /** A part of a page with a heading of its own. */
 export interface HelpPart {
@@ -797,6 +799,18 @@ const cantWait: Written<HelpSection> = {
   onward: "animals",
 };
 
+/**
+ * After a fight: for whoever was hurt or frightened, the words and the number for that, with 911
+ * over them. It is behind that one line, and in neither list: the first card of Help has both.
+ */
+const hurt: HelpSection = {
+  id: "hurt",
+  title: fightWords.you.hurt.title,
+  intro: "If someone is hurt, or could be hurt now, call 911 first.",
+  then: [roomWords.hurt.body],
+  resources: [emergency, domesticViolence],
+};
+
 /** 911.gov: with few exceptions a call can't be passed on to another town. */
 const far: HelpSection = {
   id: "far",
@@ -837,6 +851,7 @@ export const help = {
     "Clearing doesn’t keep a record of what you open here. Calls, texts and websites can still show in your phone’s own history.",
   jumpTitle: "What do you need?",
   sections,
+  hurt,
   outsideUS: {
     title: "Outside the United States",
     intro:
