@@ -24,8 +24,9 @@ export const spokenPile = (pile: SortPile) =>
 export function PileRow({ pile, art }: { pile: SortPile; art: SpotName }) {
   const { width, height } = useRoom();
   const { label, detail } = pileLabels[pile];
-  // On its side, or with large words, the names matter more than the drawings.
-  const drawing = Math.round(Math.min(height < 460 ? 56 : 96, width * 0.24));
+  // On a low screen, or with large words, the three of them matter more than the drawings.
+  const tallest = height < 460 ? 56 : height < 900 ? 84 : 112;
+  const drawing = Math.round(Math.min(tallest, width * 0.215));
   return (
     <>
       <Spot name={art} size={drawing} />

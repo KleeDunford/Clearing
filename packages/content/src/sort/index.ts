@@ -49,8 +49,8 @@ export const wayLabels: Labels<WayOut> = {
   sell: { label: "Sell it", detail: "If it hasn’t sold by that day, you can donate it." },
   return: { label: "Take it back to the store" },
 };
-/** The same seven, after "The let-go pile:". */
-const wayPhrase: Record<WayOut, string> = {
+/** The same seven, after what it is: "The let-go pile: to donate". */
+export const wayPhrase: Record<WayOut, string> = {
   donate: "to donate",
   giveTo: "to give to someone",
   putOut: "to give away for free",
@@ -180,8 +180,8 @@ export const sortWords = {
   /** Up for ten minutes or more, and read from a step away. */
   sorting: {
     title: "Put each thing in a pile",
-    /** Before the first pile, and true in every room: a hall, a path, or a floor with no space. */
-    help: "Use three bags, or a bed or a table, and keep the floor clear to walk on. Start with the easiest thing you can see.",
+    /** Before the first pile, and true everywhere: in a hall, on a path, on a floor with no space. */
+    help: "Use three bags, a bed or a table, not the floor. Start with something easy.",
     /** What the list of the three is called, for whoever can't see it. */
     pilesLabel: "The three piles",
     timeSpoken: soFar,

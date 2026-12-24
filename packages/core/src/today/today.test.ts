@@ -296,7 +296,9 @@ test("what they left half-done is held out by name", () => {
     minutes: 10,
     route: "/sort?again=s",
   });
-  expect(row("2027-01-20T09:00:00", "place")).toBeUndefined();
+  // For three days, and one they put down to go on later for a week. After that they find it.
+  expect(row("2027-01-10T09:00:00", "place")).toBeTruthy();
+  expect(row("2027-01-11T09:00:00", "place")).toBeUndefined();
   // Never on the day they stopped, and not after it was too much or they put the offer away.
   expect(row("2027-01-07T20:00:00", "place")).toBeUndefined();
   for (const leaveAlone of ["tooMuch", "putAway"] as const) {

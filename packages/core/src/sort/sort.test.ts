@@ -491,6 +491,8 @@ test("the first session is two minutes, and the next is ten", () => {
   // Nothing said about how it was: perhaps it was too much, whether or not the time was up.
   expect(next(history(["kitchen", 2, null]))).toEqual([2, "again"]);
   expect(next(history(["kitchen", 2, null, EARLY]))).toEqual([2, "again"]);
+  // It was too much, and "the same again is a good plan" is not the thing to say.
+  expect(next(history(["kitchen", 2, null, { leaveAlone: "tooMuch" }]))).toEqual([2, "easeIn"]);
   expect(next(history(["mixed", 2, null, { firstTry: true }]))).toEqual([2, "first"]);
   // It didn't settle, so nothing gets longer yet.
   expect(next(history(["kitchen", 2, 6]))).toEqual([2, "again"]);

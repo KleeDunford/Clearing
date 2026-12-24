@@ -60,13 +60,13 @@ export function SortingStep(step: StepProps) {
 }
 
 /**
- * "It's too much right now" is on screen the whole time, whatever the phone. On its side the two
- * buttons are next to each other. With large words on a small phone, the other one gives way and
- * comes after the page.
+ * "It's too much right now" is on screen the whole time, whatever the phone. On a wide and low
+ * screen (a phone on its side, a laptop) the two buttons are next to each other. With large words on
+ * a small phone, the other one gives way and comes after the page.
  */
 function useButtons() {
   const { width, height } = useRoom();
-  const beside = height < 460 && width >= 560;
+  const beside = height < 900 && width >= 560;
   return { beside, apart: height < 520 && !beside };
 }
 

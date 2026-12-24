@@ -29,8 +29,11 @@ export interface PlaceLeft {
   open: boolean;
 }
 
-/** After this the spot is on the sort page, where it can wait as long as it likes. A guess (P11). */
-const LEFT_FOR_DAYS = 7;
+/**
+ * After this the spot is on the sort page, where it can wait as long as it likes. One they put down
+ * in the middle, to go on later, stays longer than one they stopped for the day. Guesses (P11).
+ */
+const LEFT_FOR_DAYS = { open: 7, stopped: 3 };
 
 /**
  * The one Today can offer: the latest, from the day after they stopped there. One they put down in
@@ -41,7 +44,10 @@ export function placeLeft(data: Data, now: Ms): PlaceLeft | null {
   const today = journalDateFor(now);
   const place = startedPlaces(data, undefined, now).find((p) => {
     const days = daysBetween(p.lastOn, today);
-    return !p.leaveAlone && days <= LEFT_FOR_DAYS && (days > 0 || p.sortId === null);
+    if (p.leaveAlone) return false;
+    return p.sortId === null
+      ? days <= LEFT_FOR_DAYS.open
+      : days > 0 && days <= LEFT_FOR_DAYS.stopped;
   });
   if (!place || (restsFromSorting(data, today) && !place.running)) return null;
   const { sortId, area, roomId, minutes, running, route } = place;

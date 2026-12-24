@@ -13,7 +13,7 @@ import type {
   WayOut,
 } from "@clearing/core";
 import { learnWords } from "../learn";
-import { pileWords, placeName, startedWords } from "../sort";
+import { pileWords, placeName, startedWords, wayPhrase } from "../sort";
 
 type Lines = [string, ...string[]];
 interface ActionWords {
@@ -35,6 +35,7 @@ interface About {
   shows?: string;
 }
 
+/** For a pile nobody named. */
 const wayOut: Record<WayOut, string> = {
   donate: "It was going to be donated.",
   giveTo: "It was going to someone else.",
@@ -209,7 +210,7 @@ export const today = {
           : (action.what ?? (action.item && pileWords.some(action.item)));
         return {
           title: box ? "Has your Maybe box left?" : "Has your let-go pile left?",
-          detail: `${which ? `${which}. ` : ""}${wayOut[action.way]}`,
+          detail: which ? `${which}, ${wayPhrase[action.way]}.` : wayOut[action.way],
           button: today.letGo.left,
         };
       }
