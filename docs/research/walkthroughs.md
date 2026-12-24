@@ -122,3 +122,5 @@ Then the tester went through all 54 once more in the joined app, and every one w
 2. **"Today is the last day" for a return could be folded away** under a lesson. It is always in sight now.
 3. **A thing taken off the look-back stayed bought.** Now it is asked about again, like a thing that was to leave.
 4. **The helper's page said nothing of their own letter** after "They're coming back". Now it does.
+
+Small things that are left: on a phone 320 wide with large text, the second answer on Today's card can start under the tab bar when a note stands over it. The one-page look-back can't say that an ordered thing has come. "How did it go?" after an inspection can be skipped, and not put off for a day. The end of a sort has no sound in the phone apps.
