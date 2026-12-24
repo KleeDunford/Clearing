@@ -36,6 +36,7 @@ import {
   FLOWERS,
   MOST_HERE,
   NOT_FOR_DINNER,
+  NOTE_DAYS,
   PARTS,
   PRICES,
   SELF_SOWN_REST_DAYS,
@@ -51,6 +52,7 @@ export {
   BIRD_DAYS,
   BLOOM_DAYS,
   FLOWERS,
+  NOTE_DAYS,
   PARTS,
   PRICES,
   THINGS,
@@ -190,7 +192,15 @@ export function rewardRoomBetter(data: Data, now: Ms): Change[] {
 }
 
 export interface RewardSummary {
+  /** What this brought. Nothing with a full tin. */
   seeds: number;
+  /**
+   * All they have now, the number to say: it is the one the clearing shows. "3 new" on one page and
+   * 4 on the next is a seed gone missing.
+   */
+  seedsNow: number;
+  /** The first ones came with whoever came first. */
+  welcome: boolean;
   springFilled: boolean;
   /** Who came, the one with a story first. */
   visitors: VisitorId[];
@@ -207,6 +217,8 @@ export function rewardSummary(before: Data, after: Data): RewardSummary {
   const evenings = earned.flatMap((e) => giftOf(e) ?? []);
   return {
     seeds: earned.reduce((sum, e) => sum + e.amount, 0),
+    seedsNow: seedBalance(after),
+    welcome: earned.some((e) => e.kind === "welcome"),
     springFilled: is.springUntil !== was.springUntil,
     visitors: storyFirst(list(after, "visits").filter((v) => !before.visits[v.id])).map(
       (v) => v.visitorId,
@@ -254,6 +266,24 @@ function thankYou(visitorId: VisitorId, thingId: ThingId, text: string, now: Ms)
     updatedAt: now,
   };
   return put("thankYous", note);
+}
+
+/**
+ * The notes that have come, the latest first. One comes some days after the thing went, so it can
+ * say what became of it.
+ */
+export const notesSoFar = (data: Data, today: DateKey): ThankYou[] =>
+  list(data, "thankYous")
+    .filter((note) => daysBetween(note.journalDate, today) >= NOTE_DAYS)
+    .reverse();
+
+/** The clearing says that a note has come for this long. After that it is in the notebook. */
+const NOTE_NEWS_DAYS = 14;
+/** The latest note, while it is still news. */
+export function latestNote(data: Data, today: DateKey): ThankYou | null {
+  const [note] = notesSoFar(data, today);
+  const days = note && daysBetween(note.journalDate, today) - NOTE_DAYS;
+  return days !== undefined && days < NOTE_NEWS_DAYS ? note! : null;
 }
 
 const swap = (spots: Glade["spots"], from: ThingId | null, to: ThingId | null) =>

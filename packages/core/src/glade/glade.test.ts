@@ -14,7 +14,10 @@ import {
   feedBirds,
   gladeView,
   journalDays,
+  latestNote,
   markVisitSeen,
+  NOTE_DAYS,
+  notesSoFar,
   openOffer,
   openPart,
   passOnThing,
@@ -140,6 +143,24 @@ describe("seeds", () => {
     expect(rewardSummary(full, paid)).toMatchObject({ seeds: 0, flowers: [expect.any(String)] });
     expect(rewardPractice(paid, EVENING)).toEqual([]);
   });
+});
+
+test("the number of seeds is the same everywhere, also when practice came before the first look-back", () => {
+  const start = applyChanges(emptyData(), practice(1));
+  const practiced = apply(start, (d) => rewardPractice(d, EVENING));
+  expect(rewardSummary(start, practiced)).toMatchObject({ seeds: 1, seedsNow: 1, welcome: false });
+  const looked = apply(practiced, reflect(0));
+  expect(rewardSummary(practiced, looked)).toMatchObject({
+    seeds: 3,
+    seedsNow: 4,
+    welcome: true,
+    // Whoever is here can have brought the first ones.
+    visitors: ["robin"],
+  });
+  expect(gladeView(looked, TUE).seeds).toBe(4);
+  const next = apply(looked, reflect(1));
+  expect(rewardSummary(looked, next)).toMatchObject({ seeds: 1, seedsNow: 5, welcome: false });
+  expect(gladeView(next, dateOf(1)).seeds).toBe(5);
 });
 
 describe("the spring and the visitors", () => {
@@ -272,6 +293,25 @@ describe("things", () => {
     expect(passOnThing(d, "basket", "otter", now, "")).toEqual([]);
     expect(passOnThing(d, "kite", here(d, 2)[0]!.visitorId, now, "")).toEqual([]);
   });
+});
+
+test("a thank-you note comes some days after the thing went, and is news for two weeks", () => {
+  const start = evenings(3);
+  const to = here(start, 2)[0]!.visitorId;
+  const d = apply(start, (x) => passOnThing(x, "basket", to, evening(2), "It holds plums."));
+  expect(gladeView(d, dateOf(2)).openSpots).toBe(5);
+  for (const day of [2, 3, 2 + NOTE_DAYS - 1]) {
+    expect(notesSoFar(d, dateOf(day))).toEqual([]);
+    expect(latestNote(d, dateOf(day))).toBeNull();
+  }
+  for (const day of [0, 13]) {
+    const on = dateOf(2 + NOTE_DAYS + day);
+    expect(notesSoFar(d, on)).toMatchObject([{ text: "It holds plums." }]);
+    expect(latestNote(d, on)).toMatchObject({ visitorId: to, thingId: "basket" });
+  }
+  // After that it stays in the notebook.
+  expect(latestNote(d, dateOf(2 + NOTE_DAYS + 14))).toBeNull();
+  expect(notesSoFar(d, dateOf(400))).toHaveLength(1);
 });
 
 describe("what comes by itself", () => {
@@ -502,6 +542,8 @@ test("the summary says what one evening brought", () => {
   const after = apply(before, reflect(13));
   expect(rewardSummary(before, after)).toEqual({
     seeds: 1,
+    seedsNow: 16,
+    welcome: false,
     springFilled: true,
     visitors: here(after, 13).map((v) => v.visitorId),
     evenings: 14,
@@ -510,6 +552,8 @@ test("the summary says what one evening brought", () => {
   });
   expect(rewardSummary(after, after)).toEqual({
     seeds: 0,
+    seedsNow: 16,
+    welcome: false,
     springFilled: false,
     visitors: [],
     evenings: null,

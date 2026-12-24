@@ -55,8 +55,10 @@ import {
 } from "../glade";
 import {
   feelingsAround,
+  findings,
   guessVsReal,
   headline,
+  rememberPatterns,
   roomsOverTime,
   whatHelped,
   whatPulls,
@@ -448,6 +450,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     twice(save);
     must(!!data.reflections[date], "a look-back that was written is there");
     const summary = rewardSummary(before, data);
+    must(summary.seedsNow === seedBalance(data), "the number said is the number there is");
     if (!before.ledger[`jg:${date}`]) {
       must(summary.springFilled || summary.visitors.length > 0, "a new day's look-back counts");
       must(summary.seeds > 0 || seedBalance(before) >= TIN, "and pays, if it fits");
@@ -789,6 +792,12 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     if (chance(0.1)) commit(openPart(data, one(PARTS), now));
   };
 
+  const readPatterns = () => {
+    const shown = findings(data, today());
+    twice(() => rememberPatterns(data, shown, now));
+    must(same(findings(data, today()), shown), "a pattern they have read stays where it was");
+  };
+
   const plans = () => {
     const less = needItLess(data, today());
     if (less) return commit((chance(0.5) ? applyLess : declineLess)(data, less, now));
@@ -861,6 +870,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     ["lesson", 1.5, lesson],
     ["notebook", 2, notebook],
     ["inTheGlade", 3, inTheGlade],
+    ["readPatterns", 1, readPatterns],
     ["plans", 1, plans],
     ["onToday", 1, onToday],
     ["safety", 0.5, safety],

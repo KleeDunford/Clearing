@@ -1,89 +1,68 @@
 import { glade, visitorWords } from "@clearing/content/glade";
 import type { Visit } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
-import { Card, Icon, spoken, T, Tap } from "@/components";
-import { space, useTheme } from "@/theme";
+import { Card, Icon, Line, spoken, T, Tap } from "@/components";
+import { space, useDrawing, useTheme } from "@/theme";
 import { isVisitor, VisitorPortrait } from "./art/characters";
 import { usePlates } from "./parts/plates";
 
-/**
- * Tonight's visitors by name. The first with something to say has the one white card, as the one
- * thing to do; anyone else is a ruled line below.
- */
-export function WhoIsHere({
-  here,
-  waiting,
-  onListen,
-}: {
-  here: readonly Visit[];
-  waiting: readonly string[];
-  onListen: (visitId: string) => void;
-}) {
+/** The visitor who has something to say. They have the one white card, as the one thing to do. */
+export function Leading({ visit, onPress }: { visit: Visit; onPress: () => void }) {
   const { color } = useTheme();
-  const lead = here.find((visit) => visit.id === waiting[0]);
-  const others = here.filter((visit) => visit !== lead);
-  const row = (visit: Visit, leads = false) => (
-    <Row
-      visit={visit}
-      waits={waiting.includes(visit.id)}
-      leads={leads}
-      onPress={() => onListen(visit.id)}
-    />
-  );
+  const { narrow } = usePlates();
+  const { visitorId, chapter, line, seenAt } = visit;
+  if (!isVisitor(visitorId)) return null;
+  const { character, title } = visitorWords(visitorId);
+  const label = glade.visitors.read(visit);
+  // What it opens: which part of which story.
+  const says = seenAt
+    ? glade.visitors.asking
+    : line === undefined
+      ? glade.stories.next(title, chapter + 1)
+      : character;
   return (
-    <View style={styles.list}>
-      {lead && <Card style={styles.lead}>{row(lead, true)}</Card>}
-      {others.length > 0 && (
-        <View role="list">
-          {others.map((visit, i) => (
-            <View
-              key={visit.id}
-              role="listitem"
-              style={i > 0 && { borderTopWidth: 1, borderTopColor: color.line }}
-            >
-              {row(visit)}
-            </View>
-          ))}
+    <Card style={styles.card}>
+      <Tap onPress={onPress} accessibilityLabel={spoken(label, says)} style={styles.row}>
+        <VisitorPortrait id={visitorId} size={narrow ? 64 : 80} />
+        <View style={styles.words}>
+          <T as="strong">{label}</T>
+          <T as="small" tone="inkSoft">
+            {says}
+          </T>
         </View>
-      )}
-    </View>
+        {!narrow && <Icon name="chevron-right" color={color.brand} />}
+      </Tap>
+    </Card>
   );
 }
 
-function Row({
+/** Anyone else who is here, as one line of a list. */
+export function AlsoHere({
   visit: { visitorId, seenAt },
   waits,
-  leads,
   onPress,
 }: {
   visit: Visit;
+  /** They still have something to say or to ask. */
   waits: boolean;
-  leads: boolean;
   onPress: () => void;
 }) {
-  const { color } = useTheme();
-  const { narrow } = usePlates();
+  const { row } = useDrawing();
   if (!isVisitor(visitorId)) return null;
   const { name, character } = visitorWords(visitorId);
-  const listen = glade.visitors.listen(visitorId);
-  const line = !waits ? character : seenAt ? glade.visitors.asking : glade.visitors.unread;
+  const { unread, asking } = glade.visitors;
   return (
-    <Tap onPress={onPress} accessibilityLabel={spoken(listen, line)} style={styles.row}>
-      <VisitorPortrait id={visitorId} size={leads && !narrow ? 80 : 64} />
-      <View style={styles.words}>
-        <T as="strong">{leads ? listen : name}</T>
-        <T as="small" tone="inkSoft">
-          {line}
-        </T>
-      </View>
-      {!narrow && <Icon name="chevron-right" color={leads ? color.brand : color.inkQuiet} />}
-    </Tap>
+    <Line
+      art={<VisitorPortrait id={visitorId} size={row} />}
+      title={name}
+      detail={!waits ? character : seenAt ? asking : unread}
+      onPress={onPress}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  list: { gap: space.s },
-  lead: { padding: 0 },
+  card: { padding: 0 },
   row: { flexDirection: "row", alignItems: "center", gap: space.m, padding: space.m },
   words: { flex: 1, gap: 2 },
 });

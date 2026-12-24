@@ -3,7 +3,7 @@
  * guess why a chart is empty.
  */
 
-/** What a pattern is still waiting for. The words are in content/patterns `waitingFor`. */
+/** What a pattern is still waiting for. No page says so: they would read as things to do. */
 export type PatternUnit =
   | "sessions"
   | "temptedDays"
@@ -32,13 +32,13 @@ export interface PatternCount<K> {
   count: number;
 }
 
-const MIN_TOP = 4;
+const MIN_TOP = 3;
 
 /**
- * The one that clearly stands out, or null. Saying "it's Saturdays" on three against one would be
- * reading tea leaves, so it needs four days, and a lead over the next that chance seldom gives: four
- * against one, seven against three, twelve against six. `insights.test.ts` holds it against notes
- * with no pattern in them, and it named a weekday in about 1 of 40.
+ * The one that clearly stands out, or null. Three out of three does. Saying "it's Saturdays" on
+ * three against one would be reading tea leaves, so with others beside it it needs a lead that chance
+ * seldom gives: four against one, seven against three, twelve against six. `insights.test.ts` holds
+ * it against notes with no pattern in them, and it named a weekday in about 1 of 40.
  */
 export function standsOut<K>(counts: readonly PatternCount<K>[]): K | null {
   const [first, second] = [...counts].sort((a, b) => b.count - a.count);

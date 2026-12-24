@@ -49,7 +49,7 @@ test("a quiet day is saved with one tap, and the spring fills", async () => {
   expect(screen.getByText(/the spring is full, and the robin has come to drink/)).toBeTruthy();
   expect(store.getData().visits[`${today}:robin`]!.seenAt).toBeNull();
   // Their story opens there and then, and the end of it leads to Today.
-  await press("Listen to the robin");
+  await press("Read the robin’s story");
   await press("Done");
   expect(store.getData().visits[`${today}:robin`]!.seenAt).not.toBeNull();
   expect(mockRouter.dismissTo).toHaveBeenCalledWith("/");

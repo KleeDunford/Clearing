@@ -1,39 +1,101 @@
 import { patternWords as words, ruleAbout } from "@clearing/content/patterns";
 import { REFRAME_CARDS } from "@clearing/content/reframes";
-import type { Data, Finding as Found, Id } from "@clearing/core";
+import { roomWords } from "@clearing/content/rooms";
+import type { Data, Finding, Id, Place } from "@clearing/core";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
+import { useState } from "react";
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { LinkRow, T, Written } from "@/components";
-import type { IconName } from "@/components";
+import { Button, LinkRow, T, Written } from "@/components";
+import type { SpotName } from "@/components/art";
+import { Glass } from "@/components/art/glass";
+import { useReveal } from "@/components/reveal";
 import { useData } from "@/data";
-import { space } from "@/theme";
-import { Bars, Columns } from "./charts/bars";
+import { ROOM_ART } from "@/screens/rooms/drawings";
+import { gap, space, useDrawing, useTheme } from "@/theme";
+import { beliefArt } from "../reframes/thought-page";
 import { Chart } from "./charts/chart";
-import { LevelLine } from "./charts/level-line";
 import { Pairs } from "./charts/pairs";
+import { DayRows } from "./charts/strokes";
+import type { DayRow } from "./charts/strokes";
+import { ThenNow } from "./charts/then-now";
 
 /** What a marked thought says. Undefined for one of their own that they have deleted since. */
 const thought = (data: Data, id: Id) =>
   data.ownWords[id]?.text ?? REFRAME_CARDS.find((card) => card.id === id)?.title;
 
-/** Whether it can still be said: the room or the thought may be gone. */
-export const canSay = (data: Data, f: Found) =>
-  f.code === "helped"
-    ? thought(data, f.reframeId) !== undefined
-    : f.code !== "roomBetter" || !!data.rooms[f.roomId];
+/** Whether it can still be said: the thought may be gone. */
+export const canSay = (data: Data, f: Finding) =>
+  f.code !== "helped" || thought(data, f.reframeId) !== undefined;
 
-/** One thing their notes show: a sentence, one small drawing of it, and one thing to do. */
-export function Finding({ finding: f }: { finding: Found }) {
+const roomOf = (data: Data, f: Finding) => ("roomId" in f ? data.rooms[f.roomId] : undefined);
+
+/** Something to know each one by from one time to the next, also when what it says has changed. */
+export const keyOf = (f: Finding): string => {
+  switch (f.code) {
+    case "easier":
+    case "harder":
+    case "asGuessed":
+    case "bothWays":
+      return "guess";
+    case "noLonger":
+      return f.topic;
+    case "feeling":
+      return `feeling-${f.feeling}`;
+    default:
+      return "roomId" in f ? f.roomId : f.code;
+  }
+};
+
+/** The one that is open: a sentence, one small drawing of it, and one thing to do. */
+export function OpenFinding({ finding }: { finding: Finding }) {
+  const data = useData();
+  return (
+    <View style={styles.open}>
+      <T as="heading">{words.headline(finding, roomOf(data, finding)?.name)}</T>
+      <Inside finding={finding} />
+    </View>
+  );
+}
+
+/** One of the others: what it is about and what it says, and the rest when it's pressed. */
+export function FindingRow({ finding }: { finding: Finding }) {
+  const data = useData();
+  const { color } = useTheme();
+  const { row } = useDrawing();
+  const [open, setOpen] = useState(false);
+  const all = useReveal(open);
+  const room = roomOf(data, finding);
+  const art = artFor(finding, data);
+  return (
+    <View ref={all} role="listitem" style={{ borderBottomWidth: 1, borderBottomColor: color.line }}>
+      <LinkRow
+        first
+        {...(art === "glass" ? { art: <Glass level={6} height={row} /> } : { spot: art })}
+        title={room?.name ?? words.topic(finding)}
+        detail={words.headline(finding)}
+        right={open ? "chevron-up" : "chevron-down"}
+        expanded={open}
+        onPress={() => setOpen(!open)}
+      />
+      {open && (
+        <View style={styles.inside}>
+          <Inside finding={finding} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** Everything under the sentence. */
+function Inside({ finding: f }: { finding: Finding }) {
   const data = useData();
   const router = useRouter();
-  const { icon, href } = leadsTo(f);
   const note = words.note(f);
+  const action = words.action(f);
   return (
-    <View style={styles.finding}>
-      <T as="heading">
-        {words.headline(f, f.code === "roomBetter" ? data.rooms[f.roomId]?.name : "")}
-      </T>
+    <>
       {f.code === "helped" ? (
         <Written>{`“${thought(data, f.reframeId)}”`}</Written>
       ) : (
@@ -44,146 +106,181 @@ export function Finding({ finding: f }: { finding: Found }) {
           {note}
         </T>
       ) : null}
-      <LinkRow boxed icon={icon} title={words.action(f)} onPress={() => router.push(href)} />
-    </View>
+      {action ? (
+        <Button kind="secondary" label={action} onPress={() => router.push(leadsTo(f))} />
+      ) : null}
+    </>
   );
 }
 
-function leadsTo(f: Found): { icon: IconName; href: Href } {
+function leadsTo(f: Finding): Href {
   switch (f.code) {
     case "easier":
-    case "eased":
     case "harder":
-      return { icon: "clock", href: "/sort" };
+    case "asGuessed":
+    case "bothWays":
+    case "eased":
+      return "/sort";
     case "roomBetter":
-      return { icon: "home", href: `/room/${f.roomId}` };
+    case "roomHarder":
+    case "roomSame":
+      return `/room/${f.roomId}`;
     case "belief":
-      return { icon: "message-circle", href: `/reframes?from=patterns&belief=${f.belief}` };
+      return `/reframes?from=patterns&belief=${f.belief}`;
     case "helped":
-      return { icon: "message-circle", href: "/reframes?from=patterns" };
+      return "/reframes?from=patterns";
     default:
-      return f.code === "weekday" && f.isToday
-        ? { icon: "pause", href: "/pause" }
-        : { icon: "edit-3", href: `/notebook/rule?entry=new&about=${ruleAbout(f)}` };
+      return `/notebook/rule?entry=new&about=${ruleAbout(f)}`;
   }
 }
 
-/** The most rows a small drawing holds, and the least: one bar by itself compares with nothing. */
-const ROWS = { most: 4, least: 2 };
+const PLACE_ART: Record<Place, SpotName> = {
+  shop: "bag",
+  online: "phone",
+  thrift: "priceTag",
+  curbside: "door",
+  freeTable: "table",
+  person: "twoCups",
+  home: "armchair",
+  other: "bag",
+};
 
-function Drawing({ finding: f }: { finding: Exclude<Found, { code: "helped" }> }) {
-  const { label, said } = words;
+function artFor(f: Finding, data: Data): SpotName | "glass" {
+  const room = roomOf(data, f);
+  if (room) return ROOM_ART[room.kind];
+  switch (f.code) {
+    case "eased":
+      return "wave";
+    case "feeling":
+      return "window";
+    case "place":
+      return PLACE_ART[f.place];
+    case "belief":
+      return beliefArt[f.belief];
+    case "helped":
+      return "page";
+    case "weekday":
+      return "calendar";
+    case "dayPart":
+      return "lamp";
+    case "noLonger":
+      return { weekday: "calendar", place: "bag", dayPart: "lamp", belief: "hands" }[
+        f.topic
+      ] as SpotName;
+    default:
+      return "glass";
+  }
+}
+
+/** The most rows a drawing of days holds. The days of a week and the parts of a day always fit. */
+const MOST_ROWS = 4;
+
+function Drawing({ finding: f }: { finding: Exclude<Finding, { code: "helped" }> }): ReactNode {
+  const { label, said, pen, feelingDays } = words;
   switch (f.code) {
     case "easier":
     case "harder":
+    case "asGuessed":
+    case "bothWays": {
+      const last = f.sessions.slice(-3);
       return (
         <Chart
-          rows={f.sessions.map((s) => said.guess(s.guess, s.peak))}
-          draw={(width) => <Pairs width={width} pairs={f.sessions.map((s) => [s.guess, s.peak])} />}
-        />
-      );
-    case "eased":
-      return (
-        <Chart
-          rows={f.sessions.map((s) => said.eased(s.peak, s.end))}
-          draw={(width) => <Pairs width={width} pairs={f.sessions.map((s) => [s.peak, s.end])} />}
-        />
-      );
-    case "weekday":
-      return (
-        <Chart
-          rows={f.counts.map((c) => said.days(label.weekday(c.key), c.count))}
+          rows={last.map((s) => said.guess(s.guess, s.peak))}
           draw={(width) => (
-            <Columns
+            <Pairs
               width={width}
-              top={`${f.weekday}`}
-              long={f.counts.map((c) => label.weekday(c.key))}
-              bars={f.counts.map((c) => ({
-                key: `${c.key}`,
-                label: label.weekdayShort(c.key),
-                value: c.count,
-              }))}
-            />
-          )}
-        />
-      );
-    case "place":
-      return <Counted top={f.place} counts={f.counts} label={label.place} />;
-    case "dayPart":
-      return <Counted top={f.dayPart} counts={f.counts} label={label.dayPart} all />;
-    case "belief":
-      return <Counted top={f.belief} counts={f.counts} label={label.belief} />;
-    case "feeling": {
-      const { those, others } = words.feelingDays;
-      const sides = [
-        { key: "those", label: those, ...f.those },
-        { key: "others", label: others, ...f.others },
-      ];
-      return (
-        <Chart
-          rows={sides.map((s) => said.part(s.label, s.days, s.of))}
-          draw={(width) => (
-            <Bars
-              width={width}
-              top="those"
-              whole={1}
-              bars={sides.map((s) => ({
-                key: s.key,
-                label: s.label,
-                value: s.days / s.of,
-                end: words.part(s.days, s.of),
-              }))}
+              pairs={last.map((s) => [s.guess, s.peak])}
+              names={[pen.guess, pen.felt]}
             />
           )}
         />
       );
     }
-    case "roomBetter":
+    case "eased": {
+      const last = f.sessions.slice(-3);
       return (
         <Chart
-          rows={[said.uses(f.uses)]}
+          rows={last.map((s) => said.eased(s.peak, s.end))}
           draw={(width) => (
-            <LevelLine
-              values={f.uses}
-              low={1}
-              high={5}
-              topWords={words.room.top}
-              bottomWords={words.room.bottom}
+            <Pairs
               width={width}
+              pairs={last.map((s) => [s.peak, s.end])}
+              names={[pen.felt, pen.end]}
             />
           )}
+        />
+      );
+    }
+    case "weekday":
+      return <Days counts={f.counts} top={f.weekday} label={label.weekday} />;
+    case "place":
+      return <Days counts={f.counts} top={f.place} label={label.place} most={MOST_ROWS} />;
+    case "dayPart":
+      return <Days counts={f.counts} top={f.dayPart} label={label.dayPart} />;
+    case "belief":
+      return <Days counts={f.counts} top={f.belief} label={label.belief} />;
+    case "noLonger":
+      switch (f.topic) {
+        case "weekday":
+          return <Days counts={f.counts} label={label.weekday} />;
+        case "place":
+          return <Days counts={f.counts} label={label.place} most={MOST_ROWS} />;
+        case "dayPart":
+          return <Days counts={f.counts} label={label.dayPart} />;
+        case "belief":
+          return <Days counts={f.counts} label={label.belief} />;
+      }
+      break;
+    case "feeling": {
+      const rows: DayRow[] = [
+        { key: "those", label: feelingDays.those, ...f.those },
+        { key: "others", label: feelingDays.others, ...f.others },
+      ].map((r) => ({ ...r, end: words.part(r.days, r.of) }));
+      return (
+        <Chart
+          rows={rows.map((r) => said.part(r.label, r.days, r.of!))}
+          draw={(width) => <DayRows width={width} top="those" rows={rows} />}
+        />
+      );
+    }
+    default:
+      return (
+        <Chart
+          rows={[said.then(roomWords.card.use(f.from)), said.now(roomWords.card.use(f.to))]}
+          draw={() => <ThenNow from={f.from} to={f.to} />}
         />
       );
   }
 }
 
-/** Days for each kind. Kinds that never came up are left out, unless they are parts of one day. */
-function Counted<K extends string>({
+/** Days for each kind. Kinds that never came up are left out. */
+function Days<K extends string | number>({
   counts,
-  top,
+  top = null,
   label,
-  all,
+  most = Infinity,
 }: {
   counts: readonly { key: K; count: number }[];
-  top: K;
+  top?: K | null;
   label: (key: K) => string;
-  all?: boolean;
+  most?: number;
 }) {
-  const shown = all
-    ? counts
-    : counts.filter((c, i) => c.count > 0 || i < ROWS.least).slice(0, ROWS.most);
+  const shown = counts.filter((c) => c.count > 0).slice(0, most);
   return (
     <Chart
       rows={shown.map((c) => words.said.days(label(c.key), c.count))}
       draw={(width) => (
-        <Bars
+        <DayRows
           width={width}
-          top={top}
-          bars={shown.map((c) => ({ key: c.key, label: label(c.key), value: c.count }))}
+          top={top === null ? null : `${top}`}
+          rows={shown.map((c) => ({ key: `${c.key}`, label: label(c.key), days: c.count }))}
         />
       )}
     />
   );
 }
 
-const styles = StyleSheet.create({ finding: { gap: space.m } });
+const styles = StyleSheet.create({
+  open: { gap: space.l },
+  inside: { gap: space.l, paddingTop: gap.under, paddingBottom: space.xl },
+});

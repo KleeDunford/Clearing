@@ -15,6 +15,7 @@ import type {
   DayPart,
   Feeling,
   Id,
+  Ms,
   Place,
   Rating10,
   Room,
@@ -24,12 +25,13 @@ import { average, standsOut, whenEnough } from "./pattern";
 import type { Pattern, PatternCount, PatternUnit } from "./pattern";
 
 const MIN_SESSIONS = 3;
-/** Eight, because they are spread over seven weekdays or eight places. */
-const MIN_MOMENT_DAYS = 8;
+/** Three nights that all say "after midnight" say enough. `standsOut` turns down what isn't clear. */
+const MIN_MOMENT_DAYS = 3;
 const MIN_DAYS = 5;
 const MIN_WEEKS = 3;
-const MIN_RATINGS = 3;
-/** The latest sorts the sentences and the glasses are about: two rows of three. */
+/** The first and the latest: two are enough to say what changed. */
+const MIN_RATINGS = 2;
+/** The latest sorts the sentences are about. */
 const SHOWN = 6;
 const MOMENT_DAYS = 90;
 
@@ -110,7 +112,11 @@ interface Moment {
   /** From Pauses alone: a look-back is written later and somewhere else. */
   place: Place | null;
   dayPart: DayPart | null;
+  afterMidnight: boolean;
 }
+
+/** The night starts at ten. Until five the next morning it is after midnight. */
+const isAfterMidnight = (at: Ms) => new Date(at).getHours() < 5;
 
 /**
  * Practice trips are left out: the person chose that time and place, so it says nothing about when
@@ -123,12 +129,13 @@ function momentsSince(data: Data, since: DateKey): Moment[] {
       date: p.journalDate,
       place: p.placeSkipped ? null : p.place,
       dayPart: dayPartFor(p.createdAt),
+      afterMidnight: isAfterMidnight(p.createdAt),
     }));
   const fromLookBacks = list(data, "reflections")
     .filter((r) => r.id >= since)
     // They can have left something behind that no Pause knows about. The count starts from the Pauses.
     .filter((r) => r.cameIn.length > 0 || r.urgesRidden > r.pauseIds.length)
-    .map((r) => ({ date: r.id, place: null, dayPart: null }));
+    .map((r) => ({ date: r.id, place: null, dayPart: null, afterMidnight: false }));
   return [...fromPauses, ...fromLookBacks];
 }
 
@@ -143,8 +150,8 @@ export interface Breakdown<K> {
 export interface WhenItComesIn {
   /** 0 = Sunday. All seven, in order. Waits for three different weeks of notes too. */
   weekday: Pattern<Breakdown<number>>;
-  /** All five, in order. */
-  dayPart: Pattern<Breakdown<DayPart>>;
+  /** All five, in order, and on how many days it was after midnight. */
+  dayPart: Pattern<Breakdown<DayPart> & { afterMidnight: number }>;
   /** Most often first, without the ones that never came up. */
   place: Pattern<Breakdown<Place>>;
 }
@@ -196,10 +203,11 @@ export function whenItComesIn(data: Data, today: DateKey): WhenItComesIn {
     if (!keys) counts.sort((a, b) => b.count - a.count);
     return { counts, known: known.size, top: standsOut(counts) };
   };
-  const ready = <K>(unit: PatternUnit, part: Breakdown<K>) =>
+  const ready = <K, B extends Breakdown<K>>(unit: PatternUnit, part: B) =>
     whenEnough(unit, part.known, MIN_MOMENT_DAYS, () => part);
 
   const place = tally((m) => m.place);
+  const late = new Set(moments.filter((m) => m.afterMidnight).map((m) => m.date));
   const weekday = tally((m) => weekdayOf(m.date), WEEKDAYS);
   const noted = notedSince(data, since);
   const weeks = new Set(noted.map((date) => addDays(date, -weekdayOf(date)))).size;
@@ -211,13 +219,33 @@ export function whenItComesIn(data: Data, today: DateKey): WhenItComesIn {
       weekday.known < MIN_MOMENT_DAYS
         ? ready("temptedDays", weekday)
         : whenEnough("weeks", weeks, MIN_WEEKS, () => ({ ...weekday, top: fair })),
-    dayPart: ready(
-      "pauseDays",
-      tally((m) => m.dayPart, DAY_PARTS),
-    ),
+    dayPart: ready("pauseDays", {
+      ...tally((m) => m.dayPart, DAY_PARTS),
+      afterMidnight: late.size,
+    }),
     // "Somewhere else" is not one place, so it never stands out.
     place: ready("placeDays", { ...place, top: place.top === "other" ? null : place.top }),
   };
+}
+
+export interface PlaceMost {
+  place: Place;
+  /** On how many days something tempted them there. */
+  days: number;
+  /** Of how many days that say where. */
+  of: number;
+}
+
+/**
+ * The place that has come up on the most days, with the count, also when it doesn't clearly stand
+ * out yet: for a lesson that asks where. Null with too few days, or with two places level.
+ */
+export function placeMost(data: Data, today: DateKey): PlaceMost | null {
+  const { place } = whenItComesIn(data, today);
+  if (!place.ready) return null;
+  const [first, second] = place.counts;
+  if (!first || first.key === "other" || first.count === second?.count) return null;
+  return { place: first.key, days: first.count, of: place.known };
 }
 
 /* ------------------------------------------------- beliefs, feelings, reframes */
@@ -278,7 +306,7 @@ export interface FeelingsAround {
   days: number;
   /** All other days with a feeling written down. */
   otherDays: number;
-  /** Most often first. `other` is the same feeling on the other days. */
+  /** Every feeling they wrote, most often first. `other` is the same feeling on the other days. */
   counts: (PatternCount<Feeling> & { other: number })[];
   /** Clearly more common on those days than on the others. Null until both kinds are known. */
   top: Feeling | null;
@@ -314,7 +342,7 @@ export function feelingsAround(data: Data, today: DateKey): Pattern<FeelingsArou
   const others = [...byDay].filter(([date]) => !momentDays.has(date)).map(([, f]) => f);
   return whenEnough("feelingDays", those.length, MIN_DAYS, () => {
     const on = (days: Set<Feeling>[], key: Feeling) => days.filter((f) => f.has(key)).length;
-    const counts = [...new Set(those.flatMap((f) => [...f]))]
+    const counts = [...new Set([...those, ...others].flatMap((f) => [...f]))]
       .map((key) => ({ key, count: on(those, key), other: on(others, key) }))
       .sort((a, b) => b.count - a.count);
     const top =

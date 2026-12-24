@@ -4,28 +4,6 @@ import { StyleSheet, View } from "react-native";
 import { Icon, T, Tap } from "@/components";
 import { space, useTheme } from "@/theme";
 
-/** One thing the notes show: its title, what it says in words, then the picture. */
-export function Section({
-  title,
-  summary,
-  children,
-}: {
-  title: string;
-  summary?: string | string[];
-  children?: ReactNode;
-}) {
-  const said = [summary ?? []].flat().join(" ");
-  return (
-    <View style={styles.section}>
-      <View style={styles.words}>
-        <T as="heading">{title}</T>
-        {said ? <T>{said}</T> : null}
-      </View>
-      {children}
-    </View>
-  );
-}
-
 interface FindingProps {
   title: string;
   /** What it says, in one line. Empty when the title is enough. */
@@ -77,8 +55,6 @@ function Words({ title, finding, lines }: FindingProps) {
 }
 
 const styles = StyleSheet.create({
-  section: { gap: space.l },
-  words: { gap: space.s },
   ruled: { borderTopWidth: 1 },
   finding: { flexDirection: "row", alignItems: "center", gap: space.m, paddingVertical: space.m },
   findingWords: { flex: 1, gap: 2 },

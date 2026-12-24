@@ -250,6 +250,13 @@ export function nameDialog(title: Spot | null) {
   if (!e || !dialog) return;
   e.id ||= `title-${(titles += 1)}`;
   dialog.setAttribute("aria-labelledby", e.id);
+  // A long story moves under the arrow keys, so a browser stops on the part that moves too. Without
+  // a name of its own it would be called by every word in it.
+  for (let at = e.parentElement; at && at !== dialog; at = at.parentElement) {
+    if (getComputedStyle(at).overflowY !== "auto") continue;
+    at.setAttribute("role", "article");
+    at.setAttribute("aria-labelledby", e.id);
+  }
 }
 let titles = 0;
 

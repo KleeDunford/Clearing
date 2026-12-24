@@ -9,6 +9,8 @@ import { AddField } from "./add";
 import { Announcer } from "./announce";
 import { ChoiceList, TickList } from "./choice";
 import { Field } from "./field";
+import { nameDialog } from "./focus";
+import type { Spot } from "./focus";
 import { Group } from "./layout";
 import { LinkRow, Line, Lines } from "./lines";
 import { List } from "./list";
@@ -258,6 +260,15 @@ it.each([
   await played();
   expect(one("[role=dialog]")).toBeNull();
   expect(reads(document.activeElement)).toBe(to);
+});
+
+it("a page that scrolls under its title has that name where a browser stops on it", () => {
+  document.body.innerHTML =
+    '<div aria-modal="true"><div style="overflow-y: auto"><h1>The robin</h1><p>Hello.</p></div></div>';
+  nameDialog(one("h1") as unknown as Spot);
+  const { id } = one("h1");
+  expect(one("[aria-modal]").getAttribute("aria-labelledby")).toBe(id);
+  expect(one("[role=article]").getAttribute("aria-labelledby")).toBe(id);
 });
 
 it("a list counts everything in it once", async () => {

@@ -12,12 +12,11 @@ import type {
   Headline,
   LessOffer,
   Place,
-  PatternUnit,
+  PlaceMost,
 } from "@clearing/core";
 import { beliefLabels } from "../reframes";
 
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const points = (n: number) => `about ${count(Math.round(n), "point")}`;
 const listed = (words: string[]) =>
   words.length < 2 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
 
@@ -70,30 +69,6 @@ const FEELING: Record<Feeling, string> = {
   irritated: "Irritated",
 };
 
-const WAITING_FOR: Record<PatternUnit, [one: string, many: string]> = {
-  sessions: ["time you sort and rate how it felt", "times you sort and rate how it felt"],
-  temptedDays: [
-    "day with something that tempted you or came in",
-    "days with something that tempted you or came in",
-  ],
-  placeDays: [
-    "day with a Pause that says where you were",
-    "days with a Pause that says where you were",
-  ],
-  pauseDays: ["day with a Pause", "days with a Pause"],
-  beliefDays: [
-    "day when you mark what was pulling at you",
-    "days when you mark what was pulling at you",
-  ],
-  feelingDays: [
-    "day when something tempts you or comes in and you write down a feeling",
-    "days when something tempts you or comes in and you write down a feeling",
-  ],
-  ratings: ["rating of this room", "ratings of this room"],
-  weeks: ["week with a look-back, a Pause or a sort", "weeks with a look-back, a Pause or a sort"],
-  checks: ["monthly check", "monthly checks"],
-};
-
 /** Finishes "Make a rule for". */
 const RULE_FOR = {
   place: {
@@ -139,11 +114,11 @@ const PLACE_RULES: Record<Place, string[]> = {
 };
 const dayRules = (day: string) => [
   `On ${day}s I write a list before I go out.`,
-  `On ${day}s I do a Pause before I bring anything in.`,
+  `On ${day}s I stop and think before I bring anything in.`,
   `On ${day}s I plan something that isn’t shopping.`,
 ];
 const partRules = (part: string) => [
-  `In the ${part} I do a Pause before I bring anything in.`,
+  `In the ${part} I stop and think before I bring anything in.`,
   `What I want in the ${part} waits until the next day.`,
 ];
 const feelingRules = (feeling: string) => [
@@ -157,64 +132,90 @@ const often = (times: number, of: number, what: string) =>
     ? `The last ${of} times, ${what}.`
     : `${what.charAt(0).toUpperCase()}${what.slice(1)}, ${times} of the last ${of} times.`;
 
+const TOPIC = {
+  weekday: "Days of the week",
+  place: "Places",
+  dayPart: "Time of day",
+  belief: "What pulls at you",
+};
+/** "No one … stands out anymore." */
+const NONE_OF = {
+  weekday: "day of the week",
+  place: "place",
+  dayPart: "time of day",
+  belief: "reason",
+};
+const COUNTED = {
+  weekday:
+    "Each mark is a day from the last three months. It counts your look-backs and “Something is tempting me.”",
+  place: "Each mark is a day when you used “Something is tempting me,” from the last three months.",
+  dayPart:
+    "Each mark is a day when you used “Something is tempting me,” from the last three months.",
+  belief: "Each mark is a day when you said so, from the last three months.",
+};
+
 /* --------------------------------------------------------------------- words */
 
 export const patternWords = {
   title: "Patterns",
-  lede: "From what you’ve written down. It shows what has been, not what will be.",
-  empty: {
-    title: "Your patterns will show up here",
-    body: "As you look back in the evening, pause, and practice letting go, this page fills in. There’s nothing extra to do.",
-    button: "Look back on today",
-  },
-  /** Some notes, but not enough yet to say anything. */
-  early: {
-    title: "You’ve made a start",
-    body: "A pattern needs a few days of notes behind it.",
-  },
-  /** Enough notes, and nothing in them stands out. */
-  even: {
-    title: "Nothing stands out right now",
-    body: "Your notes don’t point to one day, one place or one feeling. That’s worth knowing too.",
-  },
-  /** Under the drawing on the empty page. */
-  example: "The last 3 times, sorting was easier than you guessed.",
-  more: "See more",
-  less: "See less",
-  waiting: "Still to come",
+  lede: "From what you’ve written down.",
+  /** Nothing is written down yet. */
+  empty: "This page fills in by itself as you write things down.",
+  /** Some notes, and nothing in them stands out. */
+  even: "Nothing stands out in your notes right now. This page fills in by itself as you write things down.",
+  lookBack: "Look back on today",
 
-  waitingFor({ unit, have, need }: { unit: PatternUnit; have: number; need: number }): string {
-    const more = need - have;
-    return `This appears after ${more} more ${WAITING_FOR[unit][more === 1 ? 0 : 1]}.`;
-  },
-  /** What is still waiting for more notes. */
-  topics: {
-    guess: "Was it as hard as you guessed?",
-    weekday: "Which day things tempt you",
-    dayPart: "What time things tempt you",
-    place: "Where things tempt you",
-    belief: "What pulls at you",
-    feeling: "Feelings when things tempt you",
+  /** A few words over each one. A room goes by its name. */
+  topic(h: Headline): string {
+    switch (h.code) {
+      case "easier":
+      case "harder":
+      case "asGuessed":
+      case "bothWays":
+        return "Your guesses";
+      case "eased":
+        return "By the end of a sort";
+      case "feeling":
+        return `${FEELING[h.feeling]} days`;
+      case "helped":
+        return "A thought that helped";
+      case "noLonger":
+        return TOPIC[h.topic];
+      case "weekday":
+      case "place":
+      case "dayPart":
+      case "belief":
+        return TOPIC[h.code];
+      default:
+        return "";
+    }
   },
 
   /**
-   * `name`: the room's name for "roomBetter", the thought's own words for "helped". Leave it out
-   * where the thought stands beside the sentence, or if they have deleted it since.
+   * The sentence. `name`: the room's name for the three about a room, the thought's own words for
+   * "helped". Leave it out where it stands beside the sentence already, or if they have deleted it.
    */
   headline(h: Headline, name = ""): string {
+    const room = (what: string) => (name ? `${name}: this room ${what}` : `This room ${what}`);
     switch (h.code) {
       case "easier":
         return often(h.times, h.sessions.length, "sorting was easier than you guessed");
       case "harder":
         return often(h.times, h.sessions.length, "sorting was harder than you guessed");
+      case "asGuessed":
+        return often(h.times, h.sessions.length, "sorting was as hard as you guessed");
+      case "bothWays":
+        return `Of the last ${h.sessions.length} times, sorting was easier than you guessed ${count(h.times, "time")} and harder ${count(h.times, "time")}.`;
       case "eased":
-        return often(
-          h.times,
-          h.sessions.length,
-          "the hard feeling had come down by the end of a sort",
-        );
+        return h.times
+          ? often(h.times, h.sessions.length, "the hard feeling had come down by the end of a sort")
+          : `The last ${h.sessions.length} times, the hard feeling hadn’t come down by the end of a sort.`;
       case "roomBetter":
-        return `${name}: this room works better for you than when you first rated it.`;
+        return room("works better for you than when you first rated it.");
+      case "roomHarder":
+        return room("is harder to use than when you first rated it.");
+      case "roomSame":
+        return room("works the same for you as when you first rated it.");
       case "helped":
         return name
           ? `This thought has helped you ${count(h.times, "time")}: “${name}”`
@@ -226,59 +227,84 @@ export const patternWords = {
       case "place":
         return `Things have tempted you most often ${PLACE[h.place].phrase}.`;
       case "dayPart":
-        return `Things have tempted you most often ${DAY_PART[h.dayPart].phrase}.`;
+        return h.afterMidnight
+          ? "Things have tempted you most often at night, and mostly after midnight."
+          : `Things have tempted you most often ${DAY_PART[h.dayPart].phrase}.`;
       case "belief":
         return `What has pulled at you most: “${beliefLabels[h.belief].label}.”`;
       case "feeling":
-        return `You wrote “${FEELING[h.feeling].toLowerCase()}” more often on days when something tempted you or came in.`;
+        return h.more
+          ? `You wrote “${FEELING[h.feeling].toLowerCase()}” more often on days when something tempted you or came in.`
+          : `“${FEELING[h.feeling]}” doesn’t stand out anymore on days when something tempts you or comes in.`;
+      case "noLonger":
+        return `No one ${NONE_OF[h.topic]} stands out anymore.`;
     }
   },
 
-  /** What the small drawing under it shows. */
+  /** For a lesson that asks where things tempt them: the most so far, with the count. */
+  placeMost: ({ place, days, of }: PlaceMost) =>
+    days === of
+      ? `So far, things have tempted you ${PLACE[place].phrase} every time you said where.`
+      : `So far, things have tempted you most often ${PLACE[place].phrase}: on ${days} of the ${of} days when you said where.`,
+
+  /** Under the drawing: what is in it, and what is counted. */
   note(h: Headline): string {
     switch (h.code) {
       case "easier":
-        return `In each pair: your guess, then the hardest moment. It was ${points(h.by)} lower on average.`;
       case "harder":
-        return `In each pair: your guess, then the hardest moment. It was ${points(h.by)} higher on average.`;
+      case "asGuessed":
+      case "bothWays":
       case "eased":
-        return `In each pair: the hardest moment, then the end. It was ${points(h.by)} lower on average.`;
-      case "roomBetter":
-        return `It went from ${h.from} to ${h.to}, out of 5.`;
-      case "weekday":
-      case "place":
-      case "dayPart":
-      case "belief":
-        return "Counted in days, over the last 90.";
+        return "The last 3 times. “Felt” is the hardest moment.";
       case "feeling":
         return "These happened on the same day. That doesn’t mean one led to the other.";
+      case "roomBetter":
+      case "roomHarder":
+      case "roomSame":
       case "helped":
         return "";
+      default:
+        return COUNTED[h.code === "noLonger" ? h.topic : h.code];
     }
   },
 
-  /** The one thing to do about it. */
+  /** The one thing to do about it, or nothing. */
   action(h: Headline): string {
     switch (h.code) {
       case "easier":
+      case "asGuessed":
+      case "bothWays":
       case "eased":
         return "Sort one small area";
       case "harder":
         return "Try a smaller area";
       case "roomBetter":
+      case "roomHarder":
+      case "roomSame":
         return "Go to this room";
       case "weekday":
-        return h.isToday ? "Start a Pause" : `Make a rule for ${WEEKDAYS[h.weekday]}s`;
+        return `Make a rule for ${WEEKDAYS[h.weekday]}s`;
       case "place":
         return `Make a rule for ${RULE_FOR.place[h.place]}`;
       case "dayPart":
         return `Make a rule for ${RULE_FOR.dayPart[h.dayPart]}`;
       case "feeling":
-        return "Make a rule for days like that";
+        return h.more ? "Make a rule for days like that" : "";
       case "belief":
       case "helped":
         return "Thoughts that may help";
+      case "noLonger":
+        return "";
     }
+  },
+
+  /** Written by hand on the drawings. */
+  pen: {
+    guess: "guess",
+    felt: "felt",
+    end: "end",
+    then: "then",
+    now: "now",
   },
 
   /** What a screen reader says in place of a drawing, one line for each thing drawn. */
@@ -288,19 +314,18 @@ export const patternWords = {
       `The hardest moment was ${peak}. At the end it was ${end}.`,
     days: (label: string, n: number) => `${label}: ${count(n, "day")}`,
     part: (label: string, days: number, of: number) => `${label}: ${days} of ${count(of, "day")}`,
-    uses: (uses: number[]) => `Your ratings: ${listed(uses.map(String))}.`,
+    then: (use: string) => `When you first rated it: ${use}.`,
+    now: (use: string) => `The last time: ${use}.`,
   },
   label: {
     weekday: (day: number) => WEEKDAYS[day]!,
-    weekdayShort: (day: number) => WEEKDAYS_SHORT[day]!,
     dayPart: (part: DayPart) => DAY_PART[part].label,
     place: (place: Place) => PLACE[place].label,
     belief: (belief: Belief) => beliefLabels[belief].label,
   },
-  /** The two bars for a feeling. */
+  /** The two rows of days for a feeling. */
   feelingDays: { those: "Something tempted you or came in", others: "Other days" },
-  part: (n: number, of: number) => `${n} of ${of}`,
-  room: { top: "5: works the way you want", bottom: "1: can’t be used right now" },
+  part: (n: number, of: number) => `${n} of ${count(of, "day")}`,
 };
 
 /**
