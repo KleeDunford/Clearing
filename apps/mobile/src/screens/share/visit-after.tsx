@@ -1,4 +1,3 @@
-import { supporterToday, visitWords } from "@clearing/content/supporter";
 import { finishVisit } from "@clearing/core/share";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
@@ -7,10 +6,9 @@ import { Spot } from "@/components/art";
 import { store, useDraft } from "@/data";
 import { now } from "@/services/clock";
 import { gap, space, useDrawing } from "@/theme";
+import { useTheirWords } from "./words";
 
-const words = visitWords.after;
-
-/** After a visit: one line for the next one, or nothing. Either way the plan is put away. */
+/** After a visit or a week: one line for the next one, or nothing. Either way the plan is put away. */
 export function AfterVisit({
   onBack,
   onKept,
@@ -22,6 +20,8 @@ export function AfterVisit({
   onNotYet: () => void;
 }) {
   const router = useRouter();
+  const { visit, today } = useTheirWords();
+  const words = visit.after;
   const { spot } = useDrawing();
   const [note, setNote, draft] = useDraft("visit:after", "");
   const finish = (text: string) => draft.save(finishVisit(store.getData(), text, now()));
@@ -53,7 +53,7 @@ export function AfterVisit({
       </View>
       <View style={styles.fight}>
         <Lines>
-          <Line spot="wave" {...supporterToday.fight} onPress={() => router.push("/share/fight")} />
+          <Line spot="wave" {...today.fight} onPress={() => router.push("/share/fight")} />
         </Lines>
       </View>
     </Screen>

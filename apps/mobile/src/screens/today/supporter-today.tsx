@@ -1,56 +1,71 @@
-import { SUPPORTER_DAYS } from "@clearing/content/course";
+import { courseDays, SUPPORTER_DAYS } from "@clearing/content/course";
 import type { SpotName } from "@clearing/content";
-import { supporterToday as words, visitWords } from "@clearing/content/supporter";
-import { today } from "@clearing/content/today";
+import { learnWords } from "@clearing/content/learn";
+import type { SupporterWords } from "@clearing/content/supporter";
+import { today as words } from "@clearing/content/today";
 import {
   dayPartFor,
   dropDraft,
   formatDate,
+  isPastMidnight,
   journalDateFor,
   lineFor,
   patchMain,
   profileOf,
   settingsOf,
 } from "@clearing/core";
-import { finishVisit, hasPlan, supporterPlan, visitPage } from "@clearing/core/share";
-import type { SupporterLead, SupporterRow } from "@clearing/core/share";
+import type { Profile } from "@clearing/core";
+import {
+  finishVisit,
+  hasPlan,
+  livesTogether,
+  sayLiveTogether,
+  supporterPlan,
+  visitPage,
+} from "@clearing/core/share";
+import type { LiveTogether, SupporterLead, SupporterRow } from "@clearing/core/share";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Card, Columns, LinkRow, Screen, T, Written } from "@/components";
-import type { IconName } from "@/components";
+import { Button, Card, Columns, LinkRow, Screen, Section, T, Written } from "@/components";
 import { Spot } from "@/components/art";
 import { Enter } from "@/components/motion";
 import { useData, useNow } from "@/data";
-import { gap, space, useDrawing, useRoom, useTheme } from "@/theme";
+import { ownDrawing } from "@/screens/learn/lessons";
+import { useTheirWords } from "@/screens/share/words";
+import { gap, space, useDrawing, useRoom } from "@/theme";
 import { useAnswers } from "./answers";
 import type { Answer, OnAnswer } from "./answers";
 import { Greeting } from "./greeting";
 import { Links } from "./links";
 import { TIGHT } from "./main-action";
 import { NotDurable } from "./not-durable";
+import { Ruled } from "./rows";
 import { Unreadable } from "./unreadable";
 
 type Day = (typeof SUPPORTER_DAYS)[number];
 
 /**
- * Today for someone who cares about a person who finds it hard to let go. It has the head and the
- * foot of everybody's Today. What leads, and what is under it, is in core/share/supporter-today.
+ * Today for someone who cares about a person who finds it hard to let go. It has the head, the card,
+ * the rows and the foot of everybody's Today. What leads, and what is under it, is in
+ * core/share/supporter-today.
  */
 export function SupporterToday() {
+  const data = useData();
   const now = useNow();
   const date = journalDateFor(now);
-  const { lead, rows } = supporterPlan(useData(), now, SUPPORTER_DAYS);
+  // The look-back has no page for them yet. Once it has: `{ lookBack: true }`.
+  const { lead, rows } = supporterPlan(data, now, SUPPORTER_DAYS);
   const { answerIn, said } = useAnswers();
-  const room = useRoom().height;
-  const { line } = words;
+  const tight = useRoom().height < TIGHT;
   return (
     <Screen testID="today" wide>
-      <View style={[styles.page, room < TIGHT && styles.tight]}>
+      <View style={[styles.page, tight && styles.tight]}>
         <Greeting
           date={date}
-          title={lineFor(today.hello[dayPartFor(now)], date)}
-          line={lead.kind === "visit" && lead.isToday ? line.today : line[lead.kind]}
+          when={isPastMidnight(now) ? words.still(date) : undefined}
+          title={lineFor(words.hello[dayPartFor(now)], date)}
         />
         <NotDurable />
         <Unreadable />
@@ -59,7 +74,15 @@ export function SupporterToday() {
             {said("main")}
             <Lead lead={lead} onAnswer={answerIn("main")} />
           </View>
-          <Rows rows={rows} />
+          <Section title={words.moreTitle}>
+            <View role="list">
+              {rows.map((row, i) => (
+                <Ruled key={row.kind} first={!i}>
+                  <Row row={row} />
+                </Ruled>
+              ))}
+            </View>
+          </Section>
         </Columns>
         <Links tools={false} />
       </View>
@@ -67,76 +90,162 @@ export function SupporterToday() {
   );
 }
 
-/** The one thing at the top: today's lesson, the next visit, or how the last one went. */
+/** Somebody may see their screen, and it may be the person all of this is about. */
+const useQuiet = () => settingsOf(useData()).discreet;
+
+/** The lesson in the words for them. The plan has the one with the same id. */
+const useDay = () => {
+  const days = courseDays(livesTogether(useData()));
+  return ({ id }: Day) => days[id]!;
+};
+
+/** The one thing at the top. */
 function Lead({ lead, onAnswer }: { lead: SupporterLead<Day>; onAnswer: OnAnswer }) {
   const router = useRouter();
+  const go = (to: string) => () => router.push(to as Href);
   const data = useData();
-  const page = visitPage(data);
-  const { lesson, visit, after } = words;
-  if (lead.kind === "lesson") {
-    const { day, started } = lead;
-    return (
-      <Main
-        label={lesson.heading}
-        title={day.title}
-        art={day.cards.find((card) => card.spot)?.spot ?? "notebook"}
-      >
-        <T tone="inkSoft">{lesson.minutes(day.minutes)}</T>
-        <Button
-          label={started ? lesson.resume : lesson.start}
-          onPress={() => router.push(`/course/${day.id}` as Href)}
-        />
-      </Main>
-    );
-  }
-  if (lead.kind === "after")
-    return (
-      <Main title={after.title} art="twoCups">
-        <T tone="inkSoft">{after.detail}</T>
-        <View style={styles.buttons}>
-          <Button label={after.write} onPress={() => router.push("/share/visit?after=1" as Href)} />
+  const quiet = useQuiet();
+  const theirs = useTheirWords();
+  const dayFor = useDay();
+  const { liveTogether, visit, after, lookBack } = theirs.today;
+  switch (lead.kind) {
+    case "liveTogether": {
+      const answer = (key: LiveTogether) => () =>
+        onAnswer(saidSo(key, liveTogether[key === "skipped" ? "skip" : key], theirs));
+      return (
+        <Main title={liveTogether.title} detail={liveTogether.detail} art="door">
+          <View>
+            <View style={styles.pair}>
+              <Button
+                kind="secondary"
+                label={liveTogether.yes}
+                onPress={answer("yes")}
+                style={styles.half}
+              />
+              <Button
+                kind="secondary"
+                label={liveTogether.no}
+                onPress={answer("no")}
+                style={styles.half}
+              />
+            </View>
+            <Button
+              kind="quiet"
+              label={liveTogether.skip}
+              onPress={answer("skipped")}
+              style={styles.skip}
+            />
+          </View>
+        </Main>
+      );
+    }
+    case "lesson": {
+      const { started } = lead;
+      const day = dayFor(lead.day);
+      return (
+        <Main
+          label={quiet ? undefined : lessonLabel(day, started)}
+          title={quiet ? theirs.today.quiet.lesson : day.title}
+          detail={quiet ? undefined : day.summary}
+          art={ownDrawing(day)}
+        >
           <Button
-            kind="quiet"
-            label={after.skip}
-            onPress={() => onAnswer(putAway(profileOf(data)))}
+            label={started ? learnWords.resume : learnWords.start}
+            onPress={go(`/course/${day.id}`)}
           />
-        </View>
-      </Main>
-    );
-  const planned = hasPlan(page);
-  // Somebody may see their screen.
-  const shown = settingsOf(data).discreet ? "" : page.together;
-  return (
-    <Main title={visit.title} art="door">
-      {lead.when ? <T>{visitWords.on(formatDate(lead.when), page.part)}</T> : null}
-      {planned ? shown ? <Written>{shown}</Written> : null : <T tone="inkSoft">{visit.ask}</T>}
-      <Button
-        label={planned ? visit.open : visit.start}
-        onPress={() => router.push("/share/visit")}
-      />
-    </Main>
-  );
+        </Main>
+      );
+    }
+    case "after":
+      return (
+        <Main title={after.title} detail={after.detail} art="twoCups">
+          <View style={styles.buttons}>
+            <Button label={after.write} onPress={go("/share/visit?after=1")} />
+            <Button
+              kind="quiet"
+              label={after.skip}
+              onPress={() => onAnswer(putAway(profileOf(data), after))}
+              style={styles.skip}
+            />
+          </View>
+        </Main>
+      );
+    case "lookBack":
+      return (
+        <Main title={lookBack.title} detail={lookBack.detail} art="lamp">
+          <Button label={lookBack.start} onPress={go(`/reflect/${lead.date}`)} />
+        </Main>
+      );
+    case "visit": {
+      const page = visitPage(data);
+      const planned = hasPlan(page);
+      const day = dayOf(lead, page.part, theirs);
+      const nothing = !page.together && !day;
+      return (
+        <Main
+          title={quiet ? theirs.today.quiet.visit : visit.title}
+          detail={quiet ? undefined : day || (nothing ? visit.ask : undefined)}
+          art={theirs.art.visit}
+        >
+          {page.together && !quiet ? <Written>{page.together}</Written> : null}
+          <Button
+            label={planned ? visit.open : visit.start}
+            onPress={go(planned ? "/share/visit" : "/share/visit?write=1")}
+          />
+        </Main>
+      );
+    }
+  }
 }
 
+const lessonLabel = (day: Day, started: boolean) =>
+  started ? learnWords.now.inProgress : learnWords.now.open(day.minutes);
+
+type PageLead = Extract<SupporterRow<Day>, { kind: "visit" }>;
+/** "Today, in the morning", or the whole date. Blank for a page with no day on it. */
+const dayOf = (
+  { when, stage }: PageLead,
+  part: ReturnType<typeof visitPage>["part"],
+  { visit }: SupporterWords,
+) =>
+  stage === "today" && when
+    ? visit.onToday(part)
+    : when
+      ? visit.on(formatDate(when), part)
+      : undefined;
+
+/** Whether they live together. It can be taken back while they are still on Today. */
+const saidSo = (key: LiveTogether, label: string, { today }: SupporterWords): Answer => ({
+  label,
+  said: today.liveTogether.said[key],
+  rule: (data, now) => sayLiveTogether(data, key, now),
+  undo: (data, now) => sayLiveTogether(data, undefined, now),
+});
+
 /** "Nothing to add": the plan goes, and can come back while they are still on Today. */
-const putAway = ({ answers, pastVisits }: ReturnType<typeof profileOf>): Answer => ({
-  label: words.after.skip,
-  said: words.after.skipped,
+const putAway = (
+  { answers, pastVisits }: Profile,
+  { skip, skipped }: SupporterWords["today"]["after"],
+): Answer => ({
+  label: skip,
+  said: skipped,
   rule: (data, now) => [...finishVisit(data, "", now), ...dropDraft(data, "words:visit:after")],
   undo: (data, now) => [patchMain(data, "profile", { answers, pastVisits }, now)],
 });
 
-/** The white card, as on everybody's Today. */
+/** The white card, laid out as on everybody's Today. */
 function Main({
   label,
   title,
+  detail,
   art,
   children,
 }: {
   label?: string;
   title: string;
+  detail?: string;
   art: SpotName;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   const { card } = useDrawing();
   return (
@@ -149,9 +258,10 @@ function Main({
             </T>
           ) : null}
           <View style={styles.top}>
-            <T as="heading" style={styles.title}>
-              {title}
-            </T>
+            <View style={styles.text}>
+              <T as="heading">{title}</T>
+              {detail ? <T tone="inkSoft">{detail}</T> : null}
+            </View>
             <Spot name={art} size={card} />
           </View>
         </View>
@@ -161,78 +271,55 @@ function Main({
   );
 }
 
-const ICONS: Record<SupporterRow<Day>["kind"], IconName> = {
-  fight: "heart",
-  visit: "map-pin",
-  lesson: "book-open",
-  next: "book-open",
-  say: "message-circle",
-  home: "home",
-  showing: "smartphone",
-};
-
-function Rows({ rows }: { rows: SupporterRow<Day>[] }) {
+/** What a row says, and where it goes. The drawing is the one its own page has. */
+function Row({ row }: { row: SupporterRow<Day> }) {
   const router = useRouter();
-  const { color } = useTheme();
+  const quiet = useQuiet();
+  const theirs = useTheirWords();
+  const dayFor = useDay();
   const page = visitPage(useData());
-  const today = journalDateFor(useNow());
-  const { lesson, before } = words;
-  /** What the row says, and where it goes. */
-  const wordsOf = (row: SupporterRow<Day>): { title: string; detail: string; to: string } => {
+  const { today } = theirs;
+  const line = (() => {
     switch (row.kind) {
-      case "fight":
-        return { ...words.fight, to: "/share/fight" };
-      case "visit":
+      case "visit": {
+        const { visit } = today;
+        const planned = hasPlan(page);
         return {
-          title: before.title,
-          detail:
-            page.when && page.when >= today
-              ? visitWords.on(formatDate(page.when), page.part)
-              : before.detail,
-          to: "/share/visit",
+          title: row.stage === "after" ? visit.been : visit.title,
+          own: page.together || undefined,
+          detail: dayOf(row, page.part, theirs) ?? (page.together ? undefined : visit.detail),
+          spot: theirs.art.visit,
+          to: planned ? "/share/visit" : "/share/visit?write=1",
         };
+      }
       case "lesson":
+      case "next": {
+        const day = dayFor(row.day);
         return {
-          title: lesson.row(row.day.title),
-          detail: row.started ? lesson.resume : lesson.minutes(row.day.minutes),
-          to: `/course/${row.day.id}`,
+          title: day.title,
+          detail: row.kind === "next" ? today.lesson.next : lessonLabel(day, row.started),
+          spot: ownDrawing(day),
+          to: `/course/${day.id}`,
         };
-      case "next":
-        return {
-          title: lesson.next(row.day.title),
-          detail: lesson.tomorrow,
-          to: `/course/${row.day.id}`,
-        };
+      }
+      case "lookBack":
+        return { ...today.lookBack, spot: "lamp" as const, to: `/reflect/${row.date}` };
+      case "fight":
+        return { ...today.fight, spot: "wave" as const, to: "/share/fight" };
+      case "throwing":
+        return { ...today.throwing, spot: "hands" as const, to: "/share/throwing" };
       case "say":
-        return { ...words.say, to: "/share" };
+        return { ...today.say, spot: "chairs" as const, to: "/share" };
       case "home":
-        return { ...words.home, to: "/share/home" };
-      case "showing":
-        return { ...words.showing, to: "/share/showing" };
+        return { ...today.home, spot: "nightLight" as const, to: "/share/home" };
     }
-  };
-  return (
-    <View role="list">
-      {rows.map((row, i) => {
-        const { title, detail, to } = wordsOf(row);
-        return (
-          <View
-            key={row.kind}
-            role="listitem"
-            style={i > 0 && { borderTopWidth: 1, borderTopColor: color.line }}
-          >
-            <LinkRow
-              first
-              icon={ICONS[row.kind]}
-              title={title}
-              detail={detail}
-              onPress={() => router.push(to as Href)}
-            />
-          </View>
-        );
-      })}
-    </View>
-  );
+  })();
+  const { to, spot, title, detail } = line;
+  const shown =
+    quiet && row.kind !== "lookBack"
+      ? { title: today.quiet[row.kind] }
+      : { title, detail, own: "own" in line ? line.own : undefined };
+  return <LinkRow first spot={spot} {...shown} onPress={() => router.push(to as Href)} />;
 }
 
 const styles = StyleSheet.create({
@@ -241,7 +328,11 @@ const styles = StyleSheet.create({
   lead: { gap: space.l },
   card: { gap: space.l },
   words: { gap: space.xs },
-  top: { flexDirection: "row", alignItems: "center", gap: space.m },
-  title: { flex: 1 },
+  top: { flexDirection: "row", alignItems: "flex-start", gap: space.m },
+  text: { flex: 1, gap: space.xs },
   buttons: { gap: space.xs },
+  // It brings air of its own.
+  skip: { marginBottom: -10 },
+  pair: { flexDirection: "row", gap: space.s },
+  half: { flex: 1, paddingHorizontal: space.s },
 });

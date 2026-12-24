@@ -1,12 +1,14 @@
-import { supporterToday, visitLines, visitWords as words } from "@clearing/content/supporter";
-import { formatDate } from "@clearing/core";
+import { visitLines } from "@clearing/content/supporter";
+import { formatDate, settingsOf } from "@clearing/core";
 import {
+  anotherWeek,
   hasPlan,
   hasVisitPage,
   lookedAt,
   notesFromVisits,
   visitPage,
   visitStage,
+  weekFrom,
 } from "@clearing/core/share";
 import type { VisitPage } from "@clearing/core/share";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -32,39 +34,58 @@ import { gap, space } from "@/theme";
 import { Quote, Quotes } from "./quote";
 import { AfterVisit } from "./visit-after";
 import { WriteVisit } from "./visit-write";
+import { useTheirWords } from "./words";
 
 /** "again": the visit didn't happen, so the same plan needs another day. */
-type At = "after" | "read" | "write" | "again";
+type At = "cover" | "after" | "read" | "write" | "again";
 
 /**
- * /share/visit: their own words from the lessons on one page, to read in the car. It is changed on
- * the same screen. Once the visit has been, it asks how it went (/share/visit?after=1).
+ * /share/visit: their own words from the lessons on one page, to read in the car, or for two people
+ * who live together the page for their week. It is changed on the same screen, and
+ * /share/visit?write=1 opens on that. How it went is asked at /share/visit?after=1 and nowhere
+ * else, so the plan can be read for as long as they like.
  */
 export function VisitScreen() {
-  const { after } = useLocalSearchParams<{ after?: string }>();
+  const asked = useLocalSearchParams<{ after?: string; write?: string }>();
   const data = useData();
   const page = visitPage(data);
-  const been = visitStage(data, useNow()) === "after" || (!!after && hasPlan(page));
-  const [first] = useState<At>(() =>
-    been ? "after" : hasVisitPage(page) || notesFromVisits(data).length ? "read" : "write",
-  );
+  const { together } = useTheirWords();
+  const something = hasVisitPage(page) || notesFromVisits(data).length > 0;
+  const wanted: At =
+    asked.after && hasPlan(page) ? "after" : asked.write || !something ? "write" : "read";
+  // Somebody may be looking on. "How did it go?" shows nothing of theirs by itself.
+  const covered = settingsOf(data).discreet && something && wanted !== "after";
+  const [first] = useState<At>(() => (covered ? "cover" : wanted));
   const [at, setAt] = useState<At>(first);
   const read = () => setAt("read");
+  const notYet = () => {
+    if (!together) return setAt("again");
+    void commit(anotherWeek(store.getData(), now()));
+    read();
+  };
   const writing = at === "write" || at === "again";
   return (
     <StepSwap stepKey={at} direction={writing ? "back" : "forward"}>
-      {at === "after" ? (
-        <AfterVisit
-          onBack={first === "after" ? undefined : read}
-          onKept={read}
-          onNotYet={() => setAt("again")}
-        />
+      {at === "cover" ? (
+        <Cover onShow={() => setAt(wanted)} />
+      ) : at === "after" ? (
+        <AfterVisit onBack={first === "after" ? undefined : read} onKept={read} onNotYet={notYet} />
       ) : writing ? (
         <WriteVisit start={at === "again" ? { ...page, when: "", part: "" } : page} onDone={read} />
       ) : (
         <Read page={page} onChange={() => setAt("write")} onBeen={() => setAt("after")} />
       )}
     </StepSwap>
+  );
+}
+
+/** With details hidden, one more tap before anything of theirs. */
+function Cover({ onShow }: { onShow: () => void }) {
+  const { cover } = useTheirWords().visit;
+  return (
+    <Screen title={cover.title} lede={cover.body} back>
+      <Button label={cover.show} onPress={onShow} />
+    </Screen>
   );
 }
 
@@ -81,29 +102,43 @@ function Read({
   const data = useData();
   const stage = visitStage(data, useNow());
   const [last, ...earlier] = notesFromVisits(data);
+  const { visit: words, today, together } = useTheirWords();
   const { mine, say, notes, after } = words;
-  const { offer, sayOffer, putDown, sayPutDown } = visitLines(page);
-  // A plan with no day on it: reading it is the nearest there is to a visit.
+  const { offer, sayOffer, putDown, insteadOf, sayPutDown } = visitLines(page, together);
   const planned = hasPlan(page);
-  const undated = planned && !page.when;
+  const week = weekFrom(data);
+  const day = page.when
+    ? words.on(formatDate(page.when), page.part)
+    : planned && week
+      ? words.from(formatDate(week))
+      : "";
+  // Its day has been, however long ago.
+  const been = !!day && (stage === "after" || stage === "open");
+  // A plan with no day on it: reading it is the nearest there is to a visit.
+  const undated = planned && !day;
   useEffect(() => {
     const changes = undated ? lookedAt(store.getData(), "visit", now()) : [];
     if (changes.length) void commit(changes);
   }, [undated]);
   return (
-    <Screen title={words.title} lede={words.lede} back wide>
+    <Screen
+      title={been ? words.been : words.title}
+      lede={been || !planned ? undefined : words.lede}
+      back
+      wide
+    >
       <Columns>
         <View style={styles.papers}>
           <Paper
             // Between two visits, the line for next time is all there is.
-            title={planned ? notes.once : mine.last}
-            when={page.when ? words.on(formatDate(page.when), page.part) : ""}
+            title={day || (planned ? notes.once : mine.last)}
             tilt={-0.8}
             lines={[
               [planned ? mine.last : "", last?.note],
               [mine.together, page.together],
               [mine.offer, offer],
-              [mine.leave, page.leave],
+              [mine.putDown, putDown],
+              [mine.forMe, page.forMe],
             ]}
           />
           <Paper
@@ -112,7 +147,6 @@ function Read({
             lines={[
               [mine.glad, page.glad],
               [mine.cant, page.cant],
-              [mine.putDown, putDown],
             ]}
           />
           {earlier.length ? (
@@ -134,7 +168,7 @@ function Read({
               <Quotes>
                 <Quote over={say.whenYouWalkIn}>{say.hello}</Quote>
                 {sayOffer ? <Quote over={say.offer}>{sayOffer}</Quote> : null}
-                {sayPutDown ? <Quote over={say.putDown(putDown)}>{sayPutDown}</Quote> : null}
+                {sayPutDown ? <Quote over={say.putDown(insteadOf)}>{sayPutDown}</Quote> : null}
                 {offer ? <Quote over={say.ifNo}>{say.no}</Quote> : null}
                 <Quote over={say.ifVoices}>{say.voices}</Quote>
               </Quotes>
@@ -142,7 +176,7 @@ function Read({
           </Section>
           <View style={styles.foot}>
             <Lines>
-              <Line spot="chairs" {...supporterToday.say} onPress={() => router.push("/share")} />
+              <Line spot="chairs" {...today.say} onPress={() => router.push("/share")} />
               {planned && stage !== "coming" ? (
                 <Line spot="twoCups" title={after.title} detail={after.detail} onPress={onBeen} />
               ) : null}
@@ -159,26 +193,21 @@ function Read({
   );
 }
 
-/** One of the notes: what is only about this visit, or what is for every one. */
+/** One of the notes: what is only about this visit or week, or what is for every one. */
 function Paper({
   title,
-  when,
   tilt,
   lines,
 }: {
   title: string;
-  when?: string;
   tilt: number;
   lines: [label: string, text?: string][];
 }) {
   const written = lines.filter(([, text]) => text);
-  if (!written.length && !when) return null;
+  if (!written.length) return null;
   return (
     <Taped tilt={tilt} style={styles.paper}>
-      <View>
-        <T as="heading">{title}</T>
-        {when ? <T>{when}</T> : null}
-      </View>
+      <T as="heading">{title}</T>
       {written.map(([label, text]) => (
         <View key={label}>
           {label ? (

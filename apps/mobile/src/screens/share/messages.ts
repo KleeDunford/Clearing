@@ -1,11 +1,11 @@
 /** Which message a link opens: /share?say=company, /share?say=hardDay-1, or /share?say=own. */
-import { shareIdeas } from "@clearing/core/share";
+import { livesTogether, shareIdeas } from "@clearing/core/share";
 import { HAND_MESSAGE } from "@clearing/content/help";
 import { letterWords } from "@clearing/content/safety";
-import { lastLetter, safetyOf } from "@clearing/core";
-import type { Data, DateKey } from "@clearing/core";
+import { dayPartFor, journalDateFor, lastLetter, safetyOf } from "@clearing/core";
+import type { Data, Ms } from "@clearing/core";
 import { CLEARED_MESSAGES, SHARE_TEMPLATES } from "@clearing/content/share";
-import { ENCOURAGEMENT, showingWords } from "@clearing/content/supporter";
+import { wordsFor } from "@clearing/content/supporter";
 
 export const OWN = "own";
 /** The one that tells the other person about Clearing. */
@@ -15,10 +15,11 @@ export const SHOWING = "showing";
 export const messageId = (group: string, index: number) => `${group}-${index}`;
 
 /** The words to start from, or null when the link doesn't name a message. */
-export function startingWords(say: unknown, data: Data, today: DateKey): string | null {
+export function startingWords(say: unknown, data: Data, now: Ms): string | null {
   if (typeof say !== "string") return null;
   if (say === OWN) return "";
-  if (say === SHOWING) return showingWords.message;
+  const theirs = wordsFor(livesTogether(data));
+  if (say === SHOWING) return theirs.showing.message;
   if (say === "hand") return HAND_MESSAGE;
   if (say === "letter" || say === "letterCompany") {
     const letter = lastLetter(data) ?? { from: "landlord", day: null };
@@ -28,9 +29,9 @@ export function startingWords(say: unknown, data: Data, today: DateKey): string 
     return letterWords.note(letter, clear);
   }
   if (say in CLEARED_MESSAGES) return CLEARED_MESSAGES[say as keyof typeof CLEARED_MESSAGES];
-  const idea = shareIdeas(data, today).find((i) => i.id === say);
-  if (idea) return SHARE_TEMPLATES[idea.id].message(idea.day);
-  for (const { id, messages } of ENCOURAGEMENT)
+  const idea = shareIdeas(data, journalDateFor(now)).find((i) => i.id === say);
+  if (idea) return SHARE_TEMPLATES[idea.id].message(idea.day, dayPartFor(now));
+  for (const { id, messages } of theirs.messages)
     for (const [i, message] of messages.entries()) if (messageId(id, i) === say) return message;
   return null;
 }

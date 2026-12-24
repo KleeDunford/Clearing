@@ -1,11 +1,12 @@
 import { profileOf } from "@clearing/core";
 import { useLocalSearchParams } from "expo-router";
-import { useData, useToday } from "@/data";
+import { useData, useNow } from "@/data";
 import { Composer } from "./composer";
 import { startingWords } from "./messages";
-import { findMoment, MomentPage } from "./moment";
+import { MomentPage } from "./moment";
 import { Phrasebook } from "./phrasebook";
 import { Updates } from "./updates";
+import { useTheirWords } from "./words";
 
 /**
  * /share: updates to send for the person themselves, or what to say for someone who supports them.
@@ -14,8 +15,8 @@ import { Updates } from "./updates";
 export function ShareScreen() {
   const { say, moment } = useLocalSearchParams<{ say?: string; moment?: string }>();
   const data = useData();
-  const start = startingWords(say, data, useToday());
-  const found = findMoment(moment);
+  const start = startingWords(say, data, useNow());
+  const found = useTheirWords().moments.find(({ id }) => id === moment);
   if (say && start !== null) return <Composer key={say} say={say} start={start} />;
   if (found) return <MomentPage moment={found} />;
   return profileOf(data).audience === "supporter" ? <Phrasebook /> : <Updates />;

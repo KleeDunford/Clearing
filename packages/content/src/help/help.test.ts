@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { help, helpFor, openFirst } from "./index";
 import type { HelpResource } from "./index";
 
-const every = [...help.sections, ...helpFor("supporter")];
+const every = [...help.sections, ...helpFor("supporter"), ...helpFor("supporter", true)];
 const resources: HelpResource[] = [
   ...every.flatMap((s) => [...s.resources, ...(s.parts ?? []).flatMap((p) => p.resources ?? [])]),
   ...help.outsideUS.resources,
@@ -57,6 +57,16 @@ test("someone here for another person gets the same numbers, and their own pages
   for (const section of help.sections)
     if (!["family", "talk", "cleared", "money", "shopping"].includes(section.id))
       expect(reached(theirs.find((s) => s.id === section.id))).toEqual(reached(section));
+});
+
+test("for someone who lives there it is their home too, and nothing is about another town", () => {
+  const theirs = helpFor("supporter", true);
+  expect(theirs.map((s) => s.id)).not.toContain("far");
+  const text = JSON.stringify(
+    theirs.map(({ title, intro, tips, ways }) => [title, intro, tips, ways]),
+  );
+  expect(text).not.toMatch(/their (home|town|ZIP)|where they (live|sleep)/);
+  expect(text).toMatch(/Is our home safe/);
 });
 
 test("what is open now stands first, and a closed line says when it opens", () => {

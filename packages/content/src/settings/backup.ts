@@ -58,7 +58,9 @@ export const backup = {
     /** What the file has, down to the last kind of thing. Entries they wrote, never a count of things. */
     holds: (has: {
       hopes?: boolean;
+      /** Their page in the helping part, and what they wrote after a visit or a week. */
       visitPage?: boolean;
+      townNumbers?: boolean;
       lookBacks?: number;
       practice?: number;
       maybeBoxes?: number;
@@ -73,7 +75,8 @@ export const backup = {
     }): string[] =>
       [
         has.hopes && "Your hopes, and your habits in the order you gave them",
-        has.visitPage && "Your page for a visit, and the numbers you saved for their town",
+        has.visitPage && "Your page for a visit or a week, and what you wrote afterwards",
+        has.townNumbers && "The numbers you saved for their town",
         has.lookBacks && count(has.lookBacks, "evening look-back", "evening look-backs"),
         has.practice && "What tempted you, and what you sorted",
         has.maybeBoxes && count(has.maybeBoxes, "Maybe box", "Maybe boxes"),

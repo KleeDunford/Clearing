@@ -257,6 +257,13 @@ const SHAPES: { [C in Checked]: Check } = {
     patternsShown: optional(list(ref)),
     ruleOffered: optional(word<RuleOffer>({ online: true, night: true })),
     asked: optional(map(word<LaterQuestions>({ habits: true, home: true }), day)),
+    liveTogether: optional(
+      word<NonNullable<Collections["profile"]["liveTogether"]>>({
+        yes: true,
+        no: true,
+        skipped: true,
+      }),
+    ),
     pastVisits: optional(list(shape<PastVisit>({ on: day, together: text, note: text }))),
     theirTown: optional(shape({ police: text, fire: text })),
     lookedAt: optional(map(word({ fight: true, visit: true }), day)),

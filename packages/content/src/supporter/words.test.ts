@@ -1,9 +1,9 @@
 /** House rules for the words in supporter/, share/, settings/ and the supporter's course. */
 import { COLLECTIONS, emptyData } from "@clearing/core";
 import type { CollectionName } from "@clearing/core";
-import { OWN_OFFER, visitPage } from "@clearing/core/share";
+import { OWN, visitPage } from "@clearing/core/share";
 import type { CourseCard } from "../course/types";
-import { SUPPORTER_DAYS } from "../course/supporter";
+import { supporterDays } from "../course/supporter";
 import * as settings from "../settings";
 import * as share from "../share";
 import { safetyWords } from "../safety";
@@ -16,8 +16,10 @@ function words(value: unknown): string[] {
   if (value && typeof value === "object") return Object.values(value).flatMap(words);
   return [];
 }
-const all = words([SUPPORTER_DAYS, supporter, share, settings]);
-const cards = SUPPORTER_DAYS.flatMap((d) => d.cards);
+/** Someone who visits, and someone who lives there: each reads one of the two. */
+const READINGS = [false, true];
+const all = words([READINGS.map(supporterDays), supporter, share, settings]);
+const cards = READINGS.flatMap(supporterDays).flatMap((d) => d.cards);
 
 test("plain words: none of the ones the brief rules out", () => {
   const never =
@@ -28,14 +30,14 @@ test("plain words: none of the ones the brief rules out", () => {
 
 test("the diagnosis is named once, in the lesson that explains it", () => {
   const naming = cards.filter((c) => words(c).some((s) => /hoarding/i.test(s)));
-  expect(naming.map((c) => c.id)).toEqual(["supporter-1-c3"]);
+  expect([...new Set(naming.map((c) => c.id))]).toEqual(["supporter-1-c3"]);
   expect(words([supporter, share, settings]).filter((s) => /hoard/i.test(s))).toEqual([]);
 });
 
 test("the pages for a helper give no distance, number or age that the safety list doesn't", () => {
   const facts = (value: unknown) =>
     words(value).flatMap((s) => s.match(/\b\d+( feet| years)?\b/g) ?? []);
-  for (const { id, ...told } of supporter.HOME_ITEMS) {
+  for (const { id, ...told } of READINGS.flatMap((t) => supporter.wordsFor(t).homeItems)) {
     const { bathroom, ...items } = safetyWords.items;
     const known = facts(id === "water" ? [items.water, bathroom] : items[id]);
     // 911 is on every page of Help.
@@ -44,6 +46,23 @@ test("the pages for a helper give no distance, number or age that the safety lis
       new: [],
     });
   }
+});
+
+test("someone who lives there reads nothing about visits, cars or going home", () => {
+  const { homeItems, moments, messages, ...rest } = supporter.wordsFor(true);
+  const theirs = words([supporterDays(true), homeItems, moments, messages, rest]);
+  const visiting =
+    /\bvisit(?!ing it)|the car\b|drove|go home|head home|way home|their home|at my place|stay over/i;
+  // Grandchildren may visit, the question names both, and `savesTo` is not for reading.
+  const fine = [/visit from the grandchildren/, /about (your )?visits/, /^visit$/];
+  expect(theirs.filter((s) => visiting.test(s) && !fine.some((f) => f.test(s)))).toEqual([]);
+});
+
+test("and someone who visits nothing about a home they share", () => {
+  const { homeItems, moments, messages, ...rest } = supporter.wordsFor(false);
+  const theirs = words([supporterDays(false), homeItems, moments, messages, rest]);
+  const sharing = /\bour (home|bed|money)|\bmy (half|side)\b|your landlord|sharing the home/i;
+  expect(theirs.filter((s) => sharing.test(s))).toEqual([]);
 });
 
 describe("the supporter's course", () => {
@@ -57,12 +76,16 @@ describe("the supporter's course", () => {
     });
   const count = (texts: string[]) => texts.join(" ").split(/\s+/).filter(Boolean).length;
 
-  test("four days of 6 to 9 short cards, with ids that stay put", () => {
-    expect(SUPPORTER_DAYS.map((d) => d.id)).toEqual([1, 2, 3, 4].map((n) => `supporter-${n}`));
-    for (const day of SUPPORTER_DAYS) {
+  test.each(READINGS)("four days of 6 to 9 short cards, with ids that stay put: %s", (together) => {
+    const days = supporterDays(together);
+    expect(days.map((d) => d.id)).toEqual([1, 2, 3, 4].map((n) => `supporter-${n}`));
+    for (const day of days) {
       expect(day.cards.length).toBeGreaterThanOrEqual(6);
       expect(day.cards.length).toBeLessThanOrEqual(9);
-      expect(day.cards.map((c) => c.id)).toEqual(day.cards.map((_, i) => `${day.id}-c${i + 1}`));
+      // One card is only for whoever lives there. The others keep their ids without it.
+      const ids = Array.from({ length: 9 }, (_, i) => `${day.id}-c${i + 1}`);
+      const left = ids.filter((id) => together || id !== "supporter-4-c4");
+      expect(day.cards.map((c) => c.id)).toEqual(left.slice(0, day.cards.length));
       const blockIds = day.cards.flatMap((c) => c.blocks.flatMap((b) => ("id" in b ? b.id : [])));
       expect(new Set(blockIds).size).toBe(blockIds.length);
     }
@@ -91,10 +114,10 @@ test("messages that get sent hold no numbers, links, blanks to fill, or words fr
   const sent = [
     ...Object.values(share.CLEARED_MESSAGES),
     ...Object.values(share.SHARE_TEMPLATES).flatMap((t) => [
-      t.message("today"),
+      ...(["morning", "evening", "night"] as const).map((now) => t.message("today", now)),
       t.message("yesterday"),
     ]),
-    ...supporter.ENCOURAGEMENT.flatMap((group) => group.messages),
+    ...READINGS.flatMap((t) => supporter.wordsFor(t).messages).flatMap((group) => group.messages),
   ];
   const never = /\d|https?:|www\.|[[\]{}_<>]|clearing|look-back|sort session|maybe box|glade/i;
   expect(sent.filter((s) => never.test(s))).toEqual([]);
@@ -142,25 +165,46 @@ test("and says what is kept for someone who is here for another person", () => {
   for (const text of ["when you’re going", "what you wrote afterwards", "numbers you saved", "day"])
     expect(kept).toContain(text);
   expect(kept).toContain(supporter.fightWords.title);
-  expect(kept).toContain(supporter.visitWords.title);
+  expect(kept).toContain(supporter.wordsFor(false).visit.title);
+  expect(kept).toContain(supporter.wordsFor(true).visit.title);
 });
 
-describe("the page for a visit", () => {
-  const { visitLines } = supporter;
+describe("the page for a visit, or a week", () => {
+  const { choicesFor, visitLines } = supporter;
   const base = { ...visitPage(emptyData()), putDown: "everyTime" };
-  const notHere = /not here about the house/;
+  const leaveItOut = /not here about the house|leave the house out/;
 
-  test("an offer about the house and “I’m not here about the house” never stand together", () => {
-    for (const { value, house } of supporter.OFFERS) {
-      const lines = visitLines({ ...base, offer: value, offerOwn: "I could wash the pans." });
-      expect({ value, clash: !!house && notHere.test(lines.sayPutDown ?? "") }).toEqual({
-        value,
-        clash: false,
-      });
-      // The words they'd say are never left out for the offer itself.
-      if (value !== OWN_OFFER) expect(lines.sayOffer).toBeTruthy();
+  test.each(READINGS)(
+    "an offer about the house never stands with words that leave the house out: %s",
+    (together) => {
+      for (const { value, house } of choicesFor(supporter.OFFERS, together)) {
+        const page = { ...base, offer: value, offerOwn: "I could wash the pans." };
+        const lines = visitLines(page, together);
+        expect({ value, clash: !!house && leaveItOut.test(lines.sayPutDown ?? "") }).toEqual({
+          value,
+          clash: false,
+        });
+        // The words they'd say are never left out for the offer itself.
+        if (value !== OWN) expect(lines.sayOffer).toBeTruthy();
+      }
+      expect(visitLines(base, together).sayPutDown).toMatch(leaveItOut);
+    },
+  );
+
+  test("both readings have the same choices, so an answer can be read in either", () => {
+    for (const list of [supporter.OFFERS, supporter.PUT_DOWN]) {
+      const [visiting, together] = READINGS.map((t) => choicesFor(list, t).map((c) => c.value));
+      expect(visiting).toEqual(together);
     }
-    expect(visitLines(base).sayPutDown).toMatch(notHere);
+  });
+
+  test("something in their own words is on the page as they wrote it", () => {
+    const own = { ...base, putDown: OWN, putDownOwn: "Talk about the garage" };
+    expect(visitLines(own, false)).toMatchObject({
+      putDown: "Talk about the garage",
+      sayPutDown: undefined,
+    });
+    expect(visitLines({ ...base, putDown: "none" }, true).putDown).toBe("");
   });
 });
 

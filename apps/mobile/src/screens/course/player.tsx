@@ -25,7 +25,11 @@ export function LessonPlayer({ day }: { day: CourseDay }) {
   const game = useSortGame(card, answers, answer);
   const isLast = index === day.cards.length - 1;
   const { tool, rest } = footerTool(
-    card.blocks.filter((block) => lessonShows(data, block, today)),
+    card.blocks.filter(
+      (block) =>
+        lessonShows(data, block, today) &&
+        (!block.ifPicked || answers[block.ifPicked.id] === block.ifPicked.value),
+    ),
     isLast,
   );
   const picture = usePicture()(card.title, rest, isLast ? 2 : tool ? 2 : 1);

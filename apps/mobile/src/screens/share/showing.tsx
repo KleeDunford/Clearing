@@ -1,14 +1,15 @@
-import { showingWords as words } from "@clearing/content/supporter";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Button, Screen, Section, Sections, T } from "@/components";
 import { space } from "@/theme";
 import { SHOWING } from "./messages";
 import { Better } from "./quote";
+import { useTheirWords } from "./words";
 
 /** Whether to show Clearing to the person they care about, and how. */
 export function ShowingScreen() {
   const router = useRouter();
+  const { showing: words } = useTheirWords();
   const { when, say, phone, no } = words;
   return (
     <Screen title={words.title} back>
@@ -22,6 +23,7 @@ export function ShowingScreen() {
           <View role="list" style={styles.say}>
             <Better instead={say.instead} say={say.say} />
           </View>
+          <T>{words.find}</T>
           <Button
             icon="message-square"
             label={words.send}

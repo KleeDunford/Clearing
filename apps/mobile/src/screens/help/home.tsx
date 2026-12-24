@@ -27,7 +27,7 @@ import { Urgent } from "./urgent";
  * The two numbers for the worst moment come first, whole on the first screen of a phone. Everything
  * else is one line that opens its own page, so nobody scrolls through six lists to find a therapist.
  */
-export function HelpHome({ pages: { supporter, urgent, list } }: { pages: HelpPages }) {
+export function HelpHome({ pages: { supporter, elsewhere, urgent, list } }: { pages: HelpPages }) {
   const { calm, color } = useTheme();
   const { wide } = useWide();
   const router = useRouter();
@@ -92,7 +92,7 @@ export function HelpHome({ pages: { supporter, urgent, list } }: { pages: HelpPa
         <View style={styles.urgent}>
           {urgent.map((s) => (
             <Urgent key={s.id} section={s}>
-              {supporter && s.id === "danger" ? <NotThere /> : null}
+              {elsewhere && s.id === "danger" ? <NotThere /> : null}
             </Urgent>
           ))}
           <Tap onPress={() => open("elsewhere")} style={styles.link}>

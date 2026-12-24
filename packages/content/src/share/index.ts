@@ -5,6 +5,7 @@
  * The day is the one thing the app fills in (core/share says which). Nothing is saved.
  * The messages are read by someone who may never have seen Clearing, so they use no app words.
  */
+import type { DayPart } from "@clearing/core";
 import type { ShareDay, ShareId } from "@clearing/core/share";
 
 export const share = {
@@ -40,14 +41,25 @@ export const share = {
 
 export interface ShareTemplate {
   title: string;
-  message: (day: ShareDay) => string;
+  /** `day` is the one it talks about, `now` the time of day at which it is sent. */
+  message: (day: ShareDay, now?: DayPart) => string;
 }
+
+const callToday = "I’m having a hard time. Could you call me today?";
+/** Whoever reads it knows when to call, also when they read it in the morning. */
+const callMe: Record<DayPart, string> = {
+  morning: callToday,
+  midday: callToday,
+  afternoon: callToday,
+  evening: "Rough evening. Could you call me tonight?",
+  night: "Rough night. Could you call me in the morning?",
+};
 
 export const SHARE_TEMPLATES: Record<ShareId, ShareTemplate> = {
   /** Also in Help, first thing under "I need someone to talk to". */
   badNight: {
-    title: "I’m having a bad night",
-    message: () => "Rough night. Could you call me tomorrow?",
+    title: "Could you call me?",
+    message: (_, now = "night") => callMe[now],
   },
   lookBack: {
     title: "I did my look-back",

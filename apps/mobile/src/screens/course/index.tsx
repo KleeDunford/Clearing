@@ -1,13 +1,16 @@
-import { COURSE_DAYS } from "@clearing/content/course";
+import { courseDays } from "@clearing/content/course";
 import { kitWords } from "@clearing/content/kit";
 import { lessonWords } from "@clearing/content/learn";
+import { livesTogether } from "@clearing/core/share";
 import { useRouter } from "expo-router";
 import { Button, Empty, Screen } from "@/components";
+import { useData } from "@/data";
 import { LessonPlayer } from "./player";
 
 /** Any lesson can be read at any time. Learn and Today suggest one a day. */
 export function CourseDayScreen({ id }: { id: string }) {
-  const day = Object.hasOwn(COURSE_DAYS, id) ? COURSE_DAYS[id] : undefined;
+  const days = courseDays(livesTogether(useData()));
+  const day = Object.hasOwn(days, id) ? days[id] : undefined;
   return day ? <LessonPlayer key={day.id} day={day} /> : <NoSuchLesson />;
 }
 

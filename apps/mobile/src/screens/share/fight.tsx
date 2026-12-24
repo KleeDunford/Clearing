@@ -1,17 +1,17 @@
-import { fightWords as words, supporterToday } from "@clearing/content/supporter";
-import { lineFor } from "@clearing/core";
+import { dayPartFor, lineFor } from "@clearing/core";
 import { lookedAt, someoneForMe } from "@clearing/core/share";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import { Columns, Line, Lines, More, Screen, Section, Sections, T } from "@/components";
 import { Spot } from "@/components/art";
-import { commit, store, useData, useToday } from "@/data";
+import { commit, store, useData, useNow, useToday } from "@/data";
 import { Items } from "@/screens/course/blocks/reading";
 import { useHelpPages } from "@/screens/help/pages";
 import { now } from "@/services/clock";
 import { gap, space } from "@/theme";
 import { MessageRows } from "./phrasebook";
+import { useTheirWords } from "./words";
 
 /**
  * The evening after it went wrong. A line for them, then something short to send, then what to try
@@ -23,7 +23,9 @@ export function FightScreen() {
   const today = useToday();
   const talk = useHelpPages().list.find((line) => line.id === "talk");
   const name = someoneForMe(data);
+  const { fight: words, today: rows, art } = useTheirWords();
   const { send, nextTime, mend, you } = words;
+  const person = dayPartFor(useNow()) === "night" ? you.personLate : you.person;
   useEffect(() => {
     const changes = lookedAt(store.getData(), "fight", now());
     if (changes.length) void commit(changes);
@@ -41,7 +43,7 @@ export function FightScreen() {
           <Section title={send.title} note={send.note}>
             <MessageRows group="fight" />
           </Section>
-          <Section title={you.title} note={name ? you.person(name) : undefined}>
+          <Section title={you.title} note={name ? person(name) : undefined}>
             <Lines>
               {talk ? (
                 <Line
@@ -63,9 +65,11 @@ export function FightScreen() {
             <Items block={{ type: "items", numbered: true, items: mend.steps }} />
           </More>
           <Lines>
+            <Line spot={art.room} {...rows.room} onPress={() => router.push("/share/room")} />
             <Line
-              spot="door"
-              {...supporterToday.before}
+              spot={art.visit}
+              title={rows.visit.title}
+              detail={rows.visit.detail}
               onPress={() => router.push("/share/visit")}
             />
           </Lines>

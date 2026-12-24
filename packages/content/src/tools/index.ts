@@ -103,6 +103,12 @@ export const tools: {
           title: "Help",
           detail: "People to call or text",
         },
+        {
+          route: "/settings/who",
+          spot: "chairs",
+          title: "Someone I live with keeps things too",
+          detail: "The part of Clearing for helping them",
+        },
       ],
     },
   ],

@@ -5,9 +5,11 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { store } from "@/data";
 import * as files from "@/services/backup-file";
 import { BackupScreen } from "./backup";
+import { contentsOf } from "./backup/contents";
 import { HopeScreen } from "./hope";
 import { SettingsScreen } from "./index";
 import { PrivacyScreen } from "./privacy";
+import { WhoScreen } from "./who";
 
 const mockRouter = {
   canGoBack: () => true,
@@ -102,6 +104,42 @@ it("shows a supporter only what is for them", async () => {
   expect(screen.queryByText(/photo|remind/i)).toBeNull();
   await render(<BackupScreen />);
   expect(screen.queryByText(/photo|remind/i)).toBeNull();
+});
+
+it("names in a file only what is there, for someone here for another person", async () => {
+  const has = () => contentsOf(exportData(store.getData(), 1000, "1.0.0"));
+  await write({ audience: "supporter", why: "", liveTogether: "yes", answers: {} });
+  expect(has()).toMatchObject({ hopes: false, visitPage: false, townNumbers: false });
+  await write({ theirTown: { police: "555-010-1234", fire: "" } });
+  expect(has()).toMatchObject({ visitPage: false, townNumbers: true });
+  await write({ answers: { "visit:together": "Breakfast" } });
+  expect(has()).toMatchObject({ visitPage: true, townNumbers: true });
+});
+
+it("goes from one part to the other and back, and loses nothing on the way", async () => {
+  const { parts, liveTogether } = words.who;
+  const answers = { "visit:together": "Lunch" };
+  await write({ roadmap: ["pause"], answers });
+  const button = (title: string) => screen.getByRole("button", { name: new RegExp(`^${title}`) });
+  const me = await render(<WhoScreen />);
+  expect(screen.queryByText(liveTogether.title)).toBeNull();
+  await fireEvent.press(button(parts.supporter.title));
+  expect(profileOf(store.getData()).audience).toBe("supporter");
+  expect(mockRouter.dismissTo).toHaveBeenLastCalledWith("/");
+  await me.unmount();
+
+  await render(<WhoScreen />);
+  await fireEvent.press(screen.getByRole("radio", { name: liveTogether.yes }));
+  expect(profileOf(store.getData()).liveTogether).toBe("yes");
+  await fireEvent.press(button(parts.me.title));
+  expect(profileOf(store.getData())).toMatchObject({
+    audience: "me",
+    roadmap: ["pause"],
+    liveTogether: "yes",
+    answers,
+  });
+  // They have a plan already, so there is no first run.
+  expect(mockRouter.push).not.toHaveBeenCalledWith("/welcome");
 });
 
 it("changes their hope, takes it away and puts it back", async () => {

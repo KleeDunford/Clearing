@@ -5,13 +5,16 @@
  * It returns names and a day, never records, so no item, note, number or photo can travel into a
  * message by accident. Every update is always offered: people practice without logging it too.
  *
- * The other half is for someone who cares about them: the page for a visit, and their Today.
+ * The other half is for someone who cares about them: the page for a visit or a week, and their
+ * Today.
  */
 import { decidedOn } from "../pause/decided";
 import { addDays } from "../time";
 import type { Data, DateKey } from "../types";
 
+export * from "./parts";
 export * from "./supporter-today";
+export * from "./together";
 export * from "./visit";
 
 export const SHARE_IDS = [

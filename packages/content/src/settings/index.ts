@@ -50,7 +50,7 @@ export const settings = {
   },
   daily: {
     discreet: {
-      title: "Hide details on Today",
+      title: "Hide names on Today",
       detail: "No names of things and nothing you wrote, in case others see your screen.",
     },
     /** Settings.shortLookBack. Core's needless/ offers it once the habit has settled. */
@@ -74,21 +74,27 @@ export const settings = {
   who: {
     title: "Who Clearing is for",
     now: { me: "You", supporter: "Someone you care about" } satisfies Record<Audience, string>,
-    /** Asked before changing, named after what it changes to. */
-    ask: {
-      supporter: {
-        title: "Change to helping someone else?",
-        body: "You’ll see short lessons on how to help them. Your own tools and reminders are put away. Everything you’ve written stays, and you can change back any time.",
-      },
+    /** What happens to what they wrote when they change. */
+    lede: "Everything you write stays, in both parts. You can go back and forth.",
+    parts: {
       me: {
-        title: "Change to using it for yourself?",
-        body: "Your own tools and lessons come back, with everything you’ve written. You can change back any time.",
+        title: "You",
+        detail: "Tools, lessons and a notebook for your own things",
         /** The first time, there is no plan yet. */
-        first:
-          "There are a few questions first, so it fits you. Your lessons on helping someone stay, and you can change back any time.",
+        first: "A few questions first. Then tools, lessons and a notebook for your own things",
+      },
+      supporter: {
+        title: "Someone you care about",
+        detail: "Lessons, words to say, and a page of your own",
+        /** For someone who has a reminder on: it is quiet in this part. */
+        reminders:
+          "Lessons, words to say, and a page of your own. Your reminders wait until you’re back",
       },
     },
-    confirm: "Change",
+    /** For a screen reader, on the one that is open now. */
+    here: "Open now",
+    /** What `today.liveTogether` asks once. */
+    liveTogether: { title: "Do you live together?", yes: "Yes", no: "No" },
   },
   erase: {
     button: "Erase everything",

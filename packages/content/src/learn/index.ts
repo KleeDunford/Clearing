@@ -6,7 +6,7 @@ import type { LessonReason, PlaceMost, Rating10 } from "@clearing/core";
 import { onramp } from "../onramp";
 import { patternWords } from "../patterns";
 import { guessedLine } from "../sort";
-import { supporterToday } from "../supporter";
+import { wordsFor } from "../supporter";
 import { tools } from "../tools";
 import type { ToolLink } from "../tools";
 
@@ -81,10 +81,16 @@ export const learnWords = {
   roadmap: roadmap(),
   supporterMore: {
     title: "More to read",
-    links: [
-      { route: "/share", spot: "letter", ...supporterToday.say },
-      { route: "/share/home", spot: "nightLight", ...supporterToday.home },
-    ] satisfies ToolLink[],
+    /** `together`: they live with the person they help. */
+    links: (together: boolean): ToolLink[] => {
+      const { today, art } = wordsFor(together);
+      return [
+        { route: "/share", spot: "chairs", ...today.say },
+        { route: "/share/home", spot: "nightLight", ...today.home },
+        { route: "/share/room", spot: art.room, ...today.room },
+        { route: "/share/showing", spot: "phone", ...today.showing },
+      ];
+    },
   },
 };
 

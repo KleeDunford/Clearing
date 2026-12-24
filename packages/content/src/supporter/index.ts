@@ -2,47 +2,62 @@
  * Words for someone who cares about a person who finds it hard to let go (S12, B2, B13).
  * Their lessons are in course/supporter.ts. Nothing here links two people's phones: messages
  * leave through the phone's own share sheet, after the sender has read them.
+ *
+ * Where someone who visits needs other words than someone who lives there, both stand side by side
+ * (./either), and `wordsFor` picks: screens ask for the words and never for the answer.
  */
+import type { SpotName } from "../course/types";
+import { either, read } from "./either";
+import type { Written } from "./either";
 import { fightWords } from "./fight";
-import { homeWords } from "./home";
+import { HOME_ITEMS, homeWords } from "./home";
+import type { HomeItem } from "./home";
+import { roomWords } from "./room";
 import { showingWords } from "./showing";
+import { throwingWords } from "./throwing";
 import { visitWords } from "./visit";
 
+export * from "./either";
 export * from "./fight";
 export * from "./home";
+export * from "./room";
 export * from "./showing";
+export * from "./throwing";
 export * from "./visit";
 
 /**
- * Their Today. The date, the greeting and the foot are the ones everybody has, in today/. One thing
- * is on the card, and the rows have the names of the pages they open.
+ * Their Today. The date, the greeting, the lesson's card and the foot are the ones everybody has, in
+ * today/ and learn/. The rows have the names of the pages they open.
  */
 export const supporterToday = {
-  /** The line under the greeting, by what leads. */
-  line: {
-    lesson: "A few minutes for you, and for someone you care about.",
-    visit: "Go easy on yourself as well.",
-    today: "You’re going today. One page is all you need.",
-    after: "A visit can take a lot out of you.",
+  /** Asked once, on top. From then on it is in Settings. */
+  liveTogether: {
+    title: "Do you live together?",
+    detail: "If you do, Clearing talks about your home and your week. If not, about visits.",
+    yes: "Yes",
+    no: "No",
+    skip: "Skip",
+    /** In its place, with a way back. */
+    said: {
+      yes: "It’s about the home you share from here on.",
+      no: "It’s about your visits from here on.",
+      skipped: "It’s in Settings if you’d like to say later.",
+    },
   },
-  lesson: {
-    heading: "Today’s lesson",
-    start: "Start",
-    resume: "Keep going",
-    minutes: (n: number) => `About ${n} minutes`,
-    /** As a row, when something else leads. */
-    row: (title: string) => `Today’s lesson: ${title}`,
-    /** Once today's is read. */
-    next: (title: string) => `Next lesson: ${title}`,
-    tomorrow: "Tomorrow, or whenever you like",
-  },
-  /** The page for the next visit, on the card. */
+  /** As a row. The next one is there once today's is read. */
+  lesson: { next: "The next lesson, tomorrow or whenever you like" },
+  /** Their own page, on the card or as a row. */
   visit: {
-    /** With no day on it. */
-    title: "Your next visit",
-    ask: "When are you going, and what would you like to do together?",
+    title: visitWords.title,
+    been: visitWords.been,
+    /** With nothing planned. */
+    ask: either(
+      "When are you going, and what would you like to do together?",
+      "One thing to do together, one thing you won’t do, and something for you.",
+    ),
     start: "Make my page",
     open: "Open my page",
+    detail: "Your own page",
   },
   after: {
     title: visitWords.after.title,
@@ -50,13 +65,36 @@ export const supporterToday = {
     write: "Write it down",
     skip: visitWords.after.skip,
     /** In its place, with a way back. */
-    skipped: "That visit is put away.",
+    skipped: either("That visit is put away.", "That week is put away."),
+  },
+  /** In the evening. */
+  lookBack: {
+    title: "How was your day?",
+    detail: "And how were you?",
+    start: "Look back on today",
   },
   fight: { title: fightWords.title, detail: "For you, and a few words to send" },
-  before: { title: visitWords.title, detail: "Your own page to read in the car" },
+  throwing: { title: throwingWords.title, detail: "Whose is it, and what else this hour could be" },
   say: { title: "What can I say?", detail: "Words for the hard moments" },
   home: { title: homeWords.title, detail: "What to look at, and what you can do" },
+  /** On Learn. The page about room is on Help and after a fight, too. */
   showing: { title: showingWords.title, detail: "Whether to, and how" },
+  room: { title: roomWords.title, detail: roomWords.row },
+  /** The way across to the other part, at the foot of Today: from here, and from there. */
+  across: {
+    own: either("I’d like this for myself, too", "Some of it is mine, too"),
+    helping: either("I’m helping someone, too", "Someone I live with keeps things too"),
+  },
+  /** In place of the titles while details are hidden: whoever looks on learns nothing from them. */
+  quiet: {
+    visit: visitWords.cover.title,
+    lesson: "Today’s lesson",
+    next: "The next lesson",
+    fight: "After a hard day",
+    throwing: "A minute for yourself",
+    say: "Finding the words",
+    home: "Safe at home",
+  },
 };
 
 /* ------------------------------------------------------------- what can I say */
@@ -86,7 +124,16 @@ export interface PhrasePair {
   say: string;
 }
 export type MomentId =
-  "seeing" | "voices" | "no" | "safety" | "danger" | "myNo" | "newThing" | "sorting" | "badDay";
+  | "seeing"
+  | "voices"
+  | "no"
+  | "safety"
+  | "danger"
+  | "myNo"
+  | "room"
+  | "newThing"
+  | "sorting"
+  | "badDay";
 export interface Moment {
   id: MomentId;
   title: string;
@@ -95,34 +142,57 @@ export interface Moment {
   pairs: PhrasePair[];
 }
 
-export const PHRASEBOOK: Moment[] = [
+export const PHRASEBOOK: Written<Moment[]> = [
   {
     id: "seeing",
-    title: "When you walk in",
+    title: either("When you walk in", "When you come home"),
     tip: "Say hello to the person before you look at the room.",
-    pairs: [
-      {
-        instead: "How can you live like this?",
-        say: "Hi. It’s good to see you. How’s your week been?",
-      },
-      {
-        instead: "It’s even worse than last time.",
-        say: "I brought coffee. Want to sit outside for a bit?",
-      },
-      {
-        instead: "What happened in here?",
-        say: "I’ve been thinking about you. How are you doing?",
-      },
-      {
-        instead: "I can’t bring the kids here.",
-        say: "The kids are asking about you. Could you come to us on Sunday?",
-      },
-    ],
+    pairs: either(
+      [
+        {
+          instead: "How can you live like this?",
+          say: "Hi. It’s good to see you. How’s your week been?",
+        },
+        {
+          instead: "It’s even worse than last time.",
+          say: "I brought coffee. Want to sit outside for a bit?",
+        },
+        {
+          instead: "What happened in here?",
+          say: "I’ve been thinking about you. How are you doing?",
+        },
+        {
+          instead: "I can’t bring the kids here.",
+          say: "The kids are asking about you. Could you come to us on Sunday?",
+        },
+      ],
+      [
+        {
+          instead: "How can we live like this?",
+          say: "Hi, I’m home. How was your day?",
+        },
+        {
+          instead: "It’s even worse than this morning.",
+          say: "I need to sit down first. Come and sit with me for a bit?",
+        },
+        {
+          instead: "What did you do all day?",
+          say: "I’ve been thinking about dinner. What do you feel like?",
+        },
+        {
+          instead: "We can’t have anyone over.",
+          say: "I’d love to have my sister here on Sunday. Can we clear two chairs together?",
+        },
+      ],
+    ),
   },
   {
     id: "voices",
     title: "If voices go up",
-    tip: "Nothing gets settled once you’re both shouting. Stop there, and go for a walk, or go home.",
+    tip: either(
+      "Nothing gets settled once you’re both shouting. Stop there, and go for a walk, or go home.",
+      "Nothing gets settled once you’re both shouting. Stop there, and go for a walk, or sit somewhere else for a while.",
+    ),
     pairs: [
       {
         instead: "You always do this.",
@@ -134,7 +204,10 @@ export const PHRASEBOOK: Moment[] = [
       },
       {
         instead: "Fine, I’m going.",
-        say: "I’m going to head home now. I’ll call you tomorrow.",
+        say: either(
+          "I’m going to head home now. I’ll call you tomorrow.",
+          "I need some air. I’ll be back in an hour, and we don’t have to talk about it tonight.",
+        ),
       },
     ],
   },
@@ -148,7 +221,7 @@ export const PHRASEBOOK: Moment[] = [
         say: "OK. The offer’s still there if you ever want it.",
       },
       {
-        instead: "But I drove all this way.",
+        instead: either("But I drove all this way.", "But you said we’d do it today."),
         say: "No problem. Let’s go get some lunch.",
       },
       {
@@ -168,7 +241,10 @@ export const PHRASEBOOK: Moment[] = [
     pairs: [
       {
         instead: "This place is a death trap.",
-        say: "I’d sleep better if you could get to the door in the dark. Can we clear that part of the hall together?",
+        say: either(
+          "I’d sleep better if you could get to the door in the dark. Can we clear that part of the hall together?",
+          "I’d sleep better if we could both get to the door in the dark. Can we clear that part of the hall together?",
+        ),
       },
       {
         instead: "You’re going to burn the house down.",
@@ -179,7 +255,10 @@ export const PHRASEBOOK: Moment[] = [
         say: "I worry about you on the stairs. Where would you like these to live?",
       },
       {
-        instead: "They’re going to throw you out, you know.",
+        instead: either(
+          "They’re going to throw you out, you know.",
+          "They’re going to throw us out, you know.",
+        ),
         say: "That letter looks scary. Want to open it together and see what they need first?",
       },
     ],
@@ -195,7 +274,10 @@ export const PHRASEBOOK: Moment[] = [
       },
       {
         instead: "I’m moving it, whether you like it or not.",
-        say: "I’ll leave everything else where it is. Can we clear this door, so you can get out in a fire?",
+        say: either(
+          "I’ll leave everything else where it is. Can we clear this door, so you can get out in a fire?",
+          "I’ll leave everything else where it is. Can we clear this door, so we can both get out in a fire?",
+        ),
       },
       {
         instead: "When you fall down those stairs, don’t call me.",
@@ -218,14 +300,46 @@ export const PHRASEBOOK: Moment[] = [
       },
       {
         instead: "I’m not paying for this again.",
-        say: "I can’t lend money for this. I can take you shopping for groceries.",
+        say: either(
+          "I can’t lend money for this. I can take you shopping for groceries.",
+          "I don’t want to spend our money on this. I’m glad to do the grocery shopping with you.",
+        ),
       },
-      {
-        instead: "Fine, put it in my garage.",
-        say: "I can’t store any more at my place. Want to look for a spot for it together?",
-      },
+      either(
+        {
+          instead: "Fine, put it in my garage.",
+          say: "I can’t store any more at my place. Want to look for a spot for it together?",
+        },
+        {
+          instead: "Fine, put it on my side.",
+          say: "I need my side for myself. Want to look for a spot for it together?",
+        },
+      ),
     ],
   },
+  either(undefined, {
+    id: "room" as const,
+    title: "When you need room too",
+    tip: "Ask for one place, and let them decide where each thing goes.",
+    pairs: [
+      {
+        instead: "I can’t even sleep in my own bed.",
+        say: "I’d like to sleep in our bed again. Can we clear my half together? You say where each thing goes.",
+      },
+      {
+        instead: "There’s no room for me in this house.",
+        say: "I’d like one chair that’s always free for me. Which one could it be?",
+      },
+      {
+        instead: "Get your things off my desk.",
+        say: "I need my desk back this week. Where would you like these to go?",
+      },
+      {
+        instead: "I can’t stand it here.",
+        say: "I’m going to stay at my sister’s for a few nights. I need the rest. I’ll call you tomorrow.",
+      },
+    ],
+  }),
   {
     id: "newThing",
     title: "When something new comes in",
@@ -306,7 +420,7 @@ export interface MessageGroup {
   title: string;
   messages: string[];
 }
-export const ENCOURAGEMENT: MessageGroup[] = [
+export const ENCOURAGEMENT: Written<MessageGroup[]> = [
   {
     /** Also on the page for after a fight. */
     id: "fight",
@@ -314,8 +428,14 @@ export const ENCOURAGEMENT: MessageGroup[] = [
     messages: [
       "I’m sorry about today. I love you.",
       "I’m sorry I shouted. I love you, and I’m still worried about the stove.",
-      "I’m sorry I kept on about the house. I’d like to see you again soon.",
-      "Today was hard on both of us. Can we try again soon?",
+      either(
+        "I’m sorry I kept on about the house. I’d like to see you again soon.",
+        "I’m sorry I kept on about the house. Breakfast together tomorrow?",
+      ),
+      either(
+        "Today was hard on both of us. Can we try again soon?",
+        "Today was hard on both of us. Can we try again tomorrow?",
+      ),
     ],
   },
   {
@@ -356,3 +476,35 @@ export const ENCOURAGEMENT: MessageGroup[] = [
     ],
   },
 ];
+
+/* ---------------------------------------------------------- one of the two readings */
+
+const all = {
+  today: supporterToday,
+  visit: visitWords,
+  say: supporterSay,
+  fight: fightWords,
+  home: homeWords,
+  throwing: throwingWords,
+  room: roomWords,
+  showing: showingWords,
+};
+/** Two of the drawings go with the words. */
+const ART = {
+  visit: either<SpotName, SpotName>("door", "calendar"),
+  room: either<SpotName, SpotName>("cup", "bed"),
+};
+const reading = (together: boolean) => ({
+  together,
+  ...read(all, together),
+  moments: read(PHRASEBOOK, together) as Moment[],
+  messages: read(ENCOURAGEMENT, together) as MessageGroup[],
+  homeItems: read(HOME_ITEMS, together) as HomeItem[],
+  art: read(ART, together),
+});
+
+export type SupporterWords = ReturnType<typeof reading>;
+const readings = { visiting: reading(false), together: reading(true) };
+/** Every word of the helping part, for someone who visits or for someone who lives there. */
+export const wordsFor = (together: boolean): SupporterWords =>
+  together ? readings.together : readings.visiting;

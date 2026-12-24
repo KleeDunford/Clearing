@@ -138,7 +138,7 @@ function Links({ links }: { links: HelpWay[] }) {
 }
 
 /** Those who are there at this hour, then those who are closed and when they open. */
-function People({
+export function People({
   resources,
   level,
   ruledFirst,

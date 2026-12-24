@@ -137,6 +137,7 @@ const DRAWINGS: Partial<Record<ToolRoute, SpotName>> = {
   "/help?need=cleared": "call",
   "/notebook/memories?entry=new": "photo",
   "/patterns": "calendar",
+  "/share/room": "bed",
 };
 
 /** Where a card in the middle of a lesson leads. They come back to the same card. */
