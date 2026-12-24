@@ -13,13 +13,14 @@ import type { SpotName } from "@/components/art";
 import { canShare } from "@/services/share";
 import { messageId, OWN } from "./messages";
 import { Tabs } from "./tabs";
-import { useUnsent } from "./unsent";
 
 const art: Record<MomentId, SpotName> = {
   seeing: "door",
+  voices: "cup",
   safety: "alarm",
   danger: "hall",
   no: "hands",
+  myNo: "scales",
   sorting: "drawer",
   newThing: "bag",
   badDay: "shoulder",
@@ -29,7 +30,6 @@ const art: Record<MomentId, SpotName> = {
 export function Phrasebook() {
   const [tab, setTab] = useState<"phrases" | "messages">("phrases");
   const { title, tabs } = supporterSay;
-  useUnsent();
   return (
     <Screen title={title} back wide>
       <Tabs

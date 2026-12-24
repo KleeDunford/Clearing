@@ -1,15 +1,16 @@
 import { ME_DAYS, SUPPORTER_DAYS } from "@clearing/content/course";
 import { today as words } from "@clearing/content/today";
-import { formatDate, gladeView, journalDateFor, lineFor, todayPlan } from "@clearing/core";
-import type { TodayAction, TodayPlan } from "@clearing/core";
+import { gladeView, journalDateFor, lineFor, todayPlan } from "@clearing/core";
+import type { TodayAction } from "@clearing/core";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { Columns, Screen, Section, Sections, T } from "@/components";
+import { Columns, Screen, Section, Sections } from "@/components";
 import { useData, useNow } from "@/data";
 import { Forest } from "@/screens/glade/art/forest";
 import { useOpen } from "@/screens/tools/use-open";
 import { gap, space, useRoom } from "@/theme";
 import { useAnswers } from "./answers";
-import { HelpCorner, Links } from "./links";
+import { Greeting } from "./greeting";
+import { Links } from "./links";
 import { MainAction, TIGHT } from "./main-action";
 import { NotDurable } from "./not-durable";
 import { Offer } from "./offer";
@@ -77,7 +78,16 @@ export function MyToday() {
       }
     >
       <View style={[styles.page, room < TIGHT && styles.tight]}>
-        <Greeting plan={plan} date={date} title={resting && written} />
+        <Greeting
+          date={date}
+          title={
+            resting && written
+              ? wordsFor(plan.primary, data).title
+              : lineFor(words.hello[plan.dayPart], date)
+          }
+          line={lineFor(words.line[plan.mood], date)}
+          always={resting && written}
+        />
         <NotDurable />
         <Unreadable />
         <Columns>
@@ -114,33 +124,8 @@ export function MyToday() {
   );
 }
 
-/** The top of the page, like a diary: the date, a greeting and one line. Help sits in the corner. */
-function Greeting({ plan, date, title }: { plan: TodayPlan; date: string; title: boolean }) {
-  const data = useData();
-  // On a small screen, or with big words, the one thing to do comes sooner than a kind word.
-  const roomy = useRoom().height >= 600;
-  return (
-    <View style={styles.greeting}>
-      <View style={styles.top}>
-        <T as="small" tone="inkQuiet" style={styles.date}>
-          {/* When it needs two lines, the number stays with its month. */}
-          {formatDate(date).replace(/ (?=\d+$)/, "\u00a0")}
-        </T>
-        <HelpCorner />
-      </View>
-      <T as="display">
-        {title ? wordsFor(plan.primary, data).title : lineFor(words.hello[plan.dayPart], date)}
-      </T>
-      {roomy || title ? <T tone="inkSoft">{lineFor(words.line[plan.mood], date)}</T> : null}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   page: { gap: gap.group },
   tight: { gap: space.l },
   column: { gap: space.l },
-  greeting: { gap: space.xs },
-  top: { flexDirection: "row", alignItems: "center", gap: space.s },
-  date: { flex: 1 },
 });

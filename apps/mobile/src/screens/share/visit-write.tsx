@@ -1,0 +1,211 @@
+import { OFFERS, PUT_DOWN, visitWords } from "@clearing/content/supporter";
+import type { Choice } from "@clearing/content/supporter";
+import { addDays, formatDate, weekdayOf } from "@clearing/core";
+import type { DateKey } from "@clearing/core";
+import {
+  hasVisitPage,
+  OWN_OFFER,
+  saveVisitPage,
+  VISIT_PARTS,
+  visitPage,
+} from "@clearing/core/share";
+import type { VisitPage } from "@clearing/core/share";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AppState, Platform, View } from "react-native";
+import {
+  Button,
+  ChoiceList,
+  Chips,
+  DayPicker,
+  Field,
+  Group,
+  Groups,
+  More,
+  Screen,
+  T,
+  useReveal,
+} from "@/components";
+import { commit, store, useToday } from "@/data";
+import { now } from "@/services/clock";
+
+const { ask, notes, part: parts } = visitWords;
+const PARTS = VISIT_PARTS.map((value) => ({ value, label: parts[value] }));
+/** Long enough to be a pause in the typing. */
+const PAUSE = 600;
+
+/** The questions about the next visit. Everything can be left empty. */
+export function WriteVisit({ start, onDone }: { start: VisitPage; onDone: () => void }) {
+  const today = useToday();
+  const [page, setPage] = useState(() =>
+    // A day that has been says nothing about the next visit.
+    start.when && start.when < today ? { ...start, when: "" as const, part: "" as const } : start,
+  );
+  const latest = useRef(page);
+  const change = (patch: Partial<VisitPage>) => {
+    latest.current = { ...latest.current, ...patch };
+    setPage(latest.current);
+  };
+  const save = useMemo(
+    () => () => {
+      const data = store.getData();
+      const saved = visitPage(data);
+      const next = latest.current;
+      const changed = (Object.keys(saved) as (keyof VisitPage)[]).some(
+        (key) => saved[key] !== next[key].trim(),
+      );
+      if (changed) void commit(saveVisitPage(data, next, now()));
+    },
+    [],
+  );
+  const finish = () => {
+    save();
+    onDone();
+  };
+  // It is kept as they stop typing, and by whichever door they leave.
+  useEffect(() => {
+    const pause = setTimeout(save, PAUSE);
+    return () => clearTimeout(pause);
+  }, [page, save]);
+  useEffect(() => {
+    const away = AppState.addEventListener("change", (state) => state !== "active" && save());
+    return () => {
+      away.remove();
+      save();
+    };
+  }, [save]);
+
+  return (
+    <Screen
+      title={ask.title}
+      lede={ask.lede}
+      // Opened from their page, so that's where back goes.
+      back={hasVisitPage(start) ? finish : true}
+      footer={<Button label={ask.done} onPress={finish} />}
+    >
+      <Groups>
+        <WhichDay value={page.when} today={today} onChange={(when) => change({ when })} />
+        {page.when ? (
+          <Group label={ask.part}>
+            <Chips
+              single
+              label={ask.part}
+              options={PARTS}
+              value={page.part ? [page.part] : []}
+              onChange={([part]) => change({ part: part ?? "" })}
+            />
+          </Group>
+        ) : null}
+        <Field
+          multiline
+          {...ask.together}
+          value={page.together}
+          onChangeText={(together) => change({ together })}
+        />
+        <Pick
+          label={ask.offer}
+          options={OFFERS}
+          value={page.offer}
+          onChange={(offer) => change({ offer })}
+        />
+        {page.offer === OWN_OFFER ? (
+          <Field
+            {...ask.offerOwn}
+            value={page.offerOwn}
+            onChangeText={(offerOwn) => change({ offerOwn })}
+          />
+        ) : null}
+        <Field {...ask.leave} value={page.leave} onChangeText={(leave) => change({ leave })} />
+        <More label={notes.always}>
+          <Groups>
+            <Field label={ask.glad} value={page.glad} onChangeText={(glad) => change({ glad })} />
+            <Field {...ask.cant} value={page.cant} onChangeText={(cant) => change({ cant })} />
+            <Pick
+              label={ask.putDown}
+              options={PUT_DOWN}
+              value={page.putDown}
+              onChange={(putDown) => change({ putDown })}
+            />
+          </Groups>
+        </More>
+        {Platform.OS === "web" ? (
+          <T as="small" tone="inkSoft">
+            {ask.browser}
+          </T>
+        ) : null}
+      </Groups>
+    </Screen>
+  );
+}
+
+const OTHER = "other";
+
+/** Today, tomorrow, the weekend, or any day after. Tapping the day again takes it off. */
+function WhichDay({
+  value,
+  today,
+  onChange,
+}: {
+  value: DateKey | "";
+  today: DateKey;
+  onChange: (day: DateKey | "") => void;
+}) {
+  const tomorrow = addDays(today, 1);
+  const weekend = [6, 0]
+    .map((day) => addDays(today, (day - weekdayOf(today) + 7) % 7))
+    .filter((day) => day > tomorrow)
+    .sort();
+  const near = [
+    { value: today, label: ask.days.today },
+    { value: tomorrow, label: ask.days.tomorrow },
+    ...weekend.map((day) => ({ value: day, label: formatDate(day, { weekday: "long" }) })),
+  ];
+  const isNear = near.some((day) => day.value === value);
+  const [other, setOther] = useState(!!value && !isNear);
+  const month = useReveal(other);
+  const otherDay =
+    value && !isNear ? formatDate(value, { month: "long", day: "numeric" }) : ask.days.other;
+  const pick = ([day]: string[]) => {
+    setOther(day === OTHER);
+    if (day !== OTHER) onChange(day ?? "");
+  };
+  return (
+    <Group label={ask.when}>
+      <Chips
+        single
+        label={ask.when}
+        options={[...near, { value: OTHER, label: otherDay }]}
+        value={other ? [OTHER] : value ? [value] : []}
+        onChange={pick}
+      />
+      {other ? (
+        <View ref={month}>
+          <DayPicker label={ask.when} min={today} value={value || null} onChange={onChange} />
+        </View>
+      ) : null}
+    </Group>
+  );
+}
+
+/** One of a list, without the words to say, which come on the page. Tapping it again takes it off. */
+function Pick({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: Choice[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <Group label={label}>
+      <ChoiceList
+        label={label}
+        options={options.map((o) => ({ value: o.value, label: o.label }))}
+        value={value || null}
+        onChange={(picked) => onChange(picked === value ? "" : picked)}
+      />
+    </Group>
+  );
+}

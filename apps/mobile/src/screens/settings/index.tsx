@@ -37,22 +37,22 @@ export function SettingsScreen() {
           <Look change={change} />
         </Sections>
         <Sections>
-          {mine && (
-            <Section title={daily.heading}>
-              <Rows>
+          <Section title={daily.heading}>
+            <Rows>
+              {mine && (
                 <SwitchRow
                   {...daily.short}
                   on={!!settings.shortLookBack}
                   onChange={(shortLookBack) => change({ shortLookBack })}
                 />
-                <SwitchRow
-                  {...daily.discreet}
-                  on={settings.discreet}
-                  onChange={(discreet) => change({ discreet })}
-                />
-              </Rows>
-            </Section>
-          )}
+              )}
+              <SwitchRow
+                {...daily.discreet}
+                on={settings.discreet}
+                onChange={(discreet) => change({ discreet })}
+              />
+            </Rows>
+          </Section>
           <Who />
           <Erase onErased={() => setErased(true)} />
         </Sections>

@@ -1,4 +1,6 @@
 /** Words for Settings > Backup. Files first: they need no account and no connection. */
+import type { Audience } from "@clearing/core";
+
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const backup = {
@@ -6,7 +8,11 @@ export const backup = {
   lede: "What you write lives on this device. A backup is a second copy, in case the device is lost or replaced.",
   save: {
     heading: "Save a backup file",
-    body: "Everything you’ve written goes into one file, without your photos. Anyone who opens the file can read it, so keep it somewhere private.",
+    body: {
+      me: "Everything you’ve written goes into one file, without your photos. Anyone who opens the file can read it, so keep it somewhere private.",
+      supporter:
+        "Everything you’ve written goes into one file. Anyone who opens the file can read it, so keep it somewhere private.",
+    } satisfies Record<Audience, string>,
     button: "Save a backup file",
     /** Under the button. Safari clears a site's storage after seven days of use without a visit. */
     where: {

@@ -1,6 +1,6 @@
 import { kitWords } from "@clearing/content/kit";
 import { backup as words } from "@clearing/content/settings";
-import { settingsOf } from "@clearing/core";
+import { profileOf, settingsOf } from "@clearing/core";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -49,7 +49,9 @@ export function BackupScreen() {
 
 function Home({ onFile }: { onFile: (file: ChosenFile) => void }) {
   // On a new or erased device there is nothing to save, and a file to bring back.
-  const started = hasEntries(useData());
+  const data = useData();
+  const started = hasEntries(data);
+  const mine = profileOf(data).audience === "me";
   return (
     <>
       <Heading title={words.title} lede={words.lede} />
@@ -60,10 +62,12 @@ function Home({ onFile }: { onFile: (file: ChosenFile) => void }) {
         <Choose first={!started} onFile={onFile} />
         {isSyncConfigured && <Online />}
       </Columns>
-      <More label={words.photos.heading}>
-        <T>{words.photos.body}</T>
-        <T>{words.photos.tip}</T>
-      </More>
+      {mine && (
+        <More label={words.photos.heading}>
+          <T>{words.photos.body}</T>
+          <T>{words.photos.tip}</T>
+        </More>
+      )}
     </>
   );
 }
@@ -85,11 +89,12 @@ function CantOpen({ started }: { started: boolean }) {
 }
 
 function Save() {
-  const { backedUpAt } = settingsOf(useData());
+  const data = useData();
+  const { backedUpAt } = settingsOf(data);
   const { state, save } = useSaveFile();
   const { save: text } = words;
   return (
-    <Section title={text.heading} note={text.body}>
+    <Section title={text.heading} note={text.body[profileOf(data).audience]}>
       <Button
         icon="download"
         label={text.button}

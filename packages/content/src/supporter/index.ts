@@ -49,6 +49,8 @@ export const supporterToday = {
     detail: visitWords.after.detail,
     write: "Write it down",
     skip: visitWords.after.skip,
+    /** In its place, with a way back. */
+    skipped: "That visit is put away.",
   },
   fight: { title: fightWords.title, detail: "For you, and a few words to send" },
   before: { title: visitWords.title, detail: "Your own page to read in the car" },

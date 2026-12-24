@@ -2,18 +2,21 @@ import { share } from "@clearing/content/share";
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import type { ScrollViewInstance } from "react-native";
-import { Button, Field, Notice, say as speak, Screen, T } from "@/components";
+import { Button, Field, LeftHere, Notice, say as speak, Screen, T } from "@/components";
 import { StepSwap } from "@/components/motion";
+import { useDraft } from "@/data";
 import { canShare, copyText, shareText } from "@/services/share";
 import { space, useTheme } from "@/theme";
 import { Sent } from "./sent";
-import { recall, remember } from "./unsent";
 
 type Outcome = "empty" | "copied" | "failed" | "copyFailed";
 
-/** The whole message, theirs to change, and the two ways to send it. */
+/**
+ * The whole message, theirs to change, and the two ways to send it. Words that weren't sent wait
+ * here. Once they are, they are let go: the page says that no copy is kept.
+ */
 export function Composer({ say, start }: { say: string; start: string }) {
-  const [text, setText] = useState(() => recall(say) ?? start);
+  const [text, setText, draft] = useDraft(`message:${say}`, start);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [sent, setSent] = useState(false);
   const words = share.edit;
@@ -31,7 +34,6 @@ export function Composer({ say, start }: { say: string; start: string }) {
 
   const change = (value: string) => {
     setText(value);
-    remember(say, value);
     setOutcome(null);
   };
   const send = async () => {
@@ -41,6 +43,7 @@ export function Composer({ say, start }: { say: string; start: string }) {
     setTimeout(() => (pressed.current = false), 1000);
     const result = await shareText(text);
     if (result === "shared") {
+      void draft.save([]);
       setOutcome(null);
       setSent(true);
     } else setOutcome(result === "dismissed" ? null : result);
@@ -49,25 +52,28 @@ export function Composer({ say, start }: { say: string; start: string }) {
     if (!text.trim()) return setOutcome("empty");
     const copied = await copyText(text);
     setOutcome(copied ? "copied" : "copyFailed");
-    if (copied) speak(words.copied);
+    if (!copied) return;
+    void draft.save([]);
+    speak(words.copied);
   };
 
   return (
     <StepSwap stepKey={sent ? "sent" : "write"} direction={sent ? "forward" : "back"}>
       {sent ? (
-        <Sent onBack={() => setSent(false)} onDone={() => remember(say, "")} />
+        <Sent onBack={() => setSent(false)} />
       ) : (
         <Screen title={words.title} back backTo="/share" scrollRef={scroller}>
+          <LeftHere draft={draft} />
           <Field
             label={words.field}
-            help={menu ? words.help : words.helpCopy}
+            help={words.help}
             value={text}
             onChangeText={change}
             error={outcome === "empty" ? words.empty : undefined}
             multiline
           />
           <T as="small" tone="inkSoft">
-            {menu ? words.notKept : words.noShareMenu}
+            {words.notKept}
           </T>
           <View style={styles.buttons}>
             {menu && <Button label={words.send} icon="send" onPress={send} />}

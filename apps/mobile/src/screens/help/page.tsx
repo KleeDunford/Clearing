@@ -1,36 +1,33 @@
+import { openFirst } from "@clearing/content/help";
+import type { HelpPart, HelpResource, HelpWay } from "@clearing/content/help";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Line, LinkRow, Lines, More, Screen, Section, T } from "@/components";
+import { useNow } from "@/data";
 import { Items } from "@/screens/course/blocks/reading";
 import { gap, space, useTheme } from "@/theme";
 import type { HelpPage, HelpPages } from "./pages";
 import { Resource } from "./resource";
+import { Town } from "./town";
 
 /** One need, on its own page: what to do first, then who to ask. */
-export function HelpPageScreen({ page, pages }: { page: HelpPage; pages: HelpPages }) {
+export function HelpPageScreen({
+  need,
+  page,
+  pages,
+}: {
+  need?: string;
+  page: HelpPage;
+  pages: HelpPages;
+}) {
   const { color } = useTheme();
   const router = useRouter();
-  const { title, intro, tips, then = [], ways, who, resources, more, onward } = page;
+  const { title, intro, tips, then = [], ways, before, who, resources, parts = [] } = page;
+  const { more, onward } = page;
   const next = onward && pages.list.find((line) => line.id === onward);
-
-  const links = ways ? (
-    <Lines>
-      {ways.links.map(({ route, ...way }) => (
-        <Line key={route} {...way} onPress={() => router.push(route as Href)} />
-      ))}
-    </Lines>
-  ) : null;
   // A heading or the last of the links above has set the first of them apart already.
   const apart = who !== undefined || (ways !== undefined && !ways.title);
-  const people = resources.map((r, i) => (
-    <View
-      key={r.id}
-      style={apart && i === 0 ? null : [styles.ruled, { borderTopColor: color.line }]}
-    >
-      <Resource resource={r} />
-    </View>
-  ));
 
   return (
     <Screen title={title} back backTo="/help" noHelp>
@@ -40,21 +37,20 @@ export function HelpPageScreen({ page, pages }: { page: HelpPage; pages: HelpPag
         <T key={line}>{line}</T>
       ))}
       {ways?.title ? (
-        <View style={styles.part}>
-          <Section title={ways.title}>{links}</Section>
-        </View>
-      ) : (
-        links
-      )}
+        <Part title={ways.title} links={ways.links} />
+      ) : ways ? (
+        <Links links={ways.links} />
+      ) : null}
+      {before ? <Part {...before} /> : null}
       {who ? (
-        <View style={styles.part}>
-          <Section title={who}>
-            <View style={styles.people}>{people}</View>
-          </Section>
-        </View>
+        <Part title={who} resources={resources} />
       ) : (
-        people
+        <People resources={resources} level={2} ruledFirst={!apart} />
       )}
+      {need === "far" ? <Town /> : null}
+      {parts.map((part) => (
+        <Part key={part.title} {...part} />
+      ))}
       {more ? (
         <View style={[styles.ruled, styles.more, { borderTopColor: color.line }]}>
           {more.map((list) => (
@@ -73,6 +69,57 @@ export function HelpPageScreen({ page, pages }: { page: HelpPage; pages: HelpPag
         />
       ) : null}
     </Screen>
+  );
+}
+
+function Part({ title, text, tips, links, resources }: HelpPart) {
+  return (
+    <View style={styles.part}>
+      <Section title={title}>
+        {text ? <T>{text}</T> : null}
+        {tips ? <Items block={{ type: "items", items: tips }} /> : null}
+        {links ? <Links links={links} /> : null}
+        {resources ? <People resources={resources} level={3} ruledFirst={!!tips} /> : null}
+      </Section>
+    </View>
+  );
+}
+
+function Links({ links }: { links: HelpWay[] }) {
+  const router = useRouter();
+  return (
+    <Lines>
+      {links.map(({ route, ...way }) => (
+        <Line key={route} {...way} onPress={() => router.push(route as Href)} />
+      ))}
+    </Lines>
+  );
+}
+
+/** Those who are there at this hour, then those who are closed and when they open. */
+function People({
+  resources,
+  level,
+  ruledFirst,
+}: {
+  resources: HelpResource[];
+  level: 2 | 3;
+  ruledFirst: boolean;
+}) {
+  const { color } = useTheme();
+  const now = useNow();
+  if (!resources.length) return null;
+  return (
+    <View style={styles.people}>
+      {openFirst(resources, now).map(({ resource, opens }, i) => (
+        <View
+          key={resource.id}
+          style={!i && !ruledFirst ? null : [styles.ruled, { borderTopColor: color.line }]}
+        >
+          <Resource resource={resource} level={level} opens={opens} />
+        </View>
+      ))}
+    </View>
   );
 }
 

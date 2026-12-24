@@ -19,6 +19,7 @@ import { gap, space, useTheme, useWide } from "@/theme";
 import { canCall } from "./device";
 import type { HelpPages, PageId } from "./pages";
 import { Resource } from "./resource";
+import { NotThere } from "./town";
 import { Urgent } from "./urgent";
 
 /**
@@ -84,7 +85,9 @@ export function HelpHome({ pages: { supporter, urgent, list } }: { pages: HelpPa
       <Columns>
         <View style={styles.urgent}>
           {urgent.map((s) => (
-            <Urgent key={s.id} section={s} />
+            <Urgent key={s.id} section={s}>
+              {supporter && s.id === "danger" ? <NotThere /> : null}
+            </Urgent>
           ))}
           <Tap onPress={() => open("elsewhere")} style={styles.link}>
             <T as="label" tone="brand" style={styles.shrink}>

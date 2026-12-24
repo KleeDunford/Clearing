@@ -6,6 +6,7 @@ import { List, Line, Lines, Screen, Section, Sections, T } from "@/components";
 import { Items } from "@/screens/course/blocks/reading";
 import { useHelpPages } from "@/screens/help/pages";
 import { space } from "@/theme";
+import { findMoment } from "./moment";
 import { NextRow } from "./next-row";
 import { Quote } from "./quote";
 
@@ -58,6 +59,8 @@ function Places() {
 function OnePlace({ item }: { item: HomeItem }) {
   const router = useRouter();
   const next = HOME_ITEMS[HOME_ITEMS.indexOf(item) + 1];
+  const danger = findMoment("danger")!;
+  const cantWait = useHelpPages().list.find((line) => line.id === "cantWait");
   return (
     <Screen title={item.name} back backTo="/share/home">
       <Sections>
@@ -71,8 +74,29 @@ function OnePlace({ item }: { item: HomeItem }) {
         <Section title={words.you} note={words.first}>
           <Items block={{ type: "items", items: item.you }} />
         </Section>
+        {item.no ? (
+          <Section title={words.no}>
+            <T>{item.no}</T>
+            <Lines>
+              <Line
+                title={danger.title}
+                onPress={() => router.push({ pathname: "/share", params: { moment: danger.id } })}
+              />
+            </Lines>
+          </Section>
+        ) : null}
         <Section title={words.call}>
           <T>{item.call}</T>
+          {cantWait && item.no ? (
+            <Lines>
+              <Line
+                icon="phone"
+                title={cantWait.title}
+                detail={cantWait.detail}
+                onPress={() => router.push({ pathname: "/help", params: { need: cantWait.id } })}
+              />
+            </Lines>
+          ) : null}
         </Section>
       </Sections>
       {next ? (

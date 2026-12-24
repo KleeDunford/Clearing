@@ -86,6 +86,8 @@ it("shows a supporter only what is for them", async () => {
   await write({ audience: "supporter" });
   await render(<SettingsScreen />);
   expect(screen.getByRole("button", { name: new RegExp(words.pages.help.detail) })).toBeTruthy();
-  expect(screen.queryByText(words.daily.heading)).toBeNull();
+  // Their Today shows what they plan for a visit, so it can be hidden. They have no look-back.
+  expect(screen.getByText(words.daily.discreet.title)).toBeTruthy();
+  expect(screen.queryByText(words.daily.short.title)).toBeNull();
   expect(screen.queryByText(words.pages.reminders.title)).toBeNull();
 });

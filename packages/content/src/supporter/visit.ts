@@ -130,6 +130,8 @@ export const visitWords = {
     putDown: (what: string) => `Instead of ${what.charAt(0).toLowerCase()}${what.slice(1)}`,
   },
   change: "Change my page",
+  /** When there is nothing on it about the next one. */
+  make: "Plan the next visit",
   /** The questions. Everything can be left empty. */
   ask: {
     title: "Your page for the visit",
@@ -171,6 +173,8 @@ export const visitWords = {
     save: "Keep it for next time",
     needs: "Write a few words, or skip this.",
     skip: "Nothing to add",
+    /** Back to the questions, with the plan as it is and no day on it. */
+    notYet: "It didn’t happen. Pick another day",
     /** Said once it is kept. */
     saved: "It will be on your next page.",
     /** The lines from the visits before. */

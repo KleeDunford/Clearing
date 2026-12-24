@@ -1,19 +1,23 @@
-import { OFFERS, PUT_DOWN, supporterToday, visitWords as words } from "@clearing/content/supporter";
-import type { Choice } from "@clearing/content/supporter";
-import { hasVisitPage, saveVisitPage, visitPage } from "@clearing/core/share";
+import { supporterToday, visitLines, visitWords as words } from "@clearing/content/supporter";
+import { formatDate } from "@clearing/core";
+import {
+  hasPlan,
+  hasVisitPage,
+  lookedAt,
+  notesFromVisits,
+  visitPage,
+  visitStage,
+} from "@clearing/core/share";
 import type { VisitPage } from "@clearing/core/share";
-import { useRouter } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { AppState, StyleSheet, View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { StyleSheet, View } from "react-native";
 import {
   Button,
-  ChoiceList,
   Columns,
-  Field,
-  Group,
-  Groups,
   Line,
   Lines,
+  More,
   Screen,
   Section,
   Sections,
@@ -22,74 +26,130 @@ import {
   Written,
 } from "@/components";
 import { StepSwap } from "@/components/motion";
-import { commit, store, useData } from "@/data";
+import { commit, store, useData, useNow } from "@/data";
 import { now } from "@/services/clock";
 import { gap, space } from "@/theme";
 import { Quote, Quotes } from "./quote";
+import { AfterVisit } from "./visit-after";
+import { WriteVisit } from "./visit-write";
 
-/** Their own words from the lessons on one page, to read in the car. Changed on the same screen. */
+/** "again": the visit didn't happen, so the same plan needs another day. */
+type At = "after" | "read" | "write" | "again";
+
+/**
+ * /share/visit: their own words from the lessons on one page, to read in the car. It is changed on
+ * the same screen. Once the visit has been, it asks how it went (/share/visit?after=1).
+ */
 export function VisitScreen() {
-  const page = visitPage(useData());
-  const [writing, setWriting] = useState(!hasVisitPage(page));
+  const { after } = useLocalSearchParams<{ after?: string }>();
+  const data = useData();
+  const page = visitPage(data);
+  const been = visitStage(data, useNow()) === "after" || (!!after && hasPlan(page));
+  const [first] = useState<At>(() =>
+    been ? "after" : hasVisitPage(page) || notesFromVisits(data).length ? "read" : "write",
+  );
+  const [at, setAt] = useState<At>(first);
+  const read = () => setAt("read");
+  const writing = at === "write" || at === "again";
   return (
-    <StepSwap stepKey={writing ? "write" : "read"} direction={writing ? "back" : "forward"}>
-      {writing ? (
-        <Write start={page} onDone={() => setWriting(false)} />
+    <StepSwap stepKey={at} direction={writing ? "back" : "forward"}>
+      {at === "after" ? (
+        <AfterVisit
+          onBack={first === "after" ? undefined : read}
+          onKept={read}
+          onNotYet={() => setAt("again")}
+        />
+      ) : writing ? (
+        <WriteVisit start={at === "again" ? { ...page, when: "", part: "" } : page} onDone={read} />
       ) : (
-        <Read page={page} onChange={() => setWriting(true)} />
+        <Read page={page} onChange={() => setAt("write")} onBeen={() => setAt("after")} />
       )}
     </StepSwap>
   );
 }
 
-const labelOf = (choices: Choice[], value: string) =>
-  choices.find((c) => c.value === value && c.say)?.label ?? "";
-const sayOf = (choices: Choice[], value: string) => choices.find((c) => c.value === value)?.say;
-
-function Read({ page, onChange }: { page: VisitPage; onChange: () => void }) {
+function Read({
+  page,
+  onChange,
+  onBeen,
+}: {
+  page: VisitPage;
+  onChange: () => void;
+  onBeen: () => void;
+}) {
   const router = useRouter();
-  const { mine, say } = words;
-  const written = [
-    [mine.together, page.together],
-    [mine.offer, labelOf(OFFERS, page.offer)],
-    [mine.glad, page.glad],
-    [mine.cant, page.cant],
-    [mine.putDown, labelOf(PUT_DOWN, page.putDown)],
-  ].filter(([, text]) => text);
-  const offer = sayOf(OFFERS, page.offer);
-  const putDown = sayOf(PUT_DOWN, page.putDown);
-  const instead = labelOf(PUT_DOWN, page.putDown);
+  const data = useData();
+  const stage = visitStage(data, useNow());
+  const [last, ...earlier] = notesFromVisits(data);
+  const { mine, say, notes, after } = words;
+  const { offer, sayOffer, putDown, sayPutDown } = visitLines(page);
+  // A plan with no day on it: reading it is the nearest there is to a visit.
+  const undated = hasPlan(page) && !page.when;
+  useEffect(() => {
+    const changes = undated ? lookedAt(store.getData(), "visit", now()) : [];
+    if (changes.length) void commit(changes);
+  }, [undated]);
   return (
     <Screen title={words.title} lede={words.lede} back wide>
       <Columns>
-        {written.length > 0 && (
-          <Taped tilt={-0.8} style={styles.paper}>
-            {written.map(([label, text]) => (
-              <View key={label}>
-                <T as="small" tone="inkSoft">
-                  {label}
-                </T>
-                <Written>{text}</Written>
-              </View>
-            ))}
-          </Taped>
-        )}
+        <View style={styles.papers}>
+          <Paper
+            title={notes.once}
+            when={page.when ? words.on(formatDate(page.when), page.part) : ""}
+            tilt={-0.8}
+            lines={[
+              [mine.last, last?.note],
+              [mine.together, page.together],
+              [mine.offer, offer],
+              [mine.leave, page.leave],
+            ]}
+          />
+          <Paper
+            title={notes.always}
+            tilt={0.7}
+            lines={[
+              [mine.glad, page.glad],
+              [mine.cant, page.cant],
+              [mine.putDown, putDown],
+            ]}
+          />
+          {earlier.length ? (
+            <More label={after.earlier}>
+              {earlier.map(({ on, note }, i) => (
+                <View key={i}>
+                  <T as="small" tone="inkSoft">
+                    {formatDate(on)}
+                  </T>
+                  <T>{note}</T>
+                </View>
+              ))}
+            </More>
+          ) : null}
+        </View>
         <Sections>
           <Section title={say.title}>
             <View style={styles.lines}>
               <Quotes>
                 <Quote over={say.whenYouWalkIn}>{say.hello}</Quote>
-                {offer ? <Quote over={say.offer}>{offer}</Quote> : null}
-                {putDown ? <Quote over={say.putDown(instead)}>{putDown}</Quote> : null}
+                {sayOffer ? <Quote over={say.offer}>{sayOffer}</Quote> : null}
+                {sayPutDown ? <Quote over={say.putDown(putDown)}>{sayPutDown}</Quote> : null}
                 {offer ? <Quote over={say.ifNo}>{say.no}</Quote> : null}
+                <Quote over={say.ifVoices}>{say.voices}</Quote>
               </Quotes>
             </View>
           </Section>
           <View style={styles.foot}>
             <Lines>
               <Line spot="chairs" {...supporterToday.say} onPress={() => router.push("/share")} />
+              {hasPlan(page) && stage !== "coming" ? (
+                <Line spot="twoCups" title={after.title} detail={after.detail} onPress={onBeen} />
+              ) : null}
             </Lines>
-            <Button kind="secondary" label={words.change} onPress={onChange} />
+            <Button
+              kind={hasPlan(page) ? "secondary" : "primary"}
+              label={hasPlan(page) ? words.change : words.make}
+              onPress={onChange}
+            />
           </View>
         </Sections>
       </Columns>
@@ -97,99 +157,40 @@ function Read({ page, onChange }: { page: VisitPage; onChange: () => void }) {
   );
 }
 
-/** What was picked when there was nothing to pick. Saved as nothing. */
-const NONE = "none";
-
-function Write({ start, onDone }: { start: VisitPage; onDone: () => void }) {
-  const [page, setPage] = useState(start);
-  const { ask } = words;
-  const latest = useRef(page);
-  const change = (patch: Partial<VisitPage>) => {
-    latest.current = { ...latest.current, ...patch };
-    setPage(latest.current);
-  };
-  const save = useMemo(
-    () => () => {
-      const data = store.getData();
-      const { offer, ...rest } = latest.current;
-      const next = { ...rest, offer: offer === NONE ? "" : offer };
-      const saved = visitPage(data);
-      const changed = (Object.keys(saved) as (keyof VisitPage)[]).some(
-        (key) => saved[key] !== next[key].trim(),
-      );
-      if (changed) void commit(saveVisitPage(data, next, now()));
-    },
-    [],
-  );
-  const finish = () => {
-    save();
-    onDone();
-  };
-  // Leaving by any door keeps what was typed, and so does putting the phone down.
-  useEffect(() => {
-    const away = AppState.addEventListener("change", (state) => state !== "active" && save());
-    return () => {
-      away.remove();
-      save();
-    };
-  }, [save]);
-
+/** One of the notes: what is only about this visit, or what is for every one. */
+function Paper({
+  title,
+  when,
+  tilt,
+  lines,
+}: {
+  title: string;
+  when?: string;
+  tilt: number;
+  lines: [label: string, text?: string][];
+}) {
+  const written = lines.filter(([, text]) => text);
+  if (!written.length && !when) return null;
   return (
-    <Screen
-      title={ask.title}
-      lede={ask.lede}
-      // Opened from their page, so that's where back goes.
-      back={hasVisitPage(start) ? finish : true}
-      footer={<Button label={ask.done} onPress={finish} />}
-    >
-      <Groups>
-        <Field
-          multiline
-          {...ask.together}
-          value={page.together}
-          onChangeText={(together) => change({ together })}
-        />
-        <Group label={ask.offer}>
-          <ChoiceList
-            label={ask.offer}
-            options={[...OFFERS.map(plain), { value: NONE, label: ask.noOffer }]}
-            value={page.offer || null}
-            onChange={(offer) => change({ offer })}
-          />
-        </Group>
-        {start.glad ? (
-          <Field
-            multiline
-            label={ask.glad}
-            value={page.glad}
-            onChangeText={(glad) => change({ glad })}
-          />
-        ) : null}
-        <Field
-          multiline
-          {...ask.cant}
-          value={page.cant}
-          onChangeText={(cant) => change({ cant })}
-        />
-        {start.putDown ? (
-          <Group label={ask.putDown}>
-            <ChoiceList
-              label={ask.putDown}
-              options={PUT_DOWN.map(plain)}
-              value={page.putDown}
-              onChange={(putDown) => change({ putDown })}
-            />
-          </Group>
-        ) : null}
-      </Groups>
-    </Screen>
+    <Taped tilt={tilt} style={styles.paper}>
+      <View>
+        <T as="heading">{title}</T>
+        {when ? <T>{when}</T> : null}
+      </View>
+      {written.map(([label, text]) => (
+        <View key={label}>
+          <T as="small" tone="inkSoft">
+            {label}
+          </T>
+          <Written>{text}</Written>
+        </View>
+      ))}
+    </Taped>
   );
 }
 
-/** Without the words to say, which come on the page. */
-const plain = ({ value, label }: Choice) => ({ value, label });
-
 const styles = StyleSheet.create({
+  papers: { gap: gap.group },
   paper: { padding: space.l, paddingTop: space.xl, gap: space.m },
   lines: { paddingTop: space.xs },
   foot: { gap: gap.group },
