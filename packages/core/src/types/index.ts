@@ -169,12 +169,14 @@ export interface Profile extends Stamped {
 /** A rule for buying online, and one for the night. */
 export type RuleOffer = "online" | "night";
 
-/** A visit that has been: what they had planned to do, and a line for the next one. */
+/** A visit that has been, or a line about one or about a week: what they had planned to do, and the line. */
 export interface PastVisit {
   /** The day of the visit, or the first day of the week. */
   on: DateKey;
   together: string;
   note: string;
+  /** The day they wrote the line on. */
+  wroteOn?: DateKey;
 }
 
 /** `habits`: what gets in the way. `home`: how things come in, and the rest of the safety questions. */
@@ -212,6 +214,8 @@ export interface Settings extends Stamped {
   onToday?: Record<string, OnToday>;
   /** The day the evening reminder was offered on Today. It is offered once. */
   reminderOffered?: DateKey;
+  /** The day Today offered to hide names, to somebody who shares a home. It is offered once. */
+  hidingOffered?: DateKey;
   /** For each kind of "you may need less of this" offer: not before this date. See needless/. */
   lessAskAgain?: Partial<Record<LessKind, DateKey>>;
   /** For each lesson put forward: on how many days since they last opened it, and the last one. */

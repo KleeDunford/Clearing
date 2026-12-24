@@ -2,28 +2,36 @@ import { applyChanges, emptyData, patchMain, profileOf } from "../data";
 import { saveCard } from "../course";
 import type { Lesson } from "../course";
 import { exportData, parseBackup } from "../backup";
+import { saveLetter, settleLetter } from "../safety";
+import { createMaybeBox } from "../maybe";
 import { blankDay } from "../reflect/day";
 import { putAway } from "../today/offered";
 import type { Change, Data } from "../types";
 import {
-  anotherWeek,
   asksLiveTogether,
   changePart,
   dialable,
   fightMayBeClose,
-  finishVisit,
   hasOtherPart,
   hasPlan,
   hasVisitPage,
+  hideNames,
+  hidingWasOffered,
+  linesFromVisits,
   livesTogether,
   lookedAt,
-  notesFromVisits,
+  nextPage,
+  offersHiding,
+  ownIsDue,
   saveTheirTown,
   saveVisitAnswer,
   saveVisitPage,
+  sayHowVisitWent,
   sayLiveTogether,
+  startVisitPage,
   supporterPlan,
   theirLookBack,
+  theirPageIsDue,
   theirTown,
   visitKey,
   visitPage,
@@ -110,7 +118,7 @@ test.each([
   ["2027-01-11T02:00:00", "after"],
   ["2027-01-17T09:00:00", "after"],
   // An old visit never stands there as if it were to come.
-  ["2027-01-18T09:00:00", "open"],
+  ["2027-01-18T09:00:00", "over"],
 ])("a morning visit on the 10th, at %s: %s", (now, stage) => {
   expect(visitStage(planned(), at(now))).toBe(stage);
 });
@@ -128,23 +136,75 @@ test("a plan without a day waits for one", () => {
   expect(visitStage(emptyData(), NOW)).toBe("none");
 });
 
-test("after a visit the plan is put away with its line, and the limits stay for every visit", () => {
-  const before = planned({ cant: "sleep there", forMe: "A swim", offer: "alarms" });
+describe("how it went", () => {
+  const say = (data: Data, note: string, now: number) =>
+    and(data, sayHowVisitWent(data, note, now));
   const monday = at("2027-01-11T08:00:00");
-  let data = and(before, finishVisit(before, " Leave the garage alone ", monday));
-  expect(hasPlan(visitPage(data))).toBe(false);
-  expect(visitPage(data).cant).toBe("sleep there");
-  expect(notesFromVisits(data)).toEqual([
-    { on: "2027-01-10", together: "Breakfast", note: "Leave the garage alone" },
-  ]);
-  // Nothing to finish twice.
-  expect(finishVisit(data, "again", monday)).toEqual([]);
 
-  // The next one with nothing to say about it: the last line is still the one to read.
-  data = and(data, saveVisitPage(data, { ...visitPage(data), when: "2027-01-24" }, monday));
-  data = and(data, finishVisit(data, "", at("2027-01-25T08:00:00")));
-  expect(notesFromVisits(data)).toHaveLength(1);
-  expect(profileOf(data).pastVisits).toHaveLength(2);
+  test("after a visit the line is added with the day it was written, and nothing else goes", () => {
+    const before = planned({ cant: "sleep there", forMe: "A swim", offer: "alarms" });
+    const data = say(before, " Leave the garage alone ", monday);
+    expect(visitPage(data)).toEqual(visitPage(before));
+    expect(linesFromVisits(data)).toEqual({
+      here: [
+        {
+          on: "2027-01-10",
+          together: "Breakfast",
+          note: "Leave the garage alone",
+          wroteOn: "2027-01-11",
+        },
+      ],
+      before: [],
+    });
+    // It isn't asked again, and it isn't their next visit any more.
+    expect(visitStage(data, monday)).toBe("over");
+    // One more thing they remember is one more line.
+    expect(linesFromVisits(say(data, "Lunch was good", monday)).here).toHaveLength(2);
+  });
+
+  test("a line written before the visit is added, and the visit is still to come", () => {
+    const saturday = at("2027-01-09T21:00:00");
+    const data = say(planned(), "She called. She is looking forward to it", saturday);
+    expect(linesFromVisits(data).here).toMatchObject([{ wroteOn: "2027-01-09" }]);
+    expect(visitStage(data, saturday)).toBe("coming");
+    // On the day itself too, until its hour. "Nothing to add" is nothing then.
+    const early = at("2027-01-10T06:30:00");
+    expect(visitStage(say(data, "Bring the cards", early), early)).toBe("today");
+    expect(sayHowVisitWent(data, "", early)).toEqual([]);
+    // And then it is asked, whatever they wrote before it.
+    expect(visitStage(data, at("2027-01-10T18:00:00"))).toBe("after");
+  });
+
+  test("nothing to add is an answer too, and the last line is still the one to read", () => {
+    let data = say(planned(), "Leave the garage alone", monday);
+    data = and(data, startVisitPage(data, { ...nextPage(data), when: "2027-01-24" }, monday));
+    data = say(data, "", at("2027-01-25T08:00:00"));
+    expect(visitStage(data, at("2027-01-25T08:00:00"))).toBe("over");
+    expect(linesFromVisits(data)).toMatchObject({
+      here: [],
+      before: [{ note: "Leave the garage alone" }],
+    });
+    expect(profileOf(data).pastVisits).toHaveLength(2);
+  });
+
+  test("a new page begins with what they had, but for the day, and keeps the lines apart", () => {
+    let data = say(planned({ offer: "alarms", cant: "sleep there" }), "Lunch was good", monday);
+    const next = nextPage(data);
+    expect(next).toEqual({ ...visitPage(data), when: "", part: "" });
+    data = and(data, startVisitPage(data, { ...next, together: "Cards" }, monday));
+    expect(visitPage(data)).toMatchObject({ together: "Cards", offer: "alarms", when: "" });
+    expect(visitStage(data, monday)).toBe("open");
+    expect(linesFromVisits(data)).toMatchObject({ here: [], before: [{ note: "Lunch was good" }] });
+  });
+
+  test("a new page without a word about the last visit keeps its day, unless it never took place", () => {
+    const start = (happened?: boolean) =>
+      and(planned(), startVisitPage(planned(), nextPage(planned()), monday, { happened }));
+    expect(profileOf(start()).pastVisits).toEqual([
+      { on: "2027-01-10", together: "Breakfast", note: "" },
+    ]);
+    expect(profileOf(start(false)).pastVisits).toBeUndefined();
+  });
 });
 
 test("a fight is close from the hour of the visit until the next evening", () => {
@@ -160,9 +220,12 @@ test("a fight is close from the hour of the visit until the next evening", () =>
   expect(close("2027-01-10T08:40:00", anyTime)).toBe(false);
   expect(close("2027-01-10T11:10:00", anyTime)).toBe(true);
   // Also when they have said how it went by then.
-  const said = and(data, finishVisit(data, "", at("2027-01-10T18:30:00")));
+  const said = and(data, sayHowVisitWent(data, "", at("2027-01-10T18:30:00")));
   expect(close("2027-01-11T08:00:00", said)).toBe(true);
   expect(close("2027-01-12T08:00:00", said)).toBe(false);
+  // And when they have a new page by then.
+  const anew = and(data, startVisitPage(data, nextPage(data), at("2027-01-10T18:30:00")));
+  expect(close("2027-01-11T08:00:00", anew)).toBe(true);
 });
 
 test("it is close too for someone who read a page with no day on it, or was there lately", () => {
@@ -210,33 +273,84 @@ describe("two people who live together", () => {
     expect(stage("2027-01-10T21:00:00")).toBe("today");
     expect(stage("2027-01-16T21:00:00")).toBe("today");
     expect(stage("2027-01-17T08:00:00")).toBe("after");
-    expect(stage("2027-01-25T08:00:00")).toBe("open");
+    // However long nobody says anything, it is never this week again.
+    for (const now of ["2027-01-25T08:00:00", "2027-01-31T08:00:00", "2027-02-18T08:00:00"])
+      expect(stage(now)).toBe("over");
     // The day is there again if it was a slip.
     expect(visitPage(say(data, "no")).when).toBe("2027-01-10");
   });
 
-  test("a new week starts with what they write, with a lesson, or with the same page again", () => {
-    const later = at("2027-01-19T09:00:00");
-    const old = say(planned(), "yes");
-    const page = { ...visitPage(old), together: "A film" };
-    expect(weekFrom(and(old, saveVisitPage(old, page, later)))).toBe("2027-01-19");
-    expect(weekFrom(and(old, anotherWeek(old, later)))).toBe("2027-01-19");
-    const read = and(old, saveCard(old, first, 0, { together: "A walk" }, later));
-    expect(weekFrom(read)).toBe("2027-01-19");
-    // In the middle of a week, it stays the same one.
-    const wednesday = at("2027-01-13T09:00:00");
-    expect(weekFrom(and(old, saveVisitPage(old, page, wednesday)))).toBe("2027-01-10");
+  test("a line in the middle of the week is added, and the week goes on until it is over", () => {
+    const data = say(planned({ putDown: "argue" }), "yes");
+    const monday = at("2027-01-11T21:15:00");
+    const said = and(data, sayHowVisitWent(data, "She said yes to the back door", monday));
+    expect(visitPage(said)).toEqual(visitPage(data));
+    expect(visitStage(said, monday)).toBe("today");
+    expect(linesFromVisits(said).here).toMatchObject([
+      { on: "2027-01-10", wroteOn: "2027-01-11", note: "She said yes to the back door" },
+    ]);
+    expect(sayHowVisitWent(data, " ", monday)).toEqual([]);
+    // At its end it is asked, and nothing to add is the end of it, with everything still there.
+    const later = at("2027-01-18T08:00:00");
+    expect(visitStage(said, later)).toBe("after");
+    const done = and(said, sayHowVisitWent(said, "", later));
+    expect(visitStage(done, later)).toBe("over");
+    expect(visitPage(done)).toEqual(visitPage(data));
+    expect(profileOf(done).pastVisits).toHaveLength(1);
   });
 
-  test("when it is over the plan goes, with its line, under the day it began", () => {
-    const data = say(planned({ putDown: "argue" }), "yes");
-    const done = and(data, finishVisit(data, "Out was good", at("2027-01-18T08:00:00")));
-    expect(notesFromVisits(done)).toEqual([
-      { on: "2027-01-10", together: "Breakfast", note: "Out was good" },
-    ]);
-    expect(visitStage(done, NOW)).toBe("none");
-    expect(visitPage(done)).toEqual(EMPTY);
-    expect(weekFrom(done)).toBe("");
+  test("a new week starts when they say so, or with a lesson, and begins with what they had", () => {
+    const old = say(planned(), "yes");
+    const wednesday = at("2027-01-13T09:00:00");
+    const later = at("2027-01-19T09:00:00");
+    const page = { ...visitPage(old), together: "A film" };
+    // Changing the page is about the same week.
+    expect(weekFrom(and(old, saveVisitPage(old, page, wednesday)))).toBe("2027-01-10");
+    // They can start one in the middle of a week, too, with nothing changed on it.
+    const anew = and(old, startVisitPage(old, nextPage(old), wednesday));
+    expect(weekFrom(anew)).toBe("2027-01-13");
+    expect(visitPage(anew)).toEqual(visitPage(old));
+    const read = and(old, saveCard(old, first, 0, { together: "A walk" }, later));
+    expect([weekFrom(read), visitStage(read, later)]).toEqual(["2027-01-19", "today"]);
+    // Page four of the lessons is about every week, and starts none.
+    const limits = and(old, saveCard(old, first, 0, { limits: ["Saturdays", ""] }, later));
+    expect([weekFrom(limits), visitStage(limits, later)]).toEqual(["2027-01-10", "after"]);
+  });
+
+  test("the first words on an empty page begin its week, however long ago they said yes", () => {
+    const data = say(emptyData(), "yes");
+    const later = at("2027-03-01T09:00:00");
+    const saved = and(data, saveVisitPage(data, { ...EMPTY, together: "A film" }, later));
+    expect([weekFrom(saved), visitStage(saved, later)]).toEqual(["2027-03-01", "today"]);
+  });
+
+  test("a visit that is over doesn't turn into this week when they say that they live together", () => {
+    const later = at("2027-02-18T09:00:00");
+    expect(visitStage(say(planned(), "yes", later), later)).toBe("over");
+    const monday = at("2027-01-11T09:00:00");
+    const said = and(planned(), sayHowVisitWent(planned(), "Good", monday));
+    expect(visitStage(say(said, "yes", monday), monday)).toBe("over");
+  });
+
+  test("what they agreed stays from week to week", () => {
+    const data = say(planned({ agreed: "The window end stays clear" }), "yes");
+    const later = at("2027-01-18T08:00:00");
+    const done = and(data, sayHowVisitWent(data, "Good", later));
+    const next = and(done, startVisitPage(done, nextPage(done), later));
+    expect(visitPage(next).agreed).toBe("The window end stays clear");
+    expect(hasVisitPage({ ...EMPTY, agreed: "The table" })).toBe(true);
+    expect(hasPlan({ ...EMPTY, agreed: "The table" })).toBe(false);
+  });
+
+  test("hiding names is offered on one day, and only under one roof", () => {
+    const data = say(here, "yes");
+    expect(offersHiding(say(here, "no"), NOW)).toBe(false);
+    expect(offersHiding(data, NOW)).toBe(true);
+    const shown = and(data, hidingWasOffered(data, NOW));
+    expect(hidingWasOffered(shown, NOW)).toEqual([]);
+    expect(offersHiding(shown, at("2027-01-10T21:00:00"))).toBe(true);
+    expect(offersHiding(shown, at("2027-01-11T09:00:00"))).toBe(false);
+    expect(offersHiding(and(shown, hideNames(shown, true, NOW)), NOW)).toBe(false);
   });
 
   test("reading the page says nothing about a fight, and the page about one does", () => {
@@ -309,6 +423,40 @@ describe("Today for someone who cares about them", () => {
     }
   });
 
+  test("something of their own that is due is one row, and nothing says what", () => {
+    const own = { roadmap: ["reflect" as const], onrampDoneAt: NOW };
+    const mine = and(theirs({}, "yes"), [patchMain(theirs({}, "yes"), "profile", own, NOW)]);
+    const box = { id: "box", label: "Two coats", revisitOn: "2027-02-18" };
+    const data = and(mine, createMaybeBox(mine, box, NOW));
+    expect(rows(data, "2027-02-17T10:00:00")).not.toContain("own");
+    expect(plan(data, "2027-02-18T10:00:00").rows).toContainEqual({ kind: "own" });
+    // Before their first questions their own Today couldn't show it.
+    const early = and(data, [patchMain(data, "profile", { roadmap: [] }, NOW)]);
+    expect(ownIsDue(early, at("2027-02-18T10:00:00"))).toBe(false);
+  });
+
+  test("a letter of their own is due while it is open", () => {
+    const own = { roadmap: ["reflect" as const], onrampDoneAt: NOW };
+    const data = and(emptyData(), [patchMain(emptyData(), "profile", own, NOW)]);
+    const letter = and(data, saveLetter(data, { from: "landlord", day: "2027-01-20" }, NOW));
+    expect(ownIsDue(data, NOW)).toBe(false);
+    expect(ownIsDue(letter, NOW)).toBe(true);
+    expect(ownIsDue(and(letter, settleLetter(letter, NOW)), NOW)).toBe(false);
+  });
+
+  test("the other way round it is a visit today, or one that nobody has said anything about", () => {
+    const visit = theirs({});
+    const due = (data: Data, now: string) => theirPageIsDue(data, at(now));
+    expect(due(visit, "2027-01-09T09:00:00")).toBe(false);
+    expect(due(visit, "2027-01-10T09:00:00")).toBe(true);
+    expect(due(visit, "2027-01-11T09:00:00")).toBe(true);
+    expect(due(visit, "2027-01-30T09:00:00")).toBe(false);
+    // A week that is going on asks for nothing.
+    const week = theirs({}, "yes");
+    expect(due(week, "2027-01-12T09:00:00")).toBe(false);
+    expect(due(week, "2027-01-17T09:00:00")).toBe(true);
+  });
+
   test("a week stands beside the lesson for all of its days, and leads when there is none", () => {
     const data = theirs({}, "yes");
     expect(lead(data, "2027-01-12T09:00:00").kind).toBe("lesson");
@@ -335,13 +483,10 @@ describe("Today for someone who cares about them", () => {
       stage: "coming",
     });
     expect(rows(data, "2027-01-10T15:00:00")).toEqual(["next", "throwing", "say", "home"]);
-    // No day on it, or an old one: it asks for a day.
-    const old = and(theirs({}), finished);
-    expect(supporterPlan(old, at("2027-01-30T09:00:00"), [first]).lead).toEqual({
-      kind: "visit",
-      when: null,
-      stage: "open",
-    });
+    // Long over: the card offers a new page, and the old one is a row that says what it is.
+    const old = supporterPlan(and(theirs({}), finished), at("2027-01-30T09:00:00"), [first]);
+    expect(old.lead).toEqual({ kind: "newPage" });
+    expect(old.rows[0]).toEqual({ kind: "visit", when: "2027-01-10", stage: "over" });
   });
 
   test("their look-back is offered in the evening until it is written, and goes for a week", () => {
@@ -390,7 +535,8 @@ test("the numbers for their town: whole ones can be dialed, and 911 can't", () =
 
 test("a backup file keeps all of it, and one with a visit it can't read says it is damaged", () => {
   let data = planned();
-  data = and(data, finishVisit(data, "Lunch was good", NOW));
+  data = and(data, sayHowVisitWent(data, "Lunch was good", NOW));
+  data = and(data, hidingWasOffered(data, NOW));
   data = and(data, saveTheirTown(data, { police: "518-555-0142", fire: "" }, NOW));
   data = and(data, lookedAt(data, "fight", NOW));
   data = and(data, sayLiveTogether(data, "yes", NOW));

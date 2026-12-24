@@ -11,6 +11,7 @@ import { mayOffer } from "../today/offered";
 import { journalDateFor } from "../time";
 import type { Data, DateKey, Ms } from "../types";
 import { asksLiveTogether, livesTogether } from "./together";
+import { ownIsDue } from "./parts";
 import { fightMayBeClose, visitPage, visitStage } from "./visit";
 import type { VisitStage } from "./visit";
 
@@ -28,6 +29,8 @@ export type SupporterLead<D> =
   | { kind: "liveTogether" }
   | TheirPage
   | { kind: "after" }
+  /** The time of their page is over. It is a row, and this offers the next one. */
+  | { kind: "newPage" }
   | LookBack
   | { kind: "lesson"; day: D; started: boolean };
 export type SupporterRow<D> =
@@ -36,6 +39,8 @@ export type SupporterRow<D> =
   | TheirPage
   | LookBack
   | { kind: "lesson"; day: D; started: boolean }
+  /** Something of their own waits, in the other part. */
+  | { kind: "own" }
   /** Today's lesson is read. This one is suggested tomorrow, and open now. */
   | { kind: "next"; day: D };
 
@@ -68,13 +73,7 @@ export function supporterPlan<D extends Lesson>(
     day: current.day,
     started: current.status === "inProgress",
   };
-  // An old day says nothing about the next visit.
-  const dated = stage === "coming" || stage === "today" || stage === "after";
-  const page: TheirPage = {
-    kind: "visit",
-    stage,
-    when: (dated && visitPage(data).when) || null,
-  };
+  const page: TheirPage = { kind: "visit", stage, when: visitPage(data).when || null };
   const date = theirLookBack(data, now);
   const evening = date === null ? null : { kind: "lookBack" as const, date };
   const next = current
@@ -88,12 +87,13 @@ export function supporterPlan<D extends Lesson>(
     if (stage === "after") return { kind: "after" };
     // A week lasts for days, so what is new today goes before it.
     if (stage === "today" && !livesTogether(data)) return page;
-    return evening || lesson || page;
+    return evening || lesson || (stage === "over" ? { kind: "newPage" } : page);
   })();
   const rows: (SupporterRow<D> | null | false | undefined)[] = [
     fightMayBeClose(data, now) && { kind: "fight" },
     // Until they have said, nobody knows whether an empty page is for a visit or for a week.
     (stage !== "none" || !asksLiveTogether(data)) && page,
+    ownIsDue(data, now) && { kind: "own" },
     evening,
     lesson,
     next && { kind: "next", day: next },
