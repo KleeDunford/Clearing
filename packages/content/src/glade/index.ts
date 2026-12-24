@@ -260,9 +260,9 @@ export const glade = {
       `The ${flowerWords(id).name.toLowerCase()} ${id === "heather" ? "is" : "are"} in.`,
   },
   birds: {
-    title: "Scatter some seed for the birds",
+    title: "Feed the birds",
     line: "Small birds come by for about a week.",
-    ask: "Scatter some seed for the birds",
+    ask: "Feed the birds",
     needs: "",
     some: "seed for the birds",
     button: () => "Scatter the seed",
