@@ -4,6 +4,7 @@ import { rewardReflection } from "../glade";
 import { addDays } from "../time";
 import type { Change, Collections, Data, MaybeBox, PauseRecord, SortSession } from "../types";
 import {
+  blankDay,
   beliefsIntroduced,
   canReflectOn,
   closingFor,
@@ -12,18 +13,23 @@ import {
   deleteReflection,
   dontShowAgain,
   draftReflection,
-  isPlanned,
   isQuiet,
+  isShort,
   lineInTurn,
+  mayHaveArrived,
+  mayHaveLeft,
   mayWantToTalk,
+  notesOn,
   pastThought,
   pileOf,
   reflectSteps,
   saveReflection,
   showAgain,
   sortFelt,
-  wentOutLine,
+  thoughtKey,
+  undoChanges,
 } from ".";
+import type { ReflectionDraft } from ".";
 
 jest.mock("../glade", () => ({ rewardReflection: jest.fn(() => []) }));
 const reward = jest.mocked(rewardReflection);
@@ -88,10 +94,12 @@ test("a day fills itself in from Pauses, Sorts and Maybe boxes", () => {
   );
   const draft = draftReflection(d, DAY, EVENING);
   expect(draft.cameIn.map((c) => c.what)).toEqual(["lamp", "mug"]);
-  // Where it went is open until somebody says so.
-  expect(draft.wentOut.map((w) => [w.what, w.way])).toEqual([
-    ["drawer", null],
+  // Nobody has said that any of it left, so it is asked and not filled in.
+  expect(draft.wentOut).toEqual([]);
+  expect(mayHaveLeft(d, draft).map((w) => [w.what, w.way])).toEqual([
     ["shelf", "donate"],
+    ["closet", "donate"],
+    ["drawer", null],
     ["Hall box", null],
   ]);
   expect(draft.urgesRidden).toBe(1);
@@ -128,7 +136,7 @@ test("editing keeps their changes and adds what happened since", () => {
   expect(draftReflection(d, DAY, EVENING).cameIn.map((c) => c.what)).toEqual(["rug"]);
 });
 
-test("a Maybe box with a way out is on the list of the day it leaves", () => {
+test("a Maybe box with a way out is offered until they say that it left", () => {
   const box = (letGoPlan: MaybeBox["letGoPlan"]) =>
     put("maybeBoxes", {
       id: "b",
@@ -139,40 +147,121 @@ test("a Maybe box with a way out is on the list of the day it leaves", () => {
       revisitedAt: EVENING - 1000,
       letGoPlan,
     } as MaybeBox);
-  const lines = (d: Data, day = DAY, now = EVENING) => draftReflection(d, day, now).wentOut;
-  // For another day it waits. For the same day it is filled in, and says that nobody has said so.
-  expect(lines(data(box({ way: "donate", when: "2027-01-09", done: false })))).toEqual([]);
   const today = data(box({ way: "donate", when: DAY, done: false }));
-  expect(lines(today)).toMatchObject([{ id: "maybe:b", what: "Cables", way: "donate" }]);
-  expect(isPlanned(today, lines(today)[0]!)).toBe(true);
-  // Saved with it, it has left, on that day. Taken off, it is still to go.
   const draft = draftReflection(today, DAY, EVENING);
+  expect(draft.wentOut).toEqual([]);
+  const [line] = mayHaveLeft(today, draft);
+  expect(line).toMatchObject({ id: "maybe:b", what: "Cables", way: "donate" });
+  // Not for the day before they decided.
+  expect(mayHaveLeft(today, { ...draft, id: "2027-01-04" })).toEqual([]);
+  // Saved with it, it has left, on that day. Without it, it is still to go.
   const saved = (d: typeof draft) => applyChanges(today, saveReflection(today, d, EVENING));
-  expect(saved(draft).maybeBoxes.b!.letGoPlan).toMatchObject({ done: true, leftOn: DAY });
-  expect(saved({ ...draft, wentOut: [] }).maybeBoxes.b!.letGoPlan).toMatchObject({ done: false });
+  const gone = saved({ ...draft, wentOut: [line!] });
+  expect(gone.maybeBoxes.b!.letGoPlan).toMatchObject({ done: true, leftOn: DAY });
+  expect(mayHaveLeft(gone, gone.reflections[DAY]!)).toEqual([]);
+  expect(saved(draft).maybeBoxes.b!.letGoPlan).toMatchObject({ done: false });
 });
 
 test("a pile goes by what was in it, when they said", () => {
-  const plan = { way: "bin", when: DAY, done: false } as const;
+  const plan = { way: "bin", when: DAY, done: true, leftOn: DAY } as const;
   const d = data(sort("basket", { letGoPlan: plan, letGoWhat: "Old towels" }));
   const [line] = draftReflection(d, DAY, EVENING).wentOut;
   expect(line).toMatchObject({ what: "Old towels", way: "bin" });
   expect(pileOf(d, line!)).toBeNull();
 });
 
-test("a Maybe box answered a second time is still one line", () => {
-  const box = (revisitedAt: number) =>
-    put("maybeBoxes", {
-      id: "b",
-      ...stamps,
-      label: "Hall box",
-      outcome: "letGo",
-      revisitedAt,
-    } as MaybeBox);
-  let d = data(box(EVENING - 1000));
-  d = save(d, draftReflection(d, DAY, EVENING));
-  d = applyChanges(d, [box(EVENING + 1000)]);
-  expect(draftReflection(d, DAY, EVENING + 2000).wentOut.map((w) => w.id)).toEqual(["maybe:b"]);
+test("put on the list by mistake and taken off again, it is still to leave", () => {
+  const plan = { way: "donate" as const, when: DAY, done: false };
+  const opened = data(sort("shelf", { letGoPlan: plan }));
+  const draft = draftReflection(opened, DAY, EVENING);
+  const type = (d: Data, wentOut: typeof draft.wentOut, now: number) =>
+    applyChanges(
+      d,
+      saveReflection(d, { ...draft, wentOut }, now, { base: d.reflections[DAY] ?? draft, opened }),
+    );
+  const on = type(opened, mayHaveLeft(opened, draft), EVENING);
+  expect(on.sorts.shelf!.letGoPlan!.done).toBe(true);
+  const off = type(on, [], EVENING + 1000);
+  expect(off.sorts.shelf!.letGoPlan).toEqual(plan);
+  // It is offered again, and gone again when they say so elsewhere.
+  expect(mayHaveLeft(off, off.reflections[DAY]!)).toHaveLength(1);
+  const told = applyChanges(off, leftOnDay(off, { from: "sort", id: "shelf" }, DAY, EVENING));
+  expect(dayToRead(told, DAY)!.wentOut).toHaveLength(1);
+});
+
+test("a change to a saved day can be undone, with what it said had left", () => {
+  const plan = { way: "donate" as const, when: DAY, done: false };
+  const d = data(sort("shelf", { letGoPlan: plan }), sort("bag", { letGoPlan: plan }));
+  const [bag, shelf] = mayHaveLeft(d, draftReflection(d, DAY, EVENING));
+  const day = { ...draftReflection(d, DAY, EVENING), learned: "Rain" };
+  const before = save(d, { ...day, wentOut: [shelf!] });
+  const after = save(before, { ...before.reflections[DAY]!, learned: "", wentOut: [bag!] });
+  expect(after.sorts.bag!.letGoPlan!.done).toBe(true);
+  const back = applyChanges(after, undoChanges(after, DAY, before, EVENING + 5000));
+  expect(back.reflections[DAY]).toMatchObject({ learned: "Rain", wentOut: [{ what: "shelf" }] });
+  expect(back.sorts.bag!.letGoPlan!.done).toBe(false);
+  expect(back.sorts.shelf!.letGoPlan).toMatchObject({ done: true, leftOn: DAY });
+});
+
+test("something they bought online is offered by name once it can have come, and only once", () => {
+  const took = { outcome: "took" as const, route: "bought" as const, place: "online" as const };
+  const d = data(
+    pause("jacket", { ...took, journalDate: "2027-01-02" }),
+    // Ordered that day, from a store, said to be at home by now, or long ago: not offered.
+    pause("lamp", took),
+    pause("mug", { ...took, place: "shop", journalDate: "2027-01-02" }),
+    pause("rug", { ...took, journalDate: "2027-01-02", endedUp: "hasPlace" }),
+    pause("vase", { ...took, journalDate: "2026-11-02" }),
+  );
+  const draft = draftReflection(d, DAY, EVENING);
+  const arrived = mayHaveArrived(d, draft);
+  expect(arrived).toEqual([{ id: "jacket", what: "jacket" }]);
+  const saved = save(d, { ...draft, arrived });
+  expect(saved.reflections[DAY]).toMatchObject({ arrived });
+  expect(saved.reflections[DAY]!.cameIn.map((c) => c.what)).toEqual(["lamp"]);
+  expect(isQuiet({ ...draft, cameIn: [], arrived })).toBe(false);
+  const next = draftReflection(saved, "2027-01-06", NEXT_DAY);
+  expect(mayHaveArrived(saved, next).map((a) => a.what)).toEqual(["lamp"]);
+});
+
+test("the short look-back is for whoever has a letter, until they choose", () => {
+  const letter = put("safety", {
+    ...{ id: "main", ...stamps, answers: {}, fixedAt: {} },
+    letters: [{ from: "city", day: null, about: "", savedAt: 1, done: [] }],
+  } as Collections["safety"]);
+  const chose = (shortLookBack: boolean) =>
+    put("settings", { id: "main", shortLookBack } as Collections["settings"]);
+  expect(isShort(emptyData())).toBe(false);
+  expect(isShort(data(letter))).toBe(true);
+  expect(isShort(data(letter, chose(false)))).toBe(false);
+  expect(isShort(data(chose(true)))).toBe(true);
+  const draft = draftReflection(emptyData(), DAY, EVENING);
+  // The first page can be all of it. How the day was is behind it.
+  expect(reflectSteps(draft, { short: true })).toEqual(["brief", "day", "felt"]);
+  expect(reflectSteps(draft, { short: true, forAnother: true })).toEqual(["family"]);
+});
+
+test("a day of somebody who is here for another person has their words, and nothing from the tools", () => {
+  const helper = put("profile", { id: "main", audience: "supporter" } as Collections["profile"]);
+  const d = data(helper, pause("lamp", { outcome: "took" }));
+  const draft = { ...draftReflection(d, DAY, EVENING), learned: "We laughed" };
+  expect(draft.cameIn).toEqual([]);
+  const changes = saveReflection(d, draft, EVENING);
+  expect(changes.map((c) => c.collection)).toEqual(["reflections"]);
+});
+
+test("what else there was on a day is on it: a memory, a box, a check, something they gave time", () => {
+  const at = { createdAt: EVENING, updatedAt: EVENING, journalDate: DAY };
+  const d = data(
+    put("memories", { id: "m", ...at, item: "Pan" } as Collections["memories"]),
+    put("checkIns", { id: "c", ...at } as Collections["checkIns"]),
+    put("maybeBoxes", { id: "b", ...stamps, label: "Hall box", revisitedAt: EVENING } as MaybeBox),
+    pause("saw", { outcome: "waiting" }),
+    pause("vase", { outcome: "left" }),
+  );
+  const on = (date: string) => notesOn(d, blankDay(date)).map((n) => n.kind);
+  expect(on(DAY)).toEqual(["waited", "memory", "box", "checkIn"]);
+  expect(on("2027-01-04")).toEqual([]);
 });
 
 test("a quiet day is one tap and a full look-back", () => {
@@ -181,7 +270,6 @@ test("a quiet day is one tap and a full look-back", () => {
   expect(reflectSteps(draft, { quiet: true })).toEqual(["cameIn", "day"]);
   // The plain place to write is on every path, and comes before the kinder thought.
   expect(reflectSteps(draft)).toEqual(["cameIn", "wentOut", "day", "felt", "thought"]);
-  expect(reflectSteps(draft, { short: true })).toEqual(["cameIn", "wentOut", "day"]);
   const d = save(emptyData(), draft);
   expect(d.reflections[DAY]).toMatchObject({ id: DAY, createdAt: EVENING, dayRating: null });
   expect(closingFor(d.reflections[DAY]!)).toBe("quiet");
@@ -223,7 +311,8 @@ test("a pile on the list has left, so nobody asks again", () => {
   const plan = { way: "donate" as const, when: DAY, done: false };
   const d = data(sort("shelf", { letGoPlan: plan }), sort("bag", { letGoPlan: plan }));
   const draft = draftReflection(d, DAY, EVENING);
-  const saved = save(d, { ...draft, wentOut: draft.wentOut.filter((w) => w.what === "shelf") });
+  const wentOut = mayHaveLeft(d, draft).filter((w) => w.what === "shelf");
+  const saved = save(d, { ...draft, wentOut });
   expect(saved.sorts.shelf!.letGoPlan!.done).toBe(true);
   expect(saved.sorts.bag!.letGoPlan!.done).toBe(false);
 });
@@ -241,40 +330,15 @@ test("a later pile shows up on the day it left, once", () => {
   expect(sortFelt(d, next)).toBeNull();
 });
 
-test("what the app filled in is not saved by someone who never saw it, and comes again", () => {
-  const plan = { way: "donate" as const, when: DAY, done: false };
-  const box = put("maybeBoxes", {
-    id: "b",
-    ...stamps,
-    label: "Hall box",
-    outcome: "letGo",
-    revisitedAt: EVENING,
-  } as MaybeBox);
+test("reasons ticked on a page they never saw are not saved, and come again", () => {
   const lesson = put("course", { id: "me-3", ...stamps, completedAt: 5 } as Collections["course"]);
-  const d = data(
-    lesson,
-    box,
-    sort("shelf", { letGoPlan: plan, beliefs: ["memory"] }),
-    sort("bag", { letGoPlan: { ...plan, done: true }, updatedAt: EVENING }),
-  );
+  const d = data(lesson, sort("shelf", { beliefs: ["memory"] }));
   const draft = draftReflection(d, DAY, EVENING);
   expect(draft.beliefs).toEqual(["memory"]);
-  expect(draft.wentOut.map((w) => [w.what, isPlanned(d, w)])).toEqual([
-    ["bag", false],
-    ["shelf", true],
-    ["Hall box", true],
-  ]);
-  // The bag went: they said so themselves. The rest is only planned.
   const early = applyChanges(d, saveReflection(d, draft, EVENING, { seen: ["cameIn"] }));
-  expect(early.reflections[DAY]).toMatchObject({ beliefs: [], sortIds: ["bag"], boxIds: [] });
-  expect(early.reflections[DAY]!.wentOut.map((w) => w.what)).toEqual(["bag"]);
-  expect(early.sorts.shelf!.letGoPlan!.done).toBe(false);
-  const again = draftReflection(early, DAY, EVENING + 1000);
-  expect(again.wentOut.map((w) => w.what)).toEqual(["bag", "shelf", "Hall box"]);
-
-  const seen = applyChanges(d, saveReflection(d, draft, EVENING, { seen: ["cameIn", "wentOut"] }));
-  expect(seen.reflections[DAY]!.wentOut).toHaveLength(3);
-  expect(seen.reflections[DAY]!.wentOut.map((w) => isPlanned(seen, w))).not.toContain(true);
+  expect(early.reflections[DAY]).toMatchObject({ beliefs: [], sortIds: ["shelf"] });
+  const seen = applyChanges(d, saveReflection(d, draft, EVENING, { seen: ["cameIn", "felt"] }));
+  expect(seen.reflections[DAY]!.beliefs).toEqual(["memory"]);
 });
 
 test("what left to make room for something is on the list of that day, once", () => {
@@ -309,7 +373,6 @@ test("a part of a pile that went another way is on the day it left, once", () =>
   const day = draftReflection(saidIt, DAY, EVENING);
   const line = { id: "part:closet~0", what: "One dress", way: "return", sortId: null };
   expect(day.wentOut).toEqual([line]);
-  expect(isPlanned(saidIt, day.wentOut[0]!)).toBe(false);
   expect(pileOf(saidIt, { ...line, what: "closet" } as never)).toBe("sort");
   expect(pileOf(saidIt, day.wentOut[0]!)).toBeNull();
   const off = save(saidIt, { ...day, wentOut: [] });
@@ -338,7 +401,7 @@ test("what was still to leave can be put on a day, and saving the day says that 
     } as MaybeBox),
     pause("chair", { journalDate: "2027-01-02", letGoWhat: "Stool", letGoPlan: plan }),
   );
-  const lines = stillLeaving(d).map(wentOutLine);
+  const lines = mayHaveLeft(d, draftReflection(d, DAY, EVENING));
   expect(lines.map((l) => l.what)).toEqual(["closet", "Rags", "Rags", "Hall box", "Stool"]);
   expect(new Set(lines.map((l) => l.id)).size).toBe(5);
   const saved = save(d, { ...draftReflection(d, DAY, EVENING), wentOut: lines });
@@ -385,7 +448,8 @@ test("a pile goes by its place until the person says what it was", () => {
       revisitedAt: EVENING,
     } as MaybeBox),
   );
-  const { wentOut } = draftReflection(d, DAY, EVENING);
+  const draft = draftReflection(d, DAY, EVENING);
+  const wentOut = [...draft.wentOut, ...mayHaveLeft(d, draft)];
   expect(Object.fromEntries(wentOut.map((w) => [w.what, pileOf(d, w)]))).toEqual({
     "Hall closet": "sort",
     "A receipt": null,
@@ -417,48 +481,66 @@ test("kinds of reason stay hidden until they have been explained", () => {
   expect(beliefsIntroduced(data(...week))).toBe(true);
 });
 
-test("only what they chose to keep comes back, a different one each evening", () => {
+test("only what they chose to keep comes back, with its question, and not again for a month", () => {
   expect(pastThought(emptyData(), DAY)).toBeNull();
-  const wrote = (id: string, reframe: string, keepThought?: boolean) =>
-    put("reflections", { id, ...stamps, reframe, keepThought } as Collections["reflections"]);
-  const d = data(
+  const wrote = (id: string, reframe: string, more: Partial<Collections["reflections"]> = {}) =>
+    put("reflections", { id, ...stamps, reframe, ...more } as Collections["reflections"]);
+  const question = "What is one thing that can wait?";
+  let d = data(
     wrote("2027-01-01", "I am a silly old woman"),
-    wrote("2027-01-02", "I can wait a day", true),
-    wrote("2027-01-03", "", true),
-    wrote(DAY, "Tonight's own words", true),
+    wrote("2027-01-02", "The garage", { keepThought: true, question }),
+    wrote("2027-01-03", "", { keepThought: true }),
     put("ownWords", {
       id: "w",
       kind: "reframe",
       text: "Enough is plenty",
+      // At 1 am, so it belongs to the evening before.
       createdAt: new Date("2027-01-04T01:00:00").getTime(),
     } as Collections["ownWords"]),
   );
-  const nights = ["2027-01-06", "2027-01-07", "2027-01-08"].map((date) => pastThought(d, date)!);
-  expect(new Set(nights.map((n) => n.text))).toEqual(
-    new Set(["I can wait a day", "Enough is plenty", "Tonight's own words"]),
-  );
-  expect(pastThought(d, DAY)!.text).not.toBe("Tonight's own words");
-  // Written at 1 am, so it belongs to the evening before.
-  expect(nights.map((n) => n.on)).toContain("2027-01-03");
+  // What was written this week is no surprise.
+  expect(pastThought(d, "2027-01-08")).toBeNull();
+  const shown = [];
+  for (const date of ["2027-01-10", "2027-01-11", "2027-01-12"]) {
+    const past = pastThought(d, date);
+    if (past) shown.push(past);
+    const thoughtShown = past ? thoughtKey(past) : undefined;
+    d = applyChanges(d, [wrote(date, "", { thoughtShown })]);
+    // Opened again that evening, it is the same one.
+    expect(pastThought(d, date)).toEqual(past);
+  }
+  expect(shown.map((t) => [t.text, t.question, t.on]).sort()).toEqual([
+    ["Enough is plenty", "", "2027-01-03"],
+    ["The garage", question, "2027-01-02"],
+  ]);
+  expect(pastThought(d, "2027-02-08")).toBeNull();
+  expect(pastThought(d, "2027-02-11")).not.toBeNull();
 
   // "Don't show me this again" holds, and the words stay where they were written.
-  const never = nights.reduce((x, n) => applyChanges(x, dontShowAgain(x, n, NEXT_DAY)), d);
-  expect(pastThought(never, "2027-01-08")).toBeNull();
-  expect(never.reflections["2027-01-02"]!.reframe).toBe("I can wait a day");
+  const LATER = "2027-03-20";
+  const never = shown.reduce((x, n) => applyChanges(x, dontShowAgain(x, n, NEXT_DAY)), d);
+  expect(pastThought(never, LATER)).toBeNull();
+  expect(never.reflections["2027-01-02"]!.reframe).toBe("The garage");
   expect(never.ownWords.w!.text).toBe("Enough is plenty");
 
   // And it can be taken back, at once or months later.
-  const again = nights.reduce((x, n) => applyChanges(x, showAgain(x, n, NEXT_DAY)), never);
-  expect(nights.map((_, i) => pastThought(again, `2027-01-0${6 + i}`)!.text)).toEqual(
-    nights.map((n) => n.text),
-  );
+  const again = shown.reduce((x, n) => applyChanges(x, showAgain(x, n, NEXT_DAY)), never);
+  expect(pastThought(again, LATER)).toEqual(pastThought(d, LATER));
   expect(again.ownWords.w).not.toHaveProperty("notAgain");
-  expect(nights.flatMap((n) => showAgain(again, n, NEXT_DAY))).toEqual([]);
+  expect(shown.flatMap((n) => showAgain(again, n, NEXT_DAY))).toEqual([]);
+});
+
+test("the question stays with its answer, and goes with it", () => {
+  const draft = draftReflection(emptyData(), DAY, EVENING);
+  const answer = { ...draft, reframe: "Both times", question: "What went better?" };
+  const d = save(emptyData(), answer);
+  expect(d.reflections[DAY]).toMatchObject({ question: "What went better?" });
+  expect(save(d, { ...answer, reframe: " " }).reflections[DAY]).not.toHaveProperty("question");
 });
 
 test("a line isn't used again before every other line that fits has been", () => {
   const lines = (kind: string, n: number) => Array.from({ length: n }, (_, i) => `${kind} ${i}`);
-  const pool = (kind: string) => [...lines(kind, 6), ...lines("any", 24)];
+  const pool = (day: ReflectionDraft) => [...lines(closingFor(day), 6), ...lines("any", 24)];
   const evenings = Array.from({ length: 90 }, (_, i) => addDays("2027-01-01", i));
   const said: string[] = [];
   let d = emptyData();

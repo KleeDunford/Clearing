@@ -1,6 +1,6 @@
 import { reflect } from "@clearing/content/reflect";
 import { canReflectOn, journalDateFor } from "@clearing/core";
-import type { DateKey } from "@clearing/core";
+import type { Data, DateKey } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, Empty, Screen } from "@/components";
@@ -29,6 +29,8 @@ function Day({ date: asked }: { date: string }) {
     store.getData().reflections[date] ? "read" : canReflectOn(date, now()) ? "write" : "closed",
   );
   const [rereading] = useState(view === "read");
+  /** Everything as it was before they changed this day a moment ago. */
+  const [undo, setUndo] = useState<Data | null>(null);
   // Left unfinished, and saved as it closed: that can come a moment after this page.
   const savedNow = !!useData().reflections[date];
   const leave = () => (router.canGoBack() ? router.back() : router.replace("/"));
@@ -37,17 +39,32 @@ function Day({ date: asked }: { date: string }) {
     return (
       <DayPage
         date={date}
+        undo={undo}
         onChange={canReflectOn(date, time) ? () => setView("write") : undefined}
         onChangeWords={() => setView("words")}
       />
     );
-  if (view === "words") return <ChangeWords date={date} onLeave={() => setView("read")} />;
+  if (view === "words")
+    return (
+      <ChangeWords
+        date={date}
+        onLeave={() => {
+          setUndo(null);
+          setView("read");
+        }}
+      />
+    );
   if (view === "write")
     return (
       <WriteLookBack
         date={date}
-        onLeave={rereading ? () => setView("read") : leave}
-        onDone={rereading ? () => setView("read") : () => router.dismissTo("/")}
+        again={rereading}
+        onLeave={(before) => {
+          if (!rereading) return leave();
+          setUndo(before);
+          setView("read");
+        }}
+        onDone={() => router.dismissTo("/")}
       />
     );
   const { title, body, button } = reflect.tooOld;

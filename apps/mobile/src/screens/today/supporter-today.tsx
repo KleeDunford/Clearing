@@ -1,5 +1,6 @@
 import { courseDays, SUPPORTER_DAYS } from "@clearing/content/course";
 import type { SpotName } from "@clearing/content";
+import { history } from "@clearing/content/history";
 import { learnWords } from "@clearing/content/learn";
 import type { SupporterWords } from "@clearing/content/supporter";
 import { today as words } from "@clearing/content/today";
@@ -55,7 +56,6 @@ export function SupporterToday() {
   const data = useData();
   const now = useNow();
   const date = journalDateFor(now);
-  // The look-back has no page for them yet. Once it has: `{ lookBack: true }`.
   const { lead, rows } = supporterPlan(data, now, SUPPORTER_DAYS);
   const { answerIn, said } = useAnswers();
   const tight = useRoom().height < TIGHT;
@@ -312,11 +312,14 @@ function Row({ row }: { row: SupporterRow<Day> }) {
         return { ...today.say, spot: "chairs" as const, to: "/share" };
       case "home":
         return { ...today.home, spot: "nightLight" as const, to: "/share/home" };
+      case "days":
+        return { title: history.title, spot: "notebook" as const, to: "/history" };
     }
   })();
-  const { to, spot, title, detail } = line;
+  const { to, spot, title } = line;
+  const detail = "detail" in line ? line.detail : undefined;
   const shown =
-    quiet && row.kind !== "lookBack"
+    quiet && row.kind !== "lookBack" && row.kind !== "days"
       ? { title: today.quiet[row.kind] }
       : { title, detail, own: "own" in line ? line.own : undefined };
   return <LinkRow first spot={spot} {...shown} onPress={() => router.push(to as Href)} />;

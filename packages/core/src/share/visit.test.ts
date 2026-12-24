@@ -2,6 +2,7 @@ import { applyChanges, emptyData, patchMain, profileOf } from "../data";
 import { saveCard } from "../course";
 import type { Lesson } from "../course";
 import { exportData, parseBackup } from "../backup";
+import { blankDay } from "../reflect/day";
 import { putAway } from "../today/offered";
 import type { Change, Data } from "../types";
 import {
@@ -328,12 +329,12 @@ describe("Today for someone who cares about them", () => {
         : change,
     );
     const data = and(theirs({ when: "2027-01-12" }), finished);
-    expect(lead(data, "2027-01-10T20:00:00")).toEqual({
+    expect(lead(data, "2027-01-10T15:00:00")).toEqual({
       kind: "visit",
       when: "2027-01-12",
       stage: "coming",
     });
-    expect(rows(data, "2027-01-10T20:00:00")).toEqual(["next", "throwing", "say", "home"]);
+    expect(rows(data, "2027-01-10T15:00:00")).toEqual(["next", "throwing", "say", "home"]);
     // No day on it, or an old one: it asks for a day.
     const old = and(theirs({}), finished);
     expect(supporterPlan(old, at("2027-01-30T09:00:00"), [first]).lead).toEqual({
@@ -363,16 +364,18 @@ describe("Today for someone who cares about them", () => {
     expect(theirLookBack(away, at("2027-01-19T20:00:00"))).toBe("2027-01-19");
   });
 
-  test("the look-back leads in the evening, but for how a visit went, once there is a page for it", () => {
-    const at8 = (data: Data, lookBack: boolean) =>
-      supporterPlan(data, at("2027-01-12T20:00:00"), days, { lookBack });
+  test("the look-back leads in the evening, but for how a visit went, and its days are a row", () => {
+    const at8 = (data: Data) => plan(data, "2027-01-12T20:00:00");
     const data = theirs({}, "yes");
-    expect(at8(data, true).lead).toEqual({ kind: "lookBack", date: "2027-01-12" });
-    expect(at8(data, true).rows.map((row) => row.kind)).toContain("lesson");
-    expect(at8(data, false).lead.kind).toBe("lesson");
-    const visit = at8(theirs({ when: "2027-01-12" }), true);
+    expect(at8(data).lead).toEqual({ kind: "lookBack", date: "2027-01-12" });
+    expect(at8(data).rows.map((row) => row.kind)).toContain("lesson");
+    const visit = at8(theirs({ when: "2027-01-12" }));
     expect(visit.lead).toEqual({ kind: "after" });
     expect(visit.rows).toContainEqual({ kind: "lookBack", date: "2027-01-12" });
+    const day = { ...blankDay("2027-01-12"), createdAt: NOW, updatedAt: NOW };
+    const written = { ...data, reflections: { [day.id]: day } };
+    expect(at8(written).lead.kind).toBe("lesson");
+    expect(at8(written).rows.at(-1)).toEqual({ kind: "days" });
   });
 });
 
@@ -404,10 +407,20 @@ test("a backup file keeps all of it, and one with a visit it can't read says it 
 test("a backup says what is in it of theirs, and nothing that isn't", () => {
   const has = (data: Data) => visitWordsIn(profileOf(data));
   const clean = and(emptyData(), saveVisitPage(emptyData(), EMPTY, NOW));
-  expect(has(clean)).toEqual({ page: false, numbers: false });
-  expect(has(planned())).toEqual({ page: true, numbers: false });
+  expect(has(clean)).toEqual({ page: false, after: false, numbers: false });
+  expect(has(planned())).toEqual({ page: true, after: false, numbers: false });
   expect(has(and(clean, saveTheirTown(clean, { police: "518-555-0100", fire: "" }, NOW)))).toEqual({
     page: false,
+    after: false,
     numbers: true,
   });
+  const before = and(clean, [
+    patchMain(
+      clean,
+      "profile",
+      { pastVisits: [{ on: "2026-01-09", together: "Lunch", note: "" }] },
+      NOW,
+    ),
+  ]);
+  expect(has(before)).toEqual({ page: false, after: true, numbers: false });
 });

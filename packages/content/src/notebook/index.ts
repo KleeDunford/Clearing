@@ -8,7 +8,7 @@ export const photoWords = {
   choose: "Choose one you have",
   remove: "Remove photo",
   /** Always shown where a photo is added. */
-  note: "Clearing never sends your photos anywhere. A backup file leaves them out, so they won’t move to a new phone.",
+  note: "Clearing never sends your photos anywhere. A copy of your notes leaves them out, so they won’t move to a new phone.",
   label: (item: string) => (item ? `Your photo of ${item}` : "Your photo"),
   missing: "The photo isn’t on this device.",
   denied:
@@ -26,10 +26,13 @@ const confirmDelete = {
 };
 
 export const notebookWords = {
-  title: "Your notebook",
+  title: "Notebook",
   /** On its first page, before there is anything in it. */
   blank: "Your days and memories go here, in your own words.",
-  /** After a hard day, in the place of the words themselves: nobody walks into those. */
+  /**
+   * In the place of the words themselves: after a hard day, and for a thought they didn't keep.
+   * Nobody walks into those.
+   */
   covered: "What you wrote is on this page.",
   edit: "Change it",
   save: "Save",
@@ -47,7 +50,7 @@ export const notebookWords = {
     itemLabel: "What is it?",
     itemPlaceholder: "Such as Mom’s pan",
     sentenceLabel: "One sentence about it",
-    sentencePlaceholder: "For example, soup every Sunday, windows steamed up",
+    sentencePlaceholder: "Such as soup every Sunday, windows steamed up",
     missing: "Add a photo or a few words to save this.",
     confirmDelete: {
       ...confirmDelete,
@@ -63,7 +66,7 @@ export const notebookWords = {
     help: "Thoughts that help. Now and then one comes back, in the evening or when you’re stuck.",
     add: "Write a thought down",
     textLabel: "The thought",
-    textPlaceholder: "For example, she’d laugh at me for keeping the lid",
+    textPlaceholder: "Such as how she’d laugh at me for keeping the lid",
     beliefLabel: "When does it help? Pick one, or none.",
     missing: "Write a few words to save this.",
     empty: "When a thought helps you decide, write it down the way you’d say it.",
@@ -77,7 +80,7 @@ export const notebookWords = {
     help: "Small rules you make for yourself, so you don’t have to decide the same thing twice.",
     add: "Make a rule",
     textLabel: "The rule",
-    textPlaceholder: "For example, no spot at home, no coming home",
+    textPlaceholder: "Such as no spot at home, no coming home",
     /** Offered to tap, and to change. */
     ideas: [
       "If it has no spot at home, I wait a day.",
@@ -93,7 +96,7 @@ export const notebookWords = {
   },
   thankYous: {
     title: "Thank you notes",
-    help: "From visitors to the clearing.",
-    empty: "When you pass something on to a visitor in the clearing, they’ll write you one.",
+    help: "From those who came by the woods.",
+    empty: "When you give something away in the woods, whoever gets it will write to you.",
   },
 } satisfies Record<OwnWords["kind"], object> & Record<string, unknown>;

@@ -14,9 +14,11 @@ import type { Change, Data, DateKey, Ms, OnToday } from "../types";
 import type { TodayAction } from "./actions";
 
 const WEEK = 7;
+const MONTH = 28;
 /**
- * On how many days it is there before it steps back to once a week. Guesses (P11). The lessons have
- * a rule of their own, in course/next.ts. Something unsafe only stops leading then: its row stays.
+ * On how many days it is there before it steps back to once a week, or once a month for a copy.
+ * Guesses (P11). The lessons have a rule of their own, in course/next.ts. Something unsafe only
+ * stops leading then: its row stays.
  */
 const DAYS_SHOWN = { safety: 5, place: 1, backup: 3 } as const;
 /** An entry nobody has met for this long says nothing any more. */
@@ -79,8 +81,7 @@ export function mayOffer(data: Data, action: TodayAction, today: DateKey): boole
   if (!shown || shown.last === today) return true;
   const { days, last } = shown;
   if (days < DAYS_SHOWN[action.kind as keyof typeof DAYS_SHOWN]) return true;
-  // Said once and no more.
-  if (action.kind === "backup") return false;
+  if (action.kind === "backup") return !!action.afterGap || daysBetween(last, today) >= MONTH;
   return daysBetween(last, today) >= WEEK;
 }
 

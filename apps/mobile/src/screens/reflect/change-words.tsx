@@ -22,6 +22,7 @@ export const wordsDraft = (date: DateKey) => `day:${date}`;
 export function ChangeWords({ date, onLeave }: { date: DateKey; onLeave: () => void }) {
   const today = useToday();
   const [before] = useState(() => wordsOfDay(store.getData(), date));
+  const [thought] = useState(() => store.getData().reflections[date]?.question ?? words.thought);
   const [value, setValue, draft] = useDraft<WordsOfDay>(wordsDraft(date), before);
   const setNote = (id: string, which: keyof SortNotes, text: string) => {
     const note = { hardest: "", easier: "", ...value.notes[id], [which]: text };
@@ -66,13 +67,13 @@ export function ChangeWords({ date, onLeave }: { date: DateKey; onLeave: () => v
         <>
           <Field
             multiline
-            label={words.thought}
+            label={thought}
             value={value.reframe}
             onChangeText={(reframe) => setValue({ ...value, reframe })}
           />
           {value.reframe.trim() ? (
             <TickList
-              label={words.thought}
+              label={thought}
               options={KEEP}
               value={value.keepThought ? ["keep"] : []}
               onChange={(kept) => setValue({ ...value, keepThought: kept.length > 0 })}

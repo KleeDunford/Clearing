@@ -21,11 +21,11 @@ const { restore: words } = backup;
 export type ChosenFile = Extract<Opened, { status: "ready" }>;
 
 export function Choose({
-  first,
+  alone,
   onFile,
 }: {
-  /** The only thing to do here, so the button is the main one. */
-  first: boolean;
+  /** The only thing on the page: its title is this one, and its button the main one. */
+  alone: boolean;
   onFile: (file: ChosenFile) => void;
 }) {
   const [note, setNote] = useState<{ kind: "note" | "problem"; text: string } | null>(null);
@@ -44,16 +44,26 @@ export function Choose({
     else setNote({ kind: "problem", text: words.problems[opened.problem] });
   }
 
-  return (
-    <Section title={words.heading} note={words.body}>
+  const rest = (
+    <>
       {/* Over the button, because under it is often below the edge of the screen. */}
       {note && <Notice kind={note.kind}>{note.text}</Notice>}
       <Button
-        kind={first ? "primary" : "secondary"}
+        kind={alone ? "primary" : "secondary"}
         icon="folder"
         label={words.button}
         onPress={() => void choose()}
       />
+    </>
+  );
+  return alone ? (
+    <>
+      <Heading title={words.heading} lede={words.body} />
+      {rest}
+    </>
+  ) : (
+    <Section title={words.heading} note={words.body}>
+      {rest}
     </Section>
   );
 }

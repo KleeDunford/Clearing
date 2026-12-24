@@ -224,7 +224,7 @@ export const visitWords = {
     done: "Save",
     /** In a browser, which may forget it between two visits. */
     browser:
-      "If you don’t open Clearing for a week or so, this browser may clear your page. A backup file, in Settings, keeps it.",
+      "If you don’t open Clearing for a week or so, this browser may clear your page. “Keep a copy”, in Settings, saves it.",
   },
   part: parts,
   /** "Sunday, January 10, in the morning" */

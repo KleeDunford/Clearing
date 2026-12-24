@@ -1,9 +1,10 @@
 /** Every line the daily features can say, said once. */
-import { HABITS, lineFor, SAFETY_ITEMS } from "@clearing/core";
-import type { TodayAction } from "@clearing/core";
+import { blankDay, HABITS, lineFor, SAFETY_ITEMS } from "@clearing/core";
+import type { DayNote, Feeling, TodayAction } from "@clearing/core";
 import { history, onItsLine } from "../history";
 import { onramp } from "../onramp";
 import { reflect } from "../reflect";
+import { safetyWords } from "../safety";
 import { tools } from "../tools";
 import { today } from ".";
 
@@ -85,10 +86,26 @@ const { roadmap, about, ...onrampRest } = onramp;
 const { lede: _none, ...forSupporter } = about.supporter;
 const { why, ...roadmapRest } = roadmap;
 const { action, suggestion, visitors, still, safety, ...todayRest } = today;
-const { cameIn, wentOut, felt, day, nav, thought, closing, ...reflectRest } = reflect;
+const { brief, family, cameIn, wentOut, felt, day, thought, closing, ...reflectRest } = reflect;
 const whens = ["today", "yesterday"] as const;
-const kinds = ["hard", "cameIn", "practice", "quiet", "usual"] as const;
-const { sorted, leftThere, day: page, ...historyRest } = history;
+const evenings = ([1, 2, null, 4] as const).map((dayRating) => ({
+  ...blankDay("2027-01-05"),
+  ...{ dayRating, feelings: Object.keys(felt.feelings) as Feeling[] },
+}));
+const { sorted, leftThere, arrived, note, day: page, ...historyRest } = history;
+const on = { on: "2027-01-05", at: 1 };
+const notes: DayNote[] = [
+  { ...on, kind: "memory", item: "Mom’s pan" },
+  { ...on, kind: "waited", item: "" },
+  { ...on, kind: "waited", item: "Bandsaw" },
+  { ...on, kind: "box", id: "b", label: "Hall box" },
+  { ...on, kind: "checkIn" },
+  { ...on, kind: "roomBetter", roomId: "k", use: 3 },
+  { ...on, kind: "steps", item: "exits", steps: safetyWords.items.exits.fixes },
+  { ...on, kind: "right", item: "stove" },
+  { ...on, kind: "letter", from: "court", steps: ["clerk", "someone"] },
+  { ...on, kind: "letterSettled", from: "city", passed: true },
+];
 const all = [
   onrampRest,
   { ...about, supporter: forSupporter },
@@ -101,13 +118,19 @@ const all = [
   reflectRest,
   historyRest,
   tools,
-  { ...cameIn, title: whens.map(cameIn.title) },
+  { ...brief, title: whens.map(brief.title), more: whens.map(brief.more) },
+  { ...family, title: whens.map(family.title) },
+  {
+    ...cameIn,
+    title: whens.map(cameIn.title),
+    quiet: whens.map(cameIn.quiet),
+    arrived: whens.flatMap((w) => [cameIn.arrived.add("Jacket", w), cameIn.arrived.came(w)]),
+  },
   { ...wentOut, title: whens.map(wentOut.title) },
   { ...felt, title: whens.map(felt.title) },
   { ...day, title: whens.map(day.title), note: whens.map(day.note) },
-  whens.map(nav.leave.body),
-  { ...thought, questions: kinds.map(thought.questions) },
-  { ...closing, lines: kinds.map(closing.lines) },
+  { ...thought, questions: evenings.map(thought.questions) },
+  { ...closing, title: closing.title("Tuesday, January 5"), lines: evenings.map(closing.lines) },
   // What is answered in place has no button, and a day without a look-back nothing more to say.
   actions.map((a) =>
     Object.values(action(a, { lesson: "Your why" })).filter((words) => words !== ""),
@@ -125,7 +148,8 @@ const all = [
     suggestion(r, "Practice letting go"),
   ),
   [1, 2, 3].map((n) => visitors(["the robin", "the fox", "the owl"].slice(0, n))),
-  [leftThere([], 1), leftThere([], 2), leftThere(["Blue lamp"], 1)],
+  [leftThere([], 1), leftThere([], 2), leftThere(["Blue lamp"], 1), arrived(["Jacket", "Rug"])],
+  notes.flatMap((n) => note(n, "Kitchen")),
   [0, 1, 10, 25].flatMap((n) => [sorted(n, ""), sorted(n, "the yarn basket")]),
   { ...page, felt: page.felt(["Tired", "Proud"]) },
 ].flatMap(words);
@@ -160,6 +184,24 @@ test("what they left is said by its name, when it has one", () => {
   expect(leftThere(["Blue lamp", "a mug"], 0)).toBe("You left “Blue lamp” and “a mug” there.");
   expect(leftThere(["Blue lamp"], 2)).toBe("You left “Blue lamp” and something else there.");
   expect(leftThere([], 1)).toBe("You wanted something, and left it there.");
+});
+
+test("what else there was on a day is a line each, by its name", () => {
+  expect(notes.flatMap((n) => note(n, "Kitchen"))).toEqual([
+    "You wrote down a memory: “Mom’s pan”",
+    "You decided to wait.",
+    "You decided to wait with “Bandsaw”.",
+    "You looked into a Maybe box: “Hall box”",
+    "You did your monthly check.",
+    "“Kitchen” works better than before.",
+    "A step for your safety: “Open your front door.”",
+    "A step for your safety: “Clear the floor in front of your front door, as wide as the door.”",
+    "A step for your safety: “Pick a second way out, a door or a window.”",
+    "You put this right: the stove.",
+    "For the letter: “Call the court clerk.”",
+    "For the letter: “Ask someone to go with you.”",
+    "The inspection passed.",
+  ]);
 });
 
 test("quiet days in a row share a line", () => {

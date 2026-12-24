@@ -10,7 +10,7 @@ import { Icon, spoken, T, Tap } from "@/components";
 import { Weather } from "@/components/art";
 import { useData } from "@/data";
 import { space, type, useTheme } from "@/theme";
-import { Facts, factsHeard, factsOf } from "./facts";
+import { Facts, factsHeard, inList } from "./facts";
 import type { DayFacts } from "./facts";
 
 type Rating = Reflection["dayRating"];
@@ -22,17 +22,9 @@ const weatherOf = (rating: Rating | undefined) => (rating ? reflect.day.ratings[
  * sentence and then what came in and out. A kinder thought is there only if they chose to read it
  * again: people are hard on themselves in that box, and this is a list to look through.
  */
-export function DayRow({ day, halfChanged }: { day: Reflection; halfChanged?: boolean }) {
-  return (
-    <Row
-      date={day.id}
-      own={ownWordsOn(day)}
-      facts={factsOf(useData(), day)}
-      note={halfChanged ? history.open.halfChanged : undefined}
-      rating={day.dayRating}
-    />
-  );
-}
+export const DayRow = ({ day }: { day: Reflection }) => (
+  <Row date={day.id} own={ownWordsOn(day)} facts={inList(useData(), day)} rating={day.dayRating} />
+);
 
 /** A day that can still be written: begun and left, or blank. */
 export const OpenRow = ({ date, started }: { date: DateKey; started: boolean }) => (

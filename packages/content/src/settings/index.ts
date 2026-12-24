@@ -27,8 +27,8 @@ export const settings = {
     hope: { title: "What you’d like to do at home", none: "Nothing written yet" },
     /** The detail is the times that are on: reminders.summary. */
     reminders: { title: "Reminders", off: "Off" },
-    /** The detail is when the last file was made, or `backup.browser`. */
-    backup: { title: "Backup" },
+    /** The detail is when the last copy was made, or this. */
+    backup: { title: "Keep a copy", none: "So your notes don’t get lost" },
     account: {
       title: "Account",
       signedOut: "Optional. You don’t need one.",
@@ -53,19 +53,20 @@ export const settings = {
       title: "Hide names on Today",
       detail: "No names of things and nothing you wrote, in case others see your screen.",
     },
-    /** Settings.shortLookBack. Core's needless/ offers it once the habit has settled. */
+    /** Core's `isShort`: theirs by itself with a letter about their home, until they choose. */
     short: {
       title: "Shorter look-back",
-      detail: "What came in, what went out, and how the day felt.",
+      detail: "One page: what you did, and what’s next tomorrow.",
     },
   },
   /** Their hope, on a page of its own. Core's `changeHope`. */
   hope: {
-    title: "What would you like to be able to do at home?",
+    /** The same words as the row it is behind. */
+    title: "What you’d like to do at home",
     placeholder: "Such as having my sister to stay",
     needs: "Write a few words",
     save: "Save",
-    remove: "Take it away",
+    remove: "Remove this",
     /** In place of the button, once it is gone. */
     removed: "It’s gone from everywhere in Clearing.",
     undo: "Put it back",
@@ -100,14 +101,14 @@ export const settings = {
     button: "Erase everything",
     title: "Erase everything on this device?",
     body: {
-      me: "Everything you’ve written goes, with your photos, the clearing and your settings. It can’t be undone. Backup files you saved stay where they are.",
+      me: "Everything you’ve written goes, with your photos, the woods and your settings. It can’t be undone. Copies you saved stay where they are.",
       supporter:
-        "Everything you’ve written goes, with your place in the lessons and your settings. It can’t be undone. Backup files you saved stay where they are.",
+        "Everything you’ve written goes, with your place in the lessons and your settings. It can’t be undone. Copies you saved stay where they are.",
     } satisfies Record<Audience, string>,
     /** Added when they are signed in. Erasing signs them out, or the copy would come back. */
     signedIn:
       "You’ll be signed out here. Your online copy stays, and signing in again brings it back. To delete that too, go to Account first.",
-    backupFirst: "Save a backup file first",
+    backupFirst: "Save a copy first",
     confirm: "Erase everything",
     cancel: "Keep it all",
     done: "Everything on this device is erased",

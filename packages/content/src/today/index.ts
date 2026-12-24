@@ -345,7 +345,7 @@ export const today = {
       questions: "No more questions for a week.",
       safety: "Not today, then. It’s still on your safety list.",
       place: "Put away. It’s still there when you sort.",
-      backup: "Put away. It’s under Settings, in Backup.",
+      backup: "Put away. It’s in Settings, under “Keep a copy”.",
     },
   },
   /** After a no to a gentle question. */

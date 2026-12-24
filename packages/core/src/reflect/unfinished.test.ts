@@ -85,7 +85,9 @@ test("a day that is being written at 4 am can wait", () => {
 test("a change nobody finished adds what was written, and takes nothing off", () => {
   let d = save(emptyData(), { cameIn: [thing("Lamp"), thing("Mug")], learned: "Rain" });
   d = leave(d, { cameIn: [thing("Mug"), thing("Rug")], learned: "", reframe: "One day at a time" });
-  d = apply(d, closeLookBacks(d, CLOSED));
+  // From another tab, or from before a saved day kept every letter. It doesn't wait for the day to close.
+  d = apply(d, closeLookBacks(d, MORNING));
+  expect(d.drafts).toEqual({});
   expect(d.reflections[DAY]!.cameIn.map((c) => c.what)).toEqual(["Lamp", "Mug", "Rug"]);
   expect(d.reflections[DAY]).toMatchObject({ learned: "Rain", reframe: "One day at a time" });
   expect(journalDays(d)).toBe(1);
@@ -160,7 +162,8 @@ test("the days that can still be written are today, from evening, and yesterday"
   expect(days(leave(d, { learned: "x" }), MORNING)).toEqual([[DAY, "unfinished"]]);
   const saved = save(d, { learned: "x" });
   expect(days(saved, MORNING)).toEqual([]);
-  expect(days(leave(saved, { learned: "xy" }), MORNING)).toEqual([[DAY, "halfChanged"]]);
+  // A day that is saved is never half-way again (E22).
+  expect(days(leave(saved, { learned: "xy" }), MORNING)).toEqual([]);
   // Nobody is shown a day from before they came.
   const today = patchMain(emptyData(), "profile", { onrampDoneAt: MORNING }, 1);
   expect(days(apply(emptyData(), [today]), MORNING)).toEqual([]);

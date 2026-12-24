@@ -1,17 +1,12 @@
+import { history } from "@clearing/content/history";
 import { reflect } from "@clearing/content/reflect";
 import { lineToKeep } from "@clearing/content/reframes";
-import {
-  dontShowAgain,
-  kindBeforeThought,
-  lineInTurn,
-  pastThought,
-  showAgain,
-} from "@clearing/core";
-import type { PastThought, ReflectionDraft } from "@clearing/core";
+import { dontShowAgain, lineInTurn, showAgain } from "@clearing/core";
+import type { PastThought } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Field, More, say, T, TickList, Written } from "@/components";
-import { commit, store, useData } from "@/data";
+import { commit, store } from "@/data";
 import { GreyLink } from "@/screens/notebook/grey-link";
 import { now } from "@/services/clock";
 import { gap } from "@/theme";
@@ -21,25 +16,18 @@ import { dateName } from "../when";
 const words = reflect.thought;
 const KEEP = [{ value: "keep", label: words.keep }] as const;
 
-/** Tonight's question. It stays the same while they answer it. */
-export const useQuestion = (draft: ReflectionDraft) =>
-  lineInTurn(useData(), draft, words.questions, kindBeforeThought);
-
-/** One kinder thought: room to answer the question, and something to read. All of it is optional. */
-export function ThoughtStep({ draft, edit }: LookBack) {
-  const question = useQuestion(draft);
-  const [past] = useState(() => pastThought(store.getData(), draft.id));
-  const [reading] = useState(() =>
-    lineInTurn(store.getData(), draft, () => words.readings, kindBeforeThought),
-  );
+/** One question to answer, and something to read. All of it is optional. */
+export function ThoughtStep({ draft, question, past, edit }: LookBack) {
+  const [reading] = useState(() => lineInTurn(store.getData(), draft, () => words.readings));
   return (
     <>
       <Field
         multiline
         asked
-        label={question}
+        label={question ?? history.day.thought}
         value={draft.reframe}
-        onChangeText={(reframe) => edit({ reframe })}
+        // The question goes with its answer, wherever that is read again.
+        onChangeText={(reframe) => edit({ reframe, question })}
       />
       {draft.reframe.trim() ? (
         <TickList
@@ -80,6 +68,7 @@ function Kept({ past, date }: { past: PastThought; date: string }) {
       <T as="small" tone="inkSoft">
         {words.past(dateName(past.on, date))}
       </T>
+      {past.question ? <T>{past.question}</T> : null}
       <Written>{lineToKeep(past.text)}</Written>
       <GreyLink
         label={words.notAgain}

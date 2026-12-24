@@ -1,6 +1,6 @@
 import { glade, rewardLine } from "@clearing/content/glade";
 import { reflect } from "@clearing/content/reflect";
-import { closingFor, mayWantToTalk, rewardSummary } from "@clearing/core";
+import { closingFor, mayWantToTalk, openLetter, partOf, rewardSummary } from "@clearing/core";
 import type { Data, DateKey, Visit } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -12,7 +12,7 @@ import { useData } from "@/data";
 import { isVisitor, VisitorPortrait } from "@/screens/glade/art/characters";
 import { ListenPage } from "@/screens/glade/listen-page";
 import { useGlade } from "@/screens/glade/use-glade";
-import { DayPaper } from "@/screens/history/day-paper";
+import { WholeDay } from "@/screens/history/day-paper";
 import { gap, useDrawing, useTheme } from "@/theme";
 
 /** The visitor this look-back brought, the one with a story first. Null after a change to an old one. */
@@ -29,8 +29,9 @@ function promised(before: Data | null, data: Data): string {
 }
 
 /**
- * The end of the evening: the page they wrote, and under it who came by. After a hard day somebody
- * to talk to stands over the story and is as easy to press.
+ * The end of the evening: the day itself, their own words first, and under it who came by. After a
+ * hard day somebody to talk to stands over the story and is as easy to press. Somebody with a letter
+ * about their home has the day and nothing else: the woods are there when they go there.
  */
 export function Ending({
   date,
@@ -45,15 +46,16 @@ export function Ending({
   const { calm } = useTheme();
   const data = useData();
   const day = data.reflections[date];
-  const visit = broughtBy(before, data, date);
+  const letter = !!openLetter(data);
+  const visit = letter ? null : broughtBy(before, data, date);
   const talk = !!day && mayWantToTalk(day);
   if (!day) return null;
-  const gift = closingFor(day) === "hard" ? "" : promised(before, data);
+  const gift = letter || closingFor(day) === "hard" ? "" : promised(before, data);
   return (
     <>
       {/* The page is laid down. */}
       <Animated.View style={arrive(calm, { y: -14, scale: 1.03, ms: 640 })}>
-        <DayPaper day={day} />
+        <WholeDay day={day} />
       </Animated.View>
       {talk || visit ? (
         <View style={styles.rows}>
@@ -85,7 +87,7 @@ function Story({ visit, onDone }: { visit: Visit; onDone: () => void }) {
     <>
       <Line
         title={glade.visitors.read(visit)}
-        art={<VisitorPortrait id={id} size={row} />}
+        art={<VisitorPortrait id={id} size={row} part={partOf(visit)} />}
         onPress={() => setOpen(true)}
       />
       {open && (

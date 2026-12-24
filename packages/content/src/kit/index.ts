@@ -79,7 +79,7 @@ export const kitWords = {
     button: "Try saving again",
     /** After another try, in place of `body`. */
     again:
-      "It still didn’t save. Keep the app open and make some space on this device, then try again. You can also save a backup file, in Settings.",
+      "It still didn’t save. Keep the app open and make some space on this device, then try again. You can also save a copy, in Settings.",
   },
   notDurable: {
     title: "This browser won’t keep what you write",

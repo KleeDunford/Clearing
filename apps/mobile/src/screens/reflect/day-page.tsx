@@ -6,20 +6,28 @@ import {
   dayToRead,
   deleteReflection,
   dropDraft,
-  keepUnfinished,
   pilesSaid,
   saysQuiet,
   sortsOn,
-  unfinishedDay,
+  undoChanges,
 } from "@clearing/core";
-import type { DateKey, Reflection, SortSession, WentOut } from "@clearing/core";
+import type { Data, DateKey, Reflection, SortSession, WentOut } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Confirm, Notice, scaleOf, Screen, T, Written } from "@/components";
+import { Button, Confirm, Notice, scaleOf, Screen, T, useSay, Written } from "@/components";
 import { Ruled, Weather } from "@/components/art";
 import { commit, store, useData, useToday } from "@/data";
-import { feltLine, leftLine, Margin, onLine, sortedLine } from "@/screens/history/facts";
+import {
+  arrivedLine,
+  feltLine,
+  leftLine,
+  Margin,
+  noteLines,
+  onLine,
+  quietLine,
+  sortedLine,
+} from "@/screens/history/facts";
 import { GreyLink } from "@/screens/notebook/grey-link";
 import { now } from "@/services/clock";
 import { gap, space, type, useTheme } from "@/theme";
@@ -34,10 +42,13 @@ const words = history.day;
 /** One day as it was written: a page of a notebook, with their own words first. */
 export function DayPage({
   date,
+  undo,
   onChange,
   onChangeWords,
 }: {
   date: DateKey;
+  /** Everything as it was before they changed this day a moment ago, to put it back. */
+  undo: Data | null;
   /** All of it, while the day is open. */
   onChange?: () => void;
   /** Their own words, on any day. */
@@ -53,13 +64,10 @@ export function DayPage({
   if (!day) return <Screen back>{null}</Screen>;
 
   const sorts = out.before?.sorts ?? sortsOn(data, date);
-  const half = onChange && unfinishedDay(data, date);
   const sortNotes = sorts.some((s) => s.hardest || s.easier);
   const wrote = !!(day.learned || day.reframe || sortNotes);
   const lines =
-    wrote ||
-    day.cameIn.length + day.wentOut.length + day.urgesRidden > 0 ||
-    day.feelings.length + day.beliefs.length > 0;
+    wrote || !saysQuiet(day) || day.urgesRidden > 0 || day.feelings.length + day.beliefs.length > 0;
   const remove = () => {
     setRemoving(false);
     noteRemoved(date);
@@ -94,24 +102,14 @@ export function DayPage({
           </View>
           {day.dayRating ? <Weather day={day.dayRating} size={72} /> : null}
         </View>
-        {half ? (
-          <Notice icon="edit-2">
-            <T>{reflect.halfChanged.body}</T>
-            <Button label={reflect.halfChanged.goOn} onPress={onChange} />
-            <Button
-              label={reflect.halfChanged.drop}
-              kind="quiet"
-              onPress={() => void commit(keepUnfinished(store.getData(), date, null, now()))}
-            />
-          </Notice>
-        ) : null}
+        {undo ? <Changed date={date} before={undo} /> : null}
         <Page day={day} sorts={sorts} />
       </TakeOutContext>
       {out.before ? null : (
         <View style={styles.end}>
-          {onChange && !half ? (
+          {onChange ? (
             <Button label={history.edit} kind="secondary" onPress={onChange} />
-          ) : !onChange && wrote ? (
+          ) : wrote ? (
             <Button label={history.edit} kind="secondary" onPress={onChangeWords} />
           ) : null}
           <View>
@@ -138,6 +136,27 @@ export function DayPage({
   );
 }
 
+/** What they changed is part of the day already. One press puts the day back the way it was. */
+function Changed({ date, before }: { date: DateKey; before: Data }) {
+  const [undone, setUndone] = useState(false);
+  const { saved, undo, undone: isBack } = reflect.changed;
+  useSay(undone ? isBack : saved);
+  return (
+    <Notice kind="good">
+      <T>{undone ? isBack : saved}</T>
+      {undone ? null : (
+        <GreyLink
+          label={undo}
+          onPress={() => {
+            void commit(undoChanges(store.getData(), date, before, now()));
+            setUndone(true);
+          }}
+        />
+      )}
+    </Notice>
+  );
+}
+
 /**
  * What is written on it. The note comes first and largest, or a kinder thought they chose to read
  * again. One they didn't keep stands in its place further down: some of those are hard on them.
@@ -148,7 +167,9 @@ function Page({ day, sorts }: { day: Reflection; sorts: SortSession[] }) {
   const kept = !learned && reframe && day.keepThought;
   const left = leftLine(data, day);
   const felt = feltLine(day);
-  const plain = saysQuiet(day) && !sorts.length && !left;
+  const notes = noteLines(data, day);
+  const some = learned || reframe || left || felt || notes.length || sorts.length;
+  const plain = some ? "" : quietLine(data, day);
   const thought = (at: number) => ({ in: "reframe", at }) as const;
   return (
     <>
@@ -157,13 +178,16 @@ function Page({ day, sorts }: { day: Reflection; sorts: SortSession[] }) {
           {(text) => <First whole={learned}>{text}</First>}
         </OwnText>
       ) : kept ? (
-        <OwnText text={reframe} line={thought}>
-          {(text) => <First whole={reframe}>{text}</First>}
-        </OwnText>
+        <View>
+          {day.question ? <Label>{day.question}</Label> : null}
+          <OwnText text={reframe} line={thought}>
+            {(text) => <First whole={reframe}>{text}</First>}
+          </OwnText>
+        </View>
       ) : null}
-      {plain || left || felt || day.beliefs.length || !saysQuiet(day) ? (
+      {plain || left || felt || notes.length || day.beliefs.length || !saysQuiet(day) ? (
         <View style={styles.facts}>
-          {plain ? <T>{history.quiet}</T> : null}
+          {plain ? <T>{plain}</T> : null}
           {day.cameIn.length ? (
             <Margin label={history.cameIn}>
               {day.cameIn.map((t) => (
@@ -189,6 +213,14 @@ function Page({ day, sorts }: { day: Reflection; sorts: SortSession[] }) {
               })}
             </Margin>
           ) : null}
+          {day.arrived?.map((it) => (
+            <Own key={it.id} line={{ in: "arrived", id: it.id }} said={onLine(it.what)}>
+              <T>{arrivedLine({ ...day, arrived: [it] })}</T>
+            </Own>
+          ))}
+          {notes.map((line) => (
+            <T key={line}>{line}</T>
+          ))}
           {left ? (
             <Own line={{ in: "leftThere" }} said={left}>
               <T>{left}</T>
@@ -233,7 +265,7 @@ function Page({ day, sorts }: { day: Reflection; sorts: SortSession[] }) {
       })}
       {reframe && !kept ? (
         <View>
-          <Label>{words.thought}</Label>
+          <Label>{day.question ?? words.thought}</Label>
           <OwnText text={reframe} line={thought}>
             {(text) => <Written ruled>{text}</Written>}
           </OwnText>

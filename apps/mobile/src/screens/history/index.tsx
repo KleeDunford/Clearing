@@ -1,5 +1,12 @@
 import { history } from "@clearing/content/history";
-import { daysToRead, formatDate, isPlainDay, joinPlainDays, openDays } from "@clearing/core";
+import {
+  daysToRead,
+  formatDate,
+  isForAnother,
+  isPlainDay,
+  joinPlainDays,
+  openDays,
+} from "@clearing/core";
 import type { Data, DateKey, OpenDay, Reflection } from "@clearing/core";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
@@ -22,6 +29,8 @@ export function HistoryScreen() {
   const router = useRouter();
   const data = useData();
   const open = openDays(data, useNow());
+  // Somebody who is here for another person has no Notebook tab. This list is theirs.
+  const backTo = isForAnother(data) ? "/" : "/notebook";
   const [removed, setRemoved] = useState<DateKey | null>(null);
   useFocusEffect(useCallback(() => setRemoved(takeRemoved()), []));
   // Until it is written again, the day they deleted is confirmed as gone.
@@ -30,9 +39,9 @@ export function HistoryScreen() {
 
   const months = monthsWith(daysToRead(data), open);
   const notice = gone ? <Notice kind="good">{gone}</Notice> : null;
-  if (!months.length || (!Object.keys(data.reflections).length && !open.some(started)))
+  if (!Object.keys(data.reflections).length && !open.some(started))
     return (
-      <Screen title={history.title} back backTo="/notebook">
+      <Screen title={history.title} back backTo={backTo}>
         {notice}
         <Empty art="notebook" body={history.empty.body} example={<ExampleRow />}>
           <Button label={history.empty.button} onPress={() => router.push("/reflect/today")} />
@@ -40,7 +49,7 @@ export function HistoryScreen() {
       </Screen>
     );
   return (
-    <Screen title={history.title} back backTo="/notebook">
+    <Screen title={history.title} back backTo={backTo}>
       {notice}
       <Sections>
         {months.map(({ month, rows }, i) => {
@@ -65,7 +74,7 @@ const started = ({ state }: OpenDay) => state !== "blank";
 /** The months of the list, newest first, with the open days put in at their date. */
 function monthsWith(days: Reflection[], open: OpenDay[]): { month: string; rows: Row[] }[] {
   const rows = new Map<DateKey, Row>(days.map((day) => [day.id, { date: day.id, day }]));
-  for (const day of open) rows.set(day.date, { ...rows.get(day.date), date: day.date, open: day });
+  for (const day of open) rows.set(day.date, { date: day.date, open: day });
   const months = new Map<string, Row[]>();
   for (const row of [...rows.values()].sort((a, b) => (a.date < b.date ? 1 : -1))) {
     const month = row.date.slice(0, 7);
@@ -74,7 +83,7 @@ function monthsWith(days: Reflection[], open: OpenDay[]): { month: string; rows:
   return [...months].map(([month, rows]) => ({ month, rows }));
 }
 
-const isPlain = (data: Data, { day, open }: Row) => !!day && !open && isPlainDay(data, day);
+const isPlain = (data: Data, { day }: Row) => !!day && isPlainDay(data, day);
 
 function Days({ rows, label }: { rows: Row[]; label: string }) {
   const data = useData();
@@ -86,7 +95,7 @@ function Days({ rows, label }: { rows: Row[]; label: string }) {
         if (isPlain(data, first!))
           return <QuietDays key={date} days={group.flatMap((row) => row.day ?? [])} />;
         return day ? (
-          <DayRow key={date} day={day} halfChanged={!!open} />
+          <DayRow key={date} day={day} />
         ) : (
           <OpenRow key={date} date={date} started={!!open && started(open)} />
         );

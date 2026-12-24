@@ -1,16 +1,18 @@
+import { history } from "@clearing/content/history";
 import { reflect } from "@clearing/content/reflect";
 import { formatDate, isQuiet, lineInTurn } from "@clearing/core";
-import type { DateKey, ReflectStep } from "@clearing/core";
-import { useState } from "react";
+import type { Data, DateKey, ReflectStep } from "@clearing/core";
 import type { ComponentType } from "react";
-import { Button, Flow, Sheet, T } from "@/components";
+import { Button, Flow, LeftHere } from "@/components";
 import type { FlowProps } from "@/components";
 import { useData } from "@/data";
 import { Ending } from "./ending";
-import { CameInStep } from "./steps/came-in";
+import { BriefStep } from "./steps/brief";
+import { CameInStep, useLeft } from "./steps/came-in";
 import { DayStep } from "./steps/day";
+import { FamilyStep } from "./steps/family";
 import { FeltStep } from "./steps/felt";
-import { ThoughtStep, useQuestion } from "./steps/thought";
+import { ThoughtStep } from "./steps/thought";
 import { WentOutStep } from "./steps/went-out";
 import { useLookBack } from "./use-look-back";
 import type { LookBack } from "./use-look-back";
@@ -19,22 +21,30 @@ import type { When } from "./when";
 
 const { nav } = reflect;
 const STEPS: Record<ReflectStep, ComponentType<LookBack>> = {
+  brief: BriefStep,
   cameIn: CameInStep,
   wentOut: WentOutStep,
   day: DayStep,
   felt: FeltStep,
   thought: ThoughtStep,
+  family: FamilyStep,
 };
 
-/** Writes one day's look-back, or changes it, from the first question to the end of the evening. */
+/**
+ * Writes one day's look-back, or changes it. What is typed is kept as it is typed, so every way out
+ * is a plain way out.
+ */
 export function WriteLookBack({
   date,
+  again,
   onLeave,
   onDone,
 }: {
   date: DateKey;
-  /** Closed part of the way. */
-  onLeave: () => void;
+  /** The day was saved before, and is opened to change it: there is no evening to end. */
+  again?: boolean;
+  /** `undo` is everything as it was before, when they have changed the day. */
+  onLeave: (undo: Data | null) => void;
   /** Read to the end. */
   onDone: () => void;
 }) {
@@ -42,14 +52,13 @@ export function WriteLookBack({
   const { step } = book;
   const data = useData();
   const when = useWhen(date);
-  const question = useQuestion(book.draft);
-  const [leaving, setLeaving] = useState(false);
-  const stay = () => setLeaving(false);
+  const onlyLeft = useLeft(book.draft).some;
+  const leave = () => onLeave(again && book.changed ? book.opened : null);
 
   const page = (): Omit<FlowProps, "step" | "progress"> => {
     if (step === "done")
       return {
-        title: reflect.closing.title,
+        title: reflect.closing.title(formatDate(date)),
         help: lineInTurn(data, book.draft, reflect.closing.lines) || undefined,
         bar: false,
         onClose: onDone,
@@ -57,104 +66,97 @@ export function WriteLookBack({
         children: <Ending date={date} before={book.before} onDone={onDone} />,
       };
     const Step = STEPS[step];
+    const finish = again
+      ? () => {
+          book.save();
+          leave();
+        }
+      : book.finish;
     return {
-      ...headOf(book, when, question),
-      ...buttonsOf(book),
+      ...headOf(book, when),
+      ...buttonsOf(book, when, onlyLeft, finish),
+      bar: !book.onePage,
       onBack: book.back,
-      // After the one tap everything on the page is saved as it is written.
-      onClose: () => (book.changed && !book.quiet ? setLeaving(true) : onLeave()),
-      children: <Step {...book} />,
+      onClose: leave,
+      children: (
+        <>
+          <LeftHere draft={book.left} />
+          <Step {...book} />
+        </>
+      ),
     };
   };
 
-  return (
-    <>
-      <Flow step={step} progress={book.progress} testID="look-back" {...page()} />
-      <Sheet
-        open={leaving}
-        onClose={stay}
-        title={nav.leave.title}
-        buttons={
-          <>
-            <Button
-              label={nav.leave.save}
-              onPress={() => {
-                stay();
-                book.finish();
-              }}
-            />
-            <Button
-              label={nav.leave.later}
-              kind="secondary"
-              onPress={() => {
-                stay();
-                onLeave();
-              }}
-            />
-            <Button
-              label={nav.leave.discard}
-              kind="danger"
-              onPress={() => {
-                stay();
-                book.discard();
-                onLeave();
-              }}
-            />
-          </>
-        }
-      >
-        <T>{nav.leave.body(when)}</T>
-      </Sheet>
-    </>
-  );
+  return <Flow step={step} progress={book.progress} testID="look-back" {...page()} />;
 }
 
 /** The question of a step, with a line over it where that says which day or what it is for. */
 function headOf(
-  { step, draft, quiet }: LookBack,
+  { step, draft, quiet, question }: LookBack,
   when: When,
-  question: string,
 ): Pick<FlowProps, "over" | "title" | "help"> {
+  const date = formatDate(draft.id);
   switch (step) {
-    case "cameIn": {
-      const { title, body } = reflect.cameIn;
-      return { over: formatDate(draft.id), title: title(when), help: body };
-    }
+    case "brief":
+      return { over: date, title: reflect.brief.title(when) };
+    case "family":
+      return { over: date, title: reflect.family.title(when) };
+    case "cameIn":
+      return { over: date, title: reflect.cameIn.title(when) };
     case "wentOut":
       return { title: reflect.wentOut.title(when) };
-    case "day": {
-      const { title, body, saved, quietBody } = reflect.day;
-      return { title: title(when), ...(quiet ? { over: saved, help: quietBody } : { help: body }) };
-    }
+    case "day":
+      return { over: quiet ? reflect.day.saved : undefined, title: reflect.day.title(when) };
     case "felt":
       return { title: reflect.felt.title(when), help: reflect.felt.body };
     case "thought":
-      return { over: reflect.thought.over, title: question };
+      return { over: reflect.thought.over, title: question ?? history.day.thought };
     case "done":
-      return { title: reflect.closing.title };
+      return { title: reflect.closing.title(date) };
   }
 }
 
 /** What to press. Where there is something to say yes or no to, the buttons are the answer. */
-function buttonsOf(book: LookBack): Pick<FlowProps, "next" | "footer" | "skip"> {
-  const { step, draft, next } = book;
-  if (step === "cameIn" && isQuiet(draft))
+function buttonsOf(
+  book: LookBack,
+  when: When,
+  onlyLeft: boolean,
+  finish: () => void,
+): Pick<FlowProps, "next" | "footer" | "skip"> {
+  const { step, draft, next, saved } = book;
+  // Two answers, and neither is the better one.
+  if (step === "cameIn" && isQuiet(draft) && !saved)
     return {
-      next: { label: reflect.cameIn.quiet, onPress: book.saveQuiet },
-      footer: <Button label={reflect.cameIn.onlyOut} kind="secondary" onPress={next} />,
+      footer: (
+        <>
+          <Button
+            kind="secondary"
+            label={onlyLeft ? reflect.cameIn.quietElse : reflect.cameIn.quiet(when)}
+            onPress={book.saveQuiet}
+          />
+          <Button kind="secondary" label={reflect.cameIn.onlyOut} onPress={next} />
+        </>
+      ),
     };
   if (step === "day" && book.quiet)
     return {
-      next: { label: reflect.day.done, onPress: book.finish },
+      next: { label: nav.done, onPress: finish },
       skip: { label: reflect.day.more, onPress: book.writeMore },
     };
-  const saveNow = { label: nav.saveNow, onPress: book.finish };
-  if (book.last) return { next: saveNow };
+  if (book.last) return { next: { label: saved ? nav.done : nav.save, onPress: finish } };
+  if (step === "brief")
+    return {
+      next: { label: saved ? nav.done : nav.save, onPress: finish },
+      skip: { label: reflect.brief.more(when), onPress: next },
+    };
   const nothing =
-    step === "cameIn" && !draft.cameIn.length
+    step === "cameIn" && !draft.cameIn.length && !draft.arrived?.length
       ? reflect.cameIn.nothing
       : step === "wentOut" && !draft.wentOut.length
         ? reflect.wentOut.nothing
         : undefined;
-  return { next: { label: nothing, onPress: next }, skip: saveNow };
+  return {
+    next: { label: nothing, onPress: next },
+    skip: { label: saved ? nav.done : nav.saveNow, onPress: finish },
+  };
 }

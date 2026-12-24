@@ -31,7 +31,8 @@ export type SupporterLead<D> =
   | LookBack
   | { kind: "lesson"; day: D; started: boolean };
 export type SupporterRow<D> =
-  | { kind: "fight" | "throwing" | "say" | "home" }
+  /** `days`: the evenings they have looked back on. */
+  | { kind: "fight" | "throwing" | "say" | "home" | "days" }
   | TheirPage
   | LookBack
   | { kind: "lesson"; day: D; started: boolean }
@@ -54,12 +55,10 @@ export function theirLookBack(data: Data, now: Ms): DateKey | null {
   return mayOffer(data, action, date) ? date : null;
 }
 
-/** `lookBack`: there is a page for their look-back, so Today may offer it. */
 export function supporterPlan<D extends Lesson>(
   data: Data,
   now: Ms,
   days: readonly D[],
-  { lookBack = false }: { lookBack?: boolean } = {},
 ): SupporterPlan<D> {
   const today = journalDateFor(now);
   const stage = visitStage(data, now);
@@ -76,7 +75,7 @@ export function supporterPlan<D extends Lesson>(
     stage,
     when: (dated && visitPage(data).when) || null,
   };
-  const date = lookBack ? theirLookBack(data, now) : null;
+  const date = theirLookBack(data, now);
   const evening = date === null ? null : { kind: "lookBack" as const, date };
   const next = current
     ? undefined
@@ -101,6 +100,7 @@ export function supporterPlan<D extends Lesson>(
     { kind: "throwing" },
     { kind: "say" },
     { kind: "home" },
+    Object.keys(data.reflections).length > 0 && { kind: "days" },
   ];
   return { lead, rows: rows.filter((row) => !!row).filter((row) => row !== lead) };
 }

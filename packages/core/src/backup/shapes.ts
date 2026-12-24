@@ -9,6 +9,7 @@
 import { GLADE_SPOTS, MAIN } from "../data";
 import { isDateKey } from "../time";
 import type {
+  Arrived,
   Belief,
   CameIn,
   CollectionName,
@@ -416,11 +417,14 @@ const SHAPES: { [C in Checked]: Check } = {
     pauseIds: list(ref),
     sortIds: list(ref),
     boxIds: optional(list(ref)),
+    arrived: optional(list(shape<Arrived>({ id: ref, what: text }))),
     urgesRidden: number,
     feelings: list(feeling),
     beliefs: list(belief),
     reframe: text,
+    question: optional(text),
     keepThought: optional(flag),
+    thoughtShown: optional(text),
     thingsTakenOut: optional(flag),
     learned: text,
     dayRating: maybe(between(1, 5)),

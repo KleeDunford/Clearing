@@ -1,3 +1,4 @@
+import { partOf } from "@clearing/core";
 import type { Id, KeptThought, Memory, OwnWords, ThankYou } from "@clearing/core";
 import { glade } from "@clearing/content/glade";
 import { notebookWords, photoWords } from "@clearing/content/notebook";
@@ -7,7 +8,7 @@ import type { ReactNode } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { Icon, Photo, spoken, T, Tap, Taped, Written } from "@/components";
 import { Spot } from "@/components/art";
-import { useToday } from "@/data";
+import { useData, useToday } from "@/data";
 import { isVisitor, VisitorPortrait } from "@/screens/glade/art/characters";
 import { dateName } from "@/screens/reflect/when";
 import { usePhoto } from "@/services/photos";
@@ -98,7 +99,7 @@ export const RuleEntry = ({ rule, onPress }: { rule: OwnWords; onPress?: () => v
  * to see again says so: it can be shown again from its own page.
  */
 export function ThoughtEntry({
-  thought: { text, belief, on, from, notAgain },
+  thought: { text, question, belief, on, from, notAgain },
   onPress,
 }: {
   thought: KeptThought;
@@ -110,22 +111,30 @@ export function ThoughtEntry({
     : belief
       ? beliefLabels[belief].label
       : from.collection === "reflections" && dateName(on, today);
-  return <Words text={lineToKeep(text)} under={under} onPress={onPress} />;
+  return <Words over={question} text={lineToKeep(text)} under={under} onPress={onPress} />;
 }
 
 function Words({
+  over,
   text,
   under,
   onPress,
 }: {
+  /** The question it is the answer to. */
+  over?: string;
   text: string;
   under?: string | false;
   onPress?: () => void;
 }) {
   return (
-    <Pressed label={spoken(text, under)} onPress={onPress}>
+    <Pressed label={spoken(over, text, under)} onPress={onPress}>
       <View style={styles.row}>
         <View style={styles.words}>
+          {over ? (
+            <T as="small" tone="inkSoft">
+              {over}
+            </T>
+          ) : null}
           <Written ruled>{text}</Written>
           {under ? (
             <T as="small" tone="inkSoft">
@@ -140,11 +149,13 @@ function Words({
 }
 
 export function NoteEntry({ note }: { note: ThankYou }) {
-  const { visitorId, thingId, text } = note;
+  const { visitorId, thingId, text, journalDate } = note;
+  // As they were on the day they wrote it.
+  const visit = useData().visits[`${journalDate}:${visitorId}`];
   if (!isVisitor(visitorId)) return null;
   return (
     <View style={styles.note}>
-      <VisitorPortrait id={visitorId} size={72} />
+      <VisitorPortrait id={visitorId} size={72} part={visit && partOf(visit)} />
       <View style={styles.words}>
         <Written>{text}</Written>
         <T as="small" tone="inkSoft">

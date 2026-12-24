@@ -1,68 +1,83 @@
-/** Words for Settings > Backup. Files first: they need no account and no connection. */
+/**
+ * Words for Settings > Keep a copy. Files first: they need no account and no connection. Somebody of
+ * 76 whose daughter-in-law put this on the phone has to be able to do it, or to ask her.
+ */
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const backup = {
-  title: "Backup",
+  title: "Keep a copy",
+  /** What is true of the place where their words are now. */
   lede: {
     phone:
-      "What you write lives on this device. A backup is a second copy, in case the device is lost or replaced.",
-    browser:
-      "What you write lives in this browser, and some browsers clear it after a week or so without a visit. A backup is a second copy.",
-  },
-  /**
-   * For someone in a browser who has never made a file (`needsCopy`), wherever it is said: on Today
-   * and in Settings. Safari clears a site's storage after seven days of use without a visit.
-   */
-  browser: {
-    title: "Keep a copy of your words",
-    detail: "Some browsers clear what you wrote after a week or so without a visit.",
+      "What you write is kept on this device. If it breaks or gets lost, a copy brings your words back.",
+    /** The browser has said that it won't clear it by itself (`navigator.storage.persisted`). */
+    kept: "What you write is kept on this device, in your web browser. The browser has agreed not to clear it by itself. If the device breaks or gets lost, a copy brings your words back.",
+    /** It hasn't. Safari clears a site after seven days of use without a visit. */
+    mayClear:
+      "What you write is kept on this device, in your web browser. Some browsers clear it when you haven’t opened Clearing for a week or so. A copy brings your words back.",
   },
   save: {
-    heading: "Save a backup file",
-    body: "Everything you’ve written goes into one file. Anyone who opens it can read it, so keep it somewhere private.",
-    /** Added for whoever can have some here. */
-    photos: "Photos aren’t in it, so keep the ones that matter in your phone’s photo album too.",
-    button: "Save a backup file",
+    heading: "Save a copy",
+    body: "Everything you’ve written goes into one file. Anyone who opens it can read it.",
+    /** Added for whoever has some here. */
+    photos: "Your photos aren’t in it. Keep the ones that matter in your phone’s photo album too.",
+    button: "Save a copy",
     /** Under the button. */
     where: {
-      phone: "You’ll choose where it goes, such as your files or an email to yourself.",
-      browser: "It goes to your downloads.",
+      phone: "You’ll choose where it goes, such as an email to yourself.",
+      browser: "It goes to your downloads. From there you can send it to yourself in an email.",
     },
     /** "Made", because no phone says whether the file was then kept. */
-    last: (date: string) => `Last file made ${date}`,
+    last: (date: string) => `Last copy made ${date}`,
     /** The same doubt: the share menu may have been closed without picking a place. */
     done: {
-      phone:
-        "If you picked a place for it, your backup file is there now. If you didn’t, save it again.",
+      phone: "If you picked a place for it, your copy is there now. If you didn’t, save it again.",
       browser: "Look for it in your downloads. Its name starts with “clearing-backup”.",
     },
     failed: "The file wasn’t saved. Please try again.",
     /** Dull on purpose: it may sit in a shared folder. */
     fileName: (date: string) => `clearing-backup-${date}.json`,
   },
+  /** For somebody who would rather not do this alone. They read the message before it goes. */
+  help: {
+    title: "Ask someone to help with this",
+    message:
+      "Could you help me keep a copy of my notes? They’re in an app called Clearing. Open Settings, then “Keep a copy”, and press “Save a copy”. That makes a file. Please send it to me in an email, so it’s in a second place.",
+    send: "Send this message",
+    copy: "Copy this message",
+    copied: "Copied. You can paste it into a message.",
+    failed: "That didn’t work. You can show them this page.",
+  },
   /** Over the rest of the page while something saved can't be read. The title is `kitWords.unreadable`. */
   unreadable: {
     body: "It hasn’t been deleted. It’s still on this device, but the app can’t read it.",
     /** Left out when there is nothing to save. */
-    save: "Save a backup file now. It will hold everything the app can still read. Keep your older files too.",
+    save: "Save a copy now. It will hold everything the app can still read. Keep your older files too.",
     bring:
-      "If you have an older backup file, bring it back. It fills in what’s missing and keeps what’s here.",
+      "If you have an older file, bring it back. It fills in what’s missing and keeps what’s here.",
   },
   restore: {
-    heading: "Bring back a backup",
-    body: "Choose a file you saved before. You’ll see what’s in it before anything changes.",
+    /** The whole page, for somebody who starts with a file. */
+    heading: "Bring back what you wrote",
+    body: "Choose the file you saved before. You’ll see what’s in it before anything changes.",
     button: "Choose a file",
-    confirmTitle: "Bring this backup in?",
+    confirmTitle: "Bring this back?",
     from: (date: string) => `This file was made on ${date}. In it:`,
-    /** What the file has, down to the last kind of thing. Entries they wrote, never a count of things. */
+    /**
+     * What the file has, down to the last kind of thing, and nothing that isn't in it. Entries they
+     * wrote, never a count of things.
+     */
     holds: (has: {
-      hopes?: boolean;
+      hope?: boolean;
+      habits?: boolean;
       /** Their page in the helping part, and what they wrote after a visit or a week. */
       visitPage?: boolean;
+      afterVisits?: boolean;
       townNumbers?: boolean;
       lookBacks?: number;
-      practice?: number;
+      tempted?: number;
+      sorted?: number;
       maybeBoxes?: number;
       rooms?: number;
       safety?: boolean;
@@ -74,11 +89,14 @@ export const backup = {
       settings?: boolean;
     }): string[] =>
       [
-        has.hopes && "Your hopes, and your habits in the order you gave them",
-        has.visitPage && "Your page for a visit or a week, and what you wrote afterwards",
+        has.hope && "What you’d like to do at home",
+        has.habits && "Your five habits, in your order",
+        has.visitPage && "Your page for a visit or a week",
+        has.afterVisits && "What you wrote after a visit or a week",
         has.townNumbers && "The numbers you saved for their town",
         has.lookBacks && count(has.lookBacks, "evening look-back", "evening look-backs"),
-        has.practice && "What tempted you, and what you sorted",
+        has.tempted && "What tempted you",
+        has.sorted && "What you sorted",
         has.maybeBoxes && count(has.maybeBoxes, "Maybe box", "Maybe boxes"),
         has.rooms &&
           `${count(has.rooms, "room", "rooms")}, with the steps and what you said about ${has.rooms === 1 ? "it" : "them"}`,
@@ -87,7 +105,7 @@ export const backup = {
         has.checkIns && count(has.checkIns, "monthly check", "monthly checks"),
         has.notes && count(has.notes, "notebook page", "notebook pages"),
         has.lessons && count(has.lessons, "lesson", "lessons"),
-        has.glade && "The clearing, as it was",
+        has.glade && "The woods, the way they were",
         has.settings && "Your text size, and how you like Clearing to look",
       ].filter((line) => typeof line === "string"),
     /** What it means for this device. Nothing is said when there is nothing here yet. */
@@ -97,24 +115,24 @@ export const backup = {
       lived:
         "It will be added to what’s on this device. Where both have the same entry, the newer one stays. A room that is in both is there once.",
     },
-    confirmButton: "Bring it in",
+    confirmButton: "Bring it back",
     cancel: "Go back",
     /** A page of its own, so nobody has to wonder whether it worked. */
-    doneTitle: "Your backup is in",
+    doneTitle: "Your notes are back",
     done: "Everything from the file is here.",
     /** Some records in the file could not be read (`dropped` in core/backup). */
     donePartly: "Part of the file couldn’t be read, so that part was left out. The rest is here.",
     /** In their place while saving fails. `kitWords.notSaved` has the button that tries again. */
-    notSavedTitle: "Your backup isn’t saved here yet",
+    notSavedTitle: "Your notes aren’t saved here yet",
     notSaved:
       "You can see what’s in it, but this device hasn’t kept it. Make some space, then try saving again. Hold on to the file until then.",
     /** On a phone that was new or empty, for someone who can have them. */
-    reminders: "Reminders don’t come with a backup. You can turn them on again in Settings.",
+    reminders: "Reminders don’t come with a copy. You can turn them on again in Settings.",
     today: "Go to Today",
     nothingNew: "Everything in that file was already here.",
     /** Named after core/backup's BackupProblem. */
     problems: {
-      notClearing: "That isn’t a Clearing backup file. Nothing has changed.",
+      notClearing: "That file isn’t from Clearing. Nothing has changed.",
       newerVersion:
         "That file comes from a newer version of Clearing. Update the app, then try again. Nothing has changed.",
       damaged: "That file is damaged and can’t be read. Nothing has changed.",

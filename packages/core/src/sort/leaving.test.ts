@@ -72,12 +72,11 @@ test("each answer ends the question, for a pile and for a box, and can be taken 
 test("the day it left is kept, whatever changes in the record later", () => {
   const evening = at(`${DAY}T19:00:00`);
   const left = applyChanges(DATA, answerLeaving(DATA, SORT, "left", evening)).sorts.s!.letGoPlan!;
-  expect(leftHomeOn(left, "2027-01-05", at("2027-01-20T10:00:00"))).toBe(DAY);
+  expect(leftHomeOn(left, at("2027-01-20T10:00:00"))).toBe(DAY);
   // A record from before: the day of its last change.
-  expect(leftHomeOn({ ...plan, done: true }, "2027-01-05", evening)).toBe(DAY);
-  // Planned for the day itself it counts as gone that evening. For another day it waits.
-  expect(leftHomeOn(plan, DAY, 1)).toBe(DAY);
-  expect(leftHomeOn(plan, "2027-01-05", 1)).toBeNull();
+  expect(leftHomeOn({ ...plan, done: true }, evening)).toBe(DAY);
+  // It hasn't left before they say so, whichever day it was planned for.
+  expect(leftHomeOn(plan, evening)).toBeNull();
   expect(startedPlaces(DATA)).toEqual([]);
 });
 

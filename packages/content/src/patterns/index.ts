@@ -442,7 +442,7 @@ export const lessWords = {
       case "shorterLookBack":
         return {
           title: "A shorter look-back?",
-          body: `You looked back on ${count(offer.lookBacks, "evening")} in the last eight weeks. You know how this goes. It could be three things now: what came in, what went out, and how the day felt.`,
+          body: `You looked back on ${count(offer.lookBacks, "evening")} in the last eight weeks. You know how this goes. It could be one page now: what you did that day.`,
           yes: "Make it shorter",
           no: "Keep it as it is",
           done: "Your look-back is shorter now. You can bring the rest back in Settings any time.",
