@@ -49,15 +49,18 @@ export const maybeWords = {
   leavingTitle: "On its way out",
   decidedTitle: "Decided",
   noName: "Maybe box",
-  /** The question of its day, wherever the box itself isn't in sight. */
+  /**
+   * The question of its day, wherever the box itself isn't in sight: "Your Maybe box, from beside the
+   * bed", and under that the question. So a long name never pushes it off a card.
+   */
   ask: (name: string) => {
     const box = name.trim();
-    const which = saysWhere(box) ? fromWhere(box) : `“${box}”`;
+    const detail = maybeWords.revisit.neededHelp;
+    if (!box) return { title: "Did you need anything in your Maybe box?", detail };
     return {
-      title: box
-        ? `Your Maybe box, ${which}. Did you need anything in it?`
-        : "Did you need anything in your Maybe box?",
-      detail: maybeWords.revisit.neededHelp,
+      label: `Your Maybe box, ${saysWhere(box) ? fromWhere(box) : `“${box}”`}`,
+      title: maybeWords.revisit.neededLabel,
+      detail,
     };
   },
   opensOn: (date: DateKey, today: DateKey) => `Comes up ${onDay(date, today)}`,

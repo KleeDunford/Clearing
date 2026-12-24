@@ -335,9 +335,10 @@ test("a question about what leaves is one a person would ask", () => {
   expect(ask({ from: "maybeBox", name: "Travel books" })).toBe(
     "Is your Maybe box “Travel books” gone?",
   );
-  expect(maybe.maybeWords.ask("From beside the bed").title).toBe(
-    "Your Maybe box, from beside the bed. Did you need anything in it?",
-  );
+  expect(maybe.maybeWords.ask("From beside the bed")).toMatchObject({
+    label: "Your Maybe box, from beside the bed",
+    title: "Did you need anything in it?",
+  });
 });
 
 test("on its day it goes out, with the way it goes, and the last day to return it", () => {

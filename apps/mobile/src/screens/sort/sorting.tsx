@@ -115,7 +115,7 @@ function SortingButtons(step: StepProps) {
   const { beside, apart } = useButtons();
   return (
     <View style={[styles.buttons, beside && styles.beside]}>
-      {apart ? null : <Done {...step} style={beside && styles.fill} />}
+      {apart ? null : <Done {...step} style={beside ? styles.fill : styles.whole} />}
       <View style={[styles.beside, beside && styles.two]}>
         {apart ? null : <Stuck {...step} style={styles.fill} />}
         <Button
@@ -198,5 +198,7 @@ const styles = StyleSheet.create({
   buttons: { gap: space.s },
   beside: { flexDirection: "row", gap: space.s },
   two: { flex: 2 },
-  fill: { flex: 1, paddingHorizontal: space.m },
+  // As wide as the two under it.
+  whole: { maxWidth: "100%" },
+  fill: { flex: 1, paddingHorizontal: space.s },
 });

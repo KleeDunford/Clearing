@@ -106,8 +106,8 @@ export const FinishArt = ({ draft }: { draft: SortDraft }) =>
   );
 
 const styles = StyleSheet.create({
-  glasses: { flexDirection: "row", gap: space.l, paddingVertical: space.s },
-  glass: { flexShrink: 1, alignItems: "center", gap: 2 },
+  glasses: { flexDirection: "row", gap: space.m, paddingVertical: space.s },
+  glass: { flex: 1, alignItems: "center", gap: 2 },
   under: { gap: space.s },
   beside: { flexDirection: "row", gap: space.s },
   fill: { flex: 1, paddingHorizontal: space.s },

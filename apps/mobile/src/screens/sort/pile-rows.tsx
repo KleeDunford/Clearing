@@ -4,7 +4,7 @@ import { pileLabels, sortWords } from "@clearing/content/sort";
 import { StyleSheet, View } from "react-native";
 import { spoken, T } from "@/components";
 import { Spot } from "@/components/art";
-import { space, useDrawing } from "@/theme";
+import { drawing, space, useDrawing } from "@/theme";
 
 /** Each pile has the same drawing wherever it comes up. */
 export const PILES: readonly { pile: SortPile; art: SpotName }[] = [
@@ -21,7 +21,8 @@ export const spokenPile = (pile: SortPile) =>
 export function PileRow({ art, label, detail }: { art: SpotName; label: string; detail?: string }) {
   return (
     <>
-      <Spot name={art} size={useDrawing().row} />
+      {/* No larger on a wide page: a laptop is low, and all of them belong in sight. */}
+      <Spot name={art} size={Math.min(useDrawing().row, drawing.row[0])} />
       <View style={styles.words}>
         <T as="strong">{label}</T>
         <T tone="inkSoft">{detail}</T>

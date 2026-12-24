@@ -70,11 +70,15 @@ export function BoxPage({
           {answered ? (
             <View accessibilityLiveRegion="polite" style={styles.said}>
               <T>{answered.said}</T>
-              <Button kind="quiet" label={todayWords.undo} onPress={undo} />
+              <Button kind="quiet" label={todayWords.undo} onPress={undo} style={styles.action} />
             </View>
           ) : null}
           <T as="heading">
-            {leaving ? maybeWords.leavingTitle : maybeWords.outcome[box.outcome ?? "letGo"]}
+            {leaving
+              ? maybeWords.leavingTitle
+              : box.tookOut && box.outcome === "letGo"
+                ? maybeWords.keptAndGone
+                : maybeWords.outcome[box.outcome ?? "letGo"]}
           </T>
           {lines.map((line) => (
             <T key={line}>{line}</T>
@@ -119,7 +123,7 @@ export function BoxPage({
 }
 
 const styles = StyleSheet.create({
-  said: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space.s },
+  said: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space.l },
   actions: { alignItems: "flex-start" },
   action: { paddingHorizontal: 0 },
 });

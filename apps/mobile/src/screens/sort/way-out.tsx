@@ -4,8 +4,7 @@ import { toOptions } from "@clearing/content/pause";
 import { sortWords, wayLabels } from "@clearing/content/sort";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, ChoiceList, DayPicker, Group, T } from "@/components";
-import { Enter } from "@/components/motion";
+import { Button, ChoiceList, DayPicker, Group, T, useReveal } from "@/components";
 import { useToday } from "@/data";
 import { DateChoice } from "@/screens/maybe/date-choice";
 import { gap } from "@/theme";
@@ -25,6 +24,9 @@ export function WayOutFields({
 }) {
   const today = useToday();
   const dates = planDates(today);
+  const goesBack = plan.way === "return";
+  // It comes up under a list that can be longer than the screen.
+  const backBy = useReveal(goesBack);
   return (
     <>
       <Group label={words.whenLabel}>
@@ -48,15 +50,15 @@ export function WayOutFields({
           value={plan.way}
           onChange={(way) => onChange({ ...plan, way })}
         />
-        {plan.way === "return" ? (
-          <Enter>
+        <View ref={backBy}>
+          {goesBack ? (
             <BackBy
               day={plan.backBy ?? null}
               min={today}
               onChange={(day) => onChange(backByDay(plan, day))}
             />
-          </Enter>
-        ) : null}
+          ) : null}
+        </View>
       </Group>
     </>
   );
@@ -74,30 +76,37 @@ function BackBy({
 }) {
   const { backBy } = words;
   const [open, setOpen] = useState(day !== null);
-  if (!open)
-    return (
-      <Button
-        kind="quiet"
-        icon="plus"
-        label={backBy.add}
-        onPress={() => setOpen(true)}
-        style={styles.quiet}
-      />
-    );
+  const month = useReveal(open);
   return (
-    <View style={styles.backBy}>
-      <T as="strong">{backBy.title}</T>
-      <DayPicker label={backBy.title} min={min} value={day} onChange={onChange} />
-      {day ? <T>{`${backBy.set(day)} ${backBy.note}`}</T> : null}
-      <Button
-        kind="quiet"
-        label={backBy.remove}
-        onPress={() => {
-          onChange(null);
-          setOpen(false);
-        }}
-        style={styles.quiet}
-      />
+    <View ref={month}>
+      {open ? (
+        <View style={styles.backBy}>
+          <T as="strong">{backBy.title}</T>
+          <DayPicker label={backBy.title} min={min} value={day} onChange={onChange} />
+          {day ? (
+            <>
+              <T>{`${backBy.set(day)} ${backBy.note}`}</T>
+              <Button
+                kind="quiet"
+                label={backBy.remove}
+                onPress={() => {
+                  onChange(null);
+                  setOpen(false);
+                }}
+                style={styles.quiet}
+              />
+            </>
+          ) : null}
+        </View>
+      ) : (
+        <Button
+          kind="quiet"
+          icon="plus"
+          label={backBy.add}
+          onPress={() => setOpen(true)}
+          style={styles.quiet}
+        />
+      )}
     </View>
   );
 }

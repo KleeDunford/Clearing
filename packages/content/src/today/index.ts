@@ -40,8 +40,6 @@ interface About {
   shows?: string;
 }
 
-/** For a pile nobody named. */
-
 /** What each one is working toward, and never what is wrong. The urgent ones are in core's `URGENT`. */
 const safeWay: Partial<Record<SafetyItem, string>> = {
   exits: "A door that opens all the way",
