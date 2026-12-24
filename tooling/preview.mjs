@@ -42,10 +42,12 @@ function ownAddress() {
       // Safari refuses more than 100 steps in half a minute. The app goes on without them.
     }
   };
-  window.addEventListener("popstate", () => {
+  // First of all: the app looks at the state as soon as it hears of a step back.
+  const read = () => {
     state = real.state;
     path = state?.path ?? path;
-  });
+  };
+  window.addEventListener("popstate", read, true);
   // Web pages open beside the preview, never in its place. Many frames block window.open but let
   // a link through.
   const open = (href) => {
