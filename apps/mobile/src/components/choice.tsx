@@ -15,6 +15,7 @@ import { useGroupKeys } from "./roving";
 import { say } from "./say";
 import { spoken } from "./spoken";
 import { T } from "./text";
+import { widthOf } from "./word-width";
 
 /*
  * One way to choose: a circle in front of each answer means one, a square means any that fit, and
@@ -247,25 +248,22 @@ export function Chips<V extends string | number>({
   const { width: window, scale } = useRoom();
   const [measured, setMeasured] = useState(0);
   const width = measured || Math.min(window * scale, size.page) - 2 * size.margin;
-  const longest = Math.max(...options.map((o) => o.label.length));
-  const need = longest * LETTER * scale + MARK + 3 * space.m;
-  const across = columnsOf(options.length, Math.floor((width + 2 * space.m) / need));
-  // A list is as wide as the page. Short words don't stand further apart than they have to.
-  const cell: ViewStyle | undefined =
+  // What each needs so that no word of it is cut: its words on one line, and what is round them.
+  const need = options.map((o) => widthOf(o.label, "body") * scale + MARK + space.s + CELL);
+  const widths = columnsFor(need, width + 2 * space.m, WIDEST * scale);
+  const across = widths.length;
+  // On a small phone the mark comes a little closer, before a second column is given up.
+  const close = need.some((n, i) => n + space.xs > widths[i % across]!);
+  const cellAt = (i: number): ViewStyle | undefined =>
     across > 1
-      ? {
-          width: `${100 / across}%`,
-          maxWidth: WIDEST * scale,
-          marginHorizontal: 0,
-          paddingRight: space.xs,
-        }
+      ? { ...styles.cell, width: widths[i % across], gap: close ? space.s : space.m }
       : undefined;
   return (
     <View
       ref={group}
       {...(single ? { role: "radiogroup", accessibilityLabel: label } : groupOf(options, label))}
-      onLayout={(e) => setMeasured(e.nativeEvent.layout.width - (cell ? 2 * space.m : 0))}
-      style={cell && styles.grid}
+      onLayout={(e) => setMeasured(e.nativeEvent.layout.width - (across > 1 ? 2 * space.m : 0))}
+      style={across > 1 && styles.grid}
     >
       {options.map((o, i) => {
         const on = value.includes(o.value);
@@ -275,9 +273,9 @@ export function Chips<V extends string | number>({
             kind={single ? "one" : "any"}
             option={o}
             on={on}
-            first={i === 0 || !!cell}
+            first={i === 0 || across > 1}
             strong={false}
-            cell={cell}
+            cell={cellAt(i)}
             onPress={() => onChange(single ? (on ? [] : [o.value]) : tick(options, value, o.value))}
           />
         );
@@ -286,17 +284,30 @@ export function Chips<V extends string | number>({
   );
 }
 
-/** How wide a letter is, more or less. A label that needs more goes on to a second line. */
-const LETTER = 9.4;
 const MARK = 26;
+/** What a short answer has at its left and its right, for the line round what is chosen. */
+const CELL = space.m + space.xs;
 /** The widest a short answer gets. */
 const WIDEST = 210;
 
-/** All in one row if they fit. Otherwise no last row with a single one in it, where that can be. */
-function columnsOf(count: number, fit: number) {
-  if (count <= Math.min(fit, 4)) return count;
-  if (count < 4 || fit < 2) return 1;
-  return count === 4 ? 2 : Math.min(fit, 3);
+/**
+ * How wide each column is: as many as have room for every answer in them, or one. All of them in one
+ * row if they fit, and else no last row with a single one in it, where that can be. They are as wide
+ * as each other, unless two only fit when the one with the longest word takes more.
+ */
+export function columnsFor(need: readonly number[], room: number, most: number): number[] {
+  const count = need.length;
+  const tries = count < 4 ? [count] : count === 4 ? [4, 2] : [3, 2];
+  for (const across of tries) {
+    const least = Array.from({ length: across }, (_, column) =>
+      Math.max(...need.filter((_n, i) => i % across === column)),
+    );
+    const even = room / across;
+    if (least.every((n) => n <= even)) return least.map(() => Math.min(even, most));
+    const spare = room - least.reduce((sum, n) => sum + n, 0);
+    if (across === 2 && spare >= 0) return least.map((n) => n + spare / across);
+  }
+  return [room];
 }
 
 const styles = StyleSheet.create({
@@ -327,4 +338,5 @@ const styles = StyleSheet.create({
   markTick: { position: "absolute", left: 0, top: -4 },
   // Past the words by as much as a row in a list, so that the marks stand on the edge of the page.
   grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -space.m },
+  cell: { marginHorizontal: 0, paddingRight: space.xs },
 });
