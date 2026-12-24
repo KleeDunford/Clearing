@@ -61,7 +61,8 @@ export const settings = {
   },
   /** Their hope, on a page of its own. Core's `changeHope`. */
   hope: {
-    title: "What would you like to be able to do at home?",
+    /** The same words as the row it is behind. */
+    title: "What you’d like to do at home",
     placeholder: "Such as having my sister to stay",
     needs: "Write a few words",
     save: "Save",
