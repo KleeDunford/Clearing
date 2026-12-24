@@ -5,8 +5,9 @@
 import type { Audience, HabitKey, LessonFact } from "@clearing/core";
 
 /**
- * Drawings in apps/mobile/src/components/art. One drawing, one meaning: pick by what it stands
- * for, not by what happens to be named in the words next to it.
+ * Drawings in apps/mobile/src/components/art, and what each one means. One drawing, one meaning,
+ * and one thing has the same drawing everywhere: pick by what it stands for, not by what happens
+ * to be named in the words next to it.
  */
 export type SpotName =
   /* Rooms */
@@ -32,11 +33,11 @@ export type SpotName =
   | "cupboard"
 
   /* The home */
-  /** The front door: what comes in, how things leave, a visit. */
+  /** The front door: what comes in, and how things leave. Your rules, wherever they are named. */
   | "door"
   /** A clear way through the home. */
   | "hall"
-  /** What has to work: the smoke alarm, and what gets hot. */
+  /** Your safety list, wherever it is named, and what has to work: the smoke alarm, the stove. */
   | "alarm"
   /** A home for what stays. */
   | "shelf"
@@ -44,7 +45,7 @@ export type SpotName =
   | "drawer"
   /** Furniture. */
   | "table"
-  /** Being safe at home, at night as well: a small light down by the floor. */
+  /** The home at night: a small light down by the floor. Never the safety list. */
   | "nightLight"
 
   /* The three piles: always the three together */
@@ -57,8 +58,10 @@ export type SpotName =
   | "bag"
   /** The Maybe box, and nothing else that is in a box. */
   | "box"
-  /** You decide. It is in your hands. */
+  /** One thing in your hands: "I'm stuck on one thing", and nothing else. */
   | "hands"
+  /** Whose decision it is: yours at home, or theirs in theirs. */
+  | "key"
   /** Two sides, weighed. */
   | "scales"
   /** A feeling that rises and eases. */
@@ -77,15 +80,17 @@ export type SpotName =
   /* Time */
   /** This evening. */
   | "lamp"
-  /** Another day: a date to wait for, tomorrow, once a month. */
+  /** Another day: a date to wait for, tomorrow. Your monthly check, wherever it is named. */
   | "calendar"
+  /** Several days next to each other: Patterns, and nothing else. */
+  | "glasses"
 
   /* Writing */
   /** Writing it down: the look-back. */
   | "notebook"
   /** Their notebook: everything they have written, kept in one place. */
   | "closedNotebook"
-  /** Their own words: a rule, a thought that helped. */
+  /** Their own words: a thought that helped, something to say. Not a rule: that is the door. */
   | "page"
 
   /* Other people */
@@ -97,6 +102,10 @@ export type SpotName =
   | "letter"
   /** Low, or worn out, and not alone with it. */
   | "shoulder"
+  /** Hard work that nobody else sees: they are trying, and so are you. */
+  | "boots"
+  /** Helping without taking over: the stick holds, and the plant does the climbing. */
+  | "vine"
   /** How a visit went, afterwards. */
   | "twoCups"
   /** Somebody else cleared their home. */
@@ -117,15 +126,15 @@ export type SpotName =
   | "emptyBag"
   /** A rest. Being good to yourself. */
   | "cup"
-  /** The spring in the clearing, which fills when they look back. */
+  /** The spring in the woods, which fills when they look back. */
   | "spring"
-  /** Seeds for the clearing. */
+  /** Something to plant in the woods. */
   | "seeds"
   /** Seeds scattered for the small birds. */
   | "birds"
   /** A meal set out for a visitor. */
   | "meal"
-  /** A path opened to another part of the clearing. */
+  /** A path opened to another part of the woods. */
   | "gate";
 
 /** The tools a card can open. */

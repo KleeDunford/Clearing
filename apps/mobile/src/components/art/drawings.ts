@@ -5,7 +5,8 @@
  *   - Light comes from the top left. Colour gathers on the right and underneath.
  *   - One or two washes, laid loosely: they miss the lines a little, on purpose.
  *   - `line` for the outline, `fine` for detail. Nothing thinner.
- *   - One name, one meaning: the list is in packages/content/src/course/types.ts.
+ *   - One drawing, one meaning: the list of what each stands for is `SpotName`, in
+ *     packages/content/src/course/types.ts.
  *   - One thing, with a little life in it, and air around it. Never a messy room, a pile or a
  *     bin bag, and never a face on an object: people who struggle to let go feel for things
  *     enough already.
