@@ -18,6 +18,7 @@ import { Tap } from "./pressable";
 import { isDoubleTap, useChanged } from "./steady";
 import { ScrollToTop } from "./step";
 import { T } from "./text";
+import { useWayBack } from "./way-back";
 
 interface SheetProps {
   open: boolean;
@@ -80,7 +81,7 @@ function Panel({ open, onClose, title, children, buttons, closeButton = true }: 
     };
   }, [open, place]);
 
-  useBrowserBack(open, onClose);
+  useWayBack(open ? 1 : 0, onClose);
 
   const below = Math.max(insets.bottom, space.xl);
   const pressing = buttons ? (
@@ -148,44 +149,6 @@ function Panel({ open, onClose, title, children, buttons, closeButton = true }: 
       </KeyboardAvoidingView>
     </Modal>
   );
-}
-
-/**
- * The browser's Back closes the panel and stays on the page. It is asked not to go, so there is
- * nothing in the history to put in or take out again. A browser that can't be asked (an older
- * Safari or Firefox) leaves the page as before. Pressed twice in a row it always leaves, and the
- * app's own way back is never held up. For anything that lies over the page: a visitor's page too.
- */
-export function useBrowserBack(open: boolean, onClose: () => void) {
-  const close = useRef(onClose);
-  useEffect(() => {
-    close.current = onClose;
-  });
-  useEffect(() => {
-    const history = Platform.OS === "web" ? (globalThis as Browser).navigation : undefined;
-    if (!open || !history) return;
-    const stay = (e: Going) => {
-      if (e.navigationType !== "traverse" || !e.cancelable || !e.userInitiated) return;
-      if (e.destination.index > (history.currentEntry?.index ?? -1)) return;
-      e.preventDefault();
-      close.current();
-    };
-    history.addEventListener("navigate", stay);
-    return () => history.removeEventListener("navigate", stay);
-  }, [open]);
-}
-interface Going extends Event {
-  navigationType: string;
-  userInitiated: boolean;
-  destination: { index: number };
-}
-type Hear = (type: "navigate", hear: (e: Going) => void) => void;
-interface Browser {
-  navigation?: {
-    currentEntry: { index: number } | null;
-    addEventListener: Hear;
-    removeEventListener: Hear;
-  };
 }
 
 /** Whether there is more of the list past its two edges. */
