@@ -5,7 +5,7 @@
 import { applyChanges, list, profileOf, put, settingsOf } from "../data";
 import { rewardReflection } from "../glade";
 import { decidedOn } from "../pause/decided";
-import { openLetter } from "../safety/letter";
+import { lastLetter, openLetter } from "../safety/letter";
 import {
   leavingPlanOf,
   leftHomeOn,
@@ -428,6 +428,22 @@ export function differOn(
  */
 export const isShort = (data: Data): boolean =>
   settingsOf(data).shortLookBack ?? !!openLetter(data);
+
+/**
+ * A letter about their home changes the look-back by itself. It says so once: on the first short one,
+ * and on the first one after the letter is settled. Null on every other evening, and as soon as they
+ * have chosen for themselves.
+ */
+export function letterChanged(data: Data): "short" | "usual" | null {
+  const letter = lastLetter(data);
+  if (!letter || settingsOf(data).shortLookBack !== undefined || isForAnother(data)) return null;
+  const { savedAt, settledAt } = letter;
+  const written = list(data, "reflections").map((day) => day.createdAt);
+  if (!settledAt) return written.some((at) => at >= savedAt) ? null : "short";
+  // Without a short one there is nothing that went back to what it was.
+  const was = written.some((at) => at >= savedAt && at < settledAt);
+  return was && !written.some((at) => at >= settledAt) ? "usual" : null;
+}
 
 /** Nothing came in and nothing went out, as far as the page still says: see `thingsTakenOut`. */
 export const saysQuiet = (day: Reflection) => isQuiet(day) && !day.thingsTakenOut;

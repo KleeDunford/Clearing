@@ -1,6 +1,6 @@
 import { history } from "@clearing/content/history";
 import { reflect } from "@clearing/content/reflect";
-import { formatDate, isQuiet, lineInTurn, somethingCameIn } from "@clearing/core";
+import { formatDate, isQuiet, letterChanged, lineInTurn, somethingCameIn } from "@clearing/core";
 import type { Data, DateKey, ReflectStep } from "@clearing/core";
 import type { ComponentType } from "react";
 import { Button, Flow, LeftHere } from "@/components";
@@ -73,7 +73,7 @@ export function WriteLookBack({
         }
       : book.finish;
     return {
-      ...headOf(book, when),
+      ...headOf(book, when, letterChanged(data)),
       ...buttonsOf(book, when, { onlyLeft, cameIn: somethingCameIn(data, book.draft) }, finish),
       bar: !book.onePage,
       onBack: book.back,
@@ -94,15 +94,17 @@ export function WriteLookBack({
 function headOf(
   { step, draft, quiet, question }: LookBack,
   when: When,
+  changed: keyof typeof reflect.letter | null,
 ): Pick<FlowProps, "over" | "title" | "help"> {
   const date = formatDate(draft.id);
+  const letter = changed ? reflect.letter[changed] : undefined;
   switch (step) {
     case "brief":
-      return { over: date, title: reflect.brief.title(when) };
+      return { over: date, title: reflect.brief.title(when), help: letter };
     case "family":
       return { over: date, title: reflect.family.title(when) };
     case "cameIn":
-      return { over: date, title: reflect.cameIn.title(when) };
+      return { over: date, title: reflect.cameIn.title(when), help: letter };
     case "wentOut":
       return { title: reflect.wentOut.title(when) };
     case "day":

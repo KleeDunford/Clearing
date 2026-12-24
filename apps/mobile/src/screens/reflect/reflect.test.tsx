@@ -1,3 +1,4 @@
+import { reflect } from "@clearing/content/reflect";
 import {
   addDays,
   blankDay,
@@ -8,7 +9,7 @@ import {
   unfinishedDay,
 } from "@clearing/core";
 import type { Collections, PauseRecord } from "@clearing/core";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import { setDoubleTap } from "@/components/steady";
 import { store } from "@/data";
 import { now } from "@/services/clock";
@@ -231,7 +232,7 @@ test("with a letter it is one page: what they did, what goes out, and what is ne
       ...{ id: "main", answers: { housing: "problem" }, fixedAt: {}, createdAt: 1, updatedAt: 1 },
       letters: [
         {
-          ...{ from: "landlord", day: "2027-01-29", about: "", savedAt: 1 },
+          ...{ from: "landlord", day: "2027-01-06", about: "10 in the morning", savedAt: 1 },
           done: [{ step: "note", doneAt: new Date("2027-01-05T10:00:00").getTime() }],
         },
       ],
@@ -240,7 +241,12 @@ test("with a letter it is one page: what they did, what goes out, and what is ne
   await render(<ReflectScreen date="today" />);
   screen.getByText("What did you do today?");
   screen.getByText(/^For the letter: “/);
-  screen.getByText("Tomorrow");
+  // The first evening like this says why.
+  screen.getByText(reflect.letter.short);
+  // The day itself comes first.
+  const tomorrow = screen.getAllByLabelText("Tomorrow").at(-1)!;
+  expect(within(tomorrow).getAllByText(/./)[0]).toHaveTextContent(/^Inspection on .*January\s6$/);
+  within(tomorrow).getByText("10 in the morning");
   await press("Jars and lids");
   await fireEvent.changeText(screen.getByLabelText("Anything else?"), "Called Ray");
   await press("Save");

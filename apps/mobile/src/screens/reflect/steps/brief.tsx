@@ -1,7 +1,14 @@
 import { onItsLine } from "@clearing/content/history";
 import { reflect } from "@clearing/content/reflect";
 import { leavingWords, wayPhrase } from "@clearing/content/sort";
-import { addDays, isOrdered, mayHaveLeft, safetyForToday, stillLeaving } from "@clearing/core";
+import {
+  addDays,
+  isOrdered,
+  mayHaveLeft,
+  openLetter,
+  safetyForToday,
+  stillLeaving,
+} from "@clearing/core";
 import type { Data, DateKey } from "@clearing/core";
 import { Field, Group, List } from "@/components";
 import { useData } from "@/data";
@@ -85,12 +92,17 @@ export function BriefStep(book: LookBack) {
   );
 }
 
-/** The step Today will show them then, for the letter or for their home, and what goes out that day. */
+/**
+ * The inspection or the court date, the step Today will show them then, for the letter or for their
+ * home, and what goes out that day.
+ */
 function nextLines(data: Data, day: DateKey): { what: string; how: string }[] {
   const safe = safetyForToday(data, day);
   const step = safe?.state === "problem" ? stepNow(data, safe.item) : null;
+  const letter = openLetter(data);
   const out = stillLeaving(data).filter(({ plan }) => plan.when === day);
   return [
+    ...(letter?.day === day ? [{ what: words.visit(letter.from, day), how: letter.about }] : []),
     ...(step ? [{ what: step.what, how: "" }] : []),
     ...out.map((it) => ({
       what: onItsLine(leavingWords.listed(it)),

@@ -166,7 +166,10 @@ const all = [
   reflectRest,
   historyRest,
   tools,
-  { ...brief, title: whens.map(brief.title), more: whens.map(brief.more) },
+  {
+    ...{ ...brief, title: whens.map(brief.title), more: whens.map(brief.more) },
+    visit: (["court", "city"] as const).map((from) => brief.visit(from, "2027-01-05")),
+  },
   { ...family, title: whens.map(family.title) },
   {
     ...cameIn,

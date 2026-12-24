@@ -1,4 +1,5 @@
 import { applyChanges, emptyData, put } from "../data";
+import { saveLetter, settleLetter } from "../safety";
 import { leftOnDay, stillLeaving } from "../sort/leaving";
 import { rewardReflection } from "../glade";
 import { addDays } from "../time";
@@ -15,6 +16,7 @@ import {
   draftReflection,
   isQuiet,
   isShort,
+  letterChanged,
   lineInTurn,
   mayHaveArrived,
   mayHaveLeft,
@@ -239,6 +241,36 @@ test("the short look-back is for whoever has a letter, until they choose", () =>
   // The first page can be all of it. How the day was is behind it.
   expect(reflectSteps(draft, { short: true })).toEqual(["brief", "day", "felt"]);
   expect(reflectSteps(draft, { short: true, forAnother: true })).toEqual(["family"]);
+});
+
+test("a letter changes the look-back, and it says so once when it does and once when it's over", () => {
+  const at = (day: number, hour: number) => new Date(2027, 0, day, hour).getTime();
+  const evening = (d: Data, day: number) => {
+    const date = `2027-01-0${day}`;
+    return applyChanges(d, saveReflection(d, draftReflection(d, date, at(day, 20)), at(day, 20)));
+  };
+  const said: ReturnType<typeof letterChanged>[] = [];
+  const say = (d: Data) => (said.push(letterChanged(d)), d);
+
+  const before = say(evening(emptyData(), 4));
+  const letter = applyChanges(before, saveLetter(before, { from: "city", day: null }, at(5, 15)));
+  const first = say(evening(say(letter), 5));
+  // A new day in the same letter is no new letter.
+  const moved = applyChanges(
+    first,
+    saveLetter(first, { from: "city", day: "2027-01-29" }, at(6, 9)),
+  );
+  const second = evening(say(moved), 6);
+  const settled = say(applyChanges(second, settleLetter(second, at(7, 12))));
+  say(evening(settled, 7));
+  expect(said).toEqual([null, "short", null, null, "usual", null]);
+
+  // Settled before there was an evening: nothing had changed yet. And nobody explains what they chose.
+  expect(letterChanged(applyChanges(letter, settleLetter(letter, at(5, 17))))).toBeNull();
+  const chose = put("settings", { id: "main", shortLookBack: true } as Collections["settings"]);
+  expect([letter, settled].map((d) => letterChanged(applyChanges(d, [chose])))).toEqual([
+    ...[null, null],
+  ]);
 });
 
 test("a day of somebody who is here for another person has their words, and nothing from the tools", () => {

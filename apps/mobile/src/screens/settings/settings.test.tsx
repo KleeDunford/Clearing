@@ -112,7 +112,10 @@ it("has the short look-back on with a letter, until they choose otherwise", asyn
   await act(() => store.commit(saveLetter(store.getData(), { from: "city", day: null }, 1000)));
   await render(<SettingsScreen />);
   expect(toggle().props.accessibilityState.checked).toBe(true);
+  // They never pressed it, so it says why it is on.
+  screen.getByText(words.daily.short.forLetter);
   await fireEvent.press(toggle());
+  screen.getByText(words.daily.short.detail);
   expect(settingsOf(store.getData()).shortLookBack).toBe(false);
   expect(toggle().props.accessibilityState.checked).toBe(false);
 });

@@ -57,6 +57,8 @@ export const settings = {
     short: {
       title: "Shorter look-back",
       detail: "One page: what you did, and what’s next tomorrow.",
+      /** It is on by itself. */
+      forLetter: "On while your letter is open. One page: what you did, and what’s next tomorrow.",
     },
   },
   /** Their hope, on a page of its own. Core's `changeHope`. */
