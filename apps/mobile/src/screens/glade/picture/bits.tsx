@@ -3,10 +3,8 @@
  * a guest, and the meal that is set out. Made with the scene's own brush and paints, so they change
  * with the light like everything round them.
  */
-import type { PartName } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import type { GladePhase } from "../art/scene";
-import { hilltop, orchard, pond, stream } from "../art/scene/areas";
 import {
   between,
   blade,
@@ -19,13 +17,10 @@ import {
   ovals,
   polygon,
   ragged,
-  ribbon,
   seeded,
-  wash,
 } from "../art/scene/brush";
 import type { Mark, Point } from "../art/scene/brush";
 import { Painting } from "../art/scene/painting";
-import type { Box } from "../art/scene/painting";
 import { PALETTES } from "../art/scene/palette";
 import type { Tone } from "../art/scene/palette";
 
@@ -130,46 +125,6 @@ function meal(): Mark[] {
   ];
 }
 
-/** The same place cut out of the picture, with the grass it needs round it. */
-const onPaper = (): Mark[] => [
-  ...wash(oval(60, 101, 58, 17, 12), "grass", "grass on paper", { opacity: 0.35, rough: 0.12 }),
-  ...openSpot(),
-];
-
-/** A path going off between the trees. */
-function path(): Mark[] {
-  const r = seeded("a path");
-  const way: Point[] = [
-    [34, 114],
-    [58, 101],
-    [70, 88],
-    [56, 76],
-    [62, 64],
-    [74, 56],
-  ];
-  const tree = (x: number, y: number, h: number): Mark[] => [
-    { d: ribbon([[x, y], [x + 1, y - h * 0.5], [x, y - h]], () => h * 0.11), fill: "barkShade" }, // prettier-ignore
-    ...wash(oval(x, y - h * 0.85, h * 0.32, h * 0.36, 9), "leaf", `crown ${x}`, { opacity: 0.4 }),
-    ...wash(oval(x + 3, y - h * 0.7, h * 0.24, h * 0.24, 8), "shade", `under ${x}`, {
-      opacity: 0.2,
-      layers: 2,
-    }),
-  ];
-  return [
-    ...wash(oval(60, 90, 56, 26, 12), "grass", "ground for a path", { opacity: 0.4, rough: 0.12 }),
-    ...tree(40, 70, 48),
-    ...tree(90, 72, 56),
-    { d: ribbon(way, (t) => 19 - 15 * t), fill: "path", edge: "pathShade", edgeWidth: 1.2 },
-    {
-      d: many(12, (i) =>
-        blade(14 + i * 8.6, 104 - (i % 3) * 5, 9 * between(r, 0.7, 1.1), between(r, -2, 3), 2),
-      ),
-      fill: "grassDeep",
-      opacity: 0.7,
-    },
-  ];
-}
-
 /** One small bird, about 26 long, standing at x, y. `down` is how far it has bent to the seeds. */
 function smallBird(x: number, y: number, facing: 1 | -1, down: number, back: Tone): Mark[] {
   const to = (points: Point[]): Point[] => points.map(([px, py]) => [x + px * facing, y + py]);
@@ -205,10 +160,8 @@ function birds(): Mark[] {
 
 const DRAWINGS = {
   openSpot: openSpot(),
-  openSpotOnPaper: onPaper(),
   meal: meal(),
   birds: birds(),
-  path: path(),
 };
 
 export function Bit({
@@ -233,68 +186,6 @@ export function Bit({
   );
 }
 
-/* ----------------------------------------- pieces of the picture, looked at closely */
-
-interface Look {
-  marks: Mark[];
-  box: Box;
-}
-/** Worked out the first time each is looked at. */
-const views = new Map<string, Look>();
-const view = (key: string, look: () => Look): Look => {
-  let found = views.get(key);
-  if (!found) views.set(key, (found = look()));
-  return found;
-};
-
-/** Where to look for each part, and how far down the picture the grass begins. */
-const HORIZON = 236;
-const PART: Record<PartName, { draw: () => Mark[]; x: number; y: number; side: number }> = {
-  pond: { draw: pond, x: 474, y: 298, side: 148 },
-  orchard: { draw: orchard, x: 194, y: 160, side: 120 },
-  hilltop: { draw: hilltop, x: 446, y: 121, side: 150 },
-  stream: { draw: stream, x: 196, y: 306, side: 150 },
-};
-const partView = (part: PartName): Look => {
-  const { draw, x, y, side } = PART[part];
-  const land = Math.max(HORIZON, y);
-  return {
-    marks: [
-      {
-        d: `M${x} ${y}h${side}v${side}h${-side}z`,
-        fill: {
-          down: [y, HORIZON],
-          stops: [
-            [0, "sky", 1],
-            [1, "skyLow", 1],
-          ],
-        },
-      },
-      { d: `M${x} ${land}h${side}v${side}h${-side}z`, fill: "grass" },
-      ...draw(),
-    ],
-    box: { x, y, width: side, height: side },
-  };
-};
-
-/** A small view of a part of the clearing, with its corners rounded like a print. */
-export const PartBit = ({ part, ...how }: { part: PartName } & How) => (
-  <Piece {...view(part, () => partView(part))} {...how} round />
-);
-
-interface How {
-  size: number;
-  phase: GladePhase;
-}
-function Piece({ marks, box, size, phase, round }: Look & How & { round?: boolean }) {
-  return (
-    <View style={[styles.bit, round && styles.round, { width: size, height: size }]} aria-hidden>
-      <Painting marks={marks} palette={PALETTES[phase]} box={box} width={size} height={size} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   bit: { pointerEvents: "none" },
-  round: { borderRadius: 10, overflow: "hidden" },
 });

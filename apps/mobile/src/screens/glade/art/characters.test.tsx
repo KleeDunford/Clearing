@@ -13,7 +13,7 @@ import { PALETTES } from "./scene/palette";
 import { thingMarks } from "./things";
 import { things } from "./things/things";
 import { visitorLayers, visitors } from "./visitors";
-import { chalk, day, dusk, paint } from "./visitors/palette";
+import { day, dusk, paint } from "./visitors/palette";
 import type { Colour } from "./visitors/palette";
 import type { Mark } from "./visitors/pen";
 
@@ -81,12 +81,21 @@ test.each(thingIds)("%s is light, whole and standing on the ground", (id) => {
     expect(nodes(marks)).toBeLessThanOrEqual(60);
     expectToFit(marks, 120);
   }
-  // On a dark page the line is light, or its handle would be lost.
-  const onDark = JSON.stringify(thingMarks(id, { onDark: true }));
-  expect(onDark).toContain(chalk("ink"));
-  expect(onDark).not.toContain(day("ink"));
   const [on, off] = [true, false].map((lit) => JSON.stringify(thingMarks(id, { lit })));
   expect(on !== off).toBe(id === "lantern");
+});
+
+test("a thing is painted in the picture, and drawn in ink on a page, light or dark", async () => {
+  const looks = [undefined, false, true].map((onDark) => (
+    <Thing key={`${onDark}`} id="basket" size={64} onDark={onDark} />
+  ));
+  const fills: string[] = [];
+  for (const look of looks) {
+    const view = await render(look);
+    fills.push(JSON.stringify(view.toJSON()));
+    await view.unmount();
+  }
+  expect(new Set(fills).size).toBe(3);
 });
 
 test("bluebells are blue, at any hour", () => {
@@ -105,8 +114,7 @@ test("nothing glows at night but the lantern, and shadows stay darker than what 
     if (["flame", "ember", "glow"].includes(colour)) expect(dusk(colour)).toBe(day(colour));
     else expect(light(dusk(colour))).toBeLessThanOrEqual(light(day(colour)));
   }
-  for (const colour of ["ink", "page"] as const)
-    expect(light(dusk("ground"))).toBeLessThan(light(dusk(colour)));
+  expect(light(dusk("ground"))).toBeLessThan(light(dusk("ink")));
 });
 
 test("renders still and moving, and stays silent for screen readers", async () => {
@@ -116,6 +124,6 @@ test("renders still and moving, and stays silent for screen readers", async () =
     expect(view.queryAllByRole("image")).toHaveLength(0);
     await view.unmount();
   }
-  await render(<VisitorPortrait id="owl" size={96} />);
+  for (const id of visitorIds) await render(<VisitorPortrait id={id} size={96} />);
   await render(<Thing id="lantern" size={64} lit dim />);
 });

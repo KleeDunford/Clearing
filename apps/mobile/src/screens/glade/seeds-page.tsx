@@ -14,17 +14,18 @@ import type { Change, DateKey, FlowerName, GladeView, PartName, VisitorName } fr
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Icon, Section, spoken, T, Tap } from "@/components";
+import { Sketch, Spot } from "@/components/art";
 import { StepSwap } from "@/components/motion";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 import { space, useTheme } from "@/theme";
 import { isVisitor, VisitorPortrait } from "./art/characters";
 import { LooseSeeds, Packet } from "./art/packet";
+import { partDrawings } from "./art/parts";
 import { BookPage } from "./parts/book-page";
 import { PictureChoice } from "./parts/picture-choice";
 import type { PictureOption } from "./parts/picture-choice";
 import { usePlates } from "./parts/plates";
-import { Bit, PartBit } from "./picture/bits";
 
 type Kind = "flowers" | "birds" | "meal" | "paths";
 
@@ -211,19 +212,11 @@ function Takes({ seeds }: { seeds: number }) {
 }
 
 function Picture({ kind, id, size }: { kind: Kind; id?: string; size: number }) {
-  // The night's paints are for the night's grass. On a dark page they would hardly be seen.
-  const phase = useTheme().isDark ? "dusk" : "day";
   // The flowers on the packet are the ones the words name. With nothing named, it is any seeds.
   if (kind === "flowers") return <Packet kind={id} size={size} />;
-  if (kind === "paths" && id) return <PartBit part={id as PartName} size={size} phase={phase} />;
-  if (kind === "paths") return <Bit name="path" size={size} phase={phase} />;
+  if (kind === "paths" && id) return <Sketch drawing={partDrawings[id as PartName]} size={size} />;
   if (id && isVisitor(id)) return <VisitorPortrait id={id} size={size} />;
-  // Drawn standing on the floor of its square. This lifts it to the middle.
-  return (
-    <View style={{ transform: [{ translateY: -size * 0.26 }] }}>
-      <Bit name={kind === "birds" ? "birds" : "meal"} size={size} phase={phase} />
-    </View>
-  );
+  return <Spot name={kind === "paths" ? "gate" : kind} size={size} />;
 }
 
 function Row({ choice, onPress }: { choice: Choice; onPress: () => void }) {
@@ -264,7 +257,7 @@ function Row({ choice, onPress }: { choice: Choice; onPress: () => void }) {
 const styles = StyleSheet.create({
   lines: { gap: space.s },
   tin: { gap: space.s },
-  middle: { alignItems: "center", marginBottom: -40 },
+  middle: { alignItems: "center" },
   row: {
     flexDirection: "row",
     alignItems: "center",

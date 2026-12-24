@@ -10,7 +10,6 @@ const nearDisc = "92,46 104,37 120,37 132,47 137,62 134,78 124,89 108,94 95,91 9
 export const owl: Drawing = {
   talk: bend([100, 96], [0, -1], -9, 34, [-3, 0]),
   shadow: [106, 44],
-  portrait: [43, 12, 114],
   draw(p) {
     // Tail and feathered feet.
     const tail = "108,166 128,164 138,176 134,185 116,184";

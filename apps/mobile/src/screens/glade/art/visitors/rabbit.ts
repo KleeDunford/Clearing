@@ -11,7 +11,6 @@ export const rabbit: Drawing = {
   talk: bend([80, 112], [-0.3, -1], -9, 36, [-1, 0]),
   shadow: [108, 56],
   sway: { pivot: [86, 62], degrees: 9 },
-  portrait: [22, 4, 116],
   draw(p) {
     // Tail.
     const tail = "146,160 156,150 168,152 173,163 167,174 154,176";

@@ -15,7 +15,6 @@ export const otter: Drawing = {
   talk: bend([92, 88], [-0.2, -1], 9, 40, [-1, 0]),
   shadow: [118, 66],
   sway: { pivot: [128, 174], degrees: -4, slow: true },
-  portrait: [22, 26, 94],
   draw(p) {
     p.moving(() => {
       p.paper(tail);

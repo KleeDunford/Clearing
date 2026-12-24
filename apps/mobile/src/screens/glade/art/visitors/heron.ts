@@ -11,7 +11,6 @@ export const heron: Drawing = {
   talk: bend([92, 72], [-0.1, -1], -9, 60, [-2, 4]),
   shadow: [118, 42],
   sway: { pivot: [101, 25], degrees: -7 },
-  portrait: [24, 0, 100],
   draw(p) {
     // Far leg, then near leg: feathered thigh, backward-bending heel, long toes.
     p.ink("126,115 132,128 134,140", 4, "shank");

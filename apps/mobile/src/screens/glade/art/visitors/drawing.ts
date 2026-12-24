@@ -12,6 +12,4 @@ export interface Drawing {
   eyes: readonly (readonly [number, number, number, Colour])[];
   /** How the part drawn with `pen.moving` moves: around this point, by this many degrees. */
   sway?: { pivot: readonly [number, number]; degrees: number; slow?: boolean };
-  /** The square of the drawing that makes its portrait: left, top, side. */
-  portrait: readonly [number, number, number];
 }

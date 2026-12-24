@@ -41,7 +41,6 @@ export const deer: Drawing = {
   talk: bend([84, 84], [-0.8, -1], -9, 48, [0, 2]),
   shadow: [112, 60],
   sway: { pivot: [54, 44], degrees: 12 },
-  portrait: [14, 8, 96],
   draw(p) {
     for (const leg of [farHind, farFore]) {
       p.paper(leg);

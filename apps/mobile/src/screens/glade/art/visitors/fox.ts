@@ -12,7 +12,6 @@ export const fox: Drawing = {
   talk: bend([84, 92], [-0.4, -1], 10, 40, [0, -2]),
   shadow: [112, 72],
   sway: { pivot: [142, 176], degrees: 4, slow: true },
-  portrait: [14, 2, 108],
   draw(p) {
     p.moving(() => {
       p.paper(tail);

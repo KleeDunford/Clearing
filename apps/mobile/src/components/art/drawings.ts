@@ -5,38 +5,29 @@
  *   - Light comes from the top left. Colour gathers on the right and underneath.
  *   - One or two washes, laid loosely: they miss the lines a little, on purpose.
  *   - `line` for the outline, `fine` for detail. Nothing thinner.
+ *   - One name, one meaning: the list is in packages/content/src/course/types.ts.
  *   - One thing, with a little life in it, and air around it. Never a messy room, a pile or a
  *     bin bag, and never a face on an object: people who struggle to let go feel for things
  *     enough already.
  */
 import type { SpotName } from "@clearing/content";
+import type { Drawing } from "./drawing";
+import { glade } from "./drawings-glade";
 import { home } from "./drawings-home";
+import { moments } from "./drawings-moments";
 import { people } from "./drawings-people";
 import { signs } from "./drawings-signs";
-import { mirror, oval } from "./ink";
+import { oval } from "./ink";
 
-/** The side of the sheet the drawings are written on. */
-export const SHEET = 120;
-
-/** Plum is for the heather on its packet, and for nothing else. */
-export type Tone = "leaf" | "honey" | "clay" | "sky" | "stone" | "plum";
-
-export interface Drawing {
-  /** Colour, laid down first. */
-  wash: readonly (readonly [tone: Tone, path: string, strength?: number])[];
-  line: string;
-  fine: string;
-}
-
-/** What both cupped hands share: the thumb over the rim, the wrist and the cuff. */
-const cupped =
-  "M11 90R16 82 20 73 25 64 32 56 41 51 50 50 55 53 52 58 44 60 37 64 33 70M32 90R30 95 29 99 28 103" +
-  "M7 89R20 94 32 103L28 110R16 102 4 97L7 89";
+export { SHEET } from "./drawing";
+export type { Drawing, Tone } from "./drawing";
 
 export const drawings: Record<SpotName, Drawing> = {
   ...home,
   ...people,
   ...signs,
+  ...moments,
+  ...glade,
   notebook: {
     wash: [
       ["honey", "M12 88L62 98L112 90L110 98L62 106L12 97Z"],
@@ -196,19 +187,18 @@ export const drawings: Record<SpotName, Drawing> = {
   },
   hands: {
     wash: [
-      ["leaf", "M57 38R53 26 61 16 73 12 75 26 69 36Z"],
-      ["clay", "M50 68L68 71 92 68 94 78 86 92 70 100 54 99 44 93R58 86 50 68Z"],
+      ["clay", "M24 78R40 84 56 80 72 76 86 72 100 73L97 92R78 98 58 94 38 88Z"],
+      ["sky", "M44 38R54 38 62 46 63 58 58 68 40 70 36 64R50 60 50 48 44 38Z"],
     ],
     line:
-      cupped +
-      mirror(cupped) +
-      "M33 70R44 66 56 67 65 70R71 73 69 78 62 78M67 78R73 81 71 86 64 87M67 87R71 90 69 95 62 95" +
-      "M65 95R67 99 62 102 55 101R44 99 36 95 31 88M87 70R81 68 75 69 70 71M89 88R84 95 76 99 66 100" +
-      "M58 43R53 30 59 19 74 12R76 27 70 38 58 43",
+      "M101 72R92 69 84 70 78 72R72 64 70 54 66 49R61 52 64 62 67 72 66 78" +
+      "M66 78R52 81 38 79 28 74 20 66 14 63R9 66 12 72 18 78 30 88 46 94 64 98 82 98 98 93" +
+      "M102 69L119 72L116 100L98 96L102 69" +
+      "M33 71R25 64 24 52 31 44L30 35L52 34L51 43R60 50 60 62 54 70",
     fine:
-      "M62 78R50 77 40 76 32 73M64 87R52 86 43 84 34 80M62 95R52 94 45 92 38 87" +
-      "M89 73R81 75 73 77M86 80R80 83 73 85M81 87R76 90 71 92" +
-      "M56.5 46R60 35 68 22M61 36L60 29M65 31L70 29M12 95L10 100M108 95L110 100",
+      "M18 70R30 80 42 84 54 84M27 80R36 87 48 90 58 90" +
+      "M30 38L24 34M52 36R62 32 68 38 64 46R62 50 60 51M34 43R40 45 46 44 50 43M33 56R38 60 48 60 58 56" +
+      "M107 72L104 96M78 72R80 76 80 80",
   },
   wave: {
     wash: [

@@ -5,54 +5,10 @@ import Svg, { Defs, G, LinearGradient, Path, Stop } from "react-native-svg";
 import { size as sizes, useTheme } from "@/theme";
 import { drawings, SHEET } from "./drawings";
 import type { Drawing, Tone } from "./drawings";
-import { bounds, brush, pen } from "./ink";
+import { brush } from "./ink";
 import { artDark, artLight } from "./palette";
-
-/** Small drawings get a slightly heavier line for their size, as a finer nib would vanish. */
-const nib = (size: number) => ((1.35 + (size - 72) * 0.006) * SHEET) / size;
-
-/** How much of the sheet shows. */
-type Trim = boolean | "square";
-interface Strokes {
-  washes: { tone: Tone; strength: number; under: string; over: string }[];
-  ink: string;
-  /** Left, top, width and height of the part of the sheet that shows. */
-  box: readonly [number, number, number, number];
-}
-const WHOLE = [0, 0, SHEET, SHEET] as const;
-const drawn = new WeakMap<Drawing, Map<string, Strokes>>();
-
-function draw(drawing: Drawing, size: number, trim: Trim): Strokes {
-  const done = drawn.get(drawing) ?? new Map<string, Strokes>();
-  drawn.set(drawing, done);
-  const key = `${size}${trim}`;
-  const before = done.get(key);
-  if (before) return before;
-  const { wash, line, fine } = drawing;
-  const washes = wash.map(([tone, path, strength = 1], i) => ({
-    tone,
-    strength,
-    // Two passes of the brush that don't quite agree.
-    under: brush(path, 2.2, i + 1),
-    over: brush(path, 4, i + 21),
-  }));
-  const inked = (width: number) => pen(line, width, 3) + pen(fine, width * 0.7, 8);
-  let ink = inked(nib(size));
-  let box: Strokes["box"] = WHOLE;
-  if (trim) {
-    box = bounds(ink + washes.map((w) => w.under + w.over).join(""));
-    if (trim === "square") {
-      const [x, y, w, h] = box;
-      const side = Math.max(w, h);
-      box = [x - (side - w) / 2, y - (side - h) / 2, side, side];
-    }
-    // It comes out larger without its air, so the pen is chosen again.
-    ink = inked(nib((size * SHEET) / box[3]));
-  }
-  const strokes = { washes, ink, box };
-  done.set(key, strokes);
-  return strokes;
-}
+import { draw } from "./strokes";
+import type { Strokes, Trim } from "./strokes";
 
 interface SketchProps {
   drawing: Drawing;
@@ -64,6 +20,8 @@ interface SketchProps {
    * fits: for a very small one.
    */
   trim?: Trim;
+  /** On a dark page. Follows the app's own look unless it is given. */
+  dark?: boolean;
 }
 
 /** A small ink and watercolour drawing. Decorative: what it shows is always said in words too. */
@@ -71,12 +29,13 @@ export function Spot({
   name,
   size = 120,
   trim,
+  dark,
 }: Partial<Omit<SketchProps, "drawing">> & { name: SpotName }) {
-  return <Sketch drawing={drawings[name]} size={size} trim={trim} />;
+  return <Sketch drawing={drawings[name]} size={size} trim={trim} dark={dark} />;
 }
 
 /** The same pen and brush, for a drawing that belongs to one feature and is kept in its folder. */
-export function Sketch({ drawing, size, trim = false }: SketchProps) {
+export function Sketch({ drawing, size, trim = false, dark }: SketchProps) {
   const strokes = draw(drawing, size, trim);
   const { box } = strokes;
   return (
@@ -88,14 +47,20 @@ export function Sketch({ drawing, size, trim = false }: SketchProps) {
       accessible={false}
       importantForAccessibility="no-hide-descendants"
     >
-      <Painted strokes={strokes} />
+      <Painted strokes={strokes} onDark={dark} />
     </Svg>
   );
 }
 
-function Painted({ strokes: { washes, ink } }: { strokes: Strokes }) {
+function Painted({
+  strokes: { washes, ink, dark, light },
+  onDark,
+}: {
+  strokes: Strokes;
+  onDark?: boolean;
+}) {
   const { isDark } = useTheme();
-  const art = isDark ? artDark : artLight;
+  const art = (onDark ?? isDark) ? artDark : artLight;
   const id = useId().replace(/\W/g, "");
   const tones = [...new Set(washes.map((w) => w.tone))];
   return (
@@ -120,7 +85,9 @@ function Painted({ strokes: { washes, ink } }: { strokes: Strokes }) {
           <Path d={over} fill={`url(#${id}${tone})`} opacity={0.6} />
         </G>
       ))}
+      {dark ? <Path d={dark} fill={art.dark} /> : null}
       <Path d={ink} fill={art.ink} />
+      {light ? <Path d={light} fill={art.light} /> : null}
     </>
   );
 }

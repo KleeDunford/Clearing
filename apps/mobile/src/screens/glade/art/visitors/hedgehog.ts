@@ -10,7 +10,6 @@ export const hedgehog: Drawing = {
   talk: bend([96, 140], [-1, 0], 10, 50, [0, -3]),
   shadow: [104, 78],
   sway: { pivot: [72, 132], degrees: -10 },
-  portrait: [2, 66, 120],
   draw(p) {
     // Far feet.
     p.paper("84,166 82,176 76,182 90,184 96,176 98,166");
