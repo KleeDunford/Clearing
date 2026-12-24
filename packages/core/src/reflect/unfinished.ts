@@ -15,6 +15,7 @@ import {
   answerWithLines,
   asAnswered,
   blankDay,
+  differOn,
   draftReflection,
   isForAnother,
   isShort,
@@ -76,23 +77,60 @@ export const lookBackFor = (data: Data): StepsFor => ({
 
 /** What to open a day with: the words left half-way if there are any, and what the day has added since. */
 export function openLookBack(data: Data, date: DateKey, now: Ms): UnfinishedDay {
-  const fresh = draftReflection(data, date, now);
   const half = unfinishedDay(data, date);
+  const was = asAnswered(data, half?.base ?? blankDay(date));
+  // Somebody's own evening, begun on the other side of the app, waits as it is behind this page.
+  const fresh =
+    half && isForAnother(data) && !data.reflections[date] ? was : draftReflection(data, date, now);
   if (!half) {
     const step = reflectSteps(fresh, lookBackFor(data))[0]!;
     return { base: fresh, draft: fresh, step, seen: [step] };
   }
-  const was = half.base ?? blankDay(date);
-  const draft = joinDay(asAnswered(data, was), asAnswered(data, half.draft), fresh);
+  const draft = joinDay(was, asAnswered(data, half.draft), fresh);
   const base = withoutLines(fresh, was, half.draft);
-  return { base, draft, step: half.step, seen: half.seen ?? REFLECT_STEPS };
+  const steps = reflectSteps(draft, lookBackFor(data));
+  const step = steps.includes(half.step) ? half.step : stepInstead(steps, half.step, base, draft);
+  return { base, draft, step, seen: half.seen ?? REFLECT_STEPS };
+}
+
+/** The page they were on isn't in this look-back: the first one here that has something they wrote. */
+function stepInstead(
+  steps: readonly ReflectStep[],
+  was: ReflectStep,
+  base: ReflectionDraft,
+  draft: ReflectionDraft,
+): ReflectStep {
+  // After a hard day there is no question for a kinder thought. They were at the end.
+  if (was === "thought") return steps.at(-1)!;
+  return steps.find((step) => differOn([step], base, draft)) ?? steps[0]!;
+}
+
+/** Whether this look-back has anything on its pages that they left there and haven't saved. */
+export function isBegun(data: Data, date: DateKey): boolean {
+  const half = unfinishedDay(data, date);
+  if (!half || !isForAnother(data)) return !!half;
+  return differOn(["family"], half.base ?? blankDay(date), half.draft);
+}
+
+/**
+ * The day without what they wrote on these pages. What they had put on the list is taken back with
+ * it. What was begun on the other side of the app isn't on them, and stays.
+ */
+export function startOver(
+  data: Data,
+  { base, draft }: Pick<UnfinishedDay, "base" | "draft">,
+  now: Ms,
+): ReflectionDraft {
+  if (!isForAnother(data)) return withoutLines(draftReflection(data, draft.id, now), base, draft);
+  const { dayRating, feelings, learned } = base;
+  return { ...draft, dayRating, feelings, learned };
 }
 
 /**
  * The day as the app knows it, without the lines they put on its list while it was open. Those are
  * answers already, so the day has them. They are still theirs, and starting over takes them back.
  */
-export function withoutLines(
+function withoutLines(
   fresh: ReflectionDraft,
   base: ReflectionDraft,
   mine: ReflectionDraft,
@@ -157,7 +195,7 @@ export function openDays(data: Data, now: Ms): OpenDay[] {
   const began = journalDateFor(profileOf(data).onrampDoneAt ?? now);
   return [today, addDays(today, -1)].flatMap((date): OpenDay[] => {
     if (data.reflections[date]) return [];
-    if (unfinishedDay(data, date)) return [{ date, state: "unfinished" }];
+    if (isBegun(data, date)) return [{ date, state: "unfinished" }];
     if (date < began || (date === today && !isEvening(data, now))) return [];
     return [{ date, state: "blank" }];
   });

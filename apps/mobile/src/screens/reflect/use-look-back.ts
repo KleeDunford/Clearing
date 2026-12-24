@@ -2,6 +2,7 @@ import { reflect } from "@clearing/content/reflect";
 import {
   applyChanges,
   canReflectOn,
+  differOn,
   draftReflection,
   isQuiet,
   joinDay,
@@ -13,8 +14,8 @@ import {
   reflectSteps,
   saveReflection,
   thoughtKey,
+  startOver,
   unfinishedDay,
-  withoutLines,
 } from "@clearing/core";
 import type { Data, DateKey, ReflectionDraft, ReflectStep } from "@clearing/core";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
@@ -56,7 +57,9 @@ export function useLookBack(date: DateKey) {
   const [before, setBefore] = useState<Data | null>(null);
   const [quiet, setQuiet] = useState(false);
   /** Written another time, and here again: until they go to another page. */
-  const [back, setBack] = useState(() => wordsOf(start.draft) !== wordsOf(start.base));
+  const [back, setBack] = useState(() =>
+    differOn(reflectSteps(start.draft, lookBackFor(start.all)), start.base, start.draft),
+  );
 
   const steps = reflectSteps(draft, { quiet, ...lookBackFor(data) });
   // A step can go away while they are on it: another tab says it was a hard day.
@@ -164,11 +167,10 @@ export function useLookBack(date: DateKey) {
     /** For <LeftHere>: what they wrote before they were called away. */
     left: {
       back,
-      changed: wordsOf(draft) !== wordsOf(start.base),
+      changed: differOn(steps, start.base, draft),
       drop: () => {
         const was = draft;
-        const fresh = draftReflection(store.getData(), date, openTime());
-        setDraft(withoutLines(fresh, start.base, was));
+        setDraft(startOver(store.getData(), { base: start.base, draft }, openTime()));
         return () => setDraft(was);
       },
     },

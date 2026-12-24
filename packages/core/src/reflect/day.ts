@@ -398,6 +398,29 @@ export function reflectSteps(
   return closingFor(draft) === "hard" ? LONG.filter((step) => step !== "thought") : LONG;
 }
 
+/** What each page has of the day. */
+const ON_PAGE: Record<ReflectStep, readonly (keyof ReflectionDraft)[]> = {
+  brief: ["cameIn", "wentOut", "learned"],
+  cameIn: ["cameIn", "arrived", "urgesRidden"],
+  wentOut: ["wentOut"],
+  day: ["dayRating", "learned"],
+  felt: ["feelings", "beliefs"],
+  thought: ["reframe", "keepThought"],
+  family: ["dayRating", "feelings", "learned"],
+};
+/** Whether two versions of a day read differently on any of these pages. */
+export function differOn(
+  pages: readonly ReflectStep[],
+  one: ReflectionDraft,
+  other: ReflectionDraft,
+): boolean {
+  const said = (part: unknown) =>
+    JSON.stringify(Array.isArray(part) && !part.length ? null : part || null);
+  return pages
+    .flatMap((page) => ON_PAGE[page])
+    .some((part) => said(one[part]) !== said(other[part]));
+}
+
 /**
  * Whether the look-back is the one page: when they chose that, and until they choose, for somebody
  * with a letter about their home (E17).

@@ -1,6 +1,13 @@
 import { glade, rewardLine } from "@clearing/content/glade";
 import { reflect } from "@clearing/content/reflect";
-import { closingFor, mayWantToTalk, openLetter, partOf, rewardSummary } from "@clearing/core";
+import {
+  closingFor,
+  dayToRead,
+  mayWantToTalk,
+  openLetter,
+  partOf,
+  rewardSummary,
+} from "@clearing/core";
 import type { Data, DateKey, Visit } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -45,7 +52,8 @@ export function Ending({
   const router = useRouter();
   const { calm } = useTheme();
   const data = useData();
-  const day = data.reflections[date];
+  // The same list as on the day's own page.
+  const day = dayToRead(data, date);
   const letter = !!openLetter(data);
   const visit = letter ? null : broughtBy(before, data, date);
   const talk = !!day && mayWantToTalk(day);

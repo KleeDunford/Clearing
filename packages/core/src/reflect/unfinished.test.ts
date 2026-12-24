@@ -7,11 +7,13 @@ import {
   closeLookBacks,
   dayToRead,
   deleteReflection,
+  differOn,
   keepUnfinished,
   mayHaveLeft,
   openDays,
   openLookBack,
   saveReflection,
+  startOver,
   unfinishedDay,
 } from ".";
 import type { ReflectionDraft, ReflectStep } from ".";
@@ -219,6 +221,50 @@ describe("what waits to leave, on a day that was started and left", () => {
     const day = dayToRead(later, DAY)!;
     expect(day.wentOut).toEqual([]);
     expect(mayHaveLeft(later, day)).toEqual([line]);
+  });
+});
+
+describe("the same evening on both sides of the app", () => {
+  const side = (d: Data, audience: "me" | "supporter") =>
+    apply(d, [patchMain(d, "profile", { audience, onrampDoneAt: 1 }, 1)]);
+  const plan = { way: "bin" as const, when: DAY, done: true, leftOn: DAY };
+  const coat = {
+    ...{ id: "s", createdAt: 1, updatedAt: 1, journalDate: DAY, area: "closet", counts: null },
+    ...{ letGoWhat: "The red coat", letGoPlan: plan, beliefs: [], firstTry: false },
+  } as unknown as SortSession;
+  const own = side(apply(emptyData(), [put("sorts", coat)]), "me");
+
+  test("one's own, begun, is not announced on the page for a helper, and waits behind it", () => {
+    const begun = side(leave(own, { cameIn: [thing("Kettle")] }), "supporter");
+    const open = openLookBack(begun, DAY, EVENING);
+    expect(open.step).toBe("family");
+    expect([open.draft.learned, differOn(["family"], open.base, open.draft)]).toEqual(["", false]);
+    expect(openDays(begun, EVENING).map((d) => d.state)).toEqual(["blank", "blank"]);
+
+    const written = leave(begun, { learned: "We laughed" }, { step: "family" });
+    expect(openDays(written, EVENING)[0]).toEqual({ date: DAY, state: "unfinished" });
+    // Starting over takes away what is on this page, and nothing else.
+    const again = openLookBack(written, DAY, EVENING);
+    expect(startOver(written, again, EVENING)).toMatchObject({
+      ...{ learned: "", cameIn: [{ what: "Kettle" }], wentOut: [{ what: "The red coat" }] },
+    });
+    // The coat that left is still gone, and the day has it however it is read.
+    expect(stillLeaving(written)).toEqual([]);
+    const { base, draft } = again;
+    const saved = apply(written, saveReflection(written, draft, EVENING, { base }));
+    expect(saved.reflections[DAY]!.wentOut.map((w) => w.what)).toEqual(["The red coat"]);
+    expect(dayToRead(saved, DAY)).toEqual(saved.reflections[DAY]);
+  });
+
+  test("a helper's words open on the page of one's own look-back that has them", () => {
+    const words = (patch: Partial<ReflectionDraft>) =>
+      openLookBack(
+        side(leave(side(own, "supporter"), patch, { step: "family" }), "me"),
+        DAY,
+        EVENING,
+      );
+    expect(words({ learned: "We laughed" }).step).toBe("day");
+    expect(words({ feelings: ["calm"] }).step).toBe("felt");
   });
 });
 
