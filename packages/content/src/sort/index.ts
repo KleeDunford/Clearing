@@ -15,7 +15,7 @@ import type {
 import { flowWords, onDay } from "../pause";
 import type { Labels } from "../pause";
 import { beliefOptions } from "../reframes";
-import { leavesHow, leavingName } from "./leaving";
+import { leavingName } from "./leaving";
 
 export * from "./leaving";
 export { fromWhere, saysWhere, theThing } from "./naming";
