@@ -133,14 +133,48 @@ it("offers the short questions as one row, and puts them away for good with one 
   expect(screen.getByText(title)).toBeTruthy();
 });
 
-it("offers a supporter help after a fight in the evening, and not in the afternoon", async () => {
-  await store.commit([patchMain(store.getData(), "profile", { audience: "supporter" }, NOW)]);
-  const fight = () => screen.queryByText(supporterToday.fight.title);
-  const afternoon = await render(<TodayScreen />);
-  expect(screen.getByText(supporterToday.say.title)).toBeTruthy();
-  expect(fight()).toBeNull();
-  await afternoon.unmount();
-  jest.setSystemTime(new Date("2027-01-08T20:30:00"));
-  await render(<TodayScreen />);
-  expect(fight()).toBeTruthy();
+describe("for a supporter", () => {
+  const plan = (answers: Record<string, string>) =>
+    store.commit([patchMain(store.getData(), "profile", { audience: "supporter", answers }, NOW)]);
+  const { visit, after, fight, say } = supporterToday;
+
+  it("has the head and the foot of everybody's Today, without the tools", async () => {
+    await plan({});
+    await render(<TodayScreen />);
+    expect(screen.getByText(/^Friday, January.8$/)).toBeTruthy();
+    expect(screen.getByText(supporterToday.line.lesson)).toBeTruthy();
+    expect(screen.getByText(say.title)).toBeTruthy();
+    expect(screen.getByText(words.links.settings)).toBeTruthy();
+    expect(screen.queryByText(words.links.tools)).toBeNull();
+    // Nothing says there will be a fight.
+    expect(screen.queryByText(fight.title)).toBeNull();
+  });
+
+  it("leads with the visit on its day, and then asks how it went", async () => {
+    await plan({ "visit:when": "2027-01-08", "visit:part": "midday", "visit:together": "Lunch" });
+    const noon = await render(<TodayScreen />);
+    expect(screen.getByText(visit.title)).toBeTruthy();
+    expect(screen.getByText("Lunch")).toBeTruthy();
+    // It has begun, and it may be going badly.
+    expect(screen.getByText(fight.title)).toBeTruthy();
+    await noon.unmount();
+
+    jest.setSystemTime(new Date("2027-01-08T20:30:00"));
+    await render(<TodayScreen />);
+    expect(screen.queryByText("Lunch")).toBeNull();
+    expect(screen.getByText(fight.title)).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: after.skip }));
+    expect(screen.queryByText(after.title)).toBeNull();
+    // Pressed by mistake: it is all there again.
+    await fireEvent.press(screen.getByRole("button", { name: words.undo }));
+    expect(screen.getByText(after.title)).toBeTruthy();
+  });
+
+  it("hides what they planned from other people's eyes, if they like", async () => {
+    await plan({ "visit:when": "2027-01-08", "visit:together": "Lunch" });
+    await store.commit([patchMain(store.getData(), "settings", { discreet: true }, NOW)]);
+    await render(<TodayScreen />);
+    expect(screen.getByText(visit.title)).toBeTruthy();
+    expect(screen.queryByText("Lunch")).toBeNull();
+  });
 });

@@ -1,0 +1,29 @@
+import { opensNext } from ".";
+
+const FAMILY = { days: [1, 2, 3, 4, 5], from: 10, to: 22 };
+/** What a line with these hours says at this moment in New York, given as UTC. */
+const next = (utc: string) => {
+  const at = opensNext(FAMILY, Date.parse(utc));
+  return at === null ? "open" : new Date(at).toISOString();
+};
+
+test("on a Sunday evening the line opens on Monday at ten, New York time", () => {
+  // 8:35 pm on January 10 in New York.
+  expect(next("2027-01-11T01:35:00Z")).toBe("2027-01-11T15:00:00.000Z");
+});
+
+test("it is open from ten in the morning until ten at night", () => {
+  expect(next("2027-01-11T14:59:00Z")).toBe("2027-01-11T15:00:00.000Z");
+  expect(next("2027-01-11T15:00:00Z")).toBe("open");
+  expect(next("2027-01-12T02:59:00Z")).toBe("open");
+  expect(next("2027-01-12T03:00:00Z")).toBe("2027-01-12T15:00:00.000Z");
+  // Friday night waits for Monday.
+  expect(next("2027-01-16T04:00:00Z")).toBe("2027-01-18T15:00:00.000Z");
+});
+
+test("summer time moves it by an hour, on the days the clocks change too", () => {
+  expect(next("2027-07-06T13:30:00Z")).toBe("2027-07-06T14:00:00.000Z");
+  // The clocks go forward on March 14, 2027 and back on November 7.
+  expect(next("2027-03-13T12:00:00Z")).toBe("2027-03-15T14:00:00.000Z");
+  expect(next("2027-11-06T12:00:00Z")).toBe("2027-11-08T15:00:00.000Z");
+});

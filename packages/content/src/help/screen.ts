@@ -17,7 +17,8 @@ export const helpScreen = {
   usOnly: "US numbers. Not in the US?",
   /** What is behind each row, so the right one is quick to spot. */
   rows: {
-    talk: "Day or night, and words to send to family",
+    talk: "Day or night, and a message to send",
+    cleared: "Who to talk to, words to send, and legal help",
     home: "Fire, falls, smoke alarms and poison",
     housing: "Eviction, rent, or a letter from the city",
     person: "Therapists, support groups and more",
@@ -26,10 +27,36 @@ export const helpScreen = {
   },
   /** The same, for someone who is here for another person. */
   supporterRows: {
-    cantWait: "Fire, a blocked door, and who to call for advice",
+    cantWait: "Who to call, and what happens then",
+    far: "The number to have before you need it",
     talk: "A helpline for families, and 988",
     animals: "More than they can look after",
   },
+  /** On the card about danger, for someone who may not be in the same town. */
+  notThere: {
+    text: "Not there with them? 911 rings where you are. Call the police in their town.",
+    save: "Save their number now",
+    call: (number: string) => `Call ${number}`,
+  },
+  /** The numbers they keep for it. Nothing is looked up for them. */
+  town: {
+    title: "Numbers for their town",
+    police: "Police where they live",
+    fire: "Fire department where they live",
+    fireNote: "The everyday number, for advice.",
+    placeholder: "518-555-0100",
+    short: "That looks short. Use the full number, with its area code. 911 won’t reach their town.",
+    save: "Save the numbers",
+    saved: "Saved. The police number is on the first page of Help too.",
+    change: "Change the numbers",
+  },
+  /** Beside a line that has hours. */
+  closed: (when: string) => `Closed now. Opens ${when}.`,
+  /** "Monday at 10 am". `local`: the hours beside it are in New York time, and this isn't. */
+  opens: (day: string, hour: string, local: boolean) =>
+    `${day} at ${hour}${local ? ", your time" : ""}`,
+  today: "today",
+  tomorrow: "tomorrow",
   copy: "Copy",
   copyThis: (what: string) => `Copy ${what}`,
   copied: "Copied",

@@ -5,13 +5,11 @@ import { Button, Screen, Section, Sections, T } from "@/components";
 import { space } from "@/theme";
 import { SHOWING } from "./messages";
 import { Better } from "./quote";
-import { useUnsent } from "./unsent";
 
 /** Whether to show Clearing to the person they care about, and how. */
 export function ShowingScreen() {
   const router = useRouter();
   const { when, say, phone, no } = words;
-  useUnsent();
   return (
     <Screen title={words.title} back>
       <Sections>

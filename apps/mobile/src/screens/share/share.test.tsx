@@ -1,4 +1,4 @@
-import { share, SHARE_TEMPLATES } from "@clearing/content/share";
+import { CLEARED_MESSAGES, share, SHARE_TEMPLATES } from "@clearing/content/share";
 import { OFFERS, supporterSay, visitWords } from "@clearing/content/supporter";
 import { DEFAULT_PROFILE, MAIN, profileOf } from "@clearing/core";
 import type { Audience } from "@clearing/core";
@@ -28,11 +28,11 @@ const profile = (audience: Audience) => ({
   value: { ...DEFAULT_PROFILE, createdAt: 1, updatedAt: 1, audience },
 });
 /** The screens under the open one stay in the tree, so take the last. */
-const press = async (name: string) =>
+const press = async (name: string | RegExp) =>
   fireEvent.press((await screen.findAllByRole("button", { name })).at(-1)!);
 const box = () => screen.getByLabelText(share.edit.field);
 
-it("sends exactly what is in the box, keeps changes while Share is open, and leaves when done", async () => {
+it("sends exactly what is in the box, keeps changes until they are sent, and leaves when done", async () => {
   const send = jest
     .spyOn(Share, "share")
     .mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
@@ -63,12 +63,26 @@ it("shows a supporter what to say, and the updates to nobody but the person them
   expect(screen.queryByText(share.title)).toBeNull();
 });
 
+it("has words for someone whose home was cleared, which nobody finds in the list", async () => {
+  await open("me");
+  expect(screen.queryByText(/cleared out/)).toBeNull();
+  await testRouter.push("/share?say=cleared");
+  await screen.findByLabelText(share.edit.field);
+  expect(box().props.value).toBe(CLEARED_MESSAGES.cleared);
+});
+
 it("keeps the page for a visit however they leave it, with the words for the offer on it", async () => {
   await open("supporter");
   await testRouter.push("/share/visit");
-  const { ask, say } = visitWords;
-  const [, , alarms] = OFFERS;
-  await fireEvent.changeText(await screen.findByLabelText(ask.together.label), "Cards");
+  const { ask, say, after } = visitWords;
+  const alarms = OFFERS.find((offer) => offer.value === "alarms");
+  // A day can be picked, and taken off again.
+  const tomorrow = await screen.findByRole("radio", { name: ask.days.tomorrow });
+  await fireEvent.press(tomorrow);
+  expect(screen.getByText(ask.part)).toBeTruthy();
+  await fireEvent.press(tomorrow);
+  expect(screen.queryByText(ask.part)).toBeNull();
+  await fireEvent.changeText(screen.getByLabelText(ask.together.label), "Cards");
   await fireEvent.press(screen.getByRole("radio", { name: alarms!.label }));
   await testRouter.back();
   expect(profileOf(store.getData()).answers).toMatchObject({
@@ -80,4 +94,11 @@ it("keeps the page for a visit however they leave it, with the words for the off
   expect(await screen.findByText("Cards")).toBeTruthy();
   expect(screen.getByText(`“${alarms!.say}”`)).toBeTruthy();
   expect(screen.getByText(say.offer)).toBeTruthy();
+
+  // It has been: one line for next time, and the plan is over.
+  await press(new RegExp(`${after.detail}$`));
+  await fireEvent.changeText(await screen.findByLabelText(after.field), "Leave the garage");
+  await press(after.save);
+  expect(await screen.findByText("Leave the garage")).toBeTruthy();
+  expect(screen.queryByText("Cards")).toBeNull();
 });

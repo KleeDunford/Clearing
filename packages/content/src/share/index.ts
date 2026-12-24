@@ -20,17 +20,13 @@ export const share = {
   edit: {
     title: "Write it your way",
     field: "Your message",
-    help: "What you see in this box is all that gets sent.",
-    /** In a browser that can't send. */
-    helpCopy: "Change anything you like, then copy it.",
+    help: "What you see here is all that gets sent.",
     send: "Choose who gets it",
     copy: "Copy the message",
     copied: "Copied. You can paste it into any message.",
     empty: "Write a few words first.",
-    /** Under the box, once. */
+    /** Under the box, once. True because the words are let go as soon as they are sent or copied. */
     notKept: "You send it yourself. Clearing doesn’t keep a copy.",
-    /** Browsers without a share menu: copying is the way out. */
-    noShareMenu: "Copy it, then paste it where you like. Clearing doesn’t keep a copy.",
     failed: "The share menu didn’t open. You can copy the message instead.",
     copyFailed: "That didn’t copy. Press and hold the message to select it.",
   },
@@ -48,6 +44,11 @@ export interface ShareTemplate {
 }
 
 export const SHARE_TEMPLATES: Record<ShareId, ShareTemplate> = {
+  /** Also in Help, first thing under "I need someone to talk to". */
+  badNight: {
+    title: "I’m having a bad night",
+    message: () => "Rough night. Could you call me tomorrow?",
+  },
   lookBack: {
     title: "I did my look-back",
     message: (day) =>
@@ -76,11 +77,22 @@ export const SHARE_TEMPLATES: Record<ShareId, ShareTemplate> = {
   notNow: {
     title: "I’d rather not talk about it now",
     message: () =>
-      "I’d rather not talk about the house right now. It isn’t about you. I’ll bring it up when I’m ready, and I’d still love to see you.",
+      "I’d rather not talk about the house right now. I’ll bring it up when I’m ready, and I’d still love to see you.",
   },
   handsOff: {
     title: "Please don’t touch my things",
     message: () =>
       "Please don’t move or throw out any of my things, even to help. When that happens I stop feeling safe, and letting go gets harder. Here is what does help: ask me before you touch anything, keep me company while I sort, and help me carry out what I’ve chosen to let go.",
   },
+};
+
+/**
+ * For someone whose home was cleared without them. They are on that page of Help, and not in the
+ * list. Neither says it's all right, or asks for an answer.
+ */
+export const CLEARED_MESSAGES = {
+  cleared:
+    "My things were cleared out without me, and it hurts. Please don’t touch anything else. If any of it is still around, keep it for me and tell me where it is. I’ll talk about the rest when I’m ready.",
+  clearedFriend:
+    "Someone cleared out my home without asking me, and I’m having a hard time with it. Could you call me, or come by? You don’t have to fix anything.",
 };

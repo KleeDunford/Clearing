@@ -47,6 +47,15 @@ test("puts what happened first and says which day it was", () => {
   expect(ideas).toHaveLength(SHARE_IDS.length);
 });
 
+test("after a hard day, asking for a call comes before any news", () => {
+  const d = data({ reflections: [[YESTERDAY]], sorts: [TODAY] });
+  expect(shareIdeas(d, TODAY)[0]?.id).toBe("lookBack");
+  d.reflections[YESTERDAY]!.dayRating = 2;
+  expect(shareIdeas(d, TODAY)[0]).toEqual({ id: "badNight", day: "today", happened: false });
+  d.reflections[YESTERDAY]!.dayRating = 4;
+  expect(shareIdeas(d, TODAY)[0]?.id).toBe("lookBack");
+});
+
 test("something that came in is offered exactly like something left behind", () => {
   const left = data({ pauses: [{ journalDate: TODAY, outcome: "left" }] });
   const took = data({ pauses: [{ journalDate: TODAY, outcome: "took" }] });

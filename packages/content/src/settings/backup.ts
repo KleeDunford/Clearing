@@ -1,4 +1,5 @@
 /** Words for Settings > Backup. Files first: they need no account and no connection. */
+
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const backup = {

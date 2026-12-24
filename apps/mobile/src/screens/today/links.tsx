@@ -13,15 +13,15 @@ const LINKS = [
   { label: words.links.settings, icon: "settings", route: "/settings" },
 ] as const satisfies { label: string; icon: IconName; route: string }[];
 
-/** The foot of the page: everything else there is. */
-export function Links() {
+/** The foot of the page: everything else there is. `tools` is for the person's own practice. */
+export function Links({ tools = true }: { tools?: boolean }) {
   const router = useRouter();
   const { color } = useTheme();
   // Side by side while the words fit on a line, one under the other when they don't.
   const across = useRoom().width >= 300;
   return (
     <View style={[styles.links, across && styles.across, { borderTopColor: color.line }]}>
-      {LINKS.map(({ label, icon, route }) => (
+      {LINKS.filter((link) => tools || link.route !== "/tools").map(({ label, icon, route }) => (
         <Tap
           key={label}
           onPress={() => router.push(route)}

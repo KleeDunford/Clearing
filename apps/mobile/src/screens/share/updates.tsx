@@ -4,7 +4,6 @@ import { useRouter } from "expo-router";
 import { Line, Lines, Screen } from "@/components";
 import { useData, useToday } from "@/data";
 import { OWN } from "./messages";
-import { useUnsent } from "./unsent";
 
 /** For the person themselves: what they might want to tell someone. True things come first. */
 export function Updates() {
@@ -12,7 +11,6 @@ export function Updates() {
   const ideas = shareIdeas(useData(), useToday());
   const write = (say: string) => router.push({ pathname: "/share", params: { say } });
   const { label, happened, own } = share.pick;
-  useUnsent();
   return (
     <Screen title={share.title} lede={share.lede} back>
       <Lines label={label}>

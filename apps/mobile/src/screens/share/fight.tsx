@@ -1,20 +1,21 @@
 import { fightWords as words, supporterToday } from "@clearing/content/supporter";
 import { lineFor } from "@clearing/core";
-import { someoneForMe } from "@clearing/core/share";
+import { lookedAt, someoneForMe } from "@clearing/core/share";
 import { useRouter } from "expo-router";
+import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import { Columns, Line, Lines, More, Screen, Section, Sections, T } from "@/components";
 import { Spot } from "@/components/art";
-import { useData, useToday } from "@/data";
+import { commit, store, useData, useToday } from "@/data";
 import { Items } from "@/screens/course/blocks/reading";
 import { useHelpPages } from "@/screens/help/pages";
+import { now } from "@/services/clock";
 import { gap, space } from "@/theme";
 import { MessageRows } from "./phrasebook";
-import { useUnsent } from "./unsent";
 
 /**
  * The evening after it went wrong. A line for them, then something short to send, then what to try
- * next time. Nothing is asked and nothing is kept.
+ * next time. Nothing is asked. That it was opened is kept, so that Today has it at hand for a week.
  */
 export function FightScreen() {
   const router = useRouter();
@@ -23,7 +24,10 @@ export function FightScreen() {
   const talk = useHelpPages().list.find((line) => line.id === "talk");
   const name = someoneForMe(data);
   const { send, nextTime, mend, you } = words;
-  useUnsent();
+  useEffect(() => {
+    const changes = lookedAt(store.getData(), "fight", now());
+    if (changes.length) void commit(changes);
+  }, []);
   return (
     <Screen title={words.title} back wide>
       <View style={styles.forYou}>

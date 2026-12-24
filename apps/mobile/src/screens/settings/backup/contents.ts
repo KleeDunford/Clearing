@@ -1,5 +1,6 @@
 import type { backup } from "@clearing/content/settings";
 import { importChanges, importInto, parseBackup, PORTABLE, settingsOf } from "@clearing/core";
+import { hasVisitWords } from "@clearing/core/share";
 import type { Backup, BackupProblem, BackupStart, CollectionName, Data, Ms } from "@clearing/core";
 import { Platform } from "react-native";
 
@@ -37,6 +38,7 @@ export function contentsOf({ records, settings }: Backup): Has {
       .reduce((sum, name) => sum + (records[name]?.length ?? 0), 0);
   return {
     hopes: !!records.profile?.some((p) => p.why || p.values.length || p.roadmap.length),
+    visitPage: !!records.profile?.some(hasVisitWords),
     lookBacks: count("lookBacks"),
     practice: count("practice"),
     maybeBoxes: count("maybeBoxes"),
