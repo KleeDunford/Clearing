@@ -4,7 +4,7 @@
  * smaller than a page. Shared by <Mark> and by tooling/icons.mjs, which makes the app's icons.
  * Only types are imported, so plain Node can read it.
  */
-import type { Drawing } from "./drawings";
+import type { Drawing } from "./drawing";
 
 /** On a page. */
 export const mark: Drawing = {

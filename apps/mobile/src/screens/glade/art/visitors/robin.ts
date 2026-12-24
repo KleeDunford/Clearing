@@ -11,7 +11,6 @@ export const robin: Drawing = {
   talk: bend([84, 104], [-0.4, -1], -12, 44, [-2, -3]),
   shadow: [106, 44],
   sway: { pivot: [104, 96], degrees: -4 },
-  portrait: [18, 34, 100],
   draw(p) {
     p.ink("107,157 103,167 97,181", 2.2, "legs");
     p.ink("124,157 123,168 120,181", 2.2, "legs");

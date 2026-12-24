@@ -16,7 +16,6 @@ export const traveler: Drawing = {
   talk: (x, y) => (x > 66 ? turn(x, y) : [x, y]),
   shadow: [98, 44],
   sway: { pivot: [84, 60], degrees: 8, slow: true },
-  portrait: [46, 6, 96],
   draw(p) {
     // Mid-step: one boot flat, the other heel lifting.
     for (const [leg, boot, strength] of [

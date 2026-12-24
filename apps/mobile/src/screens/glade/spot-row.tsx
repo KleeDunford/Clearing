@@ -2,10 +2,11 @@ import { thingWords } from "@clearing/content/glade";
 import type { GladeView, ThingId } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { Tap } from "@/components";
+import { Sketch } from "@/components/art";
 import { radius, useTheme } from "@/theme";
 import { isThing, Thing } from "./art/characters";
+import { openSpot } from "./art/things/drawings";
 import { capital } from "./parts/thing-list";
-import { Bit } from "./picture/bits";
 
 /**
  * The five spots in a row, larger than they are in the picture and easier to touch. An open one is
@@ -22,8 +23,7 @@ export function SpotRow({
   return (
     <View style={styles.row}>
       {spots.map((id, i) => {
-        if (!id)
-          return <Bit key={i} name="openSpotOnPaper" size={56} phase={isDark ? "night" : "day"} />;
+        if (!id) return <Sketch key={i} drawing={openSpot} size={56} />;
         return isThing(id) ? (
           <Tap
             key={i}

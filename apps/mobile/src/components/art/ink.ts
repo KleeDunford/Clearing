@@ -149,29 +149,67 @@ function soften(points: Point[]): Point[] {
 
 /** A loose patch of colour inside the path. `spread` is how far its edge strays. */
 export function brush(d: string, spread: number, seed = 1): string {
-  const patches: Point[][] = [];
-  for (const { points, openStart } of strokes(d)) {
-    if (openStart) patches.push([]);
-    patches[patches.length - 1]!.push(...points);
-  }
-  return patches
+  return patches(d)
     .map((sharp, p) => {
       const points = soften(sharp);
       const edge = points.reduce((sum, p, i) => sum + (i ? between(points[i - 1]!, p) : 0), 0);
       // A big patch is laid with a bigger brush, so its edge wanders slowly instead of rippling.
       const reach = Math.max(9, edge / 14);
+      // Over the last stretch it wanders back to where it began, so that no step shows there.
+      const astray = (s: number, on: number) => {
+        const home = Math.max(0, 1 - (edge - s) / (edge * 0.2));
+        return noise(s / reach, on) * (1 - home) + noise(0, on) * home;
+      };
       let s = 0;
       return text(
         points.map(([x, y], i) => {
           s += i ? between(points[i - 1]!, [x, y]) : 0;
-          return [
-            x + noise(s / reach, seed + p) * spread,
-            y + noise(s / reach, seed + p + 50) * spread,
-          ];
+          return [x + astray(s, seed + p) * spread, y + astray(s, seed + p + 50) * spread];
         }),
       );
     })
     .join("");
+}
+
+/** Everything the pen draws before it lifts, as one shape each time. */
+function patches(d: string): Point[][] {
+  const out: Point[][] = [];
+  for (const { points, openStart } of strokes(d)) {
+    if (openStart) out.push([]);
+    out[out.length - 1]!.push(...points);
+  }
+  return out;
+}
+
+/** Filled right up to its edge, for something as small as an eye. */
+export const blot = (d: string): string => patches(d).map(text).join("");
+
+/**
+ * Short hairs along a path, each a flick of the pen: this long, leaning this many degrees off the
+ * line to its left, about this far apart. For fur, feathers and spines.
+ */
+export function hairs(d: string, length: number, lean = 30, gap = 5, seed = 1): string {
+  let out = "";
+  strokes(d).forEach(({ points }, run) => {
+    let gone = 0;
+    let next = gap * 0.4;
+    for (let i = 1; i < points.length; i++) {
+      const [x, y] = points[i]!;
+      const [px, py] = points[i - 1]!;
+      gone += between([x, y], [px, py]);
+      if (gone < next) continue;
+      const chance = noise(gone * 1.7 + run * 31, seed);
+      next += gap * (1 + chance * 0.45);
+      const along = Math.atan2(y - py, x - px) - ((lean + chance * 14) * Math.PI) / 180;
+      const far = length * (1 + noise(gone * 2.3 + run * 13, seed + 3) * 0.4);
+      const bow = far * 0.1;
+      const at = (part: number, aside: number) =>
+        `${(x + Math.cos(along) * far * part - Math.sin(along) * aside).toFixed(1)} ` +
+        (y + Math.sin(along) * far * part + Math.cos(along) * aside).toFixed(1);
+      out += `M${at(0, 0)}R${at(0.55, -bow)} ${at(1, 0)}`;
+    }
+  });
+  return out;
 }
 
 /** An oval, or part of one, in degrees clockwise from the right. */

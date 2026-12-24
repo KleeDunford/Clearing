@@ -2,8 +2,12 @@ import { render, screen } from "@testing-library/react-native";
 import { Text } from "react-native";
 import type { SpotName } from "@clearing/content";
 import { packets } from "@/screens/glade/art/packets";
+import { partDrawings } from "@/screens/glade/art/parts";
+import { lanternLit, openSpot, thingDrawings } from "@/screens/glade/art/things/drawings";
+import { portraits } from "@/screens/glade/art/visitors/portraits";
+import type { Drawing } from "./drawing";
 import { drawings, SHEET } from "./drawings";
-import { brush, mirror, pen } from "./ink";
+import { blot, brush, hairs, mirror, pen } from "./ink";
 import { mark, markSmall, markTiny } from "./mark-shapes";
 import { Mark, Paper, Plate, Spot, Weather } from "./index";
 import { weather } from "./weather";
@@ -25,32 +29,58 @@ describe("ink", () => {
     }
   });
 
+  it("comes back to where a wash began, so that no step shows there", () => {
+    const edge = numbers(brush("M20 20R60 10 100 20 110 60 100 100 60 110 20 100 10 60 20 20Z", 4));
+    const [x, y] = edge;
+    const [lastX, lastY] = edge.slice(-2);
+    expect(Math.hypot(lastX! - x!, lastY! - y!)).toBeLessThan(2.5);
+  });
+
+  it("lays hairs along a line, the same ones every time", () => {
+    const coat = hairs("M10 60R60 50 110 60", 6);
+    expect(coat).toBe(hairs("M10 60R60 50 110 60", 6));
+    expect(coat.match(/M/g)!.length).toBeGreaterThan(12);
+  });
+
   it("mirrors across the sheet, and back again", () => {
     expect(mirror("M10 20L30 40R50 60 70 80")).toBe("M110 20L90 40R70 60 50 80");
     expect(mirror(mirror("M10 20L30 40Z"))).toBe("M10 20L30 40Z");
   });
 });
 
-const everything = Object.entries({
+const named = (kind: string, drawings: Record<string, Drawing>) =>
+  Object.fromEntries(Object.entries(drawings).map(([name, one]) => [`${kind} ${name}`, one]));
+
+/** Those with a place of their own may use more colours than a margin drawing. */
+const larger = {
+  ...named("portrait of the", portraits),
+  ...named("thing", { ...thingDrawings, lanternLit, openSpot }),
+  ...named("part", partDrawings),
+};
+const margin = {
   ...drawings,
-  ...Object.fromEntries(Object.entries(weather).map(([day, one]) => [`weather ${day}`, one])),
-  ...Object.fromEntries(Object.entries(packets).map(([kind, one]) => [`packet of ${kind}`, one])),
+  ...named("weather", weather),
+  ...named("packet of", packets),
   mark,
   markSmall,
   markTiny,
-});
+};
 
-describe.each(everything)("the %s drawing", (_, { wash, line, fine }) => {
+describe.each(Object.entries({ ...margin, ...larger }))("the %s drawing", (name, drawing) => {
   it("fits on its sheet", () => {
-    for (const d of [pen(line, 2), pen(fine, 1.4), ...wash.map(([, path]) => brush(path, 4))]) {
+    const { wash, line, fine, close = "", dark = "", light = "" } = drawing;
+    const inked = [pen(line, 2), pen(fine, 1.4), pen(close, 1), blot(dark), blot(light)];
+    for (const d of [...inked, ...wash.map(([, path]) => brush(path, 4))].filter(Boolean)) {
       expect(d).not.toMatch(/NaN|Infinity/);
       expect(Math.min(...numbers(d))).toBeGreaterThan(-1);
       expect(Math.max(...numbers(d))).toBeLessThan(SHEET + 1);
     }
   });
 
-  it("uses one or two colours, as the house rules say", () => {
-    expect([1, 2]).toContain(new Set(wash.map(([tone]) => tone)).size);
+  it("keeps to a few colours: one or two for a margin drawing", () => {
+    const colours = new Set(drawing.wash.map(([tone]) => tone)).size;
+    expect(colours).toBeGreaterThan(0);
+    expect(colours).toBeLessThanOrEqual(name in larger ? 6 : 2);
   });
 });
 

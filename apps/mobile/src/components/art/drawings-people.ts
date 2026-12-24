@@ -1,12 +1,22 @@
 /** Other people, words on paper, and being safe. House rules: drawings.ts. */
 import type { SpotName } from "@clearing/content";
-import type { Drawing } from "./drawings";
+import type { Drawing } from "./drawing";
 import { mirror, oval } from "./ink";
 
 const chair =
   "M14 30L27 25L33 64L20 69ZM20 69L33 64L55 67L43 73ZM43 73L43 79L20 75L20 69M55 67L55 72L43 79" +
   "M20 75L17 106M43 79L44 107M54 73L55 100";
 const chairFine = "M18 41L29 37M20 53L31 48M33 77L33 98M20 90L43 93";
+
+/** The slots the smoke goes in by, all the way round. */
+const vents = [10, 32, 54, 76, 98, 120, 145, 170, 195, 222, 250, 278, 305, 335]
+  .map((degrees) => {
+    const a = (degrees * Math.PI) / 180;
+    const at = (far: number) =>
+      `${(60 + 41 * far * Math.cos(a)).toFixed(1)} ${(60 + 23 * far * Math.sin(a)).toFixed(1)}`;
+    return `M${at(0.8)}L${at(0.93)}`;
+  })
+  .join("");
 
 export const people = {
   chairs: {
@@ -35,17 +45,17 @@ export const people = {
   },
   alarm: {
     wash: [
-      ["stone", "M60 36L98 33R96 47 86 54 72 60 58 61 44 60R60 52 60 36Z"],
-      ["honey", oval(60, 53, 5, 3.5)],
+      [
+        "stone",
+        "M62 30R82 28 96 36 100 46 101 62 92 74 76 82 58 84 40 81 26 74 50 70 68 58 72 44 62 30Z",
+      ],
+      ["rust", oval(80, 64, 4, 3), 1],
     ],
     line:
-      "M8 22L112 20M24 33R24 27 40 25 60 24 80 25 96 27 96 33R94 39 78 42 60 43 42 42 26 39 24 33" +
-      "M29 40R32 52 44 59 60 61 76 59 88 52 91 40",
-    fine:
-      oval(60, 53, 5, 3.5) +
-      "M38 47L46 50M36 51L43 55M82 47L74 50M84 51L77 55" +
-      "M18 48R12 56 14 66M10 46R3 57 6 70M102 48R108 56 106 66M110 46R117 57 114 70" +
-      "M52 106R44 98 54 92 48 82 54 74M68 108R76 100 65 93 72 84 66 76",
+      "M4 22L116 20M19 60L19 44R24 32 42 26 60 25 80 26 96 32 101 44L101 60" +
+      oval(60, 60, 41, 23) +
+      "M11 48R3 58 3 74 10 86M109 47R117 57 117 73 110 85",
+    fine: oval(60, 60, 30, 16) + oval(80, 64, 2.8, 2) + oval(54, 63, 8, 4.2) + vents,
   },
   hall: {
     wash: [
@@ -64,7 +74,7 @@ export const people = {
       ["leaf", "M50 62R66 64 80 72 88 82 91 109L30 109R52 96 50 62Z"],
       [
         "clay",
-        "M56 12R66 18 67 32 63 46L48 50R58 34 56 12ZM118 34L118 62R108 66 98 66L94 50R106 44 118 34Z",
+        "M56 12R66 18 67 32 63 46L48 50R58 34 56 12ZM116 35L116 61R107 65 98 66L94 50R105 44 116 35Z",
       ],
     ],
     line:

@@ -36,7 +36,7 @@ export type SpotName =
   | "door"
   /** A clear way through the home. */
   | "hall"
-  /** What has to work and what gets hot: alarms, stove, heaters. */
+  /** What has to work: the smoke alarm, and what gets hot. */
   | "alarm"
   /** A home for what stays. */
   | "shelf"
@@ -44,6 +44,8 @@ export type SpotName =
   | "drawer"
   /** Furniture. */
   | "table"
+  /** Being safe at home, at night as well: a small light down by the floor. */
+  | "nightLight"
 
   /* The three piles: always the three together */
   | "keep"
@@ -67,6 +69,10 @@ export type SpotName =
   | "photo"
   /** It still has some use in it. */
   | "thread"
+  /** Something they are waiting on before they decide. */
+  | "priceTag"
+  /** What was let go, tied up and waiting by the door to leave. */
+  | "bundle"
 
   /* Time */
   /** This evening. */
@@ -75,8 +81,10 @@ export type SpotName =
   | "calendar"
 
   /* Writing */
-  /** Writing it down: the look-back and the notebook. */
+  /** Writing it down: the look-back. */
   | "notebook"
+  /** Their notebook: everything they have written, kept in one place. */
+  | "closedNotebook"
   /** Their own words: a rule, a thought that helped. */
   | "page"
 
@@ -89,6 +97,10 @@ export type SpotName =
   | "letter"
   /** Low, or worn out, and not alone with it. */
   | "shoulder"
+  /** How a visit went, afterwards. */
+  | "twoCups"
+  /** Somebody else cleared their home. */
+  | "chairByWindow"
   /** This phone, and the reminders on it. */
   | "phone"
 
@@ -99,12 +111,22 @@ export type SpotName =
   | "path"
   /** A small start, or starting again. */
   | "seedling"
+  /** Keeping it going: what the small start becomes. */
+  | "tree"
+  /** The practice trip: going somewhere, and coming home with an empty bag. */
+  | "emptyBag"
   /** A rest. Being good to yourself. */
   | "cup"
   /** The spring in the clearing, which fills when they look back. */
   | "spring"
   /** Seeds for the clearing. */
-  | "seeds";
+  | "seeds"
+  /** Seeds scattered for the small birds. */
+  | "birds"
+  /** A meal set out for a visitor. */
+  | "meal"
+  /** A path opened to another part of the clearing. */
+  | "gate";
 
 /** The tools a card can open. */
 export type ToolRoute =

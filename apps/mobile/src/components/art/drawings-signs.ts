@@ -4,7 +4,7 @@
  * what flies on, and what waits in a box.
  */
 import type { SpotName } from "@clearing/content";
-import type { Drawing } from "./drawings";
+import type { Drawing } from "./drawing";
 
 const card = "M14 23L103 18L112 98L6 103ZM103 18L117 90L112 98";
 const shadow = "M12 109L62 107M96 105L118 102";
