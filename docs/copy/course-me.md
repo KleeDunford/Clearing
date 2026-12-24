@@ -42,7 +42,7 @@ Button: **Continue**
 
 On a quiet day it takes one tap. Leave out groceries and other things that get used up.
 
-What you write stays on this device, unless you back it up or share it.
+What you write stays on this device, unless you save a copy or share it.
 
 Button: **Continue**
 
@@ -897,7 +897,7 @@ By what they said last time: **Last time you weren’t sure about it. And today?
 - [ ] Clear  
   → Good. That’s the most important one.
 - [ ] I can get through, but it’s tight  
-  → Pick the narrowest spot. Making that one wider is a good first job. Your safety list has it as worth a look.
+  → Pick the narrowest spot. Making that one wider is a good first job. It’s on your safety list, with small steps.
 - [ ] Blocked somewhere  
   → Thank you for saying so. That spot comes first, and it’s on your safety list now, with first steps. Moving things to one side is enough. Help says who to call if you can’t do it alone.
 - [ ] I’d rather not say  
@@ -974,15 +974,23 @@ Button: **Continue**
 
 *Try it · me-8-c8 · rests on F15*
 
-*Left out when the safety list is filled in:*
+*Left out when the safety list is filled in or safetyOpen:*
 
 Go through your safety list. It takes a few minutes, and “I’m not sure” is one of the answers.
 
 *Only when the safety list is filled in:*
 
-You’ve been through your safety list. Open it to see what comes first.
+*Left out when safetyOpen:*
 
-Then do one small thing: move whatever is nearest to the stove, or the first thing you’d trip on in the dark. Ask first about anything that isn’t yours.
+You’ve been through your safety list, and nothing on it needs fixing right now.
+
+*Only when safetyOpen:*
+
+(What Patterns says. The words are in Patterns.)
+
+*Left out when safetyOpen:*
+
+One small thing is enough for today: move whatever is nearest to the stove, or the first thing you’d trip on in the dark. Ask first about anything that isn’t yours.
 
 Second button: **Open your safety list** (opens `/safety`)
 
@@ -1211,7 +1219,7 @@ Button: **Continue**
 
 *Idea · me-10-c7 · rests on F3*
 
-As your evenings settle into a habit, Clearing will offer to remind you less. One day you may notice you haven’t opened it in weeks, and the table is still clear. That’s what it’s for.
+As your evenings settle into a habit, you may need Clearing less often. One day you may notice you haven’t opened it in weeks, and the table is still clear. That’s what it’s for.
 
 Everything will still be here if you want it again.
 

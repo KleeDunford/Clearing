@@ -29,7 +29,7 @@ The words are in `packages/content/src/onramp`. This page is made from them by `
         - **text:** You can keep anything, skip anything and stop at any time. Nobody will tell you to throw something away.
       - **3:**
         - **title:** Your notes stay with you
-        - **text:** They’re kept on this phone or computer. They go nowhere unless you back them up or share them yourself.
+        - **text:** They’re kept on this phone or computer. They go nowhere unless you save a copy or share them yourself.
     - **button:** Continue
   - **supporter:**
     - **title:** How this can help

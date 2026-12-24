@@ -367,6 +367,11 @@ The words are in `packages/content/src/help`. This page is made from them by `pn
             - **label:** Chat online
             - **href:** https://www.childhelphotline.org/
         - **source:** https://www.childhelphotline.org/
+- **hurt:**
+  - **title:** If someone was hurt or frightened
+  - **intro:** If someone is hurt, or could be hurt now, call 911 first.
+  - **then:**
+    - If you’re being hit, threatened or frightened at home, it isn’t about the house. You can call and ask, also when you aren’t sure.
 - **outside uS:**
   - **title:** Outside the United States
   - **intro:** The numbers in Help work in the US. If you’re in danger somewhere else, call your local emergency number.
@@ -434,7 +439,7 @@ The words are in `packages/content/src/help`. This page is made from them by `pn
   - **saved:** Saved. The police number is on the first page of Help too.
   - **change:** Change the numbers
 - **closed:** Closed now. Opens {when}.
-- **opens:** {day} at {hour}{, your time}
+- **opens:** {day/today} at {hour}{, your time}
 - **someone:**
   - **title:** Someone you know
   - **call:**

@@ -13,6 +13,8 @@ The words are in `packages/content/src/history`. This page is made from them by 
     - **came:** A library book
 - **came in:** In
 - **went out:** Out
+- **ordered:** Ordered
+- **ordered before:** ordered earlier
 - **more:** and more
 - **quiet:** Nothing came in or went out.
 - **quiet day:** A quiet day
@@ -21,22 +23,33 @@ The words are in `packages/content/src/history`. This page is made from them by 
   - {first} to {last}
   - {last/first} quiet days
 - **sorted:** You sorted{for {a minute/{minutes} minutes}}{: “{area}”}
+- **started:**
+  - You started on “{area}”.
+  - You started on a small area.
 - **left there:**
   - You wanted something, and left it there.
   - You wanted some things, and left them there.
   - “{name}”
   - You left {[...named, "something else"]/named} there.
-- **arrived:** What you ordered came: {names}.
 - **note:**
   - You wrote down a memory
   - You decided to wait with “{item}”.
   - You decided to wait.
+  - You went on a practice trip.
+  - You decided about “{item}”.
+  - You decided about one thing.
   - You looked into a Maybe box
+  - You made a Maybe box
   - You did your monthly check.
   - {“{room}”/A room} works better than before.
+  - You looked at how well you can use {“{room}”/a room}.
+  - A step for {“{room}”/a room}: “{step}”
   - A step for your safety: “{step}”
   - You put this right: {thing}.
+  - You started on the letter about your home.
   - For the letter: “{do}”
+  - It was the day of your court date.
+  - It was the day of the inspection.
   - {from}.
 - **open:**
   - **unfinished:** You started this one. Continue?
@@ -56,6 +69,7 @@ The words are in `packages/content/src/history`. This page is made from them by 
   - **one:** Take out: {line}
   - **done:** Done
   - **taken:** Taken out.
+  - **waits:** Taken out, and back under What’s waiting.
   - **put back:** Put it back
   - **back:** It’s back.
 - **remove:**

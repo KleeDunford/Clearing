@@ -7,7 +7,7 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
 - **no:**
   - **label:** No, nothing
 - **yes:**
-  - **label:** Yes, I used something
+  - **label:** Yes, I did
 
 ## Next labels
 
@@ -83,8 +83,8 @@ The words are in `packages/content/src/maybe`. This page is made from them by `p
   - **date label:** When do you want to be asked again?
   - **save:** Save
   - **missing:** Pick whichever is closest.
-  - **not now:** Not today, ask me tomorrow
-  - **put off:** That’s fine. It will come up again tomorrow.
+  - **not today:** Not today
+  - **put off:** That’s fine. It will be here tomorrow.
 - **plan:**
   - **title:** On its way out
   - **help:** It’s easier to take it out soon.

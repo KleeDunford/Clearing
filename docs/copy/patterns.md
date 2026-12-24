@@ -60,7 +60,7 @@ The words are in `packages/content/src/patterns`. This page is made from them by
   - “Felt” is the hardest moment.
   - It counts the days in the last three months when you picked a feeling. It doesn’t say that one led to the other.
 - **action:**
-  - Sort one small area
+  - Sort a small area
   - Try a smaller area
   - Make a rule for {weekday}s
   - Make a rule for {place}
@@ -115,9 +115,10 @@ The words are in `packages/content/src/patterns`. This page is made from them by
   - Make it shorter
   - Keep it as it is
   - Your look-back is shorter now. You can bring the rest back in Settings any time.
-  - Does this one feel settled?
-  - {The way is clear now, from what you’ve said./From what you’ve written down, “{settled}” is becoming a habit.} The next of the five is “{next}.”
-  - It feels settled
+  - Does your home feel safe to you now?
+  - Is “{settled}” a habit now?
+  - {From what you’ve said, nothing pressing is wrong there now./From what you’ve written down, it’s becoming one.} The next of your five habits is “{next}”.
+  - Yes
   - Not yet
   - Next: {next}. Everything else stays open to you.
   - You may not need Clearing every day

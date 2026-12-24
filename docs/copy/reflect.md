@@ -13,9 +13,13 @@ The words are in `packages/content/src/reflect`. This page is made from them by 
   - **example:** Such as a call about the letter
   - **else:** Anything else?
   - **tomorrow:** Tomorrow
+  - **visit:** {Court date/Inspection} on {day}
   - **more:**
     - How was the day?
     - How was yesterday?
+- **letter:**
+  - **short:** It’s one page while your letter is open. You can change that in Settings.
+  - **usual:** Your letter is settled, so these are the usual questions. You can change that in Settings.
 - **family:**
   - **title:** Look back on {when}
   - **day:** How was the day?
@@ -48,6 +52,7 @@ The words are in `packages/content/src/reflect`. This page is made from them by 
     - **add:** I left something there
     - **left:** You left it there
     - **waiting:** Still waiting
+  - **ordered:** Ordered
   - **arrived:**
     - **add:** {what}: it came {when}
     - **came:** It came {when}

@@ -2,52 +2,16 @@
 
 The words are in `packages/content/src/sort`. This page is made from them by `pnpm copy`, so change them there.
 
+## Last day line
+
+- {They/It} can go back until {day}.
+- Tomorrow is the last day.
+- Today is the last day.
+- The last day was {day}.
+
 ## Leaves how
 
 - **leaves how:** {way}, {when}
-
-## Leaving words
-
-- **listed:** Maybe box
-- **line:**
-  - Are they gone?
-  - Is it gone?
-- **going out:**
-  - {Today/Tomorrow} is the last day
-  - {until} to return {name}
-  - Send them back, or take them to the store.
-  - Send it back, or take it to the store.
-  - Going out today: {name}
-  - {until}.
-- **ask:** {Are/Is} {name} gone?
-- **answers:**
-  - They’re gone
-  - It’s gone
-  - Not today
-  - Pick another day
-  - I’ll keep them
-  - I’ll keep it
-- **which day:**
-  - **title:** Which day?
-  - **today:** Today
-  - **yesterday:** Yesterday
-  - **other:** Another day
-  - **save:** Save
-- **another day:**
-  - **title:** Pick another day
-  - **tomorrow:** Tomorrow
-  - **week:** In a week
-  - **own:** Pick a day
-  - **save:** Save
-- **said:**
-  - **gone:**
-    - Written down.
-    - Written down for {day}.
-  - **not today:** That’s fine. It will be here tomorrow.
-  - **moved:** Moved to {day}.
-  - **keep:**
-    - They stay.
-    - It stays.
 
 ## Way phrase
 
@@ -69,15 +33,88 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
 - from {name}
 - the things {spot}
 
+## Leaving words
+
+- **listed:** Maybe box
+- **line:**
+  - Are they gone?
+  - Is it gone?
+  - {line}, the last day
+  - {line}{.} {last}
+- **going out:**
+  - The last day to return {name} was {day}
+  - {Today/Tomorrow} is the last day to return {name}
+  - Send them back, or take them to the store.
+  - Send it back, or take it to the store.
+  - Going out today: {name}
+- **ask:** {Are/Is} {name} gone?
+- **answers:**
+  - They’re gone
+  - It’s gone
+  - Not today
+  - Pick another day
+  - I’ll keep them
+  - I’ll keep it
+  - Another way
+- **which day:**
+  - **title:** Which day?
+  - **today:** Today
+  - **yesterday:** Yesterday
+  - **other:** Another day
+  - **save:** Save
+- **another day:**
+  - **title:** Pick another day
+  - **tomorrow:** Tomorrow
+  - **week:** In a week
+  - **last day:** The last day, {day}
+  - **own:** Pick a day
+  - **save:** Save
+- **other way:**
+  - **title:** Another way
+  - **keep:** Keep it
+  - **save:** Save
+  - **missing:** Pick a way first.
+- **last day:**
+  - **add:** Add the last day it can go back
+  - **change:** Change the last day
+  - **title:** The last day it can go back
+  - **save:** Save
+  - **remove:** Remove the day
+  - **missing:** Pick a day first.
+- **after last day:** That’s after the last day {they/it} can go back.
+- **said:**
+  - **gone:**
+    - for {day}
+    - {name}: written down{on}.
+    - Written down{on}.
+  - **not today:**
+    - they
+    - it
+    - That’s fine. {thing/they} will be here tomorrow
+    - Today is the last day {they} can go back.
+    - That’s fine. {last}
+    - {here}. {last}
+    - {here}, the last day {they} can go back.
+    - {here}.
+  - **moved:**
+    - , the last day {they/it} can go back
+    - {{name}:/Moved to} {day}{last}.
+  - **keep:**
+    - They
+    - It
+    - {thing} {stay/stays}.
+  - **other way:**
+    - {plan}.
+    - {name}: {line}
+
 ## From where
 
 - **from where:** from {where}
 
 ## The thing
 
-- “{words}”
-- your
-- the {pointing}
+- “{typed}”
+- the {bare}
 
 ## Category labels
 
@@ -418,3 +455,8 @@ The words are in `packages/content/src/sort`. This page is made from them by `pn
 - {way}.
 - It makes room for {name}.
 - It makes room for something you took home.
+- yesterday
+- long
+- Some stores still take them, or they can go another way.
+- Some stores still take it, or it can go another way.
+- $1your

@@ -665,11 +665,13 @@ Button: **Continue**
 
 *How to · supporter-4-c4 · rests on F15, F18*
 
-Sharing the home is harder than visiting it. Agree on one place that stays clear for both of you: the bed, the table, or the way to the door.
-
-Agree on one box or chair for what lands there again. Then you can move it there yourself and say so, and nobody has to ask each time.
-
 Your own shelf, desk and side of the bed are yours to decide about.
+
+Agree on one place that stays clear for both of you: the bed, the table, or the way to the door. And on one box or chair for what lands there again. Then you can move it there yourself, and nobody has to ask each time.
+
+**What we agreed** (a few words)  
+It stays on your page, week after week.  
+Shown in the empty box: Such as the window end of the table stays clear
 
 Button: **Continue**
 

@@ -122,7 +122,7 @@ The words are in `packages/content/src/rooms`. This page is made from them by `p
     - **name:** Another room
     - **purposes:**
       - Walk in and use it
-      - Give a guest a place to sleep
+      - Find what I need in there
       - Have a place to do something I love
     - **steps:**
       - Clear the doorway, so the door opens all the way.

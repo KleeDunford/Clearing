@@ -17,6 +17,7 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **title:** Where does the feeling live?
   - **body:** Hold it for a moment and notice what you feel. That feeling came from you, and from what has happened to you. It’s yours, wherever this ends up.
   - **keep:** The feeling is yours, wherever this ends up.
+  - **answers:** emotional
 - **let-it-comfort-you:**
   - **title:** Let it comfort you
   - **body:** If it helps you feel better, that’s reason enough. Keep it where you’d reach for it on a hard evening: by the bed, or on the arm of your chair.
@@ -36,10 +37,12 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **title:** What do you need right now?
   - **body:** Some pulls are about the thing. Others are about being tired, or lonely, or the kind of day it’s been, and those needs are real. Which is this one, and what would help?
   - **keep:** What you need right now is real, and it may not be this.
+  - **answers:** emotional
 - **love-it-and-let-go:**
   - **title:** You can love it and let it go
   - **body:** Letting it go doesn’t mean it never mattered. You can thank it, mean it, and still hand it over. People say goodbye to old cars and old houses that way.
   - **keep:** Letting it go doesn’t mean it never mattered.
+  - **answers:** emotional
   - **leans:** letGo
 - **finding-was-the-good-part:**
   - **title:** Finding it was the good part
@@ -59,6 +62,7 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **title:** What if you miss it?
   - **body:** You might, for a while. Think of something you once chose to give away. How long did the missing last, and what helped?
   - **keep:** You might miss it for a while. That’s allowed.
+  - **answers:** emotional
 - **one-for-all:**
   - **title:** One can stand for all of them
   - **body:** This is for when there are several. Say it’s your mother’s pans: pick the one you can still see in her hand, and cook with it. It can remember for all of them.
@@ -67,14 +71,17 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **title:** Write the story down
   - **body:** Who was there, and what was the day like? One sentence is enough. Then the story is safe, whether this stays or goes.
   - **keep:** Once it’s written down, the story is safe, whether the thing stays or goes.
+  - **answers:** memory
 - **someone-comes-to-mind:**
   - **title:** Someone comes to mind
   - **body:** Maybe it was your mother’s, or like one she had. For a second she’s right here. You can keep that part, whatever happens to the thing.
   - **keep:** Who it reminds you of stays with you, whatever happens to the thing.
+  - **answers:** memory
 - **afraid-to-forget:**
   - **title:** Are you afraid you’ll forget?
   - **body:** Say the memory out loud now, as if you’re telling a friend. Listen to how much of it you have. It’s in you, and it has been all along.
   - **keep:** It’s in you, and it has been all along.
+  - **answers:** memory
 - **place-of-honor:**
   - **title:** Where would you see it?
   - **body:** If it matters this much, it can have a better place than a box. A shelf by your chair, a frame, a hook you pass each morning. Is there a place like that at home?
@@ -89,6 +96,7 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **title:** What would they say?
   - **body:** Picture the person this brings back, sitting across from you. What would they tell you to do with it? You don’t have to agree with them.
   - **keep:** You can picture what they’d say, and you don’t have to agree.
+  - **answers:** memory
 - **someone-who-remembers:**
   - **title:** Does someone else remember?
   - **body:** A sister, a grandchild or an old friend may know the same story. One of them might love to have this. You could ask first, and decide after.
@@ -103,18 +111,22 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **title:** It reminds you of someone
   - **body:** Maybe your mother had one like it, or a friend, and for a second they were right here. That’s the part you can hold on to. This one was never theirs, and what you remember of them is already with you.
   - **keep:** What you remember of them is already with you.
+  - **answers:** memory
 - **remember-without-storing:**
   - **title:** You can remember without storing
   - **body:** When a family clears a house, things drift to whoever finds it hard to say no. You can ask for the one piece that matters to you. You belong to the family with or without the china.
   - **keep:** You belong to the family with or without the china.
+  - **answers:** memory
 - **if-nobody-was-watching:**
   - **title:** What if nobody was watching?
   - **body:** Other people may have opinions about this, so send them all out of the room for a minute. Yes is allowed, and so is no. Which would you choose?
   - **keep:** Yes is allowed, and so is no.
+  - **answers:** control
 - **this-time-its-you:**
   - **title:** This time it’s up to you
   - **body:** Maybe someone once threw your things out without asking. It makes sense to hold on tighter after that. Today it’s your hands and your pace, so what do you want to happen to this one?
   - **keep:** Today it’s your hands and your pace.
+  - **answers:** control
 - **keep-on-purpose:**
   - **title:** Keep it on purpose
   - **body:** Some things stay because we chose them, and some because we never did. If you want this one, say it out loud: “I’m keeping this.” Then choose where it lives.
@@ -124,6 +136,7 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **title:** You choose how it goes
   - **body:** You can pick who gets it and which day, wash it first, wrap it up, write a note to go with it. Nobody has to take it from you. You can be the one who gives it.
   - **keep:** Nobody has to take it from you. You can be the one who gives it.
+  - **answers:** control
   - **leans:** letGo
 - **not-now:**
   - **title:** “Not now” is a real answer
@@ -153,6 +166,7 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **title:** Where would it get used?
   - **body:** Say it’s a good lamp. At the back of a closet, it isn’t lighting anything. The least wasteful place for it is next to somebody’s chair.
   - **keep:** The least wasteful place for it is where it gets used.
+  - **answers:** responsibility
   - **leans:** letGo
 - **use-it-this-week:**
   - **title:** Could you use it this week?
@@ -173,20 +187,24 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **title:** It’s perfectly good, and it can be someone else’s
   - **body:** There’s nothing wrong with it. That tells you about the thing, not about whether you need it. The world is full of good things that live in other people’s houses.
   - **keep:** It can be perfectly good, and someone else’s.
+  - **answers:** responsibility
   - **leans:** letGo
 - **you-dont-have-to-save-it:**
   - **title:** You don’t have to save it
   - **body:** If you leave it, someone who needs one may find it today. Or they may not, and that isn’t on you. You didn’t put it there.
   - **keep:** It isn’t on you to save it.
+  - **answers:** responsibility
   - **where:** there
 - **free-sends-a-bill:**
   - **title:** Free things still take up room
   - **body:** There’s no price on it. What it’ll ask for is a shelf, a wash, and one more decision on some other day. Would you pay that for it?
   - **keep:** Free things still take up room.
+  - **answers:** deal
 - **at-full-price:**
   - **title:** What if it were full price?
   - **body:** A sale tag tells you how much you’d save. It doesn’t tell you that you needed one. If this were full price today, would you have stopped to look?
   - **keep:** A sale tag can’t tell you that you need it.
+  - **answers:** deal
 - **the-gift-is-given:**
   - **title:** The gift part is finished
   - **body:** If someone gave you this, they thought of you, and you thanked them. That was the gift, and nobody can take it back. What’s left is a thing, and you can decide about it like any other.
@@ -200,6 +218,7 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **title:** A good enough home is enough
   - **body:** Wanting it to go to the right person is decent of you. But looking for the perfect home can take years, and it waits here all that time. The nearest thrift store could have it on a shelf this week.
   - **keep:** A good enough home is enough.
+  - **answers:** responsibility
   - **leans:** letGo
 - **has-one-day-come:**
   - **title:** Has “one day” come yet?
@@ -221,6 +240,7 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **title:** When would you use it?
   - **body:** If no day comes to mind, it can stay in the store until one does. A store keeps things as well as a closet, and there you don’t have to look after them.
   - **keep:** It can stay in the store until you need it.
+  - **answers:** responsibility
   - **fits:**
     - notSoon
 - **your-busiest-week:**
@@ -250,10 +270,12 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **title:** What does the deal save you?
   - **body:** On something you need, a low price saves you money. On anything else, you’re still paying for it. Which is it this time?
   - **keep:** A low price saves you money on the things you need.
+  - **answers:** deal
 - **same-floor:**
   - **title:** Free takes up the same floor
   - **body:** A free chair needs as much floor as one you paid for. Where would this one stand, and what stands there now?
   - **keep:** A free chair needs as much floor as one you paid for.
+  - **answers:** deal
 - **good-eye:**
   - **title:** You have a good eye
   - **body:** You spot things other people walk past, and you’ll spot the next one too. Of all the good things you’ve found, would this be the one you’d pick?
@@ -268,6 +290,7 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **title:** There will be another sale
   - **body:** A clock on the page is there to make you choose tonight. Stores have sales all year. Would you get this on a day without one?
   - **keep:** There will be another sale.
+  - **answers:** deal
   - **where:** online
 - **the-box-at-the-door:**
   - **title:** Picture the box at your door
@@ -283,14 +306,17 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **title:** When would you fix it?
   - **body:** Think of the day: what else is on it, and how long would this take? If a day comes to mind, write it down now. If none does, that tells you something too.
   - **keep:** If no day comes to mind, that’s an answer too.
+  - **answers:** repair
 - **do-you-have-the-part:**
   - **title:** Do you have the part?
   - **body:** A repair takes the part, the right tool and a clear place to work. Which of those do you have today? What would it take to get the rest?
   - **keep:** You can fix it when you have the part and a clear place to work.
+  - **answers:** repair
 - **how-many-are-waiting:**
   - **title:** How many are waiting already?
   - **body:** Count the things at home that you meant to fix. When did you last finish one? This one would wait its turn behind the others.
   - **keep:** You don’t have to fix them all.
+  - **answers:** repair
 - **the-one-to-fix-first:**
   - **title:** Would you fix this one first?
   - **body:** If it’s the one you’d enjoy most, keep it. Put it where you work, with the part beside it, and let it be next.
@@ -305,16 +331,19 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **title:** Could it still go back?
   - **body:** Look for the date on the receipt, in the email or on the box. Many stores take things back for a few weeks, and some for longer. If it can go, pick the day now.
   - **keep:** Sending it back is allowed.
+  - **answers:** paid
   - **leans:** letGo
 - **it-was-a-try:**
   - **title:** It was a try
   - **body:** Some things look right in the store and turn out different at home. That happens to everyone who buys things. You can call it a try, and a try can end.
   - **keep:** It was a try, and a try can end.
+  - **answers:** paid
   - **leans:** letGo
 - **would-you-buy-it-again:**
   - **title:** Would you buy it again?
   - **body:** Say you saw it in a store today, for half of what you paid. If you’d get it again, it’s worth its place here. If not, that tells you something too.
   - **keep:** What it cost is behind you.
+  - **answers:** paid
 - **what-the-money-was-for:**
   - **title:** Use it, if you still like it
   - **body:** Take the tags off and put it where you’ll reach for it. Wear it this week, or cook with it tonight. That’s what the money was for.
@@ -328,10 +357,12 @@ The words are in `packages/content/src/reframes`. This page is made from them by
   - **title:** Give it a box with their name on it
   - **body:** Put what’s theirs together in one place. Then it’s easy to find when they come for it, and you don’t have to wonder about it each time you walk by.
   - **keep:** It can wait in a box with their name on it.
+  - **answers:** notMine
 - **a-day-to-come-for-it:**
   - **title:** Pick a day together
   - **body:** Other people’s things can stay for years, because nobody likes to bring it up. You could: “I have your chair here. Can you come for it by the end of the month?”
   - **keep:** You can ask them to come for it.
+  - **answers:** notMine
 - **if-you-cant-ask:**
   - **title:** What if you can’t ask them?
   - **body:** They may have died, or you may have lost touch. Think of who else would know: a sister, a friend, a neighbor. One of them may want it, or say it’s all right to let it go.
@@ -413,7 +444,7 @@ The words are in `packages/content/src/reframes`. This page is made from them by
     - **maybe:**
       - **label:** Put it in a Maybe box
     - **not now:**
-      - **label:** Not now
+      - **label:** Not today
   - **not mine:**
     - **help:** Ask first about anything that isn’t yours.
     - **choices:**
@@ -422,7 +453,7 @@ The words are in `packages/content/src/reframes`. This page is made from them by
       - **let go:**
         - **label:** Give it back, on a day I pick
       - **not now:**
-        - **label:** Not now
+        - **label:** Not today
   - **missing:** Pick one first.
   - **item label:** What is it?
   - **item placeholder:** Such as the blue dress
@@ -503,12 +534,6 @@ The words are in `packages/content/src/reframes`. This page is made from them by
 
 ## Pieces used inside the lines above
 
-- emotional
-- control
-- responsibility
-- repair
-- paid
-- notMine
 - free-sends-a-bill
 - this-pull-has-a-top
 - {days} {day/days}

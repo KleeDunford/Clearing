@@ -2,11 +2,22 @@
 
 The words are in `packages/content/src/supporter`. This page is made from them by `pnpm copy`, so change them there.
 
+## Ask again
+
+- **exits:**
+  - **visiting:** Everything else stays where it is. Can we clear this door, so you can get out in a fire?
+  - **together:** Everything else stays where it is. Can we clear this door, so we can both get out in a fire?
+- **stove:** They stay yours. Can they go on the table for tonight?
+- **alarms:**
+  - **visiting:** Nothing has to move. Can I press the button on one, so we know it would wake you?
+  - **together:** Nothing has to move. Can we press the button on one, so we know it would wake us?
+
 ## Offers
 
 - **1:**
   - **label:** Clear the stove together
   - **say:** Can we move the papers off the stove? You tell me where they go.
+  - **if no:** They stay yours. Can they go on the table for tonight?
 - **2:**
   - **label:** Clear the way to the door
   - **say:**
@@ -98,12 +109,12 @@ The words are in `packages/content/src/supporter`. This page is made from them b
   - **person late:** You wrote down “{name}”. Tomorrow could be a good day to call.
   - **hurt:**
     - **title:** If someone was hurt or frightened
-    - **detail:** Help, day or night
+    - **detail:** Who to call, day or night
 
 ## Home items
 
 - **exits:**
-  - **name:** Ways out
+  - **name:** The way out
   - **look:** Do two doors or windows open all the way, with clear floor in front of them?
   - **ask:** Can we make sure this door opens all the way? You tell me where these go.
   - **you:**
@@ -111,13 +122,13 @@ The words are in `packages/content/src/supporter`. This page is made from them b
     - Clear the floor in front of it, as wide as the door.
     - Then do the same for a second way out.
   - **no:**
-    - **visiting:** Ask for one door. “Everything else stays where it is. Can we clear this one, so you can get out in a fire?”
-    - **together:** Ask for one door. “Everything else stays where it is. Can we clear this one, so we can both get out in a fire?”
+    - **visiting:** Ask for one door. “Everything else stays where it is. Can we clear this door, so you can get out in a fire?”
+    - **together:** Ask for one door. “Everything else stays where it is. Can we clear this door, so we can both get out in a fire?”
   - **call:**
     - **visiting:** If it’s too much for the two of you, call their fire department’s everyday number, not 911. Ask if someone can look at the ways out with you both.
     - **together:** If it’s too much for the two of you, call your fire department’s everyday number, not 911. Ask if someone can look at the ways out with you both.
 - **heaters:**
-  - **name:** Heaters
+  - **name:** The heaters
   - **look:** Is there 3 feet of clear space around everything that gives off heat? That’s about one big step.
   - **also:** Look at space heaters, radiators, fireplaces, wood stoves, the furnace and the water heater. Medical oxygen needs 5 feet.
   - **ask:** Can we move these back from the heater? They stay yours.
@@ -130,7 +141,7 @@ The words are in `packages/content/src/supporter`. This page is made from them b
     - **visiting:** If that leaves them cold, call 211 and ask about help with heating.
     - **together:** If that leaves you cold, call 211 and ask about help with heating.
 - **stove:**
-  - **name:** Stove
+  - **name:** The stove
   - **look:** Is anything that could burn on the stove, in the oven, or within 3 feet? Does the stove work?
   - **ask:** Can we move the papers off the stove? You tell me where they go.
   - **you:**
@@ -144,7 +155,7 @@ The words are in `packages/content/src/supporter`. This page is made from them b
     - **visiting:** If you smell gas, get everyone out right away. Don’t touch light switches or use a phone inside. Call 911 once you’re well away. If the stove is broken, call a repair person, or their landlord if they rent.
     - **together:** If you smell gas, get everyone out right away. Don’t touch light switches or use a phone inside. Call 911 once you’re well away. If the stove is broken, call a repair person, or your landlord if you rent.
 - **alarms:**
-  - **name:** Smoke alarms
+  - **name:** The smoke alarms
   - **look:**
     - **visiting:** Is there a smoke alarm on every floor and near where they sleep? Does it beep when you press the test button?
     - **together:** Is there a smoke alarm on every floor and near where each of you sleeps? Does it beep when you press the test button?
@@ -160,7 +171,7 @@ The words are in `packages/content/src/supporter`. This page is made from them b
     - **visiting:** Some fire departments put up smoke alarms for free. Call the one in their town, on its everyday number, and ask.
     - **together:** Some fire departments put up smoke alarms for free. Call the one in your town, on its everyday number, and ask.
 - **paths:**
-  - **name:** Paths
+  - **name:** The path to the door
   - **look:**
     - **visiting:** Can they walk from the bed to the bathroom and the front door without stepping over things? Think of it in the dark.
     - **together:** Can you both walk from the bed to the bathroom and the front door without stepping over things? Think of it in the dark.
@@ -174,7 +185,7 @@ The words are in `packages/content/src/supporter`. This page is made from them b
   - **no:** Ask for one path and nothing more. “Everything else stays where it is. Can we clear the way to the bathroom, for the dark?”
   - **call:** If a pile is tall or leans over the path, don’t move it by yourself. If they’ve fallen lately, ask them to tell their doctor.
 - **stairs:**
-  - **name:** Stairs
+  - **name:** The stairs
   - **look:** Are the stairs clear, with a rail to hold and a light that works?
   - **ask:** I worry about you on the stairs. Where would you like these to live?
   - **you:**
@@ -183,7 +194,7 @@ The words are in `packages/content/src/supporter`. This page is made from them b
     - Change a bulb they can’t reach from the floor.
   - **call:** A loose rail, a loose step or torn carpet needs fixing. You could offer to find someone.
 - **outlets:**
-  - **name:** Outlets and cords
+  - **name:** The outlets and cords
   - **look:** Is any cord or outlet warm, cracked, sparking, under a rug or under a pile?
   - **ask:** Can I move these off the cord? They stay yours.
   - **you:**
@@ -265,7 +276,9 @@ The words are in `packages/content/src/supporter`. This page is made from them b
 
 ## Showing words
 
-- **title:** Showing them Clearing
+- **title:** Something to show them
+- **row:** One short page, for their eyes
+- **lede:** Nobody else can get Clearing yet. What you can show them is one short page about why letting go can be hard. Nothing you wrote is on it.
 - **when:**
   - **title:** Is it a good moment?
   - **body:**
@@ -274,22 +287,47 @@ The words are in `packages/content/src/supporter`. This page is made from them b
 - **say:**
   - **title:** What to say
   - **instead:** You need this.
-  - **say:** I found an app for people who find it hard to let things go. You do all the deciding. Want the name?
-- **find:** They can’t get Clearing for themselves yet. This page will say where to find it once they can.
-- **message:** I came across an app called Clearing. It’s for anyone who finds it hard to let things go. You decide everything, and nobody else can see what you write, me included. No need to answer. I wanted you to have the name.
-- **send:** Send it as a message
+  - **say:** I found one page about why letting go can be hard. Want to read it?
+- **open:** Open the page for them
 - **phone:**
-  - **title:** On their phone, not yours
+  - **title:** While they read
   - **body:**
-    - Your own notes are in here, so keep this phone in your pocket. On theirs, they choose “For me” at the start.
-    - Clearing doesn’t connect you. Neither of you can see the other’s app.
+    - Your own notes are in here, so stay beside them, and close the page yourself.
 - **no:**
   - **title:** If they say no
   - **body:** That’s their answer, so leave it there. What you’re learning helps either way.
+- **page:**
+  - **title:** Why letting go can be hard
+  - **body:**
+    - Some people decide about an old magazine in a second. For others each one is a hard decision, and letting go of it hurts.
+    - The reasons to keep things are good ones. A thing can hold a memory. Somebody could still use it. Or it’s part of who you are.
+    - Deciding is tiring, too. A person can be worn out by it and still care very much.
+  - **key:** Your things are yours. You’re the one who decides what stays and what goes.
+  - **end:** Nothing has to be decided today, and you don’t have to talk about it.
+- **app:**
+  - **title:** Showing them Clearing
+  - **row:** Whether to, and how
+  - **say:**
+    - **title:** What to say
+    - **instead:** You need this.
+    - **say:** I found an app for people who find it hard to let things go. You do all the deciding. Want the name?
+  - **find:** They can get Clearing at {address}.
+  - **message:** I came across an app called Clearing. It’s for anyone who finds it hard to let things go. You decide everything, and nobody else can see what you write, me included. No need to answer. I wanted you to have the name: {address}
+  - **send:** Send it as a message
+  - **phone:**
+    - **title:** On their phone, not yours
+    - **body:**
+      - Your own notes are in here, so keep this phone in your pocket. On theirs, they choose “For me” at the start.
+      - Clearing doesn’t connect you. Neither of you can see the other’s app.
 
 ## Throwing words
 
-- **title:** I’m about to throw something out
+- **title:**
+  - **visiting:** I’m about to throw something out
+  - **together:** Before a bag goes out
+- **row:**
+  - **visiting:** Whose is it, and what else this hour could be
+  - **together:** One question first
 - **whose:**
   - **question:** Whose is it?
   - **answers:**
@@ -300,14 +338,16 @@ The words are in `packages/content/src/supporter`. This page is made from them b
       - **together:**
         - **label:** Ours
         - **reply:** Then it takes both of you. Leave it where they’ll see it, and ask when they’re back.
-    - Theirs
-    - I’m not sure
-- **look:**
-  - **title:** Would they look for it?
-  - **body:** If they might, put it back where it was. If they find it gone, you’ll be talking about trust, and no longer about the thing.
-  - **over:** You could ask
-  - **ask:** Is it OK if I take this one out, or would you like it to stay?
-  - **spoiled:** Food that has gone bad, or something that’s leaking, can go. Tell them what it was, today.
+    - **3:**
+      - **label:** Theirs
+      - **reply:** Then it’s theirs to decide about. Put it back where it was, and ask. If they find it gone, you’ll be talking about trust, and no longer about the thing.
+      - **ask:** Is it OK if I take this one out, or would you like it to stay?
+    - **4:**
+      - **label:** I’m not sure
+      - **reply:** Then put it back where it was, and ask whose it is.
+      - **ask:** Whose is this? I’d like to take it out, if that’s OK.
+- **over:** You could ask
+- **spoiled:** Food that has gone bad, or something that’s leaking, can go. Tell them what it was, today.
 - **hour:**
   - **title:** What this hour could be instead
   - **own:** Something that is yours: one drawer, one shelf, one bag.
@@ -342,12 +382,12 @@ The words are in `packages/content/src/supporter`. This page is made from them b
   - **for me:** Something for me
   - **glad:** What I’m glad to do
   - **cant:** What I can’t do
+  - **agreed:** What we agreed
 - **say:**
   - **title:** A line or two to say
   - **hello:**
     - **visiting:** It’s good to see you. How’s your week been?
     - **together:** Hi. How was your day?
-  - **no:** OK. The offer’s still there if you ever want it.
   - **voices:** Let’s leave it for today. I’m going for a walk.
   - **when you walk in:**
     - **visiting:** When you walk in
@@ -357,11 +397,13 @@ The words are in `packages/content/src/supporter`. This page is made from them b
   - **if voices:** If voices go up
   - **put down:** Instead of {what}
 - **change:** Change my page
+- **anew:** Start a new page
 - **make:**
   - **visiting:** Plan the next visit
   - **together:** Plan this week
 - **ask:**
   - **lede:** Skip anything you like.
+  - **again:** This is what you had. Change anything you like.
   - **when:** When are you going?
   - **days:**
     - **today:** Today
@@ -396,6 +438,9 @@ The words are in `packages/content/src/supporter`. This page is made from them b
     - **placeholder:**
       - **visiting:** Such as lend money, store boxes
       - **together:** Such as pay for more shelves, give up my desk
+  - **agreed:**
+    - **label:** What we agreed
+    - **placeholder:** Such as the window end of the table stays clear
   - **done:** Save
   - **browser:** If you don’t open Clearing for a week or so, this browser may clear your page. “Keep a copy”, in Settings, saves it.
 - **part:**
@@ -418,7 +463,6 @@ The words are in `packages/content/src/supporter`. This page is made from them b
   - **skip:** Nothing to add
   - **not yet:**
     - **visiting:** It didn’t happen. Pick another day
-    - **together:** Keep the same page for another week
   - **saved:** It’s on your page.
   - **earlier:**
     - **visiting:** From earlier visits
@@ -448,6 +492,7 @@ The words are in `packages/content/src/supporter`. This page is made from them b
     - **visiting:** When are you going, and what would you like to do together?
     - **together:** One thing to do together, one thing you won’t do, and something for you.
   - **start:** Make my page
+  - **anew:** Start a new page
   - **open:** Open my page
   - **detail:** Your own page
 - **after:**
@@ -455,9 +500,7 @@ The words are in `packages/content/src/supporter`. This page is made from them b
   - **detail:** One line for next time.
   - **write:** Write it down
   - **skip:** Nothing to add
-  - **skipped:**
-    - **visiting:** That visit is put away.
-    - **together:** That week is put away.
+  - **skipped:** Your next page starts with what you had.
 - **look back:**
   - **title:** How was your day?
   - **detail:** And how were you?
@@ -465,17 +508,14 @@ The words are in `packages/content/src/supporter`. This page is made from them b
 - **fight:**
   - **title:** If it turned into a fight
   - **detail:** For you, and a few words to send
-- **throwing:**
-  - **title:** I’m about to throw something out
-  - **detail:** Whose is it, and what else this hour could be
 - **say:**
   - **title:** What can I say?
   - **detail:** Words for the hard moments
 - **home:**
   - **detail:** What to look at, and what you can do
 - **showing:**
-  - **title:** Showing them Clearing
-  - **detail:** Whether to, and how
+  - **title:** Something to show them
+  - **detail:** One short page, for their eyes
 - **across:**
   - **own:**
     - **visiting:** I’d like this for myself, too
@@ -483,6 +523,17 @@ The words are in `packages/content/src/supporter`. This page is made from them b
   - **helping:**
     - **visiting:** I’m helping someone, too
     - **together:** Someone I live with keeps things too
+  - **due:**
+    - **own:**
+      - **title:** Something of your own is waiting
+      - **detail:** In the part for you
+    - **helping:**
+      - **title:** Your other page has something for today
+      - **detail:** In the part for someone you care about
+- **hiding:**
+  - **ask:** Someone at home may see this screen.
+  - **button:** Hide names on Today
+  - **said:** Names are hidden now. You can change it in Settings.
 - **quiet:**
   - **visit:** Your page
   - **lesson:** Today’s lesson
@@ -740,6 +791,10 @@ The words are in `packages/content/src/supporter`. This page is made from them b
 
 ## Pieces used inside the lines above
 
+- Ask for one door. “{visiting}”
+- Ask for one door. “{together}”
+- Ask them not to cook on it until it’s clear. “{stove}”
+- Agree that nobody cooks on it until it’s clear. “{stove}”
 - calendar
 - cup
 - One thing about the house, and then we’re done with it.

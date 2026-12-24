@@ -59,10 +59,12 @@ The words are in `packages/content/src/today`. This page is made from them by `p
   - Where did “{item}” end up?
   - Where did it end up?
   - There was no empty spot for it.
+  - A small step in “{room}”
+  - A small step in one room
+  - {done} This could be next.
   - The next step in your room
   - A step you chose for “{room}”.
   - A step you chose.
-  - Open the room
   - From your notes
   - Five short questions
   - Start the check
@@ -75,16 +77,16 @@ The words are in `packages/content/src/today`. This page is made from them by `p
 - **so far:**
   - **title:** What you did today
   - **did:**
-    - {item}.
     - Sort a small area: {area}.
     - Sort a small area.
+    - A small step in a room.
   - **next:** Next
 - **letter went:**
   - **skip:** Skip
   - **said:**
     - **passed:** Good. The letter is settled.
     - **back:** Put in the new day when you know it.
-    - **else:** It stays here until it’s settled. There are people who can help with what comes next.
+    - **else:** The letter stays open. Its page has people who can help with what comes next.
     - **skipped:** That’s fine.
 - **pattern:**
   - **fits:** A rule that fits: “{rule}”
@@ -134,6 +136,7 @@ The words are in `packages/content/src/today`. This page is made from them by `p
     - **left again:** It left again
     - **sending back:** I’m sending it back
   - **not here:** It hasn’t come yet
+  - **not today:** Not today
   - **skip:** Don’t ask about this
   - **said:**
     - **has place:** Good to know. A thing with a place is easier to find, and to use.
@@ -141,7 +144,9 @@ The words are in `packages/content/src/today`. This page is made from them by `p
     - **left again:** So it came, and it went.
     - **sending back:** Clearing asks in a week if it’s gone. The day is under What’s waiting, and you can change it there.
     - **not here:** That’s fine. Clearing asks again in a week.
+    - **not today:** That’s fine. It will be here tomorrow.
     - **skipped:** Clearing won’t ask about it again.
+  - **goes back:** {plan} You’ll find it under What’s waiting.
 - **questions:**
   - **setup:**
     - **title:** The first questions
@@ -184,7 +189,7 @@ The words are in `packages/content/src/today`. This page is made from them by `p
   - **settings:** Settings
 - **room:**
   - **body:** One tap. It shows how a room changes over time.
-  - **no:** Not now
+  - **no:** Not today
   - **said:** Saved.
 - **see roadmap:** See your five habits
 - **reminder:**
@@ -201,16 +206,3 @@ The words are in `packages/content/src/today`. This page is made from them by `p
   - Put it first
   - Leave it as it is
   - “{habit}” comes first now.
-
-## Pieces used inside the lines above
-
-- A door that opens all the way
-- A clear path to the door
-- Clear stairs
-- Nothing near the stove that burns
-- Open space around the heat
-- A smoke alarm that works
-- Outlets and cords that are safe
-- Water that runs, and no leaks
-- A bathroom you can use
-- A bed to sleep in

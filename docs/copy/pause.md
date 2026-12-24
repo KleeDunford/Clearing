@@ -131,6 +131,8 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
   - **lede:** Take a minute before it comes home. You can still get it.
   - **more title:** If you have more time
   - **carry on:** Continue the one you started
+  - **another:** Something else: where would it live?
+  - **start another:** Start a new one
 - **to choice:** I’ve decided
 - **to talk:** Think a bit longer
 - **item:**
@@ -366,7 +368,10 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
 - **comes up:** Comes back {date}.
 - **your note:** Your note
 - **you said:** What you said
-- **no spot:** You said there’s no empty spot for it yet.
+- **in the way:**
+  - you’d have to borrow to pay for it
+  - there’s no empty spot for it yet
+  - You said {said , and}.
 - **ask:** Do you still want it?
 - **left:** No, leave it
 - **took:** Yes, get it
@@ -374,12 +379,14 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
   - **left:** No, don’t buy it
   - **took:** Yes, buy it
 - **gone:** It’s gone already
+- **not today:** Not today
 - **longer:** Pick another day
-- **undo:** Change my answer
+- **undo:** Undo
 - **done:**
   - **left:** You gave it time, and it stays where it is.
   - **took:** You gave it time, and you still want it.
   - **gone:** Then there’s nothing left to decide.
+  - **not today:** That’s fine. It will be here tomorrow.
   - **longer:** It comes back {date}.
 - **empty:**
   - **title:** Nothing is waiting
@@ -393,6 +400,7 @@ The words are in `packages/content/src/pause`. This page is made from them by `p
 - Something came with me
 - You said there’s an empty spot for it: {spot}.
 - You said there’s an empty spot for it.
+- You said there’s no empty spot for it yet.
 - You weren’t sure where it would live.
 - You said it would replace something you lost.
 - {d}:{d}

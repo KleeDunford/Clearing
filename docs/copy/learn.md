@@ -68,6 +68,7 @@ The words are in `packages/content/src/learn`. This page is made from them by `p
 - **told:**
   - **guess:** You have one from your last sort. {guess}
   - **places:** In what you’ve written down so far, no place stands out.
+  - **safety:** First on your safety list: {thing}. One small step there is enough for today.
 
 ## Pieces used inside the lines above
 

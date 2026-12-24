@@ -27,7 +27,9 @@ The words are in `packages/content/src/safety`. This page is made from them by `
 - **first:** You can ask for more time.
 - **day:**
   - {from} today
+  - {from} tomorrow, {day}
   - {from} on {day}
+- **show:** Show my list
 - **no day:** No day yet
 - **names:** It names: {about}
 - **step:**
@@ -35,6 +37,7 @@ The words are in `packages/content/src/safety`. This page is made from them by `
   - **all:** All {steps} steps
   - **done:** You’ve done every step for the letter.
 - **steps:**
+  - /share?say=letterCompany
   - Look at the top of the letter for a name.
   - It can be your landlord, a city or county office, or a court.
   - Choose who it’s from
@@ -57,14 +60,15 @@ The words are in `packages/content/src/safety`. This page is made from them by `
   - Write down what the letter names.
   - Often it is a door, a path or the stove. Start with one of them.
   - Write it down
+  - Tell the person you asked.
+  - The {hearing/inspection} is on {day} now.
+  - Write to them
   - Ask someone to go with you.
   - You don’t have to do the talking alone.
   - Write to someone
-  - /share?say=letterCompany
   - Ask someone to be there that day.
   - It’s easier to open the door with someone beside you.
   - Write to someone
-  - /share?say=letterCompany
   - Have your safety list ready to show.
   - It says what is right at home, and since when.
   - See what it says
@@ -80,21 +84,32 @@ The words are in `packages/content/src/safety`. This page is made from them by `
     - If a health condition makes this hard, the law may give you the right to ask for more time. In the US, that can be true even after an eviction has started.
 - **who:** Who can help with a letter
 - **list:** Open my safety list
+- **rooms:**
+  - **next:** Next, in “{room}”: {step}
+  - **start:**
+    - A small step in “{room}” could be next.
+    - A small step in one room could be next.
+  - **open:** Open the room
+  - **open all:** Open Rooms
+- **moved boxes:**
+  - Your Maybe boxes for the day before come up on {day} now.
+  - Your Maybe box{“{names}”} comes up on {day} now.
 - **went:**
-  - **title:**
-    - Your court date was {day}. How did it go?
-    - The inspection was on {day}. How did it go?
+  - **title:** {from} How did it go?
+  - **was:** {Your court date was/The inspection was on} {day}.
+  - **back:**
+    - There’s another day
+    - They’re coming back
   - **options:**
     - It’s settled
     - It passed
-    - There’s another day
-    - They’re coming back
     - Something else
   - **save:** Save
   - **skip:** Skip
   - **said:**
     - **back:** Put in the new day when you know it.
     - **else:** It stays here until it’s settled. There are people who can help with what comes next.
+  - **else on today:** The letter stays open. Its page has people who can help with what comes next.
 - **settled:**
   - **title:**
     - The inspection passed
@@ -121,6 +136,7 @@ The words are in `packages/content/src/safety`. This page is made from them by `
   - Could we talk about that day?
   - Could we talk about how much time I have?
 - **company:**
+  - {My court date/The inspection at my home} is on {day} now, not {told}. Could you still {come/be here} with me? You wouldn’t have to do anything.
   - I have a court date{on {day}}. Could you come with me? You wouldn’t have to do anything.
   - There’s an inspection at my home{on {day}}. Could you be here with me? You wouldn’t have to do anything.
 
@@ -146,12 +162,12 @@ The words are in `packages/content/src/safety`. This page is made from them by `
 - **intro:**
   - **title:** Your safety list
   - **body:** There are ten places to look at. It takes a few minutes. Where something needs fixing, you’ll get one small step at a time, and who to call.
-  - **privacy:** Your answers stay on this device unless you back them up. The phone numbers are for the US.
+  - **privacy:** Your answers stay on this device unless you save a copy. The phone numbers are for the US.
   - **skip:** Skip any question, or stop whenever you like.
   - **button:** Start
 - **items:**
   - **exits:**
-    - **name:** Ways out
+    - **name:** The way out
     - **thing:** the way out
     - **right:** Two ways out open all the way.
     - **question:** Are there two ways out of your home that open all the way?
@@ -165,7 +181,7 @@ The words are in `packages/content/src/safety`. This page is made from them by `
       - Let nothing stand in front of either way out, even for a minute.
     - **call:** Your fire department has a non-emergency number. Ask if someone can look at your ways out with you, most of all if you live upstairs or have one door. In a fire, get out first, then call 911, and don’t go back in.
   - **paths:**
-    - **name:** Paths
+    - **name:** The path to the door
     - **thing:** the path to the door
     - **right:** The paths to the bathroom and the front door are clear.
     - **question:** Can you walk from your bed to the bathroom and the front door without stepping over things?
@@ -178,7 +194,7 @@ The words are in `packages/content/src/safety`. This page is made from them by `
       - Put a night light between your bed and the bathroom.
     - **call:** If a pile is tall or leans over the path, don’t move it by yourself. Ask someone to help you. If you’ve fallen lately, tell your doctor.
   - **heaters:**
-    - **name:** Heaters
+    - **name:** The heaters
     - **thing:** the heaters
     - **right:** Nothing that could burn is near a heater.
     - **question:** Is there anything within 3 feet of a heater that could burn?
@@ -198,7 +214,7 @@ The words are in `packages/content/src/safety`. This page is made from them by `
       - **label:** Call 211 about heating
     - **none:** I don’t have any of these
   - **stove:**
-    - **name:** Stove
+    - **name:** The stove
     - **thing:** the stove
     - **right:** The stove is clear.
     - **question:** Is there anything on or near the stove that could burn?
@@ -215,7 +231,7 @@ The words are in `packages/content/src/safety`. This page is made from them by `
     - **call:** If you smell gas, leave right away. Don’t touch light switches or use your phone inside. Call 911 once you are well away. If the stove is broken, call a repair person, or your landlord if you rent.
     - **none:** I don’t have a stove
   - **alarms:**
-    - **name:** Smoke alarms
+    - **name:** The smoke alarms
     - **thing:** the smoke alarms
     - **right:** The smoke alarms work.
     - **question:** Is there a working smoke alarm on every floor and near where you sleep?
@@ -230,7 +246,7 @@ The words are in `packages/content/src/safety`. This page is made from them by `
       - Test them once a month.
     - **call:** Some fire departments put up smoke alarms for free. Call their non-emergency number and ask.
   - **outlets:**
-    - **name:** Outlets and cords
+    - **name:** The outlets and cords
     - **thing:** the outlets and cords
     - **right:** The outlets and cords are in good shape.
     - **question:** Is any outlet or cord warm, cracked, sparking or covered?
@@ -244,7 +260,7 @@ The words are in `packages/content/src/safety`. This page is made from them by `
       - Stop using any outlet that is warm or sparks.
     - **call:** Have an electrician look at a warm or sparking outlet, or tell your landlord if you rent. If you see smoke or flames, get out and call 911.
   - **stairs:**
-    - **name:** Stairs
+    - **name:** The stairs
     - **thing:** the stairs
     - **right:** The stairs are clear.
     - **question:** Can you go up and down your stairs without stepping over things?
@@ -259,7 +275,7 @@ The words are in `packages/content/src/safety`. This page is made from them by `
     - **call:** Ask someone to fix a loose rail, a loose step or torn carpet. Ask them to change any bulb you can’t reach from the floor.
     - **none:** I don’t have stairs
   - **water:**
-    - **name:** Water and leaks
+    - **name:** The water
     - **thing:** the water
     - **right:** The water runs, and nothing leaks.
     - **question:** Do you have a leak, a damp patch, or no running water?
@@ -272,7 +288,7 @@ The words are in `packages/content/src/safety`. This page is made from them by `
     - **careful:** Stay away from any water that is near outlets, cords or lights.
     - **call:** Call a plumber for a leak or if the water is off, or your landlord if you rent. If water has reached outlets or lights, call an electrician before you go near it. If there’s mold and you have asthma, allergies, lung trouble or a weak immune system, let someone else clean it up.
   - **bathroom:**
-    - **name:** Bathroom
+    - **name:** The bathroom
     - **thing:** the bathroom
     - **right:** The toilet, the sink, and the tub or shower can be used.
     - **question:** Can you use your toilet, your sink, and your tub or shower?
@@ -284,7 +300,7 @@ The words are in `packages/content/src/safety`. This page is made from them by `
       - Put a mat that won’t slip in the tub or shower.
     - **call:** If the toilet doesn’t work, call a plumber today, or your landlord if you rent. If you can’t pay for one, call 211. Until it’s fixed, ask someone nearby if you can use theirs. Ask someone to put up grab bars too.
   - **bed:**
-    - **name:** Bed
+    - **name:** The bed
     - **thing:** the bed
     - **right:** The bed is clear to sleep in.
     - **question:** Can you lie flat in your own bed?
@@ -369,11 +385,11 @@ The words are in `packages/content/src/safety`. This page is made from them by `
   - **start:** Start
   - **go on:** Continue
   - **look:** Take a look
-  - **then:** Then, when you’re ready
+  - **then:** Also to fix
   - **names:**
     - {things} and {last}
     - {all}{all}.
-  - **carry on:** Continue
+  - **carry on:** Answer the questions
   - **fine:** Fine, or not in my home
   - **again:** Go through the questions again
 - **did:**
@@ -407,6 +423,8 @@ The words are in `packages/content/src/safety`. This page is made from them by `
   - **with working:** Show what I’m still working on
   - **empty:** There is nothing to put on it yet. What you’ve looked at will stand here.
   - **open:** Open my safety list
+  - **mostly empty:** Most of it is still empty. The questions take a few minutes.
+  - **answer:** Answer the questions
   - **share:** Choose who gets it
   - **copy:** Copy the list
   - **copied:** Copied. You can paste it into a text or an email.

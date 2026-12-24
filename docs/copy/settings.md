@@ -152,7 +152,7 @@ The words are in `packages/content/src/settings`. This page is made from them by
   - **may clear:** What you write is kept on this device, in your web browser. Some browsers clear it when you haven’t opened Clearing for a week or so. A copy brings your words back.
 - **save:**
   - **heading:** Save a copy
-  - **body:** Everything you’ve written goes into one file. Anyone who opens it can read it.
+  - **body:** Everything you’ve written goes into one file, also what you started and left halfway. Anyone who opens it can read it.
   - **photos:** Your photos aren’t in it. Keep the ones that matter in your phone’s photo album too.
   - **button:** Save a copy
   - **where:**
@@ -202,6 +202,7 @@ The words are in `packages/content/src/settings`. This page is made from them by
     - notebook pages
     - lesson
     - lessons
+    - What you started and left halfway
     - The woods, the way they were
     - Your text size, and how you like Clearing to look
   - **into:**
@@ -253,7 +254,7 @@ The words are in `packages/content/src/settings`. This page is made from them by
     - **supporter:**
       - **items:**
         - Your place in the lessons, your answers, and whether you live together
-        - “Your next visit” or “This week”: when you’re going, what you’ll offer, what you can’t do, something for you, and what you wrote afterwards
+        - “Your next visit” or “This week”: when you’re going, what you’ll offer, what you can’t do, what you agreed, something for you, and what you wrote afterwards
         - The police and fire numbers you saved for their town
         - The day you last opened that page, or “If it turned into a fight”
         - Your look-backs: how the day was, how you were, and a moment to keep
@@ -408,6 +409,7 @@ The words are in `packages/content/src/settings`. This page is made from them by
   - **short:**
     - **title:** Shorter look-back
     - **detail:** One page: what you did, and what’s next tomorrow.
+    - **for letter:** On while your letter is open. One page: what you did, and what’s next tomorrow.
 - **hope:**
   - **title:** What you’d like to do at home
   - **placeholder:** Such as having my sister to stay
