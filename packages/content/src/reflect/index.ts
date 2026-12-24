@@ -2,7 +2,7 @@
  * Words for the evening look-back (`/reflect/[date]`). The lines that change from evening to evening
  * are in `lines.ts`: pick one with `lineInTurn` from core. No day's words are warmer than another's.
  */
-import type { Feeling, FollowOn, Reflection, Route, WayOut } from "@clearing/core";
+import type { Feeling, Reflection, Route, WentOut } from "@clearing/core";
 import { beliefLabels } from "../reframes";
 import { pileWords } from "../sort";
 import { closingLines, thoughtQuestions, thoughtsToRead } from "./lines";
@@ -11,9 +11,8 @@ type When = "today" | "yesterday";
 
 export const reflect = {
   nav: {
-    /** What is there so far is a full look-back. */
+    /** On every step: what is there so far is a full look-back. */
     saveNow: "Save and stop here",
-    save: "Save my day",
     /** Closing it with something written. The X at the top goes back to the page. */
     leave: {
       title: "Stop here for now?",
@@ -36,7 +35,7 @@ export const reflect = {
     /** The way on, when something went out already. */
     nothing: "Nothing came in",
     add: "Add something",
-    what: { label: "What was it?", placeholder: "You can skip this" },
+    what: { label: "What was it?", placeholder: "Such as a lamp" },
     how: "How did it come in?",
     routes: {
       bought: "Bought",
@@ -44,24 +43,31 @@ export const reflect = {
       gift: "Given to me",
       found: "Found",
     } satisfies Record<Route, string>,
-    fromPause: "from your Pause",
-    /** Things that tempted them and stayed where they were. */
+    /** After the name of the thing, on the day's page: "Blue lamp, a gift". */
+    routeSaid: {
+      bought: "bought",
+      free: "free",
+      gift: "a gift",
+      found: "found",
+    } satisfies Record<Route, string>,
+    /** They told the app when it happened, under "Something is tempting me". */
+    fromEarlier: "from earlier",
+    /** Things they wanted and left where they were. */
     left: {
-      label: "Did anything tempt you that you left behind?",
-      said: (n: number) =>
-        n === 0 ? "Not that I noticed" : n === 1 ? "Yes, once" : `Yes, ${n} times`,
-      more: "One more thing you left behind",
-      fewer: "One fewer thing you left behind",
+      label: "Did you want something and leave it there?",
+      add: "Yes",
+      addMore: "Something else",
+      left: "You left it there",
+      waiting: "Still waiting",
     },
   },
 
   wentOut: {
     title: (when: When) =>
       when === "today" ? "Did anything go out today?" : "Did anything go out yesterday?",
-    body: "If nothing did, that’s fine too.",
     nothing: "Nothing went out",
     add: "Add something",
-    what: { label: "What was it?", placeholder: "You can skip this" },
+    what: { label: "What was it?", placeholder: "Such as old towels" },
     how: "Where did it go?",
     ways: {
       donate: "Donated",
@@ -71,7 +77,19 @@ export const reflect = {
       bin: "Trash",
       sell: "Sold",
       return: "Returned",
-    } satisfies Record<WayOut, string>,
+      others: "Someone else took it",
+    } satisfies Record<NonNullable<WentOut["way"]>, string>,
+    /** After the name of the thing, on the day's page: "Old towels, to the trash". */
+    waySaid: {
+      donate: "donated",
+      giveTo: "given to someone",
+      putOut: "given away for free",
+      recycle: "recycled",
+      bin: "to the trash",
+      sell: "sold",
+      return: "returned",
+      others: "taken by someone else",
+    } satisfies Record<NonNullable<WentOut["way"]>, string>,
     fromSort: "from your sort",
     /** A sort or a Maybe box the app filled in goes by its place, and the place is still there. */
     piles: {
@@ -95,10 +113,10 @@ export const reflect = {
   day: {
     title: (when: When) =>
       when === "today" ? "How was the day overall?" : "How was yesterday overall?",
-    body: "This is about the day, not about you.",
     /** After the one tap, over the title. */
     saved: "Your day is saved",
     quietBody: "This is extra. You can stop whenever you like.",
+    done: "Done",
     /** After the one tap, for a quiet day with more to it. */
     more: "Write a little more",
     ratings: {
@@ -109,12 +127,12 @@ export const reflect = {
       5: "Good",
     } satisfies Record<NonNullable<Reflection["dayRating"]>, string>,
     note: (when: When) => `Anything you want to remember about ${when}?`,
-    blank: "You can leave this blank",
+    example: "For example, my sister called",
   },
 
   felt: {
-    title: (when: When) => (when === "today" ? "How did today feel?" : "How did yesterday feel?"),
-    body: "Pick any that fit, or none.",
+    title: (when: When) => (when === "today" ? "And how were you?" : "And how were you yesterday?"),
+    body: "Pick any that fit.",
     feelings: {
       calm: "Calm",
       hopeful: "Hopeful",
@@ -123,27 +141,25 @@ export const reflect = {
       lonely: "Lonely",
       anxious: "Anxious",
       sad: "Sad",
+      angry: "Angry",
+      ashamed: "Ashamed",
       bored: "Bored",
       overwhelmed: "Overwhelmed",
       irritated: "Irritated",
     } satisfies Record<Feeling, string>,
     /** The four kinds of reason. Hidden until `beliefsIntroduced` says so. */
     reasons: {
-      title: "Did any of these make something hard to pass up or let go?",
+      title: "If deciding was hard, what made it hard?",
       options: beliefLabels,
       /** When some are ticked already. */
-      filled: "The ticks are from your Pauses and sorts.",
+      filled: "The ticks are what you said earlier.",
     },
-    /** When that day's practice has both a guess and an end rating. */
-    guess: (guess: number, end: number) =>
-      `When you sorted, you guessed ${guess} for how uncomfortable it would be. It ended at ${end}.`,
   },
 
-  /** The question is the title. All of it can be left blank. */
+  /** The question is the title, and names the box under it. Never after a hard day. */
   thought: {
     over: "One kinder thought",
     questions: thoughtQuestions,
-    placeholder: "Write here, or leave it blank",
     /** Off until they tick it: what isn't kept never comes back by itself. */
     keep: "Keep this to read again",
     /** Over something they kept before. */
@@ -159,15 +175,10 @@ export const reflect = {
   closing: {
     title: "Your day is saved",
     lines: closingLines,
+    /** After a hard day, as easy to press as the visitor's story and above it. */
+    talk: "Would it help to talk to someone?",
     done: "That’s all for now",
   },
-
-  followOn: {
-    /** Said straight after the closing line, as a quiet link. */
-    help: { title: "Would it help to talk to someone?" },
-    /** Not "for next time": that would make a slip of the day they had. */
-    reframes: { title: "One kind thought about the day" },
-  } satisfies Partial<Record<FollowOn["kind"], { title: string }>>,
 
   /** A saved day they began to change and left. */
   halfChanged: {

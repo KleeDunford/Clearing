@@ -53,6 +53,8 @@ export type Feeling =
   | "lonely"
   | "anxious"
   | "sad"
+  | "angry"
+  | "ashamed"
   | "bored"
   | "overwhelmed"
   | "irritated";
@@ -331,8 +333,11 @@ export interface CameIn {
 export interface WentOut {
   id: Id;
   what: string;
-  /** Null while nobody has said where it went. */
-  way: WayOut | null;
+  /**
+   * Null while nobody has said where it went. "others": somebody else took it, so it is no decision
+   * of theirs, and nothing asks about it or counts it as practice.
+   */
+  way: WayOut | "others" | null;
   sortId: Id | null;
 }
 

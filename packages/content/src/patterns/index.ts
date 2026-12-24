@@ -64,6 +64,8 @@ const FEELING: Record<Feeling, string> = {
   lonely: "Lonely",
   anxious: "Anxious",
   sad: "Sad",
+  angry: "Angry",
+  ashamed: "Ashamed",
   bored: "Bored",
   overwhelmed: "Overwhelmed",
   irritated: "Irritated",

@@ -1,7 +1,7 @@
 /** Every line the daily features can say, said once. */
 import { HABITS, lineFor, URGENT } from "@clearing/core";
 import type { TodayAction } from "@clearing/core";
-import { history } from "../history";
+import { history, onItsLine } from "../history";
 import { onramp } from "../onramp";
 import { reflect } from "../reflect";
 import { tools } from "../tools";
@@ -80,7 +80,7 @@ const { action, suggestion, visitors, ...todayRest } = today;
 const { cameIn, wentOut, felt, day, nav, thought, closing, ...reflectRest } = reflect;
 const whens = ["today", "yesterday"] as const;
 const kinds = ["hard", "cameIn", "practice", "quiet", "usual"] as const;
-const { cameIn: inLine, wentOut: outLine, sorted, day: page, ...historyRest } = history;
+const { sorted, leftThere, day: page, ...historyRest } = history;
 const all = [
   onrampRest,
   { ...about, supporter: forSupporter },
@@ -110,10 +110,9 @@ const all = [
   ),
   (["cameIn", "noSpot", "hardToDecide"] as const).map((r) => suggestion(r, "Practice letting go")),
   [1, 2, 3].map((n) => visitors(["the robin", "the fox", "the owl"].slice(0, n))),
-  inLine(["a lamp", "", "two mugs", "a coat"]),
-  outLine(["papers"]),
+  [leftThere([], 1), leftThere([], 2), leftThere(["Blue lamp"], 1)],
   [0, 1, 10, 25].flatMap((n) => [sorted(n, ""), sorted(n, "the yarn basket")]),
-  { ...page, how: page.how("Bought"), felt: page.felt(["Tired", "Proud"]) },
+  { ...page, felt: page.felt(["Tired", "Proud"]) },
 ].flatMap(words);
 
 test("every line says something, whatever goes into it", () => {
@@ -129,11 +128,22 @@ test("sentences are short enough to read when tired", () => {
   expect(long).toEqual([]);
 });
 
-test("a listed day names things without counting them", () => {
-  expect(inLine(["A lamp", ""])).toBe("In: a lamp, something");
-  expect(outLine(["Mom’s pan", "The blue chair", "Some things from “The hall”", "d"])).toBe(
-    "Out: Mom’s pan, the blue chair, some things from “The hall” and more",
-  );
+test("a thing on its line starts with a capital, unless its name has one further on", () => {
+  expect(["a lamp", "Mom’s pan", "iPad", "éclair tin", ""].map(onItsLine)).toEqual([
+    ...["A lamp", "Mom’s pan", "iPad", "Éclair tin", ""],
+  ]);
+});
+
+test("what they left is said by its name, when it has one", () => {
+  expect(leftThere(["Blue lamp"], 0)).toBe("You left “Blue lamp” there.");
+  expect(leftThere(["Blue lamp", "a mug"], 0)).toBe("You left “Blue lamp” and “a mug” there.");
+  expect(leftThere(["Blue lamp"], 2)).toBe("You left “Blue lamp” and something else there.");
+  expect(leftThere([], 1)).toBe("You wanted something, and left it there.");
+});
+
+test("quiet days in a row share a line", () => {
+  expect(history.quietDays(16, 17)).toEqual({ dates: "16 and 17", said: "two quiet days" });
+  expect(history.quietDays(1, 14)).toEqual({ dates: "1 to 14", said: "14 quiet days" });
 });
 
 test("a sort says how long it was, and what it was of when they named it", () => {

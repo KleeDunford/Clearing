@@ -68,7 +68,7 @@ export const pileWords = {
   /** Their own words for it, or where it came from. The basket is still there: some of it left. */
   out: ({ what, from }: Pick<PilesSaid, "what" | "from">) => what || pileWords.some(from),
   some: (from: string) => (from ? `Some things from “${from}”` : "Some things you sorted"),
-  keptToo: "You kept some of it too.",
+  keptToo: "You kept some too.",
 };
 
 export const minutesLabel = (minutes: number) =>

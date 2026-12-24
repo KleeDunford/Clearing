@@ -100,24 +100,29 @@ import type { PauseDraft } from "../pause";
 import { draw } from "../random";
 import {
   canReflectOn,
+  changeWords,
   closeLookBacks,
   closingFor,
+  dayBefore,
+  daysToRead,
   deleteReflection,
   dontShowAgain,
-  followOn,
-  guessAndEnd,
   keepUnfinished,
+  keptThoughts,
   openDays,
   openLookBack,
+  openPage,
   pastThought,
   pileOf,
-  reflectionsByMonth,
   reflectSteps,
   saveReflection,
+  sentencesOf,
   showAgain,
-  takeOutLine,
+  sortFelt,
+  takeOutLines,
   unfinishedDay,
 } from "../reflect";
+import type { OwnLine } from "../reflect";
 import {
   addMemory,
   addOwnWords,
@@ -229,7 +234,7 @@ import type {
   WayOut,
 } from "../types";
 
-const FEELINGS: Feeling[] = ["calm", "tired", "lonely", "sad", "overwhelmed", "proud"];
+const FEELINGS: Feeling[] = ["calm", "tired", "lonely", "sad", "angry", "ashamed", "proud"];
 const PLACES: Place[] = [
   "shop",
   "online",
@@ -421,7 +426,10 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     if (chance(0.3))
       d = {
         ...d,
-        wentOut: [...d.wentOut, { id: id(), what: text(), way: one(WAYS), sortId: null }],
+        wentOut: [
+          ...d.wentOut,
+          { id: id(), what: text(), way: one([...WAYS, "others" as const]), sortId: null },
+        ],
       };
     if (chance(0.2)) d = { ...d, cameIn: d.cameIn.slice(1), wentOut: d.wentOut.slice(1) };
     if (chance(0.5))
@@ -436,7 +444,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
         dayRating: one([1, 2, 3, 4, 5, null] as const),
       };
     d.wentOut.forEach((w) => pileOf(data, w));
-    [guessAndEnd(data, d), pastThought(data, date), closingFor(d), followOn(d)].forEach(freeze);
+    [sortFelt(data, d), pastThought(data, date), closingFor(d), keptThoughts(data)].forEach(freeze);
     const steps = reflectSteps(d, { short: chance(0.2) });
     const seen = steps.slice(0, 1 + upTo(steps.length - 1));
     if (chance(0.2)) {
@@ -461,10 +469,17 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     const written = list(data, "reflections");
     if (written.length && chance(0.1)) {
       const { id: any, cameIn } = one(written);
-      const lines = [{ in: "learned" }, { in: "reframe" }] as const;
-      const [thing] = cameIn;
-      const line = thing && chance(0.5) ? ({ in: "cameIn", id: thing.id } as const) : one(lines);
-      twice(() => takeOutLine(data, any, line, now));
+      const before = dayBefore(data, any)!;
+      const lines: OwnLine[] = [
+        ...sentencesOf(before.day.learned).map((_, at) => ({ in: "learned", at }) as const),
+        ...cameIn.map((c) => ({ in: "cameIn", id: c.id }) as const),
+        ...([{ in: "feelings" }, { in: "leftThere" }, { in: "reframe", at: 0 }] as const),
+      ];
+      const out = some(lines);
+      twice(() => takeOutLines(data, before, out, now));
+      twice(() => takeOutLines(data, before, out.slice(1), now));
+      twice(() => changeWords(data, any, { learned: text(), keepThought: chance(0.5) }, now));
+      openPage(data);
     }
     const past = pastThought(data, date);
     if (past && chance(0.1)) {
@@ -1010,10 +1025,7 @@ export function check(data: Data, now: Ms, joined = false) {
     "boxes",
   );
   must(activeRooms(data).length + archivedRooms(data).length === count("rooms"), "rooms add up");
-  must(
-    reflectionsByMonth(data).flatMap((m) => m.days).length === count("reflections"),
-    "history has every look-back",
-  );
+  must(daysToRead(data).length === count("reflections"), "history has every look-back");
   must(listMemories(data).length === count("memories"), "the notebook has every memory");
   must(ownRules(data).length + ownReframes(data).length === count("ownWords"), "and every word");
   for (const room of activeRooms(data))
