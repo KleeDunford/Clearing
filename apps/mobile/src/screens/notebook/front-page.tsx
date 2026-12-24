@@ -1,7 +1,7 @@
 import { history } from "@clearing/content/history";
 import { notebookWords } from "@clearing/content/notebook";
 import { patternWords } from "@clearing/content/patterns";
-import { openPage } from "@clearing/core";
+import { openPage, ownWordsOn } from "@clearing/core";
 import type { Data } from "@clearing/core";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
@@ -56,35 +56,52 @@ export function FrontPage() {
           ) : null}
         </View>
         <Lines label={notebookWords.title}>
-          {rowsOf(data, shown !== null).map(({ title, own, spot, to }) => (
-            <Line key={title} title={title} own={own} spot={spot} onPress={() => router.push(to)} />
-          ))}
+          {rowsOf(data, [shown?.sentence || shown?.item, page && ownWordsOn(page.day)]).map(
+            ({ title, own, spot, to }) => (
+              <Line
+                key={title}
+                title={title}
+                own={own}
+                spot={spot}
+                onPress={() => router.push(to)}
+              />
+            ),
+          )}
         </Lines>
       </Columns>
     </Screen>
   );
 }
 
-/** The days first, then what they put in themselves, and Patterns last. */
-function rowsOf(data: Data, memoryShown: boolean): Row[] {
+/**
+ * The days first, then what they put in themselves, and Patterns last. A row has the newest words in
+ * it, unless they are on the page already (`shown`).
+ */
+function rowsOf(data: Data, shown: (string | null | undefined)[]): Row[] {
   const { memories, reframe, rule, thankYous } = notebookWords;
   const book = notebookOf(data);
-  const [memory] = book.memories;
+  const newest = (all: (string | undefined)[]) =>
+    all.find((words) => words && !shown.includes(words));
   return [
     { title: history.title, spot: "notebook", to: "/history" },
     {
       title: memories.title,
-      own: memoryShown ? undefined : memory?.sentence || memory?.item,
+      own: newest(book.memories.map(({ sentence, item }) => sentence || item)),
       spot: "photo",
       to: pageOf("memories"),
     },
     {
       title: reframe.title,
-      own: book.reframe.find((thought) => !thought.notAgain)?.text,
+      own: newest(book.reframe.map(({ notAgain, text }) => (notAgain ? "" : text))),
       spot: "page",
       to: pageOf("reframe"),
     },
-    { title: rule.title, own: book.rule[0]?.text, spot: "door", to: pageOf("rule") },
+    {
+      title: rule.title,
+      own: newest(book.rule.map(({ text }) => text)),
+      spot: "door",
+      to: pageOf("rule"),
+    },
     // The notes come from the clearing, so they have no row before there is one.
     ...(book.thankYous.length
       ? [{ title: thankYous.title, spot: "letter" as const, to: pageOf("thankYous") }]

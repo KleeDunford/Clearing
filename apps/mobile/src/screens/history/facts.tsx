@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { T } from "@/components";
 import { wentOutName } from "@/screens/reflect/names";
-import { space, type, useTheme } from "@/theme";
+import { space, type, useRoom, useTheme } from "@/theme";
 
 /** In and out are written one way wherever a day is read: a list, a card, its own page. */
 export const onLine = (name: string) => onItsLine(name.trim()) || reflect.unnamed;
@@ -75,11 +75,15 @@ export function Facts({ cameIn, wentOut, lines }: DayFacts) {
   );
 }
 
-/** "In" and "Out" stand in the margin, and the things beside them. */
+/**
+ * "In" and "Out" stand in the margin, and the things beside them. With large words on a small phone
+ * there is no margin to spare, and they stand over them.
+ */
 export function Margin({ label, children }: { label: string; children: ReactNode }) {
   const { textScale } = useTheme();
+  const beside = useRoom().width >= NARROW;
   return (
-    <View style={styles.margin}>
+    <View style={beside && styles.margin}>
       <T
         as="label"
         tone="inkSoft"
@@ -87,12 +91,15 @@ export function Margin({ label, children }: { label: string; children: ReactNode
       >
         {label}
       </T>
-      <View style={styles.things}>{children}</View>
+      <View style={[styles.things, beside && styles.words]}>{children}</View>
     </View>
   );
 }
 
+const NARROW = 310;
+
 const styles = StyleSheet.create({
   margin: { flexDirection: "row", gap: space.s },
-  things: { flex: 1 },
+  things: { gap: 2 },
+  words: { flex: 1 },
 });

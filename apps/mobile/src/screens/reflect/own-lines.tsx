@@ -8,7 +8,7 @@ import { Icon, say, T, Tap } from "@/components";
 import { commit, store } from "@/data";
 import { GreyLink } from "@/screens/notebook/grey-link";
 import { now } from "@/services/clock";
-import { radius, space, useTheme } from "@/theme";
+import { radius, size, space, useTheme } from "@/theme";
 
 const words = history.takeOut;
 
@@ -104,7 +104,13 @@ export function OwnText({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "flex-start", gap: space.m },
+  // The buttons of two short lines don't touch.
+  row: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: space.m,
+    minHeight: size.target + space.s,
+  },
   words: { flex: 1 },
   x: { alignItems: "center", justifyContent: "center", borderRadius: radius.pill, borderWidth: 1 },
   taken: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space.m },

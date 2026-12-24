@@ -4,14 +4,16 @@ import { mayWantToTalk, rewardSummary } from "@clearing/core";
 import type { Data, DateKey, Visit } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+import Animated from "react-native-reanimated";
 import { Line, Lines } from "@/components";
-import { Settle } from "@/components/motion";
+import { arrive } from "@/components/motion/timing";
 import { useData } from "@/data";
 import { isVisitor, VisitorPortrait } from "@/screens/glade/art/characters";
 import { ListenPage } from "@/screens/glade/listen-page";
 import { useGlade } from "@/screens/glade/use-glade";
 import { DayPaper } from "@/screens/history/day-paper";
-import { useDrawing } from "@/theme";
+import { gap, useDrawing, useTheme } from "@/theme";
 
 /** The visitor this look-back brought, the one with a story first. Null after a change to an old one. */
 function broughtBy(before: Data | null, data: Data, date: DateKey): Visit | null {
@@ -33,6 +35,7 @@ export function Ending({
   onDone: () => void;
 }) {
   const router = useRouter();
+  const { calm } = useTheme();
   const data = useData();
   const day = data.reflections[date];
   const visit = broughtBy(before, data, date);
@@ -40,20 +43,23 @@ export function Ending({
   if (!day) return null;
   return (
     <>
-      <Settle>
+      {/* The page is laid down. */}
+      <Animated.View style={arrive(calm, { y: -14, scale: 1.03, ms: 640 })}>
         <DayPaper day={day} />
-      </Settle>
+      </Animated.View>
       {talk || visit ? (
-        <Lines>
-          {talk ? (
-            <Line
-              title={reflect.closing.talk}
-              spot="chairs"
-              onPress={() => router.push("/help?need=talk")}
-            />
-          ) : null}
-          {visit ? <Story visit={visit} onDone={onDone} /> : null}
-        </Lines>
+        <View style={styles.rows}>
+          <Lines>
+            {talk ? (
+              <Line
+                title={reflect.closing.talk}
+                spot="chairs"
+                onPress={() => router.push("/help?need=talk")}
+              />
+            ) : null}
+            {visit ? <Story visit={visit} onDone={onDone} /> : null}
+          </Lines>
+        </View>
       ) : null}
     </>
   );
@@ -79,3 +85,6 @@ function Story({ visit, onDone }: { visit: Visit; onDone: () => void }) {
     </>
   );
 }
+
+// The paper lies crooked and needs a little more room than its height.
+const styles = StyleSheet.create({ rows: { marginTop: gap.under } });

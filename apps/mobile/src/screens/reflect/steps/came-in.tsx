@@ -1,8 +1,9 @@
+import { kitWords } from "@clearing/content/kit";
 import { reflect } from "@clearing/content/reflect";
 import { leftThere, makeId, stillWaiting } from "@clearing/core";
 import type { CameIn } from "@clearing/core";
 import { randomUUID } from "expo-crypto";
-import { AddPills, Group, List } from "@/components";
+import { AddPills, Group, List, say } from "@/components";
 import { useData } from "@/data";
 import { onLine } from "@/screens/history/facts";
 import { now } from "@/services/clock";
@@ -62,7 +63,10 @@ function LeftThere({ draft, edit }: LookBack) {
               key={i}
               what={reflect.unnamed}
               how={left}
-              onRemove={() => edit({ urgesRidden: urgesRidden - 1 })}
+              onRemove={() => {
+                edit({ urgesRidden: urgesRidden - 1 });
+                say(reflect.removed(reflect.unnamed));
+              }}
             />
           ))}
         </List>
@@ -70,7 +74,10 @@ function LeftThere({ draft, edit }: LookBack) {
       <AddPills
         label={label}
         options={[{ value: "left", label: some ? addMore : add }]}
-        onAdd={() => edit({ urgesRidden: urgesRidden + 1 })}
+        onAdd={() => {
+          edit({ urgesRidden: urgesRidden + 1 });
+          say(kitWords.added(left));
+        }}
       />
     </Group>
   );

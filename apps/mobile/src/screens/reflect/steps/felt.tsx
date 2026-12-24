@@ -25,7 +25,8 @@ export function FeltStep({ draft, edit }: LookBack) {
   // The order they come in stays while they pick.
   const [feelings] = useState(() => (isHard(draft) ? FEELINGS_AFTER_A_HARD_DAY : USUAL));
   const sort = sortFelt(data, draft);
-  const askWhy = beliefsIntroduced(data) && decided(draft) && !isHard(draft);
+  const askWhy =
+    !isHard(draft) && (draft.beliefs.length > 0 || (beliefsIntroduced(data) && decided(draft)));
   /** Ticks that were there before they pressed any: the page says where those came from. */
   const [filled] = useState(draft.beliefs.length > 0 && !data.reflections[draft.id]);
   return (
@@ -36,7 +37,7 @@ export function FeltStep({ draft, edit }: LookBack) {
         value={draft.feelings}
         onChange={(picked) => edit({ feelings: picked })}
       />
-      {(askWhy || draft.beliefs.length > 0) && (
+      {askWhy && (
         <Group label={words.reasons.title} help={filled ? words.reasons.filled : undefined}>
           <TickList
             label={words.reasons.title}
