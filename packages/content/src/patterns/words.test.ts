@@ -1,7 +1,8 @@
 /** The house rules for words (docs/build/BRIEF.md §3), checked on these four features. */
-import { CHECK_IN_QUESTIONS, ROOM_KINDS, ROOM_USES, SAFETY_ITEMS } from "@clearing/core";
+import { CHECK_IN_QUESTIONS, ROOM_KINDS, ROOM_USES, ruleAbout, SAFETY_ITEMS } from "@clearing/core";
 import type { Headline, LessOffer } from "@clearing/core";
-import { lessWords, patternWords, ruleAbout, ruleIdeas, WEEKDAYS } from ".";
+import { lessWords, patternWords, ruleIdeas, WEEKDAYS } from ".";
+import type { Named } from ".";
 import { checkInWords } from "../check-in";
 import { roomWords } from "../rooms";
 import { safetyWords } from "../safety";
@@ -15,15 +16,31 @@ const sorts = [8, 7, 6, 8].map((guess, i) => ({
   end: 2 as const,
 }));
 const headlines: Headline[] = [
-  { code: "easier", times: 3, sessions: sorts },
-  { code: "harder", times: 4, sessions: sorts },
-  { code: "eased", times: 4, sessions: sorts },
-  { code: "eased", times: 0, sessions: sorts },
-  { code: "asGuessed", times: 3, sessions: sorts },
-  { code: "bothWays", times: 1, sessions: sorts },
-  { code: "roomBetter", roomId: "r", from: 2, to: 3 },
-  { code: "roomHarder", roomId: "r", from: 2, to: 1 },
-  { code: "roomSame", roomId: "r", from: 2, to: 2 },
+  { code: "easier", times: 3, sessions: sorts, every: true },
+  { code: "harder", times: 4, sessions: sorts, every: true },
+  { code: "eased", times: 4, sessions: sorts, every: false },
+  { code: "eased", times: 0, sessions: sorts, every: true },
+  { code: "asGuessed", times: 3, sessions: sorts, every: false },
+  { code: "bothWays", times: 1, sessions: sorts, every: true },
+  {
+    code: "rooms",
+    rooms: ["l", "k", "b"].map((roomId, i) => ({ roomId, from: 2, to: i < 2 ? 3 : 2 })),
+  },
+  { code: "rooms", rooms: [{ roomId: "m", from: 2, to: 1 }] },
+  {
+    code: "rooms",
+    rooms: [
+      { roomId: "o", from: 4, to: 3 },
+      { roomId: "l", from: 2, to: 5 },
+    ],
+  },
+  {
+    code: "rooms",
+    rooms: [
+      { roomId: "b", from: 2, to: 2 },
+      { roomId: "m", from: 3, to: 3 },
+    ],
+  },
   { code: "helped", reframeId: "x", times: 2 },
   { code: "weekday", weekday: 6, isToday: true, counts: [] },
   { code: "weekday", weekday: 1, isToday: false, counts: [] },
@@ -31,10 +48,10 @@ const headlines: Headline[] = [
   { code: "dayPart", dayPart: "night", afterMidnight: false, counts: [] },
   { code: "dayPart", dayPart: "night", afterMidnight: true, counts: [] },
   { code: "belief", belief: "responsibility", counts: [] },
-  ...[true, false].map((more) => ({
+  ...(["more", "same", "less"] as const).map((compared) => ({
     code: "feeling" as const,
     feeling: "lonely" as const,
-    more,
+    compared,
     those: { days: 5, of: 7 },
     others: { days: 1, of: 9 },
   })),
@@ -44,7 +61,16 @@ const headlines: Headline[] = [
     counts: [],
   })),
 ];
-const isRoom = (h: Headline) => h.code.startsWith("room");
+const named: Named = {
+  thought: "It was hard, and I did it.",
+  rooms: {
+    l: { name: "Living room", kind: "living" },
+    k: { name: "Kitchen", kind: "kitchen" },
+    b: { name: "Bedroom", kind: "bedroom" },
+    m: { name: "Mom’s room", kind: "bedroom" },
+    o: { name: "The back room", kind: "other" },
+  },
+};
 const offers: LessOffer[] = [
   { kind: "fewerReminders", lookBacks: 22, keep: [0, 1, 4] },
   { kind: "fewerReminders", lookBacks: 24, keep: [] },
@@ -61,11 +87,10 @@ function strings(value: unknown): string[] {
 const said = [
   ...strings([patternWords, checkInWords, roomWords, safetyWords, lessWords]),
   ...headlines.flatMap((h) => [
-    patternWords.headline(h, "Kitchen"),
-    patternWords.headline(h),
+    patternWords.headline(h, named),
     // Some have nothing under the drawing, or nothing to do about them.
     ...[patternWords.action(h), patternWords.note(h)].filter(Boolean),
-    ...(isRoom(h) ? [] : [patternWords.topic(h)]),
+    patternWords.topic(h),
     ...ruleIdeas(ruleAbout(h) ?? ""),
   ]),
   ...["shop", "online", "thrift", "freeTable", "person", "home"].flatMap((p) =>
@@ -93,15 +118,21 @@ test("nothing shames, pushes, promises or shouts", () => {
   expect(said.filter((s) => !s.trim() || /undefined|null|NaN/.test(s))).toEqual([]);
 });
 
-test("numbers read as sentences", () => {
-  expect(patternWords.headline(headlines[0]!)).toBe(
-    "Sorting was easier than you guessed, 3 of the last 4 times.",
+const says = (code: Headline["code"], nth = 0) =>
+  patternWords.headline(headlines.filter((h) => h.code === code)[nth]!, named);
+
+test("numbers read as sentences, and say which times they are about", () => {
+  expect(says("easier")).toBe(
+    "Sorting was easier than you guessed, 3 of the last 4 times you said how it felt.",
   );
-  expect(patternWords.headline(headlines[1]!)).toBe(
-    "The last 4 times, sorting was harder than you guessed.",
+  expect(says("harder")).toBe(
+    "The last 4 times you said how it felt, sorting was harder than you guessed.",
   );
-  expect(patternWords.headline(headlines[5]!)).toBe(
-    "Of the last 4 times, sorting was easier than you guessed 1 time and harder 1 time.",
+  expect(says("asGuessed")).toBe(
+    "Sorting was as hard as you guessed, 3 of the last 4 times you made a guess and said how it felt.",
+  );
+  expect(says("bothWays")).toBe(
+    "Of the last 4 times you said how it felt, sorting was easier than you guessed 1 time and harder 1 time.",
   );
   expect(patternWords.placeMost({ place: "thrift", days: 4, of: 7 })).toBe(
     "So far, things have tempted you most often at thrift stores and yard sales: on 4 of the 7 days when you said where.",
@@ -110,15 +141,32 @@ test("numbers read as sentences", () => {
   expect(WEEKDAYS[6]).toBe("Saturday");
 });
 
-test("a room that got harder is said as plainly as one that got better", () => {
-  const [better, harder] = ["roomBetter", "roomHarder"].map((code) =>
-    patternWords.headline(
-      headlines.find((h) => h.code === code)!,
-      "Bedroom",
-    ),
+test("all the rooms are in one row, and one that got harder is said as plainly as the others", () => {
+  expect(says("rooms")).toBe(
+    "The living room and the kitchen work better than when you started. The bedroom is the same.",
   );
-  expect(better).toBe("Bedroom: this room works better for you than when you first rated it.");
-  expect(harder).toBe("Bedroom: this room is harder to use than when you first rated it.");
+  expect(says("rooms", 1)).toBe("Mom’s room is harder to use than when you started.");
+  expect(says("rooms", 2)).toBe(
+    "The living room works better than when you started. The back room is harder to use.",
+  );
+  expect(says("rooms", 3)).toBe("The bedroom and Mom’s room are the same as when you started.");
+});
+
+test("for Today: where and when in one sentence, and the rule that fits", () => {
+  const online = { code: "place", place: "online", counts: [] } as const;
+  const night = { code: "dayPart", dayPart: "night", afterMidnight: true, counts: [] } as const;
+  const { says, rule } = patternWords.worth;
+  expect(
+    says([
+      { ...online, counts: [] },
+      { ...night, counts: [] },
+    ]),
+  ).toBe("Things have tempted you most often online, and most often at night.");
+  expect(rule([{ ...online, counts: [] }])).toBe("Things wait in the cart until morning.");
+  expect(says([{ ...night, counts: [] }])).toBe(
+    "Things have tempted you most often at night, and mostly after midnight.",
+  );
+  expect(rule([{ ...night, counts: [] }])).toBe("What I want at night waits until morning.");
 });
 
 test("a rule can start from what a pattern is about, and the address holds no words", () => {

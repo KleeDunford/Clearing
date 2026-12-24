@@ -12,6 +12,8 @@ export interface OwnWordsInput {
   kind: OwnWords["kind"];
   text: string;
   belief?: Belief | null;
+  /** For a new rule: what it is about, from `ruleAbout`. */
+  about?: string;
 }
 
 /** Adds, or edits when the id is there already. Blank text changes nothing: taking one out is `deleteOwnWords`. */
@@ -28,6 +30,7 @@ export function addOwnWords(data: Data, input: OwnWordsInput, now: Ms): Change[]
       kind: input.kind,
       text,
       belief: input.belief === undefined ? (before?.belief ?? null) : input.belief,
+      ...(input.about && { about: input.about }),
     }),
   ];
 }

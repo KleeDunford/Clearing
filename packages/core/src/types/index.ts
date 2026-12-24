@@ -128,6 +128,8 @@ export interface Profile extends Stamped {
   helped?: string[];
   /** Patterns they have been shown, by a short name of ours ("place", "feeling-lonely"): those stay. */
   patternsShown?: string[];
+  /** The ones Today told them about, on the last day it did. */
+  patternToday?: { on: DateKey; keys: string[] };
   /** The short questions left for the second and third day: when each was answered or put away. */
   asked?: Partial<Record<LaterQuestions, DateKey>>;
   /** For someone who cares about another person: the visits that have been, oldest first. */
@@ -332,6 +334,8 @@ export interface OwnWords extends Stamped {
   belief: Belief | null;
   /** They asked not to be shown this one again of an evening. It stays in the notebook. */
   notAgain?: boolean;
+  /** For a rule: the pattern it was made from, such as "place-online". */
+  about?: string;
 }
 
 /* --------------------------------------------------------------- reflection */

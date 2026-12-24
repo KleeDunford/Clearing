@@ -14,7 +14,7 @@ import { gap, space } from "@/theme";
 import { Chart } from "../patterns/charts/chart";
 import { LevelLine } from "../patterns/charts/level-line";
 import { dayName, dayShort } from "../patterns/dates";
-import { Fold } from "../patterns/section";
+import { Fold } from "./fold";
 import { Also, Changes } from "./changes";
 import { HelpOffer } from "./help-offer";
 

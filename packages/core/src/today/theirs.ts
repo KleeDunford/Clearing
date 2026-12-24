@@ -23,7 +23,7 @@ export function theirNext(data: Data, today: DateKey): TheirAction | null {
   // The weekday most things come in on is worth knowing on that morning. The rest is for Sundays.
   // A room's name can stay off the first screen anyone sees, and a thought is read in full elsewhere.
   const found = headline(data, today).filter(
-    (h) => h.code !== "helped" && !(h.code === "roomBetter" && settingsOf(data).discreet),
+    (h) => h.code !== "helped" && !(h.code === "rooms" && settingsOf(data).discreet),
   );
   const show =
     found.find((h) => h.code === "weekday" && h.isToday) ??

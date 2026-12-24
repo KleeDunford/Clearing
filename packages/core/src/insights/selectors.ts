@@ -46,9 +46,19 @@ export interface GuessedSession {
   end: Rating10 | null;
 }
 
+/** The sorts they said something about afterwards. One that was too much, and stopped, has nothing. */
+const felt = (data: Data) =>
+  list(data, "sorts").flatMap((s) => (s.peak === null ? [] : [{ ...s, peak: s.peak }]));
+
+/** Whether these are the last ones, with none between them that is left out. */
+const areLast = (some: readonly { id: Id }[], all: readonly { id: Id }[]) =>
+  some[0]?.id === all.at(-some.length)?.id;
+
 export interface GuessVsReal {
   /** Oldest first. Every number here is about these sessions, so words and drawing agree. */
   sessions: GuessedSession[];
+  /** No later sort is left out because it has no guess. */
+  every: boolean;
   easier: number;
   harder: number;
   /** Guess minus the hardest moment. Above zero: easier than expected. */
@@ -60,17 +70,16 @@ export interface GuessVsReal {
  * end, because that is the fairest test of "how bad will it be".
  */
 export function guessVsReal(data: Data): Pattern<GuessVsReal> {
-  const sessions = list(data, "sorts")
+  const sessions = felt(data)
     .flatMap(({ id, journalDate, area, predicted, peak, end }) =>
-      predicted === null || peak === null
-        ? []
-        : [{ id, journalDate, area, guess: predicted, peak, end }],
+      predicted === null ? [] : [{ id, journalDate, area, guess: predicted, peak, end }],
     )
     .slice(-SHOWN);
   return whenEnough("sessions", sessions.length, MIN_SESSIONS, () => {
     const gaps = sessions.map((s) => s.guess - s.peak);
     return {
       sessions,
+      every: areLast(sessions, felt(data)),
       easier: gaps.filter((g) => g > 0).length,
       harder: gaps.filter((g) => g < 0).length,
       averageGap: average(gaps),
@@ -87,6 +96,8 @@ export interface EasedSession {
 export interface HowItEased {
   /** Oldest first. */
   sessions: EasedSession[];
+  /** No later sort is left out because it has no end. */
+  every: boolean;
   eased: number;
   /** Hardest moment minus the end. */
   averageFall: number;
@@ -94,11 +105,12 @@ export interface HowItEased {
 
 /** The hardest moment, and how it was at the end. A guess isn't needed for this. */
 export function howItEased(data: Data): Pattern<HowItEased> {
-  const sessions = list(data, "sorts")
-    .flatMap(({ id, peak, end }) => (peak === null || end === null ? [] : [{ id, peak, end }]))
+  const sessions = felt(data)
+    .flatMap(({ id, peak, end }) => (end === null ? [] : [{ id, peak, end }]))
     .slice(-SHOWN);
   return whenEnough("sessions", sessions.length, MIN_SESSIONS, () => ({
     sessions,
+    every: areLast(sessions, felt(data)),
     eased: sessions.filter((s) => s.end < s.peak).length,
     averageFall: average(sessions.map((s) => s.peak - s.end)),
   }));
@@ -306,6 +318,8 @@ export interface FeelingsAround {
   days: number;
   /** All other days with a feeling written down. */
   otherDays: number;
+  /** Both kinds of days are there often enough to hold them against each other. */
+  enough: boolean;
   /** Every feeling they wrote, most often first. `other` is the same feeling on the other days. */
   counts: (PatternCount<Feeling> & { other: number })[];
   /** Clearly more common on those days than on the others. Null until both kinds are known. */
@@ -345,14 +359,14 @@ export function feelingsAround(data: Data, today: DateKey): Pattern<FeelingsArou
     const counts = [...new Set([...those, ...others].flatMap((f) => [...f]))]
       .map((key) => ({ key, count: on(those, key), other: on(others, key) }))
       .sort((a, b) => b.count - a.count);
-    const top =
-      others.length < MIN_DAYS
-        ? undefined
-        : counts
-            .map((c) => ({ ...c, apart: apart(c.count, those.length, c.other, others.length) }))
-            .filter((c) => c.count >= MIN_FELT && c.apart >= APART)
-            .sort((a, b) => b.apart - a.apart)[0];
-    return { days: those.length, otherDays: others.length, counts, top: top?.key ?? null };
+    const enough = others.length >= MIN_DAYS;
+    const top = !enough
+      ? undefined
+      : counts
+          .map((c) => ({ ...c, apart: apart(c.count, those.length, c.other, others.length) }))
+          .filter((c) => c.count >= MIN_FELT && c.apart >= APART)
+          .sort((a, b) => b.apart - a.apart)[0];
+    return { days: those.length, otherDays: others.length, enough, counts, top: top?.key ?? null };
   });
 }
 

@@ -234,6 +234,7 @@ const SHAPES: { [C in Checked]: Check } = {
     settled: optional(list(habit)),
     helped: optional(list(ref)),
     patternsShown: optional(list(ref)),
+    patternToday: optional(shape({ on: day, keys: list(ref) })),
     asked: optional(map(word<LaterQuestions>({ habits: true, home: true }), day)),
     pastVisits: optional(list(shape<PastVisit>({ on: day, together: text, note: text }))),
     theirTown: optional(shape({ police: text, fire: text })),
@@ -354,6 +355,7 @@ const SHAPES: { [C in Checked]: Check } = {
     text,
     belief: maybe(belief),
     notAgain: optional(flag),
+    about: optional(ref),
   }),
   reflections: shape<Collections["reflections"]>({
     ...stamped,

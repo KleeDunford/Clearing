@@ -59,11 +59,13 @@ import {
   findings,
   guessVsReal,
   headline,
+  noteWorthKnowing,
   rememberPatterns,
   roomsOverTime,
   whatHelped,
   whatPulls,
   whenItComesIn,
+  worthKnowing,
 } from "../insights";
 import {
   closedMaybeBoxes,
@@ -839,6 +841,15 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     must(same(findings(data, today()), shown), "a pattern they have read stays where it was");
   };
 
+  const seePattern = () => {
+    const worth = worthKnowing(data, today(), () => []);
+    if (!worth) return;
+    twice(() => noteWorthKnowing(data, worth, now));
+    const keys = worth.map((f) => f.code);
+    const next = worthKnowing(data, addDays(today(), 1), () => []) ?? [];
+    must(!next.some((f) => keys.includes(f.code)), "Today tells of a pattern once");
+  };
+
   const plans = () => {
     const less = needItLess(data, today());
     if (less) return commit((chance(0.5) ? applyLess : declineLess)(data, less, now));
@@ -921,6 +932,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     ["notebook", 2, notebook],
     ["inTheGlade", 3, inTheGlade],
     ["readPatterns", 1, readPatterns],
+    ["seePattern", 1, seePattern],
     ["plans", 1, plans],
     ["onToday", 1, onToday],
     ["safety", 0.5, safety],

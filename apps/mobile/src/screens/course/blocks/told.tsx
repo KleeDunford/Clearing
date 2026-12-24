@@ -31,12 +31,7 @@ export function Told({ block }: { block: Block<"told"> }) {
     return last ? <T>{lessonWords.told.guess(last)}</T> : null;
   }
   return headline(data, today).map((line) => (
-    <KeyIdea key={line.code}>
-      {patternWords.headline(
-        line,
-        line.code === "roomBetter" ? data.rooms[line.roomId]?.name : undefined,
-      )}
-    </KeyIdea>
+    <KeyIdea key={line.code}>{patternWords.headline(line, { rooms: data.rooms })}</KeyIdea>
   ));
 }
 

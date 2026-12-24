@@ -37,7 +37,7 @@ export function WordsForm({
   const words = notebookWords[kind];
 
   const save = () => {
-    const input = { id: before?.id ?? makeId(now(), randomUUID()), kind, text, belief };
+    const input = { id: before?.id ?? makeId(now(), randomUUID()), kind, text, belief, about };
     void draft.save(addOwnWords(store.getData(), input, now()));
     say(notebookWords.saved);
     leave();

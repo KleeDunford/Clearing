@@ -4,15 +4,20 @@ import {
   guessVsReal,
   headline,
   howItEased,
+  noteWorthKnowing,
   placeMost,
   rememberPatterns,
   roomsOverTime,
+  ruleAbout,
+  ruleMade,
   whatHelped,
   whatPulls,
   whenItComesIn,
+  worthKnowing,
 } from ".";
 import { standsOut } from "./pattern";
 import { applyChanges, emptyData, put } from "../data";
+import { addOwnWords } from "../reframes";
 import { rateRoom, addRoom } from "../rooms";
 import { addDays } from "../time";
 import type { Change, Data, DateKey, PauseRecord, Reflection, SortSession } from "../types";
@@ -106,6 +111,21 @@ const thing = (pauseId: string | null = null) => ({
 });
 
 describe("the guess and what happened", () => {
+  test("a sort that was too much is no part of it, and one without a guess is named", () => {
+    const rated = [6, 5, 4].map((i) => sort(ago(i)));
+    const tooMuch = sort(ago(3), { predicted: 6, peak: null, end: null });
+    const d = having(...rated, tooMuch);
+    expect(findings(d, TODAY)).toMatchObject([
+      { code: "easier", times: 3, every: true },
+      { code: "eased", times: 3, every: true },
+    ]);
+    const after = applyChanges(d, [sort(ago(2), { predicted: null, end: null })]);
+    expect(findings(after, TODAY)).toMatchObject([{ every: false }, { every: false }]);
+    // One from before the ones it is about doesn't matter.
+    const before = applyChanges(d, [sort(ago(9), { predicted: null, end: null })]);
+    expect(findings(before, TODAY)).toMatchObject([{ every: true }, { every: true }]);
+  });
+
   test("two sessions are not a pattern, and unrated ones don't count", () => {
     const d = having(sort(ago(3)), sort(ago(2)), sort(ago(1), { peak: null, end: null }));
     expect(guessVsReal(d)).toEqual({ ready: false, unit: "sessions", have: 2, need: 3 });
@@ -313,7 +333,7 @@ test("a day they left something behind is a day something tempted them", () => {
   expect(feelingsAround(d, TODAY)).toMatchObject({ ready: true, days: 5, otherDays: 1 });
 });
 
-test("a room that got harder is said as plainly as one that got better", () => {
+test("all the rooms are one thing to say, and Today has the ones that got better", () => {
   let d = having(
     ...["r", "s"].flatMap((id) =>
       addRoom(emptyData(), { id, name: "Kitchen", kind: "kitchen", purpose: "" }, at(ago(60))),
@@ -322,6 +342,9 @@ test("a room that got harder is said as plainly as one that got better", () => {
   const says = (id: string, use: 1 | 2 | 3 | 4 | 5, n: number) => {
     d = applyChanges(d, rateRoom(d, id, use, "", at(ago(n))));
   };
+  const all = (...rooms: [string, number, number][]) => [
+    { code: "rooms", rooms: rooms.map(([roomId, from, to]) => ({ roomId, from, to })) },
+  ];
   says("r", 2, 50);
   expect(roomsOverTime(d)[0]).toMatchObject({ latest: 2, line: { ready: false, have: 1 } });
   says("r", 2, 43);
@@ -329,22 +352,25 @@ test("a room that got harder is said as plainly as one that got better", () => {
   expect(findings(d, TODAY)).toEqual([]);
   says("r", 1, 36);
   expect(roomsOverTime(d)[0]!.line).toMatchObject({ ready: true, from: 2, to: 1 });
-  expect(findings(d, TODAY)).toEqual([{ code: "roomHarder", roomId: "r", from: 2, to: 1 }]);
+  expect(findings(d, TODAY)).toEqual(all(["r", 2, 1]));
   // Nobody opens Today to be met by that.
   expect(headline(d, ago(36))).toEqual([]);
   says("r", 2, 29);
-  expect(findings(d, TODAY)).toEqual([{ code: "roomSame", roomId: "r", from: 2, to: 2 }]);
+  expect(findings(d, TODAY)).toEqual(all(["r", 2, 2]));
   says("r", 3, 20);
-  const better = { code: "roomBetter", roomId: "r", from: 2, to: 3 };
-  expect(findings(d, TODAY)).toEqual([better]);
-  expect(headline(d, TODAY)).toEqual([better]);
+  expect(findings(d, TODAY)).toEqual(all(["r", 2, 3]));
+  expect(headline(d, TODAY)).toEqual(all(["r", 2, 3]));
   // Old news isn't for Today, and stays on its page.
   expect(headline(d, addDays(TODAY, 40))).toEqual([]);
-  expect(findings(d, addDays(TODAY, 40))).toEqual([better]);
-  // Every room that moved, the one they rated last first.
+  expect(findings(d, addDays(TODAY, 40))).toEqual(all(["r", 2, 3]));
+  // Both, in their own order. One rated once has nothing to be held against.
   says("s", 4, 10);
+  expect(findings(d, TODAY)).toEqual(all(["r", 2, 3]));
   says("s", 3, 3);
-  expect(findings(d, TODAY)).toEqual([{ code: "roomHarder", roomId: "s", from: 4, to: 3 }, better]);
+  expect(findings(d, TODAY)).toEqual(all(["r", 2, 3], ["s", 4, 3]));
+  expect(headline(d, TODAY)).toEqual([]);
+  says("r", 4, 1);
+  expect(headline(d, TODAY)).toEqual(all(["r", 2, 4]));
 });
 
 describe("what is worth saying", () => {
@@ -421,7 +447,7 @@ describe("a pattern they have been shown", () => {
     expect(rememberPatterns(d, [], at(TODAY))).toEqual([]);
   });
 
-  test("a place stays, and says when none stands out anymore", () => {
+  test("a place stays, and says when none stands out anymore: two came up as often", () => {
     const d = having(...[21, 22, 23].map((i) => pause(ago(i))));
     const later = [1, 2, 3].map((i) => pause(ago(i), { place: "online" }));
     const places = (data: Data) =>
@@ -435,11 +461,16 @@ describe("a pattern they have been shown", () => {
     ]);
     // It is on their page. Today only says what stands out.
     expect(headline(shown, TODAY).some((f) => f.code === "noLonger")).toBe(false);
+    // One more is the most again, and is named, and it isn't clear enough for Today.
+    const one = applyChanges(shown, [pause(ago(4), { place: "online" })]);
+    expect(places(one)).toMatchObject([{ code: "place", place: "online" }]);
+    expect(headline(one, TODAY).some((f) => f.code === "place")).toBe(false);
     const more = [4, 5, 6, 7].map((i) => pause(ago(i), { place: "online" }));
     expect(places(applyChanges(shown, more))).toMatchObject([{ code: "place", place: "online" }]);
+    expect(headline(applyChanges(shown, more), TODAY).some((f) => f.code === "place")).toBe(true);
   });
 
-  test("a feeling stays with both its counts", () => {
+  test("a feeling stays with both its counts, and says which way they go now", () => {
     const lonely = (i: number, tempted: boolean) =>
       lookBack(ago(i), { urgesRidden: tempted ? 1 : 0, feelings: ["lonely"] });
     const calm = (i: number, tempted: boolean) =>
@@ -449,7 +480,7 @@ describe("a pattern they have been shown", () => {
       ...[40, 41, 42, 43, 44].map((i) => calm(i, false)),
     );
     const about = (data: Data) => findings(data, TODAY).filter((f) => f.code === "feeling");
-    expect(about(d)).toMatchObject([{ feeling: "lonely", more: true }]);
+    expect(about(d)).toMatchObject([{ feeling: "lonely", compared: "more" }]);
     const quieter = [1, 2, 3, 4, 5, 6].flatMap((i) => [calm(i, true), lonely(i + 10, false)]);
     expect(about(applyChanges(d, quieter))).toEqual([]);
     const shown = applyChanges(known(d), quieter);
@@ -457,7 +488,7 @@ describe("a pattern they have been shown", () => {
       {
         code: "feeling",
         feeling: "lonely",
-        more: false,
+        compared: "less",
         those: { days: 5, of: 11 },
         others: { days: 6, of: 11 },
       },
@@ -465,6 +496,41 @@ describe("a pattern they have been shown", () => {
     // What no longer stands out comes last.
     expect(findings(shown, TODAY).at(-1)).toMatchObject({ code: "feeling" });
     expect(headline(shown, TODAY).some((f) => f.code === "feeling")).toBe(false);
+  });
+});
+
+describe("a pattern worth knowing, once on Today", () => {
+  const none = () => [];
+  const night = (i: number) =>
+    pause(ago(i), { createdAt: at(ago(i - 1), "00:40"), place: "online" });
+  const late = having(...[1, 4, 9].map(night));
+
+  test("where and when together, for that day, and not again", () => {
+    expect(worthKnowing(having(night(1), night(4)), TODAY, none)).toBeNull();
+    const worth = worthKnowing(late, TODAY, none)!;
+    expect(worth).toMatchObject([{ place: "online" }, { dayPart: "night" }]);
+    expect(ruleAbout(worth[0]!)).toBe("place-online");
+    const told = applyChanges(late, noteWorthKnowing(late, worth, at(TODAY)));
+    expect(worthKnowing(told, TODAY, none)).toEqual(worth);
+    expect(noteWorthKnowing(told, worth, at(TODAY, "18:00"))).toEqual([]);
+    expect(worthKnowing(told, addDays(TODAY, 1), none)).toBeNull();
+    // It is on their page from now on, too.
+    expect(told.profile.main?.patternsShown).toEqual(["place", "dayPart"]);
+  });
+
+  test("not after they have read it on its page, and not once they have a rule", () => {
+    const read = applyChanges(late, rememberPatterns(late, findings(late, TODAY), at(TODAY)));
+    expect(worthKnowing(read, TODAY, none)).toBeNull();
+    const rule = { id: "w", kind: "rule", text: "Morning first.", about: "place-online" } as const;
+    const made = applyChanges(late, addOwnWords(late, rule, at(TODAY)));
+    expect(worthKnowing(made, TODAY, none)).toMatchObject([{ dayPart: "night" }]);
+    expect(ruleMade(made, worthKnowing(late, TODAY, none)![0]!, none)).toBe("Morning first.");
+    // A rule from the list of ideas counts too, wherever they made it.
+    const picked = addOwnWords(late, { id: "w", kind: "rule", text: "Wait." }, at(TODAY));
+    const ideas = (about: string) => (about === "dayPart-night" ? ["Wait."] : []);
+    expect(worthKnowing(applyChanges(late, picked), TODAY, ideas)).toMatchObject([
+      { place: "online" },
+    ]);
   });
 });
 

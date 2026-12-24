@@ -28,11 +28,10 @@ export function wordsFor(action: TodayAction, data: Data) {
     }
     case "safety":
       return words.action(action, { step: stepFor(data, action.item) });
-    case "pattern": {
-      const { show } = action;
-      const room = show.code === "roomBetter" ? data.rooms[show.roomId]?.name : undefined;
-      return words.action(action, { shows: patternWords.headline(show, room) });
-    }
+    case "pattern":
+      return words.action(action, {
+        shows: patternWords.headline(action.show, { rooms: data.rooms }),
+      });
     case "offer":
       return { ...offerWords(action.offer), button: "" };
     default:
