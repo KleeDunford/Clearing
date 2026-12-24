@@ -171,6 +171,8 @@ function OneGlass({ value, onChange, label, low, high, height, seed, column }: O
     else if (/^\d$/.test(key)) type10(Number(key), performance.now());
     else return;
     e.preventDefault();
+    // It can have been tapped before, and then nobody has shown them where they are.
+    setFocused(true);
   };
 
   const button = (by: 1 | -1) => (

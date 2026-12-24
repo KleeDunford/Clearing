@@ -147,9 +147,9 @@ function Row<V extends string | number>({
       accessibilityState={{ checked: on }}
       aria-checked={on}
       accessibilityLabel={spoken(label, detail)}
-      style={[styles.row, !first && { borderTopWidth: 1, borderTopColor: color.line }]}
+      style={styles.row}
     >
-      {/* It reaches past the words on both sides, so they stay where they were. */}
+      {first ? null : <View style={[styles.rule, { backgroundColor: color.line }]} />}
       <Animated.View
         style={[
           styles.chosen,
@@ -274,18 +274,23 @@ const TICK_SIZE = 20;
 const TICK_GAP = 5;
 
 const styles = StyleSheet.create({
+  // It reaches past the words on both sides, for what is chosen and for the ring of the keyboard.
   row: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: space.m,
     paddingVertical: space.m + 2,
+    marginHorizontal: -space.m,
+    paddingHorizontal: space.m,
+    borderRadius: radius.field,
   },
+  rule: { position: "absolute", top: 0, left: space.m, right: space.m, height: 1 },
   chosen: {
     position: "absolute",
-    top: -1,
+    top: 0,
     bottom: 0,
-    left: -space.m,
-    right: -space.m,
+    left: 0,
+    right: 0,
     borderRadius: radius.field,
     pointerEvents: "none",
   },

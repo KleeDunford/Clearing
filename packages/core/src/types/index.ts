@@ -441,13 +441,7 @@ export interface ThankYou extends Stamped {
  * What can be left half-way and picked up again: the flows, and any other page that is typed on
  * (the app's useDraft). Those have a name of their own, such as "words:notebook:reframe:new".
  */
-export type DraftName =
-  | "pause"
-  | "sort"
-  | "checkIn"
-  | "lookBack"
-  | "maybe"
-  | `words:${string}`;
+export type DraftName = "pause" | "sort" | "checkIn" | "lookBack" | "maybe" | `words:${string}`;
 
 /**
  * Something left half-way; id is its DraftName. Stays on this device and never leaves it. `shape` is

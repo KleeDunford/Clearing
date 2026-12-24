@@ -1,9 +1,9 @@
-import { Children, createContext, Fragment, isValidElement, useLayoutEffect, useRef } from "react";
+import { Children, createContext, Fragment, isValidElement } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import type { StyleProp, ViewInstance, ViewStyle } from "react-native";
+import type { StyleProp, ViewStyle } from "react-native";
 import { gap, useWide } from "@/theme";
-import { hearOnce } from "./focus";
+import { useHeardOnce } from "./heard";
 
 /** Each thing in a <List> is an item of it already, so a <Line> in there is none of its own. */
 export const InList = createContext(false);
@@ -37,15 +37,10 @@ export function List({
   style?: StyleProp<ViewStyle>;
 }) {
   const { wide } = useWide();
-  const list = useRef<ViewInstance>(null);
-  useLayoutEffect(() => hearOnce(list.current, null));
+  const list = useHeardOnce();
   const all = itemsOf(children);
   const items = all.map(({ key, item }, i) => (
-    <View
-      key={key}
-      role="listitem"
-      {...{ "aria-setsize": all.length, "aria-posinset": i + 1 }}
-    >
+    <View key={key} role="listitem" {...{ "aria-setsize": all.length, "aria-posinset": i + 1 }}>
       {item}
     </View>
   ));

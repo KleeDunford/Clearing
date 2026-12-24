@@ -1,11 +1,10 @@
-import { useContext, useLayoutEffect, useRef } from "react";
+import { useContext } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import type { ViewInstance } from "react-native";
 import type { SpotName } from "@clearing/content";
 import { space, useTheme } from "@/theme";
 import { Spot } from "./art";
-import { hearOnce } from "./focus";
+import { useHeardOnce } from "./heard";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
 import { InList } from "./list";
@@ -23,8 +22,7 @@ import { T } from "./text";
 /** A list written on ruled lines, for places to go. Quieter than a stack of cards. */
 export function Lines({ children, label }: { children: ReactNode; label?: string }) {
   const { color } = useTheme();
-  const list = useRef<ViewInstance>(null);
-  useLayoutEffect(() => hearOnce(list.current, null));
+  const list = useHeardOnce();
   return (
     <View
       ref={list}

@@ -15,8 +15,7 @@ export const kitWords = {
   /** Said when something is on a list: "Added: It was a gift". */
   added: (what: string) => `Added: ${what}`,
   /** Under a line that takes no more. */
-  full: (letters: number) =>
-    `That’s all that fits here. The first ${letters} letters are kept.`,
+  full: (letters: number) => `That’s all that fits here. The first ${letters} letters are kept.`,
   /** What was typed on a page and not saved, when the page is opened again. */
   draft: {
     back: "What you wrote is here.",

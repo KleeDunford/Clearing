@@ -7,6 +7,7 @@ export * from "./day-picker";
 export * from "./empty";
 export * from "./field";
 export * from "./flow";
+export { useHeardOnce } from "./heard";
 export * from "./help-link";
 export * from "./icon";
 export * from "./layout";

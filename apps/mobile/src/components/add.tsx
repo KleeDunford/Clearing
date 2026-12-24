@@ -7,6 +7,7 @@ import { Button } from "./button";
 import type { Option } from "./choice";
 import { Field } from "./field";
 import type { FieldProps } from "./field";
+import { useHeardOnce } from "./heard";
 import { Icon } from "./icon";
 import { moveFocus } from "./place";
 import { Tap } from "./pressable";
@@ -79,8 +80,9 @@ export function AddPills<V extends string | number>({
   label: string;
 }) {
   const { color } = useTheme();
+  const group = useHeardOnce();
   return (
-    <View role="group" accessibilityLabel={label} style={styles.pills}>
+    <View ref={group} role="group" accessibilityLabel={label} style={styles.pills}>
       {options.map((o) => (
         <Tap
           key={String(o.value)}

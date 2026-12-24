@@ -3,7 +3,7 @@ import { useId, useLayoutEffect, useMemo, useState } from "react";
 import type { Ref } from "react";
 import { Platform, StyleSheet, TextInput, View } from "react-native";
 import type { TextInputInstance, TextInputProps, TextStyle } from "react-native";
-import { font, gap, radius, size, type, useTheme } from "@/theme";
+import { font, gap, radius, size, space, type, useTheme } from "@/theme";
 import { useSay } from "./announce";
 import { useKeepFocus } from "./place";
 import { bothRefs } from "./step";
@@ -67,7 +67,7 @@ export function Field({
     lineHeight: wraps || Platform.OS === "web" ? line : undefined,
     minHeight: Math.max(size.target, (multiline ? LINES : 1) * line + ABOVE + BELOW),
     color: color.ink,
-    ...(focused && { backgroundColor: color.brandWash }),
+    ...(focused && { backgroundColor: color.card }),
   };
   /** Browsers put a new line in anything that wraps, and take the focus away from what doesn't. */
   const web = Platform.OS === "web" && {
@@ -177,11 +177,14 @@ const styles = StyleSheet.create({
   input: {
     paddingTop: ABOVE,
     paddingBottom: BELOW,
-    paddingHorizontal: 0,
+    // Words start where the label does, and the paper under them reaches a little further.
+    marginHorizontal: -space.s,
+    paddingHorizontal: space.s,
     borderWidth: 0,
     borderTopLeftRadius: radius.field / 2,
     borderTopRightRadius: radius.field / 2,
     backgroundColor: "transparent",
   },
-  web: { outlineStyle: "none", fieldSizing: "content", width: "100%" } as object,
+  // The line under the words comes into sight with them.
+  web: { outlineStyle: "none", fieldSizing: "content", scrollMarginBlock: 24 } as object,
 });

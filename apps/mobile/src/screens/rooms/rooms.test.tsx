@@ -1,3 +1,4 @@
+import { kitWords } from "@clearing/content/kit";
 import { roomWords } from "@clearing/content/rooms";
 import { safetyWords } from "@clearing/content/safety";
 import {
@@ -5,13 +6,14 @@ import {
   addRoom,
   answerSafety,
   applyChanges,
+  editRoom,
   emptyData,
   gladeOf,
   latestRating,
   rateRoom,
   safetyStepsLeft,
 } from "@clearing/core";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { RoomsScreen } from ".";
@@ -126,6 +128,28 @@ it("shows what was started and written here, and goes on with it", async () => {
   screen.getByText("Boxes on the stove");
   await press(words.sorting.start);
   expect(mockRouter.push).toHaveBeenLastCalledWith("/sort?room=k");
+});
+
+it("saves only what was changed here, and keeps what wasn't saved until another time", async () => {
+  await commit(addRoom(store.getData(), ROOM, now()));
+  mockParams = { edit: "1" };
+  const { name, purpose } = roomWords.form;
+  const first = await render(<RoomScreen id="k" />);
+  await fireEvent.changeText(screen.getByLabelText(name.label), "Big kitchen");
+  await press(kitWords.back);
+  expect(mockRouter.back).toHaveBeenCalledTimes(1);
+  await first.unmount();
+  expect(store.getData().rooms.k?.name).toBe("Kitchen");
+
+  await render(<RoomScreen id="k" />);
+  screen.getByText(kitWords.draft.back);
+  expect(screen.getByLabelText(name.label).props.value).toBe("Big kitchen");
+  // Another tab changes the same room meanwhile.
+  await act(() => commit(editRoom(store.getData(), "k", { purpose: "Bake bread" }, now())));
+  expect(screen.getByLabelText(purpose.label).props.value).toBe("Bake bread");
+  await press(roomWords.edit.save);
+  expect(store.getData().rooms.k).toMatchObject({ name: "Big kitchen", purpose: "Bake bread" });
+  expect(store.getData().drafts).toEqual({});
 });
 
 it("moves a room with its arrow", async () => {
