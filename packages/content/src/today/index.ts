@@ -253,9 +253,9 @@ export const today = {
         };
       case "backup":
         return {
-          title: "Save a backup file",
-          detail: "Some browsers clear what a site keeps.",
-          button: "Save a backup file",
+          title: "Keep a copy, so your notes don’t get lost",
+          detail: "It takes a minute.",
+          button: "Save a copy",
         };
       // Its words come from the question it holds: see `offer`.
       case "offer":
