@@ -33,7 +33,10 @@ export type DrawingPlace = keyof typeof drawing;
  * rule for the whole app. Large words and small phones make drawings smaller and never take them
  * away: the page scrolls instead. A wide page has them half as large again.
  *
- * <Spot at="card"> and <Plate> ask this themselves.
+ *   const { card } = useDrawing();
+ *   <Spot name="cup" size={card} />
+ *
+ * <LinkRow>, <Line> and <Empty> ask this themselves.
  */
 export function useDrawing(): Record<DrawingPlace, number> {
   const { width, height, scale } = useRoom();
