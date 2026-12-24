@@ -3,7 +3,7 @@
  * it may have a day in it. The app keeps who it is from and that day, knows what comes first, and
  * asks once how the day went (E17). It never counts the days that are left.
  */
-import { list, patchMain, put, safetyOf, settingsOf } from "../data";
+import { list, patchMain, put, safetyOf } from "../data";
 import { addDays, journalDateFor } from "../time";
 import type {
   Change,
@@ -116,26 +116,24 @@ export const letterDay = (data: Data): DateKey | null => openLetter(data)?.day ?
 
 /**
  * What stands under the greeting on Today, from the moment they saved it and on the day itself.
- * Null the day after, and while names are hidden: somebody else may see this screen.
+ * Null the day after. While names are hidden, Today says only that there is something that day.
  */
 export function letterOnToday(
   data: Data,
   today: DateKey,
 ): { from: LetterFrom; day: DateKey } | null {
   const letter = openLetter(data);
-  if (!letter?.day || letter.day < today || settingsOf(data).discreet) return null;
+  if (!letter?.day || letter.day < today) return null;
   return { from: letter.from, day: letter.day };
 }
 
 /**
  * The inspection or the hearing on this day, with what they wrote about it. For the day itself, and
- * for the evening before. Null while names are hidden, as over it.
+ * for the evening before.
  */
 export function visitOn(data: Data, date: DateKey): Pick<Letter, "from" | "about"> | null {
   const letter = openLetter(data);
-  return letter?.day === date && !settingsOf(data).discreet
-    ? { from: letter.from, about: letter.about }
-    : null;
+  return letter?.day === date ? { from: letter.from, about: letter.about } : null;
 }
 
 /**
@@ -145,7 +143,7 @@ export function visitOn(data: Data, date: DateKey): Pick<Letter, "from" | "about
 export function letterComesBack(data: Data): Pick<Letter, "from"> | null {
   const letter = openLetter(data);
   const back = !!letter && isBetween(letter) && letter.went?.at(-1)?.how === "back";
-  return back && !settingsOf(data).discreet ? { from: letter.from } : null;
+  return back ? { from: letter.from } : null;
 }
 
 /** Its day is over, they have said how it went or skipped it, and there is no new day. */

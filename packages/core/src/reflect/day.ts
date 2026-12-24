@@ -4,7 +4,7 @@
  */
 import { applyChanges, list, profileOf, put, settingsOf } from "../data";
 import { rewardReflection } from "../glade";
-import { decidedOn } from "../pause/decided";
+import { decidedOn, keepDay } from "../pause/decided";
 import { lastLetter, openLetter } from "../safety/letter";
 import {
   leavingPlanOf,
@@ -174,7 +174,7 @@ function endedOn(p: PauseRecord): DateKey | null {
 }
 
 const cameInFrom = (p: PauseRecord): CameIn => ({
-  id: `pause:${p.id}`,
+  id: PAUSE + p.id,
   what: p.item,
   // A quick Pause doesn't ask how, and then stores "bought".
   route: p.placeSkipped && p.route === "bought" ? null : p.route,
@@ -253,6 +253,7 @@ export const boxLine = (id: Id) => BOX + id;
 export const lookedInto = ({ revisitedAt }: MaybeBox): DateKey | null =>
   revisitedAt === null ? null : journalDateFor(revisitedAt);
 
+const PAUSE = "pause:";
 const SORT = "sort:";
 const BOX = "maybe:";
 const ROOM = "room:";
@@ -306,6 +307,12 @@ export function waitsToLeave(data: Data, id: string): boolean {
   return !!ref && leavingPlanOf(data, ref)?.done === false;
 }
 
+/** Whether a line that isn't there, or is taken out, leaves something to answer. By its id. */
+export function waitsAgain(data: Data, id: string): boolean {
+  const pause = data.pauses[id.startsWith(PAUSE) ? id.slice(PAUSE.length) : ""];
+  return pause ? isUndecided(pause) : waitsToLeave(data, id);
+}
+
 /** Whether a line says what they last answered: it left, and on this day. Their own words always do. */
 function hasLeftOn(data: Data, line: WentOut, day: DateKey): boolean {
   const ref = refOf(line);
@@ -321,33 +328,74 @@ function hasLeftOn(data: Data, line: WentOut, day: DateKey): boolean {
 const listedOn = (data: Data, day: ReflectionDraft): string[] =>
   day.wentOut.filter((line) => hasLeftOn(data, line, day.id)).map((line) => line.id);
 
+/** The two lists of a day: what came in, and what went out. */
+type Lists = Pick<ReflectionDraft, "cameIn" | "wentOut">;
+
 /**
- * What the list says is an answer like any other, the moment it is on it: a line they put on left
- * that day, and one they take off waits to leave again. Whoever asks next asks about what is true.
+ * What the lists say is an answer like any other, the moment it is on them: a line they put on left
+ * that day, and one they take off waits to leave again. A thing they had waited with and got goes the
+ * same way: without its line they are asked about it again. Whoever asks next asks about what is true.
  */
 export function answerWithLines(
   data: Data,
   date: DateKey,
-  { was, is }: { was: readonly WentOut[]; is: readonly WentOut[] },
+  { was, is }: { was: Lists; is: Lists },
   now: Ms,
 ): Change[] {
   const changes: Change[] = [];
+  // One after the other: two parts of a pile are in one record.
+  const sofar = () => applyChanges(data, changes);
   const answer = (line: WentOut, change: (sofar: Data, ref: LeavingRef) => Change[]) => {
     const ref = refOf(line);
-    // One after the other: two parts of a pile are in one record.
-    const sofar = applyChanges(data, changes);
-    if (ref) changes.push(...change(sofar, ref));
+    if (ref) changes.push(...change(sofar(), ref));
   };
-  for (const line of was)
-    if (!is.some((w) => w.id === line.id) && hasLeftOn(data, line, date))
+  for (const line of without(was.wentOut, is.wentOut))
+    if (hasLeftOn(data, line, date))
       answer(line, (sofar, ref) => unanswerLeaving(sofar, ref, null, now));
-  for (const line of is)
-    if (!was.some((w) => w.id === line.id))
-      answer(line, (sofar, ref) =>
-        leavingPlanOf(sofar, ref)?.done === false ? leftOnDay(sofar, ref, date, now) : [],
-      );
+  for (const line of without(is.wentOut, was.wentOut))
+    answer(line, (sofar, ref) =>
+      leavingPlanOf(sofar, ref)?.done === false ? leftOnDay(sofar, ref, date, now) : [],
+    );
+  const decide = (line: CameIn, when: (p: PauseRecord) => boolean, result: "took" | null) => {
+    const p = sofar().pauses[line.pauseId ?? ""];
+    if (!p || !when(p)) return;
+    const { decidedOn: _, ...rest } = p;
+    const on = result && { decidedOn: date };
+    changes.push(put("pauses", { ...rest, waitResult: result, ...on, updatedAt: now }));
+  };
+  for (const line of without(was.cameIn, is.cameIn))
+    decide(line, (p) => endedOn(p) === date && canAskAgain(data, p), null);
+  for (const line of without(is.cameIn, was.cameIn)) decide(line, isUndecided, "took");
   return changes;
 }
+const without = <T extends { id: Id }>(lines: readonly T[], others: readonly T[]): T[] =>
+  lines.filter((line) => !others.some(({ id }) => id === line.id));
+
+const isUndecided = (p: PauseRecord) => p.outcome === "waiting" && p.waitResult === null;
+/** They waited, and then said they got it. Nothing they said since shows that it is there. */
+const canAskAgain = (data: Data, p: PauseRecord) =>
+  p.outcome === "waiting" &&
+  p.waitResult === "took" &&
+  !p.endedUp &&
+  !p.letGoPlan &&
+  !list(data, "reflections").some((r) => r.arrived?.some(({ id }) => id === p.id));
+
+/** The things whose line they took off, and that they are asked about again. */
+export function askedAgain(data: Data, was: Lists, is: Lists): Id[] {
+  return without(was.cameIn, is.cameIn).flatMap(({ pauseId }) => {
+    const p = data.pauses[pauseId ?? ""];
+    return p && isUndecided(p) ? [p.id] : [];
+  });
+}
+/** The day as if it had never had these things. Then a new answer brings their line back. */
+export const withoutThings = <Day extends ReflectionDraft>(day: Day, ids: readonly Id[]): Day =>
+  ids.length
+    ? {
+        ...day,
+        cameIn: day.cameIn.filter(({ pauseId }) => !pauseId || !ids.includes(pauseId)),
+        pauseIds: day.pauseIds.filter((id) => !ids.includes(id)),
+      }
+    : day;
 
 /**
  * What a line on the "went out" list goes by. A sort and a Maybe box are filled in under the name
@@ -374,13 +422,20 @@ const ARRIVALS = 3;
  * three at most.
  */
 export function mayHaveArrived(data: Data, day: ReflectionDraft): Arrived[] {
-  const there = new Set(
-    [day, ...list(data, "reflections")].flatMap((r) => (r.arrived ?? []).map((a) => a.id)),
-  );
+  const days = list(data, "reflections");
+  const there = new Set([day, ...days].flatMap((r) => (r.arrived ?? []).map((a) => a.id)));
+  // They took its line off the day they got it. As far as they say, nothing is to come.
+  const isOff = (p: PauseRecord) =>
+    days.some(
+      (r) =>
+        r.id === endedOn(p) &&
+        r.pauseIds.includes(p.id) &&
+        !r.cameIn.some(({ pauseId }) => pauseId === p.id),
+    );
   return list(data, "pauses")
     .filter((p) => {
       if (p.outcome !== "took" && p.waitResult !== "took") return false;
-      if (!isOnlineBuy(p) || there.has(p.id)) return false;
+      if (!isOnlineBuy(p) || there.has(p.id) || isOff(p)) return false;
       // They have said where it is by now.
       if (p.endedUp && p.endedUp !== "skipped") return false;
       const days = daysBetween(endedOn(p)!, day.id);
@@ -512,8 +567,8 @@ export interface SaveOptions {
  * is joined to it, never replaced (see `joinDay`). A day can be saved with every letter they type.
  *
  * Reasons the app ticked on a page they never saw are left off and offered again another time. What is
- * on the "went out" list is marked as gone, so nothing asks about it again, and what they took off it
- * waits to leave (`answerWithLines`). Returns nothing for a day whose page has closed.
+ * on the "went out" list is marked as gone, so nothing asks about it again, and what they took off a
+ * list waits again (`answerWithLines`). Returns nothing for a day whose page has closed.
  */
 export function saveReflection(
   data: Data,
@@ -529,14 +584,20 @@ export function saveReflection(
     items.map((item) => ({ ...item, what: item.what.trim() }));
   const reframe = day.reframe.trim();
   const { keepThought, question, arrived, ...rest } = day;
+  const cameIn = tidy(day.cameIn);
   const wentOut = tidy(day.wentOut);
-  const was = [...(saved?.wentOut ?? []), ...(base?.wentOut ?? [])];
-  const answers = answerWithLines(data, day.id, { was, is: wentOut }, now);
+  const both = <K extends keyof Lists>(list: K) => [
+    ...(saved?.[list] ?? []),
+    ...(base?.[list] ?? []),
+  ];
+  const was = { cameIn: both("cameIn"), wentOut: both("wentOut") } as Lists;
+  const answers = answerWithLines(data, day.id, { was, is: { cameIn, wentOut } }, now);
   const after = applyChanges(data, answers);
   const boxIds = new Set([...(day.boxIds ?? []), ...wentOut.filter(refOf).map((w) => w.id)]);
   const record: Reflection = {
     ...rest,
-    cameIn: tidy(day.cameIn),
+    pauseIds: withoutThings(day, askedAgain(after, was, day)).pauseIds,
+    cameIn,
     wentOut,
     boxIds: [...boxIds].filter((id) => !waitsToLeave(after, id)),
     ...(arrived?.length ? { arrived } : null),
@@ -575,6 +636,11 @@ export function undoChanges(data: Data, date: DateKey, before: Data, now: Ms): C
     const plan = ref && leavingPlanOf(before, ref);
     if (ref && plan && plan.done !== leavingPlanOf(sofar, ref)?.done)
       changes.push(...undoLeaving(sofar, ref, plan, now));
+  }
+  for (const { pauseId = "" } of was.cameIn) {
+    const [then, since] = [before.pauses[pauseId ?? ""], data.pauses[pauseId ?? ""]];
+    if (then?.waitResult && since && isUndecided(since))
+      changes.push(put("pauses", { ...then, ...keepDay(then), updatedAt: now }));
   }
   return changes;
 }

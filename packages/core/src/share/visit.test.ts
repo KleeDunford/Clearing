@@ -2,7 +2,7 @@ import { applyChanges, emptyData, patchMain, profileOf } from "../data";
 import { saveCard } from "../course";
 import type { Lesson } from "../course";
 import { exportData, parseBackup } from "../backup";
-import { saveLetter, settleLetter } from "../safety";
+import { saveLetter, sayHowItWent, settleLetter } from "../safety";
 import { createMaybeBox } from "../maybe";
 import { blankDay } from "../reflect/day";
 import { putAway } from "../today/offered";
@@ -450,6 +450,10 @@ describe("Today for someone who cares about them", () => {
     expect(ownIsDue(data, NOW)).toBe(false);
     expect(ownIsDue(letter, NOW)).toBe(true);
     expect(ownIsDue(and(letter, settleLetter(letter, NOW)), NOW)).toBe(false);
+    // They're coming back, on a day nobody knows yet.
+    const later = at("2027-01-21T10:00:00");
+    const said = (how: "back" | null) => and(letter, sayHowItWent(letter, how, later));
+    expect([ownIsDue(said("back"), later), ownIsDue(said(null), later)]).toEqual([true, false]);
   });
 
   test("the other way round it is a visit today, or one that nobody has said anything about", () => {

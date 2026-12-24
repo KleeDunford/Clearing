@@ -141,11 +141,14 @@ export function todayPlan(
     ...(soFar ? { soFar } : null),
   };
   const inspection = visitOn(data, today);
-  const visit: TodayAction | null = inspection && {
-    kind: "visit",
-    route: "/safety/send",
-    ...inspection,
-  };
+  const quietly = (say: "today" | "back" | "went", day: DateKey): TodayAction => ({
+    kind: "quietLetter",
+    route: say === "back" ? "/safety/letter?edit=new" : "/safety/letter",
+    ...{ say, day },
+  });
+  const visit: TodayAction | null =
+    inspection &&
+    (discreet ? quietly("today", today) : { kind: "visit", route: "/safety/send", ...inspection });
   // Nobody has to do anything else after a hard sort. Somebody who comes today still comes.
   if (isHard(data, today) && (lookedBack || !visit))
     return lookedBack
@@ -154,25 +157,29 @@ export function todayPlan(
 
   const due = promisesDue(data, now);
   const promises = due.map((d) => d.action);
+  // What can go back to the store for the last time is never folded away under the lessons.
+  const lastDay = due.filter((d) => d.last).map((d) => d.action);
   const planned = due.find((d) => d.fresh)?.action;
   const lastNight = offered(yesterday(data, today));
   const begunLastNight = lastNight?.kind === "yesterday" && lastNight.started ? lastNight : null;
 
   const back = letterComesBack(data);
-  const comesBack: TodayAction | null = back && {
-    kind: "letterBack",
-    route: "/safety/letter?edit=new",
-    ...back,
-  };
+  const comesBack: TodayAction | null =
+    back &&
+    (discreet
+      ? quietly("back", today)
+      : { kind: "letterBack", route: "/safety/letter?edit=new", ...back });
   // The day is written. In the evening nothing else is held out: what they promised is there, and
   // words they left half-way, and the rest is for tomorrow.
   if (lookedBack && evening)
     return plan("done", rest("tomorrow"), [comesBack, ...promises, begunLastNight]);
 
-  const went = discreet ? null : letterToAskAbout(data, today);
-  const howItWent: TodayAction | null = went?.day
-    ? { kind: "letterWent", route: null, from: went.from, day: went.day }
-    : null;
+  const went = letterToAskAbout(data, today);
+  const howItWent: TodayAction | null = !went?.day
+    ? null
+    : discreet
+      ? quietly("went", went.day)
+      : { kind: "letterWent", route: null, from: went.from, day: went.day };
   // It is here as long as anything at home isn't right. With a letter it leads, whatever it is.
   // Without one it stops leading after some days that nobody took it up, and stays in its row.
   const open = safetyForToday(data, today);
@@ -206,10 +213,11 @@ export function todayPlan(
   const rows = [
     visit,
     late || begunToday ? tonight : null,
+    ...lastDay,
     comesBack,
     inRooms,
     lesson,
-    ...promises,
+    ...promises.filter((p) => !lastDay.includes(p)),
     safety,
     offered(tempting && { kind: "pattern" as const, route: "/patterns" as const, show: tempting }),
     lastNight,

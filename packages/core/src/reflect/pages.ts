@@ -19,6 +19,7 @@ import type {
 import { closingFor } from "./after";
 import {
   answerWithLines,
+  askedAgain,
   asAnswered,
   daysToRead,
   dayToRead,
@@ -26,6 +27,7 @@ import {
   saysSort,
   sortKey,
   sortsOn,
+  withoutThings,
 } from "./day";
 import { notesOn } from "./notes";
 
@@ -231,7 +233,8 @@ export function dayBefore(data: Data, date: DateKey): DayBefore | null {
 
 /**
  * The day without these lines, on any day. Called again with one line less, that one is back. The
- * rest of the day stays as it is now. What a line said had left waits to leave again while it is out.
+ * rest of the day stays as it is now. What a line said had left, or had been bought after waiting,
+ * waits again while it is out.
  */
 export function takeOutLines(
   data: Data,
@@ -260,9 +263,11 @@ export function takeOutLines(
     delete stays[said];
   const arrived = (before.arrived ?? []).filter(({ id }) => !out({ in: "arrived", id }));
   const wentOut = before.wentOut.filter(({ id }) => !out({ in: "wentOut", id }));
-  const was = dayToRead(data, live.id)!.wentOut;
-  const answers = answerWithLines(data, live.id, { was, is: wentOut }, now);
+  const cameIn = before.cameIn.filter(({ id }) => !out({ in: "cameIn", id }));
+  const was = dayToRead(data, live.id)!;
+  const answers = answerWithLines(data, live.id, { was, is: { cameIn, wentOut } }, now);
   const after = applyChanges(data, answers);
+  const again = askedAgain(after, before, { cameIn, wentOut });
   const day: Reflection = {
     ...stays,
     // With what was added after they had looked back, so nothing they take out comes in again.
@@ -273,7 +278,7 @@ export function takeOutLines(
     ...(before.question && reframe ? { question: before.question } : null),
     ...(before.keepThought && reframe ? { keepThought: true } : null),
     ...(arrived.length ? { arrived } : null),
-    cameIn: before.cameIn.filter(({ id }) => !out({ in: "cameIn", id })),
+    cameIn,
     wentOut,
     urgesRidden: out({ in: "leftThere" }) ? 0 : before.urgesRidden,
     feelings: out({ in: "feelings" }) ? [] : before.feelings,
@@ -284,7 +289,7 @@ export function takeOutLines(
   };
   return [
     ...answers,
-    put("reflections", asAnswered(after, day)),
+    put("reflections", withoutThings(asAnswered(after, day), again)),
     ...sorts.flatMap(({ id, hardest, easier }) =>
       changeNotes(after, id, {
         hardest: rest(hardest, (at) => ({ in: "hardest", id, at })),

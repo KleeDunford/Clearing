@@ -88,6 +88,24 @@ export const letterWords = {
       : day === addDays(today, 1)
         ? `${what(from)} tomorrow, ${formatDate(day, { month: "long", day: "numeric" })}`
         : `${what(from)} on ${DAY(day)}`,
+  /**
+   * The same on Today while names are hidden, with the day after it, and with a new day to come:
+   * that there is something, and never what.
+   */
+  quiet: {
+    day: (day: DateKey, today: DateKey) =>
+      `Something is planned for ${
+        day === today
+          ? "today"
+          : day === addDays(today, 1)
+            ? `tomorrow, ${formatDate(day, { month: "long", day: "numeric" })}`
+            : DAY(day)
+      }`,
+    see: "See what it is",
+    went: (day: DateKey) => `Something was planned for ${DAY(day)}. How did it go?`,
+    say: "Say how it went",
+    back: "Something needs a new day",
+  },
   /** On the day itself, on Today and on its page: the way to the list, to hold out to them. */
   show: "Show my list",
   noDay: "No day yet",

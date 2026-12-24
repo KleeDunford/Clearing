@@ -150,6 +150,8 @@ const SPOTS: Record<Exclude<TodayAction["kind"], "safety" | "lesson" | "offer">,
   visit: "letter",
   letterBack: "letter",
   letterWent: "letter",
+  // A drawing says no more than the words do.
+  quietLetter: "calendar",
   place: "drawer",
   endedUp: "shelf",
   roomStep: "shelf",

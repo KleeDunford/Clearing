@@ -288,13 +288,25 @@ test("the day after an inspection comes how it went, until they say or skip it",
     "letterWent",
     "letterWent",
   ]);
-  const quiet = with_(d, patchMain(d, "settings", { discreet: true }, 1));
-  expect(lead(quiet, "2027-01-09T10:00:00")).not.toBe("letterWent");
   const now = at("2027-01-09T10:00:00");
   for (const how of ["passed", "back", null] as const)
     expect(lead(with_(d, ...sayHowItWent(d, how, now)), "2027-01-09T10:00:00")).not.toBe(
       "letterWent",
     );
+});
+
+test("while names are hidden the letter is there on its day, after it and until a new day, and nothing says what it is", () => {
+  const letter = { from: "landlord", day: "2027-01-08", about: "10 in the morning" } as const;
+  let d = with_(settled(), ...saveLetter(settled(), letter, at("2027-01-05T09:00:00")));
+  d = with_(d, patchMain(d, "settings", { discreet: true }, 1));
+  const quiet = { kind: "quietLetter", route: "/safety/letter", day: "2027-01-08" };
+  expect(planFor(d, "2027-01-08T10:00:00").primary).toEqual({ ...quiet, say: "today" });
+  expect(planFor(d, "2027-01-09T10:00:00").primary).toEqual({ ...quiet, say: "went" });
+  d = with_(d, ...sayHowItWent(d, "back", at("2027-01-09T10:00:00")));
+  const { more } = planFor(d, "2027-01-12T10:00:00");
+  expect(more.find((a) => a.kind === "quietLetter")).toMatchObject({
+    ...{ say: "back", route: "/safety/letter?edit=new" },
+  });
 });
 
 test("on the day itself the inspection leads, over all the rest, until the day is written", () => {
@@ -1053,6 +1065,15 @@ test("the last day something can go back leads, before what can wait", () => {
   const asked = { kind: "letGo", id: "boots", plan: boots };
   for (const time of [`${last}T09:00:00`, `${last}T23:30:00`, "2027-01-15T03:30:00"])
     expect(lead(time)).toMatchObject(asked);
+  // With somebody coming back and a step at home there are more rows than fit. This one is there.
+  let full = unsafe(d, "paths");
+  const letter = { from: "landlord", day: "2027-01-12" } as const;
+  full = with_(full, ...saveLetter(full, letter, at("2027-01-08T09:00:00")));
+  full = with_(full, ...sayHowItWent(full, "back", at("2027-01-13T09:00:00")));
+  for (const time of [`${last}T10:00:00`, `${last}T20:00:00`]) {
+    const { primary, more } = todayPlan(full, at(time), days);
+    expect([primary, ...more]).toContainEqual(expect.objectContaining(asked));
+  }
   // Then it is one of those that are still at home, and the fact comes with it.
   const next = todayPlan(d, at("2027-01-15T09:00:00"), days);
   expect([next.primary, ...next.more]).toContainEqual(expect.objectContaining(asked));

@@ -25,7 +25,7 @@ import {
   visitOn,
 } from ".";
 import { createMaybeBox, dayBeforeLetter } from "../maybe";
-import { applyChanges, emptyData, patchMain, safetyOf } from "../data";
+import { applyChanges, emptyData, safetyOf } from "../data";
 import { practiceDates } from "../roadmap";
 import { addRoom, rateRoom } from "../rooms";
 import type { Change, Data } from "../types";
@@ -59,14 +59,12 @@ test("a letter keeps who it is from and its day, and can be changed or taken out
   expect(removeLetter(d, NOW + 3)).toEqual([]);
 });
 
-test("its day stands on Today until it has passed, and not while names are hidden", () => {
+test("its day stands on Today until it has passed", () => {
   const d = withLetter();
   expect(letterOnToday(d, TODAY)).toEqual({ from: "landlord", day: DAY });
   expect(letterOnToday(d, DAY)).toEqual({ from: "landlord", day: DAY });
   expect(letterOnToday(d, "2027-01-30")).toBeNull();
   expect(letterOnToday(withLetter("landlord", null), TODAY)).toBeNull();
-  const hidden = run(d, (d) => [patchMain(d, "settings", { discreet: true }, NOW)]);
-  expect(letterOnToday(hidden, TODAY)).toBeNull();
 });
 
 test("the day after, it asks once how it went", () => {
@@ -168,7 +166,7 @@ test("a new day put in before they said how the last one went: that visit has be
   expect([toldAnotherDay(openLetter(d)!), letterStepsDone(openLetter(d)!)]).toEqual([null, []]);
 });
 
-test("the day itself holds what they wrote about it, and not while names are hidden", () => {
+test("the day itself holds what they wrote about it", () => {
   const d = run(withLetter(), (d) =>
     saveLetter(d, { from: "landlord", day: DAY, about: "10 in the morning" }, NOW),
   );
@@ -180,8 +178,6 @@ test("the day itself holds what they wrote about it, and not while names are hid
       DAY,
     ),
   ).toBeNull();
-  const hidden = run(d, (d) => [patchMain(d, "settings", { discreet: true }, NOW)]);
-  expect(visitOn(hidden, DAY)).toBeNull();
 });
 
 test("its steps are the ones for who it is from", () => {

@@ -101,6 +101,16 @@ export type TodayAction =
   | { kind: "letterBack"; route: "/safety/letter?edit=new"; from: LetterFrom }
   /** The day in their letter is behind them. Asked until they say, or skip it: `sayHowItWent`. */
   | { kind: "letterWent"; route: null; from: LetterFrom; day: DateKey }
+  /**
+   * Each of those three while names are hidden: that there is something, and never what. Its page
+   * says it, and asks.
+   */
+  | {
+      kind: "quietLetter";
+      route: "/safety/letter" | "/safety/letter?edit=new";
+      say: "today" | "back" | "went";
+      day: DateKey;
+    }
   /** What tempts them most, on one day, once, with the rule that fits: `worthKnowing`. */
   | { kind: "pattern"; route: "/patterns"; show: Tempting[] }
   /**

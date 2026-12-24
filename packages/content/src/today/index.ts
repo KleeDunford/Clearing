@@ -189,6 +189,16 @@ export const today = {
           detail: letterWords.newDay,
           button: letterWords.newDay,
         };
+      case "quietLetter": {
+        const { quiet, newDay } = letterWords;
+        const said = {
+          today: [quiet.day(action.day, action.day), quiet.see],
+          went: [quiet.went(action.day), quiet.say],
+          back: [quiet.back, newDay],
+        } as const;
+        const [title, button] = said[action.say];
+        return { title, detail: "", button };
+      }
       case "letterWent":
         return { title: letterWords.went.title(action.from, action.day), detail: "", button: "" };
       case "letGo": {

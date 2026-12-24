@@ -29,6 +29,12 @@ The words are in `packages/content/src/safety`. This page is made from them by `
   - {from} today
   - {from} tomorrow, {day}
   - {from} on {day}
+- **quiet:**
+  - **day:** Something is planned for {today/tomorrow, {day}/day}
+  - **see:** See what it is
+  - **went:** Something was planned for {day}. How did it go?
+  - **say:** Say how it went
+  - **back:** Something needs a new day
 - **show:** Show my list
 - **no day:** No day yet
 - **names:** It names: {about}

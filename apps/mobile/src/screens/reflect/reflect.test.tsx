@@ -222,6 +222,23 @@ test("a line taken out that had left waits to leave again, and it says so", asyn
   expect(store.getData().sorts.jars!.letGoPlan).toMatchObject({ done: true, leftOn: today });
 });
 
+test("a line of something they had waited with, taken out, is a thing to decide again", async () => {
+  await jarsAndJacket();
+  const { jacket } = store.getData().pauses;
+  const waited = { ...jacket!, outcome: "waiting", waitUntil: today, waitResult: "took" } as const;
+  await store.commit([put("pauses", { ...waited, decidedOn: today })]);
+  const { unmount } = await render(<ReflectScreen date="today" />);
+  await press("Save and stop here");
+  await unmount();
+  await render(<ReflectScreen date={today} />);
+  await press("Take out a line");
+  await press("Take out: Jacket");
+  screen.getByText("Taken out, and back under What’s waiting.");
+  expect(store.getData().pauses.jacket!.waitResult).toBeNull();
+  await fireEvent.press(screen.getByText("Put it back"));
+  expect(store.getData().pauses.jacket!).toMatchObject({ waitResult: "took", decidedOn: today });
+});
+
 test("on the evening it was bought it is ordered, and nobody asks how it came in", async () => {
   await jarsAndJacket();
   const { jacket } = store.getData().pauses;

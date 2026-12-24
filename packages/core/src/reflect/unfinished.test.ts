@@ -1,20 +1,28 @@
 import { applyChanges, emptyData, patchMain, put } from "../data";
 import { journalDays } from "../glade";
+import { decidedOn } from "../pause/decided";
+import { resolveWaiting, waitingList } from "../pause/waiting";
 import { saveOneThing } from "../reframes/one-thing";
 import { answerLeaving, stillLeaving } from "../sort/leaving";
 import type { Change, Data, PauseRecord, SortSession } from "../types";
 import {
+  blankDay,
   closeLookBacks,
+  dayBefore,
   dayToRead,
   deleteReflection,
   differOn,
   keepUnfinished,
+  mayHaveArrived,
   mayHaveLeft,
   openDays,
   openLookBack,
   saveReflection,
   startOver,
+  takeOutLines,
+  undoChanges,
   unfinishedDay,
+  waitsAgain,
 } from ".";
 import type { ReflectionDraft, ReflectStep } from ".";
 
@@ -279,6 +287,72 @@ test("something they took home and then left there after all is on the day as it
   const d = apply(left, [lamp("left")]);
   const closed = apply(d, closeLookBacks(d, CLOSED));
   expect(dayToRead(closed, DAY)).toMatchObject({ cameIn: [], urgesRidden: 1, learned: "Rain" });
+});
+
+describe("a thing they waited with and got, whose line they take off", () => {
+  const lamp = {
+    ...{ id: "p", createdAt: 1, updatedAt: 1, journalDate: "2027-01-02", item: "Lamp" },
+    ...{ route: "bought", place: "online", beliefs: [] },
+    ...{ outcome: "waiting", waitUntil: DAY, waitResult: null },
+  } as unknown as PauseRecord;
+  const buy = (d: Data, now = EVENING) => apply(d, resolveWaiting(d, "p", "took", now));
+  const start = buy(apply(emptyData(), [put("pauses", lamp)]));
+  const result = (d: Data) => d.pauses.p!.waitResult;
+  const cameIn = (d: Data) => dayToRead(d, DAY)!.cameIn.map((c) => c.what);
+
+  test("waits for an answer again, and a new one brings the line back", () => {
+    const off = save(start, { cameIn: [], learned: "Rain" });
+    expect([result(off), cameIn(off)]).toEqual([null, []]);
+    expect(waitingList(off, EVENING).map((w) => w.due)).toEqual([true]);
+    expect(mayHaveArrived(off, blankDay("2027-01-06"))).toEqual([]);
+    const again = buy(off, EVENING + 1);
+    expect(cameIn(again)).toEqual(["Lamp"]);
+    expect(mayHaveArrived(again, blankDay("2027-01-06"))).toHaveLength(1);
+  });
+
+  test("the moment it is off, and back with its line, in a look-back that is still open", () => {
+    const { base, draft, seen, step } = openLookBack(start, DAY, EVENING);
+    const keep = (d: Data, draft: ReflectionDraft) =>
+      apply(d, keepUnfinished(d, DAY, { base, draft, step, seen }, EVENING));
+    const off = keep(start, { ...draft, cameIn: [] });
+    expect(result(off)).toBeNull();
+    // They write on, and answer it on Today: it is on the day again.
+    const on = keep(off, { ...draft, cameIn: [], learned: "Rain" });
+    expect(openLookBack(buy(on), DAY, EVENING).draft).toMatchObject({
+      ...{ learned: "Rain", cameIn: [{ what: "Lamp" }] },
+    });
+    const back = keep(on, { ...draft, learned: "Rain" });
+    expect([result(back), decidedOn(back.pauses.p!)]).toEqual(["took", DAY]);
+    expect(openLookBack(back, DAY, EVENING).draft.cameIn).toHaveLength(1);
+  });
+
+  test("on a day they read back too, and undoing a change puts it back", () => {
+    const saved = save(start, { learned: "Rain" });
+    const before = dayBefore(saved, DAY)!;
+    const line = { in: "cameIn", id: before.day.cameIn[0]!.id } as const;
+    const out = apply(saved, takeOutLines(saved, before, [line], CLOSED));
+    expect([result(out), cameIn(out), waitsAgain(out, line.id)]).toEqual([null, [], true]);
+    const back = apply(out, takeOutLines(out, before, [], CLOSED));
+    expect([decidedOn(back.pauses.p!), cameIn(back)]).toEqual([DAY, ["Lamp"]]);
+    const undone = apply(out, undoChanges(out, DAY, saved, CLOSED));
+    expect([decidedOn(undone.pauses.p!), cameIn(undone)]).toEqual([DAY, ["Lamp"]]);
+  });
+
+  test("nothing is asked again about what they bought there and then, or that has come", () => {
+    const { waitUntil: _, ...rest } = lamp;
+    const now = { ...rest, journalDate: DAY, outcome: "took" } as PauseRecord;
+    const off = save(apply(emptyData(), [put("pauses", now)]), { cameIn: [] });
+    expect([off.pauses.p, cameIn(off)]).toEqual([now, []]);
+    // They took it off the list, so nothing asks whether it came.
+    expect(mayHaveArrived(off, blankDay("2027-01-06"))).toEqual([]);
+
+    const saved = save(start, {});
+    const came = put("reflections", {
+      ...{ ...blankDay("2027-01-06"), createdAt: 1, updatedAt: 1 },
+      arrived: [{ id: "p", what: "Lamp" }],
+    });
+    expect(result(save(apply(saved, [came]), { cameIn: [] }))).toBe("took");
+  });
 });
 
 test("deleting a day takes an unfinished change to it along", () => {

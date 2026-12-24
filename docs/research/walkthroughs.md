@@ -115,3 +115,10 @@ They found 54 smaller things. The ones that mattered:
 6. **One line about a good evening emptied her page for the week.** Now it is added, with its day.
 7. **A supporter could send a message about an app nobody can get.** Now there is a page to show instead.
 8. **Long words broke in the middle** on small phones with large text. A script went through about 530 pages, and none does now.
+
+Then the tester went through all 54 once more in the joined app, and every one was gone. Four new faults showed where the parts meet, and are fixed too:
+
+1. **With names hidden, an inspection was missing from Today.** It says "Something is planned for today" now, and the page behind it says what.
+2. **"Today is the last day" for a return could be folded away** under a lesson. It is always in sight now.
+3. **A thing taken off the look-back stayed bought.** Now it is asked about again, like a thing that was to leave.
+4. **The helper's page said nothing of their own letter** after "They're coming back". Now it does.

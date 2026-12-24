@@ -85,6 +85,9 @@ const actions: TodayAction[] = [
   { kind: "letterBack", route: "/safety/letter?edit=new", from: "court" },
   { kind: "letterWent", route: null, from: "landlord", day: "2027-01-05" },
   { kind: "letterWent", route: null, from: "court", day: "2027-01-05" },
+  { kind: "quietLetter", route: "/safety/letter", say: "today", day: "2027-01-05" },
+  { kind: "quietLetter", route: "/safety/letter", say: "went", day: "2027-01-05" },
+  { kind: "quietLetter", route: "/safety/letter?edit=new", say: "back", day: "2027-01-05" },
   {
     kind: "pattern",
     route: "/patterns",

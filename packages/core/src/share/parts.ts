@@ -3,7 +3,7 @@
  * people need both. Changing only changes what is shown: nothing in either part is lost.
  */
 import { patchMain, profileOf } from "../data";
-import { openLetter, letterStepNow } from "../safety";
+import { letterComesBack, letterStepNow, openLetter } from "../safety";
 import { promisesDue } from "../today/promised";
 import { journalDateFor } from "../time";
 import type { Audience, Change, Data, Ms } from "../types";
@@ -61,7 +61,8 @@ export function ownIsDue(data: Data, now: Ms): boolean {
   const letter = openLetter(data);
   return (
     promisesDue(data, now).length > 0 ||
-    (!!letter && (!!letter.day || !!letterStepNow(data, journalDateFor(now))))
+    (!!letter &&
+      (!!letter.day || !!letterComesBack(data) || !!letterStepNow(data, journalDateFor(now))))
   );
 }
 

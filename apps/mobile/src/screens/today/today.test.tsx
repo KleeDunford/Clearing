@@ -290,6 +290,17 @@ it("on the day of the inspection that is the card, with their words, and it says
   expect(mockRouter.push).toHaveBeenLastCalledWith("/safety/letter");
 });
 
+it("with names hidden, the day of the inspection says that there is something, and not what", async () => {
+  await letterFor("2027-01-08", "10 in the morning");
+  await store.commit([patchMain(store.getData(), "settings", { discreet: true }, NOW)]);
+  await render(<TodayScreen />);
+  expect(screen.getAllByText("Something is planned for today")).toHaveLength(1);
+  for (const shown of ["Inspection today", "10 in the morning", letterWords.show])
+    expect(screen.queryByText(shown)).toBeNull();
+  await press(letterWords.quiet.see);
+  expect(mockRouter.push).toHaveBeenLastCalledWith("/safety/letter");
+});
+
 it("after They're coming back no step returns, and one row asks for the new day", async () => {
   await letterFor("2027-01-07");
   await render(<TodayScreen />);

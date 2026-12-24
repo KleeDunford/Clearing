@@ -1,5 +1,5 @@
 import { history } from "@clearing/content/history";
-import { dayBefore, lineKey, sentencesOf, takeOutLines, waitsToLeave } from "@clearing/core";
+import { dayBefore, lineKey, sentencesOf, takeOutLines, waitsAgain } from "@clearing/core";
 import type { DateKey, DayBefore, OwnLine } from "@clearing/core";
 import { createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
@@ -41,9 +41,11 @@ export function useTakeOut(date: DateKey) {
 }
 export type TakeOut = ReturnType<typeof useTakeOut>;
 
-/** What was planned to leave waits for its day again, once no line says that it left. */
+/** What was planned to leave, or was bought after waiting, waits again once no line says so. */
 const takenSaid = (line: OwnLine) =>
-  line.in === "wentOut" && waitsToLeave(store.getData(), line.id) ? words.waits : words.taken;
+  (line.in === "wentOut" || line.in === "cameIn") && waitsAgain(store.getData(), line.id)
+    ? words.waits
+    : words.taken;
 
 export const TakeOutContext = createContext<TakeOut | null>(null);
 

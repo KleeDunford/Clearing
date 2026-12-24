@@ -1,5 +1,5 @@
 import { letterWords } from "@clearing/content/safety";
-import { hopeOf, showsHope } from "@clearing/core";
+import { hopeOf, settingsOf, showsHope } from "@clearing/core";
 import type { DateKey, letterOnToday } from "@clearing/core";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
@@ -31,10 +31,15 @@ export function Wish({
   useFocusEffect(useCallback(() => () => setWas(false), []));
   const hope = there ? showsHope(data) : was;
   if (!hope && !letter) return null;
+  const day =
+    letter &&
+    (settingsOf(data).discreet
+      ? letterWords.quiet.day(letter.day, today)
+      : letterWords.day(letter.from, letter.day, today));
   return (
     <View style={styles.wish}>
       {hope ? <HopeLine /> : null}
-      {letter ? <LetterDay text={letterWords.day(letter.from, letter.day, today)} /> : null}
+      {day ? <LetterDay text={day} /> : null}
     </View>
   );
 }

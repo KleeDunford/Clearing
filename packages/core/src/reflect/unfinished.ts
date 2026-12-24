@@ -13,6 +13,7 @@ import { isEvening } from "../today";
 import type { Change, Data, DateKey, Id, Ms } from "../types";
 import {
   answerWithLines,
+  askedAgain,
   asAnswered,
   blankDay,
   differOn,
@@ -22,6 +23,7 @@ import {
   REFLECT_STEPS,
   reflectSteps,
   saveReflection,
+  withoutThings,
 } from "./day";
 import type { ReflectStep, StepsFor } from "./day";
 import { baseWithoutLosses, joinDay } from "./join";
@@ -63,10 +65,13 @@ export function keepUnfinished(
 ): Change[] {
   const { [date]: before, ...others } = unfinishedDays(data);
   if (!day) return keepAll(data, others, now);
-  const was = asAnswered(data, before?.draft ?? day.base).wentOut;
-  const answers = answerWithLines(data, date, { was, is: day.draft.wentOut }, now);
+  const was = asAnswered(data, before?.draft ?? day.base);
+  const answers = answerWithLines(data, date, { was, is: day.draft }, now);
   const after = applyChanges(data, answers);
-  const kept = { ...day, draft: asAnswered(after, day.draft), at: now };
+  const again = askedAgain(after, day.base, day.draft);
+  const base = withoutThings(day.base, again);
+  const draft = withoutThings(asAnswered(after, day.draft), again);
+  const kept = { ...day, base, draft, at: now };
   return [...answers, ...keepAll(after, { ...others, [date]: kept }, now)];
 }
 

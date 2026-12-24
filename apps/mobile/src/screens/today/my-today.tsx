@@ -81,7 +81,8 @@ export function MyToday() {
   const closed = resting && !!data.reflections[date];
 
   // The day in their letter, unless the card says it.
-  const letter = primary.kind === "visit" && !answered ? null : letterOnToday(data, date);
+  const onCard = primary.kind === "visit" || primary.kind === "quietLetter";
+  const letter = onCard && !answered ? null : letterOnToday(data, date);
   const fits = useFits({
     rows: plan.helpNow.length,
     wish: showsHope(data),
