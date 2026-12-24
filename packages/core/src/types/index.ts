@@ -152,6 +152,8 @@ export interface Profile extends Stamped {
   patternsShown?: string[];
   /** The rule that was offered at the end of "Something is tempting me". There is never another. */
   ruleOffered?: RuleOffer;
+  /** The ones Today told them about, on the last day it did. */
+  patternToday?: { on: DateKey; keys: string[] };
   /** The short questions left for the second and third day: when each was answered or put away. */
   asked?: Partial<Record<LaterQuestions, DateKey>>;
   /** For someone who cares about another person: whether they live together. Asked once. */
@@ -378,6 +380,8 @@ export interface OwnWords extends Stamped {
   belief: Belief | null;
   /** They asked not to be shown this one again of an evening. It stays in the notebook. */
   notAgain?: boolean;
+  /** For a rule: the pattern it was made from, such as "place-online". */
+  about?: string;
 }
 
 /* --------------------------------------------------------------- reflection */

@@ -1,5 +1,5 @@
 import { checkInWords } from "@clearing/content/check-in";
-import { checkInChanges, checkInsOf, journalDateFor, saveCheckIn } from "@clearing/core";
+import { checkInSays, checkInsOf, journalDateFor, saveCheckIn } from "@clearing/core";
 import type { CheckInAnswer, DateKey } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -126,17 +126,17 @@ export function CheckInFlow({
 
   if (at === "saved") {
     const { title, button } = checkInWords.saved;
-    const changed = checkInChanges(data);
-    const since = changed ? dayName(changed.since, today) : "";
+    const says = checkInSays(data);
+    const since = says ? dayName(says.changed.since, today) : "";
     return (
       <Flow
         step="saved"
         progress={1}
-        over={changed ? title : undefined}
-        title={changed ? checkInWords.changed.title(since) : title}
+        over={says ? title : undefined}
+        title={says ? checkInWords.changed.title(since) : title}
         next={{ label: button, onPress: close }}
       >
-        <WhatItSays data={data} today={today} changed={changed} since={since} onPast={onPast} />
+        <WhatItSays data={data} today={today} says={says} since={since} onPast={onPast} />
       </Flow>
     );
   }

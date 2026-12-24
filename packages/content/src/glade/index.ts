@@ -1,20 +1,24 @@
 /**
- * The words of the glade: its visitors and their stories, the things that pass through it, and
- * everything the Clearing screen says.
+ * The words of the woods ("glade" in the code): the visitors and their stories, the things that pass
+ * through, and everything on the Woods page.
  *
- * Rules for these words: the stories may rhyme with what the app is about, but nobody in them gives
- * advice. A visitor is never compared with the person. No visitor ever left because the person was
- * away. "No, thank you" is met as warmly as "yes, please". What seeds buy is said to be temporary.
+ * Rules for these words: the place is called "the woods", and Clearing is the name of the app and of
+ * nothing else. The stories may rhyme with what the app is about, but nobody in them gives advice. A
+ * visitor is never compared with the person. No visitor ever left because the person was away. "No,
+ * thank you" is met as warmly as "yes, please". Nothing here has a price, a limit or a number.
  */
 import type {
   FlowerName,
   GladeView,
+  OfferAnswer,
+  OpenOffer,
   PartName,
   RewardSummary,
   ThingName,
   VisitorName,
 } from "@clearing/core/glade";
-import type { Visit } from "@clearing/core";
+import { daysBetween } from "@clearing/core";
+import type { DateKey, Visit } from "@clearing/core";
 import { FLOWER_WORDS, PART_WORDS, THING_WORDS } from "./places";
 import type { VisitorWords } from "./types";
 import { deer } from "./visitors/deer";
@@ -60,7 +64,6 @@ const listed = (names: string[], and = "and") =>
     : `${names.slice(0, -1).join(", ")}, ${and} ${names.at(-1)}`;
 const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-export const seedCount = (n: number) => count(n, "seed", "seeds");
 
 /* ------------------------------------------------------------ what they say */
 
@@ -72,24 +75,34 @@ export function visitText(visit: Pick<Visit, "visitorId" | "chapter" | "line">):
   return lines[visit.line % lines.length]!;
 }
 
-/** What they say when they have a question. `kind` and `thingId` come from core's `openOffer`. */
-export function offerText(visitorId: string, kind: "gives" | "asks", thingId: string): string {
-  const words = visitorWords(visitorId);
+/** The speech for this present: another one for the second and the third they bring. */
+const present = (visitorId: string, before: number) => {
+  const { presents } = visitorWords(visitorId);
+  return presents[before % presents.length]!;
+};
+
+/** What they say when they have a question. The question is core's `openOffer`. */
+export function offerText(
+  visitorId: string,
+  { kind, thingId, before }: Pick<OpenOffer, "kind" | "thingId" | "before">,
+): string {
   const { a, the } = thingWords(thingId);
-  return kind === "gives" ? words.offers(a) : words.asks(the);
+  return kind === "gives" ? present(visitorId, before).offer(a) : visitorWords(visitorId).asks(the);
 }
 
-/** What they say once it is answered. "passOn" is also for a thing they were given unasked. */
+/** What they say once it is answered. */
 export function answerText(
   visitorId: string,
-  kind: "gives" | "asks",
-  answer: "accept" | "decline" | "passOn",
+  { kind, before }: Pick<OpenOffer, "kind" | "before">,
+  answer: OfferAnswer,
 ): string {
-  const words = visitorWords(visitorId);
-  if (answer === "passOn") return words.given;
-  if (answer === "accept") return words.accepted;
-  return kind === "gives" ? words.declined : words.kept;
+  if (answer === "passOn") return givenText(visitorId);
+  if (answer === "accept") return present(visitorId, before).accepted;
+  return kind === "gives" ? present(visitorId, before).declined : visitorWords(visitorId).kept;
 }
+
+/** What they say when they are given something, asked for or not. */
+export const givenText = (visitorId: string): string => visitorWords(visitorId).given;
 
 /** Give this to core's `respondToOffer` and `passOnThing`, so the notebook keeps the note. */
 export const thankYouNote = (visitorId: string, thingId: string): string =>
@@ -99,13 +112,10 @@ export const thankYouNote = (visitorId: string, thingId: string): string =>
 
 /**
  * What one evening, one practice or one better room brought, in a line or two. Empty when nothing
- * did. It is read outside the clearing, so it says where this is happening.
- *
- * The number of seeds is all they have, as in the clearing. After a look-back whoever has come is
- * the news, so it is left out, except for the first ones: those came with somebody.
+ * did, or nothing they can go and see. It is read outside the woods, so it says where this is.
  */
 export function rewardLine(summary: RewardSummary): string {
-  const { seeds, seedsNow, welcome, springFilled, visitors, evenings, parts, flowers } = summary;
+  const { springFilled, visitors, evenings, parts, flowers, birds } = summary;
   const parties = listed(visitors.map(theVisitor));
   const came = parties && `${parties} ${visitors.length === 1 ? "has" : "have"} come to drink`;
   const water = [springFilled && "the spring is full", came].filter(Boolean).join(", and ");
@@ -113,23 +123,16 @@ export function rewardLine(summary: RewardSummary): string {
   const gifts = [
     parts.length && `there’s a path to ${listed(parts.map((p) => partWords(p).the))} now`,
     kinds.length && `${listed(kinds)} ${kinds.join() === "heather" ? "has" : "have"} come up`,
+    birds && "small birds have come by",
   ]
     .filter(Boolean)
     .join(", and ");
   const looked = evenings && `You’ve looked back on ${count(evenings, "evening", "evenings")}`;
-  const [first] = visitors;
   return [
-    water && `In the clearing, ${water}.`,
+    water && `In the woods, ${water}.`,
     ...(looked && gifts && water
       ? [`${looked}, and ${gifts}.`]
-      : [
-          looked && `${looked}.`,
-          gifts && sentence(`${water ? "" : "in the clearing, "}${gifts}.`),
-        ]),
-    welcome &&
-      first &&
-      `${sentence(theVisitor(first))} brought a few seeds to start with. You have ${seedsNow}.`,
-    seeds > 0 && !water && `You have ${seedCount(seedsNow)}${gifts ? "" : " for the clearing"}.`,
+      : [looked && `${looked}.`, gifts && sentence(`${water ? "" : "in the woods, "}${gifts}.`)]),
   ]
     .filter(Boolean)
     .join(" ");
@@ -138,14 +141,30 @@ export function rewardLine(summary: RewardSummary): string {
 /* -------------------------------------------------------------- the screen */
 
 export const glade = {
-  title: "The clearing",
+  title: "The woods",
 
+  /** The line under the title. Another one each day: see `springLine`. True at any hour. */
   spring: {
-    full: "The spring is full. You can hear it from the path.",
-    low: "The spring is low and quiet. It fills again when you look back on a day.",
+    full: [
+      "The spring is full. You can hear it from the path.",
+      "The spring is full, and so clear that you can see every stone.",
+      "The spring is full. There’s a leaf on it, going around.",
+      "The spring is running over a little, into the moss.",
+      "The spring is full, with the sky in it.",
+      "The spring is full. The grass beside it is wet, so somebody has been in.",
+      "The spring is full, right up to the ferns.",
+      "The spring is full, and talking to itself.",
+      "The spring is full, and very cold, if you put a hand in.",
+    ],
+    low: [
+      "The spring is low and quiet. It fills again when you look back on a day.",
+      "The spring is low, and you can see where it comes up between the stones. It fills again when you look back on a day.",
+      "The spring is low, and there’s moss on the stones. It fills again when you look back on a day.",
+    ],
   },
-  /** Before anybody has come. The picture shows that nobody has; this says how it starts. */
-  nobodyYet: "When you look back on a day, the spring fills, and somebody comes to drink.",
+  /** Before anybody has come: what this is, for somebody who came to the app for something else. */
+  nobodyYet:
+    "This is a picture. It grows a little when you look back on a day, and there’s nothing you have to do with it.",
   /** In the evening, when the spring is low. */
   lookBack: "Look back on today",
 
@@ -181,8 +200,8 @@ export const glade = {
   },
 
   spots: {
-    title: "In the clearing",
-    /** What a spot is for. Never how many are open: that could be read as a hint about a home. */
+    title: "By the spring",
+    /** Where these came from. Never how many there is room for: a hint about a home, to some. */
     line: "Now and then a visitor brings something. If you say yes, it stands here.",
   },
   offers: {
@@ -192,16 +211,16 @@ export const glade = {
     keep: "I’d like to keep it",
     needsSpot: "Every spot has something in it already. Either answer is a good one.",
     /** A plain word after each answer, under what the visitor says. */
-    accepted: (thingId: string) => `${sentence(thingWords(thingId).the)} is in the clearing now.`,
-    declined: "You decided. The clearing stays as it is.",
+    accepted: (thingId: string) => `${sentence(thingWords(thingId).the)} is by the spring now.`,
+    declined: "The woods stay as they are.",
     passedOn: (thingId: string) =>
-      `You passed on ${thingWords(thingId).the}. A note will come in about a week.`,
-    kept: (thingId: string) => `You decided. ${sentence(thingWords(thingId).the)} stays.`,
+      `You gave ${thingWords(thingId).the} away. A note will come in about a week.`,
+    kept: (thingId: string) => `${sentence(thingWords(thingId).the)} stays by the spring.`,
   },
   passOn: {
-    start: "Pass something on",
-    which: "What would you like to pass on?",
-    title: (thingId: string) => `Pass on ${thingWords(thingId).the}`,
+    start: "Give something away",
+    which: "What would you like to give away?",
+    title: (thingId: string) => `Give ${thingWords(thingId).the} away`,
     line: "It goes to somebody who’s here now. It’s theirs after that.",
     to: (visitorId: string) => `Give it to ${theVisitor(visitorId)}`,
     nobody: "There’s nobody here to give it to yet. It can wait.",
@@ -209,53 +228,44 @@ export const glade = {
   },
   thankYous: {
     title: "Thank you notes",
-    /** One has come in the last days, and the clearing says so. */
+    /** One has come in the last days, and the woods say so. */
     come: (visitorId: string) => `A note from ${theVisitor(visitorId)}`,
     about: (thingId: string) => `For ${thingWords(thingId).the}`,
     from: (visitorId: string, thingId: string) =>
       `From ${theVisitor(visitorId)}, for ${thingWords(thingId).the}`,
   },
 
-  seeds: {
-    /** The row on the clearing, and its page. */
-    plant: "Plant something",
-    /** The same two while there is nothing they can do with them. */
-    yours: "Your seeds",
-    have: (n: number) => (n ? `You have ${seedCount(n)}.` : "You have no seeds right now."),
-    /** After each thing they can do, and on its page. */
-    uses: (n: number) => `Uses\u00a0${seedCount(n)}.`,
-    /** What there aren't seeds enough for, without saying how many are missing. */
-    later: (what: string[]) => `There aren’t enough seeds yet for ${listed(what, "or")}.`,
-    /** In the place of the list: too few for anything, or everything is out there already. */
-    few: "When there are a few more, you can do something with them.",
-    allOut: "Everything you can plant or set out is out there now. Your seeds will keep.",
-    from: "A seed comes with each day you look back on, and with a day when you sort something or use “Something is tempting me.”",
-    more: {
-      label: "More about seeds",
-      lines: [
-        "A hard day brings the same as an easy one. What you kept or brought home makes no difference.",
-        "You can have 20 at most. After that they fall on the ground, and flowers come up by themselves.",
-      ],
-    },
+  /** What they can do here now, if there is anything. What can't be done isn't mentioned. */
+  something: {
+    title: "Something for the woods",
+    /** Under it in the row: "Seed for the birds, a meal, or a path". */
+    now: (kinds: ("flowers" | "birds" | "meal" | "paths")[]) =>
+      sentence(
+        listed(
+          kinds.map((kind) => glade[kind].some),
+          "or",
+        ),
+      ),
+    /** Where it comes from. Said here and nowhere else. */
+    from: "Each day you look back on leaves something to give.",
   },
   flowers: {
     title: "Plant some flowers",
     line: "They bloom for about two weeks.",
     ask: "Which flowers?",
     needs: "Pick some flowers first.",
-    /** In `seeds.later`. */
     some: "flowers",
     button: (id: string) => `Plant ${flowerWords(id).name.toLowerCase()}`,
     done: (id: string) =>
       `The ${flowerWords(id).name.toLowerCase()} ${id === "heather" ? "is" : "are"} in.`,
   },
   birds: {
-    title: "Scatter some for the birds",
+    title: "Feed the birds",
     line: "Small birds come by for about a week.",
-    ask: "Scatter some for the birds",
+    ask: "Feed the birds",
     needs: "",
-    some: "the birds",
-    button: () => "Scatter the seeds",
+    some: "seed for the birds",
+    button: () => "Scatter the seed",
     done: () => "Small birds are here now.",
   },
   meal: {
@@ -270,13 +280,19 @@ export const glade = {
   },
   paths: {
     title: "Open a path",
-    line: "It leads to another part of the clearing, and it stays.",
+    line: "It leads to another part of the woods, and it stays.",
     ask: "Where does it lead?",
     needs: "Pick a place first.",
     some: "a path",
     button: (id: string) => `Open the path to ${partWords(id).the}`,
     done: (id: string) => `There’s a path to ${partWords(id).the} now.`,
   },
+};
+
+/** The line about the spring: another one each day, and none twice in a week when it is full. */
+export const springLine = (spring: GladeView["spring"], today: DateKey): string => {
+  const lines = glade.spring[spring];
+  return lines[daysBetween("2026-01-01", today) % lines.length] ?? lines[0]!;
 };
 
 /**
@@ -289,13 +305,12 @@ export function describeGlade(view: GladeView): string {
   const here = view.here.map((v) => theVisitor(v.visitorId));
   const parts = view.parts.map((p) => partWords(p).the);
   return [
-    "A clearing in the woods.",
-    view.spring === "full" ? "The spring is full." : "The spring is low.",
+    "A spring in the woods.",
+    view.spring === "full" ? "It’s full." : "It’s low.",
     here.length
       ? `${sentence(listed(here))} ${here.length === 1 ? "is" : "are"} here.`
       : "Nobody has been by yet.",
-    things.length && `In the clearing: ${listed(things)}.`,
-    view.openSpots && "Some spots are open.",
+    things.length && `Beside it: ${listed(things)}.`,
     flowers.length && `In bloom: ${listed(flowers)}.`,
     view.birds && "Small birds are looking for seeds in the grass.",
     view.meal && `A meal is set out for ${theVisitor(view.meal)}.`,

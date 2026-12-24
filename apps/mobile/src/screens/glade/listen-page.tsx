@@ -7,7 +7,14 @@ import {
   visitText,
 } from "@clearing/content/glade";
 import { kitWords } from "@clearing/content/kit";
-import { gladeOf, markVisitSeen, openOffer, respondToOffer, VISITORS } from "@clearing/core";
+import {
+  gladeOf,
+  markVisitSeen,
+  openOffer,
+  partOf,
+  respondToOffer,
+  VISITORS,
+} from "@clearing/core";
 import type { Data, OfferAnswer, OpenOffer, ThingId, Visit, VisitorId } from "@clearing/core";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
@@ -156,6 +163,9 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
 
   // Something can be given to somebody else who is here, and then it is their turn to speak.
   const speaker = step.at === "given" && isVisitor(step.to) ? step.to : id;
+  // What they wear goes with the visit they are here on.
+  const looks = here.find((v) => v.visitorId === speaker) ?? visit;
+  const part = partOf(looks);
   const asks = step.at === "offer";
   const story = visit.line === undefined && visit.chapter < VISITORS[id].chapters;
   const about =
@@ -169,11 +179,11 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
       open={open}
       onClose={onClose}
       onBack={before[step.at]}
-      hero={!portrait && <VisitorHero id={speaker} height={room.hero} />}
+      hero={!portrait && <VisitorHero id={speaker} height={room.hero} part={part} />}
       footer={footers[step.at]}
     >
       <StepSwap stepKey={visit.id}>
-        <VisitorHead id={speaker} lines={about} portrait={portrait} />
+        <VisitorHead id={speaker} lines={about} portrait={portrait} part={part} />
         <StepSwap
           stepKey={step.at === "words" ? `words ${step.page}` : step.at}
           direction={place.back ? "back" : "forward"}
@@ -181,7 +191,7 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
           {step.at === "words" && <Prose>{pages[Math.min(step.page, pages.length - 1)]!}</Prose>}
           {step.at === "offer" && offer && (
             <>
-              <Prose>{offerText(id, offer.kind, offer.thingId)}</Prose>
+              <Prose>{offerText(id, offer)}</Prose>
               {offer.needsSpot && <T tone="inkSoft">{glade.offers.needsSpot}</T>}
               <TheThing id={offer.thingId} />
             </>
@@ -206,7 +216,7 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
           {step.at === "given" && <Given visitorId={step.to} thingId={step.thingId} />}
           {step.at === "answered" && (
             <>
-              <Prose>{answerText(id, step.offer.kind, step.answer)}</Prose>
+              <Prose>{answerText(id, step.offer, step.answer)}</Prose>
               <T tone="inkSoft">{outcome(step.offer, step.answer)}</T>
               <Settle>
                 <TheThing id={step.offer.thingId} />

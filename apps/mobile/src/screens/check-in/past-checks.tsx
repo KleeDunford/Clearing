@@ -1,6 +1,7 @@
 import { checkInWords } from "@clearing/content/check-in";
 import {
   CHECK_IN_QUESTIONS,
+  checkInAlso,
   checkInChanges,
   checkInDueOn,
   checkInsOf,
@@ -14,7 +15,7 @@ import { gap, space } from "@/theme";
 import { Chart } from "../patterns/charts/chart";
 import { LevelLine } from "../patterns/charts/level-line";
 import { dayName, dayShort } from "../patterns/dates";
-import { Fold } from "../patterns/section";
+import { Fold } from "./fold";
 import { Also, Changes } from "./changes";
 import { HelpOffer } from "./help-offer";
 
@@ -75,11 +76,13 @@ export function PastChecks({
           )}
         </View>
         {changed ? (
-          <Folded title={checkInWords.changed.title(since)}>
-            <Changes {...changed} since={since} />
-          </Folded>
+          <View>
+            <Folded title={checkInWords.changed.title(since)}>
+              <Changes {...changed} since={since} />
+            </Folded>
+            <Also also={checkInAlso(data)} today={today} Part={Folded} />
+          </View>
         ) : null}
-        <Also data={data} today={today} Part={Folded} />
         {trend.ready && <Questions trend={trend} today={today} />}
       </Sections>
     </Screen>

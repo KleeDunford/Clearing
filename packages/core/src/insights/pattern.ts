@@ -48,6 +48,12 @@ export function standsOut<K>(counts: readonly PatternCount<K>[]): K | null {
   return lead > 0 && lead ** 2 >= 1.5 * (first.count + next) ? first.key : null;
 }
 
+/** The one that came up on more days than any other. Null when two are level, or nothing came up. */
+export function most<K>(counts: readonly PatternCount<K>[]): K | null {
+  const [first, second] = [...counts].sort((a, b) => b.count - a.count);
+  return first && first.count > (second?.count ?? 0) ? first.key : null;
+}
+
 /** To one decimal place. */
 export function average(values: readonly number[]): number {
   if (!values.length) return 0;

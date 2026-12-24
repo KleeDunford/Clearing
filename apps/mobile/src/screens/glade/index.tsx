@@ -1,4 +1,4 @@
-import { glade } from "@clearing/content/glade";
+import { glade, springLine } from "@clearing/content/glade";
 import type { ThingId, VisitorName } from "@clearing/core";
 import { useFocusEffect, useIsFocused, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -14,7 +14,7 @@ import { Packet } from "./art/packet";
 import { ListenPage } from "./listen-page";
 import { GladePicture } from "./picture/glade-picture";
 import { isDark, pictureSize } from "./picture/places";
-import { canPlant, SeedsPage } from "./seeds-page";
+import { kindsNow, SomethingPage } from "./something-page";
 import { SpotRow } from "./spot-row";
 import { StoryPage, StoryShelf } from "./stories";
 import { ThingSheet } from "./thing-sheet";
@@ -24,10 +24,10 @@ import { AlsoHere, Leading } from "./who-is-here";
 type Over =
   | { kind: "visit"; id: string }
   | { kind: "thing"; id: ThingId }
-  | { kind: "seeds" }
+  | { kind: "something" }
   | { kind: "story"; id: VisitorName };
 
-/** The clearing: a window into the wood, who is there tonight, and a few quiet things below it. */
+/** The woods: a window into them, who is there tonight, and a few quiet things below it. */
 export function GladeScreen() {
   const { color, calm, textScale } = useTheme();
   const focused = useIsFocused();
@@ -65,13 +65,15 @@ export function GladeScreen() {
     textScale,
     first,
   );
-  const says = first ? glade.nobodyYet : glade.spring[view.spring];
+  const says = first ? glade.nobodyYet : springLine(view.spring, today);
   const what = over?.what;
   const page = { open: !!over?.open, onClose: close };
   const story = what?.kind === "story" && stories.find((s) => s.visitorId === what.id);
   const { row } = useDrawing();
   const hasNote = note && isVisitor(note.visitorId) && isThing(note.thingId);
-  const { plant, yours, have } = glade.seeds;
+  /** What they can do for the woods now, if anything. Not before somebody has come. */
+  const kinds = first ? [] : kindsNow(data, today);
+  const things = view.spots.some((id) => id !== null);
   const lead = view.here.find((visit) => visit.id === waiting[0]);
   const covered = page.open && what?.kind !== "thing";
 
@@ -102,8 +104,7 @@ export function GladeScreen() {
             <Button label={glade.lookBack} onPress={() => router.push(`/reflect/${today}`)} />
           )}
           {lead && <Leading visit={lead} onPress={() => onVisit(lead.id)} />}
-          {/* Seeds from the very first one: whoever was told they have one can come and see it. */}
-          {(!first || view.seeds > 0) && (
+          {(view.here.length > (lead ? 1 : 0) || hasNote || kinds.length > 0) && (
             <Lines>
               {view.here
                 .filter((visit) => visit !== lead)
@@ -123,19 +124,23 @@ export function GladeScreen() {
                   onPress={() => router.push("/notebook/thankYous")}
                 />
               )}
-              <Line
-                art={<Packet size={row} />}
-                title={canPlant(data, view.seeds) ? plant : yours}
-                detail={have(view.seeds)}
-                onPress={() => show({ kind: "seeds" })}
-              />
+              {kinds.length > 0 && (
+                <Line
+                  art={<Packet size={row} />}
+                  title={glade.something.title}
+                  detail={glade.something.now(kinds)}
+                  onPress={() => show({ kind: "something" })}
+                />
+              )}
             </Lines>
           )}
           {!first && (
             <Sections>
-              <Section title={glade.spots.title} note={glade.spots.line}>
-                <SpotRow spots={view.spots} onThing={onThing} />
-              </Section>
+              {things && (
+                <Section title={glade.spots.title} note={glade.spots.line}>
+                  <SpotRow spots={view.spots} onThing={onThing} />
+                </Section>
+              )}
               {stories.length > 0 && (
                 <Section title={glade.stories.title}>
                   <StoryShelf stories={stories} onOpen={(id) => show({ kind: "story", id })} />
@@ -152,9 +157,7 @@ export function GladeScreen() {
       {what?.kind === "thing" && (
         <ThingSheet key={over!.n} {...page} thingId={what.id} view={view} />
       )}
-      {what?.kind === "seeds" && (
-        <SeedsPage key={over!.n} {...page} seeds={view.seeds} onDone={done} />
-      )}
+      {what?.kind === "something" && <SomethingPage key={over!.n} {...page} onDone={done} />}
       {story && <StoryPage key={over!.n} {...page} story={story} />}
     </View>
   );

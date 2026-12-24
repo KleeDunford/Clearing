@@ -1,7 +1,7 @@
-import { patternWords as words, ruleAbout } from "@clearing/content/patterns";
+import { patternWords as words, ruleIdeas } from "@clearing/content/patterns";
 import { REFRAME_CARDS } from "@clearing/content/reframes";
-import { roomWords } from "@clearing/content/rooms";
-import type { Data, Finding, Id, Place } from "@clearing/core";
+import { ruleAbout, ruleMade } from "@clearing/core";
+import type { Data, Finding, Id } from "@clearing/core";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useState } from "react";
@@ -12,7 +12,6 @@ import type { SpotName } from "@/components/art";
 import { Glass } from "@/components/art/glass";
 import { useReveal } from "@/components/reveal";
 import { useData } from "@/data";
-import { ROOM_ART } from "@/screens/rooms/drawings";
 import { gap, space, useDrawing, useTheme } from "@/theme";
 import { beliefArt } from "../reframes/thought-page";
 import { Chart } from "./charts/chart";
@@ -29,7 +28,8 @@ const thought = (data: Data, id: Id) =>
 export const canSay = (data: Data, f: Finding) =>
   f.code !== "helped" || thought(data, f.reframeId) !== undefined;
 
-const roomOf = (data: Data, f: Finding) => ("roomId" in f ? data.rooms[f.roomId] : undefined);
+/** The sentence, with the names of their rooms in it. A thought stands under its sentence. */
+const saying = (data: Data, f: Finding) => words.headline(f, { rooms: data.rooms });
 
 /** Something to know each one by from one time to the next, also when what it says has changed. */
 export const keyOf = (f: Finding): string => {
@@ -44,7 +44,7 @@ export const keyOf = (f: Finding): string => {
     case "feeling":
       return `feeling-${f.feeling}`;
     default:
-      return "roomId" in f ? f.roomId : f.code;
+      return f.code;
   }
 };
 
@@ -53,7 +53,7 @@ export function OpenFinding({ finding }: { finding: Finding }) {
   const data = useData();
   return (
     <View style={styles.open}>
-      <T as="heading">{words.headline(finding, roomOf(data, finding)?.name)}</T>
+      <T as="heading">{saying(data, finding)}</T>
       <Inside finding={finding} />
     </View>
   );
@@ -66,15 +66,22 @@ export function FindingRow({ finding }: { finding: Finding }) {
   const { row } = useDrawing();
   const [open, setOpen] = useState(false);
   const all = useReveal(open);
-  const room = roomOf(data, finding);
-  const art = artFor(finding, data);
+  const art = artFor(finding);
   return (
     <View ref={all} role="listitem" style={{ borderBottomWidth: 1, borderBottomColor: color.line }}>
       <LinkRow
         first
-        {...(art === "glass" ? { art: <Glass level={6} height={row} /> } : { spot: art })}
-        title={room?.name ?? words.topic(finding)}
-        detail={words.headline(finding)}
+        {...(art === "glass"
+          ? {
+              art: (
+                <View style={[styles.glass, { width: row }]}>
+                  <Glass level={6} height={row} />
+                </View>
+              ),
+            }
+          : { spot: art })}
+        title={words.topic(finding)}
+        detail={saying(data, finding)}
         right={open ? "chevron-up" : "chevron-down"}
         expanded={open}
         onPress={() => setOpen(!open)}
@@ -94,6 +101,7 @@ function Inside({ finding: f }: { finding: Finding }) {
   const router = useRouter();
   const note = words.note(f);
   const action = words.action(f);
+  const rule = ruleMade(data, f, ruleIdeas);
   return (
     <>
       {f.code === "helped" ? (
@@ -106,7 +114,12 @@ function Inside({ finding: f }: { finding: Finding }) {
           {note}
         </T>
       ) : null}
-      {action ? (
+      {rule ? (
+        <View style={styles.rule}>
+          <T as="label">{words.yourRule}</T>
+          <Written>{`“${rule}”`}</Written>
+        </View>
+      ) : action ? (
         <Button kind="secondary" label={action} onPress={() => router.push(leadsTo(f))} />
       ) : null}
     </>
@@ -121,10 +134,6 @@ function leadsTo(f: Finding): Href {
     case "bothWays":
     case "eased":
       return "/sort";
-    case "roomBetter":
-    case "roomHarder":
-    case "roomSame":
-      return `/room/${f.roomId}`;
     case "belief":
       return `/reframes?from=patterns&belief=${f.belief}`;
     case "helped":
@@ -134,40 +143,25 @@ function leadsTo(f: Finding): Href {
   }
 }
 
-const PLACE_ART: Record<Place, SpotName> = {
-  shop: "bag",
-  online: "phone",
-  post: "phone",
-  thrift: "priceTag",
-  curbside: "door",
-  freeTable: "table",
-  person: "twoCups",
-  home: "armchair",
-  other: "bag",
-};
-
-function artFor(f: Finding, data: Data): SpotName | "glass" {
-  const room = roomOf(data, f);
-  if (room) return ROOM_ART[room.kind];
+function artFor(f: Finding): SpotName | "glass" {
   switch (f.code) {
-    case "eased":
-      return "wave";
     case "feeling":
+      return "wave";
+    case "rooms":
       return "window";
-    case "place":
-      return PLACE_ART[f.place];
     case "belief":
       return beliefArt[f.belief];
     case "helped":
       return "page";
+    case "place":
+      return "bag";
     case "weekday":
-      return "calendar";
     case "dayPart":
       return "lamp";
     case "noLonger":
-      return { weekday: "calendar", place: "bag", dayPart: "lamp", belief: "hands" }[
+      return ({ weekday: "lamp", place: "bag", dayPart: "lamp", belief: "scales" } as const)[
         f.topic
-      ] as SpotName;
+      ];
     default:
       return "glass";
   }
@@ -182,36 +176,32 @@ function Drawing({ finding: f }: { finding: Exclude<Finding, { code: "helped" }>
     case "easier":
     case "harder":
     case "asGuessed":
-    case "bothWays": {
-      const last = f.sessions.slice(-3);
+    case "bothWays":
       return (
         <Chart
-          rows={last.map((s) => said.guess(s.guess, s.peak))}
+          rows={f.sessions.map((s) => said.guess(s.guess, s.peak))}
           draw={(width) => (
             <Pairs
               width={width}
-              pairs={last.map((s) => [s.guess, s.peak])}
+              pairs={f.sessions.map((s) => [s.guess, s.peak])}
               names={[pen.guess, pen.felt]}
             />
           )}
         />
       );
-    }
-    case "eased": {
-      const last = f.sessions.slice(-3);
+    case "eased":
       return (
         <Chart
-          rows={last.map((s) => said.eased(s.peak, s.end))}
+          rows={f.sessions.map((s) => said.eased(s.peak, s.end))}
           draw={(width) => (
             <Pairs
               width={width}
-              pairs={last.map((s) => [s.peak, s.end])}
+              pairs={f.sessions.map((s) => [s.peak, s.end])}
               names={[pen.felt, pen.end]}
             />
           )}
         />
       );
-    }
     case "weekday":
       return <Days counts={f.counts} top={f.weekday} label={label.weekday} />;
     case "place":
@@ -244,13 +234,8 @@ function Drawing({ finding: f }: { finding: Exclude<Finding, { code: "helped" }>
         />
       );
     }
-    default:
-      return (
-        <Chart
-          rows={[said.then(roomWords.card.use(f.from)), said.now(roomWords.card.use(f.to))]}
-          draw={() => <ThenNow from={f.from} to={f.to} />}
-        />
-      );
+    case "rooms":
+      return <ThenNow rooms={f.rooms} />;
   }
 }
 
@@ -283,5 +268,8 @@ function Days<K extends string | number>({
 
 const styles = StyleSheet.create({
   open: { gap: space.l },
+  // As wide as the drawings of the other rows, so that all the words begin on one line.
+  glass: { alignItems: "center" },
+  rule: { gap: space.xs },
   inside: { gap: space.l, paddingTop: gap.under, paddingBottom: space.xl },
 });

@@ -1,9 +1,10 @@
 import { kitWords } from "@clearing/content/kit";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import type { ViewStyle } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import Animated from "react-native-reanimated";
-import { motion, radius, size, space, type, useTheme } from "@/theme";
+import { motion, radius, size, space, type, useRoom, useTheme } from "@/theme";
 import type { Colors } from "@/theme";
 import { pen } from "./art/ink";
 import { Icon } from "./icon";
@@ -16,14 +17,14 @@ import { spoken } from "./spoken";
 import { T } from "./text";
 
 /*
- * Two ways to choose, and no more: a ruled list for sentences, pills for one or two words. Each
- * comes for one answer and for any that fit. A circle means one, a square means any that fit, and
- * what is chosen always looks the same: pale green, a dark green line and a tick.
+ * One way to choose: a circle in front of each answer means one, a square means any that fit, and
+ * what is chosen always looks the same: pale green, a dark green line and a tick. Sentences stand
+ * one under the other. One or two words stand side by side where they fit (<Chips>).
  *
  * Choosing only chooses. It can bring up something that belongs to the answer, and the page goes on
  * when they press its button, never by itself: the arrow keys pick as they go from one to the next.
  *
- * To add things to a list, use add.tsx.
+ * A pill is for adding something to a list, and never an answer: add.tsx.
  */
 
 export interface Option<V extends string | number> {
@@ -124,6 +125,7 @@ function Row<V extends string | number>({
   on,
   first,
   strong,
+  cell,
   onPress,
 }: {
   kind: "one" | "any";
@@ -132,6 +134,8 @@ function Row<V extends string | number>({
   first: boolean;
   /** The label is a name with a note under it, not a sentence. */
   strong: boolean;
+  /** Its place among others side by side. */
+  cell?: ViewStyle;
   onPress: () => void;
 }) {
   const { color, calm, textScale } = useTheme();
@@ -147,7 +151,7 @@ function Row<V extends string | number>({
       accessibilityState={{ checked: on }}
       aria-checked={on}
       accessibilityLabel={spoken(label, detail)}
-      style={styles.row}
+      style={[styles.row, cell]}
     >
       {first ? null : <View style={[styles.rule, { backgroundColor: color.line }]} />}
       <Animated.View
@@ -225,7 +229,10 @@ export function Tick({ size: across = 24 }: { size?: number }) {
   );
 }
 
-/** Short words that wrap. Any number may be on, or one with `single`. */
+/**
+ * One or two words each, side by side where they fit and in straight columns. Any number may be on,
+ * or one with `single`. A few long ones make a list like the other two.
+ */
 export function Chips<V extends string | number>({
   options,
   value,
@@ -236,42 +243,61 @@ export function Chips<V extends string | number>({
   /** Picking one replaces the last (and tapping it again clears it). */
   single?: boolean;
 }) {
-  const { color } = useTheme();
   const group = useGroupKeys();
+  const { width: window, scale } = useRoom();
+  const [measured, setMeasured] = useState(0);
+  const width = measured || Math.min(window * scale, size.page) - 2 * size.margin;
+  const longest = Math.max(...options.map((o) => o.label.length));
+  const need = longest * LETTER * scale + MARK + 3 * space.m;
+  const across = columnsOf(options.length, Math.floor((width + 2 * space.m) / need));
+  // A list is as wide as the page. Short words don't stand further apart than they have to.
+  const cell: ViewStyle | undefined =
+    across > 1
+      ? {
+          width: `${100 / across}%`,
+          maxWidth: WIDEST * scale,
+          marginHorizontal: 0,
+          paddingRight: space.xs,
+        }
+      : undefined;
   return (
     <View
       ref={group}
       {...(single ? { role: "radiogroup", accessibilityLabel: label } : groupOf(options, label))}
-      style={styles.chips}
+      onLayout={(e) => setMeasured(e.nativeEvent.layout.width - (cell ? 2 * space.m : 0))}
+      style={cell && styles.grid}
     >
-      {options.map((o) => {
+      {options.map((o, i) => {
         const on = value.includes(o.value);
         return (
-          <Tap
+          <Row
             key={String(o.value)}
+            kind={single ? "one" : "any"}
+            option={o}
+            on={on}
+            first={i === 0 || !!cell}
+            strong={false}
+            cell={cell}
             onPress={() => onChange(single ? (on ? [] : [o.value]) : tick(options, value, o.value))}
-            accessibilityRole={single ? "radio" : "checkbox"}
-            accessibilityState={{ checked: on }}
-            aria-checked={on}
-            accessibilityLabel={o.label}
-            style={[styles.chip, chosenLook(color, on), on && styles.chipOn]}
-          >
-            {on && <Tick size={TICK_SIZE} />}
-            <T as="label" style={styles.chipText}>
-              {o.label}
-            </T>
-          </Tap>
+          />
         );
       })}
     </View>
   );
 }
 
-// The tick takes its room from the sides, so a picked pill is no wider than before and the ones
-// after it stay where they were.
-const CHIP_SIDE = space.l + 6;
-const TICK_SIZE = 20;
-const TICK_GAP = 5;
+/** How wide a letter is, more or less. A label that needs more goes on to a second line. */
+const LETTER = 9.4;
+const MARK = 26;
+/** The widest a short answer gets. */
+const WIDEST = 210;
+
+/** All in one row if they fit. Otherwise no last row with a single one in it, where that can be. */
+function columnsOf(count: number, fit: number) {
+  if (count <= Math.min(fit, 4)) return count;
+  if (count < 4 || fit < 2) return 1;
+  return count === 4 ? 2 : Math.min(fit, 3);
+}
 
 const styles = StyleSheet.create({
   // It reaches past the words on both sides, for what is chosen and for the ring of the keyboard.
@@ -299,17 +325,6 @@ const styles = StyleSheet.create({
   square: { borderRadius: 7 },
   // A little out of its circle, as a hand would leave it.
   markTick: { position: "absolute", left: 0, top: -4 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: space.s + 2 },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: TICK_GAP,
-    minHeight: size.target,
-    maxWidth: "100%",
-    borderRadius: radius.pill,
-    paddingHorizontal: CHIP_SIDE,
-    paddingVertical: space.s,
-  },
-  chipOn: { paddingHorizontal: CHIP_SIDE - (TICK_SIZE + TICK_GAP) / 2 },
-  chipText: { flexShrink: 1 },
+  // Past the words by as much as a row in a list, so that the marks stand on the edge of the page.
+  grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -space.m },
 });

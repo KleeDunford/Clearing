@@ -3,8 +3,8 @@ import { Text } from "react-native";
 import type { SpotName } from "@clearing/content";
 import { packets } from "@/screens/glade/art/packets";
 import { partDrawings } from "@/screens/glade/art/parts";
-import { lanternLit, openSpot, thingDrawings } from "@/screens/glade/art/things/drawings";
-import { portraits } from "@/screens/glade/art/visitors/portraits";
+import { lanternLit, thingDrawings } from "@/screens/glade/art/things/drawings";
+import { portraitOf, portraits } from "@/screens/glade/art/visitors/portraits";
 import type { Drawing } from "./drawing";
 import { drawings, SHEET } from "./drawings";
 import { blot, brush, hairs, mirror, pen } from "./ink";
@@ -54,7 +54,12 @@ const named = (kind: string, drawings: Record<string, Drawing>) =>
 /** Those with a place of their own may use more colours than a margin drawing. */
 const larger = {
   ...named("portrait of the", portraits),
-  ...named("thing", { ...thingDrawings, lanternLit, openSpot }),
+  ...Object.fromEntries(
+    (["deer", "hedgehog"] as const).flatMap((id) =>
+      Array.from({ length: 9 }, (_, part) => [`${id} at part ${part + 1}`, portraitOf(id, part)]),
+    ),
+  ),
+  ...named("thing", { ...thingDrawings, lanternLit }),
   ...named("part", partDrawings),
 };
 const margin = {

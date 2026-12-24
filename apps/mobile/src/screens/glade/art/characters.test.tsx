@@ -12,6 +12,7 @@ import type { ThingArtId, VisitorArtId } from "./characters";
 import { PALETTES } from "./scene/palette";
 import { thingMarks } from "./things";
 import { things } from "./things/things";
+import { portraitOf } from "./visitors/portraits";
 import { visitorLayers, visitors } from "./visitors";
 import { day, dusk, paint } from "./visitors/palette";
 import type { Colour } from "./visitors/palette";
@@ -58,8 +59,11 @@ test("knows an id it cannot draw", () => {
 
 describe.each(visitorIds)("%s", (id) => {
   test.each(["rest", "talk"] as const)("is light, whole and standing on the ground: %s", (pose) => {
-    for (const weight of [0.85, 1.4]) {
-      const layers = visitorLayers(id, { pose, weight });
+    // At every part of their story, and after it.
+    for (const [weight, part] of [0.85, 1.4].flatMap((w) =>
+      Array.from({ length: 9 }, (_, i) => [w, i] as const),
+    )) {
+      const layers = visitorLayers(id, { pose, weight, part });
       const marks = layers.flatMap((layer) => layer.marks);
       expect(nodes(marks)).toBeLessThanOrEqual(60);
       expect(layers.filter((layer) => layer.moving).length).toBeLessThanOrEqual(1);
@@ -73,6 +77,25 @@ describe.each(visitorIds)("%s", (id) => {
     expect(JSON.stringify(visitorLayers(id, { pose: "talk" }))).not.toBe(rest);
     expect(JSON.stringify(visitorLayers(id, { light: "dusk" }))).not.toBe(rest);
   });
+});
+
+test("the deer and the hedgehog wear what they are telling", () => {
+  const looks = (id: "deer" | "hedgehog" | "robin") => {
+    const all = Array.from({ length: 9 }, (_, part) => JSON.stringify(visitorLayers(id, { part })));
+    return all.map((look) => all.indexOf(look));
+  };
+  // No antlers, two of them, one, none, two soft bumps, and three points on each.
+  expect(looks("deer")).toEqual([0, 1, 1, 1, 4, 0, 0, 7, 8]);
+  // A leaf on his back, the apple of the fifth part, and nothing in the last.
+  expect(looks("hedgehog")).toEqual([0, 0, 0, 0, 4, 0, 0, 7, 0]);
+  expect(looks("robin")).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  for (const id of ["deer", "hedgehog"] as const)
+    expect(looks(id)).toEqual(
+      Array.from({ length: 9 }, (_, part) => {
+        const drawings = Array.from({ length: 9 }, (__, i) => portraitOf(id, i));
+        return drawings.indexOf(drawings[part]!);
+      }),
+    );
 });
 
 test.each(thingIds)("%s is light, whole and standing on the ground", (id) => {

@@ -9,6 +9,7 @@ import {
   CHECK_IN_QUESTIONS,
   checkInAlso,
   checkInChanges,
+  checkInSays,
   checkInTrend,
   checkInWorry,
   saveCheckIn,
@@ -59,11 +60,13 @@ import {
   findings,
   guessVsReal,
   headline,
+  noteWorthKnowing,
   rememberPatterns,
   roomsOverTime,
   whatHelped,
   whatPulls,
   whenItComesIn,
+  worthKnowing,
 } from "../insights";
 import {
   closedMaybeBoxes,
@@ -490,11 +493,23 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     twice(save);
     must(!!data.reflections[date], "a look-back that was written is there");
     const summary = rewardSummary(before, data);
-    must(summary.seedsNow === seedBalance(data), "the number said is the number there is");
     if (!before.ledger[`jg:${date}`]) {
       must(summary.springFilled || summary.visitors.length > 0, "a new day's look-back counts");
-      must(summary.seeds > 0 || seedBalance(before) >= TIN, "and pays, if it fits");
-      must(summary.evenings === null || !!(summary.parts[0] ?? summary.flowers[0]), "a gift came");
+      must(
+        seedBalance(data) > seedBalance(before) || seedBalance(before) >= TIN,
+        "and pays, if it fits",
+      );
+      const { flowers, birds } = gladeView(before, journalDateFor(now));
+      must(
+        summary.evenings === null ||
+          !!(summary.parts[0] ?? summary.flowers[0] ?? summary.birds) ||
+          (flowers.length === FLOWERS.length && birds !== null),
+        "a gift came, unless everything is out there already",
+      );
+      must(
+        summary.flowers.every((kind) => !flowers.some((f) => f.kind === kind)),
+        "flowers that are announced weren't there before",
+      );
     }
     if (chance(0.05)) twice(() => deleteReflection(data, date, now));
     const written = list(data, "reflections");
@@ -885,6 +900,15 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     must(same(findings(data, today()), shown), "a pattern they have read stays where it was");
   };
 
+  const seePattern = () => {
+    const worth = worthKnowing(data, today(), () => []);
+    if (!worth) return;
+    twice(() => noteWorthKnowing(data, worth, now));
+    const keys = worth.map((f) => f.code);
+    const next = worthKnowing(data, addDays(today(), 1), () => []) ?? [];
+    must(!next.some((f) => keys.includes(f.code)), "Today tells of a pattern once");
+  };
+
   const plans = () => {
     const less = needItLess(data, today());
     if (less) return commit((chance(0.5) ? applyLess : declineLess)(data, less, now));
@@ -994,6 +1018,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     ["notebook", 2, notebook],
     ["inTheGlade", 3, inTheGlade],
     ["readPatterns", 1, readPatterns],
+    ["seePattern", 1, seePattern],
     ["plans", 1, plans],
     ["onToday", 1, onToday],
     ["safety", 0.5, safety],
@@ -1044,7 +1069,7 @@ function checkRewards(before: Data, after: Data) {
   const parts = gladeOf(after).areas;
   must(
     gladeOf(before).areas.every((a) => parts.includes(a)),
-    "a part of the clearing never closes",
+    "a part of the woods never closes",
   );
   for (const [id, old] of Object.entries(before.visits))
     must(!!after.visits[id] && (!old.seenAt || !!after.visits[id].seenAt), `visit ${id} stays`);
@@ -1107,7 +1132,7 @@ export function check(data: Data, now: Ms, joined = false) {
   const seeds = Object.values(data.ledger).reduce((sum, e) => sum + e.amount, 0);
   must(joined || seeds >= 0, "nobody spends seeds they don't have");
   const view = gladeView(data, today);
-  must(view.seeds === Math.max(0, seeds), "the balance is the sum of the ledger");
+  must(seedBalance(data) === Math.max(0, seeds), "the balance is the sum of the ledger");
   must(joined || seeds <= TIN, "seeds never pile up");
   const kinds = view.flowers.map((f) => f.kind);
   must(new Set(kinds).size === kinds.length, "one patch of each kind");
@@ -1201,6 +1226,7 @@ export function check(data: Data, now: Ms, joined = false) {
     checkInWorry(data),
     checkInChanges(data),
     checkInAlso(data),
+    checkInSays(data),
     ...activeRooms(data).flatMap((room) => [startedPlaces(data, room.id), notesIn(data, room.id)]),
     ownEvidence(data, today),
     roomToRate(data, today),

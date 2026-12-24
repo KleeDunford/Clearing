@@ -29,7 +29,7 @@ it.each([new Date(2027, 0, 26, 9), new Date(2027, 2, 17, 23, 50), new Date(2027,
     expect(Object.values(data.sorts).some((s) => s.letGoPlan)).toBe(true);
     expect(guessVsReal(data)).toMatchObject({ ready: true, harder: 1 });
     const found = findings(data, today).map((f) => f.code);
-    expect(found).toEqual(expect.arrayContaining(["easier", "roomBetter"]));
+    expect(found).toEqual(expect.arrayContaining(["easier", "rooms"]));
     const glade = gladeView(data, today);
     expect(glade.unseen.length).toBeGreaterThan(0);
     expect(glade.parts.length).toBeGreaterThan(1);

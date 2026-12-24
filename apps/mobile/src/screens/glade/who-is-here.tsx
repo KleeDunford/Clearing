@@ -1,4 +1,5 @@
 import { glade, visitorWords } from "@clearing/content/glade";
+import { partOf } from "@clearing/core";
 import type { Visit } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { Card, Icon, Line, spoken, T, Tap } from "@/components";
@@ -23,7 +24,7 @@ export function Leading({ visit, onPress }: { visit: Visit; onPress: () => void 
   return (
     <Card style={styles.card}>
       <Tap onPress={onPress} accessibilityLabel={spoken(label, says)} style={styles.row}>
-        <VisitorPortrait id={visitorId} size={narrow ? 64 : 80} />
+        <VisitorPortrait id={visitorId} size={narrow ? 64 : 80} part={partOf(visit)} />
         <View style={styles.words}>
           <T as="strong">{label}</T>
           <T as="small" tone="inkSoft">
@@ -38,7 +39,7 @@ export function Leading({ visit, onPress }: { visit: Visit; onPress: () => void 
 
 /** Anyone else who is here, as one line of a list. */
 export function AlsoHere({
-  visit: { visitorId, seenAt },
+  visit,
   waits,
   onPress,
 }: {
@@ -48,12 +49,13 @@ export function AlsoHere({
   onPress: () => void;
 }) {
   const { row } = useDrawing();
+  const { visitorId, seenAt } = visit;
   if (!isVisitor(visitorId)) return null;
   const { name, character } = visitorWords(visitorId);
   const { unread, asking } = glade.visitors;
   return (
     <Line
-      art={<VisitorPortrait id={visitorId} size={row} />}
+      art={<VisitorPortrait id={visitorId} size={row} part={partOf(visit)} />}
       title={name}
       detail={!waits ? character : seenAt ? asking : unread}
       onPress={onPress}

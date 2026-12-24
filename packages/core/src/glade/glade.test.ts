@@ -140,27 +140,24 @@ describe("seeds", () => {
     const full = apply(evenings(18), () => practice(1));
     expect(seedBalance(full)).toBe(TIN);
     const paid = apply(full, (x) => rewardPractice(x, EVENING));
-    expect(rewardSummary(full, paid)).toMatchObject({ seeds: 0, flowers: [expect.any(String)] });
+    expect(seedBalance(paid)).toBe(TIN);
+    expect(rewardSummary(full, paid).flowers).toEqual([expect.any(String)]);
     expect(rewardPractice(paid, EVENING)).toEqual([]);
   });
 });
 
-test("the number of seeds is the same everywhere, also when practice came before the first look-back", () => {
+test("what can be done is what there are seeds for, and the rest isn't mentioned", () => {
+  const can = (d: Data, day = 0) => seedChoices(d, dateOf(day));
+  const nothing = { flowers: [], birds: false, guests: [], parts: [] };
   const start = applyChanges(emptyData(), practice(1));
-  const practiced = apply(start, (d) => rewardPractice(d, EVENING));
-  expect(rewardSummary(start, practiced)).toMatchObject({ seeds: 1, seedsNow: 1, welcome: false });
-  const looked = apply(practiced, reflect(0));
-  expect(rewardSummary(practiced, looked)).toMatchObject({
-    seeds: 3,
-    seedsNow: 4,
-    welcome: true,
-    // Whoever is here can have brought the first ones.
-    visitors: ["robin"],
-  });
-  expect(gladeView(looked, TUE).seeds).toBe(4);
-  const next = apply(looked, reflect(1));
-  expect(rewardSummary(looked, next)).toMatchObject({ seeds: 1, seedsNow: 5, welcome: false });
-  expect(gladeView(next, dateOf(1)).seeds).toBe(5);
+  expect(can(apply(start, (d) => rewardPractice(d, EVENING)))).toEqual(nothing);
+  // The first evening is enough for something, once the robin has been listened to.
+  expect(can(evenings(1))).toEqual({ ...nothing, birds: true, guests: ["robin"] });
+  expect(can(evenings(3), 2)).toMatchObject({ flowers: { length: 4 }, birds: true, parts: [] });
+  expect(can(evenings(8), 7).parts).toHaveLength(4);
+  // Whatever is offered can be done, and what it takes is gone from the next offer.
+  const fed = apply(evenings(1), (d) => feedBirds(d, EVENING));
+  expect(can(fed)).toEqual(nothing);
 });
 
 describe("the spring and the visitors", () => {
@@ -208,7 +205,9 @@ describe("the spring and the visitors", () => {
     const [last] = here(d, 39);
     d = apply(d, read(39));
     expect(chaptersHeard(d, last!.visitorId)).toBe(1);
-    expect(storiesSoFar(d)).toEqual([{ visitorId: last!.visitorId, heard: 1, over: false }]);
+    expect(storiesSoFar(d)).toEqual([
+      { visitorId: last!.visitorId, part: 0, heard: 1, over: false },
+    ]);
   });
 
   test("some visitors come once their part of the clearing is open", () => {
@@ -234,8 +233,8 @@ describe("things", () => {
       openSpots: 4,
       here: [],
       spring: "low",
-      seeds: 0,
     });
+    expect(seedBalance(emptyData())).toBe(0);
   });
 
   test("a thing offered can be taken or turned down, once", () => {
@@ -348,6 +347,7 @@ describe("what comes by itself", () => {
       ]);
       const summary = rewardSummary(before, apply(before, reflect(0)));
       expect(summary).toMatchObject({ evenings: n + 1, parts: [], flowers: [expect.any(String)] });
+      expect(summary.birds).toBe(false);
     }
   });
 
@@ -375,7 +375,7 @@ describe("what comes by itself", () => {
     }
   });
 
-  test("with everything in bloom, a gift is two more weeks of the patch nearest its end", () => {
+  test("with everything in bloom, a gift is the small birds, and then two quiet weeks more", () => {
     const flowers = ["poppies", "heather", "primroses", "bluebells"].map((kind, i) => ({
       kind,
       plantedOn: dateOf(-i),
@@ -387,9 +387,46 @@ describe("what comes by itself", () => {
       patchMain(emptyData(), "glade", { areas: all, flowers }, EVENING),
     ]);
     const after = apply(before, (d) => rewardRoomBetter(d, EVENING));
-    expect(rewardSummary(before, after).flowers).toEqual(["bluebells"]);
-    expect(gladeView(after, TUE).flowers).toHaveLength(4);
+    // Nothing is announced that was there already.
+    expect(rewardSummary(before, after)).toMatchObject({ flowers: [], birds: true });
+    expect(gladeView(after, TUE)).toMatchObject({ birds: dateOf(7), flowers });
+    const again = apply(
+      after,
+      () => [rate("hall", 1, 3)],
+      (d) => rewardRoomBetter(d, evening(1)),
+    );
+    expect(rewardSummary(after, again)).toMatchObject({ parts: [], flowers: [], birds: false });
+    const { flowers: out } = gladeView(again, dateOf(1));
+    expect(out).toHaveLength(4);
+    expect(out.find((f) => f.kind === "bluebells")?.until).toBe(dateOf(15));
   });
+});
+
+test("a second present is told from the first, whatever the first answer was", () => {
+  let d = evenings(3);
+  const { visitorId } = here(d, 2)[0]!;
+  const offer = (day: number, thingId: string, kind: "gives" | "asks" = "gives"): Visit => ({
+    ...stamped(`${dateOf(day)}:${visitorId}`, evening(day)),
+    journalDate: dateOf(day),
+    visitorId,
+    chapter: 2,
+    line: day,
+    offer: { kind, thingId },
+    offerResult: null,
+    seenAt: null,
+  });
+  const next = (visit: Visit) => {
+    d = applyChanges(d, [put("visits", visit)]);
+    return openOffer(d, visit)?.before;
+  };
+  expect(next(offer(10, "kite"))).toBe(0);
+  // Nobody came to hear that one, so it was never made.
+  expect(next(offer(20, "stool"))).toBe(0);
+  d = applyChanges(d, respondToOffer(d, `${dateOf(20)}:${visitorId}`, "decline", evening(20)));
+  expect(next(offer(27, "basket", "asks"))).toBe(1);
+  expect(next(offer(30, "teapot"))).toBe(1);
+  d = applyChanges(d, respondToOffer(d, `${dateOf(30)}:${visitorId}`, "accept", evening(30)));
+  expect(next(offer(40, "umbrella"))).toBe(2);
 });
 
 describe("odd devices and odd data", () => {
@@ -473,6 +510,9 @@ describe("what seeds become", () => {
     expect(plantFlowers(d, "bluebells", evening(11))).toEqual([]);
     d = apply(d, (x) => plantFlowers(x, "poppies", evening(12)));
     expect(seedBalance(start) - seedBalance(d)).toBe(2 * PRICES.flowers);
+    d = applyChanges(d, [
+      put("ledger", { ...start.ledger.welcome!, id: "pd:x", kind: "practice", amount: 5 }),
+    ]);
     expect(seedChoices(d, dateOf(12)).flowers).toEqual(["primroses", "heather"]);
     expect(gladeView(d, dateOf(25)).flowers.map((f) => f.kind)).toEqual(["bluebells", "poppies"]);
     expect(gladeView(d, dateOf(26)).flowers.map((f) => f.kind)).toEqual(["poppies"]);
@@ -541,23 +581,19 @@ test("the summary says what one evening brought", () => {
   const before = evenings(13);
   const after = apply(before, reflect(13));
   expect(rewardSummary(before, after)).toEqual({
-    seeds: 1,
-    seedsNow: 16,
-    welcome: false,
     springFilled: true,
     visitors: here(after, 13).map((v) => v.visitorId),
     evenings: 14,
     parts: ["pond"],
     flowers: [],
+    birds: false,
   });
   expect(rewardSummary(after, after)).toEqual({
-    seeds: 0,
-    seedsNow: 16,
-    welcome: false,
     springFilled: false,
     visitors: [],
     evenings: null,
     parts: [],
     flowers: [],
+    birds: false,
   });
 });

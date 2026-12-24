@@ -32,10 +32,26 @@ export const fox: VisitorWords = {
     "I walked home under a big moon with nothing in my paws. You can swing them, you know.",
     "Somebody had left a pie on a wall. I walked past it twice, and I’d like that written down.",
   ],
-  offers: (aThing) =>
-    `I have here ${aThing}. I got it at a market. I paid and everything, it was most peculiar. Would you like it?`,
-  accepted: "A pleasure. You may tell people it came from me. Quietly.",
-  declined: "No? It sounds positively elegant, the way you say it. I may borrow that.",
+  presents: [
+    {
+      offer: (aThing) =>
+        `I have here ${aThing}. I got it at a market. I paid and everything, it was most peculiar. Would you like it?`,
+      accepted: "A pleasure. You may tell people it came from me. Quietly.",
+      declined: "No? It sounds positively elegant, the way you say it. I may borrow that.",
+    },
+    {
+      offer: (aThing) =>
+        `I won ${aThing} in a race. There was nobody else in it, which is how I like a race. Would you care for it?`,
+      accepted: "I’ll say that you begged me. No, I won’t. I’ll say that you were charming.",
+      declined: "You’re quite right. Everybody would have looked at it, and not at me.",
+    },
+    {
+      offer: (aThing) =>
+        `I was about to walk off with ${aThing}, and the old lady at the stall said, “Take it, dear.” It’s spoiled the whole thing for me. Do you want it?`,
+      accepted: "Splendid. If anybody asks, there was a chase.",
+      declined: "No? Then I’ll take it back, and be called “dear” again. I expect I can bear it.",
+    },
+  ],
   asks: (theThing) =>
     `I’ve taken a liking to ${theThing}. I’m trying something new, where I ask. May I have it?`,
   given:

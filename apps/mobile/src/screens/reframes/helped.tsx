@@ -42,6 +42,7 @@ export function Helped({
     <Screen
       title={kept === null ? words.title : reframeWords.written.title}
       back={onBack}
+      sheet
       footer={
         <>
           {kept === null ? <Button label={reframeWords.save} onPress={keep} /> : null}

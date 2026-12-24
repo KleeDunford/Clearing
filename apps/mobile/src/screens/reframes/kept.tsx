@@ -39,6 +39,7 @@ export function Kept({
     <Screen
       title={title}
       back={onBack}
+      sheet
       footer={
         <>
           <Button label={words.done} onPress={onDone} />
@@ -70,6 +71,7 @@ export function Leaves({
     <Screen
       title={words.title(onDay(plan.when, today))}
       back={onBack}
+      sheet
       footer={<Button label={words.done} onPress={onDone} />}
     >
       <Spot name="bundle" size={spot} trim />
@@ -109,6 +111,7 @@ export function WriteSentence({
       title={words.title}
       lede={words.help}
       back={onBack}
+      sheet
       footer={
         <Button label={words.save} onPress={save} needs={!value.sentence.trim() && words.missing} />
       }
@@ -153,6 +156,7 @@ export function InNotebook({
   return (
     <Screen
       title={words.title}
+      sheet
       footer={
         onNext ? (
           <>

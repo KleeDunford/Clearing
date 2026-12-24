@@ -1,55 +1,68 @@
 import { patternWords } from "@clearing/content/patterns";
 import { roomWords } from "@clearing/content/rooms";
-import { ROOM_USES } from "@clearing/core";
-import type { RoomUse } from "@clearing/core";
-import { useState } from "react";
+import type { RoomThenNow, RoomUse } from "@clearing/core";
+import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import Svg, { Path } from "react-native-svg";
-import { T } from "@/components";
-import { pen } from "@/components/art/ink";
+import { Icon, List, T, Tap } from "@/components";
+import { useData } from "@/data";
 import { space, useTheme } from "@/theme";
 import { ByHand } from "./by-hand";
 import { useWordScale } from "./chart";
 
-/** The five answers about a room as they stand on its question, and the two that were theirs. */
-export function ThenNow({ from, to }: { from: RoomUse; to: RoomUse }) {
-  const scale = useWordScale();
-  const { then, now } = patternWords.pen;
+const { pen, said } = patternWords;
+
+/** Each room with what they said about it the first time and the last time. It leads to the room. */
+export function ThenNow({ rooms }: { rooms: readonly RoomThenNow[] }) {
+  const { color } = useTheme();
+  const names = useData().rooms;
+  const router = useRouter();
   return (
-    <View style={styles.rows}>
-      {ROOM_USES.map((use) => {
-        const theirs = use === from || use === to;
+    <List>
+      {rooms.map(({ roomId, from, to }, i) => {
+        const name = names[roomId]?.name ?? "";
+        const [then, now] = [from, to].map((use) => roomWords.card.use(use)) as [string, string];
         return (
-          <View key={use} style={styles.row}>
-            <View style={[styles.margin, { width: 44 * scale }]}>
-              {use === from ? <ByHand>{then}</ByHand> : null}
-              {use === to ? <ByHand strong>{now}</ByHand> : null}
+          <Tap
+            key={roomId}
+            onPress={() => router.push(`/room/${roomId}`)}
+            accessibilityLabel={
+              from === to
+                ? `${name}. ${said.same(now)}`
+                : `${name}. ${said.then(then)} ${said.now(now)}`
+            }
+            style={[styles.room, i > 0 && { borderTopWidth: 1, borderTopColor: color.line }]}
+          >
+            <View style={styles.words}>
+              <T as="strong">{name}</T>
+              <Said when={pen.then} use={from} />
+              <Said when={pen.now} use={to} now />
             </View>
-            <Mark theirs={theirs} now={use === to} seed={use} />
-            <T as="small" tone={theirs ? "ink" : "inkQuiet"} style={styles.answer}>
-              {roomWords.card.use(use)}
-            </T>
-          </View>
+            <Icon name="chevron-right" color={color.brand} />
+          </Tap>
         );
       })}
+    </List>
+  );
+}
+
+/** The word in the margin by hand, and their answer as it stands on the question. */
+function Said({ when, use, now }: { when: string; use: RoomUse; now?: boolean }) {
+  const scale = useWordScale();
+  return (
+    <View style={styles.said}>
+      <View style={{ width: 40 * scale }}>
+        <ByHand strong={now}>{when}</ByHand>
+      </View>
+      <T as="small" tone={now ? "ink" : "inkSoft"} style={styles.answer}>
+        {roomWords.card.use(use)}
+      </T>
     </View>
   );
 }
 
-/** A tick of the pen from the word in the margin to the answer. */
-function Mark({ theirs, now, seed }: { theirs: boolean; now: boolean; seed: number }) {
-  const { color } = useTheme();
-  const [d] = useState(() => pen("M2 8R8 6.5 18 8", 2.4, seed));
-  return (
-    <Svg width={20} height={14}>
-      {theirs && <Path d={d} fill={now ? color.brand : color.inkSoft} />}
-    </Svg>
-  );
-}
-
 const styles = StyleSheet.create({
-  rows: { gap: space.xs },
-  row: { flexDirection: "row", alignItems: "center", gap: space.s },
-  margin: { alignItems: "flex-end" },
+  room: { flexDirection: "row", alignItems: "center", gap: space.m, paddingVertical: space.m },
+  words: { flex: 1, gap: 2 },
+  said: { flexDirection: "row", alignItems: "baseline", gap: space.s },
   answer: { flex: 1 },
 });

@@ -1,4 +1,4 @@
-import { answerText, glade, thankYouNote } from "@clearing/content/glade";
+import { givenText, glade, thankYouNote } from "@clearing/content/glade";
 import { passOnThing } from "@clearing/core";
 import type { ThingId, Visit, VisitorId } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
@@ -44,7 +44,7 @@ export function PassOnTo({
 export function Given({ visitorId, thingId }: { visitorId: VisitorId; thingId: ThingId }) {
   return (
     <>
-      <Prose>{answerText(visitorId, "asks", "passOn")}</Prose>
+      <Prose>{givenText(visitorId)}</Prose>
       <T tone="inkSoft">{glade.offers.passedOn(thingId)}</T>
     </>
   );

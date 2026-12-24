@@ -1,5 +1,5 @@
 import type { AreaId, GladeView, ThingId } from "@clearing/core";
-import { FLOWERS } from "@clearing/core";
+import { FLOWERS, partOf } from "@clearing/core";
 import { describeGlade } from "@clearing/content/glade";
 import { memo, useState } from "react";
 import type { ReactNode } from "react";
@@ -94,6 +94,7 @@ export const GladePicture = memo(function GladePicture({
                     size={box.size}
                     facing={place.facing}
                     pose={says ? "talk" : "rest"}
+                    part={partOf(visit)}
                     dim={dim}
                     calm={calm}
                   />

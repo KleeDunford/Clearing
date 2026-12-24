@@ -58,6 +58,7 @@ export function Goes({
       title={words.title}
       lede={notMine ? words.notMine.help : undefined}
       back={onBack}
+      sheet
       footer={
         <Button
           label={kitWords.next}

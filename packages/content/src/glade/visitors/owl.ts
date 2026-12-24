@@ -32,11 +32,28 @@ export const owl: VisitorWords = {
     "I saw a green star, and it went the whole way over. I said, “Oh.”",
     "I’m often asked for wise words. Today’s are: the water’s nice.",
   ],
-  offers: (aThing) =>
-    `I have come into possession of ${aThing}. I’ve thought about it from every side, and I’m no wiser. Would you care for it?`,
-  accepted: "Then that’s settled, and I can stop thinking about it.",
-  declined:
-    "That was a proper no, with nothing hanging off it. I don’t hear many, and I hear everything.",
+  presents: [
+    {
+      offer: (aThing) =>
+        `I have come into possession of ${aThing}. I’ve thought about it from every side, and I’m no wiser. Would you care for it?`,
+      accepted: "Then that’s settled, and I can stop thinking about it.",
+      declined:
+        "That was a proper no, with nothing hanging off it. I don’t hear many, and I hear everything.",
+    },
+    {
+      offer: (aThing) =>
+        `Somebody has left ${aThing} at my door, with no name on it. I’ve said “Who?” several times. Would you like it?`,
+      accepted: "Then it’s yours, and now I know who. That’s a weight off an owl.",
+      declined:
+        "Thank you for being so clear. I’ll go and ask the others. “Who?” is the part I’m good at.",
+    },
+    {
+      offer: (aThing) =>
+        `I dreamed about ${aThing}, and when I woke up, I was sitting on it. Would you like it?`,
+      accepted: "Good. I’ll sleep better, and so will my left foot.",
+      declined: "No? Then I’ll sleep on it a little longer. That’s how I do my best thinking.",
+    },
+  ],
   asks: (theThing) =>
     `I’ve thought about this for three nights, so I’ll be brief. Might I have ${theThing}?`,
   given:

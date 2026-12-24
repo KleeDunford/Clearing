@@ -27,10 +27,20 @@ import type {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { gap, radius, size, space, useTheme, useWide } from "@/theme";
-import { useFoot } from "./foot";
-import { Corner, CornerTaken, HelpCorner, HelpSign, OnTab, usePageTop } from "./help-link";
+import { HasTitle } from "./empty";
+import { InSight, useFoot } from "./foot";
+import {
+  AmongButtons,
+  Corner,
+  CornerTaken,
+  HelpCorner,
+  HelpSign,
+  OnTab,
+  usePageTop,
+} from "./help-link";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
+import { useMenu } from "./menu";
 import { PlaceContext, useScreenPlace } from "./place";
 import { ProgressBar, progressWords } from "./progress";
 import type { Progress } from "./progress";
@@ -102,7 +112,10 @@ export interface ScreenProps {
    * already.
    */
   sheet?: boolean;
-  /** Room for <Columns>, on a screen that has two of them from 700 px. */
+  /**
+   * Room for <Columns>, where there are two of them from 700 px. A page beside the menu is that wide
+   * already.
+   */
   wide?: boolean;
   scroll?: boolean;
   scrollRef?: Ref<ScrollViewInstance>;
@@ -159,8 +172,6 @@ function Frame({
   useWayBack(ownBack ? Math.max(1, behind) : 0, () => ownBack?.());
   const { reveal, onScroll } = useRevealIn(scroller);
   const below = useMoreBelow();
-  const foot = useFoot(step);
-
   const low = window.height < SHEET_HEIGHT;
   // Also on a phone on its side, where a picture across the top would be a strip.
   const beside =
@@ -174,26 +185,32 @@ function Frame({
         })
       : hero;
   const hasBar = !!back || !!onClose || !!action || progress !== undefined;
-  const onSheet =
-    (sheet ?? (!!onClose || progress !== undefined)) && !hero && !wide && wideWindow.wide && !low;
+  const inFlow = sheet ?? (!!onClose || progress !== undefined);
+  const onSheet = inFlow && !hero && !wide && wideWindow.wide && !low;
+  const bottom = Math.max(insets.bottom, space.l);
+  // The bar, and the air round a sheet and round the buttons on it.
+  const taken = (hasBar ? BAR : 0) + (onSheet ? 2 * space.xl + space.l + bottom : 0);
+  const foot = useFoot(step, window.height - insets.top - taken);
+  // The tabs and every page that is opened from them: the menu, and one left and one right edge.
+  const amongTabs = useMenu(!inFlow && !hero && !onTab) || onTab;
   // Where there is height to spare the buttons stand under what they belong to, and not far below.
   const close = wideWindow.wide && !!footer;
   const across = {
-    maxWidth: onSheet ? size.page - 2 * SHEET_SIDE : beside ? BESIDE : wide ? size.wide : size.page,
+    maxWidth: onSheet
+      ? size.page - 2 * SHEET_SIDE
+      : beside
+        ? BESIDE
+        : wide || amongTabs
+          ? size.wide
+          : size.page,
   };
   const corner = !hasBar && !noHelp;
   // With no first line to stand beside, the way to Help has a line of its own. (A tab has one.)
   const alone = corner && (!hero || (beside && low)) && !onTab && !over && !title && !lede;
 
-  const words = (
+  const body = (
     <View
-      style={[
-        styles.body,
-        across,
-        beside && styles.middle,
-        onTab && styles.atLeft,
-        alone && { paddingTop: size.target },
-      ]}
+      style={[styles.body, across, beside && styles.middle, alone && { paddingTop: size.target }]}
     >
       <CornerTaken value={corner && !hero}>
         <Heading
@@ -204,22 +221,23 @@ function Frame({
           progress={progress}
         />
         <ScrollToTop value={scrollToTop}>
-          <Reveal value={reveal}>{children}</Reveal>
+          <Reveal value={reveal}>
+            <InSight value={foot.inSight}>
+              <HasTitle value={!!title}>{children}</HasTitle>
+            </InSight>
+          </Reveal>
         </ScrollToTop>
       </CornerTaken>
     </View>
   );
-  // The words of every tab begin at the same place, whether the page has one column or two.
-  const body = onTab ? <View style={[styles.body, { maxWidth: size.wide }]}>{words}</View> : words;
   const buttons = footer ? (
     <View onLayout={foot.onLayout} style={[styles.footerInner, across]}>
-      {footer}
+      <AmongButtons value={true}>{footer}</AmongButtons>
     </View>
   ) : null;
   const stays = foot.stays || !scroll;
   const docked = !!buttons && stays;
   const paddingTop = hasBar ? undefined : hero && !beside ? 0 : pageTop;
-  const bottom = Math.max(insets.bottom, space.l);
 
   const page = (
     <>
@@ -250,10 +268,15 @@ function Frame({
             below.onScroll(e);
           }}
           onLayout={(e) => below.measure({ seen: e.nativeEvent.layout.height })}
-          onContentSizeChange={(_width, height) => below.measure({ all: height })}
+          onContentSizeChange={(_width, height) => {
+            below.measure({ all: height });
+            foot.onContent(height);
+          }}
           scrollEventThrottle={32}
         >
-          {corner && !beside ? <Corner onPicture={!!hero} textSize={textSize} /> : null}
+          {corner && !beside ? (
+            <Corner onPicture={!!hero} textSize={textSize} menu={amongTabs} />
+          ) : null}
           {picture && !beside ? <View style={styles.hero}>{picture}</View> : null}
           {body}
           {buttons && !stays ? <View style={styles.after}>{buttons}</View> : null}
@@ -461,6 +484,8 @@ const OVER_SHEET = 0.13;
 const PICTURE_SHARE = 0.5;
 /** The widest line beside a picture. */
 const BESIDE = 440;
+/** How tall the bar is. */
+const BAR = 56;
 /** From the edge of a button in the bar to the ink of its arrow. */
 const BAR_INK = (size.target - 24) / 2 + 4;
 /** Between the parts of a page that have no wrapper of their own. */
@@ -478,7 +503,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: size.margin - BAR_INK,
-    minHeight: 56,
+    minHeight: BAR,
     width: "100%",
     alignSelf: "center",
   },
@@ -499,7 +524,6 @@ const styles = StyleSheet.create({
   hero: { marginHorizontal: -size.margin, marginBottom: space.l },
   beside: { width: `${PICTURE_SHARE * 100}%`, overflow: "hidden" },
   middle: { justifyContent: "center" },
-  atLeft: { alignSelf: "flex-start" },
   heading: { gap: gap.under, marginBottom: gap.group - BETWEEN },
   over: { marginBottom: gap.overTitle - gap.under },
   titleLine: { flexDirection: "row", alignItems: "center", gap: space.m },

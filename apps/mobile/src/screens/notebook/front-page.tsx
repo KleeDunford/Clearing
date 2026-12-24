@@ -106,7 +106,7 @@ function rowsOf(data: Data, shown: (string | null | undefined)[]): Row[] {
     ...(book.thankYous.length
       ? [{ title: thankYous.title, spot: "letter" as const, to: pageOf("thankYous") }]
       : []),
-    { title: patternWords.title, spot: "calendar", to: "/patterns" },
+    { title: patternWords.title, spot: "glasses", to: "/patterns" },
   ];
 }
 

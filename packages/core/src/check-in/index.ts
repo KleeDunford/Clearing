@@ -123,6 +123,44 @@ export function checkInAlso(data: Data): { since: DateKey; questions: CheckInAns
     .filter((also) => also.questions.length > 0);
 }
 
+export interface CheckInSays {
+  changed: NonNullable<ReturnType<typeof checkInChanges>>;
+  /** With something harder than last time: what is easier than at the start, to stand over it. */
+  better: ReturnType<typeof checkInAlso>[number] | null;
+  /** What else moved, without what is said above it already. */
+  also: ReturnType<typeof checkInAlso>;
+}
+
+/**
+ * The page after a check. In a month when something got harder, what has got better since the start
+ * comes first: it is as true, and it was at the very end. Null when there is nothing to hold it to.
+ */
+export function checkInSays(data: Data): CheckInSays | null {
+  const changed = checkInChanges(data);
+  if (!changed) return null;
+  const all = checkInAlso(data);
+  const harder = changed.questions.flatMap((q) => (q.change === "harder" ? q.id : []));
+  if (!harder.length) return { changed, better: null, also: all };
+  const only = ({ since, questions }: CheckInSays["also"][number], ids: CheckInQuestionId[]) => ({
+    since,
+    questions: questions.filter((q) => ids.includes(q.id)),
+  });
+  const start = all.find(({ since }) => since === checkInsOf(data)[0]!.journalDate);
+  const easier = start?.questions.flatMap((q) => (q.change === "easier" ? q.id : [])) ?? [];
+  const also = all.map((part) => {
+    const said = [...harder, ...(part === start ? easier : [])];
+    return only(
+      part,
+      CHECK_IN_QUESTIONS.filter((id) => !said.includes(id)),
+    );
+  });
+  return {
+    changed,
+    better: start && easier.length ? only(start, easier) : null,
+    also: also.filter((part) => part.questions.length > 0),
+  };
+}
+
 /** The habit that has most to do with a question. */
 const HABIT_FOR: Partial<Record<CheckInQuestionId, HabitKey>> = {
   bringingIn: "pause",
@@ -179,9 +217,12 @@ export function checkInTrend(data: Data): Pattern<CheckInTrend> {
   });
 }
 
+/** "Heavy on some days", "Some weeks more than others". */
+const MIDDLE = 2;
+
 /**
- * Reasons to point to Help after a check-in: distress or everyday life is hard now, or clearly
- * harder than last time or than the first time. Needs no minimum: this is about today.
+ * Reasons to point to Help after a check-in: distress or everyday life is hard now, or it is not
+ * light and harder than last time or than the first time. Needs no minimum: this is about today.
  */
 export function checkInWorry(data: Data): ("distress" | "life")[] {
   const all = checkInsOf(data);
@@ -191,6 +232,6 @@ export function checkInWorry(data: Data): ("distress" | "life")[] {
   return (["distress", "life"] as const).filter(
     (id) =>
       last.answers[id] >= HIGH ||
-      earlier.some((c) => last.answers[id] - c.answers[id] >= REAL_CHANGE),
+      (last.answers[id] >= MIDDLE && earlier.some((c) => last.answers[id] > c.answers[id])),
   );
 }

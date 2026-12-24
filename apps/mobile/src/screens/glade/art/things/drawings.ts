@@ -24,12 +24,6 @@ const weave = [70, 80, 90, 99]
   })
   .join("");
 
-const daisies = [
-  [34, 90],
-  [74, 84],
-  [84, 99],
-] as const;
-
 const lantern: Drawing = {
   wash: [
     ["stone", "M58 28L70 29L84 46L62 47ZM34 94L88 94L88 107L52 107Z", 1],
@@ -163,22 +157,4 @@ export const lanternLit: Drawing = {
   ],
   line: lantern.line,
   fine: lantern.fine + "M61 57R67 65 66 73 61 75 55.5 72 56 64 61 57",
-};
-
-/** A place kept open for a guest: short grass somebody could sit down on, and daisies. */
-export const openSpot: Drawing = {
-  wash: [
-    ["leaf", "M6 98R16 86 40 82 62 82 88 83 108 89 115 99 104 108 76 112 40 112 14 107Z", 0.8],
-    ["honey", daisies.map(([x, y]) => oval(x, y, 2.4, 2.2)).join(""), 1],
-  ],
-  line:
-    "M10 96R9 86 6 78M14 95R15 84 18 76M18 94R20 88 25 84" +
-    "M96 92R95 82 92 75M100 93R101 82 105 74M105 94R108 87 113 83",
-  fine:
-    daisies
-      .map(
-        ([x, y]) => oval(x, y, 5, 4) + oval(x, y, 1.6, 1.4) + `M${x} ${y + 5}L${x - 1} ${y + 13}`,
-      )
-      .join("") +
-    "M48 84R47 78 44 74M52 84R53 77 56 73M4 108R14 112 24 113M92 113R104 111 114 106M52 100R60 98 68 100",
 };

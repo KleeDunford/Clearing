@@ -16,10 +16,13 @@ import { Aside } from "./prose";
 export function VisitorHero({
   id,
   height,
+  part,
   talks = true,
 }: {
   id: VisitorArtId;
   height: number;
+  /** The part of their story they are at. */
+  part?: number;
   talks?: boolean;
 }) {
   const { calm } = useTheme();
@@ -41,6 +44,7 @@ export function VisitorHero({
           size={tall}
           facing="right"
           pose={talks ? "talk" : "rest"}
+          part={part}
           dim={isNight(phase)}
           calm={calm}
         />
@@ -54,11 +58,13 @@ export function VisitorHead({
   id,
   lines,
   portrait,
+  part,
 }: {
   id: VisitorArtId;
   /** Under the name: what they are like, or which story this is. */
   lines: readonly string[];
   portrait: boolean;
+  part?: number;
 }) {
   const words = (
     <View style={[styles.lines, portrait && styles.words]}>
@@ -72,7 +78,7 @@ export function VisitorHead({
   );
   return portrait ? (
     <View style={styles.beside}>
-      <VisitorPortrait id={id} size={84} />
+      <VisitorPortrait id={id} size={84} part={part} />
       {words}
     </View>
   ) : (

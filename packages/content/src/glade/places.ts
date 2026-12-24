@@ -1,4 +1,4 @@
-/** Things, parts of the clearing and flowers. */
+/** Things, parts of the woods and flowers. */
 import type { FlowerName, PartName, ThingName } from "@clearing/core/glade";
 
 export const THING_WORDS: Record<ThingName, { a: string; the: string; line: string }> = {

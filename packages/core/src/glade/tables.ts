@@ -62,7 +62,7 @@ export const TIN = 20;
 /** Flowers come up by themselves one patch at a time, this many days apart. */
 export const SELF_SOWN_REST_DAYS = 3;
 
-/** After this many evenings in all, the clearing gives something by itself (see `gift`). */
+/** After this many evenings in all, the woods give something by themselves (see `gift`). */
 export const GIFTS = { at: [14, 30, 45, 60], every: 15 } as const;
 
 export const PRICES = { birds: 3, meal: 3, flowers: 5, part: 10 } as const;

@@ -12,7 +12,7 @@ export const hedgehog: VisitorWords = {
     "An apple fell on me today and stayed on. I walked about under it until dark, a whole apple taller, and everyone was polite about it.",
     "I met a badger whose house has eleven rooms. Mine has one, and I’m in it. I asked how he ever finds his slippers, and he said it depends which slippers.",
     "There’s a dark part of the path, by the big roots, and I’ve always gone around. Last night I went through. I rolled up twice, and I came out the other side with the same number of legs.",
-    "There’s a frost coming, the bed’s ready, and I’ve had my shake. There’s nothing stuck to me at all. If I’m quiet when I next come by, it’s because I’m asleep, and walked here out of habit.",
+    "The bed’s ready, and I’ve had my shake. There’s nothing stuck to me at all. I don’t know how long it is until winter, and I haven’t liked to ask. If I’m quiet when I next come by, it’s because I’m asleep, and walked here out of habit.",
   ],
   company: [
     "Don’t get up. I’m going to sit by the wet stone and think about beetles.",
@@ -32,11 +32,27 @@ export const hedgehog: VisitorWords = {
     "There’s something stuck to my back again. I’ve decided it’s a hat.",
     "I came past the big roots on my way here. I didn’t roll up. I did hum.",
   ],
-  offers: (aThing) =>
-    `This came along with me, on my left side. I think it’s ${aThing}. Would you like it? You don’t have to say yes to be kind.`,
-  accepted: "Oh, good. I can lean on things again.",
-  declined:
-    "Oh, good, a real answer. I was worried you’d say yes to be polite, and then I’d have had to be polite about it too.",
+  presents: [
+    {
+      offer: (aThing) =>
+        `This came along with me, on my left side. I think it’s ${aThing}. Would you like it? You don’t have to say yes to be kind.`,
+      accepted: "Oh, good. I can lean on things again.",
+      declined:
+        "Oh, good, a real answer. I was worried you’d say yes to be polite, and then I’d have had to be polite about it too.",
+    },
+    {
+      offer: (aThing) =>
+        `I sat down for a rest on the way here, and when I got up, I had ${aThing}. I’ve asked everybody I met, and it isn’t theirs. Would you like it?`,
+      accepted: "Oh, that’s a relief. I was going to have to find out what it’s for.",
+      declined: "That’s quite all right. I’ll leave it by the path, with a polite note.",
+    },
+    {
+      offer: (aThing) =>
+        `I’ve practiced this. Would you like ${aThing}? There was a second sentence, and it’s gone.`,
+      accepted: "You said yes. I was ready for everything but that.",
+      declined: "That’s the answer I practiced for. It was much nicer than when I did both voices.",
+    },
+  ],
   asks: (theThing) =>
     `I don’t like to ask. I’ve been not asking since Tuesday. Could I have ${theThing}?`,
   given: "Oh. Thank you. I’m going to walk home slowly, so that it lasts.",

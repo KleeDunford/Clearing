@@ -21,11 +21,11 @@ function broughtBy(before: Data | null, data: Data, date: DateKey): Visit | null
   return (first && isVisitor(first) && data.visits[`${date}:${first}`]) || null;
 }
 
-/** The 14th evening, the 30th and a few after them bring something to the clearing. Said once, that evening. */
+/** The 14th evening, the 30th and a few after them bring something to the woods. Said once, that evening. */
 function promised(before: Data | null, data: Data): string {
   const summary = before && rewardSummary(before, data);
   if (!summary?.evenings) return "";
-  return rewardLine({ ...summary, seeds: 0, welcome: false, springFilled: false, visitors: [] });
+  return rewardLine({ ...summary, springFilled: false, visitors: [] });
 }
 
 /**

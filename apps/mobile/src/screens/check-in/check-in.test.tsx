@@ -1,5 +1,5 @@
 import { checkInWords } from "@clearing/content/check-in";
-import { CHECK_IN_QUESTIONS, saveCheckIn } from "@clearing/core";
+import { CHECK_IN_QUESTIONS, patchMain, saveCheckIn } from "@clearing/core";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { commit, store } from "@/data";
 import { CheckInScreen } from "./index";
@@ -19,6 +19,12 @@ jest.mock("@/services/clock", () => ({
 }));
 
 const words = checkInWords;
+/** Somebody who did the welcome a while ago: only they are asked again. */
+const settledIn = async () => {
+  await store.erase();
+  const onrampDoneAt = new Date("2027-04-01T20:00:00").getTime();
+  await commit([patchMain(store.getData(), "profile", { onrampDoneAt }, onrampDoneAt)]);
+};
 const press = (label: string) => fireEvent.press(screen.getByText(label));
 const answer = async (id: (typeof CHECK_IN_QUESTIONS)[number], value: 0 | 1 | 2 | 3 | 4) => {
   await press(words.questions[id].answers[value]);
@@ -26,7 +32,7 @@ const answer = async (id: (typeof CHECK_IN_QUESTIONS)[number], value: 0 | 1 | 2 
 };
 
 it("keeps the place of someone who stops, and saves all five answers at the end", async () => {
-  await store.erase();
+  await settledIn();
   const first = await render(<CheckInScreen />);
   await press(words.intro.button);
   await answer("space", 2);
@@ -51,7 +57,7 @@ it("keeps the place of someone who stops, and saves all five answers at the end"
   });
   expect(store.getData().drafts).toEqual({});
   // One check says nothing about months, but it can say that today is heavy.
-  screen.getByText(words.saved.first);
+  screen.getByText(`${words.saved.first} The next one is around July 17.`);
   screen.getByText(words.help.distress);
   await press(words.help.button);
   expect(mockRouter.push).toHaveBeenCalledWith("/help");
@@ -106,4 +112,30 @@ it("changes the check they saved, also the next day, and always leads to all of 
   screen.getByText(words.resume.carryOn);
   await press(words.saved.seeAll);
   screen.getByLabelText(words.past.title);
+});
+
+it("in a heavier month, what is better since the start and somebody to talk to come first", async () => {
+  await settledIn();
+  const DAY = 86_400_000;
+  const months = [
+    { space: 3, lettingGo: 3, bringingIn: 2, distress: 1, life: 2 },
+    { space: 1, lettingGo: 2, bringingIn: 1, distress: 1, life: 2 },
+  ] as const;
+  for (const [i, answers] of months.entries())
+    await commit(saveCheckIn(store.getData(), { answers, note: "" }, mockNow - (2 - i) * 28 * DAY));
+  await render(<CheckInScreen />);
+  await press(words.intro.button);
+  const now = { space: 1, lettingGo: 3, bringingIn: 1, distress: 2, life: 2 } as const;
+  for (const id of CHECK_IN_QUESTIONS) await answer(id, now[id]);
+  await press(words.note.button);
+
+  const page = JSON.stringify(screen.toJSON()).replace(/\u00a0/g, " ");
+  const order = [
+    words.questions.space.change.easier("April"),
+    words.help.distress,
+    words.changed.harder,
+    "The next one is around July 18.",
+  ].map((line) => page.indexOf(line));
+  expect(order).toEqual([...order].sort((a, b) => a - b));
+  expect(order).not.toContain(-1);
 });

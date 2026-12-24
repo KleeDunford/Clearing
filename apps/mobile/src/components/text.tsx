@@ -2,7 +2,7 @@ import { useContext, useLayoutEffect, useMemo, useState } from "react";
 import type { Ref } from "react";
 import { Platform, Text } from "react-native";
 import type { TextInstance, TextProps, TextStyle } from "react-native";
-import { font, type, useTheme } from "@/theme";
+import { font, size, type, useTheme } from "@/theme";
 import type { Colors, TypeRole } from "@/theme";
 import { evenUpToTwo, unbroken } from "./breaks";
 import { useHeading } from "./place";
@@ -34,6 +34,12 @@ export const roomy = {
 };
 
 /**
+ * A word longer than the line breaks at its end, and doesn't run out of its box. Phones do that by
+ * themselves. In a browser it also has to be told that it may get narrower than its longest word.
+ */
+const breaks = Platform.OS === "web" && ({ overflowWrap: "anywhere", flexShrink: 1 } as object);
+
+/**
  * Large serif words are easy to read already. They grow about half as much as the rest, so that a
  * greeting doesn't push the page off a small phone.
  */
@@ -63,6 +69,8 @@ export function T({ as = "body", tone = "ink", center, level, ref, style, ...res
     lineHeight: t.line * scale,
     color: color[tone],
     textAlign: center ? "center" : undefined,
+    // A page can be wider than a line that is good to read.
+    maxWidth: center ? undefined : size.page,
   };
   const heading = as === "display" || as === "title" || as === "heading";
   const depth = levelOf(as, rest.accessibilityRole, level);
@@ -91,7 +99,7 @@ export function T({ as = "body", tone = "ink", center, level, ref, style, ...res
       }
       {...rest}
       ref={node}
-      style={[!isSerif(as) && roomy, base, style]}
+      style={[!isSerif(as) && roomy, breaks, base, style]}
     >
       {unbroken(rest.children)}
     </Text>

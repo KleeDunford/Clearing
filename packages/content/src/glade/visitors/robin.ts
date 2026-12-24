@@ -32,10 +32,26 @@ export const robin: VisitorWords = {
     "I’ve seen thirty-one places for next spring already. One was a hat, and I know better now.",
     "Nothing to report. I came to say it in person.",
   ],
-  offers: (aThing) =>
-    `I’ve found ${aThing}. It’s too big for a robin, and I won’t hear any jokes about it. Would you like it?`,
-  accepted: "Good. Put it where I can stand on it.",
-  declined: "No? That was a good clear no. I couldn’t have sung it better.",
+  presents: [
+    {
+      offer: (aThing) =>
+        `I’ve found ${aThing}. It’s too big for a robin, and I won’t hear any jokes about it. Would you like it?`,
+      accepted: "Good. Put it where I can stand on it.",
+      declined: "No? That was a good clear no. I couldn’t have sung it better.",
+    },
+    {
+      offer: (aThing) =>
+        `There’s ${aThing} on my branch. I’ve shouted at it since six this morning, and it hasn’t moved. I think it’s meant for somebody else. Do you want it?`,
+      accepted: "Settled, then. I’m going to tell the blackbird I won.",
+      declined: "No? That’s fine. I’ve grown rather fond of shouting at it.",
+    },
+    {
+      offer: (aThing) =>
+        `I went to the wren for one piece of moss, and she gave me ${aThing}. She won’t say why. Would you like it?`,
+      accepted: "I knew it. I’ll tell her it went to a very good address.",
+      declined: "Then it goes back to the wren, and I get to see her face. I couldn’t be happier.",
+    },
+  ],
   asks: (theThing) =>
     `I’ve been looking at ${theThing}, and I’ve had an idea I can’t explain yet. Could you spare it?`,
   given:

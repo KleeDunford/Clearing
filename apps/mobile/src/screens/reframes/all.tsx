@@ -49,7 +49,7 @@ export function AllThoughts({
     cards: REFRAME_CARDS.filter((card) => fits(card) && reasonFor(card) === reason),
   }));
   return (
-    <Screen title={reframeWords.allTitle} back={onBack}>
+    <Screen title={reframeWords.allTitle} back={onBack} sheet>
       <Sections>
         <Section title={reframeWords.ownTitle}>
           {own.length ? (

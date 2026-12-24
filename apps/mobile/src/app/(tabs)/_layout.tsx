@@ -1,29 +1,15 @@
-import { kitWords } from "@clearing/content/kit";
 import { profileOf } from "@clearing/core";
 import { Redirect, Tabs, useSegments } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { ComponentProps } from "react";
 import { T } from "@/components";
+import { Menu, rememberTab, useTabs } from "@/components/menu";
 import { Page } from "@/components/page";
 import { isDoubleTap } from "@/components/steady";
-import { TabBar, TabIcon, useTabNames } from "@/components/tab-bar";
+import { TabBar, TabIcon, TABS, useTabNames } from "@/components/tab-bar";
 import type { TabName } from "@/components/tab-bar";
-import type { IconName } from "@/components";
 import { useData } from "@/data";
-import { radius, size, space, useTheme, useWide } from "@/theme";
-
-interface Tab {
-  name: TabName;
-  title: string;
-  icon: IconName | "notebook";
-  supporter: boolean;
-}
-const TABS: Tab[] = [
-  { name: "index", title: kitWords.tabs.today, icon: "sun", supporter: true },
-  { name: "learn", title: kitWords.tabs.learn, icon: "book-open", supporter: true },
-  { name: "rooms", title: kitWords.tabs.rooms, icon: "home", supporter: false },
-  { name: "notebook", title: kitWords.tabs.notebook, icon: "notebook", supporter: false },
-  { name: "glade", title: kitWords.tabs.glade, icon: "feather", supporter: false },
-];
+import { space, useTheme, useWide } from "@/theme";
 
 /** The tab in front, or under a page that was opened from it. */
 function useCurrentTab(): string {
@@ -41,12 +27,30 @@ export default function TabsLayout() {
   return <AllTabs supporter={profile.audience === "supporter"} />;
 }
 
+type BarProps = ComponentProps<typeof TabBar>;
+
+/** Across the bottom of a phone, or the menu of a wider window. */
+function Bar(props: BarProps) {
+  const { state, emitter, navigateToTab } = props;
+  const { wide } = useWide();
+  const current = state.routes[state.index]?.name as TabName;
+  useEffect(() => rememberTab(current), [current]);
+  if (!wide) return <TabBar {...props} />;
+  const open = (tab: TabName) => {
+    const route = state.routes.find((r) => r.name === tab);
+    if (!route) return;
+    // As the bar of a phone does: whoever listens can say no.
+    const said = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+    if (tab !== current && !said.defaultPrevented) navigateToTab(route.key);
+  };
+  return <Menu current={current} onPress={open} />;
+}
+
 function AllTabs({ supporter }: { supporter: boolean }) {
   const { color } = useTheme();
   const { desk } = useWide();
   const current = useCurrentTab();
-  const shown = TABS.filter((tab) => !supporter || tab.supporter).map((tab) => tab.name);
-  const names = useTabNames(shown);
+  const names = useTabNames(useTabs().map((tab) => tab.name));
   return (
     <Tabs
       screenLayout={({ options, children }) => (
@@ -54,7 +58,7 @@ function AllTabs({ supporter }: { supporter: boolean }) {
           {children}
         </Page>
       )}
-      tabBar={(props) => <TabBar {...props} />}
+      tabBar={(props) => <Bar {...props} />}
       screenListeners={{ tabPress: (e) => isDoubleTap() && e.preventDefault() }}
       screenOptions={{
         headerShown: false,
@@ -62,18 +66,11 @@ function AllTabs({ supporter }: { supporter: boolean }) {
         tabBarLabelPosition: names.beside ? "beside-icon" : "below-icon",
         tabBarActiveTintColor: color.brand,
         tabBarInactiveTintColor: color.inkQuiet,
-        tabBarActiveBackgroundColor: desk ? color.brandWash : undefined,
-        tabBarStyle: [
-          { backgroundColor: color.card, borderColor: color.line },
-          desk
-            ? {
-                width: size.side,
-                minWidth: size.side,
-                paddingTop: space.xl,
-                paddingHorizontal: space.m,
-              }
-            : { minHeight: names.bar },
-        ],
+        tabBarStyle: {
+          backgroundColor: color.card,
+          borderColor: color.line,
+          minHeight: names.bar,
+        },
         sceneStyle: { backgroundColor: color.page },
       }}
     >
@@ -85,12 +82,10 @@ function AllTabs({ supporter }: { supporter: boolean }) {
             title: tab.title,
             href: supporter && !tab.supporter ? null : undefined,
             tabBarAccessibilityLabel: tab.title,
-            tabBarItemStyle: desk
-              ? { minHeight: 52, marginBottom: space.xs, borderRadius: radius.field }
-              : {
-                  minHeight: names.bar - 8,
-                  flex: names.share(tab.name, tab.name === current),
-                },
+            tabBarItemStyle: {
+              minHeight: names.bar - 8,
+              flex: names.share(tab.name, tab.name === current),
+            },
             tabBarIcon: ({ color: tint }) => <TabIcon name={tab.icon} color={String(tint)} />,
             tabBarLabel: ({ focused }) =>
               names.named || focused ? (
@@ -113,7 +108,7 @@ function AllTabs({ supporter }: { supporter: boolean }) {
                       maxWidth: names.across(tab.name),
                     },
                     !names.beside && names.bar < 64 && { marginTop: -3 },
-                    names.beside && { marginLeft: desk ? space.m : space.s },
+                    names.beside && { marginLeft: space.s },
                   ]}
                 >
                   {tab.title}

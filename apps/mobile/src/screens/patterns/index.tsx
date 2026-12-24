@@ -43,7 +43,7 @@ export function PatternsScreen() {
     return (
       <Screen title={words.title} back backTo="/notebook">
         <Sections>
-          <Empty art="seedling" body={written ? words.even : words.empty}>
+          <Empty art="glasses" body={written ? words.even : words.empty}>
             {!written && evening && (
               <Button
                 label={words.lookBack}
@@ -91,7 +91,7 @@ function CheckInLine({ data, today }: { data: Data; today: DateKey }) {
       : undefined;
   return (
     <Line
-      spot="notebook"
+      spot="calendar"
       title={due.title}
       detail={detail}
       onPress={() => router.push("/check-in")}

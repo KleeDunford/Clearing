@@ -1,11 +1,11 @@
 import { StyleSheet } from "react-native";
 import { T, Tap } from "@/components";
 
-/** The quiet way out at the end of a page: small and grey, and still easy to hit. */
+/** A small action in a page. It looks as every small action does, and begins where the words do. */
 export function GreyLink({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Tap onPress={onPress} accessibilityLabel={label} style={styles.link}>
-      <T as="small" tone="inkSoft" style={styles.words}>
+      <T as="label" tone="brand">
         {label}
       </T>
     </Tap>
@@ -14,5 +14,4 @@ export function GreyLink({ label, onPress }: { label: string; onPress: () => voi
 
 const styles = StyleSheet.create({
   link: { alignSelf: "flex-start", justifyContent: "center", minHeight: 48 },
-  words: { textDecorationLine: "underline" },
 });

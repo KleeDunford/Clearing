@@ -50,7 +50,8 @@ export function useDrawing(): Record<DrawingPlace, number> {
   return {
     // The largest one leaves the words their place on a wide, low window.
     page: tall("page", Math.max(drawing.page[0], height * scale * 0.28)),
-    spot: tall("spot"),
+    // And this one the question, with what answers it.
+    spot: tall("spot", Math.max(drawing.spot[0], height * scale * 0.145)),
     card: tall("card"),
     row: tall("row"),
   };

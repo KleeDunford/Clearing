@@ -36,6 +36,7 @@ export function TwoSided({ onBack, onDone }: { onBack: () => void; onDone: () =>
       title={words.title}
       lede={words.help}
       back={onBack}
+      sheet
       footer={
         <>
           {isKept ? null : (

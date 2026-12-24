@@ -155,6 +155,7 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
         return (
           <Screen
             back={goBack}
+            sheet
             footer={
               <>
                 {saysKeep ? (

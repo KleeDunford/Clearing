@@ -20,19 +20,23 @@ import { TextSizeButton } from "./text-size";
  */
 export function HelpLink({ label = kitWords.help, need }: { label?: string; need?: string }) {
   const router = useRouter();
+  // Under a button it stands as every small action does. In a page it is one more line of it.
+  const withButtons = useContext(AmongButtons);
   return (
     <Button
       kind="quiet"
       icon="life-buoy"
       label={label}
       onPress={() => router.push(helpRoute(need))}
-      style={styles.link}
+      style={withButtons ? undefined : styles.link}
     />
   );
 }
 
 const helpRoute = (need?: string) => (need ? `/help?need=${need}` : "/help") as Href;
 
+/** True among the buttons at the foot of a page or a panel. */
+export const AmongButtons = createContext(false);
 /** True on the five tabs. */
 export const OnTab = createContext(false);
 /** True where Help stands in the corner, level with the first line of the page. */
@@ -60,10 +64,13 @@ function useFirstLine() {
 export function Corner({
   onPicture,
   textSize,
+  menu,
   side: given,
 }: {
   onPicture?: boolean;
   textSize?: boolean;
+  /** The menu is beside the page. */
+  menu?: boolean;
   /** From the right edge to its words, on a page that is narrower than the window. */
   side?: number;
 }) {
@@ -72,8 +79,8 @@ export function Corner({
   const { desk } = useWide();
   const words = useRoom().width;
   const tab = useContext(OnTab);
-  // Its words end where a page in two columns does, whatever kind of page this one is.
-  const page = tab && desk ? width - size.side : width;
+  // Its words end where the page does.
+  const page = (tab || menu) && desk ? width - size.side : width;
   const side = given ?? Math.max(size.margin, (page - size.wide) / 2);
   const top = (onPicture ? insets.top : 0) + usePageTop() + useFirstLine() / 2 - size.target / 2;
   const things = (
@@ -155,7 +162,6 @@ export function HelpCorner() {
 }
 
 const styles = StyleSheet.create({
-  // In a page it is one more line of it, and begins where the others do.
   link: { alignSelf: "flex-start", paddingHorizontal: 0 },
   corner: { position: "absolute", zIndex: 1, flexDirection: "row", gap: space.s },
   thing: {
