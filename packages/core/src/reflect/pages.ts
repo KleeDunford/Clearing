@@ -3,7 +3,7 @@
  * or taken out, and how the days stand in a row. What came in and went out on a closed day stays
  * the way it was. Their words are theirs on any day.
  */
-import { list, put } from "../data";
+import { applyChanges, list, put } from "../data";
 import { addDays } from "../time";
 import type {
   Belief,
@@ -17,7 +17,7 @@ import type {
   SortSession,
 } from "../types";
 import { closingFor } from "./after";
-import { daysToRead, dayToRead, saysQuiet, sortsOn } from "./day";
+import { answerWithLines, asAnswered, daysToRead, dayToRead, saysQuiet, sortsOn } from "./day";
 import { notesOn } from "./notes";
 
 /* ------------------------------------------------------ what they left where it was */
@@ -211,7 +211,7 @@ export function dayBefore(data: Data, date: DateKey): DayBefore | null {
 
 /**
  * The day without these lines, on any day. Called again with one line less, that one is back. The
- * rest of the day stays as it is now.
+ * rest of the day stays as it is now. What a line said had left waits to leave again while it is out.
  */
 export function takeOutLines(
   data: Data,
@@ -232,6 +232,10 @@ export function takeOutLines(
   const things = lines.some((l) => ["cameIn", "wentOut", "arrived", "leftThere"].includes(l.in));
   const { keepThought: _, question: _q, arrived: _a, thingsTakenOut: _t, ...stays } = live;
   const arrived = (before.arrived ?? []).filter(({ id }) => !out({ in: "arrived", id }));
+  const wentOut = before.wentOut.filter(({ id }) => !out({ in: "wentOut", id }));
+  const was = dayToRead(data, live.id)!.wentOut;
+  const answers = answerWithLines(data, live.id, { was, is: wentOut }, now);
+  const after = applyChanges(data, answers);
   const day: Reflection = {
     ...stays,
     // With what was added after they had looked back, so nothing they take out comes in again.
@@ -243,7 +247,7 @@ export function takeOutLines(
     ...(before.keepThought && reframe ? { keepThought: true } : null),
     ...(arrived.length ? { arrived } : null),
     cameIn: before.cameIn.filter(({ id }) => !out({ in: "cameIn", id })),
-    wentOut: before.wentOut.filter(({ id }) => !out({ in: "wentOut", id })),
+    wentOut,
     urgesRidden: out({ in: "leftThere" }) ? 0 : before.urgesRidden,
     feelings: out({ in: "feelings" }) ? [] : before.feelings,
     beliefs: before.beliefs.filter((belief) => !out({ in: "belief", belief })),
@@ -251,9 +255,10 @@ export function takeOutLines(
     updatedAt: now,
   };
   return [
-    put("reflections", day),
+    ...answers,
+    put("reflections", asAnswered(after, day)),
     ...sorts.flatMap(({ id, hardest, easier }) =>
-      changeNotes(data, id, {
+      changeNotes(after, id, {
         hardest: rest(hardest, (at) => ({ in: "hardest", id, at })),
         easier: rest(easier, (at) => ({ in: "easier", id, at })),
       }),

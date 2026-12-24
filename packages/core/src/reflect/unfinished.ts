@@ -10,8 +10,10 @@
 import { applyChanges, draftOf, dropDraft, keepDraft, profileOf, remove } from "../data";
 import { addDays, journalDateFor } from "../time";
 import { isEvening } from "../today";
-import type { Change, Data, DateKey, Ms } from "../types";
+import type { Change, Data, DateKey, Id, Ms } from "../types";
 import {
+  answerWithLines,
+  asAnswered,
   blankDay,
   draftReflection,
   isForAnother,
@@ -44,15 +46,24 @@ export const unfinishedDay = (data: Data, date: DateKey): UnfinishedDay | null =
 const keepAll = (data: Data, days: Record<DateKey, Kept>, now: Ms) =>
   Object.keys(days).length ? keepDraft(data, "lookBack", days, now) : dropDraft(data, "lookBack");
 
-/** Keeps what is there so far. Null lets it go, and the other days stay as they are. */
+/**
+ * Keeps what is there so far, and what it says has left or hasn't (`answerWithLines`): that is known
+ * everywhere at once, not first when the day is saved. Null lets it go, and the other days stay as
+ * they are.
+ */
 export function keepUnfinished(
   data: Data,
   date: DateKey,
   day: UnfinishedDay | null,
   now: Ms,
 ): Change[] {
-  const { [date]: _before, ...others } = allOf(data);
-  return keepAll(data, day ? { ...others, [date]: { ...day, at: now } } : others, now);
+  const { [date]: before, ...others } = allOf(data);
+  if (!day) return keepAll(data, others, now);
+  const was = asAnswered(data, before?.draft ?? day.base).wentOut;
+  const answers = answerWithLines(data, date, { was, is: day.draft.wentOut }, now);
+  const after = applyChanges(data, answers);
+  const kept = { ...day, draft: asAnswered(after, day.draft), at: now };
+  return [...answers, ...keepAll(after, { ...others, [date]: kept }, now)];
 }
 
 /** Which look-back is theirs: see `reflectSteps`. */
@@ -69,12 +80,33 @@ export function openLookBack(data: Data, date: DateKey, now: Ms): UnfinishedDay 
     const step = reflectSteps(fresh, lookBackFor(data))[0]!;
     return { base: fresh, draft: fresh, step, seen: [step] };
   }
-  const draft = joinDay(half.base ?? blankDay(date), half.draft, fresh);
-  return { base: fresh, draft, step: half.step, seen: half.seen ?? REFLECT_STEPS };
+  const was = half.base ?? blankDay(date);
+  const draft = joinDay(asAnswered(data, was), asAnswered(data, half.draft), fresh);
+  const base = withoutLines(fresh, was, half.draft);
+  return { base, draft, step: half.step, seen: half.seen ?? REFLECT_STEPS };
 }
 
 /**
- * Saves what was left unfinished on days that have closed, with the reward every look-back has, and
+ * The day as the app knows it, without the lines they put on its list while it was open. Those are
+ * answers already, so the day has them. They are still theirs, and starting over takes them back.
+ */
+export function withoutLines(
+  fresh: ReflectionDraft,
+  base: ReflectionDraft,
+  mine: ReflectionDraft,
+): ReflectionDraft {
+  const here = (id: Id) =>
+    mine.wentOut.some((w) => w.id === id) && !base.wentOut.some((w) => w.id === id);
+  return {
+    ...fresh,
+    wentOut: fresh.wentOut.filter((w) => !here(w.id)),
+    boxIds: fresh.boxIds?.filter((id) => !here(id)),
+  };
+}
+
+/**
+ * Saves what was left unfinished on days that have closed, as it is true by then (`asAnswered`) and
+ * with the reward every look-back has, and
  * what belongs to a day that was saved meanwhile, in another tab. Run at the start and whenever the
  * day turns over. Running it again does nothing, and two tabs that both run it write the same.
  * `writing` is a day they are on this minute: that one can wait.
@@ -91,10 +123,11 @@ export function closeLookBacks(data: Data, now: Ms, writing: DateKey | null = nu
     all.push(...changes);
     after = applyChanges(after, changes);
   };
-  for (const [date, { draft, base = blankDay(date), seen = REFLECT_STEPS, at }] of closed.sort()) {
-    add(
-      saveReflection(after, draft, at, { base: baseWithoutLosses(base, draft), seen, paidAt: now }),
-    );
+  for (const [date, half] of closed.sort()) {
+    const { seen = REFLECT_STEPS, at } = half;
+    const draft = asAnswered(after, half.draft);
+    const base = baseWithoutLosses(asAnswered(after, half.base ?? blankDay(date)), draft);
+    add(saveReflection(after, draft, at, { base, seen, paidAt: now }));
     add(keepUnfinished(after, date, null, now));
   }
   return all;

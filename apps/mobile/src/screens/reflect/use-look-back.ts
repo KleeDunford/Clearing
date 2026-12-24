@@ -1,5 +1,6 @@
 import { reflect } from "@clearing/content/reflect";
 import {
+  applyChanges,
   canReflectOn,
   draftReflection,
   isQuiet,
@@ -13,6 +14,7 @@ import {
   saveReflection,
   thoughtKey,
   unfinishedDay,
+  withoutLines,
 } from "@clearing/core";
 import type { Data, DateKey, ReflectionDraft, ReflectStep } from "@clearing/core";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
@@ -88,7 +90,7 @@ export function useLookBack(date: DateKey) {
     const shown = seen.includes("thought") && start.past;
     const day = shown ? { ...draft, thoughtShown: thoughtKey(shown) } : draft;
     void commit([
-      ...saveReflection(from, day, time, { base: base.current, seen, opened: start.all }),
+      ...saveReflection(from, day, time, { base: base.current, seen }),
       ...keepUnfinished(from, date, null, time),
     ]);
     common.current = null;
@@ -105,12 +107,13 @@ export function useLookBack(date: DateKey) {
     const theirs = there && (!common.current || wordsOf(there) !== wordsOf(common.current));
     const mine = theirs ? joinDay(common.current ?? base.current, draft, there) : draft;
     if (theirs) setDraft(mine);
-    const half =
-      wordsOf(mine) !== wordsOf(base.current)
-        ? { draft: mine, base: base.current, step, seen }
-        : null;
-    common.current = half && mine;
-    void commit(keepUnfinished(from, date, half, openTime()));
+    const half = { draft: mine, base: base.current, step, seen };
+    const kept = keepUnfinished(from, date, half, openTime());
+    // Back to how the day was: nothing is left half-way, and what they took off waits again.
+    const none = wordsOf(mine) === wordsOf(base.current);
+    if (none) kept.push(...keepUnfinished(applyChanges(from, kept), date, null, openTime()));
+    void commit(kept);
+    common.current = unfinishedDay(store.getData(), date)?.draft ?? null;
   });
   // Not a moment later: the next thing they press can be Back.
   useEffect(() => keep(), [draft, step]);
@@ -164,7 +167,8 @@ export function useLookBack(date: DateKey) {
       changed: wordsOf(draft) !== wordsOf(start.base),
       drop: () => {
         const was = draft;
-        setDraft(draftReflection(store.getData(), date, openTime()));
+        const fresh = draftReflection(store.getData(), date, openTime());
+        setDraft(withoutLines(fresh, start.base, was));
         return () => setDraft(was);
       },
     },

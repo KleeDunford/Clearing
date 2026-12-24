@@ -177,7 +177,7 @@ test("put on the list by mistake and taken off again, it is still to leave", () 
   const type = (d: Data, wentOut: typeof draft.wentOut, now: number) =>
     applyChanges(
       d,
-      saveReflection(d, { ...draft, wentOut }, now, { base: d.reflections[DAY] ?? draft, opened }),
+      saveReflection(d, { ...draft, wentOut }, now, { base: d.reflections[DAY] ?? draft }),
     );
   const on = type(opened, mayHaveLeft(opened, draft), EVENING);
   expect(on.sorts.shelf!.letGoPlan!.done).toBe(true);
