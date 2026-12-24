@@ -70,7 +70,7 @@ export const history = {
       case "roomBetter":
         return `${room ? `“${room}”` : "A room"} works better than before.`;
       case "roomRated":
-        return `You looked at how well you can use ${room ? `“${room}”` : "a room"}.`;
+        return `You said how ${room ? `“${room}”` : "a room"} is working.`;
       case "roomStep":
         return `A step for ${room ? `“${room}”` : "a room"}: “${firstOf(note.step)}”`;
       case "step":

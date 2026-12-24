@@ -93,3 +93,25 @@ They found more than 130 things. What they were, and what changed:
 13. **In a browser, a week away can clear everything,** and Settings said that nothing could be lost. Now it says what is true, and offers a copy at the right time.
 
 Not changed, on purpose: no counting down to the inspection (D57), no single reminder for a thing that is waiting (it needs a phone to try it on), no link in the message to a relative (D63), the robin and the hedgehog stay European (D42), and the app still doesn't search what people write (D55).
+
+## The last check, on commit `3459a60`
+
+Eight people had changed the app side by side in round 3, so four new ones went through the joined result.
+
+| Who                                                         | What they did                                                                                                   |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Walter, 74, a widower with a landlord's letter              | Two and a half weeks: the letter, a day that moved, the inspection and the days after it, with the largest text |
+| Tess, 31, buys online at night                              | Three weeks in short visits: a cart, a wait, a parcel, two returns, one of them missed                          |
+| Rosa, 48, lives with a partner who can't throw anything out | Three weeks on both sides of the app                                                                            |
+| A tester                                                    | What falls between the parts                                                                                    |
+
+They found 54 smaller things. The ones that mattered:
+
+1. **The same thing had two answers.** Towels ticked in a look-back that was left half-way went out by themselves two days later, though Today had been told they stay. Now the last answer counts everywhere, and a line taken out takes the answer back.
+2. **The last day to return a coat was typed in and forgotten.** Now it is saved wherever a return can be planned, and stands on the card until the day is over. When it has passed, there is another way out.
+3. **The day after the inspection, the app asked them to get ready for it.** Now nothing about a visit comes after it, a moved day says whom to tell, and on the day itself it is what Today is about.
+4. **Her own note for that day was not on that day's card.** It stands there first now.
+5. **A smoke alarm that doesn't work came after a cord she wasn't sure about.** What is known to be wrong now always comes first, in all four places.
+6. **One line about a good evening emptied her page for the week.** Now it is added, with its day.
+7. **A supporter could send a message about an app nobody can get.** Now there is a page to show instead.
+8. **Long words broke in the middle** on small phones with large text. A script went through about 530 pages, and none does now.

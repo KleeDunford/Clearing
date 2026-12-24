@@ -42,7 +42,7 @@ The words are in `packages/content/src/history`. This page is made from them by 
   - You made a Maybe box
   - You did your monthly check.
   - {“{room}”/A room} works better than before.
-  - You looked at how well you can use {“{room}”/a room}.
+  - You said how {“{room}”/a room} is working.
   - A step for {“{room}”/a room}: “{step}”
   - A step for your safety: “{step}”
   - You put this right: {thing}.

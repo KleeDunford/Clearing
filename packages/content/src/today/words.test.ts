@@ -265,7 +265,7 @@ test("what else there was on a day is a line each, by its name", () => {
     "You decided about one thing.",
     "You did your monthly check.",
     "“Kitchen” works better than before.",
-    "You looked at how well you can use “Kitchen”.",
+    "You said how “Kitchen” is working.",
     "A step for “Kitchen”: “Clear the table.”",
     "A step for your safety: “Open your front door.”",
     "A step for your safety: “Clear the floor in front of your front door, as wide as the door.”",
