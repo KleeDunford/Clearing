@@ -1,7 +1,6 @@
 import { createMaybeBox, list } from "@clearing/core";
 import { kitWords } from "@clearing/content/kit";
 import { maybeWords } from "@clearing/content/maybe";
-import { unsavedWords } from "@clearing/content/notebook";
 import { flowWords } from "@clearing/content/pause";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { store } from "@/data";
@@ -77,8 +76,6 @@ it("lets a waiting box be changed or taken out, and asks nothing before its day"
   expect(screen.queryByText(maybeWords.revisit.neededLabel)).toBeNull();
   await press(maybeWords.change);
   await fireEvent.changeText(screen.getByLabelText(maybeWords.form.labelLabel), "Old cables");
-  await fireEvent.press(screen.getByLabelText("Back"));
-  await press(unsavedWords.stay);
   await press(maybeWords.form.save);
   expect(list(store.getData(), "maybeBoxes")).toMatchObject([
     { label: "Old cables", revisitOn: "2027-02-04" },

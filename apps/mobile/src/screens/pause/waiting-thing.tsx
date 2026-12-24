@@ -1,4 +1,4 @@
-import { waitingWords as words } from "@clearing/content/pause";
+import { pauseWords, waitingWords as words } from "@clearing/content/pause";
 import { resolveWaiting, waitingAt, waitLonger } from "@clearing/core";
 import type { DateKey, PauseRecord } from "@clearing/core";
 import { useState } from "react";
@@ -59,6 +59,7 @@ export function WaitingRow({
 /** The question and its answers, or what they answered. */
 function Deciding({ pause, before, today }: ThingProps) {
   const [picking, setPicking] = useState(false);
+  const [day, setDay] = useState<DateKey | null>(null);
   /** Somebody else took it. It is saved like leaving it, and the line after it says so. */
   const [gone, setGone] = useState(false);
   const { id, waitResult, waitUntil, photoId, messageToSelf } = pause;
@@ -106,17 +107,22 @@ function Deciding({ pause, before, today }: ThingProps) {
         <Button kind="secondary" label={words.gone} onPress={() => decide("left", true)} />
       ) : null}
       <Button kind="quiet" label={words.longer} onPress={() => setPicking(true)} />
-      <Sheet open={picking} onClose={() => setPicking(false)} title={words.longer}>
-        <WaitDay
-          days={["tomorrow", "week"]}
-          today={today}
-          value={null}
-          onChange={(date) => {
-            if (!date) return;
-            waitUntilDay(date);
-            setPicking(false);
-          }}
-        />
+      <Sheet
+        open={picking}
+        onClose={() => setPicking(false)}
+        title={words.longer}
+        buttons={
+          <Button
+            label={pauseWords.choice.save}
+            needs={!day && pauseWords.choice.missingDate}
+            onPress={() => {
+              if (day) waitUntilDay(day);
+              setPicking(false);
+            }}
+          />
+        }
+      >
+        <WaitDay days={["tomorrow", "week"]} today={today} value={day} onChange={setDay} />
       </Sheet>
     </View>
   );

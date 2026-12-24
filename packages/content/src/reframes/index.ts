@@ -123,8 +123,6 @@ export const twoSidesWords = {
     },
   } satisfies Record<Side, { label: string; starters: string[] }>,
   reasonLabel: "A reason",
-  add: "Add",
-  remove: (reason: string) => `Take out: ${reason}`,
   /** Always shown: this list is for the moment, and nothing keeps it. */
   notKept: "This list isn’t saved. It’s gone when you close the app.",
   startOver: "Clear the list",

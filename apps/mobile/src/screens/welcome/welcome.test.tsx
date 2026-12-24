@@ -58,12 +58,12 @@ it("goes from hello to Today, with something tried and three questions answered"
   await press(kitWords.next);
   await press(hope.options[1]!, "radio");
   await press(kitWords.next);
-  // A room, and an answer about safety, go on by themselves.
+  // No answer goes on by itself.
   await press("Kitchen", "radio");
   await wait(1000);
-  expect(screen.queryByText(room.title)).toBeNull();
+  expect(screen.getByText(room.title)).toBeTruthy();
+  await press(kitWords.next);
   await press(safety.answers.problem, "radio");
-  await wait(1000);
   expect(screen.getByText(safety.note)).toBeTruthy();
   await press(kitWords.next);
 
@@ -109,12 +109,14 @@ it("asks six questions on the second day, one to a page, and shows the order the
   await render(<WelcomeScreen />);
   const { questions, answers } = onramp.habits;
   await press(answers.rarely, "radio");
-  // Saved at once, and the next one comes by itself.
+  // Saved at once, and the next one waits for them.
   expect(stickingOf(store.getData())).toEqual({ incoming: "rarely" });
   await wait(1000);
+  expect(screen.getByText(questions.incoming)).toBeTruthy();
+  await press(kitWords.next);
   expect(screen.getByText(questions.deciding)).toBeTruthy();
   await press(answers.often, "radio");
-  await wait(1000);
+  await press(kitWords.next);
   for (let i = 0; i < 4; i++) await press(kitWords.skip);
   expect(profileOf(store.getData()).roadmap[0]).toBe("sort");
   expect(mockRouter.replace).toHaveBeenCalledWith("/roadmap?new=1");

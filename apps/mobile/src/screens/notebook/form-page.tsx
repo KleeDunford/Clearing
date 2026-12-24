@@ -1,20 +1,18 @@
-import { unsavedWords } from "@clearing/content/notebook";
-import { Stack } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import type { ReactNode } from "react";
-import { BackHandler, Platform } from "react-native";
-import { Button, Confirm, Screen } from "@/components";
+import { Button, LeftHere, Screen } from "@/components";
+import type { PageDraft } from "@/data";
 
 /**
- * One page to fill in: a memory, a rule, a Maybe box. Save stays at the bottom, and every way back
- * asks first when something they wrote would be lost.
+ * One page to fill in: a memory, a rule, a Maybe box. Save stays at the bottom. Every way
+ * back is open, because what they wrote and didn't save is kept: see useDraft.
  */
 export function FormPage({
   title,
   help,
   saveLabel,
   missing,
-  changed,
+  draft,
   busy,
   onSave,
   onLeave,
@@ -25,14 +23,13 @@ export function FormPage({
   saveLabel: string;
   /** What to say when Save is pressed too early. Null when it can be saved. */
   missing?: string | null;
-  changed: boolean;
+  draft: PageDraft;
   /** Something is still on its way in, such as a photo. Save waits for it. */
   busy?: boolean;
   onSave: () => void;
   onLeave: () => void;
   children: ReactNode;
 }) {
-  const [asking, setAsking] = useState(false);
   const saved = useRef(false);
   /** Once: a second tap would save a second one. */
   const save = () => {
@@ -40,39 +37,16 @@ export function FormPage({
     saved.current = true;
     onSave();
   };
-  const back = () => (changed ? setAsking(true) : onLeave());
-
-  useEffect(() => {
-    if (!changed || Platform.OS === "web") return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      setAsking(true);
-      return true;
-    });
-    return () => sub.remove();
-  }, [changed]);
 
   return (
     <Screen
       title={title}
       lede={help}
-      back={back}
+      back={onLeave}
       footer={<Button label={saveLabel} busy={busy} needs={missing ?? false} onPress={save} />}
     >
-      <Stack.Screen options={{ gestureEnabled: !changed }} />
+      <LeftHere draft={draft} />
       {children}
-      <Confirm
-        open={asking}
-        onClose={() => setAsking(false)}
-        title={unsavedWords.title}
-        body={unsavedWords.body}
-        confirmLabel={unsavedWords.leave}
-        cancelLabel={unsavedWords.stay}
-        danger
-        onConfirm={() => {
-          setAsking(false);
-          onLeave();
-        }}
-      />
     </Screen>
   );
 }

@@ -1,10 +1,13 @@
+import { useContext } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import type { SpotName } from "@clearing/content";
 import { space, useTheme } from "@/theme";
 import { Spot } from "./art";
+import { useHeardOnce } from "./heard";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
+import { InList } from "./list";
 import { Tap } from "./pressable";
 import { spoken } from "./spoken";
 import { T } from "./text";
@@ -19,8 +22,10 @@ import { T } from "./text";
 /** A list written on ruled lines, for places to go. Quieter than a stack of cards. */
 export function Lines({ children, label }: { children: ReactNode; label?: string }) {
   const { color } = useTheme();
+  const list = useHeardOnce();
   return (
     <View
+      ref={list}
       role="list"
       accessibilityLabel={label}
       style={{ borderTopWidth: 1, borderTopColor: color.line }}
@@ -30,11 +35,15 @@ export function Lines({ children, label }: { children: ReactNode; label?: string
   );
 }
 
-/** One line of <Lines>. */
+/** One line of <Lines>, or of a <List> with two columns. */
 export function Line(props: Omit<LinkRowProps, "first" | "boxed">) {
   const { color } = useTheme();
+  const inList = useContext(InList);
   return (
-    <View role="listitem" style={{ borderBottomWidth: 1, borderBottomColor: color.line }}>
+    <View
+      role={inList ? undefined : "listitem"}
+      style={{ borderBottomWidth: 1, borderBottomColor: color.line }}
+    >
       <LinkRow first {...props} />
     </View>
   );

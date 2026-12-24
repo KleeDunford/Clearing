@@ -14,14 +14,34 @@ export function Written({ ruled, ...rest }: Omit<TProps, "as"> & { ruled?: boole
   return ruled ? <Ruled>{words}</Ruled> : words;
 }
 
-/** The lines of a notebook behind words set as "written", one under each line of them. */
-export function Ruled({ children, strong }: { children: ReactNode; strong?: boolean }) {
+/**
+ * The lines of a notebook behind words set as "written", one under each line of them. Under what
+ * has been written they are faint. Where somebody can write (`to`), they are as strong as the
+ * border of a box would be, and stronger while they do.
+ */
+export function Ruled({
+  children,
+  to,
+  above = 0,
+  below = 0,
+}: {
+  children: ReactNode;
+  to?: "write" | "writing" | "error";
+  /** Room inside, over the first line of words and under the last. */
+  above?: number;
+  below?: number;
+}) {
   const { color, textScale } = useTheme();
   const { scale: grown } = useRoom();
   const [height, setHeight] = useState(0);
   // The theme's size, then the phone's own.
   const line = type.written.line * scaleOf("written", textScale) * (grown / textScale);
-  const lines = Math.max(1, Math.round(height / line));
+  const lines = Math.max(1, Math.round((height - above - below) / line));
+  const ink = {
+    write: color.lineStrong,
+    writing: color.brand,
+    error: color.clay,
+  };
   return (
     <View onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
       <View style={styles.lines} aria-hidden>
@@ -31,8 +51,9 @@ export function Ruled({ children, strong }: { children: ReactNode; strong?: bool
             style={[
               styles.line,
               {
-                top: Math.round((i + 1) * line - UNDER),
-                backgroundColor: strong ? color.brand : color.line,
+                top: Math.round(above + (i + 1) * line - UNDER),
+                height: to === "writing" || to === "error" ? 2 : 1,
+                backgroundColor: to ? ink[to] : color.line,
               },
             ]}
           />
@@ -48,5 +69,5 @@ const UNDER = 5;
 
 const styles = StyleSheet.create({
   lines: { ...StyleSheet.absoluteFill, overflow: "visible", pointerEvents: "none" },
-  line: { position: "absolute", left: 0, right: 0, height: 1 },
+  line: { position: "absolute", left: 0, right: 0 },
 });

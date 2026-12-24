@@ -33,6 +33,11 @@ export function isDoubleTap(shownAt = -Infinity) {
   return false;
 }
 
+/** The next press is meant, however soon it comes: an arrow key goes from answer to answer. */
+export function meantToPress() {
+  pressedAt = -Infinity;
+}
+
 /** For tests, which press faster than any hand. */
 export function setDoubleTap(ms: number) {
   doubleTapMs = ms;

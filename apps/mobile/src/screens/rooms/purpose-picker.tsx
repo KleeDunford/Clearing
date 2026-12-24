@@ -1,8 +1,8 @@
 import { roomWords } from "@clearing/content/rooms";
 import type { RoomKind } from "@clearing/core";
-import { ChoiceList, Field } from "@/components";
+import { PickOrWrite } from "@/components";
 
-/** Tap an idea and change the words, or write one's own. What is in the box is what is kept. */
+/** Pick an idea and change the words, or write one's own. What is on the line is what is kept. */
 export function PurposePicker({
   kind,
   value,
@@ -12,23 +12,14 @@ export function PurposePicker({
   value: string;
   onChange: (purpose: string) => void;
 }) {
-  const words = roomWords.form.purpose;
+  const { title, label, placeholder } = roomWords.form.purpose;
   return (
-    <>
-      <ChoiceList
-        label={words.title}
-        options={roomWords.kinds[kind].purposes.map((p) => ({ value: p, label: p }))}
-        value={value}
-        onChange={onChange}
-      />
-      <Field
-        label={words.label}
-        placeholder={words.placeholder}
-        value={value}
-        onChangeText={onChange}
-        multiline
-        maxLength={160}
-      />
-    </>
+    <PickOrWrite
+      label={title}
+      ideas={roomWords.kinds[kind].purposes}
+      own={{ label, placeholder, maxLength: 160 }}
+      value={value}
+      onChange={onChange}
+    />
   );
 }

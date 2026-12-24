@@ -1,4 +1,4 @@
-import { useNavigation, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useEffect, useRef } from "react";
 import { BackHandler, Platform } from "react-native";
@@ -28,10 +28,4 @@ export function usePhoneBack(on: boolean, goBack: () => void) {
     });
     return () => sub.remove();
   }, [on, goBack]);
-}
-
-/** While `on`, an iPhone's swipe from the edge does nothing: it would leave without asking. */
-export function useNoSwipeBack(on: boolean) {
-  const navigation = useNavigation();
-  useEffect(() => navigation.setOptions({ gestureEnabled: !on }), [navigation, on]);
 }

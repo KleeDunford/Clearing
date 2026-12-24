@@ -3,11 +3,11 @@ import { addReason, NO_REASONS, removeReason } from "@clearing/core";
 import type { DateKey, Side, TwoSides } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { Button, Field, Icon, Screen, T, Tap } from "@/components";
+import { AddField, Button, Screen, T, TickList } from "@/components";
 import { Enter } from "@/components/motion";
 import { useToday } from "@/data";
 import { onErase } from "@/services/forget";
-import { radius, space, useTheme } from "@/theme";
+import { space } from "@/theme";
 
 /** Held for the day while the app is open, so going to look at the thing loses nothing. Never stored. */
 let held: { day: DateKey; sides: TwoSides } | null = null;
@@ -22,6 +22,8 @@ const WIDE = 600;
 export function TwoSided({ onBack }: { onBack: () => void }) {
   const today = useToday();
   const [sides, setSides] = useState(() => (held?.day === today ? held.sides : NO_REASONS));
+  /** Counts the fresh starts: their own reasons go from the lists as well. */
+  const [round, setRound] = useState(0);
   const wide = useWindowDimensions().width >= WIDE;
   const change = (next: TwoSides) => {
     hold(today, next);
@@ -33,7 +35,7 @@ export function TwoSided({ onBack }: { onBack: () => void }) {
       <View style={wide ? styles.wide : styles.narrow}>
         {SIDES.map((side) => (
           <SideList
-            key={side}
+            key={`${side}${round}`}
             side={side}
             reasons={sides[side]}
             onAdd={(text) => change(addReason(sides, side, text))}
@@ -51,12 +53,20 @@ export function TwoSided({ onBack }: { onBack: () => void }) {
         {words.notKept}
       </T>
       {some ? (
-        <Button kind="quiet" label={words.startOver} onPress={() => change(NO_REASONS)} />
+        <Button
+          kind="quiet"
+          label={words.startOver}
+          onPress={() => {
+            change(NO_REASONS);
+            setRound(round + 1);
+          }}
+        />
       ) : null}
     </Screen>
   );
 }
 
+/** Ready-made reasons and their own, in one list. A tick puts one on this side, or takes it off. */
 function SideList({
   side,
   reasons,
@@ -70,66 +80,37 @@ function SideList({
   onRemove: (reason: string) => void;
   style?: object;
 }) {
-  const { color } = useTheme();
   const { label, starters } = words.sides[side];
   const [text, setText] = useState("");
-  const add = () => {
-    onAdd(text);
-    setText("");
+  // One of their own that is taken off stays in its place, so it can be put back.
+  const [own, setOwn] = useState(() => reasons.filter((r) => !starters.includes(r)));
+  const add = (reason: string) => {
+    if (![...starters, ...own].includes(reason)) setOwn([...own, reason]);
+    onAdd(reason);
   };
-  const ideas = starters.filter((idea) => !reasons.includes(idea));
   return (
     <View style={[styles.side, style]}>
       <T as="heading">{label}</T>
-      {reasons.length ? (
-        <View role="list" style={[styles.reasons, { borderColor: color.line }]}>
-          {reasons.map((reason, i) => (
-            <View
-              key={reason}
-              role="listitem"
-              style={[styles.reason, i > 0 && { borderTopWidth: 1, borderTopColor: color.line }]}
-            >
-              <T style={styles.words}>{reason}</T>
-              <Tap
-                onPress={() => onRemove(reason)}
-                accessibilityLabel={words.remove(reason)}
-                style={styles.icon}
-              >
-                <Icon name="x" size={20} color={color.inkQuiet} />
-              </Tap>
-            </View>
-          ))}
-        </View>
-      ) : null}
-      <View style={styles.write}>
-        <View style={styles.box}>
-          <Field
-            label={words.reasonLabel}
-            // Both sides say "A reason" to the eye. A screen reader hears which side it is.
-            accessibilityLabel={label}
-            accessibilityLabelledBy={undefined}
-            value={text}
-            onChangeText={setText}
-            onSubmitEditing={add}
-            submitBehavior="submit"
-            returnKeyType="done"
-            maxLength={160}
-          />
-        </View>
-        <Button kind="secondary" label={words.add} onPress={add} disabled={!text.trim()} />
-      </View>
-      {ideas.length ? (
-        <View>
-          {ideas.map((idea) => (
-            <Tap key={idea} onPress={() => onAdd(idea)} style={styles.idea}>
-              <Icon name="plus" size={20} color={color.brand} />
-              <T tone="brand" style={styles.words}>
-                {idea}
-              </T>
-            </Tap>
-          ))}
-        </View>
-      ) : null}
+      <TickList
+        label={label}
+        options={[...starters, ...own].map((reason) => ({ value: reason, label: reason }))}
+        value={reasons}
+        onChange={(next) => {
+          const added = next.find((r) => !reasons.includes(r));
+          const removed = reasons.find((r) => !next.includes(r));
+          if (added) onAdd(added);
+          if (removed) onRemove(removed);
+        }}
+      />
+      <AddField
+        label={words.reasonLabel}
+        // Both sides say "A reason" to the eye. A screen reader hears which side it is.
+        accessibilityLabel={label}
+        value={text}
+        onChangeText={setText}
+        onAdd={add}
+        maxLength={160}
+      />
     </View>
   );
 }
@@ -139,12 +120,4 @@ const styles = StyleSheet.create({
   wide: { flexDirection: "row", gap: space.xl },
   half: { flex: 1 },
   side: { gap: space.m },
-  reasons: { borderWidth: 1, borderRadius: radius.card, paddingLeft: space.l },
-  reason: { flexDirection: "row", alignItems: "center", paddingVertical: space.xs },
-  words: { flex: 1 },
-  icon: { alignItems: "center", justifyContent: "center" },
-  // The button drops under the box when there is little room, as with large text.
-  write: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end", gap: space.s },
-  box: { flexGrow: 1, flexShrink: 1, flexBasis: 220 },
-  idea: { flexDirection: "row", alignItems: "center", gap: space.s, paddingVertical: space.xs },
 });

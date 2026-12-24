@@ -116,7 +116,7 @@ function WriteOwn({ open, onClose }: { open: boolean; onClose: () => void }) {
         value={text}
         onChangeText={setText}
         maxLength={300}
-        ruled
+        multiline
       />
     </Sheet>
   );

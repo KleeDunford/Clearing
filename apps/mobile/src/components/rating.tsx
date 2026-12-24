@@ -1,6 +1,6 @@
 import { kitWords } from "@clearing/content/kit";
 import type { Rating10 } from "@clearing/core";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 import type {
   AccessibilityActionEvent,
@@ -12,12 +12,16 @@ import type {
 import { tap } from "@/services/haptics";
 import { gap, radius, size, type, useRoom, useTheme } from "@/theme";
 import { Glass, GLASS_SHAPE, levelAt } from "./art/glass";
+import { hearOnce } from "./focus";
 import { Icon } from "./icon";
+import { spoken } from "./spoken";
 import { isDoubleTap, useShownAt } from "./steady";
 import { T } from "./text";
 
 /**
- * A glass to say how something feels, 0 to 10: tap it, slide on it, or use the minus and plus.
+ * A glass to say how something feels, 0 to 10: tap it, slide on it, use the minus and plus, or
+ * type a number. Its two ends are heard with the question. A button that waits for it asks for a
+ * number ("Pick a number, or skip this"), as not everyone sees a glass or can tap it.
  * Nothing is filled in until it is touched. The first press of a button puts the water at the
  * dashed line half-way up, so every number is five presses away at most.
  */
@@ -136,6 +140,10 @@ function OneGlass({ value, onChange, label, low, high, height, seed, column }: O
   const [focused, setFocused] = useState(false);
   const shownAt = useShownAt();
   const glass = useRef<ViewInstance>(null);
+  const typed = useRef({ one: false, at: 0 });
+  const ends = kitWords.glass.ends(low, high);
+  // Under a title that asks it already, only the ends are news.
+  useLayoutEffect(() => hearOnce(glass.current, spoken(kitWords.glass.answer, ends), label));
 
   const change = (to: number) => {
     const level = Math.min(10, Math.max(0, to)) as Rating10;
@@ -147,14 +155,24 @@ function OneGlass({ value, onChange, label, low, high, height, seed, column }: O
   const touch = (e: GestureResponderEvent) =>
     change(levelAt((e.nativeEvent.locationY - OVER) / height));
 
+  /** A number typed. The 0 right after a 1 makes it 10. */
+  const type10 = (digit: number, at: number) => {
+    const { one, at: before } = typed.current;
+    typed.current = { one: digit === 1, at };
+    change(digit === 0 && one && at - before < TWO_KEYS ? 10 : digit);
+  };
   const onKeyDown: ViewProps["onKeyDown"] = (e) => {
-    const { key } = e.nativeEvent;
+    const { key, metaKey, ctrlKey, altKey } = e.nativeEvent as unknown as KeyboardEvent;
+    if (metaKey || ctrlKey || altKey) return;
     if (key === "ArrowUp" || key === "ArrowRight") step(1);
     else if (key === "ArrowDown" || key === "ArrowLeft") step(-1);
     else if (key === "Home") change(0);
     else if (key === "End") change(10);
+    else if (/^\d$/.test(key)) type10(Number(key), performance.now());
     else return;
     e.preventDefault();
+    // It can have been tapped before, and then nobody has shown them where they are.
+    setFocused(true);
   };
 
   const button = (by: 1 | -1) => (
@@ -168,7 +186,7 @@ function OneGlass({ value, onChange, label, low, high, height, seed, column }: O
       }}
     />
   );
-  const spoken =
+  const said =
     value === null
       ? kitWords.glass.none
       : kitWords.glass.of(value, value === 0 ? low : value === 10 ? high : "");
@@ -181,12 +199,14 @@ function OneGlass({ value, onChange, label, low, high, height, seed, column }: O
         focusable
         tabIndex={0}
         accessibilityRole="adjustable"
-        accessibilityLabel={label}
+        // Browsers have nowhere to put a hint, so there it goes after the question.
+        accessibilityLabel={Platform.OS === "web" ? spoken(label, ends) : label}
+        accessibilityHint={ends}
         aria-orientation="vertical"
         aria-valuemin={0}
         aria-valuemax={10}
         aria-valuenow={value ?? undefined}
-        aria-valuetext={spoken}
+        aria-valuetext={said}
         accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
         onAccessibilityAction={(e: AccessibilityActionEvent) =>
           step(e.nativeEvent.actionName === "increment" ? 1 : -1)
@@ -220,13 +240,7 @@ function OneGlass({ value, onChange, label, low, high, height, seed, column }: O
         {button(-1)}
         <View style={[styles.number, { minHeight: type.number.line * textScale }]}>
           {value === null ? (
-            column > NARROW ? (
-              <T as="small" tone="inkSoft" center>
-                {kitWords.glass.hint}
-              </T>
-            ) : (
-              <View style={[styles.blank, { borderColor: color.lineStrong }]} />
-            )
+            <View style={[styles.blank, { borderColor: color.lineStrong }]} />
           ) : (
             <T as="number" center>
               {value}
@@ -235,6 +249,12 @@ function OneGlass({ value, onChange, label, low, high, height, seed, column }: O
         </View>
         {button(1)}
       </View>
+      {/* Its room stays when the words go, so that nothing under the glass moves. */}
+      {column > NARROW ? (
+        <T as="small" tone="inkSoft" center aria-hidden>
+          {value === null ? kitWords.glass.hint : " "}
+        </T>
+      ) : null}
     </View>
   );
 }
@@ -260,6 +280,9 @@ function StepButton({ by, done, onPress }: { by: 1 | -1; done: boolean; onPress:
     </Pressable>
   );
 }
+
+/** How long a 1 waits for its 0. */
+const TWO_KEYS = 1500;
 
 /** As wide as the buttons and the number between them. */
 const NARROW = 142;

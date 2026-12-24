@@ -75,7 +75,7 @@ function replyTo(block: PickBlock, value: Answer | undefined, data: Data, today:
   return lessonWords.told.places(guess, place.ready ? place.top : null);
 }
 
-/** Any that fit. One that stands alone, such as "Nothing", clears the others. */
+/** Any that fit. */
 function Many({
   block,
   picked,
@@ -85,14 +85,8 @@ function Many({
   picked: string[];
   onChange: (value: string[]) => void;
 }) {
-  const alone = (v: string) => block.options.some((o) => o.value === v && o.alone);
-  const change = (next: string[]) => {
-    const added = next.length > picked.length ? next.at(-1)! : null;
-    if (added === null) onChange(next);
-    else onChange(alone(added) ? [added] : next.filter((v) => !alone(v)));
-  };
   const Kind = asPills(block) ? Chips : TickList;
-  return <Kind options={block.options} value={picked} onChange={change} label={block.question} />;
+  return <Kind options={block.options} value={picked} onChange={onChange} label={block.question} />;
 }
 
 /** What is said back. It comes under the answers, so that none of them moves. */

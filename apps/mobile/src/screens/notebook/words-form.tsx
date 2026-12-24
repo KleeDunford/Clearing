@@ -1,5 +1,5 @@
 import { addOwnWords, deleteOwnWords, makeId } from "@clearing/core";
-import type { Belief, Id, OwnWords } from "@clearing/core";
+import type { Id, OwnWords } from "@clearing/core";
 import { notebookWords } from "@clearing/content/notebook";
 import { toOptions } from "@clearing/content/pause";
 import { ruleIdeas } from "@clearing/content/patterns";
@@ -8,7 +8,7 @@ import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Chips, Field, Group, Icon, say, Tap, T } from "@/components";
-import { commit, store } from "@/data";
+import { store, useDraft } from "@/data";
 import { now } from "@/services/clock";
 import { space, useTheme } from "@/theme";
 import { FormPage } from "./form-page";
@@ -28,13 +28,17 @@ export function WordsForm({
 }) {
   const leave = useLeave(kind);
   const [before] = useState(() => store.getData().ownWords[id]);
-  const [text, setText] = useState(before?.text ?? "");
-  const [belief, setBelief] = useState<Belief | null>(before?.belief ?? null);
+  const [value, setValue, draft] = useDraft<Pick<OwnWords, "text" | "belief">>(
+    `notebook:${kind}:${before ? id : "new"}`,
+    { text: before?.text ?? "", belief: before?.belief ?? null },
+  );
+  const { text, belief } = value;
+  const setText = (next: string) => setValue({ ...value, text: next });
   const words = notebookWords[kind];
 
   const save = () => {
     const input = { id: before?.id ?? makeId(now(), randomUUID()), kind, text, belief };
-    void commit(addOwnWords(store.getData(), input, now()));
+    void draft.save(addOwnWords(store.getData(), input, now()));
     say(notebookWords.saved);
     leave();
   };
@@ -45,12 +49,12 @@ export function WordsForm({
       help={before ? undefined : words.help}
       saveLabel={notebookWords.save}
       missing={text.trim() ? null : words.missing}
-      changed={text !== (before?.text ?? "") || belief !== (before?.belief ?? null)}
+      draft={draft}
       onSave={save}
       onLeave={leave}
     >
       <Field
-        ruled
+        multiline
         label={words.textLabel}
         placeholder={words.textPlaceholder}
         value={text}
@@ -63,7 +67,7 @@ export function WordsForm({
             label={notebookWords.reframe.beliefLabel}
             options={toOptions(beliefLabels)}
             value={belief ? [belief] : []}
-            onChange={([picked = null]) => setBelief(picked)}
+            onChange={([picked = null]) => setValue({ ...value, belief: picked })}
           />
         </Group>
       ) : null}
@@ -71,7 +75,7 @@ export function WordsForm({
       {before ? (
         <TakeOut
           onTakeOut={() => {
-            void commit(deleteOwnWords(store.getData(), id));
+            void draft.save(deleteOwnWords(store.getData(), id));
             leave();
           }}
         />

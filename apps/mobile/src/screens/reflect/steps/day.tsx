@@ -20,7 +20,7 @@ export function DayStep({ draft, edit }: LookBack) {
       />
       <View style={styles.note}>
         <Field
-          ruled
+          multiline
           label={words.note(when)}
           placeholder={words.blank}
           value={draft.learned}

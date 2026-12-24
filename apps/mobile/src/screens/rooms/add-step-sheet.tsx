@@ -4,7 +4,7 @@ import type { Room } from "@clearing/core";
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Field, Group, say, Sheet } from "@/components";
+import { AddField, Button, Group, say, Sheet } from "@/components";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { gap } from "@/theme";
@@ -52,18 +52,17 @@ export function AddStepSheet({
     const step = room.steps.find((s) => s.doneAt === null && s.text === text);
     if (step) void commit(removeStep(store.getData(), room.id, step.id, now()));
   };
-  const addOwn = () => {
-    const text = own.trim();
-    setOwn("");
-    if (!text) return null;
-    say(words.added);
+  const addOwn = (text: string) => {
     if (waiting.includes(text)) return null;
     if (!written.includes(text) && !ideas.some((s) => s.text === text))
       setWritten([text, ...written]);
     return add(text);
   };
   const close = (pressed: boolean) => () => {
-    const kept = addOwn();
+    const text = own.trim();
+    const kept = text ? addOwn(text) : null;
+    if (text) say(words.added);
+    setOwn("");
     if (kept && !pressed) onKept(kept);
     onClose();
   };
@@ -85,16 +84,14 @@ export function AddStepSheet({
     >
       <View style={styles.wrap}>
         <View style={styles.own}>
-          <Field
+          <AddField
             label={words.label}
             help={words.help}
             value={own}
             onChangeText={setOwn}
-            onSubmitEditing={addOwn}
-            returnKeyType="done"
+            onAdd={addOwn}
             maxLength={160}
           />
-          {own.trim() ? <Button kind="secondary" label={words.button} onPress={addOwn} /> : null}
           {written.length ? list(words.label, written) : null}
         </View>
         {ideas.length ? (

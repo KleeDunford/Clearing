@@ -1,4 +1,4 @@
-import { deleteMaybeBox, isOpenBox, keepMaybeLook } from "@clearing/core";
+import { deleteMaybeBox, dropDraft, isOpenBox, keepMaybeLook } from "@clearing/core";
 import type { MaybeBox } from "@clearing/core";
 import { maybeFinish, maybeWords } from "@clearing/content/maybe";
 import { useState } from "react";
@@ -78,6 +78,7 @@ export function BoxPage({
           const data = store.getData();
           void commit([
             ...deleteMaybeBox(data, box.id),
+            ...dropDraft(data, `words:maybe:${box.id}`),
             ...keepMaybeLook(data, box.id, null, now()),
           ]);
           onRemoved();

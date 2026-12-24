@@ -5,6 +5,7 @@
  * - A page that opens puts it on the page's title. So does a new step, and a tab.
  * - Going back returns it to the control they left by, if that is still there.
  * - When the control in use goes away or is turned off, it moves to the nearest one.
+ * - A panel that closes gives it back to what opened it, or to the heading over where that was.
  *
  * Places lie inside one another: a page of the app (page.tsx), a <Screen> in it, a step in that
  * (<StepSwap>). Every title and every button tells the place it is in that it is there, so a
@@ -16,6 +17,7 @@ import { Platform } from "react-native";
 import type { TextInstance, ViewInstance } from "react-native";
 import * as focus from "./focus";
 import type { Spot } from "./focus";
+import { hush } from "./say";
 
 /** Screen readers ignore a move made while the last press is still settling. */
 const SETTLE = 120;
@@ -92,6 +94,10 @@ export class Place {
   private name?: string;
   /** They have come, but the title hasn't. It gets focus as soon as it is there. */
   private late: { to: () => Spot | null; until: number } | null = null;
+  /** For a panel: what it was opened with, and the heading over that. */
+  private opener: { way: Press; heading: () => Spot | null } | null = null;
+  /** For a panel on its way out: the page behind it has the say, and nothing in here. */
+  closing = false;
   /** Whether they are here now. Whatever opens while they are is a new page to them. */
   here = false;
 
@@ -120,6 +126,7 @@ export class Place {
   add(spot: Spot, level: number, words: string): () => void {
     this.titles.set(spot, { level, words });
     this.changed();
+    if (level === 1) focus.nameDialog(spot);
     const { late } = this;
     this.late = null;
     if (late && performance.now() < late.until) send("page", late.to);
@@ -204,6 +211,7 @@ export class Place {
 
   /** Puts focus on `back` if it is there, and on the title if not. */
   arrive(rank: "title" | "page", back?: () => Spot | null, wait?: number) {
+    hush();
     const to = () => back?.() ?? this.title ?? (focus.isLost() ? this.whole.title : null);
     const now = () => {
       if (focus.isWriting()) return null;
@@ -214,9 +222,18 @@ export class Place {
     return send(rank, now, wait);
   }
 
-  /** A panel closed. What opened it can be gone, and then the page is where they are. */
+  openPanel() {
+    this.closing = false;
+    this.opener = last && { way: last, heading: focus.headingOver(last.spot) };
+    return this.arrive("page", undefined, 0);
+  }
+  /** What opened it can be gone by now. Then they are where it was. */
   closePanel() {
-    send("nearest", () => (focus.isLost() ? (this.around?.whole.title ?? null) : null), PANEL_GONE);
+    this.closing = true;
+    const { opener } = this;
+    const page = this.around?.whole;
+    const to = () => page?.wayBack(opener?.way)() ?? opener?.heading() ?? page?.title ?? null;
+    send("nearest", () => (focus.isLost() ? to() : null), PANEL_GONE);
   }
 }
 
@@ -279,6 +296,7 @@ export function useKeepFocus<S extends Spot = ViewInstance>(
     // Called as it goes or is turned off, while the page around it is still as it was.
     return () => {
       control.there = false;
+      if (place?.whole.closing) return;
       const { current } = spot;
       if (!focus.holdsFocus(current, last?.control === control)) return;
       const title = place?.title ?? null;

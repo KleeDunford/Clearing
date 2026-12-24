@@ -4,8 +4,8 @@ import type { RoomKind } from "@clearing/core";
 import { randomUUID } from "expo-crypto";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Confirm, Field, Flow } from "@/components";
-import { commit, store } from "@/data";
+import { Field, Flow, LeftHere } from "@/components";
+import { store, useDraft } from "@/data";
 import { now } from "@/services/clock";
 import { KindPicker } from "./kind-picker";
 import { useLeave } from "./leave";
@@ -13,6 +13,12 @@ import { PurposePicker } from "./purpose-picker";
 import { StepIdeas } from "./step-ideas";
 
 type Step = "kind" | "name" | "purpose" | "steps";
+const NOTHING = {
+  kind: null as RoomKind | null,
+  name: "",
+  purpose: "",
+  picked: [] as readonly string[],
+};
 
 /** Adds a room: what kind, what for, and one small step to begin with. */
 export function NewRoom() {
@@ -22,11 +28,8 @@ export function NewRoom() {
   // Made once, so a double tap on Save can't add the room twice.
   const [id] = useState(() => makeId(now(), randomUUID()));
   const [step, setStep] = useState<Step>("kind");
-  const [kind, setKind] = useState<RoomKind | null>(null);
-  const [name, setName] = useState("");
-  const [purpose, setPurpose] = useState("");
-  const [picked, setPicked] = useState<string[]>([]);
-  const [leaving, setLeaving] = useState(false);
+  const [value, setValue, draft] = useDraft("room:new", NOTHING);
+  const { kind, name, purpose, picked } = value;
 
   // A name is asked for only when the kind of room doesn't tell this one apart.
   const usual = kind ? roomWords.kinds[kind].name : "";
@@ -40,16 +43,19 @@ export function NewRoom() {
     if (next === kind) return;
     // What was picked for a kitchen says nothing about a bedroom. Words typed in stay.
     const ideas = kind ? roomWords.kinds[kind].purposes : [];
-    if (ideas.includes(purpose)) setPurpose("");
-    // The first step for every kind of room is one that makes it safer.
-    setPicked(roomWords.kinds[next].steps.slice(0, 1).map((s) => s.text));
-    setKind(next);
+    setValue({
+      name,
+      kind: next,
+      purpose: ideas.includes(purpose) ? "" : purpose,
+      // The first step for every kind of room is one that makes it safer.
+      picked: roomWords.kinds[next].steps.slice(0, 1).map((s) => s.text),
+    });
   };
 
   const save = () => {
     if (!kind) return;
     const steps = roomWords.kinds[kind].steps.filter((s) => picked.includes(s.text));
-    void commit(
+    void draft.save(
       addRoom(store.getData(), { id, kind, name: name.trim() || usual, purpose, steps }, now()),
     );
     router.replace(`/room/${id}`);
@@ -59,23 +65,8 @@ export function NewRoom() {
     step,
     progress: { at: at + 1, of: flow.length },
     onBack: at > 0 ? () => goTo(-1) : undefined,
-    onClose: () => (kind ? setLeaving(true) : leave()),
+    onClose: leave,
   };
-  const confirm = (
-    <Confirm
-      open={leaving}
-      onClose={() => setLeaving(false)}
-      title={words.leave.title}
-      body={words.leave.body}
-      confirmLabel={words.leave.confirm}
-      cancelLabel={words.leave.cancel}
-      onConfirm={() => {
-        setLeaving(false);
-        leave();
-      }}
-    />
-  );
-
   if (!kind || step === "kind")
     return (
       <Flow
@@ -83,8 +74,8 @@ export function NewRoom() {
         title={words.kind}
         next={{ onPress: () => goTo(1), needs: !kind && words.needs }}
       >
+        <LeftHere draft={draft} />
         <KindPicker value={kind} onChange={pickKind} />
-        {confirm}
       </Flow>
     );
   if (step === "name")
@@ -99,12 +90,11 @@ export function NewRoom() {
         <Field
           label={words.name.field}
           value={name}
-          onChangeText={setName}
+          onChangeText={(name) => setValue({ ...value, name })}
           placeholder={words.name.placeholder}
           onSubmitEditing={() => goTo(1)}
           maxLength={60}
         />
-        {confirm}
       </Flow>
     );
   if (step === "purpose")
@@ -116,8 +106,11 @@ export function NewRoom() {
         next={{ onPress: () => goTo(1), needs: !purpose.trim() && words.purpose.needs }}
         skip={() => goTo(1)}
       >
-        <PurposePicker kind={kind} value={purpose} onChange={setPurpose} />
-        {confirm}
+        <PurposePicker
+          kind={kind}
+          value={purpose}
+          onChange={(purpose) => setValue({ ...value, purpose })}
+        />
       </Flow>
     );
   const ideas = roomWords.kinds[kind].steps;
@@ -133,10 +126,12 @@ export function NewRoom() {
         steps={ideas.map((s) => s.text)}
         added={picked}
         onChange={(text, on) =>
-          setPicked(on ? [...picked, text] : picked.filter((t) => t !== text))
+          setValue({
+            ...value,
+            picked: on ? [...picked, text] : picked.filter((t) => t !== text),
+          })
         }
       />
-      {confirm}
     </Flow>
   );
 }

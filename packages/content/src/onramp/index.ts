@@ -110,7 +110,7 @@ export const onramp = {
   discomfort: { low: "not at all", high: "the most I can imagine" },
   tryGuess: {
     title: "How uncomfortable will it be to decide?",
-    needs: "Tap the glass, or skip this",
+    needs: "Pick a number, or skip this",
   },
   tryDecide: {
     title: "Now you decide",

@@ -4,7 +4,7 @@ import type { Room } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { Button, Columns, Empty, HelpCorner, Line, Screen } from "@/components";
+import { Button, Empty, HelpCorner, Line, List, Screen } from "@/components";
 import { useData } from "@/data";
 import { SafetyRow } from "../safety/safety-row";
 import { ArrangeRooms } from "./arrange-rooms";
@@ -39,19 +39,17 @@ export function RoomsScreen() {
         <>
           <View>
             <SafetyRow />
-            <View role="list" accessibilityLabel={roomWords.title}>
-              <Columns flow>
-                {rooms.map((room) => (
-                  <Line
-                    key={room.id}
-                    spot={ROOM_ART[room.kind]}
-                    title={room.name}
-                    detail={about(room)}
-                    onPress={() => router.push(`/room/${room.id}`)}
-                  />
-                ))}
-              </Columns>
-            </View>
+            <List columns>
+              {rooms.map((room) => (
+                <Line
+                  key={room.id}
+                  spot={ROOM_ART[room.kind]}
+                  title={room.name}
+                  detail={about(room)}
+                  onPress={() => router.push(`/room/${room.id}`)}
+                />
+              ))}
+            </List>
           </View>
           <Button
             kind="secondary"

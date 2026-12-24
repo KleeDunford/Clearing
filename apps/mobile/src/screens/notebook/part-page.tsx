@@ -1,10 +1,11 @@
+import { kitWords } from "@clearing/content/kit";
 import { notebookWords } from "@clearing/content/notebook";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Columns, Empty, Screen, Written } from "@/components";
+import { Button, Empty, List, Screen, Written } from "@/components";
 import type { SpotName } from "@/components/art";
-import { useData } from "@/data";
+import { useData, useIsLeft } from "@/data";
 import { space } from "@/theme";
 import { MemoryEntry, NoteEntry, WordsEntry } from "./entries";
 import { entryOf, notebookOf } from "./parts";
@@ -26,11 +27,12 @@ export function PartPage({ part }: { part: Part }) {
   const entries = notebookOf(useData())[part];
   const [shown, setShown] = useState(AT_ONCE);
   const words = notebookWords[part];
+  const isLeft = useIsLeft(`notebook:${part}:new`);
   const write =
     part === "thankYous"
       ? null
       : {
-          label: notebookWords[part].add,
+          label: isLeft ? kitWords.draft.goOn : notebookWords[part].add,
           start: () => router.push(entryOf(part, "new")),
           open: (id: string) => router.push(entryOf(part, id)),
         };
@@ -58,7 +60,7 @@ export function PartPage({ part }: { part: Part }) {
       lede={words.help}
       footer={write ? <Button label={write.label} onPress={write.start} /> : undefined}
     >
-      <Columns flow>
+      <List columns>
         {entries.slice(0, shown).map((entry, i) => (
           <View key={entry.id} style={styles.entry}>
             {"sentence" in entry ? (
@@ -74,7 +76,7 @@ export function PartPage({ part }: { part: Part }) {
             )}
           </View>
         ))}
-      </Columns>
+      </List>
       {entries.length > shown ? (
         <Button
           kind="secondary"
