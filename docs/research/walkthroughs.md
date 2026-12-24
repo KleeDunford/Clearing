@@ -59,7 +59,7 @@ They found 156 things. What they were, and what changed:
 9. **Seeds that didn't add up**, and a clearing that looked like a shop. One number everywhere now, and prices in words.
 10. **Answers about safety in three places that didn't agree.** One answer now, and one step at a time: "Step 2 of 5".
 11. **A supporter far away was told to use their own address.** Now there is a page for that, and their town's numbers can be saved.
-12. **Too many kind words.** One reassurance per flow. About 1,500 words went from Today, the welcome and the lessons.
+12. **Too many kind words.** One reassurance per flow. About 1,300 words went from Today, the welcome and the lessons.
 13. **Large text took the drawings away**, and a big screen was a stretched phone. Both fixed.
 14. **On pages over the clearing, Help opened behind the page**, so nothing seemed to happen. Found while fixing something else.
 
