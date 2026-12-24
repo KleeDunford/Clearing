@@ -78,7 +78,8 @@ export function stillLeaving(data: Data): Leaving[] {
       id,
       what: letGoWhat,
       name: "",
-      makesRoomFor: item,
+      // With a way it is the thing itself, on its way back to the store.
+      ...(letGoPlan?.way ? null : { makesRoomFor: item }),
       plan: letGoPlan,
     })),
   ];

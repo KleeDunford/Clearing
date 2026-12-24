@@ -165,9 +165,19 @@ test("a part of a pile leaves its own way, on its own day, and is answered by it
 });
 
 test("what makes room says what for", () => {
-  const chair = { ...stamps, id: "p", item: "Chair", letGoWhat: "Stool", letGoPlan: plan };
-  const d = applyChanges(emptyData(), [put("pauses", chair as unknown as PauseRecord)]);
-  expect(stillLeaving(d)).toEqual([
-    { from: "pause", id: "p", what: "Stool", name: "", makesRoomFor: "Chair", plan },
+  const leaves = (letGoWhat: string, letGoPlan: LeavingPlan) => {
+    const chair = { ...stamps, id: "p", item: "Chair", letGoWhat, letGoPlan };
+    return stillLeaving(
+      applyChanges(emptyData(), [put("pauses", chair as unknown as PauseRecord)]),
+    );
+  };
+  const room = { ...plan, way: null };
+  expect(leaves("Stool", room)).toEqual([
+    { from: "pause", id: "p", what: "Stool", name: "", makesRoomFor: "Chair", plan: room },
+  ]);
+  // The thing itself goes back to the store: it makes room for nothing.
+  const back = { ...plan, way: "return" as const };
+  expect(leaves("Chair", back)).toEqual([
+    { from: "pause", id: "p", what: "Chair", name: "", plan: back },
   ]);
 });

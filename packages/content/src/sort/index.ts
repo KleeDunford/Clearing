@@ -232,7 +232,7 @@ export const sortWords = {
       body: "What happens to it is up to them. Put it to one side, and go on to the next thing.",
       done: "I’ve put it aside",
     },
-    /** Never further than one press away: see `keepFirst` in screens/sort/help-sheet. */
+    /** Never further than one press away: see `keepFirst` in screens/sort/stuck-sheet. */
     keep: {
       title: "You can keep this",
       body: "Put it with the things that stay, and go on to the next one. Keeping it is a decision too.",
