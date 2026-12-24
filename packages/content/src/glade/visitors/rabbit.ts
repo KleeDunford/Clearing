@@ -32,10 +32,28 @@ export const rabbit: VisitorWords = {
     "There was a letter from my great-aunt. It said, “Soup went well.”",
     "There are forty-nine of us now. I went out for water and came back an uncle.",
   ],
-  offers: (aThing) =>
-    `Do you want ${aThing}? I had it from my cousin, who had it from his cousin, who had it from me.`,
-  accepted: "Oh, lovely. I’ll tell them it stopped here.",
-  declined: "No? Then there’s more room for sitting. That’s my favorite kind of room.",
+  presents: [
+    {
+      offer: (aThing) =>
+        `Do you want ${aThing}? I had it from my cousin, who had it from his cousin, who had it from me.`,
+      accepted: "Oh, lovely. I’ll tell them it stopped here.",
+      declined: "No? Then there’s more room for sitting. That’s my favorite kind of room.",
+    },
+    {
+      offer: (aThing) =>
+        `It was somebody’s birthday, and we’ve all forgotten whose. There’s ${aThing} left over. Would you like it?`,
+      accepted: "Then it was your birthday. I’ll tell everybody. They’re going to want to sing.",
+      declined:
+        "No? Then I get to go and ask them all again. It takes most of a day, and I love it.",
+    },
+    {
+      offer: (aThing) =>
+        `We were digging, and there was ${aThing}, as if it had been waiting for us. Nobody will say who buried it. Would you like it?`,
+      accepted: "Lovely. The hole’s a bedroom now, so everybody’s pleased.",
+      declined:
+        "That’s all right. The little ones want to bury it again and be surprised on Thursday.",
+    },
+  ],
   asks: (theThing) =>
     `Could we have ${theThing}? We’ve got a lot of people staying, and I said I’d ask.`,
   given:

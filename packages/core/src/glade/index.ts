@@ -1,5 +1,5 @@
 /**
- * The glade: the reward for looking back on the day. A clearing in a wood where visitors come for
+ * The glade, which the app calls "The woods": the reward for looking back on the day. Visitors come for
  * the water and stay a little longer when there is room. Hosting, not owning (I5).
  *
  * Every reward is content-blind: it depends on that something was done, never on what (I1, I4).
@@ -106,12 +106,16 @@ function sowWhatIsOver(glade: Glade, today: DateKey): Glade {
 const nextClosedPart = (areas: readonly AreaId[]) => PARTS.find((p) => !areas.includes(p));
 
 /**
- * What the clearing gives without being asked: the next path, and flowers once every path is open.
- * So whatever has opened a path before, a better room and a promised evening always bring something.
+ * What the woods give without being asked: the next path, then flowers of a kind that isn't out, then
+ * the small birds. Something new to see each time, for as long as there is anything new. With all of
+ * it out there already, the flowers nearest their end stay two weeks longer, and nobody announces it.
  */
 function gift(glade: Glade, today: DateKey): Glade {
   const part = nextClosedPart(glade.areas);
-  return part ? { ...glade, areas: [...glade.areas, part] } : sow(glade, today);
+  if (part) return { ...glade, areas: [...glade.areas, part] };
+  if (inBloom(glade, today).length === FLOWERS.length && birdsHere(glade, today) === null)
+    return { ...glade, birdsUntil: addDays(today, BIRD_DAYS) };
+  return sow(glade, today);
 }
 
 /* ----------------------------------------------------------------- earning */
@@ -187,28 +191,21 @@ export function rewardRoomBetter(data: Data, now: Ms): Change[] {
     }
   }
   if (rewarded.length === before.length) return [];
-  const { areas, flowers } = glade;
-  return [patchMain(data, "glade", { areas, flowers, roomsRewarded: rewarded }, now)];
+  const { areas, flowers, birdsUntil = null } = glade;
+  return [patchMain(data, "glade", { areas, flowers, birdsUntil, roomsRewarded: rewarded }, now)];
 }
 
+/** Seeds are left out: they are for doing something with, and no page counts them. */
 export interface RewardSummary {
-  /** What this brought. Nothing with a full tin. */
-  seeds: number;
-  /**
-   * All they have now, the number to say: it is the one the clearing shows. "3 new" on one page and
-   * 4 on the next is a seed gone missing.
-   */
-  seedsNow: number;
-  /** The first ones came with whoever came first. */
-  welcome: boolean;
   springFilled: boolean;
   /** Who came, the one with a story first. */
   visitors: VisitorId[];
   /** How many evenings that makes in all, when it is one that brings a gift. */
   evenings: number | null;
-  /** Paths that opened, and flowers that came up, by themselves. */
+  /** Paths that opened, flowers of a kind that wasn't out, and small birds, all by themselves. */
   parts: AreaId[];
   flowers: string[];
+  birds: boolean;
 }
 /** What a reward changed, for the one line at the end of a flow. Words: content/glade. */
 export function rewardSummary(before: Data, after: Data): RewardSummary {
@@ -216,18 +213,17 @@ export function rewardSummary(before: Data, after: Data): RewardSummary {
   const [was, is] = [gladeOf(before), gladeOf(after)];
   const evenings = earned.flatMap((e) => giftOf(e) ?? []);
   return {
-    seeds: earned.reduce((sum, e) => sum + e.amount, 0),
-    seedsNow: seedBalance(after),
-    welcome: earned.some((e) => e.kind === "welcome"),
     springFilled: is.springUntil !== was.springUntil,
     visitors: storyFirst(list(after, "visits").filter((v) => !before.visits[v.id])).map(
       (v) => v.visitorId,
     ),
     evenings: evenings.length ? Math.max(...evenings) : null,
     parts: is.areas.filter((a) => !was.areas.includes(a)),
+    // Flowers that were still out when more of the same came are nothing new to look at.
     flowers: is.flowers
-      .filter((f) => !was.flowers.some((old) => old.kind === f.kind && old.until === f.until))
+      .filter((f) => !was.flowers.some((old) => old.kind === f.kind && old.until >= f.plantedOn))
       .map((f) => f.kind),
+    birds: (is.birdsUntil ?? "") > (was.birdsUntil ?? ""),
   };
 }
 
@@ -241,6 +237,8 @@ export interface OpenOffer {
   answers: OfferAnswer[];
   /** A thing is offered and every spot is taken: pass something on first, or say no. */
   needsSpot: boolean;
+  /** How many things this visitor has offered before. A second present has its own speech. */
+  before: number;
 }
 /** The question a visit still carries, or null when there is none or it has been answered. */
 export function openOffer(data: Data, visit: Visit): OpenOffer | null {
@@ -251,7 +249,14 @@ export function openOffer(data: Data, visit: Visit): OpenOffer | null {
   if (spots.includes(thingId) !== (kind === "asks")) return null;
   const needsSpot = kind === "gives" && !spots.includes(null);
   const yes: OfferAnswer[] = kind === "asks" ? ["passOn"] : needsSpot ? [] : ["accept"];
-  return { kind, thingId, answers: [...yes, "decline"], needsSpot };
+  const before = list(data, "visits").filter(
+    (v) =>
+      v.visitorId === visit.visitorId &&
+      v.offer?.kind === "gives" &&
+      v.id !== visit.id &&
+      (v.seenAt !== null || !!v.offerResult),
+  ).length;
+  return { kind, thingId, answers: [...yes, "decline"], needsSpot, before };
 }
 
 function thankYou(visitorId: VisitorId, thingId: ThingId, text: string, now: Ms): Change {
@@ -277,7 +282,7 @@ export const notesSoFar = (data: Data, today: DateKey): ThankYou[] =>
     .filter((note) => daysBetween(note.journalDate, today) >= NOTE_DAYS)
     .reverse();
 
-/** The clearing says that a note has come for this long. After that it is in the notebook. */
+/** The woods say that a note has come for this long. After that it is in the notebook. */
 const NOTE_NEWS_DAYS = 14;
 /** The latest note, while it is still news. */
 export function latestNote(data: Data, today: DateKey): ThankYou | null {
@@ -342,27 +347,31 @@ export function passOnThing(
 
 /* ------------------------------------------------ what seeds become: it passes */
 
+/** What can be done now. Whatever there aren't seeds for isn't in it, and nobody says so. */
 export interface SeedChoices {
   /** Flowers that can be planted: the kinds that aren't in bloom. */
   flowers: FlowerName[];
-  /** The small birds aren't here already. */
+  /** Seed for the small birds, who aren't here yet. */
   birds: boolean;
   /** Visitors who can be cooked for: met before, and no meal is out. */
   guests: VisitorName[];
   /** Parts still closed. */
   parts: PartName[];
 }
-/** What there is to choose, whatever the balance. Prices are in PRICES. */
 export function seedChoices(data: Data, today: DateKey): SeedChoices {
   const glade = gladeOf(data);
+  const seeds = seedBalance(data);
   const bloom = inBloom(glade, today);
+  const all = <T>(price: number, names: readonly T[]) => (seeds < price ? [] : [...names]);
   return {
-    flowers: FLOWERS.filter((f) => !bloom.some((b) => b.kind === f)),
-    birds: birdsHere(glade, today) === null,
+    flowers: all(PRICES.flowers, FLOWERS).filter((f) => !bloom.some((b) => b.kind === f)),
+    birds: seeds >= PRICES.birds && birdsHere(glade, today) === null,
     guests: glade.meal
       ? []
-      : VISITOR_NAMES.filter((n) => !NOT_FOR_DINNER.includes(n) && chaptersHeard(data, n) > 0),
-    parts: PARTS.filter((p) => !glade.areas.includes(p)),
+      : all(PRICES.meal, VISITOR_NAMES).filter(
+          (n) => !NOT_FOR_DINNER.includes(n) && chaptersHeard(data, n) > 0,
+        ),
+    parts: all(PRICES.part, PARTS).filter((p) => !glade.areas.includes(p)),
   };
 }
 
@@ -398,7 +407,7 @@ export function setOutMeal(data: Data, visitorId: VisitorName, now: Ms): Change[
   return [paid, patchMain(data, "glade", { meal: { visitorId, setOn: today } }, now)];
 }
 
-/** Opens a path to a part of the clearing. The one thing seeds become that stays. */
+/** Opens a path to another part of the woods. The one thing seeds become that stays. */
 export function openPart(data: Data, part: PartName, now: Ms): Change[] {
   const paid = spend(data, part, PRICES.part, now);
   const { areas } = gladeOf(data);
@@ -437,7 +446,6 @@ export interface GladeView {
   parts: PartName[];
   /** Who a meal is waiting for. */
   meal: VisitorId | null;
-  seeds: number;
 }
 export function gladeView(data: Data, today: DateKey): GladeView {
   const glade = gladeOf(data);
@@ -452,7 +460,6 @@ export function gladeView(data: Data, today: DateKey): GladeView {
     birds: birdsHere(glade, today),
     parts: PARTS.filter((p) => glade.areas.includes(p)),
     meal: glade.meal?.visitorId ?? null,
-    seeds: seedBalance(data),
   };
 }
 
@@ -465,12 +472,29 @@ export function markVisitSeen(data: Data, ids: readonly string[], now: Ms): Chan
   });
 }
 
+/**
+ * The part of their story somebody is at on a visit, for how they look: the one they tell, or for
+ * company the last one told. After the end it is one past the last, so 8 for a story of eight.
+ */
+export function partOf({ visitorId, chapter, line }: Pick<Visit, "visitorId" | "chapter" | "line">) {
+  const over = chapter >= (VISITORS[visitorId as VisitorName]?.chapters ?? 0);
+  return line === undefined || over ? chapter : Math.max(0, chapter - 1);
+}
+
+export interface StorySoFar {
+  visitorId: VisitorName;
+  heard: number;
+  over: boolean;
+  /** How they looked when they last came: see `partOf`. */
+  part: number;
+}
 /** Everyone met so far and how much of their story has been told, for reading it again. */
-export function storiesSoFar(
-  data: Data,
-): { visitorId: VisitorName; heard: number; over: boolean }[] {
+export function storiesSoFar(data: Data): StorySoFar[] {
+  const visits = list(data, "visits").reverse();
   return VISITOR_NAMES.map((visitorId) => {
     const heard = chaptersHeard(data, visitorId);
-    return { visitorId, heard, over: heard >= VISITORS[visitorId].chapters };
+    const last = visits.find((v) => v.visitorId === visitorId);
+    const part = last ? partOf(last) : 0;
+    return { visitorId, heard, over: heard >= VISITORS[visitorId].chapters, part };
   }).filter((s) => s.heard > 0);
 }

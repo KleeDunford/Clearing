@@ -12,4 +12,6 @@ export interface Drawing {
   eyes: readonly (readonly [number, number, number, Colour])[];
   /** How the part drawn with `pen.moving` moves: around this point, by this many degrees. */
   sway?: { pivot: readonly [number, number]; degrees: number; slow?: boolean };
+  /** For somebody whose story changes how they look: them at one part of it. See `partOf` in core. */
+  at?: (part: number) => Drawing;
 }

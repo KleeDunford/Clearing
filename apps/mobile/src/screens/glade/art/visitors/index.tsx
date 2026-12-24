@@ -46,10 +46,19 @@ export function visitorLayers(
     light = "day",
     weight = 1,
     shadow = true,
-  }: { pose?: VisitorPose; light?: keyof typeof TONES; weight?: number; shadow?: boolean } = {},
+    part,
+  }: {
+    pose?: VisitorPose;
+    light?: keyof typeof TONES;
+    weight?: number;
+    shadow?: boolean;
+    part?: number;
+  } = {},
 ): Layer[] {
-  return once(`${id}/${pose}/${light}/${weight}/${shadow}`, () => {
-    const drawing: Drawing = visitors[id];
+  const known: Drawing = visitors[id];
+  const look = part === undefined || !known.at ? undefined : part;
+  return once(`${id}/${look}/${pose}/${light}/${weight}/${shadow}`, () => {
+    const drawing = look === undefined ? known : known.at!(look);
     const tone = TONES[light];
     const warp = pose === "talk" ? drawing.talk : undefined;
     const body = pen(tone, weight, warp);
@@ -95,6 +104,8 @@ export interface VisitorProps {
   dim?: boolean;
   /** No movement. Follows the person's own setting unless it is given. */
   calm?: boolean;
+  /** The part of their story they are at, which can change how they look. */
+  part?: number;
 }
 
 /** A visitor in the glade. Decorative: give the button around it the label. */
@@ -105,12 +116,14 @@ export function Visitor({
   pose = "rest",
   dim = false,
   calm,
+  part,
 }: VisitorProps) {
   const theme = useTheme();
   const layers = visitorLayers(id, {
     pose,
     light: dim ? "dusk" : "day",
     weight: lineWeight(size),
+    part,
   });
   const lids = layers.length - 1;
   const box = "0 0 200 200";

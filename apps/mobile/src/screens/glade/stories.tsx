@@ -1,5 +1,5 @@
 import { glade, visitorWords } from "@clearing/content/glade";
-import type { storiesSoFar, VisitorName } from "@clearing/core";
+import type { StorySoFar, VisitorName } from "@clearing/core";
 import { notesSoFar } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { T, Tap } from "@/components";
@@ -12,7 +12,7 @@ import { usePlates } from "./parts/plates";
 import { useRoom } from "./parts/use-room";
 import { VisitorHead, VisitorHero } from "./parts/visitor-head";
 
-export type Story = ReturnType<typeof storiesSoFar>[number];
+export type Story = StorySoFar;
 
 /** Everyone met so far, like the plates at the back of a nature book. Each opens their story. */
 export function StoryShelf({
@@ -25,7 +25,7 @@ export function StoryShelf({
   const { wide } = usePlates(space.l);
   return (
     <View style={styles.shelf}>
-      {stories.map(({ visitorId, heard, over }) => {
+      {stories.map(({ visitorId, heard, over, part }) => {
         const { name, title } = visitorWords(visitorId);
         const far = glade.stories.far(heard, over);
         return (
@@ -35,7 +35,7 @@ export function StoryShelf({
             accessibilityLabel={`${name}. ${title}. ${far}`}
             style={[styles.plate, { width: wide }]}
           >
-            <VisitorPortrait id={visitorId} size={wide} />
+            <VisitorPortrait id={visitorId} size={wide} part={part} />
             <View style={styles.caption}>
               <T as="label" center>
                 {glade.stories.caption(visitorId)}
@@ -54,7 +54,7 @@ export function StoryShelf({
 /** One visitor's story as far as it has been told, and the notes they have written. */
 export function StoryPage({
   open,
-  story: { visitorId, heard, over },
+  story: { visitorId, heard, over, part },
   onClose,
 }: {
   open: boolean;
@@ -73,14 +73,14 @@ export function StoryPage({
     <BookPage
       open={open}
       onClose={onClose}
-      hero={!small && <VisitorHero id={visitorId} height={hero} talks={false} />}
+      hero={!small && <VisitorHero id={visitorId} height={hero} part={part} talks={false} />}
     >
-      <VisitorHead id={visitorId} lines={[words.character]} portrait={small} />
+      <VisitorHead id={visitorId} lines={[words.character]} portrait={small} part={part} />
       <T as="heading">{words.title}</T>
-      {words.story.slice(0, heard).map((part, i) => (
+      {words.story.slice(0, heard).map((told, i) => (
         <View key={i} style={styles.part}>
           <Aside>{glade.stories.part(i + 1)}</Aside>
-          <Prose>{part}</Prose>
+          <Prose>{told}</Prose>
         </View>
       ))}
       <T tone="inkSoft">{over ? glade.stories.over : glade.stories.going}</T>

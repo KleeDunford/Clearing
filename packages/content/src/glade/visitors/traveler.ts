@@ -29,11 +29,28 @@ export const traveler: VisitorWords = {
     "I’ve got bread, a cup, and a spare pair of socks. The socks are for special occasions.",
     "Somebody on the road asked me where I live. I said, “This week?”",
   ],
-  offers: (aThing) =>
-    `Somebody gave me ${aThing} in the last town, and I’ve carried it about as far as I like to carry things. Would it suit you?`,
-  accepted: "There. My bag sighed. Did you hear it?",
-  declined:
-    "Then it’ll suit somebody further on. I like a person who knows. It saves us both the packing.",
+  presents: [
+    {
+      offer: (aThing) =>
+        `Somebody gave me ${aThing} in the last town, and I’ve carried it about as far as I like to carry things. Would it suit you?`,
+      accepted: "There. My bag sighed. Did you hear it?",
+      declined:
+        "Then it’ll suit somebody further on. I like a person who knows. It saves us both the packing.",
+    },
+    {
+      offer: (aThing) =>
+        `I told a story at the last inn, and they gave me ${aThing} for it. The story’s easier to carry, so I’ll keep that. Would you like the other?`,
+      accepted: "There. A story weighs nothing, so I’ve done very well out of this.",
+      declined: "Then I’ll take it along to the next inn, and see what story I can get for it.",
+    },
+    {
+      offer: (aThing) =>
+        `A woman up the road said I looked like somebody who’d want ${aThing}. I’ve thought about that for nine miles. Would you like it?`,
+      accepted: "I hoped you’d say so. I don’t believe I’m the type.",
+      declined:
+        "Then neither of us is the type. It’s good to know a thing like that, so far from home.",
+    },
+  ],
   asks: (theThing) =>
     `I know who could use ${theThing}, a few miles on. I wouldn’t keep it long, I never do. Could you spare it?`,
   given: "Thank you. I know the very place for it. I’ll write when it gets there.",

@@ -2,15 +2,13 @@ import { thingWords } from "@clearing/content/glade";
 import type { GladeView, ThingId } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { Tap } from "@/components";
-import { Sketch } from "@/components/art";
-import { radius, useTheme } from "@/theme";
+import { radius, space, useTheme } from "@/theme";
 import { isThing, Thing } from "./art/characters";
-import { openSpot } from "./art/things/drawings";
 import { capital } from "./parts/thing-list";
 
 /**
- * The five spots in a row, larger than they are in the picture and easier to touch. An open one is
- * a drawing: there is nothing to do with it, and the line above says how many there are.
+ * What visitors have left by the spring, larger than it is in the picture and easier to touch. A
+ * place with nothing in it isn't shown: it would look like one that is waiting to be filled.
  */
 export function SpotRow({
   spots,
@@ -22,24 +20,23 @@ export function SpotRow({
   const { isDark } = useTheme();
   return (
     <View style={styles.row}>
-      {spots.map((id, i) => {
-        if (!id) return <Sketch key={i} drawing={openSpot} size={56} />;
-        return isThing(id) ? (
+      {spots.map((id) =>
+        id && isThing(id) ? (
           <Tap
-            key={i}
+            key={id}
             onPress={() => onThing(id)}
             accessibilityLabel={capital(thingWords(id).the)}
             style={styles.spot}
           >
             <Thing id={id} size={56} onDark={isDark} lit={isDark} />
           </Tap>
-        ) : null;
-      })}
+        ) : null,
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", justifyContent: "space-between", maxWidth: 420 },
+  row: { flexDirection: "row", flexWrap: "wrap", gap: space.m },
   spot: { alignItems: "center", justifyContent: "flex-end", borderRadius: radius.field },
 });

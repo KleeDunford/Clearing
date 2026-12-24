@@ -163,27 +163,30 @@ describe("the screen", () => {
       updatedAt: now(),
     });
 
-  it("shows the first seed before anybody has come", async () => {
-    await fill(() => [seeds(1)]);
+  it("is one plain line before anybody has come, whatever has been done elsewhere", async () => {
+    await fill(() => [seeds(12)]);
     await render(<GladeScreen />);
     expect(screen.getByText(glade.nobodyYet)).toBeTruthy();
-    await press(`${glade.seeds.yours}. You have 1 seed.`);
-    expect(screen.getByText(glade.seeds.few)).toBeTruthy();
-    expect(screen.queryByText(glade.birds.title)).toBeNull();
+    expect(screen.queryByText(glade.something.title)).toBeNull();
+    expect(screen.queryByText(glade.spots.title)).toBeNull();
   });
 
-  it("lists what they can do now, and says nothing about how many are missing", async () => {
+  const something = new RegExp(`^${glade.something.title}`);
+
+  it("offers what can be done now, and doesn't speak of the rest", async () => {
     await fill((data) => rewardReflection(data, DATE, now()));
     await render(<GladeScreen />);
-    await press(new RegExp(`^${glade.seeds.plant}`));
-    expect(screen.queryByText(glade.flowers.title)).toBeNull();
     // Nobody has told them anything yet, so there is nobody to cook for.
-    expect(screen.queryByText(glade.meal.title)).toBeNull();
-    expect(screen.getByText(glade.seeds.later(["flowers", "a path"]))).toBeTruthy();
+    await press(`${glade.something.title}. ${glade.something.now(["birds"])}`);
+    expect(screen.getByText(glade.something.from)).toBeTruthy();
+    for (const other of [glade.flowers, glade.meal, glade.paths])
+      expect(screen.queryByText(other.title)).toBeNull();
     await press(new RegExp(`^${glade.birds.title}`));
     await press(glade.birds.button());
     expect(gladeOf(store.getData()).birdsUntil).toBeTruthy();
     expect(screen.getByText(glade.birds.done())).toBeTruthy();
+    // With nothing left to do, the row is gone, and there is no word about it.
+    expect(screen.queryByRole("button", { name: something })).toBeNull();
   });
 
   it("asks who the meal is for, and says so when nobody is picked", async () => {
@@ -193,7 +196,7 @@ describe("the screen", () => {
       () => [seeds(3), put("visits", visit("fox", { seenAt: 1 }))],
     );
     await render(<GladeScreen />);
-    await press(new RegExp(`^${glade.seeds.plant}`));
+    await press(something);
     await press(new RegExp(`^${glade.meal.title}`));
     expect(screen.getByText(glade.meal.ask)).toBeTruthy();
     await press(glade.meal.title);
@@ -270,7 +273,35 @@ describe("the screen", () => {
       "umbrella",
       "kite",
     ]);
-    expect(screen.getByText(visitorWords("robin").accepted)).toBeTruthy();
+    expect(screen.getByText(visitorWords("robin").presents[0]!.accepted)).toBeTruthy();
+  });
+
+  it("has a new speech for a second present", async () => {
+    const [first, second] = visitorWords("robin").presents;
+    await fill(
+      (data) => rewardReflection(data, DATE, now()),
+      () => [
+        put(
+          "visits",
+          visit("robin", {
+            id: "earlier",
+            createdAt: 1,
+            offer: { kind: "gives", thingId: "kite" },
+            offerResult: "declined",
+            seenAt: 1,
+          }),
+        ),
+        put("visits", visit("robin", { offer: { kind: "gives", thingId: "teapot" } })),
+      ],
+    );
+    await render(<GladeScreen />);
+    await press(/^Read the robin’s story/);
+    while (screen.queryByRole("button", { name: glade.visitors.next }))
+      await press(glade.visitors.next);
+    expect(screen.queryByText(first!.offer("a teapot"))).toBeNull();
+    expect(screen.getByText(second!.offer("a teapot"))).toBeTruthy();
+    await press(glade.offers.decline);
+    expect(screen.getByText(second!.declined)).toBeTruthy();
   });
 
   it("stands up to a thing from a newer version of the app", async () => {

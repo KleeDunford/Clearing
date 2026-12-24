@@ -1,8 +1,8 @@
 import type { VisitorName } from "@clearing/core";
 import type { Drawing } from "@/components/art";
-import { deer } from "./deer";
+import { deer, deerAt } from "./deer";
 import { fox } from "./fox";
-import { hedgehog } from "./hedgehog";
+import { hedgehog, hedgehogAt } from "./hedgehog";
 import { heron } from "./heron";
 import { otter } from "./otter";
 import { owl } from "./owl";
@@ -26,3 +26,9 @@ export const portraits: Record<VisitorName, Drawing> = {
   otter,
   traveler,
 };
+
+/** Somebody as they look at one part of their story. */
+export function portraitOf(id: VisitorName, part?: number): Drawing {
+  if (part === undefined) return portraits[id];
+  return id === "deer" ? deerAt(part) : id === "hedgehog" ? hedgehogAt(part) : portraits[id];
+}

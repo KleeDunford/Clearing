@@ -14,9 +14,9 @@ import {
   openPart,
   passOnThing,
   plantFlowers,
-  PRICES,
   rewardPractice,
   rewardReflection,
+  seedBalance,
   seedChoices,
   setOutMeal,
   respondToOffer,
@@ -117,13 +117,10 @@ export function simulate(
       first: teller?.chapter === 0,
       offer: offered?.kind ?? null,
       openSpots,
-      balance: view.seeds,
+      balance: seedBalance(data),
       parts: view.parts.length,
       lovely: view.flowers.length + (view.birds ? 1 : 0),
-      could:
-        (choices.birds && view.seeds >= PRICES.birds) ||
-        (choices.flowers.length > 0 && view.seeds >= PRICES.flowers) ||
-        (choices.guests.length > 0 && view.seeds >= PRICES.meal),
+      could: choices.birds || choices.flowers.length > 0 || choices.guests.length > 0,
     });
 
     if (person.reads) {

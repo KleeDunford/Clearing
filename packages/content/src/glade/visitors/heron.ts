@@ -32,10 +32,27 @@ export const heron: VisitorWords = {
     "I’ve moved. One step. I’ll see how it goes.",
     "Nothing came down the water today. I watched all of it.",
   ],
-  offers: (aThing) =>
-    `This came down the water and stopped against my leg. I believe it’s ${aThing}. It can stay here, or it can go on.`,
-  accepted: "Then it stays. I’ll stand a little to the left.",
-  declined: "Then it goes on. That was well done, and I’ve watched a great many things go by.",
+  presents: [
+    {
+      offer: (aThing) =>
+        `This came down the water and stopped against my leg. I believe it’s ${aThing}. It can stay here, or it can go on.`,
+      accepted: "Then it stays. I’ll stand a little to the left.",
+      declined: "Then it goes on. That was well done, and I’ve watched a great many things go by.",
+    },
+    {
+      offer: (aThing) =>
+        `Somebody asked me to hold ${aThing} for a moment. That was some years ago. I believe I may offer it to you now.`,
+      accepted: "Good. Then I can put the other foot down.",
+      declined: "That’s all right. I’ll hold it a little longer. They did say a moment.",
+    },
+    {
+      offer: (aThing) =>
+        `I put my foot down, and it was on ${aThing}. I’ve stood very still since then, to be polite. Would you like it?`,
+      accepted: "Then I’ll lift my foot. There.",
+      declined:
+        "Then the river can have it. The river has never minded waiting, and neither have I.",
+    },
+  ],
   asks: (theThing) =>
     `I have been looking at ${theThing} for some time. I would like it. There’s no hurry. There never is.`,
   given: "Thank you. I’ll look at it properly when I get home. That may take me some days.",

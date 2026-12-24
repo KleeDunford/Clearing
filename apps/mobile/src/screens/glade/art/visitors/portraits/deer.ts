@@ -1,8 +1,22 @@
 import type { Drawing } from "@/components/art";
 import { hairs, oval } from "@/components/art/ink";
 
+/** Left, then right. His story is about these, so he wears what he has been telling. */
+const ANTLERS = {
+  two: [
+    "M48 31R45 25 45 18 48 10M45.5 22R42 19 40 16 39 12",
+    "M61 29R61 22 63 15 67 7M62 18R59 15 58 12 58 8",
+  ],
+  three: [
+    "M48 31R44 24 44 16 48 6M45 23R41 20 38 17 36 12M44.5 14R42 11 40 8 40 4",
+    "M61 29R61 21 64 13 70 4M62 19R58 16 57 12 57 7M65 11R64 8 64 5 65 1",
+  ],
+  soft: ["M45 32R45 27 49 25 52 30", "M59 30R60 25 65 25 66 30"],
+};
+type Antlers = keyof typeof ANTLERS;
+
 /** Young, shy, and ready to leave at any moment. If you move, he was never here. */
-export const deer: Drawing = {
+const withAntlers = (left: Antlers | null, right: Antlers | null): Drawing => ({
   wash: [
     [
       "leaf",
@@ -32,7 +46,9 @@ export const deer: Drawing = {
     "M68 31R70 18 84 8 101 4R102 18 92 32 76 39" +
     "M40 36R33 46 33 56 37 66 41 78M76 39R78 50 74 62 68 70 63 80" +
     "M41 78R42 87 48 92 54 92 61 88 63 80" +
-    "M44 33R50 30 58 28 67 30M48 31R45 25 45 18 48 10M45.5 22R42 19 40 16 39 12M61 29R61 22 63 15 67 7M62 18R59 15 58 12 58 8" +
+    "M44 33R50 30 58 28 67 30" +
+    (left ? ANTLERS[left][0]! : "") +
+    (right ? ANTLERS[right][1]! : "") +
     "M43 90R44 100 40 108 36 114M65 84R70 96 80 106 88 114",
   fine:
     "M14 25R24 27 32 31 38 35M94 11R84 18 78 26 74 34" +
@@ -53,4 +69,15 @@ export const deer: Drawing = {
     oval(68, 52, 3.8, 4.8) +
     "M46 77R52 75 58 77R58 82 55 85 52 86R48 85 46 82 46 77Z",
   light: oval(40.6, 52, 1.4, 1.4) + oval(66.6, 50, 1.4, 1.4) + oval(49.4, 78.6, 1.4, 0.8),
-};
+});
+
+const [none, one, soft, three] = [
+  withAntlers(null, null),
+  withAntlers(null, "two"),
+  withAntlers("soft", "soft"),
+  withAntlers("three", "three"),
+];
+export const deer = withAntlers("two", "two");
+/** The same steps as the deer in the woods: see ../deer.ts. */
+export const deerAt = (part: number): Drawing =>
+  [none, deer, deer, deer, one, none, none, soft][part] ?? three;

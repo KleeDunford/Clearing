@@ -32,12 +32,28 @@ export const otter: VisitorWords = {
     "We did leaves this morning. Mine went around the bend as if it had an appointment.",
     "Yes, I’ve still got my stone. It’s under this arm. No. This one.",
   ],
-  offers: (aThing) =>
-    `Look what was at the bottom. It’s ${aThing}. I had to go down three times, because I kept laughing. Do you want it?`,
-  accepted:
-    "You do? Oh, good. I’ll go and see what else is down there. No, I won’t. I’ll have a fish.",
-  declined:
-    "No? Then I’ll put it back, and somebody else gets to find it. That’s half the fun of a thing, being found.",
+  presents: [
+    {
+      offer: (aThing) =>
+        `Look what was at the bottom. It’s ${aThing}. I had to go down three times, because I kept laughing. Do you want it?`,
+      accepted:
+        "You do? Oh, good. I’ll go and see what else is down there. No, I won’t. I’ll have a fish.",
+      declined:
+        "No? Then I’ll put it back, and somebody else gets to find it. That’s half the fun of a thing, being found.",
+    },
+    {
+      offer: (aThing) =>
+        `Watch this. I can balance ${aThing} on my nose. I could on the way here. Do you want it?`,
+      accepted: "Good, because I was about to drop it.",
+      declined: "No? Then I’ll go and practice. I got to three once. Three’s a lot.",
+    },
+    {
+      offer: (aThing) =>
+        `I came down the whole river with ${aThing} on my stomach, and it didn’t say a word. I think it was enjoying the view. Do you want it?`,
+      accepted: "It’s yours. It likes to go feet first.",
+      declined: "No? Then it gets another ride. We’re doing the fast bit next.",
+    },
+  ],
   asks: (theThing) =>
     `Can I have ${theThing}? I’ve thought of a game, and I’ve got everything for it except that.`,
   given:

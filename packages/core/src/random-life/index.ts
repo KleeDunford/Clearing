@@ -469,11 +469,23 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     twice(save);
     must(!!data.reflections[date], "a look-back that was written is there");
     const summary = rewardSummary(before, data);
-    must(summary.seedsNow === seedBalance(data), "the number said is the number there is");
     if (!before.ledger[`jg:${date}`]) {
       must(summary.springFilled || summary.visitors.length > 0, "a new day's look-back counts");
-      must(summary.seeds > 0 || seedBalance(before) >= TIN, "and pays, if it fits");
-      must(summary.evenings === null || !!(summary.parts[0] ?? summary.flowers[0]), "a gift came");
+      must(
+        seedBalance(data) > seedBalance(before) || seedBalance(before) >= TIN,
+        "and pays, if it fits",
+      );
+      const { flowers, birds } = gladeView(before, journalDateFor(now));
+      must(
+        summary.evenings === null ||
+          !!(summary.parts[0] ?? summary.flowers[0] ?? summary.birds) ||
+          (flowers.length === FLOWERS.length && birds !== null),
+        "a gift came, unless everything is out there already",
+      );
+      must(
+        summary.flowers.every((kind) => !flowers.some((f) => f.kind === kind)),
+        "flowers that are announced weren't there before",
+      );
     }
     if (chance(0.05)) twice(() => deleteReflection(data, date, now));
     const written = list(data, "reflections");
@@ -959,7 +971,7 @@ function checkRewards(before: Data, after: Data) {
   const parts = gladeOf(after).areas;
   must(
     gladeOf(before).areas.every((a) => parts.includes(a)),
-    "a part of the clearing never closes",
+    "a part of the woods never closes",
   );
   for (const [id, old] of Object.entries(before.visits))
     must(!!after.visits[id] && (!old.seenAt || !!after.visits[id].seenAt), `visit ${id} stays`);
@@ -1022,7 +1034,7 @@ export function check(data: Data, now: Ms, joined = false) {
   const seeds = Object.values(data.ledger).reduce((sum, e) => sum + e.amount, 0);
   must(joined || seeds >= 0, "nobody spends seeds they don't have");
   const view = gladeView(data, today);
-  must(view.seeds === Math.max(0, seeds), "the balance is the sum of the ledger");
+  must(seedBalance(data) === Math.max(0, seeds), "the balance is the sum of the ledger");
   must(joined || seeds <= TIN, "seeds never pile up");
   const kinds = view.flowers.map((f) => f.kind);
   must(new Set(kinds).size === kinds.length, "one patch of each kind");

@@ -32,10 +32,26 @@ export const deer: VisitorWords = {
     "The hill’s all grass and sky this week. I lay down in the middle of it, and nothing happened, for hours.",
     "I had a card from the mice. It said, “Crunchy. Thank you.”",
   ],
-  offers: (aThing) =>
-    `I found this in the long grass. I think it’s ${aThing}. I’ve been very brave about it. Do you want it?`,
-  accepted: "Good. Could you hold it a little further away?",
-  declined: "You said no, and nothing happened. I was all ready to run, and nothing happened.",
+  presents: [
+    {
+      offer: (aThing) =>
+        `I found this in the long grass. I think it’s ${aThing}. I’ve been very brave about it. Do you want it?`,
+      accepted: "Good. Could you hold it a little further away?",
+      declined: "You said no, and nothing happened. I was all ready to run, and nothing happened.",
+    },
+    {
+      offer: (aThing) =>
+        `There’s ${aThing} behind me. I carried it all the way down the hill, and I didn’t look at it once. Would you like it?`,
+      accepted: "Oh. Then the hard part’s over. I’m going to eat some grass.",
+      declined: "That’s all right. I’ve found out that I can carry things, so it was a good walk.",
+    },
+    {
+      offer: (aThing) =>
+        `I was going to leave ${aThing} here and run. Then I thought I’d stay, and see if you wanted it. Do you?`,
+      accepted: "You do. I’m going to think about this all the way up the hill.",
+      declined: "No? I stood here and heard the whole answer. Did you see?",
+    },
+  ],
   asks: (theThing) =>
     `I’ve been behind that tree, working up to asking about ${theThing}. Could I have it? You can say no. I’m already facing the other way.`,
   given: "Really? Thank you. I’m going to run now, but it’s the happy kind.",

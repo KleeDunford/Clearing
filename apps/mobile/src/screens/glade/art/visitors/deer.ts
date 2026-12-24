@@ -37,11 +37,30 @@ const rumpDapples = [
   [157, 118],
 ] as const;
 
-export const deer: Drawing = {
+/** His story is about these, so he wears what he has been telling. Far side first, then near. */
+const ANTLERS = {
+  two: [
+    "44,45! 41,37 34,31 28,23! 36,27 39.5,29 38,24 37,17 33,7! 40,16 42,26 45,35 48,43!",
+    "48,44! 47.5,35 43.5,25 42.5,14! 47,21 50,27 51,22 56,14 60,4! 60,14 55,25 52.5,34 53,43!",
+  ],
+  three: [
+    "44,45! 41,37 33,31 26,23! 34,25 38,27 35.5,22 28,16 23,8! 30,11 34.5,15 33,10 29,5! 38,14 41,25 45,35 48,43!",
+    "48,44! 47,34 43,24 41,13! 46.5,20 49.5,26 50.5,20 49.5,10 51,2! 54,9 55,15 58,10 63,1! 62,12 55.5,24 52.5,34 53,43!",
+  ],
+  soft: ["42,45 41,39 44,36 47,39 47,44", "47.5,43 47.5,36 51,33.5 54,37 53.5,43"],
+} as const;
+type Antlers = keyof typeof ANTLERS;
+const horn = (kind: Antlers) => (kind === "soft" ? "deerDeep" : "disc");
+
+const withAntlers = (far: Antlers | null, near: Antlers | null): Drawing => ({
   talk: bend([84, 84], [-0.8, -1], -9, 48, [0, 2]),
   shadow: [112, 60],
   sway: { pivot: [54, 44], degrees: 12 },
   draw(p) {
+    if (far) {
+      p.wash(ANTLERS[far][0], horn(far), 0.95);
+      p.outline(ANTLERS[far][0], 0.9);
+    }
     for (const leg of [farHind, farFore]) {
       p.paper(leg);
       p.wash(leg, "deerDeep", 0.8);
@@ -117,7 +136,9 @@ export const deer: Drawing = {
       "53,41 33,75",
     );
     p.wash("37,53 44,46 51,41 53,47 46,51 39,56 33,61", "deerDeep", 0.5);
+    if (near) p.wash(ANTLERS[near][1], horn(near), 0.95);
     p.outline(head, 1.2);
+    if (near) p.outline(ANTLERS[near][1], 1.1);
     p.ink("29,69 35,68 41,66", 0.8);
     p.wash("24,66 27,62 31,64 30,69 25,70", "nose", 0.95);
 
@@ -135,4 +156,18 @@ export const deer: Drawing = {
     p.ink("38,57 41,52 46,52.5", 1);
   },
   eyes: [[43, 55.4, 3.6, "deer"]],
+});
+
+const [none, two, one, soft, three] = [
+  withAntlers(null, null),
+  withAntlers("two", "two"),
+  withAntlers(null, "two"),
+  withAntlers("soft", "soft"),
+  withAntlers("three", "three"),
+];
+
+export const deer: Drawing = {
+  ...two,
+  /** Not there yet, two points, one gone, both gone, two soft bumps, and bigger the next time. */
+  at: (part) => [none, two, two, two, one, none, none, soft][part] ?? three,
 };
