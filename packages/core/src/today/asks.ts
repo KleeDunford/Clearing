@@ -12,10 +12,10 @@ import {
   onrampStarted,
   suggestRoadmapChange,
 } from "../roadmap";
-import { roomToRate } from "../rooms";
+import { rateRoom, roomToRate, unrateRoom } from "../rooms";
 import { restsFromRoom } from "../sort/places";
 import { daysBetween, journalDateFor } from "../time";
-import type { Change, Data, DateKey, HabitKey, Ms, Room } from "../types";
+import type { Change, Data, DateKey, HabitKey, Id, Ms, Room, RoomUse } from "../types";
 import type { Asking, Offer } from "./actions";
 import { mayComeByMail, nameFor, withoutASpot } from "./half-done";
 import { closeOffer, isClosed, questionsRest } from "./offered";
@@ -99,13 +99,20 @@ export function habitToTakeUp(data: Data, today: DateKey): HabitKey | null {
 }
 
 /**
- * What they say to one of them. A yes to a reminder or a room only opens its page, and the question
- * about a room stays until it is answered there.
+ * What they say to one of them. A yes to a reminder only opens its page. How a room is working is
+ * answered with `rateOnToday`, and until then the question stays, unless they say "not now".
  */
-export function answerOffer(data: Data, offer: Offer, yes: boolean, now: Ms): Change[] {
-  if (offer.kind === "room" && yes) return [];
-  return withAskedOn(data, whatItChanges(data, offer, yes, now), now);
-}
+export const answerOffer = (data: Data, offer: Offer, yes: boolean, now: Ms): Change[] =>
+  withAskedOn(data, whatItChanges(data, offer, yes, now), now);
+
+/** One tap: how a room is working now. Nothing else is asked that day. */
+export const rateOnToday = (data: Data, roomId: Id, use: RoomUse, now: Ms): Change[] =>
+  withAskedOn(data, rateRoom(data, roomId, use, "", now), now);
+/** Takes that back. `before` is everything as it was when they answered. */
+export const unrateOnToday = (data: Data, roomId: Id, before: Data, now: Ms): Change[] => [
+  ...unrateRoom(data, roomId, now, before.roomRatings[`${roomId}:${journalDateFor(now)}`]),
+  patchMain(data, "settings", { askedOn: settingsOf(before).askedOn }, now),
+];
 function whatItChanges(data: Data, offer: Offer, yes: boolean, now: Ms): Change[] {
   switch (offer.kind) {
     case "reminder":

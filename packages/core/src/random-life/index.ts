@@ -192,6 +192,7 @@ import {
   removeStep,
   reorderRooms,
   ROOM_KINDS,
+  ROOM_USES,
   roomToRate,
   stepsInOrder,
   toggleStep,
@@ -252,10 +253,12 @@ import {
   noteShown,
   notHereYet,
   putAway,
+  rateOnToday,
   roomToAskAbout,
   sayWhereItIs,
   todayPlan,
   undoPutAway,
+  unrateOnToday,
   unsayWhereItIs,
   withAskedOn,
 } from "../today";
@@ -963,6 +966,12 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     for (const a of [primary, ...more]) {
       if (a.kind === "safety" && chance(0.5)) twice(() => safetyNotToday(data, a.item, now));
       if (a.kind === "offer") twice(() => answerOffer(data, a.offer, chance(0.5), now));
+      if (a.kind === "offer" && a.offer.kind === "room" && chance(0.5)) {
+        const { id: roomId } = a.offer;
+        const before = data;
+        twice(() => rateOnToday(data, roomId, one(ROOM_USES), now));
+        if (chance(0.3)) twice(() => unrateOnToday(data, roomId, before, now));
+      }
       if (chance(0.1)) {
         const before = data;
         twice(() => putAway(data, a, now));
@@ -1178,12 +1187,17 @@ export function check(data: Data, now: Ms, joined = false) {
   const plan = todayPlan(data, now, DAYS);
   const doors = [plan.primary, ...plan.more, ...plan.helpNow].flatMap((a) => a.route ?? []);
   must(new Set(doors).size === doors.length, "Today has one door to each place");
-  must(plan.more.length <= 3, "Today is never a long list");
+  // The fourth stands where "1 more is waiting" would be.
+  must(plan.more.length <= 3 || !plan.waiting.length, "Today is never a long list");
+  must(plan.more.length <= 4 && plan.waiting.length !== 1, "nor one with a door to one more row");
+  const sorting = plan.primary.kind === "place" && plan.primary.running;
+  must(!sorting || !plan.more.length, "a sort that is running is the one thing on the page");
   const promised = [plan.primary, ...plan.more, ...plan.waiting].filter(
     (a) => a.kind === "waiting" || a.kind === "maybe",
   );
   must(
     plan.mood === "hard" ||
+      sorting ||
       plan.primary.kind === "welcome" ||
       profileOf(data).audience !== "me" ||
       promised.length === waiting.filter((w) => w.due).length + due.length,

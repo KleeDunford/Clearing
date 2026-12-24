@@ -6,7 +6,7 @@
  * What they said they'd come back to is never kept here: it is asked until they answer.
  */
 import { lessonAwayKey } from "../course";
-import { applyChanges, patchMain, profileOf, safetyOf, settingsOf } from "../data";
+import { applyChanges, list, patchMain, profileOf, safetyOf, settingsOf } from "../data";
 import { closeLater, dropOnramp } from "../roadmap";
 import { safetyNotToday, undoSafetyNotToday } from "../safety";
 import { leavePlaceAlone } from "../sort/places";
@@ -21,7 +21,9 @@ const MONTH = 28;
  * Guesses (P11). The lessons have a rule of their own, in course/next.ts. Something unsafe only
  * stops leading then: its row stays.
  */
-const DAYS_SHOWN = { safety: 5, place: 1, backup: 3 } as const;
+const DAYS_SHOWN = { safety: 5, place: 1, backup: 3, yesterday: 2 } as const;
+/** Held out no more after that: they said no by leaving it. */
+const NO_MORE: readonly TodayAction["kind"][] = ["yesterday"];
 /** An entry nobody has met for this long says nothing any more. */
 const FORGET_AFTER = 60;
 
@@ -64,10 +66,17 @@ function shownKey(data: Data, action: TodayAction): string | null {
       return action.sortId && `place:${action.sortId}`;
     case "backup":
       return "backup:shown";
+    // Whoever writes in the evening they skipped takes it up, and the count starts again.
+    case "yesterday":
+      return action.started ? null : `yesterday:${writtenLater(data)}`;
     default:
       return null;
   }
 }
+
+/** How many days they wrote about once the day was over. */
+const writtenLater = (data: Data) =>
+  list(data, "reflections").filter((r) => journalDateFor(r.createdAt) > r.id).length;
 
 const isAway = (data: Data, key: string | null, today: DateKey) => {
   const back = key && all(data)[key]?.back;
@@ -77,12 +86,16 @@ export const questionsRest = (data: Data, today: DateKey) => isAway(data, "quest
 /** Whether Today may hold it out: not put away, and not there for days without being taken up. */
 export function mayOffer(data: Data, action: TodayAction, today: DateKey): boolean {
   if (isAway(data, awayKey(action), today)) return false;
+  // "Write about yesterday" asks for the same thing, twelve hours later.
+  if (action.kind === "yesterday" && !action.started && isAway(data, "lookBack", today))
+    return false;
   const key = shownKey(data, action);
   const shown = key ? all(data)[key] : undefined;
   if (!shown || shown.last === today) return true;
   const { days, last } = shown;
   if (days < DAYS_SHOWN[action.kind as keyof typeof DAYS_SHOWN]) return true;
   if (action.kind === "backup") return !!action.afterGap || daysBetween(last, today) >= MONTH;
+  if (NO_MORE.includes(action.kind)) return false;
   return daysBetween(last, today) >= WEEK;
 }
 
@@ -107,7 +120,7 @@ export function noteShown(data: Data, actions: readonly TodayAction[], now: Ms):
   return Object.keys(more).length ? keep(data, more, today, now) : [];
 }
 
-/** For something without an action of its own, such as who came by the clearing. */
+/** For something without an action of its own, such as who came by. */
 export const isPutAway = (data: Data, what: "visitors", today: DateKey) =>
   isAway(data, what, today);
 

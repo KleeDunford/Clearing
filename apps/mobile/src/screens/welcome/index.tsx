@@ -9,15 +9,17 @@ import { store } from "@/data";
 import { now } from "@/services/clock";
 import { about } from "./about";
 import { Later } from "./later";
-import { hope, room, safety } from "./questions";
+import { hope, letter, room, safety, together } from "./questions";
 import type { Step } from "./step";
 import { tryDecide, tryResult, tryThing } from "./try";
 import { useOnramp } from "./use-onramp";
 import { Who } from "./who";
 
 const STEPS: Record<Exclude<OnrampStep, "who">, Step> = {
+  together,
   about,
   hope,
+  letter,
   tryThing,
   tryDecide,
   tryResult,

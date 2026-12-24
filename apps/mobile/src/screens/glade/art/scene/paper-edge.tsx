@@ -26,12 +26,13 @@ export const PaperEdge = memo(function PaperEdge({
   side,
 }: {
   length: number;
-  side: "bottom" | "left" | "right";
+  side: "top" | "bottom" | "left" | "right";
 }) {
   const { color, isDark } = useTheme();
-  const flat = side === "bottom";
+  const flat = side === "bottom" || side === "top";
   const turn = {
     bottom: "",
+    top: `translate(${length} ${DEEP}) rotate(180)`,
     left: `translate(${DEEP} 0) rotate(90)`,
     right: `translate(0 ${length}) rotate(-90)`,
   };
@@ -56,6 +57,7 @@ export const PaperEdge = memo(function PaperEdge({
 const styles = StyleSheet.create({
   edge: { position: "absolute", pointerEvents: "none" },
   bottom: { left: 0, bottom: -1 },
+  top: { left: 0, top: -1 },
   left: { left: -1, top: 0 },
   right: { right: -1, top: 0 },
 });

@@ -1,11 +1,12 @@
 import { hopeWords } from "@clearing/content/reframes";
+import { roomWords } from "@clearing/content/rooms";
 import { safetyWords } from "@clearing/content/safety";
 import { learnWords } from "@clearing/content/learn";
 import { wordsFor } from "@clearing/content/supporter";
 import { leavingWords } from "@clearing/content/sort";
 import { today as words } from "@clearing/content/today";
 import { DAY_MS, patchMain, profileOf, put, safetyOf } from "@clearing/core";
-import type { PauseRecord, SortSession } from "@clearing/core";
+import type { PauseRecord, Room, SortSession } from "@clearing/core";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { setDoubleTap } from "@/components/steady";
 import { store } from "@/data";
@@ -187,11 +188,48 @@ it("never hides what they said they'd come back to: it says how many, and opens 
     ...all.map((name) => thing(name, name)),
   ]);
   await render(<TodayScreen />);
-  const shown = () => all.filter((name) => screen.queryByText(`Do you still want “${name}”?`));
+  // On the card its name is in the question, and on a row the question stands under its name.
+  const shown = () =>
+    all.filter(
+      (name) =>
+        screen.queryByText(`Do you still want “${name}”?`) ?? screen.queryByText(`“${name}”`),
+    );
   // One on the card and three rows.
   expect(shown()).toHaveLength(4);
   await press(words.waitingMore(2));
   expect(shown()).toHaveLength(6);
+});
+
+it("asks how a room is working in one tap, right on its row, and takes the answer back", async () => {
+  const room = {
+    ...stamp("k"),
+    kind: "kitchen",
+    name: "Kitchen",
+    purpose: "",
+    steps: [],
+    order: 0,
+  };
+  await store.commit([
+    put("sorts", { ...pile, letGoPlan: null }),
+    put("rooms", { ...room, createdAt: NOW - 20 * DAY_MS, archived: false } as Room),
+    patchMain(store.getData(), "settings", { reminderOffered: "2027-01-01" }, NOW),
+    // Their six answers and the short ones about home are given.
+    patchMain(
+      store.getData(),
+      "profile",
+      { asked: { habits: "2027-01-06", home: "2027-01-07" }, onrampDoneAt: NOW - 10 * DAY_MS },
+      NOW,
+    ),
+  ]);
+  await render(<TodayScreen />);
+  const said = () => Object.values(store.getData().roomRatings).map(({ use }) => use);
+  await fireEvent.press(screen.getByText(roomWords.rate.ask("Kitchen")));
+  await fireEvent.press(screen.getByRole("radio", { name: roomWords.rate.levels[2] }));
+  expect(said()).toEqual([2]);
+  expect(screen.getByText(words.room.said)).toBeTruthy();
+  await press(words.undo);
+  expect(said()).toEqual([]);
+  expect(screen.getByText(roomWords.rate.ask("Kitchen"))).toBeTruthy();
 });
 
 it("shows their own words in the first days, and lets them take those away", async () => {

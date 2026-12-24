@@ -16,10 +16,14 @@ const FITS: Record<RuleOffer, (p: PauseRecord) => boolean> = {
   night: (p) => dayPartFor(p.createdAt) === "night",
 };
 
-/** The rule to offer after this Pause, which is saved already. Null when there is none. */
+/**
+ * The rule to offer after this Pause, which is saved already. Null when there is none, and once
+ * Today has held one out (`worthKnowing`): a rule is offered once in all.
+ */
 export function ruleToOffer(data: Data, pauseId: string): RuleOffer | null {
   const now = data.pauses[pauseId];
-  if (!now || now.practiceTrip || profileOf(data).ruleOffered) return null;
+  const { ruleOffered, patternToday } = profileOf(data);
+  if (!now || now.practiceTrip || ruleOffered || patternToday) return null;
   const pauses = list(data, "pauses").filter((p) => !p.practiceTrip);
   const offers = Object.keys(FITS) as RuleOffer[];
   return (

@@ -1,5 +1,8 @@
 import { useRoom, useWide } from "@/theme";
 
+/** One size of drawing in every list on Today. On a narrow phone each name still has one line. */
+export const useRowArt = () => (useRoom().width < 375 ? 36 : 40);
+
 /** How wide a letter is on average, in px at the usual size. Measured on the page. */
 const LETTER = { heading: 10.4, body: 8.9 };
 const LINE = { heading: 30, body: 28 };
@@ -18,8 +21,9 @@ function linesOf(text: string, letters: number): number {
 const AROUND = {
   /** The tabs, the greeting, the space round the card, and the line over "Right now". */
   page: 64 + 106 + 2 * 20 + 38,
-  /** Their wish under the greeting. */
-  wish: 32,
+  /** Their wish under the greeting with its label, and the day in their letter. */
+  wish: 62,
+  letter: 40,
   /** One row of "Right now". */
   row: 49,
   /** The card's own edges, and its button. */
@@ -33,7 +37,7 @@ const AROUND = {
  * That help is never pushed off a phone, so the card gives way: what it can do without goes, and a
  * safety step is read on its own page.
  */
-export function useFits({ rows, wish }: { rows: number; wish: boolean }) {
+export function useFits({ rows, wish, letter }: { rows: number; wish: boolean; letter: boolean }) {
   const { wide } = useWide();
   const { width, height } = useRoom();
   /** `beside`: what stands next to the words, in px. */
@@ -54,6 +58,7 @@ export function useFits({ rows, wish }: { rows: number; wish: boolean }) {
     const label = words.label ? AROUND.label : 0;
     const top = words.below ? Math.max(title, 72) + detail : Math.max(title + detail, 72);
     const card = AROUND.card + label + top + (words.quiet ? AROUND.quiet : 0);
-    return AROUND.page + (wish ? AROUND.wish : 0) + rows * AROUND.row + card <= height;
+    const mine = (wish ? AROUND.wish : 0) + (letter ? AROUND.letter : 0);
+    return AROUND.page + mine + rows * AROUND.row + card <= height;
   };
 }

@@ -22,7 +22,7 @@ import type {
   SafetyAnswer,
   StickingPoint,
 } from "@clearing/core";
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { useState } from "react";
 import { Chips, Flow, Group, Groups, TickList } from "@/components";
 import { commit, store, useData } from "@/data";
@@ -66,11 +66,12 @@ export function Later({ which }: { which: LaterQuestions }) {
   const save: Save = (rule) => void commit(rule(store.getData()));
 
   const page = pages[at];
-  if (!page) return null;
+  // Everything has its answer already, from here or from the pages it is about.
+  if (!page) return <Redirect href="/" />;
   const comesIn = page.includes("comesIn");
   const { habits, home } = onramp;
   const drawing: SpotName =
-    which === "habits" ? (at ? "drawer" : "door") : comesIn ? "bag" : "nightLight";
+    which === "habits" ? (at ? "drawer" : "door") : comesIn ? "bag" : "alarm";
   return (
     <Flow
       step={`${which} ${at}`}

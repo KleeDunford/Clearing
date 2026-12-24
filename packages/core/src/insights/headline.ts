@@ -202,10 +202,12 @@ export function ruleMade(data: Data, f: Finding, ideas: RuleIdeas): string | nul
 export function worthKnowing(data: Data, today: DateKey, ideas: RuleIdeas): Tempting[] | null {
   const { patternsShown = [], patternToday } = profileOf(data);
   const already = patternToday?.on === today ? patternToday.keys : null;
-  const fresh = whenTempted(data, today, new Set())
+  const here = whenTempted(data, today, new Set())
     .map(({ finding }) => finding as Tempting)
-    .filter((f) => (already ? already.includes(f.code) : !patternsShown.includes(f.code)))
-    .filter((f) => !ruleMade(data, f, ideas));
+    .filter((f) => (already ? already.includes(f.code) : !patternsShown.includes(f.code)));
+  const fresh = here.filter((f) => !ruleMade(data, f, ideas));
+  // They have just made the rule. What is left of it doesn't come up in its place.
+  if (already && fresh.length < here.length) return null;
   const place = fresh.find((f) => f.code === "place");
   const dayPart = fresh.find((f) => f.code === "dayPart");
   const both = [place, dayPart].filter((f) => f !== undefined);

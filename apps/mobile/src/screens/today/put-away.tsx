@@ -16,14 +16,15 @@ export function PutAway({
   const { color } = useTheme();
   return (
     <Tap onPress={onPress} accessibilityLabel={label} style={[styles.x, style]}>
-      <Icon name="x" size={22} color={color.inkQuiet} />
+      <Icon name="x" size={18} color={color.inkQuiet} />
     </Tap>
   );
 }
 
 const styles = StyleSheet.create({
   x: {
-    width: size.target,
+    // Narrower than it is tall, so that the words beside it keep their place.
+    width: 40,
     height: size.target,
     alignItems: "center",
     justifyContent: "center",

@@ -1,8 +1,12 @@
 /**
  * Words for the "All tools" page (`/tools`), grouped by what someone is trying to do. What has a tab
- * of its own (Learn, Rooms, the Notebook, the clearing) isn't here.
+ * of its own (Learn, Rooms, the Notebook, the woods) isn't here.
  */
 import type { SpotName } from "../course/types";
+import { maybeWords } from "../maybe";
+import { notebookWords } from "../notebook";
+import { onramp } from "../onramp";
+import { waitingWords } from "../pause";
 import { letterWords } from "../safety/letter";
 
 export interface ToolLink {
@@ -31,7 +35,7 @@ export const tools: {
         {
           route: "/sort",
           spot: "drawer",
-          title: "I want to sort a small area",
+          title: "Sort a small area",
           detail: "One spot, a few minutes",
         },
         {
@@ -48,13 +52,13 @@ export const tools: {
         {
           route: "/pause/waiting",
           spot: "priceTag",
-          title: "What’s waiting",
+          title: waitingWords.title,
           detail: "To decide, or on its way out",
         },
         {
           route: "/maybe",
           spot: "box",
-          title: "Your Maybe boxes",
+          title: maybeWords.title,
           detail: "For “not sure yet”, with a date",
         },
       ],
@@ -74,6 +78,17 @@ export const tools: {
           title: letterWords.title,
           detail: letterWords.row,
         },
+      ],
+    },
+    {
+      title: "How it’s going",
+      links: [
+        {
+          route: "/roadmap",
+          spot: "path",
+          title: onramp.roadmap.title,
+          detail: "One at a time, in your order",
+        },
         {
           route: "/check-in",
           spot: "calendar",
@@ -81,10 +96,16 @@ export const tools: {
           detail: "Five short questions",
         },
         {
-          route: "/roadmap",
-          spot: "path",
-          title: "Your roadmap",
-          detail: "Five habits, in your order",
+          route: "/patterns",
+          spot: "glasses",
+          title: "Patterns",
+          detail: "From what you’ve written down",
+        },
+        {
+          route: "/notebook/rule",
+          spot: "door",
+          title: notebookWords.rule.title,
+          detail: "Decided once, for next time",
         },
       ],
     },
@@ -105,7 +126,7 @@ export const tools: {
         },
         {
           route: "/settings/who",
-          spot: "chairs",
+          spot: "vine",
           title: "Someone I live with keeps things too",
           detail: "The part of Clearing for helping them",
         },
