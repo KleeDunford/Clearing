@@ -222,6 +222,25 @@ export const undoLeaving = (
   now: Ms,
 ): Change[] => withPlan(data, ref, before, now);
 
+/**
+ * It hasn't left after all, or it doesn't stay: the thing waits again as it did. For a line that is
+ * taken off the look-back, and for "They're gone" that was a slip. `before` is the plan as it was,
+ * where that is known. Without it, everything but the answer stays, its day too, so one whose day
+ * has gone by is asked about again. Nothing changes where there is no answer to take back.
+ */
+export function unanswerLeaving(
+  data: Data,
+  ref: LeavingRef,
+  before: LeavingPlan | null | undefined,
+  now: Ms,
+): Change[] {
+  const is = leavingPlanOf(data, ref);
+  const was = before ?? is;
+  if (!was || (is && !is.done)) return [];
+  const { leftOn: _left, ...waits } = was;
+  return withPlan(data, ref, { ...waits, done: false }, now);
+}
+
 /** The first day it can have left on: the one they made the plan. Null when there is no such record. */
 export function leftSince(data: Data, { from, id }: LeavingRef): DateKey | null {
   if (from === "pause") return data.pauses[id]?.journalDate ?? null;
