@@ -70,6 +70,8 @@ test("any habit can be opened and called settled, not only the one they are on",
   expect(screen.queryByText(words.habits.reflect.what)).toBeNull();
   await press(words.settle);
   expect(profile().settled).toEqual(["safe"]);
+  // They stay on the one they were on, so nothing says that it is next.
+  expect(screen.getByText(words.said.settled)).toBeTruthy();
   expect(habitInFocus(store.getData())).toBe("reflect");
 });
 

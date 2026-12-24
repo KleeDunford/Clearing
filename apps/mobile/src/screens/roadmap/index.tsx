@@ -37,7 +37,10 @@ export function RoadmapScreen() {
   const data = useData();
   const router = useRouter();
   const fresh = !!useLocalSearchParams<{ new?: string }>().new;
-  const [said, setSaid] = useState<{ habit: HabitKey; settled: boolean } | null>(null);
+  /** `was`: it was the one they were on, so another one is next. */
+  const [said, setSaid] = useState<{ habit: HabitKey; settled: boolean; was: boolean } | null>(
+    null,
+  );
   useChanged(said);
   const steps = roadmapOf(data);
   // The welcome is where it is made. Someone here for another person is sent on to Today.
@@ -47,7 +50,7 @@ export function RoadmapScreen() {
   const building = habitInFocus(data) ?? undefined;
   const settle = (habit: HabitKey, is: boolean) =>
     void commit(settleHabit(store.getData(), habit, is, now()));
-  const next = building && words.said.next(words.habits[building].title);
+  const next = said?.was && building && words.said.next(words.habits[building].title);
   return (
     <Screen
       title={words.title}
@@ -79,7 +82,7 @@ export function RoadmapScreen() {
         }}
         onSettle={(habit, is) => {
           settle(habit, is);
-          setSaid({ habit, settled: is });
+          setSaid({ habit, settled: is, was: habit === building });
         }}
       />
     </Screen>
