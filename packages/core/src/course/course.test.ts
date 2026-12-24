@@ -406,7 +406,7 @@ describe("answers copied to the rest of the app", () => {
 
   test("what they say about the path is the answer on the safety list, and the last one counts", () => {
     const paths = (d: Data) => safetyOf(d).answers.paths;
-    expect(paths(save(emptyData(), { path: "tight" }))).toBe("unsure");
+    expect(paths(save(emptyData(), { path: "tight" }))).toBe("problem");
     expect(paths(save(emptyData(), { path: "private" }))).toBeUndefined();
     const d = save(emptyData(), { path: "blocked" });
     expect(paths(d)).toBe("problem");

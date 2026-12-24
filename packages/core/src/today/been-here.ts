@@ -1,7 +1,8 @@
 /** The days on which they were here, and what they did about their home on one of them. */
 import { list, profileOf } from "../data";
 import { practiceDates } from "../roadmap";
-import { safetyNotes, safetyOpen } from "../safety";
+import { activeRooms } from "../rooms";
+import { safetyNotes, safetyOpen, visitOn } from "../safety";
 import type { SafetyNow } from "../safety";
 import { addDays, journalDateFor } from "../time";
 import type {
@@ -43,12 +44,14 @@ export type DidForHome =
   | { kind: "step"; item: SafetyItem; step: string }
   | { kind: "right"; item: SafetyItem }
   | { kind: "letter"; from: LetterFrom; step: LetterStepId }
+  /** A step in a room. Without its words when names stay off Today. */
+  | { kind: "room"; step: string | null }
   /** `area` is null when it has no name, or when names stay off Today. */
   | { kind: "sort"; id: Id; area: string | null };
 
 export interface SoFar {
   did: DidForHome[];
-  /** What comes first tomorrow. Null when all of it is right. */
+  /** What comes first tomorrow. Null when all of it is right, and when tomorrow is the day itself. */
   next: SafetyNow | null;
 }
 
@@ -70,8 +73,15 @@ export function soFarToday(data: Data, today: DateKey): SoFar | null {
       return note.steps.map((step) => ({ kind: "letter", from: note.from, step }));
     return [];
   });
+  // One that was ticked off with a step for their safety is there already.
+  const told = notes.flatMap((note) => (note.kind === "steps" ? note.steps : []));
+  for (const { doneAt, text } of activeRooms(data).flatMap((room) => room.steps))
+    if (doneAt && journalDateFor(doneAt) === today && !told.includes(text))
+      did.push({ kind: "room", step: nameFor(data, text) });
   for (const { id, area, journalDate, firstTry } of list(data, "sorts"))
     if (journalDate === today && !firstTry)
       did.push({ kind: "sort", id, area: nameFor(data, area) });
-  return did.length ? { did, next: safetyOpen(data, addDays(today, 1))[0] ?? null } : null;
+  const tomorrow = addDays(today, 1);
+  const next = visitOn(data, tomorrow) ? null : (safetyOpen(data, tomorrow)[0] ?? null);
+  return did.length ? { did, next } : null;
 }

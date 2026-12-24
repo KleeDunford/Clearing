@@ -85,6 +85,13 @@ export type TodayAction =
   | Promised
   | Asking
   | TheirAction
+  /**
+   * The day of the inspection or the hearing: what they wrote about it, in their words, and the list
+   * to show. Nothing else leads that day.
+   */
+  | { kind: "visit"; route: "/safety/send"; from: LetterFrom; about: string }
+  /** Somebody is coming back, on a day they don't know yet or haven't put in. */
+  | { kind: "letterBack"; route: "/safety/letter?edit=new"; from: LetterFrom }
   /** The day in their letter is behind them. Asked until they say, or skip it: `sayHowItWent`. */
   | { kind: "letterWent"; route: null; from: LetterFrom; day: DateKey }
   /** What tempts them most, on one day, once, with the rule that fits: `worthKnowing`. */

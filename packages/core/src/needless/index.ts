@@ -9,6 +9,7 @@ import { checkInsOf, checkInWorry } from "../check-in";
 import { list, patchMain, profileOf, safetyOf, settingsOf } from "../data";
 import { average } from "../insights/pattern";
 import { openSafetyProblems, URGENT } from "../roadmap/habits";
+import { letterWaits } from "../safety/letter";
 import { addDays, daysBetween, journalDateFor, weekdayOf } from "../time";
 import type { Change, Data, DateKey, HabitKey, LessKind, Ms, Rating10 } from "../types";
 
@@ -53,8 +54,12 @@ export function needItLess(data: Data, today: DateKey): LessOffer | null {
   return offers.find((o) => o !== null && (lessAskAgain[o.kind] ?? today) <= today) ?? null;
 }
 
-/** Someone who has said this month that it weighs on them is not told they need less help. */
+/**
+ * Someone who has said this month that it weighs on them is not told they need less help, and
+ * neither is someone with a letter about their home.
+ */
 function hardRightNow(data: Data, today: DateKey): boolean {
+  if (letterWaits(data)) return true;
   const last = checkInsOf(data).at(-1);
   return !!last && inWindow(last.journalDate, today) && checkInWorry(data).length > 0;
 }
