@@ -188,9 +188,21 @@ import {
   doSafetyStep,
   notFixedYet,
   SAFETY_ITEMS,
+  doLetterStep,
+  letterStepNow,
+  letterToAskAbout,
+  openLetter,
+  removeLetter,
   safetyForToday,
+  safetyNotes,
+  safetyNotQuite,
   safetyNotToday,
   safetySteps,
+  saveLetter,
+  sayHowItWent,
+  settleLetter,
+  undoLetterStep,
+  undoSafetyNotToday,
   supportNeeded,
   undoSafetyStep,
 } from "../safety";
@@ -864,7 +876,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     const { primary, more } = todayPlan(data, now, DAYS, { browser: chance(0.5) });
     twice(() => noteShown(data, [primary, ...more], now));
     for (const a of [primary, ...more]) {
-      if (a.kind === "safety" && chance(0.5)) twice(() => safetyNotToday(data, now));
+      if (a.kind === "safety" && chance(0.5)) twice(() => safetyNotToday(data, a.item, now));
       if (a.kind === "offer") twice(() => answerOffer(data, a.offer, chance(0.5), now));
       if (chance(0.1)) {
         const before = data;
@@ -879,14 +891,32 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     if (chance(0.2)) twice(() => settleHabit(data, one(HABITS), chance(0.7), now));
     if (chance(0.1)) twice(() => changeHope(data, chance(0.5) ? text() : "", now));
   };
+  const letter = () => {
+    const luck = roll();
+    if (letterToAskAbout(data, today()))
+      return twice(() => sayHowItWent(data, one(["passed", "back", "else", null]), now));
+    const next = letterStepNow(data, today());
+    if (next && luck < 0.5) return twice(() => doLetterStep(data, next.step, now));
+    if (luck < 0.55)
+      return twice(() => undoLetterStep(data, one(["note", "someone", "list"]), now));
+    if (luck < 0.6) return twice(() => settleLetter(data, now));
+    if (luck < 0.65) return twice(() => removeLetter(data, now));
+    const from = one(["landlord", "city", "court", "unsure"] as const);
+    const day = chance(0.7) ? addDays(today(), upTo(20)) : null;
+    // Saved twice it is the same letter, not a second one.
+    twice(() => saveLetter(data, { from, day, about: text() }, now));
+  };
   const safety = () => {
-    const item = safetyForToday(data, today()) ?? one(SAFETY_ITEMS);
+    if (chance(0.4)) return letter();
+    const item = safetyForToday(data, today())?.item ?? one(SAFETY_ITEMS);
     const step = one(["Clear the stove", "Move the rug"]);
     const luck = roll();
     if (luck < 0.2) return twice(() => doSafetyStep(data, item, step, now));
     if (luck < 0.3) return twice(() => undoSafetyStep(data, item, step, now));
     if (luck < 0.35) return twice(() => notFixedYet(data, item, now));
-    if (luck < 0.4) return twice(() => safetyNotToday(data, now));
+    if (luck < 0.4) return twice(() => safetyNotToday(data, item, now));
+    if (luck < 0.43) return twice(() => undoSafetyNotToday(data, item, now));
+    if (luck < 0.5) return twice(() => safetyNotQuite(data, item, now));
     const said = one(["ok", "problem", "unsure", "na"] as const);
     twice(() => answerSafety(data, item, said, now));
   };
@@ -1066,7 +1096,7 @@ export function check(data: Data, now: Ms, joined = false) {
   );
   for (const a of [plan.primary, ...plan.more]) {
     if (a.kind === "safety")
-      must(safetyOf(data).answers[a.item] === "problem", "Today asks about a real problem");
+      must(safetyOf(data).answers[a.item] === a.state, "Today asks about a real problem");
     if (a.kind === "waiting")
       must(
         waiting.some((w) => w.due && w.pause.id === a.id),
@@ -1086,8 +1116,14 @@ export function check(data: Data, now: Ms, joined = false) {
       must(canReflectOn(a.date, now), "Today offers a day that can be written");
   }
 
+  must(
+    !openLetter(data) || safetyOf(data).answers.housing === "problem",
+    "the safety list knows about a letter that is open",
+  );
+
   // The rest only has to work.
   [
+    safetyNotes(data),
     needItLess(data, today),
     suggestRoadmapChange(data, today),
     roadmapOf(data),

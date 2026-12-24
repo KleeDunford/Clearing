@@ -2,7 +2,7 @@
  * Rooms and what they are for (S9). The one number is how well the person can use a room, never how
  * much is in it.
  */
-import { applyChanges, list, makeId, profileOf, put } from "../data";
+import { applyChanges, list, makeId, profileOf, put, remove } from "../data";
 import { rewardRoomBetter } from "../glade";
 import { daysBetween, journalDateFor } from "../time";
 import type {
@@ -17,6 +17,8 @@ import type {
   RoomStep,
   RoomUse,
 } from "../types";
+
+export { closeSpot } from "./spots";
 
 export const ROOM_KINDS: readonly RoomKind[] = [
   "kitchen",
@@ -278,6 +280,16 @@ export function rateRoom(data: Data, roomId: Id, use: RoomUse, note: string, now
     }),
   ];
   return [...changes, ...rewardRoomBetter(applyChanges(data, changes), now)];
+}
+
+/**
+ * Takes today's answer back, to the one from before today when there was one. What the woods gave for
+ * it stays, as with everything there.
+ */
+export function unrateRoom(data: Data, roomId: Id, now: Ms, before?: RoomRating): Change[] {
+  const id = `${roomId}:${journalDateFor(now)}`;
+  if (before) return before.id === id ? [put("roomRatings", { ...before, updatedAt: now })] : [];
+  return data.roomRatings[id] ? [remove("roomRatings", id)] : [];
 }
 
 function change(data: Data, id: Id, now: Ms, edit: (room: Room) => Partial<Room>): Change[] {

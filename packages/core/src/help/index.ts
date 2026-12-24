@@ -44,3 +44,13 @@ export function opensNext({ days, from, to }: EasternHours, now: Ms): Ms | null 
   }
   return null;
 }
+
+/**
+ * When to call somebody they know. Late at night that is tomorrow, also after midnight, before they
+ * have slept.
+ */
+export function goodTimeToCall(now: Ms): "today" | "tonight" | "tomorrow" {
+  const hour = new Date(now).getHours();
+  if (hour >= 21 || hour < 4) return "tomorrow";
+  return hour >= 17 ? "tonight" : "today";
+}
