@@ -4,14 +4,18 @@
  *
  * It returns names and a day, never records, so no item, note, number or photo can travel into a
  * message by accident. Every update is always offered: people practice without logging it too.
+ *
+ * The other half is for someone who cares about them: the page for a visit, and their Today.
  */
 import { decidedOn } from "../pause/decided";
 import { addDays } from "../time";
 import type { Data, DateKey } from "../types";
 
+export * from "./supporter-today";
 export * from "./visit";
 
 export const SHARE_IDS = [
+  "badNight",
   "lookBack",
   "sorted",
   "leftBehind",
@@ -52,5 +56,10 @@ export function shareIdeas(data: Data, today: DateKey): ShareIdea[] {
     const happened = isToday || on.includes(yesterday);
     return { id, day: happened && !isToday ? "yesterday" : "today", happened };
   });
-  return [...ideas.filter((i) => i.happened), ...ideas.filter((i) => !i.happened)];
+  const inOrder = [...ideas.filter((i) => i.happened), ...ideas.filter((i) => !i.happened)];
+  // After a hard day, asking for company comes before any news.
+  const hard = [today, yesterday].some((day) => (data.reflections[day]?.dayRating ?? 3) <= 2);
+  return hard
+    ? [...inOrder].sort((a, b) => +(b.id === "badNight") - +(a.id === "badNight"))
+    : inOrder;
 }

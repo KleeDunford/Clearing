@@ -20,6 +20,7 @@ import type {
   LaterQuestions,
   LedgerKind,
   LessKind,
+  PastVisit,
   PauseAnswer,
   PauseQuestionId,
   PauseRecord,
@@ -218,6 +219,9 @@ const SHAPES: { [C in Checked]: Check } = {
     settled: optional(list(habit)),
     helped: optional(list(ref)),
     asked: optional(map(word<LaterQuestions>({ habits: true, home: true }), day)),
+    pastVisits: optional(list(shape<PastVisit>({ on: day, together: text, note: text }))),
+    theirTown: optional(shape({ police: text, fire: text })),
+    lookedAt: optional(map(word({ fight: true, visit: true }), day)),
   }),
   // Never in a file and never sent: this check is for the app's own storage.
   settings: shape<Settings>({

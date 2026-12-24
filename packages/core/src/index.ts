@@ -1,5 +1,6 @@
 export * from "./types";
 export * from "./time";
+export * from "./help";
 export * from "./random";
 export * from "./data";
 export * from "./glade";
