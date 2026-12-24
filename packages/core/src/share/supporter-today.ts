@@ -93,7 +93,8 @@ export function supporterPlan<D extends Lesson>(
   })();
   const rows: (SupporterRow<D> | null | false | undefined)[] = [
     fightMayBeClose(data, now) && { kind: "fight" },
-    page,
+    // Until they have said, nobody knows whether an empty page is for a visit or for a week.
+    (stage !== "none" || !asksLiveTogether(data)) && page,
     evening,
     lesson,
     next && { kind: "next", day: next },

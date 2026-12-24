@@ -129,7 +129,12 @@ function Lead({ lead, onAnswer }: { lead: SupporterLead<Day>; onAnswer: OnAnswer
                 style={styles.half}
               />
             </View>
-            <Button kind="quiet" label={liveTogether.skip} onPress={answer("skipped")} />
+            <Button
+              kind="quiet"
+              label={liveTogether.skip}
+              onPress={answer("skipped")}
+              style={styles.skip}
+            />
           </View>
         </Main>
       );
@@ -160,6 +165,7 @@ function Lead({ lead, onAnswer }: { lead: SupporterLead<Day>; onAnswer: OnAnswer
               kind="quiet"
               label={after.skip}
               onPress={() => onAnswer(putAway(profileOf(data), after))}
+              style={styles.skip}
             />
           </View>
         </Main>
@@ -325,6 +331,8 @@ const styles = StyleSheet.create({
   top: { flexDirection: "row", alignItems: "flex-start", gap: space.m },
   text: { flex: 1, gap: space.xs },
   buttons: { gap: space.xs },
+  // It brings air of its own.
+  skip: { marginBottom: -10 },
   pair: { flexDirection: "row", gap: space.s },
   half: { flex: 1, paddingHorizontal: space.s },
 });

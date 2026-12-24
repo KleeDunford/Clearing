@@ -257,13 +257,10 @@ describe("Today for someone who cares about them", () => {
   test("it asks once whether they live together, and nothing is out of reach meanwhile", () => {
     const data = and(emptyData(), changePart(emptyData(), "supporter", NOW));
     expect(lead(data, "2027-01-09T09:00:00")).toEqual({ kind: "liveTogether" });
-    expect(rows(data, "2027-01-09T09:00:00")).toEqual([
-      "visit",
-      "lesson",
-      "throwing",
-      "say",
-      "home",
-    ]);
+    // An empty page says nothing yet. One with a plan on it stays at hand.
+    expect(rows(data, "2027-01-09T09:00:00")).toEqual(["lesson", "throwing", "say", "home"]);
+    const withPlan = and(planned({}), changePart(planned({}), "supporter", NOW));
+    expect(rows(withPlan, "2027-01-09T09:00:00")[0]).toBe("visit");
   });
 
   test("the visit leads on its day, then how it went, and otherwise the lesson", () => {
@@ -395,7 +392,8 @@ test("a backup says what is in it of theirs, and nothing that isn't", () => {
   const clean = and(emptyData(), saveVisitPage(emptyData(), EMPTY, NOW));
   expect(has(clean)).toEqual({ page: false, numbers: false });
   expect(has(planned())).toEqual({ page: true, numbers: false });
-  expect(
-    has(and(clean, saveTheirTown(clean, { police: "518-555-0100", fire: "" }, NOW))),
-  ).toEqual({ page: false, numbers: true });
+  expect(has(and(clean, saveTheirTown(clean, { police: "518-555-0100", fire: "" }, NOW)))).toEqual({
+    page: false,
+    numbers: true,
+  });
 });

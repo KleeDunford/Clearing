@@ -220,7 +220,8 @@ describe("for a supporter", () => {
     const { liveTogether, visit: week, home } = wordsFor(true).today;
     await render(<TodayScreen />);
     expect(screen.getByText(liveTogether.title)).toBeTruthy();
-    expect(link(visit.title)).toBeTruthy();
+    // Nobody knows yet whether it is about a visit.
+    expect(link(visit.title)).toBeNull();
     await press(liveTogether.yes);
     expect(screen.queryByText(liveTogether.title)).toBeNull();
     expect(link(week.title)).toBeTruthy();
