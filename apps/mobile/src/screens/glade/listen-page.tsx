@@ -53,11 +53,21 @@ export interface ListenPageProps {
   here: readonly Visit[];
   /** Visits with something still to say or to ask. */
   waiting: readonly string[];
+  /** The X, and the phone's own way back. */
   onClose: () => void;
+  /** Heard to the end. */
+  onDone?: () => void;
 }
 
 /** One visitor, and what they have to say tonight. A question, if they have one, comes after. */
-export function ListenPage({ open, first, here, waiting, onClose }: ListenPageProps) {
+export function ListenPage({
+  open,
+  first,
+  here,
+  waiting,
+  onClose,
+  onDone = onClose,
+}: ListenPageProps) {
   const data = useData();
   const room = useRoom();
   const [place, setPlace] = useState(() => ({
@@ -110,10 +120,10 @@ export function ListenPage({ open, first, here, waiting, onClose }: ListenPagePr
         onPress={() => setPlace({ visitId: next.id, step: start(data, next.id), back: false })}
       />
       {/* Where there is no room for both, the X does this. */}
-      {!room.tight && <Button kind="quiet" label={glade.visitors.done} onPress={onClose} />}
+      {!room.tight && <Button kind="quiet" label={glade.visitors.done} onPress={onDone} />}
     </>
   ) : (
-    <Button label={glade.visitors.done} onPress={onClose} />
+    <Button label={glade.visitors.done} onPress={onDone} />
   );
 
   const footers: Record<Step["at"], ReactNode> = {

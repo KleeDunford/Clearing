@@ -58,7 +58,12 @@ test("a quiet day is saved with one tap, and its page is there with who came by"
   expect(screen.getByText("Nothing came in or went out.")).toBeTruthy();
   expect(screen.queryByText("I’d like to talk to someone")).toBeNull();
   expect(store.getData().visits[`${today}:robin`]!.seenAt).toBeNull();
-  // Their story opens there and then, and the end of it leads to Today.
+  // Their story opens there and then. Closed halfway, the page is there again.
+  await press("Read the robin’s story");
+  await fireEvent.press(screen.getAllByLabelText("Close").at(-1)!);
+  expect(mockRouter.dismissTo).not.toHaveBeenCalled();
+  screen.getByText("Nothing came in or went out.");
+  // The end of it leads to Today.
   await press("Read the robin’s story");
   await fireEvent.press(screen.getAllByLabelText("Done").at(-1)!);
   expect(store.getData().visits[`${today}:robin`]!.seenAt).not.toBeNull();

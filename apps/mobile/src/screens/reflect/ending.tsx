@@ -5,6 +5,7 @@ import {
   dayToRead,
   mayWantToTalk,
   openLetter,
+  openOffer,
   partOf,
   rewardSummary,
 } from "@clearing/core";
@@ -84,22 +85,35 @@ export function Ending({
   );
 }
 
-/** Their story opens right here. The end of it is the end of the evening too. */
+/**
+ * Their story opens over the page. Closed, the page is there again. Read to the end, the evening is
+ * over too.
+ */
 function Story({ visit, onDone }: { visit: Visit; onDone: () => void }) {
+  const data = useData();
   const { view, waiting } = useGlade();
   const { row } = useDrawing();
   const [open, setOpen] = useState(false);
   const id = visit.visitorId;
   if (!isVisitor(id)) return null;
+  // It can be read again tonight. Only somebody who has asked them something waits for an answer.
+  const seenAt = openOffer(data, visit) ? visit.seenAt : null;
   return (
     <>
       <Line
-        title={glade.visitors.read(visit)}
+        title={glade.visitors.read({ ...visit, seenAt })}
         art={<VisitorPortrait id={id} size={row} part={partOf(visit)} />}
         onPress={() => setOpen(true)}
       />
       {open && (
-        <ListenPage open first={visit.id} here={view.here} waiting={waiting} onClose={onDone} />
+        <ListenPage
+          open
+          first={visit.id}
+          here={view.here}
+          waiting={waiting}
+          onClose={() => setOpen(false)}
+          onDone={onDone}
+        />
       )}
     </>
   );
