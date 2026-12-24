@@ -231,7 +231,7 @@ test("beliefs are counted once a day, however often they are stored", () => {
     ready: true,
     days: 6,
     top: "responsibility",
-    counts: [{ key: "responsibility", count: 5 }, { count: 1 }, { count: 1 }, { count: 0 }],
+    counts: [{ key: "responsibility", count: 5 }, ...[1, 1, 0, 0, 0].map((count) => ({ count }))],
   });
 });
 

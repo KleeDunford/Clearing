@@ -9,10 +9,11 @@
  * Ids are saved on people's devices: never change or reuse one. Tags are explained on
  * `ReframeCard` in packages/core/src/reframes.
  */
+import { BELIEFS } from "@clearing/core";
 import type { Belief, ReframeCard } from "@clearing/core";
 
 /** For a card that fits whatever makes it hard. */
-const ANYONE: Belief[] = ["emotional", "memory", "control", "responsibility"];
+const ANYONE: Belief[] = [...BELIEFS];
 
 export const REFRAME_CARDS: readonly ReframeCard[] = [
   /* ------------------------------------------------------- whatever makes it hard */
@@ -279,8 +280,8 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "now-or-never",
     title: "It feels like now or never",
-    body: "That feeling is strong, and sale signs and curbs are good at making it. But good things have turned up before, on ordinary days, and more will. What’s hard to find is room.",
-    beliefs: ["control", "responsibility"],
+    body: "That feeling is strong, and sale signs and curbs are good at making it. But good things have turned up before, on ordinary days, and more will.",
+    beliefs: ["control", "responsibility", "deal"],
     style: "overestimatingNeed",
     moment: "pause",
     routes: ["bought", "free", "found"],
@@ -377,7 +378,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
     id: "free-sends-a-bill",
     title: "Free things send a bill later",
     body: "There’s no price on it. What it’ll ask for is a shelf, a wash, and one more decision on some other day. Would you pay that for it?",
-    beliefs: ["responsibility"],
+    beliefs: ["responsibility", "deal"],
     style: null,
     moment: "pause",
     routes: ["free", "found"],
@@ -386,7 +387,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
     id: "at-full-price",
     title: "What if it were full price?",
     body: "A sale tag tells you how much you’d save. It doesn’t tell you that you needed one. If this were full price today, would you have stopped to look?",
-    beliefs: ["responsibility"],
+    beliefs: ["responsibility", "deal"],
     style: null,
     moment: "pause",
     routes: ["bought"],
@@ -404,8 +405,8 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "yes-to-them",
     title: "Say yes to them and no to the thing",
-    body: "They’re offering because they thought of you, and you can take that part home. Try: “That’s so kind. I’m making room at home, so I’ll say no this time.”",
-    beliefs: ["responsibility", "control", "emotional"],
+    body: "They’re offering because they thought of you, and you can take that part home. Try: “That’s so kind. I’ll say no this time.”",
+    beliefs: ["responsibility", "control", "emotional", "deal"],
     style: null,
     moment: "pause",
     routes: ["gift"],
@@ -481,6 +482,96 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
     about: ["papers", "books"],
   },
 
+  /* ------------------------------------------------------------ free, or a deal */
+  {
+    id: "what-the-deal-saves",
+    title: "What does the deal save you?",
+    body: "On something you need, a low price saves you money. On anything else, it’s what you’d pay to have it. Which is it this time?",
+    beliefs: ["deal"],
+    style: null,
+    moment: "pause",
+    routes: ["bought"],
+  },
+  {
+    id: "same-floor",
+    title: "Free takes up the same floor",
+    body: "A free chair needs as much floor as one you paid for. Where would this one stand, and what stands there now?",
+    beliefs: ["deal"],
+    style: null,
+    moment: "pause",
+    routes: ["free", "found", "gift"],
+  },
+  {
+    id: "good-eye",
+    title: "You have a good eye",
+    body: "You spot things other people walk past, and you’ll spot the next one too. Out of all you’ve found this year, would this be the one you’d pick?",
+    beliefs: ["deal"],
+    style: null,
+    moment: "pause",
+    routes: ["bought", "free", "found"],
+  },
+
+  /* ---------------------------------------------------------------- I could fix it */
+  {
+    id: "when-would-you-fix-it",
+    title: "When would you fix it?",
+    body: "Think of the day: what else is on it, and how long would this take? If a day comes to mind, write it down now. If none does, that tells you something too.",
+    beliefs: ["repair"],
+    style: null,
+    moment: "any",
+    routes: null,
+  },
+  {
+    id: "do-you-have-the-part",
+    title: "Do you have the part?",
+    body: "A repair takes the part, the right tool and a clear place to work. Which of those do you have today? What would it take to get the rest?",
+    beliefs: ["repair"],
+    style: "overestimatingNeed",
+    moment: "any",
+    routes: null,
+  },
+  {
+    id: "how-many-are-waiting",
+    title: "How many are waiting already?",
+    body: "Count the things at home that you meant to fix. When did you last finish one? This one would wait its turn behind the others.",
+    beliefs: ["repair"],
+    style: "justInCase",
+    moment: "any",
+    routes: null,
+  },
+  {
+    id: "the-one-to-fix-first",
+    title: "Would you fix this one first?",
+    body: "If it’s the one you’d enjoy most, keep it. Put it where you work, with the part beside it, and let it be next.",
+    beliefs: ["repair"],
+    style: null,
+    moment: "sort",
+    routes: null,
+    leans: "keep",
+  },
+  {
+    id: "it-can-still-get-fixed",
+    title: "It can still get fixed",
+    body: "Some people look for exactly this: a good thing with one thing wrong. Say what’s broken when you pass it on. Then it can be on somebody’s bench this week.",
+    beliefs: ["repair", "responsibility"],
+    style: "perfectlyGood",
+    moment: "sort",
+    routes: null,
+    leans: "letGo",
+  },
+
+  /* ------------------------------------------------ in place of something they lost */
+  {
+    id: "the-one-you-lost",
+    title: "Which part do you miss?",
+    body: "It makes sense to want it back. Is it the thing itself you’d use again, or what came with it? You can take this one for either reason, and either reason can wait a day.",
+    beliefs: ["emotional", "memory", "control"],
+    style: null,
+    moment: "pause",
+    routes: null,
+    fits: ["replacesLost"],
+  },
+
   /* ---------------------------------------------- room, and what the room is for */
   {
     id: "through-the-front-door",
@@ -505,7 +596,7 @@ export const REFRAME_CARDS: readonly ReframeCard[] = [
   {
     id: "next-to-what-you-want",
     title: "Put it next to what you want",
-    body: "Think of what you’re making room for: a bed to sleep in, a table to eat at, someone coming to stay. Put that on one side and this on the other. Which do you want more?",
+    body: "Think of what you’d like at home: a bed to sleep in, a table to eat at, someone coming to stay. Put that on one side and this on the other. Which do you want more?",
     beliefs: ["control", "responsibility"],
     style: null,
     moment: "any",

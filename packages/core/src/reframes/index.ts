@@ -27,15 +27,18 @@ export interface ReframeCard {
   /** Two or three sentences. */
   body: string;
   /**
-   * What makes it hard, for the people this card speaks to. All four for one that fits anyone. When
-   * somebody has said what it is, they are shown no card about something else.
+   * What makes it hard, for the people this card speaks to. All of them for one that fits anyone.
+   * When somebody has said what it is, they are shown no card about something else.
    */
   beliefs: Belief[];
   /** Which way it leans. Left out when it leans neither way. */
   leans?: "keep" | "letGo";
   /** About things of these kinds and no others: shown when the app knows it is one of them. */
   about?: SortCategory[];
-  /** Read before the others by someone who is stuck: they can keep it. */
+  /**
+   * "You can keep this." Read before the others where a thing holds a memory or is part of them.
+   * Where they came with another reason, that is answered first.
+   */
   first?: true;
   style: ThinkingStyle | null;
   moment: ReframeMoment;
@@ -62,8 +65,9 @@ export interface ReframeWish {
  * Every card that fits, best first. The same input always gives the same order; a new Pause or
  * Sort session reshuffles the ties, so it is not the same three each time. The weights are guesses.
  *
- * For a thing at home ("sort") keeping has the first word, and then the two sides take turns: a
- * card that leans to keeping after each one that doesn't.
+ * What they said comes first: a card about their reason before one for anybody. For a thing at home
+ * ("sort") the two sides then take turns, one that leans to keeping after each one that doesn't, and
+ * where it holds a memory or is part of them the very first says that they can keep it.
  */
 export function rankReframes(
   cards: readonly ReframeCard[],
@@ -79,9 +83,9 @@ export function rankReframes(
 
   const score = (card: ReframeCard) => {
     let n = 3 * draw(card.id, shuffle);
-    if (card.beliefs.some((b) => beliefs.includes(b))) n += 6;
+    if (card.beliefs.some((b) => beliefs.includes(b))) n += isForAnyone(card) ? 6 : 9;
     // Nobody has said what it is about, so a card for anyone is the safest.
-    if (!beliefs.length && isForAnyone(card)) n += 2;
+    if (!beliefs.length && isForAnyone(card)) n += 4;
     if (usual && card.beliefs.includes(usual)) n += 3;
     // A card about the one at home makes no sense to someone who said they don't have one.
     if (card.fits && reasons.length) n += answered(card) ? 8 : -5;
@@ -107,19 +111,28 @@ export function rankReframes(
     .map((card) => ({ card, n: score(card) }))
     .sort((a, b) => b.n - a.n || (a.card.id < b.card.id ? -1 : 1))
     .map((x) => x.card);
-  return moment === "sort" ? inTurns(ranked) : ranked;
+  return moment === "sort" ? inTurns(ranked, keepsFirst(beliefs)) : ranked;
 }
+
+/**
+ * A thing that holds a memory or is part of them: the first word is that they can keep it. The same
+ * while nobody has said what makes it hard, because it may be either.
+ */
+export const keepsFirst = (beliefs: readonly Belief[]): boolean =>
+  !beliefs.length || beliefs.includes("memory") || beliefs.includes("emotional");
 
 export const isForAnyone = (card: ReframeCard): boolean => card.beliefs.length === BELIEFS.length;
 
-function inTurns(ranked: readonly ReframeCard[]): ReframeCard[] {
-  const keep = ranked.filter((c) => !c.first && c.leans === "keep");
-  const others = ranked.filter((c) => !c.first && c.leans !== "keep");
+function inTurns(ranked: readonly ReframeCard[], keepFirst: boolean): ReframeCard[] {
+  // "You can keep this" leads the ones that lean to keeping, wherever they begin.
+  const keep = ranked
+    .filter((c) => c.leans === "keep")
+    .sort((a, b) => Number(!!b.first) - Number(!!a.first));
+  const others = ranked.filter((c) => c.leans !== "keep");
+  // Two answers to what they said, and then what speaks for keeping.
+  const lead = keepFirst && keep[0]?.first ? keep.splice(0, 1) : others.splice(0, 1);
   const turns = Array.from({ length: Math.max(keep.length, others.length) }, (_, i) => i);
-  return [
-    ...ranked.filter((c) => c.first),
-    ...turns.flatMap((i) => [others[i], keep[i]].filter((c) => c !== undefined)),
-  ];
+  return [...lead, ...turns.flatMap((i) => [others[i], keep[i]].filter((c) => c !== undefined))];
 }
 
 /** Years of evenings, and a small record still. The oldest go first. */
@@ -159,7 +172,15 @@ export function reframesThatHelped(data: Data): { id: Id; times: number }[] {
     .sort((a, b) => b.times - a.times || (a.id < b.id ? -1 : 1));
 }
 
-const BELIEFS: readonly Belief[] = ["emotional", "memory", "control", "responsibility"];
+/** Every reason there is. Which of them to ask about where is in content. */
+export const BELIEFS: readonly Belief[] = [
+  "emotional",
+  "memory",
+  "control",
+  "responsibility",
+  "deal",
+  "repair",
+];
 
 /** The belief they have named most often. Null before they have named one. */
 export function usualBelief(data: Data): Belief | null {

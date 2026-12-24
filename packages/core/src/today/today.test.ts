@@ -1,5 +1,6 @@
 import type { Lesson } from "../course";
 import { applyChanges, emptyData, keepDraft, patchMain, put } from "../data";
+import { decidedOn } from "../pause";
 import { closeLater, finishOnramp, keepOnramp, newOnramp, stopOnramp } from "../roadmap";
 import { addRoom, rateRoom } from "../rooms";
 import { safetyNotToday } from "../safety";
@@ -15,6 +16,7 @@ import type {
 } from "../types";
 import {
   answerLetGo,
+  letGoPlanOf,
   isEvening,
   lineFor,
   reminderToOffer,
@@ -312,11 +314,11 @@ test("a hard day is quiet: rest, someone to talk to, and nothing to start", () =
   expect(sorted.more.map((a) => a.kind)).toEqual(["lookBack"]);
 });
 
-test("where something without a spot ended up is asked once, a week later", () => {
+test("where something without a spot ended up is asked once, some days later", () => {
   const took = put("pauses", {
     id: "saw",
     ...stamps,
-    journalDate: "2027-01-02",
+    journalDate: "2027-01-05",
     item: "Table saw",
     outcome: "took",
     waitResult: null,
@@ -405,6 +407,72 @@ test("a let-go pile is asked about on its day, and not once it has left", () => 
   const undone = with_(edited, ...undoLetGo(edited, "s", plan, 9)).sorts.s!;
   expect(undone).toMatchObject({ letGoPlan: plan, hardest: "Dad", updatedAt: 9 });
   expect(undoLetGo(d, "gone", plan, 1)).toEqual([]);
+});
+
+test("a thing left for later today comes up in the evening, with what they said about it", () => {
+  const later = (patch: Partial<PauseRecord>) => {
+    const { value } = waiting("p", "2027-01-08");
+    const waitFrom = at("2027-01-08T18:00:00");
+    return with_(settled(), put("pauses", { ...(value as PauseRecord), waitFrom, ...patch }));
+  };
+  expect(kinds(later({}), "2027-01-08T14:01:00")).not.toContain("waiting");
+  expect(kinds(later({}), "2027-01-08T18:00:00")).toContain("waiting");
+  const said = (patch: Partial<PauseRecord>, discreet = false) => {
+    const d = with_(later(patch), patchMain(emptyData(), "settings", { discreet }, 2));
+    const plan = todayPlan(d, at("2027-01-08T18:00:00"), days);
+    return [plan.primary, ...plan.more].find((a) => a.kind === "waiting");
+  };
+  const door = { kind: "waiting", route: "/pause/waiting", count: 1 };
+  const noSpot = { answers: { whereLive: "no" }, place: "post" } as const;
+  expect(said(noSpot)).toEqual({ ...door, item: "Blue lamp", noSpot: true });
+  // Without a name it goes by where it was, except on a screen others may see.
+  expect(said({ ...noSpot, item: "" })).toEqual({
+    ...door,
+    item: null,
+    place: "post",
+    noSpot: true,
+  });
+  expect(said({ item: "", place: "other", placeSkipped: true })).toEqual({ ...door, item: null });
+  expect(said({ item: "", place: "post" }, true)).toEqual({ ...door, item: null });
+});
+
+test("what has to leave to make room is asked about like a let-go pile", () => {
+  const { value } = waiting("p", "2027-01-08");
+  const plan = { way: null, when: "2027-01-08", done: false };
+  const chair = {
+    ...(value as PauseRecord),
+    waitResult: "took",
+    updatedAt: at("2027-01-07T12:00:00"),
+  } as const;
+  const d = with_(
+    settled(),
+    put("pauses", { ...chair, letGoWhat: "The loose chair", letGoPlan: plan }),
+  );
+  const morning = "2027-01-08T09:00:00";
+  expect(kinds(d, "2027-01-07T09:00:00")).not.toContain("letGo");
+  expect(todayPlan(d, at(morning), days).primary).toEqual({
+    kind: "letGo",
+    route: null,
+    sortId: "p",
+    way: null,
+    item: "The loose chair",
+  });
+  const after = (answer: Parameters<typeof answerLetGo>[2]) =>
+    with_(d, ...answerLetGo(d, "p", answer, at(morning)));
+  expect(letGoPlanOf(after("left"), "p")).toEqual({
+    ...plan,
+    done: true,
+    leftOn: "2027-01-08",
+  });
+  expect(letGoPlanOf(after("tomorrow"), "p")).toEqual({ ...plan, when: "2027-01-09" });
+  expect(letGoPlanOf(after("kept"), "p")).toBeNull();
+  for (const answer of ["left", "tomorrow", "kept"] as const) {
+    expect(kinds(after(answer), morning)).not.toContain("letGo");
+    // The day they decided about the chair itself stays what it was.
+    expect(decidedOn(after(answer).pauses.p!)).toBe("2027-01-07");
+    const undone = with_(after(answer), ...undoLetGo(after(answer), "p", plan, 9));
+    expect(letGoPlanOf(undone, "p")).toEqual(plan);
+  }
 });
 
 test("a room is asked about once a week, and not in the week after another question", () => {

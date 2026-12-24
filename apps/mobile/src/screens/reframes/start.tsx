@@ -1,44 +1,46 @@
-import { beliefLabels, reframeWords, twoSidesWords } from "@clearing/content/reframes";
-import { toOptions } from "@clearing/content/pause";
+import { kitWords } from "@clearing/content/kit";
+import { beliefOptions, reframeWords, twoSidesWords } from "@clearing/content/reframes";
 import type { Belief } from "@clearing/core";
-import { Button, HelpLink, Line, Lines, Screen, Section, Sections } from "@/components";
-import { beliefArt } from "./thought-page";
+import { Button, ChoiceList, Line, Lines, Screen, Section, Sections } from "@/components";
 
-/** Opened in the middle of a hard moment: one tap on what makes it hard, or on not being sure. */
+/** What makes it hard, or that they aren't sure. */
+export type Reason = Belief | "notSure";
+
+/** Opened in the middle of a hard moment: what makes it hard, in one tap, and then on. */
 export function Start({
-  onPick,
+  reason,
+  onReason,
+  onNext,
   onSides,
   onAll,
   onBack,
 }: {
-  /** Null for someone who isn't sure. */
-  onPick: (belief: Belief | null) => void;
+  reason: Reason | null;
+  onReason: (reason: Reason) => void;
+  onNext: () => void;
   onSides: () => void;
   onAll: () => void;
   onBack: () => void;
 }) {
-  const { notSure } = reframeWords;
+  const options = [
+    ...beliefOptions("home"),
+    { value: "notSure" as const, ...reframeWords.notSure },
+  ];
   return (
-    <Screen title={reframeWords.title} lede={reframeWords.lede} back={onBack}>
+    <Screen
+      title={reframeWords.title}
+      lede={reframeWords.lede}
+      back={onBack}
+      footer={<Button label={kitWords.next} onPress={onNext} />}
+    >
       <Sections>
         <Section title={reframeWords.filterLabel}>
-          <Lines>
-            {toOptions(beliefLabels).map(({ value, label, detail }) => (
-              <Line
-                key={value}
-                spot={beliefArt[value]}
-                title={label}
-                detail={detail}
-                onPress={() => onPick(value)}
-              />
-            ))}
-            <Line
-              spot="cup"
-              title={notSure.label}
-              detail={notSure.detail}
-              onPress={() => onPick(null)}
-            />
-          </Lines>
+          <ChoiceList<Reason>
+            label={reframeWords.filterLabel}
+            options={options}
+            value={reason}
+            onChange={onReason}
+          />
         </Section>
         <Lines>
           <Line
@@ -47,10 +49,9 @@ export function Start({
             detail={twoSidesWords.detail}
             onPress={onSides}
           />
+          <Line spot="page" title={reframeWords.showAll} onPress={onAll} />
         </Lines>
       </Sections>
-      <Button kind="quiet" label={reframeWords.showAll} onPress={onAll} />
-      <HelpLink />
     </Screen>
   );
 }

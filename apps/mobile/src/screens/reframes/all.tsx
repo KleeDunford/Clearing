@@ -1,12 +1,13 @@
 import { notebookWords } from "@clearing/content/notebook";
 import { beliefLabels, REFRAME_CARDS, reframeWords } from "@clearing/content/reframes";
-import { ownReframes, reframesThatHelped } from "@clearing/core";
-import type { Belief, ReframeCard } from "@clearing/core";
+import { BELIEFS, ownReframes, reframesThatHelped } from "@clearing/core";
+import type { ReframeCard } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import {
   Button,
   Field,
+  LeftHere,
   Line,
   Lines,
   List,
@@ -17,9 +18,9 @@ import {
   Written,
 } from "@/components";
 import { Spot } from "@/components/art";
-import { useData } from "@/data";
-import { space } from "@/theme";
-import { keepWords } from "./keep";
+import { useData, useDraft } from "@/data";
+import { space, useDrawing } from "@/theme";
+import { wordsToKeep } from "./keep";
 import { beliefArt } from "./thought-page";
 import { cardById, reasonFor } from "./thoughts";
 
@@ -33,9 +34,10 @@ export function AllThoughts({
 }) {
   const data = useData();
   const [writing, setWriting] = useState(false);
-  const own = ownReframes(data);
+  const { card: drawing } = useDrawing();
+  const own = ownReframes(data).filter((w) => !w.notAgain);
   const helped = reframesThatHelped(data).flatMap(({ id }) => cardById(id) ?? []);
-  const reasons = [...(Object.keys(beliefLabels) as Belief[]), null];
+  const reasons = [...BELIEFS, null];
   return (
     <Screen title={reframeWords.allTitle} back={onBack}>
       <Sections>
@@ -62,7 +64,7 @@ export function AllThoughts({
         ) : null}
         {reasons.map((reason) => (
           <View key={reason ?? "any"} style={styles.part}>
-            {reason ? <Spot name={beliefArt[reason]} size={72} trim /> : null}
+            {reason ? <Spot name={beliefArt[reason]} size={drawing} trim /> : null}
             <Section title={reason ? beliefLabels[reason].label : reframeWords.anyTitle}>
               <Titles
                 cards={REFRAME_CARDS.filter((card) => reasonFor(card) === reason)}
@@ -95,9 +97,9 @@ function Titles({
 
 function WriteOwn({ open, onClose }: { open: boolean; onClose: () => void }) {
   const words = notebookWords.reframe;
-  const [text, setText] = useState("");
+  const [text, setText, draft] = useDraft("reframes:own", "");
   const save = () => {
-    keepWords(text, null);
+    void draft.save(wordsToKeep(text, null));
     setText("");
     onClose();
   };
@@ -110,6 +112,7 @@ function WriteOwn({ open, onClose }: { open: boolean; onClose: () => void }) {
         <Button label={reframeWords.save} onPress={save} needs={!text.trim() && words.missing} />
       }
     >
+      <LeftHere draft={draft} />
       <Field
         label={words.textLabel}
         placeholder={words.textPlaceholder}

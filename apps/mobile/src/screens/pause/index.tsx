@@ -1,4 +1,11 @@
-import { canContinuePause, draftOf, dropDraft, newPauseDraft, pauseStep } from "@clearing/core";
+import {
+  canContinuePause,
+  draftOf,
+  dropDraft,
+  newPauseDraft,
+  pauseInFull,
+  pauseStep,
+} from "@clearing/core";
 import type { PauseDraft } from "@clearing/core";
 import { randomUUID } from "expo-crypto";
 import { useRouter } from "expo-router";
@@ -14,8 +21,8 @@ import { Start } from "./start";
 import type { LongPause } from "./start";
 
 /**
- * /pause. Something is tempting them. The page opens on the one question of a quick Pause, and an
- * answer goes straight on to the choice: they may be standing at the curb with one hand free.
+ * /pause. Something is tempting them. The page opens on one question, and the choice is right after
+ * it: they may be standing at the curb with one hand free.
  */
 export function PauseScreen() {
   const router = useRouter();
@@ -28,6 +35,8 @@ export function PauseScreen() {
   const unfinished = draftOf<PauseDraft>(useData(), "pause");
   // A quick one is never kept: it is two taps from the start.
   const kept = unfinished?.length === "quick" ? null : unfinished;
+  /** They came back to the first page from it a moment ago, and what they typed came along. */
+  const sameOne = kept?.id === draft.id;
 
   const leave = () => {
     // They came all the way back from the last page. What they see is what stays saved.
@@ -40,12 +49,13 @@ export function PauseScreen() {
     setEarned(null);
     setDraft(next);
   };
-  /** What they said about its place comes along. */
+  /** What they said about its place comes along when they think it through. */
   const beginLong = (length: LongPause) =>
-    begin({
-      ...newPauseDraft(now(), randomUUID(), { length }),
-      ...(length === "full" && earned === null ? { answers: draft.answers } : null),
-    });
+    begin(
+      length === "full" && earned === null
+        ? pauseInFull(draft)
+        : newPauseDraft(now(), randomUUID(), { length }),
+    );
 
   const view = asked
     ? "resume"
@@ -58,10 +68,12 @@ export function PauseScreen() {
       {view === "start" ? (
         <Start
           draft={draft}
-          kept={kept}
-          onAnswer={setDraft}
+          kept={sameOne ? null : kept}
+          onDraft={setDraft}
           onCarryOn={begin}
-          onLong={(length) => (kept ? setAsked(length) : beginLong(length))}
+          onLong={(length) =>
+            kept && !(sameOne && length === "full") ? setAsked(length) : beginLong(length)
+          }
           onBack={leave}
         />
       ) : view === "flow" ? (

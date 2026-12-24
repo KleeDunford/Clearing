@@ -73,12 +73,17 @@ const painted = STRIPS.map(({ edge, fine }, i) => {
   };
 });
 
+/** The height that has room for a sheet round a flow: see <Screen>. */
+const SHEET_FROM = 560;
+
 /** From one side of the screen to the other, at any height. On a tablet the ends fade into the page. */
 export const Wave = memo(function Wave({ height }: { height: number }) {
   const { isDark, calm, color } = useTheme();
   const art = isDark ? artDark : artLight;
   const id = useId().replace(/\W/g, "");
-  const { width } = useWindowDimensions();
+  const { width, height: tall } = useWindowDimensions();
+  // What lies under it: the page, or the sheet that a flow is on where there is room for one.
+  const under = tall < SHEET_FROM ? color.page : color.card;
   const across = Math.min(width, size.page + 2 * MARGIN);
   const down = height / TALL;
   const along = Math.max(down, across / (WIDE - 60));
@@ -145,10 +150,10 @@ export const Wave = memo(function Wave({ height }: { height: number }) {
         <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
           <Defs>
             <LinearGradient id={`${id}ends`}>
-              <Stop offset="0" stopColor={color.page} />
-              <Stop offset="0.14" stopColor={color.page} stopOpacity={0} />
-              <Stop offset="0.86" stopColor={color.page} stopOpacity={0} />
-              <Stop offset="1" stopColor={color.page} />
+              <Stop offset="0" stopColor={under} />
+              <Stop offset="0.14" stopColor={under} stopOpacity={0} />
+              <Stop offset="0.86" stopColor={under} stopOpacity={0} />
+              <Stop offset="1" stopColor={under} />
             </LinearGradient>
           </Defs>
           <Rect width="100%" height="100%" fill={`url(#${id}ends)`} />

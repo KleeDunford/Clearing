@@ -2,7 +2,7 @@
  * What somebody began and left, read from the records of the sort and the Pause, so that Today can hold it out to them by name. None of it is ever pressed: it is one quiet row.
  */
 import { list, put, settingsOf } from "../data";
-import { decidedOn } from "../pause/decided";
+import { decidedOn, keepDay } from "../pause/decided";
 import { startedPlaces } from "../sort/places";
 import { daysBetween } from "../time";
 import type { Change, Data, DateKey, EndedUp, Id, Ms, PauseRecord } from "../types";
@@ -43,14 +43,14 @@ export function placeLeft(data: Data, today: DateKey): PlaceLeft | null {
 
 /* ------------------------------------------------- what came home without a spot */
 
-/** Long enough for it to find a place, and later than this the question comes out of nowhere. */
-const ASK_FROM_DAYS = 7;
+/** Guesses. Time for it to find a place, and after four weeks the question comes out of nowhere. */
+const ASK_FROM_DAYS = 4;
 const ASK_UNTIL_DAYS = 28;
 
 const cameHomeOn = (p: PauseRecord): DateKey | null =>
   p.outcome === "took" || p.waitResult === "took" ? decidedOn(p) : null;
 
-/** Something that came home a week ago with no empty spot for it. Asked about once. */
+/** Something that came home some days ago with no empty spot for it. Asked about once. */
 export function withoutASpot(data: Data, today: DateKey): PauseRecord | null {
   const due = list(data, "pauses").filter((p) => {
     const since = cameHomeOn(p);
@@ -71,9 +71,7 @@ export function sayWhereItIs(
   const pause = data.pauses[pauseId];
   const since = pause && cameHomeOn(pause);
   if (!pause || !since || pause.endedUp === endedUp) return [];
-  // The day something was decided is read from `updatedAt`, so it is written down before that moves.
-  const decided = pause.waitResult ? { decidedOn: since } : null;
-  return [put("pauses", { ...pause, ...decided, endedUp, updatedAt: now })];
+  return [put("pauses", { ...pause, ...keepDay(pause), endedUp, updatedAt: now })];
 }
 
 /** Takes the answer back, so the question returns. */

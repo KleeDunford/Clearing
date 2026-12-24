@@ -1,5 +1,11 @@
 import { reflect } from "@clearing/content/reflect";
-import { dontShowAgain, kindBeforeThought, lineInTurn, pastThought } from "@clearing/core";
+import {
+  dontShowAgain,
+  kindBeforeThought,
+  lineInTurn,
+  pastThought,
+  showAgain,
+} from "@clearing/core";
 import type { PastThought, ReflectionDraft } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -55,9 +61,18 @@ function Kept({ past, date }: { past: PastThought; date: string }) {
   const [gone, setGone] = useState(false);
   if (gone)
     return (
-      <T as="small" tone="inkSoft">
-        {words.notAgainDone}
-      </T>
+      <View style={styles.past}>
+        <T as="small" tone="inkSoft">
+          {words.notAgainDone}
+        </T>
+        <GreyLink
+          label={reflect.putBack}
+          onPress={() => {
+            setGone(false);
+            void commit(showAgain(store.getData(), past, now()));
+          }}
+        />
+      </View>
     );
   return (
     <View style={styles.past}>

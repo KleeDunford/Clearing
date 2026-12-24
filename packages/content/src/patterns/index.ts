@@ -47,7 +47,8 @@ const DAY_PART: Record<DayPart, { label: string; phrase: string }> = {
 // meet their own answers here. Change them together.
 const PLACE: Record<Place, { label: string; phrase: string }> = {
   shop: { label: "In a store", phrase: "in stores" },
-  online: { label: "Online", phrase: "online" },
+  online: { label: "Online store", phrase: "online" },
+  post: { label: "Marketplace or free post", phrase: "in posts online" },
   thrift: { label: "Thrift store or yard sale", phrase: "at thrift stores and yard sales" },
   curbside: { label: "By the curb", phrase: "by the curb" },
   freeTable: { label: "Free table or giveaway", phrase: "at free tables and giveaways" },
@@ -98,6 +99,7 @@ const RULE_FOR = {
   place: {
     shop: "stores",
     online: "shopping online",
+    post: "posts online",
     thrift: "thrift stores",
     curbside: "the curb",
     freeTable: "free tables",
@@ -118,6 +120,10 @@ const RULE_FOR = {
 const PLACE_RULES: Record<Place, string[]> = {
   shop: ["I go in with a list, and I leave when it’s done.", "I walk past the clearance shelf."],
   online: ["Things wait in the cart until morning.", "I take my card out of the saved ones."],
+  post: [
+    "I read the posts in the morning, not at night.",
+    "I know where it’ll go before I write back.",
+  ],
   thrift: [
     "I know where it’ll go before I pay for it.",
     "I bring somebody with me, or I go another day.",

@@ -1,4 +1,4 @@
-import { addOwnWords, deleteOwnWords, makeId } from "@clearing/core";
+import { addOwnWords, deleteOwnWords, makeId, showAgain } from "@clearing/core";
 import type { Id, OwnWords } from "@clearing/core";
 import { notebookWords } from "@clearing/content/notebook";
 import { toOptions } from "@clearing/content/pause";
@@ -7,8 +7,8 @@ import { beliefLabels } from "@clearing/content/reframes";
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Chips, Field, Group, Icon, say, Tap, T } from "@/components";
-import { store, useDraft } from "@/data";
+import { Button, Chips, Field, Group, Icon, say, Tap, T } from "@/components";
+import { commit, store, useData, useDraft } from "@/data";
 import { now } from "@/services/clock";
 import { space, useTheme } from "@/theme";
 import { FormPage } from "./form-page";
@@ -71,6 +71,7 @@ export function WordsForm({
           />
         </Group>
       ) : null}
+      {before ? <PutAside id={id} /> : null}
       {kind === "rule" && !before ? <Ideas text={text} about={about} onPick={setText} /> : null}
       {before ? (
         <TakeOut
@@ -81,6 +82,21 @@ export function WordsForm({
         />
       ) : null}
     </FormPage>
+  );
+}
+
+/** They asked not to see it again, somewhere else. It is taken back here. */
+function PutAside({ id }: { id: Id }) {
+  const words: OwnWords | undefined = useData().ownWords[id];
+  if (!words?.notAgain) return null;
+  const { putAside, showAgain: label } = notebookWords.reframe;
+  const show = () =>
+    void commit(showAgain(store.getData(), { from: { collection: "ownWords", id } }, now()));
+  return (
+    <View>
+      <T>{putAside}</T>
+      <Button kind="quiet" label={label} onPress={show} style={styles.link} />
+    </View>
   );
 }
 
@@ -132,4 +148,5 @@ const styles = StyleSheet.create({
     paddingVertical: space.m,
   },
   ideaText: { flex: 1 },
+  link: { alignSelf: "flex-start", paddingHorizontal: 0 },
 });

@@ -5,7 +5,7 @@
  * Every minimum below is a guess at what is honest to draw (P11), not a statistic.
  */
 import { list } from "../data";
-import { helpedMarks } from "../reframes";
+import { BELIEFS, helpedMarks } from "../reframes";
 import { activeRooms, ratingsOf } from "../rooms";
 import { addDays, dayPartFor, weekdayOf } from "../time";
 import type {
@@ -221,8 +221,6 @@ export function whenItComesIn(data: Data, today: DateKey): WhenItComesIn {
 }
 
 /* ------------------------------------------------- beliefs, feelings, reframes */
-
-const BELIEFS: Belief[] = ["emotional", "memory", "control", "responsibility"];
 
 export interface WhatPulls {
   /** Days with at least one belief marked. */

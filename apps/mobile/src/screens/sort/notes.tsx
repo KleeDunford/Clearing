@@ -1,6 +1,5 @@
 import { sortNext } from "@clearing/core";
-import { toOptions } from "@clearing/content/pause";
-import { beliefLabels } from "@clearing/content/reframes";
+import { beliefOptions } from "@clearing/content/reframes";
 import { sortWords } from "@clearing/content/sort";
 import { Field, Group, Groups, TickList } from "@/components";
 import type { StepProps } from "./session";
@@ -28,7 +27,7 @@ export function NotesStep({ draft, edit }: StepProps) {
       <Group label={words.beliefsLabel}>
         <TickList
           label={words.beliefsLabel}
-          options={toOptions(beliefLabels)}
+          options={beliefOptions("home")}
           value={draft.beliefs}
           onChange={(beliefs) => edit({ beliefs })}
         />

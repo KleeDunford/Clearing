@@ -20,6 +20,7 @@ import {
   reflectionsByMonth,
   reflectSteps,
   saveReflection,
+  showAgain,
   saysQuiet,
   takeOutLine,
 } from ".";
@@ -240,6 +241,27 @@ test("what the app filled in is not saved by someone who never saw it, and comes
   expect(seen.reflections[DAY]!.wentOut.map((w) => isPlanned(seen, w))).not.toContain(true);
 });
 
+test("what left to make room for something is on the list of that day, once", () => {
+  const chair = (leftOn: string | null) =>
+    pause("chair", {
+      journalDate: "2027-01-02",
+      letGoWhat: "The loose chair",
+      letGoPlan: { way: null, when: DAY, done: !!leftOn, ...(leftOn ? { leftOn } : null) },
+    });
+  expect(draftReflection(data(chair(null)), DAY, EVENING).wentOut).toEqual([]);
+  const d = data(chair(DAY));
+  const day = draftReflection(d, DAY, EVENING);
+  expect(day.wentOut).toEqual([
+    { id: "room:chair", what: "The loose chair", way: null, sortId: null },
+  ]);
+  const saved = applyChanges(d, saveReflection(d, { ...day, wentOut: [] }, EVENING));
+  expect(draftReflection(saved, DAY, EVENING).wentOut).toEqual([]);
+  // On a page they never saw, it is offered again another time.
+  const unseen = applyChanges(d, saveReflection(d, day, EVENING, { seen: ["cameIn"] }));
+  expect(unseen.reflections[DAY]!.wentOut).toEqual([]);
+  expect(draftReflection(unseen, DAY, EVENING).wentOut).toHaveLength(1);
+});
+
 test("a reason belongs to the day it was given", () => {
   const taught = put("course", { id: "me-3", ...stamps, completedAt: 5 } as Collections["course"]);
   const d = data(
@@ -366,6 +388,14 @@ test("only what they chose to keep comes back, a different one each evening", ()
   expect(pastThought(never, "2027-01-08")).toBeNull();
   expect(never.reflections["2027-01-02"]!.reframe).toBe("I can wait a day");
   expect(never.ownWords.w!.text).toBe("Enough is plenty");
+
+  // And it can be taken back, at once or months later.
+  const again = nights.reduce((x, n) => applyChanges(x, showAgain(x, n, NEXT_DAY)), never);
+  expect(nights.map((_, i) => pastThought(again, `2027-01-0${6 + i}`)!.text)).toEqual(
+    nights.map((n) => n.text),
+  );
+  expect(again.ownWords.w).not.toHaveProperty("notAgain");
+  expect(nights.flatMap((n) => showAgain(again, n, NEXT_DAY))).toEqual([]);
 });
 
 test("a line isn't used again before every other line that fits has been", () => {

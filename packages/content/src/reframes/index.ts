@@ -5,20 +5,38 @@ import type { Labels } from "../pause";
 export { REFRAME_CARDS } from "./cards";
 export { DAY_THOUGHTS } from "./day";
 
-/** The four beliefs, the way a person would say them. Used wherever the app asks about them. */
+/** What makes it hard, the way a person would say it. Used wherever the app asks about it. */
 export const beliefLabels: Labels<Belief> = {
   emotional: { label: "It feels like part of me", detail: "Comfort, company, who I am" },
   memory: { label: "It holds a memory", detail: "I’m afraid I’d forget" },
   control: { label: "I want it to be my choice", detail: "Nobody else gets to decide" },
   responsibility: { label: "It would be a waste", detail: "It’s still good, or I might need it" },
+  repair: { label: "I could fix it", detail: "It’s broken, and I know what to do" },
+  deal: { label: "It’s free, or a deal", detail: "It costs little or nothing" },
 };
+
+const AT_HOME: readonly Belief[] = ["emotional", "memory", "control", "responsibility", "repair"];
+const TEMPTED: readonly Belief[] = [
+  "deal",
+  "repair",
+  "responsibility",
+  "memory",
+  "emotional",
+  "control",
+];
+/**
+ * The reasons to offer, likeliest first. A thing they have at home may have been a deal once, and
+ * that is no reason now.
+ */
+export const beliefOptions = (moment: "pause" | "home") =>
+  (moment === "pause" ? TEMPTED : AT_HOME).map((value) => ({ value, ...beliefLabels[value] }));
 
 export const reframeWords = {
   title: "I’m stuck on one thing",
-  lede: "You can keep it, and you don’t have to decide today. Here are a few ways to look at it.",
+  lede: "You can keep it, and you don’t have to decide today.",
   filterLabel: "What makes it hard?",
   /** For someone who can't say, or would rather not. */
-  notSure: { label: "I’m not sure", detail: "Show me a few thoughts" },
+  notSure: { label: "I’m not sure" },
   showAll: "Show all the thoughts",
   another: "Show me another",
   helpedTitle: "These have helped you before",
@@ -26,7 +44,7 @@ export const reframeWords = {
   /** Over the ones that fit whatever makes it hard. */
   anyTitle: "For anything",
   helps: "This one helps",
-  /** Under the first thought, which says they can. */
+  /** Under every thought. The main button only under the one that says they can. */
   keep: "I’m keeping it",
   kept: {
     title: "It stays",
@@ -38,13 +56,13 @@ export const reframeWords = {
   write: "Write one sentence about it",
   sentence: {
     title: "One sentence about it",
-    help: "Who was there, or what comes back when you hold it. The sentence is yours, whether the thing stays or goes.",
+    help: "Who was there, or what comes back when you hold it. It’s yours, whether the thing stays or goes.",
     save: "Put it in my notebook",
     missing: "Write a few words first.",
   },
   written: {
     title: "It’s in your notebook",
-    body: "It’s with your memories, and you can add a photo there any time.",
+    body: "You can add a photo there any time.",
     done: "Done",
   },
   /** After "This one helps". */
@@ -52,7 +70,7 @@ export const reframeWords = {
     title: "Take that with you",
     body: "What happens to the thing is up to you.",
     ownLabel: "Say it your way, if you like",
-    ownHelp: "What you put in your notebook comes up first next time.",
+    ownHelp: "It comes back when you’re stuck again.",
     done: "Done",
   },
   /** Copies the thought, or their version of it, into the notebook. */
@@ -63,16 +81,32 @@ export const reframeWords = {
   ruleTitle: "Your rule",
   ownAdd: "Write your own",
   evidenceTitle: "What happened before",
-  whyTitle: "What you’re making room for",
   /** In a Sort, after the last thought. */
   noneFit: "None of these fits today, and that’s fine. A Maybe box can hold it until you know.",
   /** On its own page, after the last thought. */
   end: {
     title: "None of these fits today",
-    body: "That’s fine. You don’t have to know yet.",
-    maybe: "A Maybe box can hold it until you do.",
+    body: "That’s fine. A Maybe box can hold it until you know.",
   },
   toMaybe: "Start a Maybe box",
+};
+
+/**
+ * What they would like to be able to do at home, shown where they decide. True for a home that is
+ * full and for one that was emptied. It can be changed or taken away wherever it is shown.
+ */
+export const hopeWords = {
+  label: "What you’d like at home",
+  /** For what they want one room for, over their own words: "Cook at the stove". */
+  room: (name: string) => `${name}, the way you’d like it`,
+  change: "Change this",
+  title: "What would you like to be able to do at home?",
+  fieldLabel: "In your own words",
+  save: "Save",
+  missing: "Write a few words first, or take it away.",
+  takeAway: "Take it away",
+  gone: "You won’t see it here again.",
+  putBack: "Put it back",
 };
 
 /** After the look-back: one kind thought about the day, and another for whoever wants it. */

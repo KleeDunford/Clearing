@@ -9,7 +9,7 @@ import { Spot } from "@/components/art";
 import { store } from "@/data";
 import type { PageDraft } from "@/data";
 import { now } from "@/services/clock";
-import { space } from "@/theme";
+import { space, useDrawing } from "@/theme";
 
 /** One sentence about a thing, on its way to the notebook. */
 export type Sentence = Pick<MemoryInput, "item" | "sentence">;
@@ -26,6 +26,7 @@ export function Kept({
   onDone: () => void;
 }) {
   const words = reframeWords.kept;
+  const { spot } = useDrawing();
   return (
     <Screen
       title={words.title}
@@ -37,7 +38,7 @@ export function Kept({
         </>
       }
     >
-      <Spot name="shelf" size={140} trim />
+      <Spot name="shelf" size={spot} trim />
       <T>{words.body}</T>
       <T>{words.place}</T>
     </Screen>

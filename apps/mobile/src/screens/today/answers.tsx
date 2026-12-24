@@ -4,6 +4,7 @@ import {
   answerSafety,
   closeLater,
   doSafetyStep,
+  letGoPlanOf,
   dropOnramp,
   notFixedYet,
   safetyNotToday,
@@ -79,7 +80,7 @@ function answersTo(action: Asked, data: Data): Answer[] {
   switch (action.kind) {
     case "letGo": {
       const { sortId } = action;
-      const before = data.sorts[sortId]?.letGoPlan ?? null;
+      const before = letGoPlanOf(data, sortId);
       return (["left", "tomorrow", "kept"] as const).map((answer) => ({
         label: words.letGo[answer],
         said: words.letGo.said[answer],

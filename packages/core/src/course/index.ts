@@ -225,6 +225,8 @@ const BELIEFS: readonly string[] = [
   "memory",
   "control",
   "responsibility",
+  "deal",
+  "repair",
 ] satisfies Belief[];
 
 /** The beliefs they said sound like them on the course. Kept with the profile's answers. */

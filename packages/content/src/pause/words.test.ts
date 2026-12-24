@@ -1,6 +1,6 @@
 /** The word rules in docs/build/BRIEF.md §3, checked on every string in the practice tools. */
-import { howItWent, SORT_LADDER } from "@clearing/core";
-import type { SortPile, SortSession } from "@clearing/core";
+import { BELIEFS, howItWent, SORT_LADDER } from "@clearing/core";
+import type { Place, SortPile, SortSession } from "@clearing/core";
 import * as maybe from "../maybe";
 import * as notebook from "../notebook";
 import * as reframes from "../reframes";
@@ -17,29 +17,38 @@ const said: unknown[] = [
   notebook.photoWords.label("a lamp"),
   (["left", "waiting", "took"] as const).flatMap((outcome) =>
     [true, false].flatMap((practiceTrip) =>
-      (["needed", null] as const).map((verdict) =>
-        pause.pauseFinish(
-          {
-            outcome,
-            practiceTrip,
-            verdict,
-            homeSpot: verdict ? "hall hook" : "",
-            waitUntil: LATER,
-          },
-          TODAY,
+      (["needed", null] as const).flatMap((verdict) =>
+        ([{}, { whereLive: "no" }] as const).map((answers) =>
+          pause.pauseFinish(
+            {
+              outcome,
+              practiceTrip,
+              verdict,
+              answers,
+              homeSpot: verdict ? "hall hook" : "",
+              waitUntil: LATER,
+            },
+            TODAY,
+            verdict && "20:00",
+          ),
         ),
       ),
     ),
   ),
   pause.outcomeOptions("trip"),
-  pause.outcomeOptions("quick", true),
+  (["pause", "home"] as const).map(reframes.beliefOptions),
   (["yes", "no", "unsure"] as const).map((answer) =>
     pause.pauseHelpWords({ kind: "spot", answer, spot: answer === "yes" ? "hall hook" : "" }),
   ),
   pause.pauseHelpWords({ kind: "rule", id: "r", text: "Sleep on it" }),
-  pause.waitingWords.comesUp(LATER, TODAY),
-  [TODAY, "2026-12-04"].map((d) => pause.waitingWords.chosen(d, TODAY)),
-  pause.waitingWords.done.longer("2027-01-06", TODAY),
+  pause.pauseHelpWords({ kind: "lost" }),
+  pause.pauseHelpWords({ kind: "purpose", roomId: "k", room: "Kitchen", text: "Cook" }),
+  pause.waitingWords.comesUp(LATER, null, TODAY),
+  Object.keys(pause.placeLabels).flatMap((key) => {
+    const place = key as Place;
+    return [pause.noNameAt(place), pause.waitingWords.seen("2027-01-04", place, TODAY)];
+  }),
+  pause.waitingWords.done.longer("2027-01-06", null, TODAY),
   (
     ["first", "afterShort", "again", "longer", "harder", "shorter", "gentler", "easeIn"] as const
   ).map((reason) => sort.suggestionLine({ minutes: 15, reason, idea: "junkMail" })),
@@ -143,22 +152,57 @@ test("sentences are short enough to read when tired", () => {
   expect(long).toEqual([]);
 });
 
+const finish = (
+  outcome: "left" | "waiting" | "took",
+  patch: Partial<Parameters<typeof pause.pauseFinish>[0]> = {},
+  reminder: string | null = null,
+) =>
+  pause.pauseFinish(
+    {
+      outcome,
+      practiceTrip: false,
+      verdict: null,
+      answers: {},
+      homeSpot: "",
+      waitUntil: "2027-01-06",
+      ...patch,
+    },
+    TODAY,
+    reminder,
+  ).body;
+
 test("every finish says the same thing was done well, whatever was chosen", () => {
-  const finish = (outcome: "left" | "waiting" | "took") =>
-    pause.pauseFinish(
-      {
-        outcome,
-        practiceTrip: false,
-        verdict: null,
-        homeSpot: "",
-        waitUntil: "2027-01-06",
-      },
-      TODAY,
-    ).body;
   const [left, waiting, took] = [finish("left"), finish("waiting"), finish("took")];
   expect(new Set([left[0], waiting[0], took[0]]).size).toBe(1);
   expect(new Set([left[1], waiting[1], took[1]]).size).toBe(3);
-  expect(waiting[1]).toContain("come up tomorrow");
+  // Coming home to no empty spot, a pat on the head is no help. The page asks what could leave.
+  expect(finish("took", { answers: { whereLive: "no" } })).toEqual([]);
+});
+
+test("waiting says where it will be, and promises an alert only where there is one", () => {
+  expect(finish("waiting")[1]).toBe(
+    "It will be on Today when you open Clearing tomorrow. There’s no alert for it.",
+  );
+  expect(finish("waiting", {}, "20:00")[1]).toContain("Your evening reminder comes at 8:00 PM.");
+  const tonight = { waitUntil: TODAY, waitFrom: new Date("2027-01-05T18:00:00").getTime() };
+  expect(finish("waiting", tonight)[1]).toContain("when you open Clearing after 6:00 PM.");
+});
+
+test("a thing without a name goes by where it was and the day they saw it", () => {
+  expect(pause.noNameAt("curbside")).toBe("Something by the curb");
+  expect(pause.noNameAt(null)).toBe("Something you saw");
+  const seen = (date: string, place: Place | null) => pause.waitingWords.seen(date, place, TODAY);
+  expect(seen("2027-01-04", "curbside")).toBe("Seen yesterday, by the curb.");
+  expect(seen(TODAY, null)).toBe("Seen today.");
+  expect(seen("2027-01-02", "person")).toBe("Offered Saturday, January 2.");
+});
+
+test("a deal is a reason where something tempts them, and none for a thing at home", () => {
+  const offered = (moment: "pause" | "home") =>
+    reframes.beliefOptions(moment).map(({ value }) => value);
+  expect(offered("pause").slice(0, 2)).toEqual(["deal", "repair"]);
+  expect([...offered("pause")].sort()).toEqual([...BELIEFS].sort());
+  expect(offered("home")).toEqual(BELIEFS.filter((b) => b !== "deal"));
 });
 
 test("what stands over the choices says back what they said, and leans no way", () => {
@@ -170,13 +214,6 @@ test("what stands over the choices says back what they said, and leans no way", 
     label: "Your rule",
     own: "Sleep on it",
   });
-});
-
-test("waiting says so where a thing may be gone", () => {
-  const waiting = (mayBeGone: boolean) =>
-    pause.outcomeOptions("quick", mayBeGone).find((o) => o.value === "waiting")?.detail;
-  expect(waiting(true)).toContain("may be gone");
-  expect(waiting(false)).not.toContain("gone");
 });
 
 test("a session ends the same way whatever was kept, and claims only what was set up", () => {

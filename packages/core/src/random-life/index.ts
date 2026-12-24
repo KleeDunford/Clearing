@@ -72,6 +72,8 @@ import {
 } from "../maybe";
 import { applyLess, declineLess, needItLess } from "../needless";
 import {
+  dropMakeRoom,
+  nameWaiting,
   newPauseDraft,
   PAUSE_QUESTIONS,
   pauseBack,
@@ -80,10 +82,12 @@ import {
   pauseNext,
   pauseProgress,
   pauseStep,
+  pauseTalk,
   pauseToChoice,
+  planToMakeRoom,
   resolveWaiting,
   savePause,
-  waitDates,
+  waitingAt,
   waitingList,
   waitLonger,
 } from "../pause";
@@ -105,12 +109,14 @@ import {
   reflectionsByMonth,
   reflectSteps,
   saveReflection,
+  showAgain,
   takeOutLine,
   unfinishedDay,
 } from "../reflect";
 import {
   addMemory,
   addOwnWords,
+  BELIEFS,
   deleteMemory,
   deleteOwnWords,
   listMemories,
@@ -199,6 +205,7 @@ import type { SortDraft, SortPile } from "../sort";
 import { addDays, DAY_MS, HOUR_MS, journalDateFor, MINUTE_MS } from "../time";
 import {
   answerLetGo,
+  letGoPlanOf,
   roomToAskAbout,
   sayWhereItIs,
   todayPlan,
@@ -207,7 +214,6 @@ import {
   withAskedOn,
 } from "../today";
 import type {
-  Belief,
   Change,
   Data,
   DateKey,
@@ -220,9 +226,17 @@ import type {
   WayOut,
 } from "../types";
 
-const BELIEFS: Belief[] = ["emotional", "memory", "control", "responsibility"];
 const FEELINGS: Feeling[] = ["calm", "tired", "lonely", "sad", "overwhelmed", "proud"];
-const PLACES: Place[] = ["shop", "online", "thrift", "curbside", "freeTable", "person", "home"];
+const PLACES: Place[] = [
+  "shop",
+  "online",
+  "post",
+  "thrift",
+  "curbside",
+  "freeTable",
+  "person",
+  "home",
+];
 const ROUTES: Route[] = ["bought", "free", "gift", "found"];
 const WAYS: WayOut[] = ["donate", "giveTo", "recycle", "bin", "sell", "return"];
 /** Things people type: empty, spaces, an accent, an emoji, half an emoji, markup, a word that is a
@@ -257,7 +271,7 @@ export const DAYS: Lesson[] = Array.from({ length: 10 }, (_, i) => ({
   cards: [
     { id: "a", blocks: i === 1 ? [block("why", "profile.why")] : [] },
     { id: "b", blocks: i === 1 ? [block("wish", "profile.values", ["cook", "host"])] : [] },
-    { id: "c", blocks: i === 2 ? [block("mine", "beliefs", BELIEFS)] : [] },
+    { id: "c", blocks: i === 2 ? [block("mine", "beliefs", [...BELIEFS])] : [] },
     { id: "d", blocks: i === 9 ? [block("rule", "ownWords.rule")] : [] },
     { id: "e", blocks: i === 3 ? [block("ways", "profile.acquires", ROUTES)] : [] },
     { id: "f", blocks: i === 1 ? [block("room", "profile.firstRoom", KINDS)] : [] },
@@ -449,7 +463,10 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
       twice(() => takeOutLine(data, any, line, now));
     }
     const past = pastThought(data, date);
-    if (past && chance(0.1)) twice(() => dontShowAgain(data, past, now));
+    if (past && chance(0.1)) {
+      twice(() => dontShowAgain(data, past, now));
+      if (chance(0.3)) twice(() => showAgain(data, past, now));
+    }
   };
   /** The app does this at every start: whatever was left on a day that has closed is saved. */
   const closeDays = () => {
@@ -495,8 +512,6 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
             ),
           },
         };
-      case "verdict":
-        return chance(0.3) ? { ...d, verdict: one(["needed", "notNeeded", "between"]) } : d;
       case "urge":
         return {
           ...d,
@@ -520,10 +535,15 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     const kept = draftOf<PauseDraft>(data, "pause");
     let d =
       kept ?? newPauseDraft(now, `${seed}:${n++}`, { length: one(["quick", "full", "trip"]) });
-    for (let i = 0; i < 30 && pauseStep(d) !== "choice"; i++) {
+    for (let i = 0; i < 40; i++) {
+      if (pauseStep(d) === "choice") {
+        if (d.talk || !chance(0.3)) break;
+        d = chance(0.5) ? pauseInFull(d) : pauseTalk(d);
+      }
       pass();
       d = answer(d);
-      must(pauseProgress(d).at <= pauseProgress(d).of, "no step is past the last one");
+      const { at, of } = pauseProgress(d) ?? { at: 1, of: 1 };
+      must(at <= of, "no step is past the last one");
       if (chance(0.1)) d = pauseBack(d);
       else if (chance(0.05)) d = pauseToChoice(d);
       else if (chance(0.05)) d = pauseInFull(d);
@@ -532,8 +552,9 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
       if (chance(0.03)) return;
     }
     const outcome = one(pauseChoices(d));
-    const { tomorrow, week } = waitDates(journalDateFor(now));
-    d = { ...d, outcome, waitUntil: one([tomorrow, week]) };
+    // They can wander for longer than that. "I've decided" is on every page.
+    d = pauseToChoice(d);
+    d = { ...d, outcome, ...one(waitingAt(data, d.place, now).days) };
     const other = pauseChoices(d).find((o) => o !== outcome)!;
     must(
       same(
@@ -547,15 +568,27 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     must(practiceCount(data) <= count + 1, "one Pause is one record");
     // Back from the last screen, a different answer.
     if (chance(0.1)) twice(() => savePause(data, { ...d, outcome: other, item: text() }, now));
+    const what = text();
+    if (chance(0.3)) twice(() => planToMakeRoom(data, d.id, what, now));
+    if (chance(0.05)) twice(() => dropMakeRoom(data, d.id, now));
   };
   const decideWaiting = () => {
-    const thing = one(waitingList(data, journalDateFor(now)))?.pause;
+    const thing = one(waitingList(data, now))?.pause;
     if (!thing) return;
-    if (chance(0.3)) return twice(() => waitLonger(data, thing.id, addDays(today(), 7), now));
+    const { place, waitUntil, waitFrom = null } = thing;
+    if (chance(0.2)) {
+      const name = { item: text(), place: one(PLACES) };
+      twice(() => nameWaiting(data, thing.id, name, now));
+    }
+    if (chance(0.3)) {
+      const later = one(waitingAt(data, place, now).days);
+      return twice(() => waitLonger(data, thing.id, later, now));
+    }
     const result = one(["left", "took"] as const);
     twice(() => resolveWaiting(data, thing.id, result, now));
     // "Undo" puts the question back.
-    if (chance(0.2)) twice(() => waitLonger(data, thing.id, thing.waitUntil ?? today(), now));
+    const asBefore = { waitUntil: waitUntil ?? today(), waitFrom };
+    if (chance(0.2)) twice(() => waitLonger(data, thing.id, asBefore, now));
   };
 
   const today = () => journalDateFor(now);
@@ -622,6 +655,12 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     if (chance(0.3)) twice(() => markPlace(data, id, true, now));
   };
   const pileLeft = () => {
+    const makesRoom = list(data, "pauses").find((p) => p.letGoPlan && !p.letGoPlan.done);
+    if (makesRoom && chance(0.5)) {
+      const said = one(["left", "tomorrow", "kept"] as const);
+      twice(() => answerLetGo(data, makesRoom.id, said, now));
+      if (chance(0.3)) twice(() => undoLetGo(data, makesRoom.id, makesRoom.letGoPlan ?? null, now));
+    }
     const planned = list(data, "sorts").filter((s) => s.letGoPlan && !s.letGoPlan.done);
     const session = one(planned);
     const said = one(["left", "tomorrow", "kept"] as const);
@@ -951,7 +990,7 @@ export function check(data: Data, now: Ms, joined = false) {
   storiesSoFar(data);
 
   // The selectors agree with each other.
-  const waiting = waitingList(data, today);
+  const waiting = waitingList(data, now);
   const due = dueMaybeBoxes(data, today);
   must(
     openMaybeBoxes(data).length + closedMaybeBoxes(data).length === count("maybeBoxes"),
@@ -977,7 +1016,7 @@ export function check(data: Data, now: Ms, joined = false) {
       must(a.count === waiting.filter((w) => w.due).length, "Today counts the waiting things");
     if (a.kind === "maybe")
       must(a.count === due.length, "Today counts the Maybe boxes that are due");
-    if (a.kind === "letGo") must(!!data.sorts[a.sortId]?.letGoPlan, "Today asks about a real pile");
+    if (a.kind === "letGo") must(!!letGoPlanOf(data, a.sortId), "Today asks about a real pile");
     if (a.kind === "yesterday" || a.kind === "lookBack")
       must(canReflectOn(a.date, now), "Today offers a day that can be written");
   }

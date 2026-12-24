@@ -1,9 +1,9 @@
 import { feelingLabels, pauseStepWords, toOptions } from "@clearing/content/pause";
-import { beliefLabels } from "@clearing/content/reframes";
+import { beliefOptions } from "@clearing/content/reframes";
 import type { Rating10 } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Chips, Group, Groups, HelpLink, Icon, More, RatingTen, T } from "@/components";
+import { Chips, Group, Groups, Icon, More, RatingTen, T } from "@/components";
 import { Enter } from "@/components/motion";
 import { space, type, useTheme } from "@/theme";
 import type { StepProps } from "../flow";
@@ -13,16 +13,13 @@ export function UrgeStep({ draft, set }: StepProps) {
   // Folded away until it is wanted, but never when there is an answer in it.
   const [showFeelings] = useState(draft.feeling !== null);
   const feelings = (
-    <>
-      <Chips
-        single
-        label={words.feelingLabel}
-        options={toOptions(feelingLabels)}
-        value={draft.feeling ? [draft.feeling] : []}
-        onChange={([feeling = null]) => set({ feeling })}
-      />
-      <HelpLink />
-    </>
+    <Chips
+      single
+      label={words.feelingLabel}
+      options={toOptions(feelingLabels)}
+      value={draft.feeling ? [draft.feeling] : []}
+      onChange={([feeling = null]) => set({ feeling })}
+    />
   );
   return (
     <Groups>
@@ -36,7 +33,7 @@ export function UrgeStep({ draft, set }: StepProps) {
       <Group label={words.beliefsLabel}>
         <Chips
           label={words.beliefsLabel}
-          options={toOptions(beliefLabels)}
+          options={beliefOptions("pause")}
           value={draft.beliefs}
           onChange={(beliefs) => set({ beliefs })}
         />

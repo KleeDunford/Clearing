@@ -4,15 +4,15 @@ import type { Data, Id, PauseRecord, WaitingThing } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, Empty, List, Screen, Section, Sections } from "@/components";
-import { useData, useToday } from "@/data";
+import { useData, useNow, useToday } from "@/data";
 import { isAnswered, WaitingRow } from "./waiting-thing";
 
 /** /pause/waiting. The things they gave some time. The ones whose day has come are first. */
 export function WaitingScreen() {
   const router = useRouter();
   const data = useData();
-  const today = useToday();
-  const shown = useShown(data, waitingList(data, today));
+  const [now, today] = [useNow(), useToday()];
+  const shown = useShown(data, waitingList(data, now));
   const [open, setOpen] = useState<Id | null>(() => shown.find((w) => w.due)?.pause.id ?? null);
 
   const rows = (due: boolean) =>
@@ -37,7 +37,7 @@ export function WaitingScreen() {
   if (!ready.length && !later.length)
     return (
       <Screen back>
-        <Empty art="calendar" title={words.empty.title} body={words.empty.body}>
+        <Empty art="priceTag" title={words.empty.title} body={words.empty.body}>
           <Button label={words.empty.start} onPress={() => router.push("/pause")} />
         </Empty>
       </Screen>

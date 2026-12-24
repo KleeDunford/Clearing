@@ -1,10 +1,20 @@
 import { applyChanges, emptyData, put } from "../data";
 import { DAY_MS } from "../time";
-import type { Data, MaybeBox, PauseRecord, Reflection, SortSession } from "../types";
+import type {
+  Belief,
+  Data,
+  MaybeBox,
+  PauseRecord,
+  Place,
+  Reflection,
+  Route,
+  SortSession,
+} from "../types";
 import {
   addMemory,
   addOwnWords,
   addReason,
+  BELIEFS,
   deleteMemory,
   dayThoughts,
   deleteOwnWords,
@@ -13,6 +23,7 @@ import {
   ownEvidence,
   ownReframes,
   ownRules,
+  ownWordsFor,
   rankReframes,
   reframesThatHelped,
   removeReason,
@@ -119,6 +130,25 @@ test("for a thing at home: they can keep it, then both sides in turn, and nothin
   expect(sides({ exclude: ["keep"] })[0]?.leans).not.toBe("keep");
 });
 
+test("another reason is answered first, by a card about it, and keeping comes later", () => {
+  const anyone = { beliefs: [...BELIEFS] };
+  const cards = [
+    card("keep", { ...anyone, leans: "keep", first: true }),
+    card("later", { ...anyone, leans: "keep" }),
+    card("any1", { ...anyone, leans: "letGo" }),
+    card("any2", anyone),
+    card("fix1", { beliefs: ["repair"], leans: "letGo" }),
+    card("fix2", { beliefs: ["repair"] }),
+  ];
+  const order = (...beliefs: Belief[]) =>
+    ids(rankReframes(cards, emptyData(), { moment: "sort", beliefs }));
+  expect(order("repair").slice(0, 2).sort()).toEqual(["fix1", "fix2"]);
+  expect(order("repair")[2]).toBe("keep");
+  expect(order()[0]).toBe("keep");
+  expect(order("memory")[0]).toBe("keep");
+  expect(order("emotional", "repair")[0]).toBe("keep");
+});
+
 test("a rule of theirs comes up where it speaks of the moment", () => {
   const rules = (...texts: string[]) =>
     withData(
@@ -141,6 +171,28 @@ test("a rule of theirs comes up where it speaks of the moment", () => {
     expect(ruleFor(rules(text), "pause")?.text).toBe(text);
   for (const text of [pile, "I open the mail standing next to the recycling."])
     expect(ruleFor(rules(text), "pause")).toBeNull();
+});
+
+test("the rule that fits the place comes before the newest", () => {
+  const texts = [
+    "Nothing comes home the day I first see it.",
+    "I walk past the curb on trash day.",
+    "Nothing from Marketplace after nine.",
+    "Free things get the same questions as bought ones.",
+  ];
+  const data = withData(
+    ...texts.flatMap((text, i) =>
+      addOwnWords(emptyData(), { id: `r${i}`, kind: "rule", text }, NOW + i),
+    ),
+  );
+  const shown = (place: Place, route: Route) =>
+    texts.indexOf(ruleFor(data, "pause", { place, route })!.text);
+  expect(shown("thrift", "bought")).toBe(0);
+  expect(shown("curbside", "found")).toBe(3);
+  expect(shown("post", "bought")).toBe(2);
+  expect(shown("freeTable", "free")).toBe(3);
+  // Nobody has said where they are: one that holds everywhere.
+  expect(texts.indexOf(ruleFor(data, "pause")!.text)).toBe(0);
 });
 
 test("a thought about the day fits the day, and tomorrow opens with another", () => {
@@ -273,6 +325,15 @@ test("own words and memories can be added, changed and taken out", () => {
   expect(ownRules(d).map((w) => w.text)).toEqual(["One in, one out"]);
   expect(ownReframes(d).map((w) => w.id)).toEqual(["x", "w"]);
   expect(ownReframes(d, ["memory"]).map((w) => w.id)).toEqual(["w", "x"]);
+  // One they tied to no reason is for every reason. One they put aside isn't offered.
+  const offered = (data: Data, ...beliefs: Belief[]) => ownWordsFor(data, beliefs).map((w) => w.id);
+  expect([offered(d, "memory"), offered(d, "control"), offered(d)]).toEqual([
+    ["w", "x"],
+    ["x"],
+    ["x"],
+  ]);
+  const aside = applyChanges(d, [put("ownWords", { ...d.ownWords["x"]!, notAgain: true })]);
+  expect(offered(aside, "control")).toEqual([]);
   d = applyChanges(
     d,
     addOwnWords(d, { id: "w", kind: "reframe", text: "She is not the pan" }, NOW + 9),

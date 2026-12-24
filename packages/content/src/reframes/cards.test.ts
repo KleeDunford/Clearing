@@ -1,8 +1,16 @@
-import { emptyData, isForAnyone, rankReframes, sortReframes } from "@clearing/core";
+import {
+  BELIEFS,
+  emptyData,
+  isForAnyone,
+  keepsFirst,
+  newPauseDraft,
+  pauseReframes,
+  rankReframes,
+  sortReframes,
+} from "@clearing/core";
 import type { Belief, Route } from "@clearing/core";
 import { DAY_THOUGHTS, REFRAME_CARDS } from ".";
 
-const BELIEFS: Belief[] = ["emotional", "memory", "control", "responsibility"];
 const ROUTES: Route[] = ["bought", "free", "gift", "found"];
 
 test("every card is its own card, in two or three sentences", () => {
@@ -28,16 +36,46 @@ test("whatever comes in and whatever the pull is about, enough cards answer it",
     }
 });
 
+test("with two reasons for one thing, each is answered before either is answered twice", () => {
+  const twoReasons: Belief[][] = [
+    ["deal", "repair"],
+    ["repair", "memory"],
+    ["deal", "responsibility"],
+  ];
+  for (const beliefs of twoReasons) {
+    const draft = { ...newPauseDraft(0, "saw", { place: "post" }), beliefs };
+    const top = pauseReframes(REFRAME_CARDS, emptyData(), draft).slice(0, 2);
+    const own = (b: Belief) => top.some((c) => !isForAnyone(c) && c.beliefs.includes(b));
+    expect([beliefs, beliefs.map(own)]).toEqual([beliefs, [true, true]]);
+  }
+});
+
 const atHome = (beliefs: Belief[]) =>
   rankReframes(REFRAME_CARDS, emptyData(), { moment: "sort", beliefs });
 
-test("stuck on a thing at home: they can keep it, and then both sides in turn", () => {
-  for (const beliefs of [[], ...BELIEFS.map((b) => [b])]) {
-    const [first, ...rest] = atHome(beliefs);
-    expect(first?.id).toBe("you-can-keep-it");
-    const leans = rest.slice(0, 4).map((c) => c.leans === "keep");
-    expect([beliefs, leans]).toEqual([beliefs, [false, true, false, true]]);
+const AT_HOME = BELIEFS.filter((b) => b !== "deal");
+
+test("stuck on a thing at home: a memory can stay, and any other reason is answered first", () => {
+  for (const belief of AT_HOME) {
+    const [first, second, ...rest] = atHome([belief]);
+    if (keepsFirst([belief])) {
+      expect(first?.id).toBe("you-can-keep-it");
+      expect([belief, second?.leans === "keep"]).toEqual([belief, false]);
+      expect([belief, rest[0]?.leans]).toEqual([belief, "keep"]);
+    } else {
+      // Two that speak of the reason they gave, and then the one that says they can keep it.
+      expect([belief, [first!, second!].map(isForAnyone)]).toEqual([belief, [false, false]]);
+      expect([first, second].map((c) => c?.leans)).not.toContain("keep");
+      expect([belief, rest[0]?.id]).toEqual([belief, "you-can-keep-it"]);
+    }
   }
+});
+
+test("something to repair is asked about when, with what, and how many are waiting", () => {
+  const ids = atHome(["repair"]).map((c) => c.id);
+  expect(ids.length).toBeGreaterThanOrEqual(8);
+  for (const id of ["when-would-you-fix-it", "do-you-have-the-part", "how-many-are-waiting"])
+    expect(ids.slice(0, 7)).toContain(id);
 });
 
 test("a thing that holds a memory is never set against a table, a stack or a shelf in a store", () => {
@@ -90,7 +128,7 @@ test("an answer in the Pause brings up the card written for it", () => {
 
 test("stuck while sorting gifts or keepsakes, the first cards are about those", () => {
   const after = (category: "gifts" | "keepsakes" | "papers" | "clothes") =>
-    sortReframes(REFRAME_CARDS, emptyData(), { category, beliefs: [] }).slice(1);
+    sortReframes(REFRAME_CARDS, emptyData(), { category, beliefs: [] }).filter((c) => !c.first);
   expect(after("gifts")[0]?.routes).toEqual(["gift"]);
   expect(after("keepsakes")[0]?.beliefs).toContain("memory");
   const ids = (category: "papers" | "clothes") => after(category).map((c) => c.id);
