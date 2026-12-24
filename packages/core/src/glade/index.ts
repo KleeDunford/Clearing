@@ -476,7 +476,11 @@ export function markVisitSeen(data: Data, ids: readonly string[], now: Ms): Chan
  * The part of their story somebody is at on a visit, for how they look: the one they tell, or for
  * company the last one told. After the end it is one past the last, so 8 for a story of eight.
  */
-export function partOf({ visitorId, chapter, line }: Pick<Visit, "visitorId" | "chapter" | "line">) {
+export function partOf({
+  visitorId,
+  chapter,
+  line,
+}: Pick<Visit, "visitorId" | "chapter" | "line">) {
   const over = chapter >= (VISITORS[visitorId as VisitorName]?.chapters ?? 0);
   return line === undefined || over ? chapter : Math.max(0, chapter - 1);
 }

@@ -205,7 +205,9 @@ describe("the spring and the visitors", () => {
     const [last] = here(d, 39);
     d = apply(d, read(39));
     expect(chaptersHeard(d, last!.visitorId)).toBe(1);
-    expect(storiesSoFar(d)).toEqual([{ visitorId: last!.visitorId, heard: 1, over: false }]);
+    expect(storiesSoFar(d)).toEqual([
+      { visitorId: last!.visitorId, part: 0, heard: 1, over: false },
+    ]);
   });
 
   test("some visitors come once their part of the clearing is open", () => {
