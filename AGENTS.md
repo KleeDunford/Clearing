@@ -45,7 +45,6 @@ Use the Node version in `.nvmrc`, then `corepack enable && pnpm install --frozen
 
 Seen on 2026-12-23 and not fixed. Take the line out when you fix it.
 
-- Text fields leave the browser's own suggestions on (`components/field.tsx`), so a shared computer might offer earlier words again. Nobody has seen it happen.
 - `pnpm audit --prod` lists 15 results, in build tools or behind `react-native-svg`. None looked reachable from the web app. The phone builds weren't checked. Expo's own command still calls `cdp.expo.dev` during a build, even with telemetry off. The app never does.
 
 ## Kody decides
