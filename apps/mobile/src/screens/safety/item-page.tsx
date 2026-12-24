@@ -17,6 +17,7 @@ import { useData } from "@/data";
 import { Actions } from "../help/actions";
 import { canCall } from "../help/device";
 import { CheckList, CheckRow } from "../rooms/check-row";
+import { useLeave } from "../rooms/leave";
 import { CarefulWith } from "./careful-with";
 import { Opens } from "./opens";
 import { AskCard, FixedCard, save, StepCard } from "./step-card";
@@ -30,8 +31,8 @@ const words = safetyWords.item;
 export function SafetyItemPage({ item }: { item: SafetyItem }) {
   const router = useRouter();
   const data = useData();
-  /** Every step is done and it still isn't right: who can help comes first then. */
-  const [stuck, setStuck] = useState(false);
+  /** Every step is done and it still isn't right, or they looked and aren't sure: who can help. */
+  const [stuck, setStuck] = useState<"problem" | "unsure" | null>(null);
   const heading = useRef<TextInstance>(null);
   const {
     name,
@@ -45,23 +46,25 @@ export function SafetyItemPage({ item }: { item: SafetyItem }) {
   const { state } = safetySteps(data).find((s) => s.item === item)!;
   const answer = safetyOf(data).answers[item];
   const open = state === "problem" || state === "unsure" || state === "unanswered";
-  const callNow = stuck && state === "problem";
+  const callNow = !!stuck && stuck === state;
+  const leave = useLeave("/safety");
   const left = safetyStepsLeft(data, item, fixes);
 
   // What is on the card is another question now, and its buttons have moved.
-  useChanged(state);
+  useChanged(`${state} ${callNow}`);
 
   return (
     <Screen back backTo="/safety" title={name} lede={why}>
       <Sections>
         {state === "problem" ? (
-          <StepCard item={item} heading={heading} onNotQuite={() => setStuck(true)} />
+          <StepCard item={item} heading={heading} onNotQuite={() => setStuck("problem")} />
         ) : state === "fixed" ? (
           <FixedCard item={item} heading={heading} />
-        ) : open ? (
-          <AskCard item={item} heading={heading} />
+        ) : open && !callNow ? (
+          <AskCard item={item} heading={heading} onUnsure={() => setStuck("unsure")} />
         ) : null}
         {callNow ? <WhoCanHelp title={safetyWords.did.stays} /> : null}
+        {callNow && state === "unsure" ? <Button label={words.back} onPress={leave} /> : null}
         {state === "problem" && careful ? <T tone="inkSoft">{careful}</T> : null}
 
         <Lines>

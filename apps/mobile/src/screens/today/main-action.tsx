@@ -1,7 +1,7 @@
 import type { SoFar, TodayAction } from "@clearing/core";
 import { today as words } from "@clearing/content/today";
 import { StyleSheet, View } from "react-native";
-import { Button, Card, Icon, T } from "@/components";
+import { Button, Card, Icon, T, Written } from "@/components";
 import { Spot } from "@/components/art";
 import { Enter, Settle } from "@/components/motion";
 import { useData } from "@/data";
@@ -55,8 +55,14 @@ export function MainAction({
   const soFar = action.kind === "lookBack" ? action.soFar : undefined;
   // A safety step can be long, so it has the whole width.
   const below = action.kind === "safety";
-  const whole = fits({ label, title, detail, quiet: asked, below });
-  const about = whole && detail ? <T tone="inkSoft">{detail}</T> : null;
+  const whole = fits({ label, title, detail, quiet: asked || action.kind === "visit", below });
+  const visit = action.kind === "visit";
+  const about = !detail ? null : visit ? (
+    // What they wrote about the day is there on any phone. All of it is on the letter's page.
+    <Written numberOfLines={whole ? 6 : 2}>{detail}</Written>
+  ) : whole ? (
+    <T tone="inkSoft">{detail}</T>
+  ) : null;
   return (
     <Enter key={"id" in action ? action.id : action.kind}>
       <Card style={styles.card}>
@@ -86,6 +92,14 @@ export function MainAction({
         ) : (
           <Button label={button} onPress={() => action.route && onOpen(action.route)} />
         )}
+        {visit ? (
+          <Button
+            kind="quiet"
+            label={words.safety.letter}
+            onPress={() => onOpen("/safety/letter")}
+            style={styles.quiet}
+          />
+        ) : null}
         {/* In the corner to the eye. Read last, after what it would put away. */}
         {away ? (
           <PutAway label={away.label} onPress={() => onAnswer(away)} style={styles.corner} />
@@ -133,6 +147,8 @@ const styles = StyleSheet.create({
   under: { marginTop: 26 },
   did: { gap: space.s },
   tick: { flexDirection: "row", alignItems: "flex-start", gap: space.s },
+  // It brings air of its own.
+  quiet: { marginVertical: -space.s },
   corner: { position: "absolute", top: 4, right: 4 },
   rest: { alignItems: "center", gap: space.m, paddingVertical: space.s },
 });

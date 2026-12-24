@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Card, Notice, say, Screen, T, TickList } from "@/components";
+import { SAFETY_PLACES, safetyOf } from "@clearing/core";
 import { useData, useToday } from "@/data";
 import { canPrint, printText } from "@/services/print";
 import { canShare, copyText, shareText } from "@/services/share";
@@ -25,12 +26,19 @@ export function SendListScreen() {
   const list = listToSend(data, today, working);
   const text = asText(list);
   const menu = canShare();
+  const { answers } = safetyOf(data);
+  const unasked = SAFETY_PLACES.filter((item) => !answers[item]).length;
+  const answer = <Button label={words.answer} onPress={() => router.push("/safety?ask=rest")} />;
 
   if (!whole.parts.length)
     return (
       <Screen title={sendTitle()} back backTo="/safety">
         <T>{words.empty}</T>
-        <Button label={words.open} onPress={() => router.dismissTo("/safety")} />
+        {unasked ? (
+          answer
+        ) : (
+          <Button label={words.open} onPress={() => router.dismissTo("/safety")} />
+        )}
       </Screen>
     );
 
@@ -43,6 +51,8 @@ export function SendListScreen() {
     const result = await shareText(text);
     setOutcome(result === "copied" || result === "failed" ? result : null);
   };
+  // Half a list is not one to hold out to a landlord. They can still send it as it is.
+  const empty = unasked > SAFETY_PLACES.length / 2;
   const isWorking = whole.parts.some((part) => part.title === words.working);
   const isRight = whole.parts.some((part) => part.title === words.right);
 
@@ -77,12 +87,21 @@ export function SendListScreen() {
       <T as="small" tone="inkSoft">
         {words.unasked}
       </T>
+      {empty ? <T>{words.mostlyEmpty}</T> : null}
       <View style={styles.buttons}>
-        {menu ? <Button icon="send" label={words.share} onPress={share} /> : null}
+        {empty ? answer : null}
+        {menu ? (
+          <Button
+            icon="send"
+            kind={empty ? "secondary" : "primary"}
+            label={words.share}
+            onPress={share}
+          />
+        ) : null}
         {canPrint() ? (
           <Button
             icon="printer"
-            kind={menu ? "secondary" : "primary"}
+            kind={menu || empty ? "secondary" : "primary"}
             label={words.print}
             onPress={() => setOutcome(printText(text) ? null : "failed")}
           />

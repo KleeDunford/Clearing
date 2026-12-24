@@ -28,6 +28,7 @@ import {
   undoMaybeNotToday,
   undoOffer,
   undoPutAway,
+  undoSafetyNotQuite,
   unrateOnToday,
   unsayWhereItIs,
   waitLonger,
@@ -300,7 +301,6 @@ function answersTo(action: Asked, data: Data): Choices {
         };
       // Its question, and what a letter says, are on their own pages.
       if (state === "unsure" || item === "housing") return { answers: [], quiet: [] };
-      const { again = {} } = safetyOf(data);
       return {
         answers: [
           {
@@ -313,7 +313,7 @@ function answersTo(action: Asked, data: Data): Choices {
             label: words.safety.notQuite,
             said: words.safety.said.notQuite,
             rule: (d, at) => safetyNotQuite(d, item, at),
-            undo: (d, at) => [patchMain(d, "safety", { again }, at)],
+            undo: (d, at) => undoSafetyNotQuite(d, data, at),
           },
         ],
         quiet: [],
@@ -344,8 +344,8 @@ function answersTo(action: Asked, data: Data): Choices {
 }
 
 /**
- * What puts away something the app offers by itself: the X, or "Not today" inside a safety step. A
- * promise has none, and neither has a question with a "no" among its answers: they are answered.
+ * What puts away something the app offers by itself, or asks by itself: the X, or "Not today" inside
+ * a safety step. A promise has none: it is answered.
  */
 export function awayFor(action: TodayAction, data: Data): Answer | null {
   const title = wordsFor(action, data).title;
@@ -359,6 +359,7 @@ export function awayFor(action: TodayAction, data: Data): Answer | null {
   switch (action.kind) {
     case "questions":
     case "checkIn":
+    case "offer":
       return answer(said.questions);
     case "safety":
     case "backup":

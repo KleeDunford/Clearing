@@ -9,6 +9,7 @@ import {
   openLetter,
   safetyStepNow,
   safetyStepsLeft,
+  toldAnotherDay,
   undoLetterStep,
   undoSafetyStep,
 } from "@clearing/core";
@@ -58,7 +59,7 @@ function letterNow(data: Data): StepNow | null {
   const letter = openLetter(data);
   const step = letterStepNow(data, journalDateFor(now()));
   if (!letter || !step) return null;
-  const words = letterWords.steps(letter);
+  const words = letterWords.steps(letter, toldAnotherDay(letter));
   const { do: what, how, button, link } = words[step.step];
   const did = letterStepsDone(letter);
   const after = letterSteps(letter).find((s) => s !== step.step && !did.includes(s));

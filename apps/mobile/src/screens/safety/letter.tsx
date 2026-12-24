@@ -2,6 +2,7 @@ import { letterHelp } from "@clearing/content/help";
 import { letterWords as words, safetyWords } from "@clearing/content/safety";
 import {
   doLetterStep,
+  isBetween,
   journalDateFor,
   lastLetter,
   letterDay,
@@ -9,12 +10,15 @@ import {
   letterStepsDone,
   letterToAskAbout,
   openLetter,
+  roomForLetter,
+  safetyOpen,
   saveLetter,
   sayHowItWent,
   settleLetter,
+  toldAnotherDay,
   undoLetterStep,
 } from "@clearing/core";
-import type { Letter, LetterWent } from "@clearing/core";
+import type { Data, Letter, LetterWent } from "@clearing/core";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useRef, useState } from "react";
@@ -28,11 +32,11 @@ import {
   Field,
   Line,
   Lines,
-  moveFocus,
   Screen,
   Sections,
   Sheet,
   T,
+  Written,
 } from "@/components";
 import { Spot } from "@/components/art";
 import { useChanged } from "@/components/steady";
@@ -55,12 +59,16 @@ const PAGE = "/safety/letter";
 /**
  * /safety/letter: "I have a letter, or an inspection". It asks who it is from and whether there is a
  * day in it, and then it is that letter's page: what to do first, one step at a time. ?edit=1 is the
- * two questions again, and ?edit=day the same with the calendar open.
+ * two questions again, and ?edit=day the same with the calendar open. ?edit=new is that too, straight
+ * from Today, so the letter's page takes its place.
  */
 export function LetterScreen() {
   const { edit } = useLocalSearchParams<{ edit?: string }>();
+  const router = useRouter();
   const leave = useLeave(PAGE);
-  const letter = openLetter(useData());
+  const data = useData();
+  const letter = openLetter(data);
+  const moved = useMovedBoxes(data);
   /** Just now, on this page: what they said about the day, or that it is settled. */
   const [ended, setEnded] = useState(false);
   const change = edit && letter;
@@ -68,67 +76,103 @@ export function LetterScreen() {
   if (ended && !letter) return <Settled onAnother={() => setEnded(false)} />;
   if (!letter || change)
     return (
-      <LetterForm letter={letter} addDay={edit === "day"} onSaved={change ? leave : undefined} />
+      <LetterForm
+        letter={letter}
+        addDay={edit === "day" || edit === "new"}
+        onSaved={!change ? undefined : edit === "new" ? () => router.replace(PAGE as Href) : leave}
+      />
     );
-  return <LetterPage letter={letter} onSettled={() => setEnded(true)} />;
+  return (
+    <LetterPage
+      // With another day it is another page: it starts at the top, where that day is.
+      key={`${letter.from} ${letter.day}`}
+      letter={letter}
+      moved={moved}
+      onSettled={() => setEnded(true)}
+    />
+  );
 }
 
-function LetterPage({ letter, onSettled }: { letter: Letter; onSettled: () => void }) {
+/** The Maybe boxes that have just gone along with a new day, in a line. Null when none did. */
+function useMovedBoxes(data: Data): string | null {
+  const [{ before, line }, setSeen] = useState({ before: data, line: null as string | null });
+  if (before !== data) {
+    const [old, day] = [letterDay(before), letterDay(data)];
+    const moved = Object.values(data.maybeBoxes).filter(({ id, revisitOn }) => {
+      const was = before.maybeBoxes[id]?.revisitOn;
+      return old && day && old !== day && was && was !== revisitOn;
+    });
+    const names = moved.map((box) => box.label);
+    const said = moved[0] && words.movedBoxes(names, moved[0].revisitOn);
+    setSeen({ before: data, line: said ?? (old === day ? line : null) });
+  }
+  return line;
+}
+
+function LetterPage({
+  letter,
+  moved,
+  onSettled,
+}: {
+  letter: Letter;
+  moved: string | null;
+  onSettled: () => void;
+}) {
   const router = useRouter();
   const data = useData();
   const today = useToday();
   const heading = useRef<TextInstance>(null);
   /** The sheet for what it names. From its step, saving it is doing the step. */
   const [naming, setNaming] = useState<{ step?: StepNow } | null>(null);
-  const { from, about, went } = letter;
+  const { from, about } = letter;
   const day = letterDay(data);
   const asked = letterToAskAbout(data, today);
   const edit = (what: "1" | "day") => () => router.push(`${PAGE}?edit=${what}` as Href);
-  const last = went?.at(-1)?.how;
+  const between = isBetween(letter);
+  const onTheDay = day === today;
   const settle = () => {
     save(settleLetter);
     onSettled();
   };
   const steps = letterSteps(letter);
   const did = letterStepsDone(letter);
+  const stepWords = words.steps(letter, toldAnotherDay(letter));
 
   return (
     <Screen
       back
       backTo="/safety"
       title={day && !asked ? words.day(from, day, today) : words.name}
-      lede={asked ? undefined : words.first}
+      lede={asked || between || onTheDay ? undefined : words.first}
     >
       <Sections>
+        {moved ? <T>{moved}</T> : null}
         {asked ? (
-          <HowItWent letter={asked} heading={heading} onPassed={onSettled} />
+          <HowItWent letter={asked} onPassed={onSettled} />
+        ) : between ? (
+          <Between letter={letter} onNewDay={edit("day")} onSettle={settle} />
+        ) : onTheDay ? (
+          <Card>
+            {about ? <Written>{about}</Written> : null}
+            <Button label={words.show} onPress={() => router.push("/safety/send" as Href)} />
+          </Card>
         ) : (
-          <>
-            {!day && last && last !== "passed" ? <T>{words.went.said[last]}</T> : null}
-            <StepCard
-              item="housing"
-              heading={heading}
-              helper={(step) =>
-                // Some steps are theirs alone: a call to the number on the letter.
-                step.button || step.letter === "legal" ? (
-                  <Helper
-                    step={step}
-                    letter={letter}
-                    onEdit={edit("1")}
-                    onName={() => setNaming({ step })}
-                  />
-                ) : null
-              }
-              after={
-                <>
-                  <T ref={heading} as="heading">
-                    {words.step.done}
-                  </T>
-                  <Button label={words.list} onPress={() => router.push("/safety")} />
-                </>
-              }
-            />
-          </>
+          <StepCard
+            item="housing"
+            heading={heading}
+            helper={(step) =>
+              // Some steps are theirs alone: a call to the number on the letter.
+              step.button || step.letter === "legal" ? (
+                <Helper
+                  step={step}
+                  letter={letter}
+                  onEdit={edit("1")}
+                  onName={() => setNaming({ step })}
+                />
+              ) : null
+            }
+            after={<AllDone heading={heading} />}
+          />
         )}
 
         <Lines>
@@ -137,13 +181,13 @@ function LetterPage({ letter, onSettled }: { letter: Letter; onSettled: () => vo
               <T key={line}>{line}</T>
             ))}
           </Opens>
-          <Opens title={words.who}>
+          <Opens title={words.who} startOpen={between && letter.went?.at(-1)?.how === "else"}>
             <View style={styles.people}>
               <Resource resource={letterHelp.legal} />
               <Resource resource={letterHelp.counselor} />
             </View>
           </Opens>
-          {asked ? null : (
+          {asked || between || onTheDay ? null : (
             <Opens title={words.step.all(steps.length)}>
               <CheckList label={words.step.all(steps.length)}>
                 {steps.map((step, i) => {
@@ -153,7 +197,7 @@ function LetterPage({ letter, onSettled }: { letter: Letter; onSettled: () => vo
                     <CheckRow
                       key={step}
                       on={on}
-                      label={words.steps(letter)[step].do}
+                      label={stepWords[step].do}
                       last={i === steps.length - 1}
                       onChange={() => save((d, at) => rule(d, step, at))}
                     />
@@ -165,17 +209,15 @@ function LetterPage({ letter, onSettled }: { letter: Letter; onSettled: () => vo
           {about || did.includes("names") ? (
             <Line
               title={words.about.title}
-              own={about || undefined}
+              own={(!onTheDay && about) || undefined}
               onPress={() => setNaming({})}
             />
           ) : null}
           <Line title={safetyWords.title} onPress={() => router.push("/safety")} />
-          {day || asked ? null : (
-            <Line title={last ? words.newDay : words.addDay} onPress={edit("day")} />
-          )}
+          {day || between ? null : <Line title={words.addDay} onPress={edit("day")} />}
           <Line title={words.change} onPress={edit("1")} />
         </Lines>
-        <Button kind="quiet" label={words.settle} onPress={settle} />
+        {between ? null : <Button kind="quiet" label={words.settle} onPress={settle} />}
       </Sections>
       <Naming
         letter={letter}
@@ -210,28 +252,74 @@ function Helper({
   return <Button label={button!} onPress={link ? () => router.push(link as Href) : here} />;
 }
 
-/** The day after: one question, and it can be skipped. */
-function HowItWent({
-  letter: { from, day },
-  heading,
-  onPassed,
+/**
+ * Every step is done, and there is still time: what is open on the safety list, and with nothing
+ * there either, a room. A landlord looks at those too.
+ */
+function AllDone({ heading }: { heading: RefObject<TextInstance | null> }) {
+  const router = useRouter();
+  const data = useData();
+  const today = useToday();
+  const next = safetyOpen(data, today).length ? null : roomForLetter(data, today);
+  const { room, step } = next ?? {};
+  const { rooms } = words;
+  return (
+    <>
+      <T ref={heading} as="heading">
+        {words.step.done}
+      </T>
+      {next ? (
+        <>
+          <T>{room && step ? rooms.next(room.name, step.text) : rooms.start(room?.name ?? "")}</T>
+          <Button
+            label={room ? rooms.open : rooms.openAll}
+            onPress={() => router.push(room ? `/room/${room.id}` : "/rooms")}
+          />
+        </>
+      ) : (
+        <Button label={words.list} onPress={() => router.push("/safety")} />
+      )}
+    </>
+  );
+}
+
+/** Its day is over, and there is no new one yet. Nothing about that day is left to do. */
+function Between({
+  letter: { from, went },
+  onNewDay,
+  onSettle,
 }: {
   letter: Letter;
-  heading: RefObject<TextInstance | null>;
-  onPassed: () => void;
+  onNewDay: () => void;
+  onSettle: () => void;
 }) {
+  const last = went?.at(-1);
+  if (!last) return null;
+  const { how, day } = last;
+  const back = how === "back";
+  return (
+    <Card>
+      <T as="heading">{back ? words.went.back(from) : words.went.was(from, day)}</T>
+      {how && how !== "passed" ? <T>{words.went.said[how]}</T> : null}
+      <View style={styles.buttons}>
+        <Button kind={back ? "primary" : "secondary"} label={words.newDay} onPress={onNewDay} />
+        <Button kind={back ? "quiet" : "secondary"} label={words.settle} onPress={onSettle} />
+      </View>
+    </Card>
+  );
+}
+
+/** The day after: one question, and it can be skipped. */
+function HowItWent({ letter: { from, day }, onPassed }: { letter: Letter; onPassed: () => void }) {
   const [how, setHow] = useState<LetterWent | null>(null);
   const title = words.went.title(from, day!);
   const say = (went: LetterWent | null) => {
     save((d, at) => sayHowItWent(d, went, at));
     if (went === "passed") onPassed();
-    else moveFocus(heading);
   };
   return (
     <Card>
-      <T ref={heading} as="heading">
-        {title}
-      </T>
+      <T as="heading">{title}</T>
       <ChoiceList label={title} options={words.went.options(from)} value={how} onChange={setHow} />
       <View style={styles.buttons}>
         <Button
