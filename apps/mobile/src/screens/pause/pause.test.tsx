@@ -176,7 +176,11 @@ it("keeps their place when the screen goes away, through a quick one in between"
 
   mockNow += 60_000;
   const quick = await render(<PauseScreen />);
-  await answerSpot();
+  // It is there by its name, so the button that starts another one doesn't say "Continue".
+  screen.getByText("“a blue lamp”");
+  expect(screen.queryByRole("button", { name: kitWords.next })).toBeNull();
+  await press(words.spot.choices.no.label);
+  await press(words.start.startAnother);
   await choose("left");
   await quick.unmount();
   expect(kept()).toBe("a blue lamp");

@@ -112,9 +112,12 @@ export const pauseWords = {
   start: {
     title: "Something is tempting me",
     lede: "Take a minute before it comes home. You can still get it.",
-    /** Over the two longer ways, and one left half-way. The question itself is `spot`. */
+    /** Over the two longer ways. The question itself is `spot`. */
     moreTitle: "If you have more time",
+    /** One of those left half-way: it comes first. Then the question is about something new. */
     carryOn: "Continue the one you started",
+    another: "Something else: where would it live?",
+    startAnother: "Start a new one",
   },
   resume: { ...flowWords.resume, title: "You started one before" },
 
