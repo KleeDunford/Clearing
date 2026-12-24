@@ -13,6 +13,7 @@ import type {
   WayOut,
 } from "@clearing/core";
 import { learnWords } from "../learn";
+import { seenAt, waitingWords } from "../pause";
 import { placeName, startedWords } from "../sort";
 
 type Lines = [string, ...string[]];
@@ -183,8 +184,13 @@ export const today = {
               ? "Some things you were waiting on"
               : action.item
                 ? `Still thinking about it: ${action.item}`
-                : "Something you were waiting on",
-          detail: "You gave yourself time. Now you can decide, or wait longer.",
+                : action.place
+                  ? `Still thinking about it: something ${seenAt[action.place]}`
+                  : "Something you were waiting on",
+          // What stopped them that day is worth more than anything the app could say.
+          detail: action.noSpot
+            ? waitingWords.noSpot
+            : "You gave yourself time. Now you can decide, or wait longer.",
           button: action.count > 1 ? "Look at them" : "Decide",
         };
       case "maybe":
@@ -202,6 +208,12 @@ export const today = {
           button: action.count > 1 ? "See the boxes" : "Open the question",
         };
       case "letGo":
+        if (!action.way)
+          return {
+            title: action.item ? `Has “${action.item}” left?` : "Has it left?",
+            detail: "It was going to make room for something you took home.",
+            button: today.letGo.left,
+          };
         return {
           title: "Has your let-go pile left?",
           detail: `${action.item ? `Things from “${action.item}”. ` : ""}${wayOut[action.way]}`,

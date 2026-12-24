@@ -233,7 +233,10 @@ test("over the choices: their rule, their answer, their hope, what a Pause showe
   // All their answers are on the page then, so none of them is said twice.
   expect(at(data, { ...no, length: "full" })).toEqual(["rule", "spot"]);
   const told = { whereLive: "no", useSoon: "no" } as const;
-  expect(at(data, { length: "full", answers: told })).toEqual(["rule", "hope"]);
+  expect(at(data, { length: "full", answers: told })).toEqual(["rule"]);
+  // An emptied home has a spot for everything. What it stands in for comes first there.
+  const back = { answers: { whereLive: "yes", replacesLost: "yes" } } as const;
+  expect(at(data, back)).toEqual(["rule", "lost"]);
   expect(at(data, needed)).toEqual([]);
   expect(at(data, { ...no, length: "trip" })).toEqual([]);
 });

@@ -85,7 +85,7 @@ export function rankReframes(
     let n = 3 * draw(card.id, shuffle);
     if (card.beliefs.some((b) => beliefs.includes(b))) n += isForAnyone(card) ? 6 : 9;
     // Nobody has said what it is about, so a card for anyone is the safest.
-    if (!beliefs.length && isForAnyone(card)) n += 2;
+    if (!beliefs.length && isForAnyone(card)) n += 4;
     if (usual && card.beliefs.includes(usual)) n += 3;
     // A card about the one at home makes no sense to someone who said they don't have one.
     if (card.fits && reasons.length) n += answered(card) ? 8 : -5;

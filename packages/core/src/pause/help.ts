@@ -16,6 +16,8 @@ export type PauseHelp =
   | { kind: "rule"; id: Id; text: string }
   /** What they answered about its place. `spot` is empty when they didn't name one. */
   | { kind: "spot"; answer: PauseAnswer; spot: string }
+  /** They said it is to replace something they lost. */
+  | { kind: "lost" }
   /** What the room is for that it would stand in. */
   | { kind: "purpose"; roomId: Id; room: string; text: string }
   /** What they would like to be able to do at home. */
@@ -24,14 +26,15 @@ export type PauseHelp =
   | { kind: "before"; evidence: Evidence };
 
 const MOST = 2;
+/** With the longer way all their answers stand there as well. */
+const MOST_WITH_ANSWERS = 1;
 
 export function pauseHelp(data: Data, draft: PauseDraft, today: DateKey): PauseHelp[] {
   // A trip is over by then, and a needed thing needs no talking out of.
   if (draft.length === "trip" || sureOfIt(draft)) return [];
   const { place } = draft;
   const rule = ruleFor(data, "pause", place && { place, route: routeOf(draft) });
-  // With the longer way all their answers are on the page already.
-  const answer = pauseVerdict(draft) ? undefined : answersOf(draft).whereLive;
+  const { whereLive: answer, replacesLost } = pauseVerdict(draft) ? {} : answersOf(draft);
   const purpose = purposeWhere(data, draft.homeSpot);
   const hope = profileOf(data).why.trim();
   const before = ownEvidence(data, today, "pause").find(
@@ -39,11 +42,12 @@ export function pauseHelp(data: Data, draft: PauseDraft, today: DateKey): PauseH
   );
   const all: (PauseHelp | false | null | undefined)[] = [
     rule && { kind: "rule", id: rule.id, text: rule.text },
+    replacesLost === "yes" && { kind: "lost" },
     answer && { kind: "spot", answer, spot: draft.homeSpot.trim() },
     purpose ?? (hope !== "" && { kind: "hope", text: hope }),
     before && { kind: "before", evidence: before },
   ];
-  return all.filter((h) => !!h).slice(0, MOST);
+  return all.filter((h) => !!h).slice(0, pauseVerdict(draft) ? MOST_WITH_ANSWERS : MOST);
 }
 
 /** What they want the room for that they named: "kitchen shelf, left side" is in the kitchen. */
