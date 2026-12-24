@@ -113,6 +113,7 @@ export const reflect = {
   day: {
     title: (when: When) =>
       when === "today" ? "How was the day overall?" : "How was yesterday overall?",
+    body: "This is about the day, not about you.",
     /** After the one tap, over the title. */
     saved: "Your day is saved",
     quietBody: "This is extra. You can stop whenever you like.",

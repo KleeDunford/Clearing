@@ -1,22 +1,12 @@
 import { applyChanges, emptyData, put } from "../data";
 import { DAY_MS } from "../time";
-import type {
-  Belief,
-  Data,
-  MaybeBox,
-  PauseRecord,
-  Place,
-  Reflection,
-  Route,
-  SortSession,
-} from "../types";
+import type { Belief, Data, MaybeBox, PauseRecord, Place, Route, SortSession } from "../types";
 import {
   addMemory,
   addOwnWords,
   addReason,
   BELIEFS,
   deleteMemory,
-  dayThoughts,
   deleteOwnWords,
   markHelped,
   NO_REASONS,
@@ -30,7 +20,7 @@ import {
   ruleFor,
   usualBelief,
 } from ".";
-import type { DayThought, ReframeCard } from ".";
+import type { ReframeCard } from ".";
 
 const NOW = new Date("2027-01-05T15:00:00").getTime();
 const TODAY = "2027-01-05";
@@ -193,27 +183,6 @@ test("the rule that fits the place comes before the newest", () => {
   expect(shown("freeTable", "free")).toBe(3);
   // Nobody has said where they are: one that holds everywhere.
   expect(texts.indexOf(ruleFor(data, "pause")!.text)).toBe(0);
-});
-
-test("a thought about the day fits the day, and tomorrow opens with another", () => {
-  const thought = (id: string, day: DayThought["day"]): DayThought => ({
-    id,
-    title: id,
-    body: "",
-    day,
-  });
-  const all = [
-    ...["h1", "h2", "h3", "h4", "h5"].map((id) => thought(id, "hard")),
-    ...["c1", "c2"].map((id) => thought(id, "cameIn")),
-    ...["n1", "n2"].map((id) => thought(id, null)),
-  ];
-  const looked = (id: string, dayRating: 1 | 4) =>
-    put("reflections", { id, dayRating, cameIn: [], feelings: [] } as unknown as Reflection);
-  const data = withData(looked(TODAY, 1), looked("2027-01-06", 1));
-  const [today, tomorrow] = [TODAY, "2027-01-06"].map((d) => dayThoughts(all, data, d));
-  expect(today!.map((t) => t.day)).toEqual([...Array<string>(5).fill("hard"), null, null]);
-  expect(today!.slice(0, 2)).not.toContain(tomorrow![0]);
-  expect(dayThoughts(all, emptyData(), TODAY).map((t) => t.day)).toEqual([null, null]);
 });
 
 test("a card written for one answer waits for that answer", () => {

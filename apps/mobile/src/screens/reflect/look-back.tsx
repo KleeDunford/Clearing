@@ -123,8 +123,8 @@ function headOf(
     case "wentOut":
       return { title: reflect.wentOut.title(when) };
     case "day": {
-      const { title, saved, quietBody } = reflect.day;
-      return { title: title(when), ...(quiet && { over: saved, help: quietBody }) };
+      const { title, body, saved, quietBody } = reflect.day;
+      return { title: title(when), ...(quiet ? { over: saved, help: quietBody } : { help: body }) };
     }
     case "felt":
       return { title: reflect.felt.title(when), help: reflect.felt.body };

@@ -3,7 +3,6 @@ import type { Belief, Evidence, Side } from "@clearing/core";
 import type { Labels } from "../pause";
 
 export { REFRAME_CARDS } from "./cards";
-export { DAY_THOUGHTS } from "./day";
 
 /** What makes it hard, the way a person would say it. Used wherever the app asks about it. */
 export const beliefLabels: Labels<Belief> = {
@@ -108,9 +107,6 @@ export const hopeWords = {
   gone: "You won’t see it here again.",
   putBack: "Put it back",
 };
-
-/** After the look-back: one kind thought about the day, and another for whoever wants it. */
-export const dayThoughtWords = { another: "Another one", done: "Done" };
 
 /** "about 3 weeks". */
 function about(days: number): string {

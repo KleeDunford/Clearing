@@ -10,7 +10,6 @@ import { draw } from "../random";
 import { journalDateFor } from "../time";
 import type { Belief, Change, Data, DateKey, Id, Ms, Route, SortCategory } from "../types";
 
-export * from "./day";
 export * from "./evidence";
 export * from "./notebook";
 export * from "./rules";

@@ -1,11 +1,6 @@
 import { kitWords } from "@clearing/content/kit";
 import { notebookWords } from "@clearing/content/notebook";
-import {
-  beliefLabels,
-  DAY_THOUGHTS,
-  dayThoughtWords,
-  reframeWords,
-} from "@clearing/content/reframes";
+import { beliefLabels, reframeWords } from "@clearing/content/reframes";
 import { addOwnWords, listMemories, ownReframes, patchMain } from "@clearing/core";
 import type { Belief, OwnWordsInput } from "@clearing/core";
 import { fireEvent, render, screen } from "@testing-library/react-native";
@@ -120,21 +115,6 @@ it("keeps the sentence they began when they go away without saving it", async ()
   await render(<ReframesScreen />);
   await press(reframeWords.write);
   expect(sentence().props.value).toBe("He read the paper in these");
-});
-
-it("opens on a kind thought after the look-back, and it runs out", async () => {
-  mockParams = { from: "reflect" };
-  await render(<ReframesScreen />);
-  const shown = () => DAY_THOUGHTS.filter((t) => screen.queryByText(t.title)).map((t) => t.id);
-  const read = new Set(shown());
-  expect(read.size).toBe(1);
-  while (screen.queryByText(dayThoughtWords.another)) {
-    await press(dayThoughtWords.another);
-    shown().forEach((id) => read.add(id));
-  }
-  expect(read.size).toBe(3);
-  await press(dayThoughtWords.done);
-  expect(mockRouter.back).toHaveBeenCalled();
 });
 
 it("keeps a thought in their own words, and shows it early the next time", async () => {

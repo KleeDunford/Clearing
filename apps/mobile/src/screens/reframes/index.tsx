@@ -10,7 +10,6 @@ import { StepSwap } from "@/components/motion";
 import { commit, store, useDraft, useToday } from "@/data";
 import { now } from "@/services/clock";
 import { useDrawing } from "@/theme";
-import { AfterDay } from "./after-day";
 import { AllThoughts } from "./all";
 import { useHardwareBack } from "./hardware-back";
 import { Helped } from "./helped";
@@ -48,14 +47,14 @@ const isBelief = (value: unknown): value is Belief =>
 /**
  * /reframes. Stuck on one thing: what makes it hard, then a few other ways to look at it, one page
  * at a time. `?belief=<Belief>` opens on the thoughts for that reason, `?page=sides` on the two
- * lists, `?page=all` on every thought, and `?from=reflect` on a kind thought about the day.
+ * lists, and `?page=all` on every thought.
  */
 export function ReframesScreen() {
   const router = useRouter();
   const { from } = useLocalSearchParams<Record<"from", string>>();
   const leave = () =>
     router.canGoBack() ? router.back() : router.replace(CAME_FROM.get(from) ?? "/");
-  return from === "reflect" ? <AfterDay onDone={leave} /> : <StuckOnOne onLeave={leave} />;
+  return <StuckOnOne onLeave={leave} />;
 }
 
 /** Every page they turn is remembered, so back always goes to the one before. */

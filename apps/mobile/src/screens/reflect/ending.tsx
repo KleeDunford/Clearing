@@ -1,12 +1,12 @@
-import { glade } from "@clearing/content/glade";
+import { glade, rewardLine } from "@clearing/content/glade";
 import { reflect } from "@clearing/content/reflect";
-import { mayWantToTalk, rewardSummary } from "@clearing/core";
+import { closingFor, mayWantToTalk, rewardSummary } from "@clearing/core";
 import type { Data, DateKey, Visit } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
-import { Line, Lines } from "@/components";
+import { Line, Lines, T } from "@/components";
 import { arrive } from "@/components/motion/timing";
 import { useData } from "@/data";
 import { isVisitor, VisitorPortrait } from "@/screens/glade/art/characters";
@@ -19,6 +19,13 @@ import { gap, useDrawing, useTheme } from "@/theme";
 function broughtBy(before: Data | null, data: Data, date: DateKey): Visit | null {
   const [first] = before ? rewardSummary(before, data).visitors : [];
   return (first && isVisitor(first) && data.visits[`${date}:${first}`]) || null;
+}
+
+/** The 14th evening, the 30th and a few after them bring something to the clearing. Said once, that evening. */
+function promised(before: Data | null, data: Data): string {
+  const summary = before && rewardSummary(before, data);
+  if (!summary?.evenings) return "";
+  return rewardLine({ ...summary, seeds: 0, welcome: false, springFilled: false, visitors: [] });
 }
 
 /**
@@ -41,6 +48,7 @@ export function Ending({
   const visit = broughtBy(before, data, date);
   const talk = !!day && mayWantToTalk(day);
   if (!day) return null;
+  const gift = closingFor(day) === "hard" ? "" : promised(before, data);
   return (
     <>
       {/* The page is laid down. */}
@@ -61,6 +69,7 @@ export function Ending({
           </Lines>
         </View>
       ) : null}
+      {gift ? <T tone="inkSoft">{gift}</T> : null}
     </>
   );
 }

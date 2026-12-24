@@ -117,7 +117,7 @@ test("the privacy page names everything the app stores", () => {
     profile: "What you said when you started",
     course: "your answers in the lessons",
     reflections: "look-backs",
-    pauses: "Pauses",
+    pauses: "tempted you",
     sorts: "sorting",
     maybeBoxes: "Maybe boxes",
     rooms: "Your rooms",

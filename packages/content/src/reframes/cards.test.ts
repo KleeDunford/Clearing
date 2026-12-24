@@ -9,7 +9,7 @@ import {
   sortReframes,
 } from "@clearing/core";
 import type { Belief, Route } from "@clearing/core";
-import { DAY_THOUGHTS, REFRAME_CARDS } from ".";
+import { REFRAME_CARDS } from ".";
 
 const ROUTES: Route[] = ["bought", "free", "gift", "found"];
 
@@ -91,18 +91,6 @@ test("a thing that holds a memory is never set against a table, a stack or a she
 
 test("with nothing said about why, the first thoughts fit anyone", () => {
   expect(atHome([]).slice(0, 2).every(isForAnyone)).toBe(true);
-});
-
-test("a thought about the day is about the day, and there are enough for a week of hard ones", () => {
-  expect(new Set(DAY_THOUGHTS.map((t) => t.id)).size).toBe(DAY_THOUGHTS.length);
-  const of = (day: string | null) => DAY_THOUGHTS.filter((t) => t.day === day);
-  expect(of("hard")).toHaveLength(7);
-  // Core moves on by three a day. With a multiple of three it would come round too soon.
-  for (const day of ["hard", "cameIn", null]) expect(of(day).length % 3).not.toBe(0);
-  const words = of("hard").map((t) => `${t.title} ${t.body}`);
-  expect(words.filter((w) => /\b(keep|let(ting)? go|clutter|sort|shelf|bag)\b/i.test(w))).toEqual(
-    [],
-  );
 });
 
 test("money is never brought up about a free thing, and gifts get their own", () => {
