@@ -20,8 +20,8 @@ if (!target) throw new Error("Say where to write the page: node tooling/preview.
 /** What a search of its owner's pages finds it by. Everyone who can open the page can read it. */
 const ABOUT =
   '<meta name="claude:search" content="A phone app that runs inside the page: an evening look-back, ' +
-  "help when something is tempting, sorting one small area, short lessons, a notebook, and a painted " +
-  'clearing with animals that visit. Cream paper, dark green and hand drawings.">';
+  "help when something is tempting, sorting one small area, short lessons, a notebook, and painted " +
+  'woods with animals that visit. Cream paper, dark green and hand drawings.">';
 
 /**
  * Runs in the page, before the app. The page's real address may be a file, `about:srcdoc` or a long
@@ -87,6 +87,27 @@ function ownAddress() {
   };
 }
 
+/**
+ * Runs in the page too. A frame on claude.ai drops downloads without a word, but takes a file that is
+ * handed to it. Anywhere else the browser's own download goes on as always.
+ */
+function handOverFiles() {
+  const saver = window.claude?.use?.("downloads");
+  window.addEventListener(
+    "click",
+    (event) => {
+      const link = event.target?.closest?.("a[download]");
+      if (!link || !saver) return;
+      event.preventDefault();
+      const file = fetch(link.href).then((answer) => answer.blob());
+      Promise.all([saver, file])
+        .then(([to, data]) => to?.save({ filename: link.download, data }))
+        .catch(() => {}); // They said no.
+    },
+    true,
+  );
+}
+
 const out = mkdtempSync(join(tmpdir(), "clearing-preview-"));
 try {
   execFileSync("npx", ["expo", "export", "-p", "web", "--output-dir", out], {
@@ -124,7 +145,7 @@ try {
   html = html
     .replace(/<title>[^<]*<\/title>/, () => `<title>Clearing preview</title>\n    ${ABOUT}`)
     .replace(/<link[^>]+rel="(?:icon|shortcut icon|manifest)"[^>]*>/g, "")
-    .replace("<body>", () => `<body><script>(${ownAddress})()</script>`);
+    .replace("<body>", () => `<body><script>(${ownAddress})();(${handOverFiles})()</script>`);
   writeFileSync(target, html);
   console.log(`${target}: ${(html.length / 1e6).toFixed(1)} MB, ${used} files written in`);
 } finally {
