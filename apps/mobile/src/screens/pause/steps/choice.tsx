@@ -27,12 +27,15 @@ export function ChoiceStep({ draft, set }: StepProps) {
   // Read once: a hope they take away here stays in its place, to be put back.
   const [theirs] = useState(() => pauseHelp(store.getData(), draft, today));
   const waiting = draft.outcome === "waiting";
+  const online = isOnline(data, draft);
+  // Taken to be online: the cart is still there tomorrow.
+  const place = online ? "online" : draft.place;
   const time = canWaitUntil(draft.waitUntil, today)
     ? { waitUntil: draft.waitUntil, waitFrom: draft.waitFrom }
     : null;
   const whichDay = useReveal(waiting);
   const choose = (outcome: PauseOutcome) => {
-    const { days, suggested } = waitingAt(store.getData(), draft.place, now);
+    const { days, suggested } = waitingAt(store.getData(), place, now);
     const { waitUntil, waitFrom } = time ??
       days.find((d) => d.day === suggested) ?? { waitUntil: null, waitFrom: null };
     set({ outcome, waitUntil, waitFrom });
@@ -51,14 +54,14 @@ export function ChoiceStep({ draft, set }: StepProps) {
       ) : null}
       <ChoiceList
         label={words.label}
-        options={outcomeOptions(draft.length, isOnline(data, draft))}
+        options={outcomeOptions(draft.length, online)}
         value={draft.outcome}
         onChange={choose}
       />
       {waiting ? (
         <Enter style={styles.waiting}>
           <View ref={whichDay}>
-            <WaitDay place={draft.place} value={time} onChange={set} />
+            <WaitDay place={place} value={time} onChange={set} />
           </View>
           {/* Standing at the curb, nobody writes themselves a note. */}
           {draft.length === "full" ? (

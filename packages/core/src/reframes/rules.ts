@@ -3,7 +3,7 @@
  * it: "Nothing comes home the day I first see it" is about bringing things in, "The let-go pile
  * leaves on Fridays" is not. The lists are guesses. A rule they fit badly is shown later, or not.
  */
-import type { Data, OwnWords, Place, Route, RuleOffer } from "../types";
+import type { Data, Ms, OwnWords, Place, Route, RuleOffer } from "../types";
 import { ownRules } from "./notebook";
 
 const COMING_IN =
@@ -64,17 +64,20 @@ function fit(text: string, moment: "pause" | "sort", where: RuleWhere | null): n
 }
 
 /**
- * The rule to show: the one that fits the moment and the place best, and of those the newest. Null
+ * The rule to show: the one that fits the moment and the place best, and of those the newest. One
+ * made after `since` comes before them, if it fits at all: they were told they would see it. Null
  * when none does.
  */
 export function ruleFor(
   data: Data,
   moment: "pause" | "sort",
   where: RuleWhere | null = null,
+  since: Ms = Infinity,
 ): OwnWords | null {
+  const isNew = (rule: OwnWords) => Number(rule.createdAt > since);
   const [best] = ownRules(data)
     .map((rule) => ({ rule, n: fit(rule.text, moment, where) }))
     .filter((r) => r.n > 0)
-    .sort((a, b) => b.n - a.n);
+    .sort((a, b) => isNew(b.rule) - isNew(a.rule) || b.n - a.n);
   return best?.rule ?? null;
 }

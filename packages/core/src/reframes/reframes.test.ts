@@ -242,6 +242,11 @@ test("the rule that fits the place comes before the newest", () => {
   expect(shown("freeTable", "free")).toBe(3);
   // Nobody has said where they are: one that holds everywhere.
   expect(texts.indexOf(ruleFor(data, "pause")!.text)).toBe(0);
+  // Made since the last time: they were told they would see it, so it comes before a better fit.
+  const at = { place: "shop", route: "bought" } as const;
+  expect(ruleFor(data, "pause", at)?.text).toBe(texts[0]);
+  expect(ruleFor(data, "pause", at, NOW + 2)?.text).toBe(texts[3]);
+  expect(ruleFor(data, "pause", null, NOW + 1)?.text).toBe(texts[3]);
 });
 
 test("a card written for one answer waits for that answer", () => {

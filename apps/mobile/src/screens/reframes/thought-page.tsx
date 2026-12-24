@@ -24,7 +24,9 @@ export const beliefArt: Record<Belief, SpotName> = {
 const cardArt = (card: ReframeCard, about: readonly Belief[]): SpotName =>
   card.first
     ? "keep"
-    : beliefArt[card.beliefs.find((b) => about.includes(b)) ?? card.beliefs[0] ?? "control"];
+    : card.where === "online"
+      ? "priceTag"
+      : beliefArt[card.beliefs.find((b) => about.includes(b)) ?? card.beliefs[0] ?? "control"];
 
 /**
  * One thought, and as much paper as it has words. A card of the app's is a white card. Something

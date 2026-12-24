@@ -34,7 +34,11 @@ export function pauseHelp(data: Data, draft: PauseDraft, today: DateKey): PauseH
   // Back at the choice, their rule still holds. The rest they have read, and two glasses show more.
   const again = choseBefore(draft);
   const place = draft.place ?? (isOnline(data, draft) ? "online" : null);
-  const rule = ruleFor(data, "pause", place && { place, route: routeOf({ ...draft, place }) });
+  const last = list(data, "pauses")
+    .filter((p) => p.id !== draft.id)
+    .at(-1);
+  const where = place && { place, route: routeOf({ ...draft, place }) };
+  const rule = ruleFor(data, "pause", where, last?.createdAt);
   const { whereLive, replacesLost } = answersOf(draft);
   // Said back below only while the page doesn't list their answers.
   const told = !!pauseVerdict(draft);

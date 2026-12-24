@@ -282,6 +282,14 @@ test("the second time online, one rule is offered, once, and none to who has one
   const mine = { id: "r", kind: "rule", text: "I take my card out of the online stores" } as const;
   data = applyChanges(before, addOwnWords(before, mine, NOW));
   expect(add("c", "online")).toBeNull();
+  // The one they make comes up the next time, before one that they have had for longer.
+  const rules = { r1: "Nothing comes home the day I first see it.", r2: "It waits in the cart." };
+  data = applyChanges(before, [
+    ...addOwnWords(before, { id: "r1", kind: "rule", text: rules.r1 }, NOW - DAY_MS),
+    ...addOwnWords(before, { id: "r2", kind: "rule", text: rules.r2 }, NOW + 1),
+  ]);
+  const next = { ...newPauseDraft(NOW + DAY_MS, "next"), place: "thrift" as const };
+  expect(pauseHelp(data, next, TODAY)[0]).toMatchObject({ kind: "rule", text: rules.r2 });
   // Late at night, wherever it was.
   data = emptyData();
   const night = new Date("2027-01-05T23:20:00").getTime();
