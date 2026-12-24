@@ -1,9 +1,10 @@
-import { evidenceLine, REFRAME_CARDS, reframeWords } from "@clearing/content/reframes";
+import { evidenceLine, hopeWords, REFRAME_CARDS, reframeWords } from "@clearing/content/reframes";
 import {
+  hopeOf,
   isForAnyone,
+  keepsFirst,
   ownEvidence,
-  ownReframes,
-  profileOf,
+  ownWordsFor,
   rankReframes,
   ruleFor,
 } from "@clearing/core";
@@ -14,8 +15,8 @@ export type Moment = "pause" | "sort";
 
 /** One page to read: something of their own, or a card. */
 export type Thought =
-  /** What they wrote themselves: a thought, a rule, or what they are making room for. */
-  | { kind: "own" | "rule" | "why"; id: Id; text: string }
+  /** What they wrote themselves: a thought, a rule, or what they'd like to be able to do at home. */
+  | { kind: "own" | "rule" | "hope"; id: Id; text: string }
   /** What their own notes show. */
   | { kind: "evidence"; id: Id; text: string }
   | { kind: "card"; id: Id; card: ReframeCard };
@@ -24,7 +25,7 @@ export type Thought =
 export const FROM = {
   own: reframeWords.ownTitle,
   rule: reframeWords.ruleTitle,
-  why: reframeWords.whyTitle,
+  hope: hopeWords.label,
   evidence: reframeWords.evidenceTitle,
 } as const;
 
@@ -32,46 +33,74 @@ export const FROM = {
 const MOST_OF_THEIRS = 2;
 /** A handful. More than this and it is a book, with the thing still in their hand. */
 const MOST = 7;
+/** Where what they want from their home speaks to the reason. */
+const HOPE_FITS: readonly Belief[] = ["control", "responsibility", "repair", "deal"];
+
+/** The thoughts they wrote or kept: about this reason, then those they tied to none. */
+const ownThoughts = (data: Data, beliefs: readonly Belief[]): Thought[] =>
+  ownWordsFor(data, beliefs)
+    .slice(0, MOST_OF_THEIRS)
+    .map(({ id, text }) => ({ kind: "own", id, text }));
 
 /**
- * Their own words first: a rule that fits, a thought they wrote about this, a fact from their
- * notes, what they are making room for.
+ * One more thing of theirs: a rule that fits, a fact from their notes, or their hope.
  *
  * A thing that holds a memory may be all that is left of somebody. So nothing is set against it: no
- * rule, no fact about other things, no hope. Only what they wrote for this kind of thing. While
- * nobody has said what makes it hard, their hope stays out of it too, and what they wrote about
- * something else.
+ * rule, no fact about other things, no hope. While nobody has said what makes it hard, their hope
+ * stays out of it too.
  */
-export function theirThoughts(
+function alsoTheirs(
   data: Data,
   today: DateKey,
   moment: Moment,
   beliefs: readonly Belief[],
 ): Thought[] {
-  const memory = beliefs.includes("memory");
-  const fits = (belief: Belief | null) => (belief ? beliefs.includes(belief) : !memory);
-  // In a Pause their rule stands over the choice already. Read twice, it starts to nag.
-  const rule = memory || moment === "pause" ? null : ruleFor(data, moment);
-  const [own] = ownReframes(data, beliefs).filter((w) => fits(w.belief));
-  const [fact] = memory ? [] : ownEvidence(data, today, moment);
-  const why = profileOf(data).why.trim();
-  const wanted =
-    moment === "pause" || beliefs.includes("control") || beliefs.includes("responsibility");
-  const all: (Thought | false | null | undefined)[] = [
-    rule && { kind: "rule", id: rule.id, text: rule.text },
-    own && { kind: "own", id: own.id, text: own.text },
-    fact && { kind: "evidence", id: "evidence", text: evidenceLine(fact) },
-    why !== "" && wanted && !memory && { kind: "why", id: "why", text: why },
-  ];
-  return all.filter((t) => !!t).slice(0, MOST_OF_THEIRS);
+  if (beliefs.includes("memory")) return [];
+  // Something is tempting them: their rule stands over the choice already. Read twice, it nags.
+  const rule = moment === "pause" ? null : ruleFor(data, moment);
+  if (rule) return [{ kind: "rule", id: rule.id, text: rule.text }];
+  const [fact] = ownEvidence(data, today, moment);
+  if (fact) return [{ kind: "evidence", id: "evidence", text: evidenceLine(fact) }];
+  const hope = hopeOf(data);
+  const fits = moment === "pause" || HOPE_FITS.some((b) => beliefs.includes(b));
+  return hope && fits ? [{ kind: "hope", id: "hope", text: hope }] : [];
 }
+
+/** Everything of theirs, best first. For a page that puts the cards after it. */
+export const theirThoughts = (
+  data: Data,
+  today: DateKey,
+  moment: Moment,
+  beliefs: readonly Belief[],
+): Thought[] => [...ownThoughts(data, beliefs), ...alsoTheirs(data, today, moment, beliefs)];
 
 export const cardThought = (card: ReframeCard): Thought => ({ kind: "card", id: card.id, card });
 
 /**
- * What to read, in order. For a thing at home: they can keep it, then theirs, then the cards, which
- * lean both ways in turn. After a card picked by name, the others like it. `belief` is null when
- * they aren't sure what makes it hard.
+ * What to read, in order: their own words, then the card that answers what they said, one more
+ * thing of theirs, and the other cards. Where a thing holds a memory or is part of them, that they
+ * can keep it comes before all of it.
+ */
+export function inOrder(
+  data: Data,
+  today: DateKey,
+  moment: Moment,
+  beliefs: readonly Belief[],
+  cards: readonly ReframeCard[],
+): Thought[] {
+  const [first, ...rest] = cards.map(cardThought);
+  const own = ownThoughts(data, beliefs);
+  const lead = first ? [first] : [];
+  return [
+    ...(cards[0]?.first && keepsFirst(beliefs) ? [...lead, ...own] : [...own, ...lead]),
+    ...alsoTheirs(data, today, moment, beliefs),
+    ...rest,
+  ];
+}
+
+/**
+ * The thoughts for one reason, or for none when they aren't sure what makes it hard. After a card
+ * picked by name, the others like it.
  */
 export function dealThoughts(
   data: Data,
@@ -86,13 +115,9 @@ export function dealThoughts(
     beliefs,
     exclude: picked ? [picked.id] : [],
   });
-  const first = picked ? [picked] : cards.filter((c) => c.first);
-  const rest = cards.filter((c) => !c.first);
-  return [
-    ...first.map(cardThought),
-    ...(picked ? [] : theirThoughts(data, today, moment, beliefs)),
-    ...rest.map(cardThought),
-  ].slice(0, MOST);
+  return (
+    picked ? [picked, ...cards].map(cardThought) : inOrder(data, today, moment, beliefs, cards)
+  ).slice(0, MOST);
 }
 
 export const cardById = (id: Id): ReframeCard | undefined =>

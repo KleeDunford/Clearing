@@ -9,7 +9,7 @@ import { StepSwap } from "@/components/motion";
 import { store, useToday } from "@/data";
 import { space } from "@/theme";
 import { ThoughtPage } from "../../reframes/thought-page";
-import { cardThought, theirThoughts } from "../../reframes/thoughts";
+import { inOrder } from "../../reframes/thoughts";
 import type { StepProps } from "../flow";
 
 const words = pauseWords.reframes;
@@ -22,10 +22,11 @@ export function ThoughtsStep({ draft, set }: StepProps) {
   const router = useRouter();
   const today = useToday();
   // Dealt once, so the order holds while they read.
-  const [pages] = useState(() => [
-    ...theirThoughts(store.getData(), today, "pause", draft.beliefs),
-    ...pauseReframes(REFRAME_CARDS, store.getData(), draft).slice(0, CARDS).map(cardThought),
-  ]);
+  const [pages] = useState(() => {
+    const data = store.getData();
+    const cards = pauseReframes(REFRAME_CARDS, data, draft).slice(0, CARDS);
+    return inOrder(data, today, "pause", draft.beliefs, cards);
+  });
   const [at, setAt] = useState(() => {
     const last = draft.reframeHelped ?? draft.reframesSeen.at(-1);
     return Math.max(
@@ -58,7 +59,7 @@ export function ThoughtsStep({ draft, set }: StepProps) {
       <Button
         kind="quiet"
         label={more ? words.more : words.another}
-        onPress={() => (more ? router.push("/reframes?from=pause") : setAt(at + 1))}
+        onPress={() => (more ? router.push("/reframes?from=pause&page=all") : setAt(at + 1))}
         style={styles.link}
       />
     </StepSwap>

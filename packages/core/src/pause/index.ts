@@ -25,7 +25,7 @@ import type {
 } from "../types";
 import { addsUp, answersOf, PAUSE_QUESTIONS, suggestVerdict } from "./answers";
 import { routeOf } from "./places";
-import { goBack, goNext, goTo, stepOf } from "./trail";
+import { goNext, goTo, stepOf } from "./trail";
 import type { Trail } from "./trail";
 import { canWaitUntil } from "./waiting";
 
@@ -288,7 +288,9 @@ export function savePause(data: Data, draft: PauseDraft, now: Ms): Change[] {
     waitResult: waiting ? (before?.waitResult ?? null) : null,
     practiceTrip: draft.length === "trip",
     // Said on the page after the choice, where the thing gets its name as well.
-    ...(draft.outcome === "took" && before?.letGoPlan ? { letGoPlan: before.letGoPlan } : null),
+    ...(draft.outcome === "took" && before?.letGoPlan
+      ? { letGoWhat: before.letGoWhat ?? "", letGoPlan: before.letGoPlan }
+      : null),
   };
   const saved = [put("pauses", record)];
   return [...saved, ...rewardPractice(applyChanges(data, saved), now)];

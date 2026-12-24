@@ -20,17 +20,29 @@ export function ItemStep({
   /** A free thing has no price, so nothing asks for one and nothing typed before stays behind. */
   const change = (patch: Partial<Pick<PauseDraft, "place" | "route">>) =>
     set({ ...patch, ...priceIt(routeOf({ ...draft, ...patch }) === "bought" ? typed : "") });
-  // Folded away until it is wanted, but never when there is a photo in it.
-  const [showPhoto] = useState(draft.photoId !== null);
+  const bought = routeOf(draft) === "bought";
+  // Folded away until it is wanted, but never when there is something in it.
+  const [open] = useState(draft.photoId !== null || typed !== "");
   const savedId = useData().pauses[draft.id]?.photoId;
-  const photo = (
-    <PhotoField
-      id={draft.photoId}
-      savedId={savedId}
-      item={draft.item.trim()}
-      onChange={(photoId) => set({ photoId })}
-      onBusy={onAdding}
-    />
+  const more = (
+    <Groups>
+      {bought ? (
+        <Field
+          label={words.priceLabel}
+          value={typed}
+          onChangeText={(text) => set(priceIt(text))}
+          keyboardType="decimal-pad"
+          maxLength={20}
+        />
+      ) : null}
+      <PhotoField
+        id={draft.photoId}
+        savedId={savedId}
+        item={draft.item.trim()}
+        onChange={(photoId) => set({ photoId })}
+        onBusy={onAdding}
+      />
+    </Groups>
   );
   return (
     <Groups>
@@ -62,17 +74,7 @@ export function ItemStep({
           />
         </Group>
       ) : null}
-      {routeOf(draft) === "bought" ? (
-        <Field
-          label={words.priceLabel}
-          help={words.priceHelp}
-          value={typed}
-          onChangeText={(text) => set(priceIt(text))}
-          keyboardType="decimal-pad"
-          maxLength={20}
-        />
-      ) : null}
-      {showPhoto ? photo : <More label={photoWords.add}>{photo}</More>}
+      {open ? more : <More label={bought ? words.more : photoWords.add}>{more}</More>}
     </Groups>
   );
 }

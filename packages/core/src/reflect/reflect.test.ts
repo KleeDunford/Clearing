@@ -242,9 +242,12 @@ test("what the app filled in is not saved by someone who never saw it, and comes
 });
 
 test("what left to make room for something is on the list of that day, once", () => {
-  const letGoPlan = { what: "The loose chair", when: DAY, leftOn: null as string | null };
   const chair = (leftOn: string | null) =>
-    pause("chair", { journalDate: "2027-01-02", letGoPlan: { ...letGoPlan, leftOn } });
+    pause("chair", {
+      journalDate: "2027-01-02",
+      letGoWhat: "The loose chair",
+      letGoPlan: { way: null, when: DAY, done: !!leftOn, ...(leftOn ? { leftOn } : null) },
+    });
   expect(draftReflection(data(chair(null)), DAY, EVENING).wentOut).toEqual([]);
   const d = data(chair(DAY));
   const day = draftReflection(d, DAY, EVENING);

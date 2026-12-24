@@ -1,13 +1,42 @@
-import { pauseWords, waitingWords as words } from "@clearing/content/pause";
-import { resolveWaiting, waitingAt, waitLonger } from "@clearing/core";
-import type { DateKey, PauseRecord } from "@clearing/core";
+import {
+  noNameAt,
+  pauseWords,
+  placeLabels,
+  toOptions,
+  waitingWords as words,
+} from "@clearing/content/pause";
+import {
+  mayBeGone,
+  nameWaiting,
+  needsRoom,
+  resolveWaiting,
+  saidThen,
+  waitLonger,
+} from "@clearing/core";
+import type { DateKey, PauseRecord, Place, WaitTime } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, LinkRow, Photo, Sheet, T, useReveal, useSay, Written } from "@/components";
+import {
+  Button,
+  Chips,
+  Field,
+  Group,
+  Groups,
+  LinkRow,
+  Photo,
+  Sheet,
+  T,
+  useReveal,
+  useSay,
+  Written,
+} from "@/components";
 import { Enter } from "@/components/motion";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
-import { space, useTheme } from "@/theme";
+import { space, useDrawing, useTheme } from "@/theme";
+import { Lines } from "./lines";
+import { MakeRoom } from "./make-room";
+import { useSaved } from "./use-saved";
 import { WaitDay } from "./wait-day";
 
 interface ThingProps {
@@ -18,7 +47,11 @@ interface ThingProps {
 }
 
 export const isAnswered = (pause: PauseRecord, before: PauseRecord) =>
-  pause.waitResult !== null || pause.waitUntil !== before.waitUntil;
+  pause.waitResult !== null ||
+  pause.waitUntil !== before.waitUntil ||
+  pause.waitFrom !== before.waitFrom;
+
+const placeOf = (pause: PauseRecord) => (pause.placeSkipped ? null : pause.place);
 
 /**
  * One line on the page, which opens on the question. A thing can be decided before its day too, by
@@ -32,10 +65,12 @@ export function WaitingRow({
 }: ThingProps & { due: boolean; open: boolean; onToggle: () => void }) {
   const { color } = useTheme();
   const { pause, before, today } = thing;
+  const { item, journalDate, waitFrom, waitUntil } = pause;
   const answered = isAnswered(pause, before);
   const node = useReveal(open);
-  const name = pause.item || words.noName;
-  const day = before.waitUntil && (due ? words.chosen : words.comesUp)(before.waitUntil, today);
+  const place = placeOf(pause);
+  const name = item || noNameAt(place);
+  const seen = words.seen(journalDate, item ? place : null, today);
   return (
     <View ref={node} style={[styles.thing, { borderBottomColor: color.line }]}>
       {/* Answered, the answer stays in sight, so there is nothing left to open or fold. */}
@@ -45,7 +80,7 @@ export function WaitingRow({
         <LinkRow
           first
           title={name}
-          detail={day ?? undefined}
+          detail={due || !waitUntil ? seen : `${seen} ${words.comesUp(waitUntil, waitFrom, today)}`}
           right={open ? "chevron-up" : "chevron-down"}
           expanded={open}
           onPress={onToggle}
@@ -58,31 +93,38 @@ export function WaitingRow({
 
 /** The question and its answers, or what they answered. */
 function Deciding({ pause, before, today }: ThingProps) {
+  const { page } = useDrawing();
   const [picking, setPicking] = useState(false);
-  const [day, setDay] = useState<DateKey | null>(null);
+  const [time, setTime] = useState<WaitTime | null>(null);
   /** Somebody else took it. It is saved like leaving it, and the line after it says so. */
   const [gone, setGone] = useState(false);
-  const { id, waitResult, waitUntil, photoId, messageToSelf } = pause;
+  // One they put on the list in a hurry. The questions stay while they are being answered.
+  const [bare] = useState(!pause.item || !!pause.placeSkipped);
+  const { id, waitResult, waitUntil, waitFrom, photoId } = pause;
+  const place = placeOf(pause);
   const answered = isAnswered(pause, before);
   const said = waitResult
     ? words.done[gone && waitResult === "left" ? "gone" : waitResult]
-    : words.done.longer(waitUntil ?? today, today);
+    : words.done.longer(waitUntil ?? today, waitFrom, today);
   useSay(answered ? said : null);
   const decide = (result: "left" | "took", wasGone = false) => {
     setGone(wasGone);
     void commit(resolveWaiting(store.getData(), id, result, now()));
   };
-  const waitUntilDay = (date: DateKey) => void commit(waitLonger(store.getData(), id, date, now()));
+  const askOn = (day: WaitTime) => void commit(waitLonger(store.getData(), id, day, now()));
 
   if (answered)
     return (
       <Enter style={styles.answers}>
         <T>{said}</T>
+        {needsRoom(pause) ? <MakeRoom pauseId={id} /> : null}
         {before.waitUntil ? (
           <Button
             kind="quiet"
             label={words.undo}
-            onPress={() => waitUntilDay(before.waitUntil!)}
+            onPress={() =>
+              askOn({ waitUntil: before.waitUntil!, waitFrom: before.waitFrom ?? null })
+            }
             style={styles.undo}
           />
         ) : null}
@@ -91,19 +133,13 @@ function Deciding({ pause, before, today }: ThingProps) {
 
   return (
     <View style={styles.answers}>
-      {photoId ? <Photo id={photoId} item={pause.item} height={180} /> : null}
-      {messageToSelf ? (
-        <View>
-          <T as="small" tone="inkSoft">
-            {words.yourNote}
-          </T>
-          <Written>{`“${messageToSelf}”`}</Written>
-        </View>
-      ) : null}
+      {photoId ? <Photo id={photoId} item={pause.item} height={page} /> : null}
+      <Said pause={pause} />
+      {bare ? <Name pause={pause} /> : null}
       <T as="strong">{words.ask}</T>
       <Button kind="secondary" label={words.left} onPress={() => decide("left")} />
       <Button kind="secondary" label={words.took} onPress={() => decide("took")} />
-      {waitingAt(pause.placeSkipped ? null : pause.place).mayBeGone ? (
+      {mayBeGone(place) ? (
         <Button kind="secondary" label={words.gone} onPress={() => decide("left", true)} />
       ) : null}
       <Button kind="quiet" label={words.longer} onPress={() => setPicking(true)} />
@@ -114,17 +150,74 @@ function Deciding({ pause, before, today }: ThingProps) {
         buttons={
           <Button
             label={pauseWords.choice.save}
-            needs={!day && pauseWords.choice.missingDate}
+            needs={!time && pauseWords.choice.missingDate}
             onPress={() => {
-              if (day) waitUntilDay(day);
+              if (time) askOn(time);
               setPicking(false);
             }}
           />
         }
       >
-        <WaitDay days={["tomorrow", "week"]} today={today} value={day} onChange={setDay} />
+        <WaitDay place={place} value={time} onChange={setTime} />
       </Sheet>
     </View>
+  );
+}
+
+/** What they said themselves on the day: their note, and their answers. */
+function Said({ pause }: { pause: PauseRecord }) {
+  const { reasons, words: note } = saidThen(pause);
+  const lines = reasons.map((r) => pauseWords.verdict.reasons[r]);
+  return (
+    <>
+      {note ? (
+        <View>
+          <T as="small" tone="inkSoft">
+            {words.yourNote}
+          </T>
+          <Written>{`“${note}”`}</Written>
+        </View>
+      ) : null}
+      {reasons.length === 1 && reasons[0] === "noSpot" ? (
+        <T>{words.noSpot}</T>
+      ) : lines.length ? (
+        <Group label={words.youSaid}>
+          <Lines lines={lines} />
+        </Group>
+      ) : null}
+    </>
+  );
+}
+
+/** What it is and where, for one that has no name or place yet. Saved as they write. */
+function Name({ pause }: { pause: PauseRecord }) {
+  const { itemLabel, placeLabel } = pauseWords.notes.waiting;
+  const [item, setItem] = useState(pause.item);
+  const [place, setPlace] = useState<Place | null>(placeOf(pause));
+  useSaved(
+    () => void commit(nameWaiting(store.getData(), pause.id, { item, place }, now())),
+    `${item}|${place}`,
+  );
+  return (
+    <Groups>
+      <Field
+        label={itemLabel}
+        placeholder={pauseWords.item.itemPlaceholder}
+        value={item}
+        onChangeText={setItem}
+        maxLength={80}
+        returnKeyType="done"
+      />
+      <Group label={placeLabel}>
+        <Chips
+          single
+          label={placeLabel}
+          options={toOptions(placeLabels)}
+          value={place ? [place] : []}
+          onChange={([picked = null]) => setPlace(picked)}
+        />
+      </Group>
+    </Groups>
   );
 }
 

@@ -1,5 +1,5 @@
 import { beliefLabels, reframeWords, twoSidesWords } from "@clearing/content/reframes";
-import { markHelped } from "@clearing/core";
+import { keepsFirst, markHelped } from "@clearing/core";
 import type { Belief, ReframeCard } from "@clearing/core";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { Href } from "expo-router";
@@ -9,12 +9,14 @@ import { Spot } from "@/components/art";
 import { StepSwap } from "@/components/motion";
 import { commit, store, useDraft, useToday } from "@/data";
 import { now } from "@/services/clock";
+import { useDrawing } from "@/theme";
 import { AfterDay } from "./after-day";
 import { AllThoughts } from "./all";
 import { useHardwareBack } from "./hardware-back";
 import { Helped } from "./helped";
 import { InNotebook, Kept, NO_SENTENCE, WriteSentence } from "./kept";
 import { Start } from "./start";
+import type { Reason } from "./start";
 import { ThoughtPage } from "./thought-page";
 import { dealThoughts, reasonFor } from "./thoughts";
 import type { Moment, Thought } from "./thoughts";
@@ -60,9 +62,11 @@ export function ReframesScreen() {
 function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
   const router = useRouter();
   const today = useToday();
+  const { spot } = useDrawing();
   const { from, belief, page } = useLocalSearchParams<Record<"from" | "belief" | "page", string>>();
   // "I'm stuck on one thing" is about a thing at home. A thing still in the store is a Pause.
   const moment: Moment = from === "pause" ? "pause" : "sort";
+  const atHome = moment === "sort";
   const thoughts = (about: Belief | null, picked?: ReframeCard): Page => ({
     name: "thought",
     belief: about,
@@ -73,7 +77,8 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
     isBelief(belief) ? thoughts(belief) : { name: page === "sides" ? "sides" : "start" },
   ]);
   const [backward, setBackward] = useState(false);
-  /** Kept up here, so that a look at the page before loses nothing. */
+  /** These are kept up here, so that a look at the page before loses nothing. */
+  const [reason, setReason] = useState<Reason | null>(null);
   const [sentence, setSentence, sentenceDraft] = useDraft("reframes:sentence", NO_SENTENCE);
   const open = (next: Page) => {
     setBackward(false);
@@ -99,7 +104,10 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
       case "start":
         return (
           <Start
-            onPick={(about) => open(thoughts(about))}
+            reason={reason}
+            onReason={setReason}
+            // Going on without an answer is an answer too: they aren't sure.
+            onNext={() => open(thoughts(isBelief(reason) ? reason : null))}
             onSides={() => open({ name: "sides" })}
             onAll={() => open({ name: "all" })}
             onBack={goBack}
@@ -108,14 +116,19 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
       case "thought": {
         const { belief: about, pages, at } = here;
         const thought = pages[at]!;
-        const canKeep = thought.kind === "card" && !!thought.card.first;
+        const beliefs = about ? [about] : [];
+        // "You can keep this", where that is the first thing to say. Its answer is the button.
+        const saysKeep = thought.kind === "card" && !!thought.card.first && keepsFirst(beliefs);
+        const keep = (kind?: "quiet") => (
+          <Button kind={kind} label={reframeWords.keep} onPress={() => open({ name: "kept" })} />
+        );
         return (
           <Screen
             back={goBack}
             footer={
               <>
-                {canKeep ? (
-                  <Button label={reframeWords.keep} onPress={() => open({ name: "kept" })} />
+                {saysKeep ? (
+                  keep()
                 ) : (
                   <Button label={reframeWords.helps} onPress={() => helps(about, thought)} />
                 )}
@@ -126,11 +139,13 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
                     open(at + 1 < pages.length ? { ...here, at: at + 1 } : { name: "end" })
                   }
                 />
+                {/* Always one press away. A thing still in the store is nobody's to keep. */}
+                {saysKeep || !atHome ? null : keep("quiet")}
               </>
             }
           >
-            <ThoughtPage thought={thought} about={about ? [about] : []} alone />
-            {about === "memory" && moment === "sort" ? (
+            <ThoughtPage thought={thought} about={beliefs} alone />
+            {about === "memory" && atHome ? (
               <Button
                 kind="quiet"
                 icon="edit-2"
@@ -158,8 +173,7 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
       case "written":
         return <InNotebook value={sentence} onDone={leave} />;
       case "end": {
-        const { title, body, maybe } = reframeWords.end;
-        const atHome = moment === "sort";
+        const { title, body } = reframeWords.end;
         return (
           <Screen
             title={title}
@@ -177,8 +191,8 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
               </>
             }
           >
-            <Spot name={atHome ? "box" : "scales"} size={140} trim />
-            <T>{atHome ? `${body} ${maybe}` : body}</T>
+            <Spot name={atHome ? "box" : "scales"} size={spot} trim />
+            {atHome ? <T>{body}</T> : null}
           </Screen>
         );
       }

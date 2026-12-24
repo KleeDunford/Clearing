@@ -104,8 +104,8 @@ export const hopeWords = {
   fieldLabel: "In your own words",
   save: "Save",
   missing: "Write a few words first, or take it away.",
-  takeAway: "Don’t show this again",
-  gone: "It won’t come up again.",
+  takeAway: "Take it away",
+  gone: "You won’t see it here again.",
   putBack: "Put it back",
 };
 

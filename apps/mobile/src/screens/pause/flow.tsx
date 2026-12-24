@@ -1,44 +1,42 @@
 import {
+  lengthLabels,
   pauseFinishDone,
-  pauseHelpWords,
   pauseStepWords,
   pauseWords,
   tripWords,
 } from "@clearing/content/pause";
 import {
-  answersOf,
   canContinuePause,
   pauseBack,
-  pauseHelp,
   pauseInFull,
   pauseNext,
   pauseProgress,
   pauseStep,
+  pauseTalk,
   pauseToChoice,
+  pauseVerdict,
   priceUnclear,
-  suggestVerdict,
   sureOfIt,
 } from "@clearing/core";
 import type { PauseDraft } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { StyleSheet } from "react-native";
 import { Button, Flow, Sheet, T } from "@/components";
 import type { FlowProps } from "@/components";
 import { commit, store, useToday } from "@/data";
 import { tap } from "@/services/haptics";
 import { deletePhoto } from "@/services/photos";
-import { writePause } from "./save";
+import { todayIsOpen, writePause } from "./save";
 import { ChoiceStep } from "./steps/choice";
 import { FinishStep, finishTitle, useNextThing } from "./steps/finish";
 import { ItemStep } from "./steps/item";
 import { QuestionsStep } from "./steps/questions";
 import { RideStep } from "./steps/ride";
-import { SpotStep } from "./steps/spot";
 import { ThoughtsStep } from "./steps/thoughts";
 import { TripStep } from "./steps/trip";
 import { UrgeAgainStep, UrgeStep } from "./steps/urge";
-import { VerdictStep } from "./steps/verdict";
 import { isBlank, useKeptDraft } from "./use-kept-draft";
 
 export interface StepProps {
@@ -46,7 +44,7 @@ export interface StepProps {
   set: (patch: Partial<PauseDraft>) => void;
 }
 
-/** Every step after the first page: the choice of a quick Pause, and all of the longer ones. */
+/** Every step after the first page: the choice, and all of the longer ways. */
 export function PauseFlow({
   draft,
   onDraft,
@@ -91,7 +89,7 @@ export function PauseFlow({
     leave();
   };
   const save = () => {
-    const line = writePause(draft, endDraft());
+    const line = writePause(draft, [...endDraft(), ...todayIsOpen()]);
     onEarned(earned || line);
     tap("done");
     onDraft(pauseNext(draft));
@@ -104,16 +102,10 @@ export function PauseFlow({
         return { ...tripWords.trip, body: <TripStep {...at} /> };
       case "item":
         return { ...words.item, body: <ItemStep {...at} onAdding={setAdding} /> };
-      case "spot":
-        return { ...words.spot, body: <SpotStep {...at} /> };
-      case "questions":
-        return { ...words.questions, body: <QuestionsStep {...at} /> };
-      case "verdict":
-        return {
-          title: words.verdict.titles[suggestVerdict(answersOf(draft)).verdict],
-          help: words.verdict.help,
-          body: <VerdictStep {...at} />,
-        };
+      case "questions": {
+        const { title, help } = words.questions;
+        return { title, help, body: <QuestionsStep {...at} /> };
+      }
       case "urge":
         return { ...words.urge, body: <UrgeStep {...at} /> };
       case "reframes":
@@ -125,17 +117,15 @@ export function PauseFlow({
         };
       case "urgeAgain":
         return { title: words.urgeAgain.title, body: <UrgeAgainStep {...at} /> };
-      case "choice":
+      // The quick way's first question. It has a page of its own: start.tsx.
+      case "spot":
+      case "choice": {
+        const verdict = pauseVerdict(draft);
         return {
-          title: words.choice.title,
-          help: sureOfIt(draft) ? words.choice.helpNeeded : words.choice.help,
-          body: (
-            <ChoiceStep
-              {...at}
-              theirs={pauseHelp(store.getData(), draft, today).map(pauseHelpWords)}
-            />
-          ),
+          title: verdict ? words.verdict.titles[verdict.verdict] : words.choice.title,
+          body: <ChoiceStep {...at} />,
         };
+      }
       case "done":
         return {
           title: finishTitle(draft, today),
@@ -192,14 +182,21 @@ export function PauseFlow({
     };
   };
   const { title, help, body } = frame();
+  /** Under the choice: a closer look, and then the pull itself. Never for what they need. */
+  const further = quick
+    ? { label: lengthLabels.full.label, then: pauseInFull }
+    : draft.length === "full" && !draft.talk && !sureOfIt(draft)
+      ? { label: pauseWords.toTalk, then: pauseTalk }
+      : null;
+  const progress = pauseProgress(draft);
 
   return (
     <>
       <Flow
         step={step}
-        // With no bar, this only says which side the next page comes in from.
-        progress={quick ? { at: draft.trail.length, of: 10 } : pauseProgress(draft)}
-        bar={!quick}
+        progress={progress ?? 0}
+        bar={progress !== null}
+        order={draft.trail.length}
         onBack={draft.trail.length > 1 ? () => onDraft(pauseBack(draft)) : onStart}
         onClose={quick ? undefined : close}
         title={title}
@@ -207,11 +204,12 @@ export function PauseFlow({
         {...onward()}
       >
         {body}
-        {quick && step === "choice" ? (
+        {further && step === "choice" ? (
           <Button
             kind="quiet"
-            label={pauseWords.toFull}
-            onPress={() => onDraft(pauseInFull(draft))}
+            label={further.label}
+            onPress={() => onDraft(further.then(draft))}
+            style={styles.further}
           />
         ) : null}
       </Flow>
@@ -233,3 +231,5 @@ export function PauseFlow({
     </>
   );
 }
+
+const styles = StyleSheet.create({ further: { alignSelf: "flex-start", paddingHorizontal: 0 } });

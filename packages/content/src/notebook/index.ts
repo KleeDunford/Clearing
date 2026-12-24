@@ -65,6 +65,9 @@ export const notebookWords = {
     beliefLabel: "When does it help? Pick one, or none.",
     missing: "Write a few words to save this.",
     empty: "When a thought helps you decide, write it down the way you’d say it.",
+    /** For one they asked not to see again, and the button that takes that back. */
+    putAside: "You asked not to see this one again.",
+    showAgain: "Show it again",
     example: "She’d laugh at me for keeping the lid.",
   },
   rule: {

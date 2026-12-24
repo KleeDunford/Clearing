@@ -25,11 +25,11 @@ import type {
   DayPart,
   Id,
   LaterQuestions,
-  MakesRoom,
   Ms,
   PauseRecord,
   Place,
   Room,
+  RoomPlan,
   SafetyItem,
   SortSession,
   WayOut,
@@ -268,7 +268,7 @@ function hardDay(data: Data, today: DateKey): boolean {
 }
 
 /** What is to leave, for a sort or for a thing that needs room. Null when nothing is planned. */
-export const letGoPlanOf = (data: Data, id: Id): SortSession["letGoPlan"] | MakesRoom =>
+export const letGoPlanOf = (data: Data, id: Id): SortSession["letGoPlan"] | RoomPlan =>
   data.sorts[id]?.letGoPlan ?? data.pauses[id]?.letGoPlan ?? null;
 
 /** "Has it left?" They can still keep it, and then nobody asks again. */
@@ -284,7 +284,7 @@ export function answerLetGo(
   if (pause?.letGoPlan) {
     const { letGoPlan: plan } = pause;
     const letGoPlan = {
-      left: { ...plan, leftOn: today },
+      left: { ...plan, done: true, leftOn: today },
       tomorrow: { ...plan, when },
       kept: null,
     }[answer];
@@ -309,7 +309,7 @@ export function undoLetGo(
 ): Change[] {
   const sort = data.sorts[id];
   const pause = data.pauses[id];
-  if (before && "what" in before)
+  if (before?.way === null)
     return pause ? [put("pauses", { ...pause, letGoPlan: before, updatedAt: now })] : [];
   return sort ? [put("sorts", { ...sort, letGoPlan: before, updatedAt: now })] : [];
 }
@@ -384,8 +384,8 @@ function dueActions(data: Data, now: Ms): Due[] {
   const piles = list(data, "sorts").flatMap(({ id, area, letGoPlan: plan }) =>
     plan && !plan.done ? [{ id, item: area, way: plan.way, since: plan.when }] : [],
   );
-  const makeRoom = list(data, "pauses").flatMap(({ id, letGoPlan: plan }) =>
-    plan && !plan.leftOn ? [{ id, item: plan.what, way: null, since: plan.when }] : [],
+  const makeRoom = list(data, "pauses").flatMap(({ id, letGoWhat = "", letGoPlan: plan }) =>
+    plan && !plan.done ? [{ id, item: letGoWhat, way: null, since: plan.when }] : [],
   );
   const pile = [...piles, ...makeRoom].filter((p) => p.since <= today).sort(latestFirst)[0];
   if (pile)

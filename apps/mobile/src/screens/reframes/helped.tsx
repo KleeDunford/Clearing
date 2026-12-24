@@ -3,8 +3,9 @@ import type { Belief } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Field, Screen, T, Taped, useSay, Written } from "@/components";
+import { useDraft } from "@/data";
 import { space } from "@/theme";
-import { keepWords, keptAlready } from "./keep";
+import { keptAlready, wordsToKeep } from "./keep";
 import type { Thought } from "./thoughts";
 
 /** After "This one helps". They choose what happens to the thing, and can keep the thought. */
@@ -21,7 +22,7 @@ export function Helped({
 }) {
   const words = reframeWords.helped;
   const line = thought.kind === "card" ? thought.card.title : thought.text;
-  const [own, setOwn] = useState("");
+  const [own, setOwn, draft] = useDraft(`reframes:own:${thought.id}`, "");
   /** What went into the notebook. */
   const [kept, setKept] = useState(() =>
     thought.kind === "card" && keptAlready(line) ? line : null,
@@ -30,12 +31,12 @@ export function Helped({
   // Their own words are in the notebook already, and a fact about them is always at hand.
   const canKeep = thought.kind === "card" && kept === null;
   const keep = (text: string) => {
-    keepWords(text, belief);
+    void draft.save(wordsToKeep(text, belief));
     setKept(text.trim());
   };
   const done = () => {
     // Words they went to the trouble of writing are kept, whichever button they press.
-    if (canKeep && own.trim()) keepWords(own, belief);
+    if (canKeep && own.trim()) void draft.save(wordsToKeep(own, belief));
     onDone();
   };
   return (

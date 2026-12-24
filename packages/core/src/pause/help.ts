@@ -2,8 +2,9 @@
  * What stands over the three choices: their own words, and what they said a moment ago. Codes and
  * words of theirs here; the sentences are in content. Two at most, and never a reason of the app's.
  */
-import { list, profileOf } from "../data";
+import { list } from "../data";
 import { ownEvidence, ruleFor } from "../reframes";
+import { hopeOf } from "../roadmap/hope";
 import type { Evidence } from "../reframes";
 import type { Data, DateKey, Id, PauseAnswer } from "../types";
 import { answersOf } from "./answers";
@@ -36,7 +37,7 @@ export function pauseHelp(data: Data, draft: PauseDraft, today: DateKey): PauseH
   const rule = ruleFor(data, "pause", place && { place, route: routeOf(draft) });
   const { whereLive: answer, replacesLost } = pauseVerdict(draft) ? {} : answersOf(draft);
   const purpose = purposeWhere(data, draft.homeSpot);
-  const hope = profileOf(data).why.trim();
+  const hope = hopeOf(data);
   const before = ownEvidence(data, today, "pause").find(
     (e) => e.kind === "pullShrank" || e.kind === "leftBehind",
   );

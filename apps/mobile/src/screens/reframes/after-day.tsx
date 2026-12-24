@@ -43,7 +43,7 @@ export function AfterDay({ onDone }: { onDone: () => void }) {
     >
       <StepSwap stepKey={at} question>
         <AppThought title={title} body={body} art="lamp" alone />
-        {hard ? <HelpLink /> : null}
+        {hard ? <HelpLink need="talk" /> : null}
       </StepSwap>
     </Screen>
   );

@@ -1,9 +1,8 @@
 import { sortReframes } from "@clearing/core";
 import type { Belief, Id, SortDraft } from "@clearing/core";
 import { kitWords } from "@clearing/content/kit";
-import { toOptions } from "@clearing/content/pause";
 import {
-  beliefLabels,
+  beliefOptions,
   REFRAME_CARDS,
   reframeWords,
   twoSidesWords,
@@ -156,7 +155,7 @@ export function HelpSheet({
           <>
             <T tone="inkSoft">{stuck.askHelp}</T>
             <Lines label={stuck.ask}>
-              {toOptions(beliefLabels).map(({ value, label, detail }) => (
+              {beliefOptions("home").map(({ value, label, detail }) => (
                 <Line key={value} title={label} detail={detail} onPress={() => think(value)} />
               ))}
             </Lines>

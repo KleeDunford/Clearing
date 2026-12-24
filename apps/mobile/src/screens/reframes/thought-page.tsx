@@ -4,7 +4,8 @@ import { StyleSheet, View } from "react-native";
 import { T, Taped, Written } from "@/components";
 import { Spot } from "@/components/art";
 import type { SpotName } from "@/components/art";
-import { font, radius, space, useTheme } from "@/theme";
+import { font, radius, space, useDrawing, useTheme } from "@/theme";
+import { HopeNote } from "./hope-note";
 import { FROM } from "./thoughts";
 import type { Thought } from "./thoughts";
 
@@ -14,6 +15,8 @@ export const beliefArt: Record<Belief, SpotName> = {
   memory: "photo",
   control: "hands",
   responsibility: "thread",
+  repair: "toolbox",
+  deal: "priceTag",
 };
 
 const cardArt = (card: ReframeCard, about: readonly Belief[]): SpotName =>
@@ -53,15 +56,21 @@ export function ThoughtPage({
   const level = alone ? 1 : undefined;
   return (
     <Taped style={styles.note}>
-      <T as="label" tone="inkSoft">
-        {FROM[thought.kind]}
-      </T>
-      {thought.kind === "evidence" ? (
-        <T as="heading" level={level}>
-          {thought.text}
-        </T>
+      {thought.kind === "hope" ? (
+        <HopeNote level={level} />
       ) : (
-        <Written level={level}>{`“${thought.text}”`}</Written>
+        <>
+          <T as="label" tone="inkSoft">
+            {FROM[thought.kind]}
+          </T>
+          {thought.kind === "evidence" ? (
+            <T as="heading" level={level}>
+              {thought.text}
+            </T>
+          ) : (
+            <Written level={level}>{`“${thought.text}”`}</Written>
+          )}
+        </>
       )}
       {children}
     </Taped>
@@ -83,6 +92,7 @@ export function AppThought({
   children?: ReactNode;
 }) {
   const { color, textScale } = useTheme();
+  const { spot, card } = useDrawing();
   const reading = {
     fontFamily: font.serif,
     fontSize: (alone ? 21 : 20) * textScale,
@@ -90,7 +100,7 @@ export function AppThought({
   };
   return (
     <View style={[styles.card, { backgroundColor: color.card, borderColor: color.line }]}>
-      <Spot name={art} size={alone ? 104 : 84} trim />
+      <Spot name={art} size={alone ? spot : card} trim />
       <T as={alone ? "title" : "heading"}>{title}</T>
       <T style={reading}>{body}</T>
       {children}

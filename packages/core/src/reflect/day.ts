@@ -169,9 +169,9 @@ const boxWentOut = (b: MaybeBox): WentOut => ({
 });
 
 const ROOM = "room:";
-const roomWentOut = ({ id, letGoPlan }: PauseRecord): WentOut => ({
+const roomWentOut = ({ id, letGoWhat = "" }: PauseRecord): WentOut => ({
   id: ROOM + id,
-  what: letGoPlan?.what ?? "",
+  what: letGoWhat,
   way: null,
   sortId: null,
 });

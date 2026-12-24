@@ -1,24 +1,49 @@
-import { lengthLabels, pauseWords, toOptions, waitingWords } from "@clearing/content/pause";
+import { kitWords } from "@clearing/content/kit";
+import {
+  answerLabels,
+  lengthLabels,
+  pauseWords,
+  toOptions,
+  waitingWords,
+} from "@clearing/content/pause";
 import { pauseNext, waitingList } from "@clearing/core";
-import type { PauseAnswer, PauseDraft, PauseLength } from "@clearing/core";
+import type { PauseAnswer, PauseDraft, PauseLength, PauseQuestionId } from "@clearing/core";
 import { useRouter } from "expo-router";
-import { Line, Lines, Screen, Section, Sections, Tick } from "@/components";
+import { StyleSheet, View } from "react-native";
+import {
+  Button,
+  ChoiceList,
+  Chips,
+  Group,
+  Line,
+  Lines,
+  Screen,
+  Section,
+  Sections,
+  T,
+  useReveal,
+} from "@/components";
 import type { SpotName } from "@/components/art";
-import { useData, useToday } from "@/data";
+import { Enter } from "@/components/motion";
+import { useData, useNow } from "@/data";
+import { space } from "@/theme";
 
 export type LongPause = Exclude<PauseLength, "quick">;
 
-export const lengthArt: Record<LongPause, SpotName> = { full: "scales", trip: "door" };
+export const lengthArt: Record<LongPause, SpotName> = { full: "scales", trip: "emptyBag" };
 
 /** What a half-finished one is called: the thing in it, or which kind it is. */
 export const nameOfDraft = ({ item, length }: PauseDraft): string =>
   item.trim() ? `“${item.trim()}”` : length === "quick" ? "" : lengthLabels[length].label;
 
-/** The first page asks where it would live, and one tap answers. The longer ways are under that. */
+/**
+ * The first page asks where it would live, and that is all somebody in a hurry is asked. It can
+ * stay open. The longer ways are under it.
+ */
 export function Start({
   draft,
   kept,
-  onAnswer,
+  onDraft,
   onCarryOn,
   onLong,
   onBack,
@@ -26,31 +51,52 @@ export function Start({
   draft: PauseDraft;
   /** One of the longer ones, left half-way. */
   kept: PauseDraft | null;
-  onAnswer: (draft: PauseDraft) => void;
+  onDraft: (draft: PauseDraft) => void;
   onCarryOn: (draft: PauseDraft) => void;
   onLong: (length: LongPause) => void;
   onBack: () => void;
 }) {
   const router = useRouter();
-  const waiting = waitingList(useData(), useToday()).length > 0;
+  const waiting = waitingList(useData(), useNow()).length > 0;
   const { start, spot } = pauseWords;
-  const answer = (whereLive: PauseAnswer) =>
-    onAnswer(pauseNext({ ...draft, answers: { ...draft.answers, whereLive } }));
+  const { whereLive, replacesLost } = draft.answers;
+  const answer = (q: PauseQuestionId, said: PauseAnswer) =>
+    onDraft({ ...draft, answers: { ...draft.answers, [q]: said } });
+  const lost = useReveal(whereLive === "yes");
   return (
-    <Screen title={start.title} lede={start.lede} back={onBack}>
+    <Screen
+      title={start.title}
+      lede={start.lede}
+      back={onBack}
+      footer={<Button label={kitWords.next} onPress={() => onDraft(pauseNext(draft))} />}
+    >
       <Sections>
         <Section title={spot.title} note={spot.help}>
-          <Lines label={spot.choiceLabel}>
-            {toOptions(spot.choices).map(({ value, label }) => (
-              <Line
-                key={value}
-                title={label}
-                // They came back to this page: the answer they gave.
-                end={draft.answers.whereLive === value ? <Tick /> : undefined}
-                onPress={() => answer(value)}
-              />
-            ))}
-          </Lines>
+          <ChoiceList
+            label={spot.choiceLabel}
+            options={toOptions(spot.choices)}
+            value={whereLive ?? null}
+            onChange={(said) => answer("whereLive", said)}
+          />
+          {/* In a home that was emptied there is a spot for everything. Then this is what matters. */}
+          <View ref={lost}>
+            {whereLive === "yes" ? (
+              <Enter style={styles.lost}>
+                <Group label={spot.lost}>
+                  <Chips
+                    single
+                    label={spot.lost}
+                    options={LOST}
+                    value={replacesLost ? [replacesLost] : []}
+                    onChange={([said]) => said && answer("replacesLost", said)}
+                  />
+                </Group>
+                {replacesLost === "yes" || replacesLost === "no" ? (
+                  <T>{spot.lostSaid[replacesLost]}</T>
+                ) : null}
+              </Enter>
+            ) : null}
+          </View>
         </Section>
         <Section title={start.moreTitle}>
           <Lines>
@@ -73,7 +119,7 @@ export function Start({
             ))}
             {waiting ? (
               <Line
-                spot="calendar"
+                spot="priceTag"
                 title={waitingWords.title}
                 onPress={() => router.push("/pause/waiting")}
               />
@@ -84,3 +130,7 @@ export function Start({
     </Screen>
   );
 }
+
+const LOST = toOptions(answerLabels).filter((o) => o.value !== "unsure");
+
+const styles = StyleSheet.create({ lost: { gap: space.m, paddingTop: space.m } });

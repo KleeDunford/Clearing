@@ -438,13 +438,16 @@ test("a thing left for later today comes up in the evening, with what they said 
 
 test("what has to leave to make room is asked about like a let-go pile", () => {
   const { value } = waiting("p", "2027-01-08");
-  const plan = { what: "The loose chair", when: "2027-01-08", leftOn: null };
+  const plan = { way: null, when: "2027-01-08", done: false };
   const chair = {
     ...(value as PauseRecord),
     waitResult: "took",
     updatedAt: at("2027-01-07T12:00:00"),
   } as const;
-  const d = with_(settled(), put("pauses", { ...chair, letGoPlan: plan }));
+  const d = with_(
+    settled(),
+    put("pauses", { ...chair, letGoWhat: "The loose chair", letGoPlan: plan }),
+  );
   const morning = "2027-01-08T09:00:00";
   expect(kinds(d, "2027-01-07T09:00:00")).not.toContain("letGo");
   expect(todayPlan(d, at(morning), days).primary).toEqual({
@@ -456,7 +459,11 @@ test("what has to leave to make room is asked about like a let-go pile", () => {
   });
   const after = (answer: Parameters<typeof answerLetGo>[2]) =>
     with_(d, ...answerLetGo(d, "p", answer, at(morning)));
-  expect(letGoPlanOf(after("left"), "p")).toEqual({ ...plan, leftOn: "2027-01-08" });
+  expect(letGoPlanOf(after("left"), "p")).toEqual({
+    ...plan,
+    done: true,
+    leftOn: "2027-01-08",
+  });
   expect(letGoPlanOf(after("tomorrow"), "p")).toEqual({ ...plan, when: "2027-01-09" });
   expect(letGoPlanOf(after("kept"), "p")).toBeNull();
   for (const answer of ["left", "tomorrow", "kept"] as const) {

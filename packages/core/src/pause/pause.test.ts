@@ -419,11 +419,12 @@ test("what has to leave first goes on the plan for tomorrow, and can be taken of
   expect(needsRoom({ ...saved(), answers: {} })).toBe(false);
   expect(planToMakeRoom(data, draft.id, "  ", LATER)).toEqual([]);
   data = applyChanges(data, planToMakeRoom(data, draft.id, " The loose chair ", LATER));
-  const plan = { what: "The loose chair", when: "2027-01-06", leftOn: null };
-  expect(saved().letGoPlan).toEqual(plan);
+  const letGoPlan = { way: null, when: "2027-01-06", done: false };
+  const plan = { letGoWhat: "The loose chair", letGoPlan };
+  expect(saved()).toMatchObject(plan);
   // Its name is asked on the same page, and that saves the record again.
   data = applyChanges(data, savePause(data, { ...draft, item: "Oak chair" }, LATER));
-  expect(saved()).toMatchObject({ item: "Oak chair", letGoPlan: plan });
+  expect(saved()).toMatchObject({ item: "Oak chair", ...plan });
   data = applyChanges(data, dropMakeRoom(data, draft.id, LATER));
   expect(saved()).not.toHaveProperty("letGoPlan");
 });

@@ -214,7 +214,6 @@ import {
   withAskedOn,
 } from "../today";
 import type {
-  Belief,
   Change,
   Data,
   DateKey,
@@ -656,7 +655,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     if (chance(0.3)) twice(() => markPlace(data, id, true, now));
   };
   const pileLeft = () => {
-    const makesRoom = list(data, "pauses").find((p) => p.letGoPlan && !p.letGoPlan.leftOn);
+    const makesRoom = list(data, "pauses").find((p) => p.letGoPlan && !p.letGoPlan.done);
     if (makesRoom && chance(0.5)) {
       const said = one(["left", "tomorrow", "kept"] as const);
       twice(() => answerLetGo(data, makesRoom.id, said, now));

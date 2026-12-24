@@ -26,6 +26,11 @@ export interface FlowProps extends Pick<
    * way. `progress` still says which side a step slides in from.
    */
   bar?: boolean;
+  /**
+   * Which page of the way they are on, where `progress` can't say which side a step slides in from:
+   * a part of the flow that starts a count of its own.
+   */
+  order?: number;
   /** The step before this one. Leave out on the first step: back then closes the flow. */
   onBack?: () => void;
   /** A drawing over the title. For a line of words, use `over`. */
@@ -59,6 +64,7 @@ export function Flow({
   step,
   progress,
   bar = true,
+  order,
   onBack,
   onClose,
   above,
@@ -72,7 +78,7 @@ export function Flow({
   skip,
   ...screen
 }: FlowProps) {
-  const part = partOf(progress);
+  const part = order ?? partOf(progress);
   const [shown, setShown] = useState({ step, part, back: false });
   if (shown.step !== step) setShown({ step, part, back: part < shown.part });
 

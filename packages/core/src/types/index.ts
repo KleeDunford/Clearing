@@ -205,8 +205,10 @@ export interface PauseRecord extends Stamped {
   waitResult: "left" | "took" | null;
   /** A practice trip: go, look, leave empty-handed (non-acquiring exposure, F10). */
   practiceTrip: boolean;
-  /** What would have to leave first, so that this has a spot. Null once they keep it after all. */
-  letGoPlan?: MakesRoom | null;
+  /** What would have to leave first so that this has a spot, in their words, and the plan for it. */
+  letGoWhat?: string;
+  /** Null once they keep that after all. */
+  letGoPlan?: RoomPlan | null;
   /** It came home with no empty spot for it. What they said some days later, asked once. */
   endedUp?: EndedUp | "skipped";
   /** The day of `waitResult`, for a record that has changed since. Read it with `decidedOn`. */
@@ -214,12 +216,13 @@ export interface PauseRecord extends Stamped {
 }
 /** Where a thing that came home without a spot is now. */
 export type EndedUp = "hasPlace" | "notYet" | "leftAgain";
-/** One thing that is to leave, to make room for another. In their words. */
-export interface MakesRoom {
-  what: string;
+/** Like the plan for a let-go pile, except that nobody is asked which way the thing goes. */
+export interface RoomPlan {
+  way: null;
   when: DateKey;
-  /** The day it left. Null while it is still there. */
-  leftOn: DateKey | null;
+  done: boolean;
+  /** The day it left. */
+  leftOn?: DateKey;
 }
 
 export interface SortSession extends Stamped {
