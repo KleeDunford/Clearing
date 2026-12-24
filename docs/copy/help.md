@@ -1,0 +1,535 @@
+# Help
+
+The words are in `packages/content/src/help`. This page is made from them by `pnpm copy`, so change them there.
+
+## Help
+
+- **title:** Help
+- **privacy:** Clearing doesn’t keep a record of what you open here. Calls, texts and websites can still show in your phone’s own history.
+- **jump title:** What do you need?
+- **sections:**
+  - **danger:**
+    - **title:** I’m in danger now
+    - **intro:** Call too if someone is hurt, or hurting you, or if you can’t get out.
+    - **tips:**
+      - If there’s fire, smoke or gas, get out now and call from outside. Everything else can wait.
+      - Say where you are first, then which doors and paths are blocked.
+    - **resources:**
+      - **911:**
+        - **what:** Fire, ambulance or police, at any time.
+        - **note:** Call if you can, or text if you can’t speak. Texts don’t work everywhere. If yours fails, a message comes back.
+        - **actions:**
+          - **1:**
+            - **label:** Call 911
+            - **spoken:** Call 9 1 1
+          - **2:**
+            - **label:** Text 911
+            - **spoken:** Text 9 1 1
+        - **source:** https://911.gov/calling-911/frequently-asked-questions
+      - **hotline:**
+        - **name:** National Domestic Violence Hotline
+        - **what:** For when someone at home hurts you, threatens you or frightens you.
+        - **note:** Free and private, day and night. Your phone plan may charge for texts.
+        - **actions:**
+          - **1:**
+            - **label:** Call 1-800-799-7233
+            - **spoken:** Call 1, 8 0 0, 7 9 9, 7 2 3 3
+          - **2:**
+            - **label:** Text START to 88788
+            - **spoken:** Text the word start to 8 8 7 8 8
+        - **source:** https://www.thehotline.org/
+  - **hard time:**
+    - **title:** I’m having a very hard time
+    - **intro:** If you’re thinking about ending your life, or it all feels like too much, talk to someone now.
+    - **short:** Free and private, day and night. You don’t have to be sure it’s serious enough.
+    - **resources:**
+      - **988:**
+        - **name:** 988 Lifeline
+        - **what:** Someone to talk to about suicide, or any time it all feels like too much.
+        - **note:** You don’t have to be sure it’s serious enough, and you can call about someone else. The 988 Lifeline is free and private, day and night, in English and Spanish.
+        - **actions:**
+          - **1:**
+            - **label:** Call 988
+            - **spoken:** Call 9 8 8
+          - **2:**
+            - **label:** Text 988
+            - **spoken:** Text 9 8 8
+          - **3:**
+            - **label:** Chat with 988 online
+            - **href:** https://chat.988lifeline.org/
+        - **source:** https://988lifeline.org/
+      - **crisis-text-line:**
+        - **name:** Crisis Text Line
+        - **what:** For when typing is easier than talking.
+        - **note:** Free and private, day and night. Your phone plan may charge for texts. For Spanish, text HOLA.
+        - **actions:**
+          - **1:**
+            - **label:** Text HOME to 741741
+            - **spoken:** Text the word home to 7 4 1, 7 4 1
+        - **source:** https://www.crisistextline.org/text-us/
+  - **talk:**
+    - **title:** I need someone to talk to
+    - **intro:** A hard day is easier with someone to tell.
+    - **ways:**
+      - **title:** Someone you know
+      - **links:**
+        - **1:**
+          - **title:** Ask someone to call you
+          - **detail:** A message, ready to send
+        - **2:**
+          - **title:** Another message
+          - **detail:** How it’s going, or what you need
+    - **who:** Someone who will answer now
+    - **onward:** person
+  - **housing:**
+    - **title:** I might lose my home
+    - **intro:** A letter from a landlord, a court or the city is a good reason to call someone, and it’s easier early. You don’t have to fix the home before you call.
+    - **tips:**
+      - You can ask for more time. Ask in writing, and keep a copy or a photo of what you send.
+      - If a letter is from a court, answer by the date in it, even if the home isn’t ready.
+      - If a health condition makes this hard, the law may give you the right to ask for more time.
+    - **ways:**
+      - **links:**
+        - **1:**
+          - **title:** I have a letter, or an inspection
+          - **detail:** Step by step
+    - **resources:**
+      - **legal-aid:**
+        - **name:** LawHelp
+        - **what:** Free legal help from nonprofits, listed by state.
+        - **note:** Each office decides who it can help. If you have a court date, tell them that first.
+        - **actions:**
+          - **1:**
+            - **label:** Find free legal help
+            - **href:** https://www.lawhelp.org/find-help
+        - **source:** https://www.lawhelp.org/find-help
+      - **housing-counselor:**
+        - **name:** Housing counselor
+        - **what:** Someone to talk through rent, eviction or a mortgage with.
+        - **note:** Approved by the US housing department, HUD. Often free or low cost.
+        - **actions:**
+          - **1:**
+            - **label:** Call 1-800-569-4287
+            - **spoken:** Call 1, 8 0 0, 5 6 9, 4 2 8 7
+          - **2:**
+            - **label:** Find one near you
+            - **href:** https://www.consumerfinance.gov/find-a-housing-counselor/
+        - **source:** https://www.consumerfinance.gov/housing/housing-insecurity/help-for-renters/what-to-do-if-youre-facing-eviction/
+      - **211:**
+        - **what:** Finds help near you with housing, heat, power, food and more.
+        - **note:** Private, day and night. You don’t have to give your name.
+        - **actions:**
+          - **1:**
+            - **label:** Call 211
+            - **spoken:** Call 2 1 1
+          - **2:**
+            - **label:** Find your local 211
+            - **href:** https://211.org/
+        - **source:** https://211.org/about-us
+    - **more:**
+      - **1:**
+        - **title:** What the law says about hoarding
+        - **items:**
+          - In the US, hoarding can count as a disability. A landlord may then have to give more time to someone who needs it.
+          - This can be true even after an eviction has started. A legal aid office can tell you what counts where you live.
+  - **home:**
+    - **title:** My home isn’t safe
+    - **intro:** Safe comes first. Your home doesn’t have to look any particular way.
+    - **tips:**
+      - Clear one path from where you sleep to a door that opens.
+      - Keep things at least 3 feet from the stove and from heaters.
+      - Press the test button on your smoke alarm, or ask someone to.
+    - **ways:**
+      - **links:**
+        - **1:**
+          - **title:** Your safety list
+          - **detail:** One thing at a time, with first steps
+    - **resources:**
+      - **fire-department:**
+        - **name:** Your local fire department
+        - **what:** Some put up smoke alarms for free. Some will also visit and look for dangers with you.
+        - **note:** Use their everyday number, not 911. You can ask first what happens if they find a problem.
+        - **actions:**
+          - **1:**
+            - **label:** Read about smoke alarms
+            - **href:** https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/
+        - **source:** https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/
+      - **red-cross:**
+        - **name:** Red Cross home fire safety visit
+        - **what:** A free visit to plan for fire safety and install a smoke alarm.
+        - **note:** Not in every area. Enter your ZIP code to find out.
+        - **actions:**
+          - **1:**
+            - **label:** Ask for a Red Cross visit
+            - **href:** https://www.redcross.org/sound-the-alarm.html
+        - **source:** https://redcross.org/soundthealarm
+      - **poison-help:**
+        - **name:** Poison Help
+        - **what:** For when someone swallows, breathes in or touches something that could hurt them.
+        - **note:** Free and private, day and night. If they collapse, have a seizure, have trouble breathing or won’t wake up, call 911.
+        - **actions:**
+          - **1:**
+            - **label:** Call 1-800-222-1222
+            - **spoken:** Call 1, 8 0 0, 2 2 2, 1 2 2 2
+        - **source:** https://www.poison.org/contact-us
+  - **person:**
+    - **title:** I want a person to help me
+    - **intro:** You don’t have to get the home ready before you ask.
+    - **ways:**
+      - **title:** Someone you know
+      - **links:**
+        - **1:**
+          - **title:** “Could you give me a hand at home?”
+          - **detail:** Ready to send
+        - **2:**
+          - **title:** “I’d like some company while I sort.”
+          - **detail:** Ready to send
+    - **who:** People whose job it is
+    - **resources:**
+      - **eldercare:**
+        - **name:** Eldercare Locator
+        - **what:** Finds services near you for older adults and the people who help them.
+        - **note:** Monday to Friday, 8 am to 9 pm Eastern time. Help in many languages. They can help you find who to call if an older adult isn’t safe or cared for.
+        - **actions:**
+          - **1:**
+            - **label:** Call 1-800-677-1116
+            - **spoken:** Call 1, 8 0 0, 6 7 7, 1 1 1 6
+          - **2:**
+            - **label:** Find help near you
+            - **href:** https://eldercare.acl.gov/
+        - **source:** https://eldercare.acl.gov/Public/About/Contact_Info/Index.aspx
+    - **onward:** therapist
+  - **therapist:**
+    - **title:** I want a therapist or a group
+    - **intro:** There are people whose work is to help with letting go. The word to look for is hoarding, and you don’t have to like the word.
+    - **resources:**
+      - **iocdf:**
+        - **name:** International OCD Foundation: hoarding
+        - **what:** A list of therapists, clinics and groups, and plain facts about hoarding.
+        - **note:** Enter where you live, then look for someone who treats hoarding.
+        - **actions:**
+          - **1:**
+            - **label:** Search for a therapist
+            - **href:** https://iocdf.org/find-help/
+          - **2:**
+            - **label:** Read about hoarding
+            - **href:** https://hoarding.iocdf.org/
+        - **source:** https://hoarding.iocdf.org/how-to-use-the-resource-directory/
+      - **support-groups:**
+        - **name:** Support groups
+        - **what:** People who know what this is like. Some meet online.
+        - **actions:**
+          - **1:**
+            - **label:** Find a support group
+            - **href:** https://hoarding.iocdf.org/supportgroups/
+        - **source:** https://hoarding.iocdf.org/supportgroups/
+      - **task-forces:**
+        - **name:** Hoarding task forces
+        - **what:** Local groups of services that work on hoarding together. Some places have one.
+        - **note:** Some work with housing inspectors, so you can ask how they work before you give your name. If your area isn’t listed, call your local health department.
+        - **actions:**
+          - **1:**
+            - **label:** See the list by state
+            - **href:** https://hoarding.iocdf.org/hoarding-task-forces/
+        - **source:** https://hoarding.iocdf.org/hoarding-task-forces/
+    - **more:**
+      - **1:**
+        - **title:** How to look for a therapist
+        - **items:**
+          - Your doctor is a good first call. You can say, “I have trouble letting things go, and it’s affecting my home. Who could I see?”
+          - Look for someone who has worked with hoarding. The kind of therapy with the most research behind it is CBT, short for cognitive behavioral therapy.
+          - If nobody near you does this, ask about video visits. They can help too.
+          - It’s normal to talk to more than one before you choose.
+      - **2:**
+        - **title:** Questions to ask them
+        - **items:**
+          - How many people with hoarding have you worked with?
+          - What training have you had in it?
+          - What would we do in the first few visits?
+          - Do you ever visit homes, or work by video?
+          - Who decides what I keep and what I let go?
+          - What do you think about medicine for this?
+          - What does it cost, and do you take my insurance?
+      - **3:**
+        - **title:** What a good answer sounds like
+        - **items:**
+          - They’re glad you asked, and they answer plainly.
+          - They say the decisions about your things are yours.
+          - If they seem annoyed, or won’t answer, you can look for someone else.
+  - **money:**
+    - **title:** I owe money
+    - **intro:** A credit counselor can go through it with you: what you owe, what to pay first, and what to say to the people you owe.
+    - **tips:**
+      - Have your bills beside you when you call. The ones you can find are enough to start.
+      - Stay away from a company that wants money first to settle your debts.
+    - **resources:**
+      - **nfcc:**
+        - **name:** National Foundation for Credit Counseling
+        - **what:** A nonprofit that puts you in touch with a trained credit counselor.
+        - **note:** By phone, online or in person. Most of what they do is free or low cost.
+        - **actions:**
+          - **1:**
+            - **label:** Call 1-800-388-2227
+            - **spoken:** Call 1, 8 0 0, 3 8 8, 2 2 2 7
+          - **2:**
+            - **label:** Read about them first
+            - **href:** https://www.nfcc.org/
+        - **source:** https://www.nfcc.org/contact-us/
+  - **shopping:**
+    - **title:** I can’t stop buying
+    - **intro:** There are people who help with this, and you can start with one call or one meeting.
+    - **tips:**
+      - Your doctor is a good first call. You can say, “I buy more than I want to, and I can’t stop. Who could I see?”
+    - **resources:**
+      - **debtors-anonymous:**
+        - **name:** Debtors Anonymous
+        - **what:** Free groups of people who have had trouble with spending or debt.
+        - **note:** By phone, by video or in person. They follow twelve steps, so some of the talk is about a higher power.
+        - **actions:**
+          - **1:**
+            - **label:** Find a meeting
+            - **href:** https://debtorsanonymous.org/meeting-search-virtual/
+        - **source:** https://debtorsanonymous.org/
+      - **samhsa:**
+        - **name:** SAMHSA National Helpline
+        - **what:** Tells you where to find a therapist or a group near you, if you don’t have a doctor to ask.
+        - **note:** Run by the US health department for mental health, drugs and alcohol. Free and private, day and night, in English and Spanish.
+        - **actions:**
+          - **1:**
+            - **label:** Call 1-800-662-4357
+            - **spoken:** Call 1, 8 0 0, 6 6 2, 4 3 5 7
+        - **source:** https://www.samhsa.gov/find-help/helplines/national-helpline
+    - **onward:** money
+  - **cleared:**
+    - **title:** Someone cleared my home without me
+    - **intro:** They were your things, and nobody asked you. It can hurt for a long time. You don’t have to be thankful, whatever anyone says.
+    - **who:** Someone to talk to tonight
+    - **parts:**
+      - **1:**
+        - **title:** When you’re ready
+        - **links:**
+          - **1:**
+            - **title:** Write to the person who did it
+            - **detail:** What it did, and what you need now
+          - **2:**
+            - **title:** Tell a friend
+            - **detail:** And ask them to call or come by
+          - **3:**
+            - **title:** Write down something you lost
+            - **detail:** Your notebook keeps it. It doesn’t need a photo.
+      - **2:**
+        - **title:** If a landlord or a letter was part of it
+        - **text:** In some states, a landlord can’t clear out a tenant’s things without going to court. A lawyer can tell you what counts where you live.
+        - **tips:**
+          - Write down what’s gone, who took it and when.
+          - Keep every letter and message.
+          - If any of it may still be somewhere, ask in writing for it to be kept.
+    - **onward:** housing
+  - **family:**
+    - **title:** For family and friends
+    - **intro:** Living close to this is hard, and you may be worn out. There’s help for you too.
+    - **tips:**
+      - If they talk about not wanting to live, or suddenly give away what they love most, call or text 988 with them.
+      - Start with what’s dangerous: a blocked door, a covered heater, a fall. The rest can wait.
+      - Ask before you touch anything. Clearing things out behind someone’s back hurts, and the things often come back.
+      - Say what you’re afraid of, not what’s wrong with them.
+      - Expect it to be slow and uneven. A step back isn’t the end of it.
+    - **resources:**
+      - **iocdf-family:**
+        - **name:** International OCD Foundation: for families
+        - **what:** How to help someone you love without taking over.
+        - **actions:**
+          - **1:**
+            - **label:** Read the family guide
+            - **href:** https://hoarding.iocdf.org/for-families/how-to-help-a-loved-one-with-hd/
+        - **source:** https://hoarding.iocdf.org/for-families/how-to-help-a-loved-one-with-hd/
+      - **nami-family:**
+        - **name:** NAMI Family Caregiver HelpLine
+        - **what:** Someone for you to talk to, when a person you care about is struggling.
+        - **note:** Run by the National Alliance on Mental Illness. Free and private. Monday to Friday, 10 am to 10 pm Eastern time. When you call, press 4.
+        - **actions:**
+          - **1:**
+            - **label:** Call 1-800-950-6264
+            - **spoken:** Call 1, 8 0 0, 9 5 0, 6 2 6 4
+          - **2:**
+            - **label:** Text FAMILY to 62640
+            - **spoken:** Text the word family to 6 2 6 4 0
+        - **source:** https://www.nami.org/nami-helpline/family-caregiver-helpline
+      - **childhelp:**
+        - **name:** Childhelp National Child Abuse Hotline
+        - **what:** For when you’re worried that a child isn’t safe or cared for.
+        - **note:** Private, day and night, in many languages. They don’t ask for your name.
+        - **actions:**
+          - **1:**
+            - **label:** Call 1-800-422-4453
+            - **spoken:** Call 1, 8 0 0, 4 2 2, 4 4 5 3
+          - **2:**
+            - **label:** Chat online
+            - **href:** https://www.childhelphotline.org/
+        - **source:** https://www.childhelphotline.org/
+- **hurt:**
+  - **title:** If someone was hurt or frightened
+  - **intro:** If someone is hurt, or could be hurt now, call 911 first.
+  - **then:**
+    - If you’re being hit, threatened or frightened at home, it isn’t about the house. You can call and ask, also when you aren’t sure.
+- **outside uS:**
+  - **title:** Outside the United States
+  - **intro:** The numbers in Help work in the US. If you’re in danger somewhere else, call your local emergency number.
+  - **resources:**
+    - **find-a-helpline:**
+      - **name:** Find A Helpline
+      - **what:** Free, private helplines in more than 175 countries, by phone, text or chat.
+      - **actions:**
+        - **1:**
+          - **label:** Find a helpline in your country
+          - **href:** https://findahelpline.com/
+      - **source:** https://findahelpline.com/
+- **animals:**
+  - **title:** If it’s animals
+  - **intro:** If you have more animals than you can look after, Clearing isn’t made for that, but people can help. Call your vet or a local animal shelter. Asking early is kind to them and to you.
+  - **resources:**
+    - **aspca:**
+      - **name:** ASPCA: when there are too many animals
+      - **what:** For when you’re worried about someone else’s animals: what to look for, and who to call.
+      - **actions:**
+        - **1:**
+          - **label:** Read the guide
+          - **href:** https://www.aspca.org/helping-people-pets/animal-hoarding
+      - **source:** https://www.aspca.org/helping-people-pets/animal-hoarding
+- **not care:** Clearing is self-help. It isn’t medical care and doesn’t replace it. For decisions about your health, talk to a doctor or therapist.
+- **checked:** We looked up these numbers and links on December 23, 2026, and the newest of them on December 24, 2026. If one has changed, call 211 and ask.
+- **cant open:** That didn’t open here. You can use this on another phone or computer.
+
+## Help screen
+
+- **jump:** Other kinds of help
+- **no phone:** Call these from any phone.
+- **call or text:** Call or text
+- **say what:** When to call, and what to say
+- **also there:** Also there, day and night
+- **us only:** US numbers. Not in the US?
+- **rows:**
+  - **talk:** Day or night, and a message to send
+  - **cleared:** Who to talk to, words to send, and legal help
+  - **home:** Fire, falls, smoke alarms and poison
+  - **housing:** Eviction or rent
+  - **person:** To carry, drive or fix, or to talk to
+  - **therapist:** Trained to help with letting go
+  - **money:** A credit counselor to go through it with you
+  - **shopping:** Groups, and who to ask
+  - **family:** What helps, and help for you
+  - **animals:** More than you can look after
+- **supporter rows:**
+  - **cant wait:** Who to call, and what happens then
+  - **far:** The number to have before you need it
+  - **talk:** A helpline for families, and 988
+  - **person:** Services near them
+  - **animals:** More than they can look after
+- **not there:**
+  - **text:** Not there with them? 911 rings where you are. Call the police in their town.
+  - **save:** Save their number now
+  - **call:** Call {number}
+- **town:**
+  - **title:** Numbers for their town
+  - **police:** Police where they live
+  - **fire:** Fire department where they live
+  - **fire note:** The everyday number, for advice.
+  - **short:** That looks short. Use the full number, with its area code. 911 won’t reach their town.
+  - **save:** Save the numbers
+  - **saved:** Saved. The police number is on the first page of Help too.
+  - **change:** Change the numbers
+- **closed:** Closed now. Opens {when}.
+- **opens:** {day/today} at {hour}{, your time}
+- **someone:**
+  - **title:** Someone you know
+  - **call:**
+    - **today:** Today could be a good day to call.
+    - **tonight:** Tonight could be a good night to call.
+    - **tomorrow:** Tomorrow could be a good day to call.
+  - **wrote:** You wrote this down in a lesson.
+  - **message:**
+    - **title:** “Rough night. Could you call me tomorrow?”
+    - **detail:** Ready to send
+- **copy:** Copy
+- **copy this:** Copy {what}
+- **copied:** Copied
+- **copy failed:** That didn’t copy. Press and hold it to select it.
+- **opens outside:** Opens in your browser
+
+## Hand message
+
+- **hand message:** I could use a hand at home: carrying, driving, or fixing something. Could you come by for an hour? I’ll do the deciding, so please ask before you pick anything up.
+
+## Help for
+
+- danger
+- hardTime
+- cantWait
+- far
+- talk
+- home
+- housing
+- person
+- therapist
+
+## Animals for
+
+- **animals for:** If there are more animals than they can look after, people can help. Call a vet or a local animal shelter and ask for advice. Asking early is kind to the animals and to them.
+
+## Pieces used inside the lines above
+
+- the way out is blocked, or something could catch fire
+- a child or frail person isn’t safe
+- there’s no working toilet, water or heat
+- there are more animals than anyone can care for
+- Someone is in danger now
+- Call too if someone is hurt or being hurt, or can’t get out.
+- It’s too much, for them or for you
+- If they talk about ending their life, or you feel you can’t go on, talk to someone now.
+- Free and private, day and night. You can call about someone else.
+- Someone for you to talk to
+- Their home isn’t safe
+- Our home isn’t safe
+- Safe comes first. The home doesn’t have to look any particular way.
+- Clear one path from where they sleep to a door that opens.
+- Clear one path from where each of you sleeps to a door that opens.
+- Press the test button on their smoke alarm.
+- Press the test button on every smoke alarm.
+- What to look at, and what you can do
+- When they say no to something dangerous
+- What you could say
+- They might lose their home
+- We might lose our home
+- A letter from a landlord, a court or the city can be too frightening to open. Offer to read it together. It’s easier early, and the home doesn’t have to be fixed before you call.
+- They can ask for more time. Ask in writing, and keep a copy or a photo of what is sent.
+- If a letter is from a court, they need to answer by the date in it, even if the home isn’t ready.
+- If a letter is from a court, whoever it’s addressed to needs to answer by the date in it, even if the home isn’t ready.
+- If a health condition makes this hard, the law may give them the right to ask for more time.
+- They want a person to help them
+- They don’t have to get the home ready before they ask.
+- They want a therapist or a group
+- There are people whose work is to help with letting go. The word to look for is hoarding.
+- Their doctor is a good first call. They can say, “I have trouble letting things go, and it’s affecting my home. Who could I see?”
+- If nobody nearby does this, ask about video visits. They can help too.
+- It’s normal to talk to more than one before choosing.
+- Questions they can ask
+- When it can’t wait
+- If someone is in danger now, call 911, or the police in their town if you aren’t there. Going at their pace has limits. Even when they say no, get help soon if:
+- If someone is in danger now, call 911. Going at their pace has limits. Even when they say no, get help soon if:
+- If it’s safe to, tell them first: “I’m worried about the stove, so I’m going to ask for advice.”
+- What happens if you call
+- You can ask for advice first, without a name or an address. Most states take a report without your name too.
+- For an older adult, someone usually comes to see them and offers help. An adult who can decide for themselves can say no, and that service can’t move them out without a judge.
+- Fire and housing inspectors can order changes and, in the worst cases, close a home. Ask how they work before you give an address.
+- Who to call
+- If you live somewhere else
+- 911 rings where you are, and it mostly can’t pass a call on to another town. If they’re in danger and you aren’t there, call the police where they live, on their full number.
+- Look for it now, on the police department’s website. For everything else in Help, give their address and ZIP code, not yours.
+- Their local fire department
+- Use the everyday number, not 911. You can ask first what happens if they find a problem.
+- Not in every area. Enter their ZIP code to find out.
+- Finds help near them with housing, heat, power, food and more.
+- Private, day and night, with no name needed. 211 connects you near where you are, so for another town, search with their ZIP code.
+- Finds services near them, for older adults and the people who help them.
+- Some work with housing inspectors, so you can ask how they work before you give a name. If their area isn’t listed, call the health department there.
+- Enter where they live, then look for someone who treats hoarding.

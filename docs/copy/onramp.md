@@ -1,0 +1,206 @@
+# The welcome and your five habits
+
+The words are in `packages/content/src/onramp`. This page is made from them by `pnpm copy`, so change them there.
+
+## Onramp
+
+- **stop:**
+  - **title:** Stop for now?
+  - **body:** What you’ve said is kept. You can finish this from Today.
+  - **stop:** Stop for now
+  - **stay:** Continue
+- **who:**
+  - **name:** Clearing
+  - **title:** Hello. Who is this for?
+  - **body:** For anyone who finds it hard to let things go and wants more room to live.
+  - **me:** For me
+  - **supporter:** For someone I care about
+  - **tempted:** Something is tempting me
+  - **backup:** I saved a copy before
+- **about:**
+  - **me:**
+    - **title:** What Clearing is
+    - **points:**
+      - **1:**
+        - **title:** It’s self-help
+        - **text:** Short lessons and a little practice. It isn’t treatment.
+      - **2:**
+        - **title:** You decide, always
+        - **text:** You can keep anything, skip anything and stop at any time. Nobody will tell you to throw something away.
+      - **3:**
+        - **title:** Your notes stay with you
+        - **text:** They’re kept on this phone or computer. They go nowhere unless you save a copy or share them yourself.
+    - **button:** Continue
+  - **supporter:**
+    - **title:** How this can help
+    - **points:**
+      - **1:**
+        - **title:** Four short lessons for you
+        - **text:** What tends to help, what tends to make things harder, and what to say. It’s self-help, not treatment.
+      - **2:**
+        - **title:** Their things are theirs to decide about
+        - **text:** Nothing here asks you to sort, move or throw away what belongs to someone else.
+      - **3:**
+        - **title:** Your notes stay with you
+        - **text:** They’re kept on this phone or computer. Clearing never sends them to the person you care about.
+    - **button:** Start the first lesson
+  - **skip all:** Skip all of this
+- **try thing:**
+  - **title:** Try one small thing
+  - **body:** Two minutes, to see how deciding feels. Pick something easy within reach, like a receipt or an empty box.
+  - **question:** How uncomfortable will it be to decide about it?
+  - **needs:** Pick a number, or skip this
+  - **skip:** Nothing to pick, or not now
+  - **unnamed:** One small thing
+- **discomfort:**
+  - **low:** not at all
+  - **high:** the most I can imagine
+- **try decide:**
+  - **title:** What happens to it?
+  - **body:** Hold it for a moment.
+  - **options:**
+    - **keep:** Keep it
+    - **let go:** Let it go
+    - **maybe:** Not sure yet
+  - **needs:** Pick one, or skip this
+  - **question:** How uncomfortable do you feel now?
+- **try result:**
+  - **guess:** Your guess
+  - **end:** How it felt
+  - **easier:**
+    - **title:** Easier than you guessed
+    - **text:** When something feels hard later on, you can think back to this.
+  - **same:**
+    - **title:** Your guess was close
+  - **harder:**
+    - **title:** Harder than you guessed
+    - **text:** That happens. It’s worth knowing.
+  - **unsure:**
+    - **title:** It can wait
+- **hope:**
+  - **title:** What would you like to be able to do at home?
+  - **help:** A few questions, about five minutes. You can skip any of them.
+  - **options:**
+    - Have someone over for coffee
+    - Cook a real meal
+    - Sleep well in my own bed
+    - Get back to a hobby I miss
+    - Let a repair person in
+    - Feel calm when I come home
+  - **letter:** I have a letter, or an inspection
+  - **own:**
+    - **label:** In your own words
+    - **placeholder:** Such as having my sister to stay
+  - **needs:** Pick one or write one, or skip this
+- **room:**
+  - **title:** Which room matters most to you?
+  - **body:** You can add more later.
+  - **name:**
+    - **label:** What do you call it?
+    - **placeholder:** Such as the back room
+  - **needs:** Pick a room, or skip this
+- **safety:**
+  - **title:** Can you walk from your bed to a door, and out, without stepping over things?
+  - **body:** A clear way out comes before anything else.
+  - **answers:**
+    - **ok:** Yes
+    - **problem:** No
+    - **unsure:** Not sure
+    - **na:** I don’t have one
+  - **needs:** Pick an answer, or skip this
+  - **note:** Thank you for saying so. Clearing will start with that, one small step at a time.
+  - **after letter:** Thank you for saying so. That comes right after the first step for your letter.
+- **habits:**
+  - **title:** What gets in the way?
+  - **help:** Your answers pick a good place to start. You can change it.
+  - **questions:**
+    - **incoming:** Do things keep coming in?
+    - **deciding:** Is it hard to decide what to do with a thing?
+    - **no place:** Are there things you keep that have no place of their own?
+    - **getting around:** Is it hard to get around at home?
+    - **thread:** Do you start in one spot, then end up in another?
+    - **unaware:** Do things pile up before you notice?
+  - **answers:**
+    - **often:** Often
+    - **sometimes:** Sometimes
+    - **rarely:** No
+- **home:**
+  - **title:** Is it safe at home?
+  - **questions:**
+    - **comes in:** How do things usually come in?
+    - **paths:** Can you walk from your bed to a door, and out, without stepping over things?
+    - **exits:** Can you get out through every outside door?
+    - **stove:** Is the stove clear of anything that could burn?
+    - **heaters:** Is there open space around every heater?
+    - **alarms:** Do you have a smoke alarm that works?
+  - **comes in:**
+    - **help:** Free things count as much as bought ones.
+    - **options:**
+      - **bought:**
+        - **label:** I buy them
+        - **detail:** Stores, online, thrift shops, yard sales
+      - **free:**
+        - **label:** They’re free
+        - **detail:** Giveaways, samples, free tables
+      - **gift:**
+        - **label:** People give them to me
+        - **detail:** Presents, things passed down
+      - **found:**
+        - **label:** I find them
+        - **detail:** On the curb, on a walk
+  - **note:** Thank you for saying so. That comes first now.
+- **needs:** Pick an answer, or skip this
+- **roadmap:**
+  - **title:** Your five habits
+  - **body:** One at a time, starting with the first.
+  - **again:**
+    - One at a time, in your order. Open any of them.
+    - All five feel settled. Come back to any of them when you like.
+  - **now:** You’re on this one now
+  - **settle:** This one feels settled
+  - **settled:** You said this one feels settled.
+  - **unsettle:** Work on this again
+  - **said:**
+    - **settled:** Good. You can always come back to it.
+    - **next:** Next: {habit}.
+    - **again:** It’s back on your list.
+  - **undo:** Undo
+  - **reasons:**
+    - **incoming:** You said things keep coming in.
+    - **deciding:** You said it’s hard to decide.
+    - **no place:** You said some things have no place of their own.
+    - **getting around:** You said it’s hard to get around at home.
+    - **thread:** You said you start in one spot and end up in another.
+    - **unaware:** You said things pile up before you notice.
+    - **safety answer:** You said something at home may not be safe right now.
+  - **why:**
+    - This is a good place for anyone to start.
+    - {said} This one starts tonight too.
+    - This one can wait its turn.
+  - **habits:**
+    - **reflect:**
+      - **title:** Looking back each evening
+      - **what:** Two minutes to write down what came in, what went out and how the day was.
+      - **tonight:** Tonight, open Clearing before bed and write about today. One line is plenty.
+    - **pause:**
+      - **title:** Bringing less in
+      - **what:** A few questions to ask before you buy, take or accept something. You can still take it.
+      - **tonight:** Tonight, write down anything that came in today. Noticing is where pausing starts.
+    - **sort:**
+      - **title:** Practicing letting go
+      - **what:** A few minutes in one small area. You choose what stays, and you notice how it feels.
+      - **tonight:** Tonight, think of one small spot, like a drawer or a bag, and write it down. There’s nothing to sort yet.
+    - **place:**
+      - **title:** A home for what stays
+      - **what:** Everything you keep gets a spot of its own, so you can find it and use the room.
+      - **tonight:** Tonight, pick one thing you use every day and decide where it lives.
+    - **safe:**
+      - **title:** Safe at home
+      - **what:** Doors, paths, the stove and heaters come first. Safer is progress, even if nothing leaves.
+      - **tonight:** Tonight, make a start on the path from your bed to the door. Move small things to one side. Nothing has to go.
+  - **reorder:**
+    - **open:** Change the order
+    - **done:** Done
+    - **up:** Move up: {habit}
+    - **down:** Move down: {habit}
+  - **button:** This looks right

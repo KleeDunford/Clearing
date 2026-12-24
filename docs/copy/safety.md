@@ -1,0 +1,456 @@
+# The safety list
+
+The words are in `packages/content/src/safety`. This page is made from them by `pnpm copy`, so change them there.
+
+## Letter words
+
+- **title:** I have a letter, or an inspection
+- **row:** What to do first, and who can help
+- **name:** A letter about your home
+- **start:** Say who it’s from, and what comes first will stand here.
+- **ask:**
+  - **from:** Who is it from?
+  - **who:**
+    - **landlord:** My landlord or the park
+    - **city:** The city or the county
+    - **court:** A court
+    - **unsure:** I’m not sure
+  - **day:** Is there a day in it?
+  - **day help:** The day of the inspection or the hearing, not the date at the top of the letter.
+  - **yes:** Yes
+  - **no:** No
+  - **pick:** Which day?
+  - **save:** Save
+  - **needs:** First pick who it’s from.
+  - **needs day:** First pick the day.
+  - **none:** There’s no letter after all
+- **first:** You can ask for more time.
+- **day:**
+  - {from} today
+  - {from} tomorrow, {day}
+  - {from} on {day}
+- **quiet:**
+  - **day:** Something is planned for {today/tomorrow, {day}/day}
+  - **see:** See what it is
+  - **went:** Something was planned for {day}. How did it go?
+  - **say:** Say how it went
+  - **back:** Something needs a new day
+- **show:** Show my list
+- **no day:** No day yet
+- **names:** It names: {about}
+- **step:**
+  - **at:** Step {at} of {of}
+  - **all:** All {steps} steps
+  - **done:** You’ve done every step for the letter.
+- **steps:**
+  - /share?say=letterCompany
+  - Look at the top of the letter for a name.
+  - It can be your landlord, a city or county office, or a court.
+  - Choose who it’s from
+  - Call the number on the letter.
+  - Ask what has to be right by that day, and ask for more time if you need it.
+  - Ask what has to be right and by when, and ask for more time if you need it.
+  - Call the court clerk.
+  - The number is on the paper. Ask how long you have to answer, and if there is a court date.
+  - Ask someone to read it with you.
+  - A housing counselor can tell you what it means. It’s often free.
+  - Ask for free legal help.
+  - Tell them the court date first. You may qualify for free help.
+  - Tell them it’s from a court. You may qualify for free help.
+  - Answer it with a short note.
+  - A few plain lines are enough. Keep a copy or a photo of what you send.
+  - Write the note
+  - /share?say=letter
+  - Answer the court in time, even if your home isn’t ready.
+  - If you don’t answer, the court may decide without you. Keep a copy of what you send.
+  - Write down what the letter names.
+  - Often it is a door, a path or the stove. Start with one of them.
+  - Write it down
+  - Tell the person you asked.
+  - The {hearing/inspection} is on {day} now.
+  - Write to them
+  - Ask someone to go with you.
+  - You don’t have to do the talking alone.
+  - Write to someone
+  - Ask someone to be there that day.
+  - It’s easier to open the door with someone beside you.
+  - Write to someone
+  - Have your safety list ready to show.
+  - It says what is right at home, and since when.
+  - See what it says
+  - /safety/send
+- **about:**
+  - **title:** What does the letter name?
+  - **help:** Such as the front door, the hall or the stove.
+  - **save:** Save
+- **time:**
+  - **title:** If you need more time
+  - **body:**
+    - Ask in writing, and keep a copy or a photo of what you send.
+    - If a health condition makes this hard, the law may give you the right to ask for more time. In the US, that can be true even after an eviction has started.
+- **who:** Who can help with a letter
+- **list:** Open my safety list
+- **rooms:**
+  - **next:** Next, in “{room}”: {step}
+  - **start:**
+    - A small step in “{room}” could be next.
+    - A small step in one room could be next.
+  - **open:** Open the room
+  - **open all:** Open Rooms
+- **moved boxes:**
+  - Your Maybe boxes for the day before come up on {day} now.
+  - Your Maybe box{“{names}”} comes up on {day} now.
+- **went:**
+  - **title:** {from} How did it go?
+  - **was:** {Your court date was/The inspection was on} {day}.
+  - **back:**
+    - There’s another day
+    - They’re coming back
+  - **options:**
+    - It’s settled
+    - It passed
+    - Something else
+  - **save:** Save
+  - **skip:** Skip
+  - **said:**
+    - **back:** Put in the new day when you know it.
+    - **else:** It stays here until it’s settled. There are people who can help with what comes next.
+  - **else on today:** The letter stays open. Its page has people who can help with what comes next.
+- **settled:**
+  - **title:**
+    - The inspection passed
+    - The letter is settled
+  - **another:** I have a new letter
+  - **kept:** It’s behind you.
+  - **done:** Back to my list
+- **add day:** Add the day
+- **new day:** Add the new day
+- **change:** Change the letter
+- **settle:** It’s settled
+- **remove:** Remove this letter
+- **remove sure:**
+  - **title:** Remove this letter?
+  - **body:** Its day and what you’ve done about it go too.
+  - **yes:** Remove it
+  - **no:** Keep it
+- **note:**
+  - the {hearing/inspection} on {day}
+  - my home
+  - I got your letter about {about}.
+  - I’m working on it.
+  - {clear}.
+  - Could we talk about that day?
+  - Could we talk about how much time I have?
+- **company:**
+  - {My court date/The inspection at my home} is on {day} now, not {told}. Could you still {come/be here} with me? You wouldn’t have to do anything.
+  - I have a court date{on {day}}. Could you come with me? You wouldn’t have to do anything.
+  - There’s an inspection at my home{on {day}}. Could you be here with me? You wouldn’t have to do anything.
+
+## Safety answers
+
+- ok
+- Yes
+- problem
+- ok
+- No
+- I’m not sure
+
+## Safety words
+
+- **title:** Your safety list
+- **row:**
+  - **start:** There are ten places to look at. It takes a few minutes.
+  - **fix:** To fix: {thing}
+  - **letter:** A letter about your home
+  - **unsure:** Worth a look: {thing}
+  - **unasked:** Not looked at yet: {thing}
+  - **fine:** Nothing to fix right now
+- **intro:**
+  - **title:** Your safety list
+  - **body:** There are ten places to look at. It takes a few minutes. Where something needs fixing, you’ll get one small step at a time, and who to call.
+  - **privacy:** Your answers stay on this device unless you save a copy. The phone numbers are for the US.
+  - **skip:** Skip any question, or stop whenever you like.
+  - **button:** Start
+- **items:**
+  - **exits:**
+    - **name:** The way out
+    - **thing:** the way out
+    - **right:** Two ways out open all the way.
+    - **question:** Are there two ways out of your home that open all the way?
+    - **help:** A window counts, if you could get out of it safely.
+    - **why:** In a fire there can be very little time. A clear way out helps you leave, and helps firefighters reach you.
+    - **fixes:**
+      - Open your front door. Move what stops it from opening all the way.
+      - Clear the floor in front of your front door, as wide as the door.
+      - Pick a second way out, a door or a window. Check that it opens all the way, and clear the floor in front of it.
+    - **keep:**
+      - Let nothing stand in front of either way out, even for a minute.
+    - **call:** Your fire department has a non-emergency number. Ask if someone can look at your ways out with you, most of all if you live upstairs or have one door. In a fire, get out first, then call 911, and don’t go back in.
+  - **paths:**
+    - **name:** The path to the door
+    - **thing:** the path to the door
+    - **right:** The paths to the bathroom and the front door are clear.
+    - **question:** Can you walk from your bed to the bathroom and the front door without stepping over things?
+    - **why:** Things on the floor are easy to trip on, most of all in the dark.
+    - **fixes:**
+      - Clear the path from your bed to the bathroom. Move what’s yours to one side, and ask first about the rest. Boxes can stay closed.
+      - Clear the path from your bed to the front door. Move what’s yours to one side, and ask first about the rest.
+      - Make both paths wide enough to walk straight, without turning sideways.
+      - Pick up rugs that slide, and tuck cords along the wall.
+      - Put a night light between your bed and the bathroom.
+    - **call:** If a pile is tall or leans over the path, don’t move it by yourself. Ask someone to help you. If you’ve fallen lately, tell your doctor.
+  - **heaters:**
+    - **name:** The heaters
+    - **thing:** the heaters
+    - **right:** Nothing that could burn is near a heater.
+    - **question:** Is there anything within 3 feet of a heater that could burn?
+    - **yes:** problem
+    - **help:** 3 feet is about one big step. Space heaters, radiators, fireplaces, wood stoves, the furnace and the water heater all count. Medical oxygen needs 5 feet.
+    - **why:** Paper, cloth and boxes can catch fire when they are too close to heat.
+    - **fixes:**
+      - Turn off any space heater, or let the fire go out. Let it cool before you move anything near it.
+      - Move paper, clothes, bedding and boxes 3 feet away from anything that gives off heat.
+      - If you use a space heater, plug it straight into the wall, never into an extension cord or power strip.
+    - **keep:**
+      - Turn space heaters off when you leave the room and when you go to sleep.
+      - Never use the oven or stove to heat your home.
+      - If you use oxygen at home, keep it 5 feet from heat and flames. Never smoke near it, even when it’s turned off.
+    - **call:** If you can’t clear the space today, leave space heaters and fires off. If that leaves you cold, call 211 and ask about help with heating.
+    - **phone:**
+      - **label:** Call 211 about heating
+    - **none:** I don’t have any of these
+  - **stove:**
+    - **name:** The stove
+    - **thing:** the stove
+    - **right:** The stove is clear.
+    - **question:** Is there anything on or near the stove that could burn?
+    - **yes:** problem
+    - **help:** Such as paper, bags, towels or curtains.
+    - **why:** Things on or near a stove can catch fire. A clear stove means a hot meal at home.
+    - **fixes:**
+      - With the burners off and cool, take everything off the stovetop.
+      - With the oven off and cool, take everything out of it.
+      - Move paper, bags, towels and curtains 3 feet back from the stove.
+    - **keep:**
+      - Keep it clear, even on days you don’t cook.
+      - When you do cook, stay in the kitchen.
+    - **call:** If you smell gas, leave right away. Don’t touch light switches or use your phone inside. Call 911 once you are well away. If the stove is broken, call a repair person, or your landlord if you rent.
+    - **none:** I don’t have a stove
+  - **alarms:**
+    - **name:** The smoke alarms
+    - **thing:** the smoke alarms
+    - **right:** The smoke alarms work.
+    - **question:** Is there a working smoke alarm on every floor and near where you sleep?
+    - **help:** Working means it beeps when you press the test button.
+    - **why:** An alarm can wake you while there is still time to get out.
+    - **fixes:**
+      - Press the test button on each alarm. If you can’t reach it, ask someone. Please don’t climb.
+      - Have the battery changed in any alarm that stays silent. Test it again. If it still doesn’t beep, it needs replacing.
+      - Look for the date on the back of each alarm. It needs replacing after 10 years.
+      - Have a carbon monoxide alarm on every floor too.
+    - **keep:**
+      - Test them once a month.
+    - **call:** Some fire departments put up smoke alarms for free. Call their non-emergency number and ask.
+  - **outlets:**
+    - **name:** The outlets and cords
+    - **thing:** the outlets and cords
+    - **right:** The outlets and cords are in good shape.
+    - **question:** Is any outlet or cord warm, cracked, sparking or covered?
+    - **yes:** problem
+    - **help:** Covered means under a rug or a pile.
+    - **why:** A cord that is worn, pinched or overloaded can start a fire.
+    - **fixes:**
+      - Take paper, clothes and rugs off cords and outlets.
+      - Stop using any cord that is cracked, frayed or warm.
+      - Plug big things, like a fridge or a heater, straight into the wall.
+      - Stop using any outlet that is warm or sparks.
+    - **call:** Have an electrician look at a warm or sparking outlet, or tell your landlord if you rent. If you see smoke or flames, get out and call 911.
+  - **stairs:**
+    - **name:** The stairs
+    - **thing:** the stairs
+    - **right:** The stairs are clear.
+    - **question:** Can you go up and down your stairs without stepping over things?
+    - **why:** A clear step, a rail and a light help you keep your footing. Stairs may also be your way out.
+    - **fixes:**
+      - Clear the lower half of the stairs, one step at a time. Sit down to do it if that feels steadier.
+      - Clear the upper half of the stairs, one step at a time, with one hand free for the rail.
+      - Use a light you can switch on at the top and at the bottom of the stairs.
+    - **keep:**
+      - Carry small loads, so you can hold the rail and see your feet.
+      - Let nothing wait on the stairs, even for a minute.
+    - **call:** Ask someone to fix a loose rail, a loose step or torn carpet. Ask them to change any bulb you can’t reach from the floor.
+    - **none:** I don’t have stairs
+  - **water:**
+    - **name:** The water
+    - **thing:** the water
+    - **right:** The water runs, and nothing leaks.
+    - **question:** Do you have a leak, a damp patch, or no running water?
+    - **yes:** problem
+    - **why:** Damp things can grow mold within a day or two. Water near electricity is dangerous.
+    - **fixes:**
+      - Put a bucket under a drip, and move paper and cloth away from the wet.
+      - Dry what got wet, within a day or two if you can.
+      - Check for damp under the sinks and around the toilet.
+    - **careful:** Stay away from any water that is near outlets, cords or lights.
+    - **call:** Call a plumber for a leak or if the water is off, or your landlord if you rent. If water has reached outlets or lights, call an electrician before you go near it. If there’s mold and you have asthma, allergies, lung trouble or a weak immune system, let someone else clean it up.
+  - **bathroom:**
+    - **name:** The bathroom
+    - **thing:** the bathroom
+    - **right:** The toilet, the sink, and the tub or shower can be used.
+    - **question:** Can you use your toilet, your sink, and your tub or shower?
+    - **why:** Being able to wash and use the toilet at home keeps you well.
+    - **fixes:**
+      - Clear the toilet, and the floor around it.
+      - Clear the sink, so you can wash your hands.
+      - Clear the tub or shower, one bag at a time.
+      - Put a mat that won’t slip in the tub or shower.
+    - **call:** If the toilet doesn’t work, call a plumber today, or your landlord if you rent. If you can’t pay for one, call 211. Until it’s fixed, ask someone nearby if you can use theirs. Ask someone to put up grab bars too.
+  - **bed:**
+    - **name:** The bed
+    - **thing:** the bed
+    - **right:** The bed is clear to sleep in.
+    - **question:** Can you lie flat in your own bed?
+    - **why:** A good night’s sleep makes every other step easier.
+    - **fixes:**
+      - Clear the side of the bed you get out of, down to the floor.
+      - Clear enough of the bed to lie flat. What was on it can go in a box for another day.
+      - Put a lamp, your glasses and a phone where you can reach them from the bed.
+    - **keep:**
+      - Keep heaters and candles away from the bed, and never smoke in it.
+    - **call:** If the bed is broken, or you can’t get to it, ask someone to help you clear the way.
+  - **housing:**
+    - **name:** A letter about your home
+    - **thing:** the letter about your home
+    - **right:** The letter about the home is answered.
+    - **question:** Do you have a letter or a warning about your home?
+    - **yes:** problem
+    - **help:** From a landlord, a city or county, or a court.
+    - **why:** A letter with a day in it is easier to deal with early, and there is often help.
+    - **call:** Call a legal aid office as soon as you can. You may qualify for free help. A HUD housing counselor can help too, at 800-569-4287.
+    - **phone:**
+      - **label:** Call a housing counselor
+- **why title:** Why it matters
+- **call title:** When to call someone
+- **needs:** Pick the one that fits, or skip it.
+- **needs one:** Pick the one that fits.
+- **finish:** See my list
+- **save:** Save
+- **careful:**
+  - **first:** Keep your feet on clear floor. Never climb or lean on a pile.
+  - **title:** Before you move anything
+  - **stop:** If you feel faint or your chest hurts, stop and call 911, or your local emergency number.
+  - **items:**
+    - Ask first about anything that isn’t yours.
+    - Take things from the top of a pile.
+    - Leave anything heavy, or higher than your shoulder, for when someone is with you.
+    - Keep a phone in your pocket.
+    - Stop when you’re tired.
+- **found:**
+  - **title:** Things to be careful with
+  - **items:**
+    - **1:**
+      - **what:** Papers that matter
+      - **how:** Keep IDs, birth and marriage papers, wills, deeds, tax and medical papers, and anything with a date to answer. If you can’t tell, keep it until you can ask someone.
+    - **2:**
+      - **what:** Medicine
+      - **how:** Ask a pharmacist before you let go of any you take. Some pharmacies take back the rest.
+    - **3:**
+      - **what:** Needles
+      - **how:** Don’t touch the point. Never put one loose in the trash or recycling. A pharmacist can tell you where they go.
+    - **4:**
+      - **what:** Cleaners, paint and chemicals
+      - **how:** Never mix them or pour them out. Leave them in the containers they came in, and ask your town where they go. If someone swallows some, or feels sick from it, Help has the number for Poison Help.
+    - **5:**
+      - **what:** Rechargeable batteries, and things with one inside
+      - **how:** Keep them out of the trash and the recycling, because they can start a fire. Put tape over the ends and take them to a place that collects batteries.
+    - **6:**
+      - **what:** A gun or ammunition
+      - **how:** Leave it where it is and keep other people away. Call the police on their everyday number, not 911, and ask what to do.
+    - **7:**
+      - **what:** Mouse or rat droppings
+      - **how:** Don’t sweep or vacuum them. Open the windows and leave the room for 30 minutes. Then put on gloves, soak them with disinfectant for 5 minutes, and wipe them up. If there are a lot, ask your health department first.
+    - **8:**
+      - **what:** Mold
+      - **how:** If you have asthma, allergies, lung trouble or a weak immune system, let someone else clean it up. If you do it, wear gloves and an N95 mask. Never mix bleach with another cleaner.
+    - **9:**
+      - **what:** Cans that bulge or leak
+      - **how:** Don’t open them or taste what’s inside. They can go in the trash.
+- **list:**
+  - **title:** Your safety list
+  - **state:**
+    - **unsure:** Worth a look
+    - **unanswered:** Not asked yet
+    - **fixed:** Fixed
+    - **na:** Not in my home
+  - **summary:**
+    - The first one is enough for now.
+    - One thing to do.
+    - One thing is worth a look.
+    - What you’ve looked at so far is fine.
+    - Nothing needs fixing right now.
+  - **start:** Start
+  - **go on:** Continue
+  - **look:** Take a look
+  - **then:** Also to fix
+  - **names:**
+    - {things} and {last}
+    - {all}{all}.
+  - **carry on:** Answer the questions
+  - **fine:** Fine, or not in my home
+  - **again:** Go through the questions again
+- **did:**
+  - **label:** This is done
+  - **good:** Good.
+  - **next:** Good. This is next.
+  - **last:** Good. Is it all right now?
+  - **ask:** You’ve done every step. Is it all right now?
+  - **yes:** Yes
+  - **not quite:** Not quite
+  - **stays:** It stays on your list. Some of this is easier with someone beside you.
+- **item:**
+  - **step:** Step {at} of {of}
+  - **not today:** Not today
+  - **undo step:** Undo step {at}
+  - **fixed note:** Your home is safer than it was.
+  - **undo:** Not fixed yet
+  - **back:** Back to my list
+  - **all:** All {steps} steps
+  - **keep:** Keeping it safe
+  - **answer:** Your answer
+- **send:**
+  - **title:** Send or print this list
+  - **title send:** Send this list
+  - **lede:** This is all of it. Nothing else about you is on it.
+  - **heading:** Safety at home, {today}
+  - **right:** Right now
+  - **since:** {right} (since {on}).
+  - **working:** Being worked on
+  - **unasked:** What you haven’t looked at, or aren’t sure about, isn’t on it.
+  - **with working:** Show what I’m still working on
+  - **empty:** There is nothing to put on it yet. What you’ve looked at will stand here.
+  - **open:** Open my safety list
+  - **mostly empty:** Most of it is still empty. The questions take a few minutes.
+  - **answer:** Answer the questions
+  - **share:** Choose who gets it
+  - **copy:** Copy the list
+  - **copied:** Copied. You can paste it into a text or an email.
+  - **print:** Print it
+  - **failed:** That didn’t open. You can copy the list instead.
+  - **copy failed:** That didn’t copy. Press and hold the list to select it.
+- **support:**
+  - **title:** You don’t have to do this alone
+  - **body:** Someone can lift, drive, or look at it with you.
+  - **button:** See who can help
+
+## Pieces used inside the lines above
+
+- {first} and {one/more} more
+- long
+- numeric
+- {places} Where something needs fixing, you’ll get one small step at a time, and who to call.
+- Court
+- Inspection
+- two ways out open all the way
+- the paths to the bathroom and the front door are clear
+- the stove is clear
+- {parts} and {length}

@@ -1,0 +1,214 @@
+import type { CourseDay } from "./types";
+
+export const me10: CourseDay = {
+  id: "me-10",
+  audience: "me",
+  number: 10,
+  title: "Keeping it going",
+  summary: "Know what to do when a bad week comes.",
+  minutes: 6,
+  closing: "In a bad week: write it down, do one small thing, and leave the rest.",
+  required: false,
+  habit: null,
+  cards: [
+    {
+      id: "me-10-c1",
+      kind: "insight",
+      goesWith: "quiet",
+      title: "How it tends to go",
+      spot: "tree",
+      blocks: [
+        {
+          type: "text",
+          text: "Slowly. Better for a while, then worse, then better.",
+        },
+        {
+          type: "text",
+          text: "Even with good help, most people get part of the way rather than all of it. Part of the way can mean a bed you sleep in and a table you eat at.",
+        },
+      ],
+      button: "Continue",
+      evidence: ["F3", "F9"],
+    },
+    {
+      id: "me-10-c2",
+      kind: "practice",
+      title: "What you’ve written down",
+      spot: "glasses",
+      blocks: [
+        {
+          type: "text",
+          text: "Patterns is made from what you’ve written down. It can show where things tempt you, how you were feeling, and what helped.",
+        },
+        {
+          type: "pick",
+          when: "places",
+          id: "pattern-guess",
+          question: "Where do you think things tempt you most?",
+          tells: "places",
+          options: [
+            { value: "shop", label: "In stores" },
+            { value: "online", label: "Online" },
+            { value: "thrift", label: "At thrift stores and yard sales" },
+            { value: "curbside", label: "At the curb, or a free table" },
+            { value: "person", label: "When someone offers me something" },
+            { value: "unsure", label: "No idea" },
+          ],
+        },
+        { type: "told", when: "patterns", what: "patterns" },
+        {
+          type: "text",
+          unless: ["places", "patterns"],
+          text: "There isn’t enough there yet to say much. It fills as you go.",
+        },
+        { type: "tool", route: "/patterns", label: "Open Patterns" },
+      ],
+      button: "Continue",
+      evidence: ["F4", "F7"],
+    },
+    {
+      id: "me-10-c3",
+      kind: "howTo",
+      goesWith: "cameIn",
+      title: "When a bad week comes",
+      spot: "bag",
+      blocks: [
+        {
+          type: "text",
+          text: "One will. It may be a birthday, a bad back, or a very good yard sale. The bags in the hall afterward are bags.",
+        },
+        {
+          type: "items",
+          numbered: true,
+          items: [
+            "Write down what came in, as well as you can remember.",
+            "Do one small thing you know how to do.",
+            "Leave the rest. You don’t have to catch up.",
+          ],
+        },
+      ],
+      button: "Continue",
+      evidence: ["F6", "F9", "F10"],
+    },
+    {
+      id: "me-10-c4",
+      kind: "insight",
+      goesWith: "away",
+      title: "Starting again",
+      spot: "seedling",
+      blocks: [
+        {
+          type: "example",
+          title: "Someone in his fifties",
+          text: "Spring went well. Then his hours were cut, and for a month he came home with something in the truck most days. In June he opened his look-back, wrote “a lot”, and went to bed. He didn’t do anything else that week.",
+        },
+        {
+          type: "text",
+          text: "That was him starting again. It was two words long.",
+        },
+      ],
+      button: "Continue",
+      evidence: ["F6", "F9"],
+    },
+    {
+      id: "me-10-c5",
+      kind: "practice",
+      title: "Your early signs",
+      spot: "armchair",
+      blocks: [
+        {
+          type: "pick",
+          id: "early-signs",
+          question: "When it starts to build up again, what do you notice first? Pick any.",
+          many: true,
+          options: [
+            { value: "bags", label: "Bags stay packed where I put them down" },
+            { value: "surface", label: "A table or a chair disappears" },
+            { value: "visitors", label: "I put off people coming over" },
+            { value: "mail", label: "The mail stays shut" },
+            { value: "mood", label: "I feel low, or I stop sleeping" },
+            { value: "other", label: "Something else" },
+          ],
+          reply:
+            "When you notice it, that’s a good day for one small thing. If it’s your mood or your sleep, tell your doctor too.",
+        },
+        { type: "tool", route: "/help", label: "Open Help" },
+      ],
+      button: "Continue",
+      evidence: ["F6", "F10"],
+    },
+    {
+      id: "me-10-c6",
+      kind: "practice",
+      title: "A rule of your own",
+      spot: "door",
+      blocks: [
+        {
+          type: "text",
+          text: "A rule you made on a good day means one less decision on a bad one.",
+        },
+        {
+          type: "write",
+          id: "rule",
+          label: "My rule",
+          again: "This is your rule so far. Still this one?",
+          help: "It’s yours, so you can bend it.",
+          ideas: [
+            "If I can’t say where it will live, it waits a day.",
+            "The let-go pile leaves on Fridays.",
+            "No yard sales when I’m hungry.",
+          ],
+          savesTo: "ownWords.rule",
+        },
+      ],
+      button: "Continue",
+      evidence: ["F8", "F10"],
+    },
+    {
+      id: "me-10-c7",
+      kind: "insight",
+      goesWith: "quiet",
+      title: "Needing this less",
+      spot: "cup",
+      blocks: [
+        {
+          type: "text",
+          text: "As your evenings settle into a habit, you may need Clearing less often. One day you may notice you haven’t opened it in weeks, and the table is still clear. That’s what it’s for.",
+        },
+        {
+          type: "text",
+          text: "Everything will still be here if you want it again.",
+        },
+      ],
+      button: "Continue",
+      evidence: ["F3"],
+    },
+    {
+      id: "me-10-c8",
+      kind: "practice",
+      title: "Today",
+      spot: "calendar",
+      blocks: [
+        {
+          type: "text",
+          when: "checkDue",
+          text: "Do your monthly check: five short questions, so you can see for yourself which way things are going.",
+        },
+        {
+          type: "text",
+          unless: "checkDue",
+          text: "Look at your five habits, and pick the one you want to go on with.",
+        },
+        {
+          type: "text",
+          unless: "checkDue",
+          text: "About once a month, Clearing offers five short questions, so you can see for yourself which way things are going.",
+        },
+        { type: "tool", when: "checkDue", route: "/check-in", label: "Start your monthly check" },
+        { type: "tool", unless: "checkDue", route: "/roadmap", label: "Your five habits" },
+      ],
+      button: "Done",
+      evidence: ["F20"],
+    },
+  ],
+};

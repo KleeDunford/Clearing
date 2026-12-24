@@ -1,0 +1,62 @@
+import { useState } from "react";
+import type { ReactNode } from "react";
+import { StyleSheet, View } from "react-native";
+import { Icon, T, Tap } from "@/components";
+import { space, useTheme } from "@/theme";
+
+interface FindingProps {
+  title: string;
+  /** What it says, in one line. Empty when the title is enough. */
+  finding: string;
+  /** The first in a list has no line above it. */
+  first?: boolean;
+  /** Cuts a long finding short after this many lines. For a note of their own, until it is open. */
+  lines?: number;
+}
+
+/** One finding of several, with its picture folded underneath. */
+export function Fold({
+  startOpen = false,
+  children,
+  ...finding
+}: FindingProps & { startOpen?: boolean; children: ReactNode }) {
+  const { color } = useTheme();
+  const [open, setOpen] = useState(startOpen);
+  return (
+    <View style={[!finding.first && styles.ruled, { borderTopColor: color.line }]}>
+      <Tap
+        onPress={() => setOpen(!open)}
+        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
+        accessibilityLabel={
+          finding.finding ? `${finding.title}. ${finding.finding}` : finding.title
+        }
+        style={styles.finding}
+      >
+        <Words {...finding} lines={open ? undefined : finding.lines} />
+        <Icon name={open ? "chevron-up" : "chevron-down"} color={color.brand} />
+      </Tap>
+      {open ? <View style={styles.inside}>{children}</View> : null}
+    </View>
+  );
+}
+
+function Words({ title, finding, lines }: FindingProps) {
+  return (
+    <View style={styles.findingWords}>
+      <T as="strong">{title}</T>
+      {finding ? (
+        <T tone="inkSoft" numberOfLines={lines}>
+          {finding}
+        </T>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  ruled: { borderTopWidth: 1 },
+  finding: { flexDirection: "row", alignItems: "center", gap: space.m, paddingVertical: space.m },
+  findingWords: { flex: 1, gap: 2 },
+  inside: { gap: space.m, paddingTop: space.xs, paddingBottom: space.xl },
+});

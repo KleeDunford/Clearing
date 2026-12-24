@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <!-- Without this, Safari turns 911 and other numbers in the text into links that dial. -->
+    <meta name="format-detection" content="telephone=no" />
+    <!-- A website opened from Help isn't told which site the person came from. -->
+    <meta name="referrer" content="no-referrer" />
+    <title>%WEB_TITLE%</title>
+    <!--
+      The colour of the paper before the app is here, so that nothing flashes white: the page colour
+      of `src/theme/tokens.ts`, by the look chosen in Settings, or else the computer's own.
+    -->
+    <style>
+      html {
+        background-color: #f7f3e8;
+        color-scheme: light;
+      }
+      html[data-night] {
+        background-color: #142e29;
+        color-scheme: dark;
+      }
+    </style>
+    <script>
+      (function () {
+        var look;
+        try {
+          look = JSON.parse(localStorage.getItem("clearing/r/settings/main")).theme;
+        } catch (e) {
+          // Nothing is saved yet, or the browser keeps nothing.
+        }
+        var night =
+          look === "dark" ||
+          (look !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (night) document.documentElement.setAttribute("data-night", "");
+      })();
+    </script>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  </body>
+</html>

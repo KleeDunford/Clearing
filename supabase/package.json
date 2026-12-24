@@ -1,0 +1,10 @@
+{
+  "name": "@clearing/supabase",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --no-warnings --test functions/*/*.test.ts",
+    "test:db": "bash tests/run.sh"
+  }
+}

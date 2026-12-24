@@ -1,0 +1,27 @@
+{
+  "name": "clearing",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.34.7",
+  "scripts": {
+    "start": "pnpm --filter @clearing/mobile start",
+    "web": "pnpm --filter @clearing/mobile web",
+    "build:web": "pnpm --filter @clearing/mobile build:web",
+    "typecheck": "pnpm -r --no-bail run typecheck",
+    "test": "pnpm -r --no-bail run test",
+    "lint": "eslint .",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,yml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,json,yml}\"",
+    "copy": "node tooling/copy.mjs",
+    "icons": "node tooling/icons.mjs",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build:web"
+  },
+  "devDependencies": {
+    "eslint": "^9.31.0",
+    "eslint-config-expo": "~58.0.4",
+    "prettier": "^3.9.10"
+  }
+}

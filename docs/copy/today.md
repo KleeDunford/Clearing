@@ -1,0 +1,208 @@
+# Today
+
+The words are in `packages/content/src/today`. This page is made from them by `pnpm copy`, so change them there.
+
+## Today
+
+- **hello:**
+  - **morning:**
+    - Good morning
+    - Hello
+  - **midday:**
+    - Hello
+    - Hello there
+  - **afternoon:**
+    - Good afternoon
+    - Hello
+  - **evening:**
+    - Good evening
+    - Hello
+  - **night:**
+    - Hello
+    - Hello there
+- **still:** Still {date} night
+- **line:**
+  - **again:** Everything is where you left it.
+  - **hard:** You don’t have to do anything else today.
+- **action:**
+  - Find where to start
+  - Your answers are kept.
+  - A few short questions. You can skip any of them.
+  - Continue
+  - Begin
+  - Worth a look
+  - Safe comes first. {at}
+  - Safe comes first
+  - Your next lesson
+  - You’re part of the way through.
+  - Look back on today
+  - You started looking back on today
+  - What you wrote is here.
+  - Continue
+  - Look back on today
+  - What came in, what went out, how it felt.
+  - Look back
+  - You started writing about {date}
+  - What you wrote is here, and it’s still open today.
+  - Continue
+  - Write about yesterday
+  - It’s still open today.
+  - Open yesterday
+  - You’re sorting
+  - You started sorting
+  - {doing} “{name}”
+  - Continue
+  - {place/null}{on {seen on}}.
+  - It was {price}.
+  - Do you still want “{item}”?
+  - You gave it time.
+  - Where did “{item}” end up?
+  - Where did it end up?
+  - There was no empty spot for it.
+  - A small step in “{room}”
+  - A small step in one room
+  - {done} This could be next.
+  - The next step in your room
+  - A step you chose for “{room}”.
+  - A step you chose.
+  - From your notes
+  - Five short questions
+  - Start the check
+  - Keep a copy, so your notes don’t get lost
+  - It takes a minute.
+  - Save a copy
+  - Done for today
+  - The rest of the day is yours
+  - Your look-back will be here tonight.
+- **so far:**
+  - **title:** What you did today
+  - **did:**
+    - Sort a small area: {area}.
+    - Sort a small area.
+    - A small step in a room.
+  - **next:** Next
+- **letter went:**
+  - **skip:** Skip
+  - **said:**
+    - **passed:** Good. The letter is settled.
+    - **back:** Put in the new day when you know it.
+    - **else:** The letter stays open. Its page has people who can help with what comes next.
+    - **skipped:** That’s fine.
+- **pattern:**
+  - **fits:** A rule that fits: “{rule}”
+  - **save:** Make this my rule
+  - **said:** Your rule is saved. You’ll see it next time something tempts you.
+  - **see:** See your patterns
+- **waiting:**
+  - **left:** No, leave it
+  - **took:** Yes, get it
+  - **online:**
+    - **left:** No, don’t buy it
+    - **took:** Yes, buy it
+  - **not today:** Not today
+  - **another:** Pick another day
+  - **gone:** It’s gone already
+  - **said:**
+    - **left:** You gave it time, and it stays where it is.
+    - **took:** You gave it time, and you still want it.
+    - **gone:** Then there’s nothing left to decide.
+    - **not today:** That’s fine. It will be here tomorrow.
+- **maybe:**
+  - **no:** No, nothing
+  - **yes:** Yes, I did
+  - **not today:** Not today
+  - **pick:** Which day?
+  - **said:** That’s fine. It will be here tomorrow.
+  - **moved:** {day}.
+- **safety:**
+  - **at:** Step {at} of {of}
+  - **did:** This is done
+  - **fixed:** Yes
+  - **not quite:** Not quite
+  - **how:** How to do this safely
+  - **not today:** Not today
+  - **look:** Take a look
+  - **letter:** Open the letter
+  - **said:**
+    - **did:**
+      - Good. Next, when you like: {next}
+      - Good. That was the last step.
+    - **fixed:** Good. Your home is safer than it was.
+    - **not quite:** It stays on your list.
+- **ended up:**
+  - **answers:**
+    - **has place:** It has a place now
+    - **not yet:** Not yet
+    - **left again:** It left again
+    - **sending back:** I’m sending it back
+  - **not here:** It hasn’t come yet
+  - **not today:** Not today
+  - **skip:** Don’t ask about this
+  - **said:**
+    - **has place:** Good to know. A thing with a place is easier to find, and to use.
+    - **not yet:** That’s all right. When you feel like it, pick the spot first and make room there.
+    - **left again:** So it came, and it went.
+    - **sending back:** Clearing asks in a week if it’s gone. The day is under What’s waiting, and you can change it there.
+    - **not here:** That’s fine. Clearing asks again in a week.
+    - **not today:** That’s fine. It will be here tomorrow.
+    - **skipped:** Clearing won’t ask about it again.
+  - **goes back:** {plan} You’ll find it under What’s waiting.
+- **questions:**
+  - **setup:**
+    - **title:** The first questions
+    - **detail:** A few minutes. You can skip any of them.
+    - **button:** Continue
+  - **habits:**
+    - **title:** What gets in the way?
+    - **detail:** Six short questions, to pick a good place to start.
+    - **button:** Answer them
+  - **home:**
+    - **title:** A few questions about your home
+    - **detail:** How things come in, and what’s safe.
+    - **button:** Answer them
+- **put away:**
+  - **label:** Put this away: {what}
+  - **said:**
+    - **week:** Put away for a week.
+    - **questions:** No more questions for a week.
+    - **safety:** Not today, then. It’s still on your safety list.
+    - **place:** Put away. It’s still there when you sort.
+    - **backup:** Put away. It’s in Settings, under “Keep a copy”.
+- **noted:** That’s fine.
+- **undo:** Undo
+- **more title:** Also here
+- **waiting more:** {count} more are waiting
+- **help now:**
+  - **title:** Right now
+  - **items:**
+    - **talk:** I’d like to talk to someone
+    - **tempted:** Something is tempting me
+    - **sort:** Sort a small area
+    - **stuck:** I’m stuck on one thing
+- **visitors:**
+  - {first} and others
+  - {first} and {second}
+  - {who}{who} came by
+- **help:** Help
+- **links:**
+  - **tools:** All tools
+  - **settings:** Settings
+- **room:**
+  - **body:** One tap. It shows how a room changes over time.
+  - **no:** Not today
+  - **said:** Saved.
+- **see roadmap:** See your five habits
+- **reminder:**
+  - **title:** Would an evening reminder help?
+  - **body:** One short message, at the time you pick. You can turn it off whenever you like.
+  - **yes:** Pick a time
+  - **no:** No, thank you
+- **suggestion:**
+  - You called it settled. In your last check it got harder.
+  - Your look-backs show things coming in on several days lately.
+  - A few times lately, there wasn’t a spot for something new.
+  - Your last two sorts felt hard. Smaller spots, more often, may feel easier.
+  - Put “{habit}” first{again} on your five habits?
+  - Put it first
+  - Leave it as it is
+  - “{habit}” comes first now.

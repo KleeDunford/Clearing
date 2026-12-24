@@ -1,0 +1,114 @@
+import type { MomentId } from "@clearing/content/supporter";
+import { share } from "@clearing/content/share";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { List, Line, Lines, Screen, Section, Sections, T } from "@/components";
+import type { SpotName } from "@/components/art";
+import { canShare } from "@/services/share";
+import { messageId, OWN } from "./messages";
+import { Tabs } from "./tabs";
+import { useTheirWords } from "./words";
+
+const art: Record<MomentId, SpotName> = {
+  seeing: "door",
+  voices: "cup",
+  safety: "alarm",
+  danger: "hall",
+  no: "key",
+  myNo: "scales",
+  room: "bed",
+  sorting: "drawer",
+  newThing: "bag",
+  badDay: "shoulder",
+};
+
+/** For a supporter: what to say when they are there, and messages for when they are not. */
+export function Phrasebook() {
+  const [tab, setTab] = useState<"phrases" | "messages">("phrases");
+  const { title, tabs } = useTheirWords().say;
+  return (
+    <Screen title={title} back wide>
+      <Tabs
+        label={title}
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: "phrases", label: tabs.phrases },
+          { value: "messages", label: tabs.messages },
+        ]}
+      />
+      {tab === "phrases" ? <Moments /> : <Messages />}
+    </Screen>
+  );
+}
+
+function Moments() {
+  const router = useRouter();
+  const { say, moments, today } = useTheirWords();
+  return (
+    <>
+      <T tone="inkSoft">{say.lede}</T>
+      <List columns>
+        {[
+          ...moments.map(({ id, title }) => (
+            <Line
+              key={id}
+              title={title}
+              spot={art[id]}
+              onPress={() => router.push({ pathname: "/share", params: { moment: id } })}
+            />
+          )),
+          <Line
+            key="fight"
+            title={today.fight.title}
+            spot="wave"
+            onPress={() => router.push("/share/fight")}
+          />,
+        ]}
+      </List>
+    </>
+  );
+}
+
+function Messages() {
+  const router = useRouter();
+  const { say, messages } = useTheirWords();
+  const write = (id: string) => router.push({ pathname: "/share", params: { say: id } });
+  return (
+    <>
+      <T tone="inkSoft">{canShare() ? say.messagesLede : say.messagesCopy}</T>
+      <Sections>
+        {messages.map(({ id, title }) => (
+          <Section key={id} title={title}>
+            <MessageRows group={id} />
+          </Section>
+        ))}
+        <Lines>
+          <Line
+            title={share.pick.own.title}
+            detail={share.pick.own.detail}
+            onPress={() => write(OWN)}
+          />
+        </Lines>
+      </Sections>
+    </>
+  );
+}
+
+/** The messages of one group, each a line that opens the message box with those words in it. */
+export function MessageRows({ group }: { group: string }) {
+  const router = useRouter();
+  const messages = useTheirWords().messages.find((g) => g.id === group)?.messages ?? [];
+  return (
+    <Lines>
+      {messages.map((message, i) => (
+        <Line
+          key={message}
+          quiet
+          title={message}
+          onPress={() => router.push({ pathname: "/share", params: { say: messageId(group, i) } })}
+        />
+      ))}
+    </Lines>
+  );
+}
