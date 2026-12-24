@@ -82,8 +82,8 @@ export const letterWords = {
   step: {
     at: (at: number, of: number) => `Step ${at} of ${of}`,
     all: (steps: number) => `All ${steps} steps`,
-    /** With no step left. The day is still there. */
-    done: "You’ve done what there is to do for now.",
+    /** With no step left. The day is still there, and so is the safety list. */
+    done: "You’ve done every step for the letter.",
   },
   steps(letter: Pick<Letter, "from" | "day">): Record<LetterStepId, Step> {
     const { from, day } = letter;
@@ -117,7 +117,7 @@ export const letterWords = {
             },
       note: {
         do: "Answer it with a short note.",
-        how: "Four plain lines are enough. Keep a copy or a photo of what you send.",
+        how: "A few plain lines are enough. Keep a copy or a photo of what you send.",
         button: "Write the note",
         link: "/share?say=letter",
       },
@@ -167,7 +167,8 @@ export const letterWords = {
     ],
   },
   who: "Who can help with a letter",
-  list: "Your safety list",
+  /** The way to the safety list, once the letter has no step left. */
+  list: "Open my safety list",
 
   /** The day after, once. */
   went: {

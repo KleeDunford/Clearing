@@ -425,6 +425,7 @@ export const safetyWords = {
     unasked: "What you haven’t looked at, or aren’t sure about, isn’t on it.",
     withWorking: "Show what I’m still working on",
     empty: "There is nothing to put on it yet. What you’ve looked at will stand here.",
+    open: "Open my safety list",
     share: "Choose who gets it",
     copy: "Copy the list",
     copied: "Copied. You can paste it into a text or an email.",

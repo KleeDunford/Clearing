@@ -166,6 +166,21 @@ it("asks who a letter is from and which day, and then helps with one step at a t
   expect(answerOf("housing")).toBe("ok");
 });
 
+it("has a button to help only where there is something to help with", async () => {
+  mockParams = { item: "housing" };
+  await commit(saveLetter(store.getData(), { from: "court", day: null }, now));
+  await render(<SafetyScreen />);
+  const named = () => screen.getAllByRole("button").every((b) => !!b.props.accessibilityLabel);
+  const steps = letterWords.steps({ from: "court", day: null });
+  screen.getByText(steps.clerk.do);
+  expect(named()).toBe(true);
+  await press(did.label);
+  screen.getByText(steps.legal.do);
+  await press(did.label);
+  screen.getByText(steps.answer.do);
+  expect(named()).toBe(true);
+});
+
 it("asks once how the day went, and They're coming back keeps the letter open", async () => {
   const letter = { from: "city" as const, day: addDays(today(), 1) };
   await commit(saveLetter(store.getData(), letter, now));

@@ -55,7 +55,7 @@ const PAGE = "/safety/letter";
 /**
  * /safety/letter: "I have a letter, or an inspection". It asks who it is from and whether there is a
  * day in it, and then it is that letter's page: what to do first, one step at a time. ?edit=1 is the
- * two questions again.
+ * two questions again, and ?edit=day the same with the calendar open.
  */
 export function LetterScreen() {
   const { edit } = useLocalSearchParams<{ edit?: string }>();
@@ -63,10 +63,13 @@ export function LetterScreen() {
   const letter = openLetter(useData());
   /** Just now, on this page: what they said about the day, or that it is settled. */
   const [ended, setEnded] = useState(false);
-  const change = edit === "1" && letter;
+  const change = edit && letter;
   useChanged(letter ? "letter" : ended ? "ended" : "ask");
   if (ended && !letter) return <Settled onAnother={() => setEnded(false)} />;
-  if (!letter || change) return <LetterForm letter={letter} onSaved={change ? leave : undefined} />;
+  if (!letter || change)
+    return (
+      <LetterForm letter={letter} addDay={edit === "day"} onSaved={change ? leave : undefined} />
+    );
   return <LetterPage letter={letter} onSettled={() => setEnded(true)} />;
 }
 
@@ -80,7 +83,7 @@ function LetterPage({ letter, onSettled }: { letter: Letter; onSettled: () => vo
   const { from, about, went } = letter;
   const day = letterDay(data);
   const asked = letterToAskAbout(data, today);
-  const edit = () => router.push(`${PAGE}?edit=1` as Href);
+  const edit = (what: "1" | "day") => () => router.push(`${PAGE}?edit=${what}` as Href);
   const last = went?.at(-1)?.how;
   const settle = () => {
     save(settleLetter);
@@ -105,20 +108,23 @@ function LetterPage({ letter, onSettled }: { letter: Letter; onSettled: () => vo
             <StepCard
               item="housing"
               heading={heading}
-              helper={(step) => (
-                <Helper
-                  step={step}
-                  letter={letter}
-                  onEdit={edit}
-                  onName={() => setNaming({ step })}
-                />
-              )}
+              helper={(step) =>
+                // Some steps are theirs alone: a call to the number on the letter.
+                step.button || step.letter === "legal" ? (
+                  <Helper
+                    step={step}
+                    letter={letter}
+                    onEdit={edit("1")}
+                    onName={() => setNaming({ step })}
+                  />
+                ) : null
+              }
               after={
                 <>
                   <T ref={heading} as="heading">
                     {words.step.done}
                   </T>
-                  <Button kind="secondary" label={words.settle} onPress={settle} />
+                  <Button label={words.list} onPress={() => router.push("/safety")} />
                 </>
               }
             />
@@ -164,12 +170,12 @@ function LetterPage({ letter, onSettled }: { letter: Letter; onSettled: () => vo
             />
           ) : null}
           <Line title={safetyWords.title} onPress={() => router.push("/safety")} />
-          {day || asked ? null : <Line title={last ? words.newDay : words.addDay} onPress={edit} />}
-          <Line title={words.change} onPress={edit} />
+          {day || asked ? null : (
+            <Line title={last ? words.newDay : words.addDay} onPress={edit("day")} />
+          )}
+          <Line title={words.change} onPress={edit("1")} />
         </Lines>
-        {did.length === steps.length && !asked ? null : (
-          <Button kind="quiet" label={words.settle} onPress={settle} />
-        )}
+        <Button kind="quiet" label={words.settle} onPress={settle} />
       </Sections>
       <Naming
         letter={letter}

@@ -30,9 +30,12 @@ interface Draft {
 /** Two questions on one page: who it is from, and whether there is a day in it. */
 export function LetterForm({
   letter,
+  addDay,
   onSaved,
 }: {
   letter: Letter | null;
+  /** They came to put in a day, so the calendar is there. */
+  addDay?: boolean;
   /** When this was opened to change a letter. A new one's own page takes the place of this. */
   onSaved?: () => void;
 }) {
@@ -43,7 +46,7 @@ export function LetterForm({
     letter ? `letter:${letter.savedAt}` : "letter:new",
     {
       from: letter?.from ?? null,
-      has: letter ? (letter.day ? "yes" : "no") : null,
+      has: letter ? (letter.day || addDay ? "yes" : "no") : null,
       day: letter?.day ?? null,
     },
   );

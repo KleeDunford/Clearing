@@ -1,4 +1,5 @@
 import { safetyWords } from "@clearing/content/safety";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Card, Notice, say, Screen, T, TickList } from "@/components";
@@ -15,6 +16,7 @@ export const sendTitle = () => (canPrint() ? words.title : words.titleSend);
 
 /** /safety/send: the list as somebody else will read it, before it goes anywhere. */
 export function SendListScreen() {
+  const router = useRouter();
   const data = useData();
   const today = useToday();
   const [working, setWorking] = useState(true);
@@ -28,6 +30,7 @@ export function SendListScreen() {
     return (
       <Screen title={sendTitle()} back backTo="/safety">
         <T>{words.empty}</T>
+        <Button label={words.open} onPress={() => router.dismissTo("/safety")} />
       </Screen>
     );
 
