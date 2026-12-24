@@ -138,7 +138,7 @@ export const me5: CourseDay = {
         },
         {
           type: "text",
-          text: "Stopping early counts the same. So does keeping every single thing.",
+          text: "It counts even if you keep every single thing.",
         },
         { type: "text", text: "Ask first about anything that isn’t yours." },
         {

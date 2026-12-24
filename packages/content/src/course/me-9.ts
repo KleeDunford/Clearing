@@ -188,7 +188,7 @@ export const me9: CourseDay = {
         { type: "wrote", answer: "who", before: "You thought of:" },
         {
           type: "text",
-          text: "If you’d like them to know how it’s going, start with an update. You’ll see it first.",
+          text: "If you’d like them to know how it’s going, start with an update.",
         },
         {
           type: "text",

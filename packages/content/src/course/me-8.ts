@@ -19,7 +19,7 @@ export const me8: CourseDay = {
       blocks: [
         {
           type: "text",
-          text: "Today isn’t about letting go. It’s about being able to get out, cook, wash and sleep without getting hurt.",
+          text: "Today is about being able to get out, cook, wash and sleep without getting hurt.",
         },
         {
           type: "text",
