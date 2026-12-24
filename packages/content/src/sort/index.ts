@@ -106,7 +106,7 @@ const soFar = (minutes: number) =>
 /** A spot they began and left (`startedPlaces` in core), wherever it is offered. The name is its title. */
 export const startedWords = {
   /** Over the list in the next sort. */
-  title: "Go on with",
+  title: "Continue with",
   /** Under the name, where they pick an area and in its room. It asks nothing. */
   line: ({ minutes }: { minutes: number }) =>
     minutes < 1 ? "Started, under a minute so far" : `Started, ${soFar(minutes)}`,

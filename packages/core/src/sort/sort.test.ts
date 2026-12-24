@@ -310,8 +310,13 @@ test("a pile can leave in more than one way, and each part keeps its own plan", 
   // No plan for the pile, no plan for a part of it.
   expect(stillLeaving(save(emptyData(), { ...d, planned: false }, NOW))).toEqual([]);
   // Put down for a week: none of them can leave on a day that is over.
-  const later = sortResume({ ...d, trail: ["area", "plan"] }, NOW + 7 * DAY_MS);
-  expect([later.plan, ...later.others!].map((p) => p!.when)).toEqual(Array(3).fill("2027-01-12"));
+  const adding = { what: "A coat", way: null, when: TODAY };
+  const later = sortResume({ ...d, trail: ["area", "plan"], adding }, NOW + 7 * DAY_MS);
+  expect([later.plan, ...later.others!, later.adding].map((p) => p!.when)).toEqual(
+    Array(4).fill("2027-01-12"),
+  );
+  // One that is half-way through being said is kept with the draft, and not with the sort.
+  expect(save(emptyData(), { ...d, adding }, NOW)).toEqual(data);
 });
 
 test("new things go back to the store, unless they say something else", () => {

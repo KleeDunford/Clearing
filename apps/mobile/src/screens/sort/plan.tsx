@@ -8,7 +8,10 @@ import { WayOutFields } from "./way-out";
 
 const words = sortWords.plan;
 
-export function PlanStep({ draft: { plan, what = "", others = [] }, edit }: StepProps) {
+export function PlanStep({
+  draft: { plan, what = "", others = [], adding = null },
+  edit,
+}: StepProps) {
   if (!plan) return null;
   return (
     <Groups>
@@ -24,7 +27,7 @@ export function PlanStep({ draft: { plan, what = "", others = [] }, edit }: Step
       <WayOutFields plan={plan} onChange={(next) => edit({ plan: next })} />
       {/* Once the pile has a way, some of it can have another. */}
       {plan.way || others.length ? (
-        <OtherWays plan={plan} others={others} onChange={(next) => edit({ others: next })} />
+        <OtherWays plan={plan} others={others} adding={adding} onChange={edit} />
       ) : null}
     </Groups>
   );

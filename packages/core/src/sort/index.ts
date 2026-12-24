@@ -85,6 +85,8 @@ export interface SortDraft {
   what?: string;
   /** What of it goes another way. */
   others?: SortOther[];
+  /** One more of those, half-way through being said. Not saved with the sort. */
+  adding?: SortOther | null;
   /** They pressed "Save the plan". Having seen the page is not an answer. */
   planned?: boolean;
   /** What the Maybe step holds. Null until they get there. */
@@ -207,12 +209,13 @@ function arrive(draft: SortDraft, to: Trail<SortStep>, now: Ms): SortDraft {
   const trail =
     step === "done" ? goTo(["area", ...to.slice(1).filter((s) => s !== "done")], "done") : to;
   const today = journalDateFor(now);
-  let { plan, maybe, others } = draft;
+  let { plan, maybe, others, adding } = draft;
   if (step === "plan") {
     // Picked on an earlier day and never saved: a pile can't leave yesterday.
     const fromToday = <P extends SortPlan>(p: P): P => (p.when < today ? { ...p, when: today } : p);
     plan = fromToday(plan ?? defaultPlan(draft.category, today));
     others = others?.map(fromToday);
+    adding = adding && fromToday(adding);
   }
   if (step === "maybe") {
     const { beforeLetter = "" } = draft;
@@ -221,7 +224,15 @@ function arrive(draft: SortDraft, to: Trail<SortStep>, now: Ms): SortDraft {
     if (!canAskOn(maybe.revisitOn, today)) maybe = { ...maybe, revisitOn: usual };
   }
   const timer = step === "sorting" ? startTimer(draft.timer, now) : stopTimer(draft.timer, now);
-  return { ...draft, trail, timer, plan, maybe, ...(others ? { others } : null) };
+  return {
+    ...draft,
+    trail,
+    timer,
+    plan,
+    maybe,
+    ...(others && { others }),
+    ...(adding && { adding }),
+  };
 }
 
 const onward = (draft: SortDraft, now: Ms): SortDraft =>

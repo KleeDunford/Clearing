@@ -10,29 +10,32 @@ const words = sortWords.plan;
 
 /**
  * Some of the pile goes back to the store and the rest is donated. Each part that goes another way is
- * a line, and one more is a line and a choice.
+ * a line, and one more is a line and a choice. What they have said of it so far is kept in the draft
+ * of the sort, like everything else on the page.
  */
 export function OtherWays({
   plan,
   others,
+  adding,
   onChange,
 }: {
   plan: SortPlan;
   others: readonly SortOther[];
-  onChange: (others: SortOther[]) => void;
+  /** One more, while they are saying it. */
+  adding: SortOther | null;
+  onChange: (change: { others?: SortOther[]; adding?: SortOther | null }) => void;
 }) {
   const today = useToday();
   const [open, setOpen] = useState(false);
-  /** The one in the panel. One that isn't on the list yet is the last. It stays while that closes. */
-  const [{ at, part }, setIt] = useState<{ at: number; part: SortOther }>({
-    at: others.length,
-    part: { ...plan, what: "" },
-  });
-  const isNew = at === others.length;
-  const look = (n: number, it: SortOther) => {
-    setIt({ at: n, part: it });
+  /** Which one is in the panel. A new one is one past the last, and stays "new" while that closes. */
+  const [{ at, isNew }, setIt] = useState({ at: others.length, isNew: true });
+  const part = others[at] ?? adding ?? { what: "", way: null, when: plan.when };
+  const look = (n: number) => {
+    setIt({ at: n, isNew: n >= others.length });
     setOpen(true);
   };
+  const say = (next: SortOther) =>
+    onChange(isNew ? { adding: next } : { others: others.map((it, n) => (n === at ? next : it)) });
   return (
     <View>
       {others.length ? (
@@ -45,7 +48,7 @@ export function OtherWays({
                 title={what}
                 heard={words.other.change(what)}
                 detail={leavingWords.line(it, today)}
-                onPress={() => look(n, it)}
+                onPress={() => look(n)}
               />
             );
           })}
@@ -55,7 +58,7 @@ export function OtherWays({
         kind="quiet"
         icon="plus"
         label={words.other.open}
-        onPress={() => look(others.length, { what: "", way: null, when: plan.when })}
+        onPress={() => look(others.length)}
         style={styles.add}
       />
       <Sheet
@@ -68,8 +71,8 @@ export function OtherWays({
               label={isNew ? words.other.save : words.other.saveChange}
               needs={!part.way && words.missing}
               onPress={() => {
-                onChange([...others.slice(0, at), part, ...others.slice(at + 1)]);
                 setOpen(false);
+                if (isNew) onChange({ others: [...others, part], adding: null });
               }}
             />
             {isNew ? null : (
@@ -77,8 +80,8 @@ export function OtherWays({
                 kind="quiet"
                 label={words.other.remove}
                 onPress={() => {
-                  onChange(others.filter((_, n) => n !== at));
                   setOpen(false);
+                  onChange({ others: others.filter((_, n) => n !== at) });
                 }}
               />
             )}
@@ -90,14 +93,11 @@ export function OtherWays({
             label={words.other.whatLabel}
             placeholder={words.other.whatPlaceholder}
             value={part.what}
-            onChangeText={(what) => setIt({ at, part: { ...part, what } })}
+            onChangeText={(what) => say({ ...part, what })}
             returnKeyType="done"
             maxLength={60}
           />
-          <WayOutFields
-            plan={part}
-            onChange={(next) => setIt({ at, part: { ...next, what: part.what } })}
-          />
+          <WayOutFields plan={part} onChange={(next) => say({ ...next, what: part.what })} />
         </Groups>
       </Sheet>
     </View>

@@ -12,7 +12,7 @@ import { beliefLabels, reframeWords } from "@clearing/content/reframes";
 import { roomWords } from "@clearing/content/rooms";
 import { safetyWords } from "@clearing/content/safety";
 import { pileLabels, sortWords, startedWords } from "@clearing/content/sort";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 import { store } from "@/data";
 import { fillGlass } from "@/testing/glass";
@@ -383,6 +383,10 @@ it("lets one pile leave in more than one way, and asks for the last day of what 
   );
   await press(plan.backBy.add);
   await fireEvent.press(screen.getByLabelText(formatDate("2027-01-12")));
+  // Kept while they are still saying it.
+  await waitFor(() =>
+    expect(draft().adding).toMatchObject({ what: "the blue dress", way: "return" }),
+  );
   await press(plan.other.save);
   // Said right away: a closed tab loses none of it.
   screen.getByText("the blue dress");
