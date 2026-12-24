@@ -1,7 +1,8 @@
 /**
- * The first run. It gives before it asks: what Clearing is, one small thing to try, and then three
- * questions, all of which can be skipped (P1). Everything else waits for the days after: see
- * later.ts. Stopping half-way keeps every answer, and the app opens on Today from then on.
+ * The first run: what Clearing is, what they would like to be able to do at home, one small thing
+ * to try, a room, and the way out. All of it can be skipped (P1). It asks about them before it asks
+ * for a thing. Everything else waits for the days after: see later.ts. Stopping half-way keeps every
+ * answer, and the app opens on Today from then on.
  */
 import { applyChanges, makeId, patchMain, profileOf, put, safetyOf } from "../data";
 import { rewardPractice } from "../glade";
@@ -25,12 +26,11 @@ import { safeFirst } from "./later";
 export type OnrampStep =
   | "who"
   | "about"
-  /** One small thing within reach: pick it, guess, decide and say how it feels, and see. */
+  | "hope"
+  /** One small thing within reach: pick it and guess, decide and say how it feels, and see. */
   | "tryThing"
-  | "tryGuess"
   | "tryDecide"
   | "tryResult"
-  | "hope"
   | "room"
   | "safety";
 
@@ -39,6 +39,7 @@ export const FIRST_SAFETY_ITEM = "paths" satisfies SafetyItem;
 
 /** "One small thing within reach": guess how it will feel, decide, then rate how it felt. */
 export interface FirstTry {
+  /** What the record goes by. Nobody is asked to name it. */
   thing: string;
   predicted: Rating10 | null;
   decision: "keep" | "letGo" | "maybe" | null;
@@ -53,11 +54,18 @@ export interface OnrampDraft {
   /** Picked sentences, as shown. What they wrote themselves goes in `why`. */
   values: string[];
   why: string;
+  /** What they wrote before they picked one of ours instead, to pick again. */
+  own?: string;
   room: Pick<Room, "kind" | "name" | "purpose"> | null;
   /** Can they walk from their bed to a door and out? */
   safety: SafetyAnswer | null;
-  /** Null until they start it, and again if they leave it before deciding. */
+  /** Null until they guess. */
   firstTry: FirstTry | null;
+  /**
+   * The steps they skipped, with "tryThing" for the whole of the small try. What was said there is
+   * still on the page when they go back, and it doesn't count unless they go on with it.
+   */
+  skipped?: readonly OnrampStep[];
 }
 
 export const newOnramp = (): OnrampDraft => ({
@@ -74,29 +82,30 @@ export const newOnramp = (): OnrampDraft => ({
 const ALL: readonly OnrampStep[] = [
   "who",
   "about",
+  "hope",
   "tryThing",
-  "tryGuess",
   "tryDecide",
   "tryResult",
-  "hope",
   "room",
   "safety",
 ];
 const FOR_SUPPORTER: readonly OnrampStep[] = ["who", "about"];
 
+const isSkipped = ({ skipped = [] }: OnrampDraft, step: OnrampStep) => skipped.includes(step);
+
 /** The screens this person will see. It grows as they answer, so ask again after each change. */
 export function stepsFor(draft: OnrampDraft): readonly OnrampStep[] {
   if (draft.audience === "supporter") return FOR_SUPPORTER;
-  const { firstTry } = draft;
+  const trying = draft.firstTry !== null && !isSkipped(draft, "tryThing");
   return ALL.filter((step) => {
-    if (step === "tryGuess" || step === "tryDecide") return firstTry !== null;
-    if (step === "tryResult") return firstTryResult(draft) !== null;
+    if (step === "tryDecide") return trying;
+    if (step === "tryResult") return trying && firstTryResult(draft) !== null;
     return true;
   });
 }
 
 /**
- * "Step 3 of 8". The very first screen isn't counted, and the total is the longest way through, so
+ * "Step 3 of 7". The very first screen isn't counted, and the total is the longest way through, so
  * it never grows.
  */
 export function onrampProgress(draft: OnrampDraft): { at: number; of: number } {
@@ -109,7 +118,7 @@ export function canContinue(draft: OnrampDraft): boolean {
   switch (draft.step) {
     case "who":
       return draft.audience !== null;
-    case "tryGuess":
+    case "tryThing":
       return draft.firstTry?.predicted != null;
     case "tryDecide":
       return draft.firstTry?.decision != null;
@@ -136,27 +145,31 @@ function move(draft: OnrampDraft, by: -1 | 1): OnrampDraft {
   const steps = stepsFor(draft);
   return { ...draft, step: steps[steps.indexOf(draft.step) + by] ?? draft.step };
 }
-export const onrampNext = (draft: OnrampDraft) => move(draft, 1);
+/** Leaving the small try at any point leaves all of it. */
+const skipName = (step: OnrampStep) => (step === "tryDecide" ? "tryThing" : step);
+const withoutSkip = (draft: OnrampDraft) =>
+  (draft.skipped ?? []).filter((step) => step !== skipName(draft.step));
+
+export const onrampNext = (draft: OnrampDraft) =>
+  move({ ...draft, skipped: withoutSkip(draft) }, 1);
 export const onrampBack = (draft: OnrampDraft) => move(draft, -1);
 
-/** Goes on without this step's answer. Leaving the small try before deciding drops it whole. */
+/** Goes on without this step's answer. It is still there if they come back to it. */
 export function onrampSkip(draft: OnrampDraft): OnrampDraft {
-  const { step, firstTry } = draft;
-  switch (step) {
-    case "tryThing":
-    case "tryDecide":
-      return { ...draft, firstTry: null, step: "hope" };
-    case "tryGuess":
-      return onrampNext({ ...draft, firstTry: firstTry && { ...firstTry, predicted: null } });
-    case "hope":
-      return onrampNext({ ...draft, values: [], why: "" });
-    case "room":
-      return onrampNext({ ...draft, room: null });
-    case "safety":
-      return { ...draft, safety: null };
-    default:
-      return draft;
-  }
+  if (!canSkip(draft.step)) return draft;
+  const step = skipName(draft.step);
+  return move({ ...draft, step, skipped: [...withoutSkip(draft), step] }, 1);
+}
+
+/** What counts: what they said, without the steps they skipped after all. */
+function whatCounts(draft: OnrampDraft): OnrampDraft {
+  return {
+    ...draft,
+    ...(isSkipped(draft, "hope") ? { values: [], why: "" } : null),
+    ...(isSkipped(draft, "tryThing") ? { firstTry: null } : null),
+    ...(isSkipped(draft, "room") ? { room: null } : null),
+    ...(isSkipped(draft, "safety") ? { safety: null } : null),
+  };
 }
 
 /** How the small try went against the guess: the person's first piece of their own evidence. */
@@ -216,7 +229,8 @@ export function stopOnramp(data: Data, draft: OnrampDraft, now: Ms): Change[] {
  * Turns the draft into the profile, the first room, the safety answer and the small try as a real
  * practice session. Safe to run twice: it edits what it made the first time.
  */
-export function finishOnramp(data: Data, draft: OnrampDraft, now: Ms): Change[] {
+export function finishOnramp(data: Data, said: OnrampDraft, now: Ms): Change[] {
+  const draft = whatCounts(said);
   const profile = profileOf(data);
   const { [DRAFT_KEY]: _draft, ...answers } = profile.answers;
   // The first screen says nothing about what Clearing is, so leaving from there doesn't count.

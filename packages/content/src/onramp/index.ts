@@ -28,12 +28,11 @@ const safetyAnswers: Record<SafetyAnswer, string> = {
 };
 /** The first evening's question. It comes again on the third day for someone who left before it. */
 const wayOut = "Can you walk from your bed to a door, and out, without stepping over things?";
-const inDanger = "In danger now? Open Help";
 
 export const onramp = {
   stop: {
     title: "Stop for now?",
-    body: "What you’ve said is kept. Clearing opens on Today from now on, and you can finish this from there.",
+    body: "What you’ve said is kept. You can finish this from Today.",
     stop: "Stop for now",
     stay: "Keep going",
   },
@@ -54,11 +53,11 @@ export const onramp = {
     me: {
       title: "What Clearing is",
       /** What comes next. */
-      lede: "About five minutes to begin. You can skip any of it.",
+      lede: "About five minutes. You can skip any of it.",
       points: [
         {
           title: "It’s self-help",
-          text: "Short lessons and a little practice each day. It isn’t treatment, and it doesn’t replace a doctor or a therapist.",
+          text: "Short lessons and a little practice. It isn’t treatment.",
         },
         {
           title: "You decide, always",
@@ -92,29 +91,23 @@ export const onramp = {
     },
     /** Straight to Today, from the page that says how long this takes. */
     skipAll: "Skip all of this",
-    /** For danger, never for a hard choice about a thing. */
-    help: "In danger, or in a crisis? Open Help",
   },
 
   tryThing: {
     title: "Try one small thing",
-    body: "Pick one thing within reach. Something easy, like a receipt or an empty box. It takes about two minutes.",
-    thing: {
-      label: "What is it? You can leave this empty.",
-      placeholder: "Such as an old receipt",
-    },
-    /** Saved as the thing's name when they leave the box blank. */
+    /** What it is for comes first. */
+    body: "Two minutes, to see how deciding feels. Pick something easy within reach, like a receipt or an empty box.",
+    question: "How uncomfortable will it be to decide about it?",
+    needs: "Pick a number to go on",
+    /** Past it, for whoever has nothing left to pick, nothing near, or no wish to. */
+    skip: "Nothing to pick, or not now",
+    /** What the record goes by. Nobody is asked to name it. */
     unnamed: "One small thing",
-    button: "I’ve picked one",
   },
   discomfort: { low: "not at all", high: "the most I can imagine" },
-  tryGuess: {
-    title: "How uncomfortable will it be to decide?",
-    needs: "Pick a number, or skip this",
-  },
   tryDecide: {
     title: "Now you decide",
-    body: "Hold it for a moment. Every answer is fine.",
+    body: "Hold it for a moment.",
     options: {
       keep: "Keep it",
       letGo: "Let it go",
@@ -124,28 +117,26 @@ export const onramp = {
     /** Over the second glass, once they have decided. */
     question: "How uncomfortable do you feel now?",
   },
+  /** Under the two glasses, which show the numbers. */
   tryResult: {
-    /** Under the two glasses, with the number below each. */
     guess: "Your guess",
     end: "How it felt",
-    easier: (guess: number, end: number) => ({
+    easier: {
       title: "Easier than you guessed",
-      text: `You guessed ${guess}. It ended at ${end}. When something feels hard later on, you can think back to this.`,
-    }),
-    same: (guess: number, _end: number) => ({
+      text: "When something feels hard later on, you can think back to this.",
+    },
+    same: {
       title: "About what you expected",
-      text: `You guessed ${guess}, and that’s how it felt. You knew what was coming, and you decided.`,
-    }),
-    harder: (guess: number, end: number) => ({
+      text: "You knew what was coming, and you decided.",
+    },
+    harder: {
       title: "Harder than you guessed",
-      text: `You guessed ${guess}. It ended at ${end}. That’s good to know, and it’s why we start small. You decided.`,
-    }),
-    note: "That was your first practice: guess, decide, notice how it felt.",
+      text: "That’s good to know, and it’s why we start small. You decided.",
+    },
   },
 
   hope: {
-    title: "What would you do with a clear room?",
-    body: "Pick one, or write your own.",
+    title: "What would you like to be able to do at home?",
     /** Saved as they are, so they read well wherever the app shows them again. */
     options: [
       "Have someone over for coffee",
@@ -156,12 +147,12 @@ export const onramp = {
       "Feel calm when I come home",
     ],
     own: { label: "In your own words", placeholder: "Such as having my sister to stay" },
-    needs: "Pick one, or skip this",
+    needs: "Pick one or write one, or skip this",
   },
 
   room: {
     title: "Which room matters most to you?",
-    body: "One is enough for now. You can add more later.",
+    body: "You can add more later.",
     name: { label: "What do you call it?", placeholder: "Such as the back room" },
     needs: "Pick a room, or skip this",
   },
@@ -173,14 +164,12 @@ export const onramp = {
     needs: "Pick an answer, or skip this",
     /** After a "no". Today then starts with that. */
     note: "Thank you for saying so. Clearing will start with that, one small step at a time.",
-    help: inDanger,
   },
 
   /** The six questions of the second day. */
   habits: {
-    /** Over each question. */
-    over: "What gets in the way?",
-    help: "Six short questions. There’s no score. Your answers decide what comes first.",
+    title: "What gets in the way?",
+    help: "There’s no score. Your answers decide what comes first.",
     questions: {
       incoming: "Do things keep coming in?",
       deciding: "Is it hard to decide what to do with a thing?",
@@ -198,8 +187,8 @@ export const onramp = {
 
   /** The questions of the third day: how things come in, and the rest about safety. */
   home: {
-    over: "About your home",
-    help: "A few short questions. The ones about safety decide what comes first.",
+    /** Over the short questions about safety, which share a page. */
+    title: "Is it safe at home?",
     questions: {
       comesIn: "How do things usually come in?",
       paths: wayOut,
@@ -209,7 +198,7 @@ export const onramp = {
       alarms: "Do you have a smoke alarm that works?",
     } satisfies Record<HomeQuestion, string>,
     comesIn: {
-      help: "Pick as many as fit. Free things count as much as bought ones.",
+      help: "Free things count as much as bought ones.",
       options: {
         bought: { label: "I buy them", detail: "Stores, online, thrift shops, yard sales" },
         free: { label: "They’re free", detail: "Giveaways, samples, free tables" },
@@ -218,10 +207,9 @@ export const onramp = {
       } satisfies Record<Route, Choice>,
     },
     answers: safetyAnswers,
-    note: "Thank you for saying so. Keeping the way clear comes first on your roadmap now.",
-    dangerHelp: inDanger,
+    note: "Thank you for saying so. That comes first on your roadmap now.",
   },
-  /** In place of Continue being ready, on every one of those questions. */
+  /** In place of Continue being ready, on every page of those questions. */
   needs: "Pick an answer, or skip this",
 
   roadmap: {

@@ -36,6 +36,8 @@ export const learnWords = {
         return "Why this one? Everyone starts here.";
       case "comesIn":
         return "Why this one? You said things come in free, or found.";
+      case "freeFinds":
+        return "Why this one? Some of what tempts you is free.";
       case "next":
         return "Why this one? It’s the next one in order.";
       case "habit":
@@ -69,7 +71,7 @@ export const learnWords = {
 
   more: {
     title: "More to read",
-    me: [place("/roadmap"), place("/reframes"), place("/notebook"), place("/history")],
+    me: [place("/roadmap"), place("/reframes")],
     supporter: [
       { route: "/share", ...supporterToday.say },
       { route: "/share/home", ...supporterToday.home },

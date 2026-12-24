@@ -26,7 +26,7 @@ import {
   stopOnramp,
   suggestRoadmapChange,
 } from ".";
-import type { OnrampDraft } from ".";
+import type { FirstTry, OnrampDraft } from ".";
 
 const NOW = new Date("2027-01-05T19:00:00").getTime();
 const TODAY = "2027-01-05";
@@ -98,7 +98,7 @@ describe("the first run", () => {
       draft = canSkip(draft.step) ? onrampSkip(draft) : onrampNext(draft);
       seen.push(draft.step);
     }
-    expect(seen).toEqual(["about", "tryThing", "hope", "room", "safety"]);
+    expect(seen).toEqual(["about", "hope", "tryThing", "room", "safety"]);
     const d = applyChanges(emptyData(), finishOnramp(emptyData(), draft, NOW));
     expect(profileOf(d).roadmap).toEqual([...HABITS]);
     expect(d.sorts).toEqual({});
@@ -115,23 +115,57 @@ describe("the first run", () => {
         draft = { ...draft, firstTry: { ...draft.firstTry!, decision: "keep", end: 4 } };
       seen.push(onrampProgress((draft = onrampNext(draft))));
     }
-    expect(seen.map((p) => p.at)).toEqual([1, 1, 2, 3, 4, 5, 6, 7, 8]);
-    expect(new Set(seen.map((p) => p.of))).toEqual(new Set([8]));
+    expect(seen.map((p) => p.at)).toEqual([1, 1, 2, 3, 4, 5, 6, 7]);
+    expect(new Set(seen.map((p) => p.of))).toEqual(new Set([7]));
   });
 
   test("the small try grows step by step, and can be left or walked back", () => {
-    const guess = { thing: "Receipt", decision: null, end: null, startedAt: NOW, endedAt: null };
-    let draft = me({ step: "tryGuess", firstTry: { ...guess, predicted: 6 } });
+    const guess = { thing: "", decision: null, end: null, startedAt: NOW, endedAt: null };
+    let draft = me({ step: "tryThing" });
+    expect(canContinue(draft)).toBe(false);
+    draft = { ...draft, firstTry: { ...guess, predicted: 6 } };
     draft = onrampNext(draft);
     expect(draft.step).toBe("tryDecide");
-    expect(onrampSkip(draft)).toMatchObject({ step: "hope", firstTry: null });
+    expect(onrampSkip(draft).step).toBe("room");
     // How it feels now may be left out. Then there is nothing to show next to the guess.
     draft = { ...draft, firstTry: { ...draft.firstTry!, decision: "keep" } };
-    expect(onrampNext(draft).step).toBe("hope");
+    expect(onrampNext(draft).step).toBe("room");
     draft = onrampNext({ ...draft, firstTry: { ...draft.firstTry!, end: 2 } });
     expect(draft.step).toBe("tryResult");
     expect(firstTryResult(draft)).toBe("easier");
     expect(onrampBack(draft).step).toBe("tryDecide");
+  });
+
+  test("what they skip doesn't count, and is still there when they go back to it", () => {
+    const room = { kind: "other", name: "Sewing room", purpose: "" } as const;
+    const firstTry: FirstTry = {
+      thing: "",
+      predicted: 6,
+      decision: "keep",
+      end: 2,
+      startedAt: NOW,
+      endedAt: NOW,
+    };
+    let draft = me({ step: "hope", why: "Rest", room, firstTry });
+    draft = onrampSkip(draft);
+    draft = onrampSkip(draft);
+    expect(draft.step).toBe("room");
+    draft = onrampSkip(draft);
+    const saved = applyChanges(emptyData(), finishOnramp(emptyData(), onrampSkip(draft), NOW));
+    expect(profileOf(saved)).toMatchObject({ why: "", values: [], firstRoomId: null });
+    expect([saved.rooms, saved.sorts, saved.safety]).toEqual([{}, {}, {}]);
+    draft = onrampBack(draft);
+    expect(draft).toMatchObject({ step: "room", room });
+    // The small try is one thing: back goes to its first page, with the guess still there.
+    draft = onrampBack(draft);
+    expect(draft).toMatchObject({ step: "tryThing", firstTry });
+    // Going on with it takes the skip back.
+    draft = onrampNext(onrampNext(onrampNext(draft)));
+    expect(draft.step).toBe("room");
+    const all = applyChanges(emptyData(), finishOnramp(emptyData(), onrampNext(draft), NOW));
+    expect(Object.values(all.rooms)).toMatchObject([{ name: "Sewing room" }]);
+    expect(Object.values(all.sorts)).toMatchObject([{ firstTry: true }]);
+    expect(profileOf(all).why).toBe("");
   });
 
   test("everything they said is saved, and finishing twice makes nothing twice", () => {

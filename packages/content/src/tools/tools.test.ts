@@ -2,14 +2,10 @@
 import { tools } from ".";
 import { checkInWords } from "../check-in";
 import { help } from "../help";
-import { history } from "../history";
 import { maybeWords } from "../maybe";
-import { notebookWords } from "../notebook";
 import { onramp } from "../onramp";
-import { patternWords } from "../patterns";
 import { pauseWords, waitingWords } from "../pause";
 import { reframeWords } from "../reframes";
-import { roomWords } from "../rooms";
 import { safetyWords } from "../safety";
 import { share } from "../share";
 import { sortWords } from "../sort";
@@ -23,17 +19,13 @@ const titles: Record<string, string[]> = {
   "/pause/waiting": [waitingWords.title],
   "/maybe": [maybeWords.title],
   "/roadmap": [onramp.roadmap.title],
-  "/history": [history.title],
-  "/notebook": [notebookWords.title],
-  "/patterns": [patternWords.title],
   "/check-in": [checkInWords.title, checkInWords.intro.title],
-  "/rooms": [roomWords.title],
   "/safety": [safetyWords.title, safetyWords.intro.title, safetyWords.list.title],
   "/share": [share.title],
   "/help": [help.title],
 };
-/** These two open on their first question, so there is no title to match. */
-const QUESTIONS = ["/sort", "/reflect/today"];
+/** This one opens on its first question, so there is no title to match. */
+const QUESTIONS = ["/sort"];
 
 const rows = tools.groups.flatMap((group) => group.links);
 
@@ -48,9 +40,7 @@ test("every row on All tools has the name of the page it opens", () => {
 test("the same goes for the rows outside All tools", () => {
   const { tempted, sort, stuck } = today.helpNow.items;
   const named = (route: string) => rows.find((row) => row.route === route)?.title;
-  expect([tempted.title, sort.title, stuck.title]).toEqual(
-    ["/pause", "/sort", "/reframes"].map(named),
-  );
+  expect([tempted, sort, stuck]).toEqual(["/pause", "/sort", "/reframes"].map(named));
   expect(sortWords.sorting.stuck).toBe(reframeWords.title);
   expect(checkInWords.due.title).toBe(checkInWords.title);
   expect(today.action({ kind: "checkIn", route: "/check-in" }).title).toBe(checkInWords.title);

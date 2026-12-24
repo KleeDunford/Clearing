@@ -377,11 +377,11 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
       if (d.step === "room")
         d = { ...d, room: chance(0.7) ? { kind: one(ROOM_KINDS), name: "A", purpose: "" } : null };
       if (d.step === "safety") d = { ...d, safety: one(["ok", "problem", "unsure"]) };
-      if (d.step === "tryGuess")
+      if (d.step === "tryThing")
         d = {
           ...d,
           firstTry: {
-            thing: text(),
+            thing: "One small thing",
             predicted: rating(),
             decision: null,
             end: null,
