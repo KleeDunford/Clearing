@@ -64,8 +64,8 @@ export const leavingWords = {
     return capital(leavingName({ from, what, name }).name);
   },
   /** "To donate, tomorrow". Once its day has gone by, the question. */
-  line: (plan: Pick<LeavingPlan, "way" | "when">, today: DateKey) =>
-    plan.when < today ? "Is it gone?" : capital(leavesHow(plan, today)),
+  line: (plan: Pick<LeavingPlan, "way" | "when">, today: DateKey, many = false) =>
+    plan.when < today ? (many ? "Are they gone?" : "Is it gone?") : capital(leavesHow(plan, today)),
 
   /** On its day, from the morning (`goingOutToday`). The last day to return something is here too. */
   goingOut: (it: Leaves & { plan: LeavingPlan }, today: DateKey) => {

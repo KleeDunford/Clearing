@@ -515,7 +515,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "center",
-    columnGap: space.xl,
+    columnGap: space.m,
     marginBottom: -10,
   },
   link: { minHeight: 48, paddingHorizontal: space.xs, paddingVertical: space.s },

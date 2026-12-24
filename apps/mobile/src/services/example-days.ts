@@ -13,6 +13,7 @@ import {
   addOwnWords,
   addRoom,
   addStep,
+  answerLeaving,
   answerSafety,
   applyChanges,
   closeLater,
@@ -22,6 +23,7 @@ import {
   finishDay,
   finishOnramp,
   journalDateFor,
+  leavingToAsk,
   makeId,
   markVisitSeen,
   MINUTE_MS,
@@ -465,6 +467,10 @@ export function exampleDays(now: Ms): Change[] {
         ),
       );
     }
+    // What was to go is gone by the evening. Only the last pile is still asked about.
+    if (day !== LAST_SORT)
+      for (const it of leavingToAsk(data, at(19)))
+        add(answerLeaving(data, { from: it.from, id: it.id }, "left", at(19)));
 
     const evening = EVENINGS[day];
     if (evening) {
@@ -476,6 +482,9 @@ export function exampleDays(now: Ms): Change[] {
   });
   return all;
 }
+
+/** The last day with a sort in it. */
+const LAST_SORT = Math.max(...SORTED.map((sort) => sort.day));
 
 const wayFor = (category: SortDraft["category"]) =>
   category === "clothes" ? "donate" : category === "expiredFood" ? "bin" : "recycle";

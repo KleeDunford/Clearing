@@ -1,5 +1,5 @@
 import { waitingWords as words } from "@clearing/content/pause";
-import { leavingWords } from "@clearing/content/sort";
+import { leavingName, leavingWords } from "@clearing/content/sort";
 import type { DateKey, Leaving } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -38,7 +38,7 @@ export function LeavingRow({
         <LinkRow
           first
           title={title}
-          detail={leavingWords.line(leaving.plan, today)}
+          detail={leavingWords.line(leaving.plan, today, leavingName(leaving).many)}
           right={open ? "chevron-up" : "chevron-down"}
           expanded={open}
           onPress={onToggle}

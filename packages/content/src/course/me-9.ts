@@ -23,7 +23,7 @@ export const me9: CourseDay = {
         },
         {
           type: "text",
-          text: "Help from other people can make a real difference with this, when it’s the right sort. Today is about working out what sort you’d want, and from whom.",
+          text: "Help from other people can make a real difference with this, when it’s the right kind. Today is about working out what kind you’d want, and from whom.",
         },
       ],
       button: "Continue",

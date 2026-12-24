@@ -47,7 +47,7 @@ export const onramp = {
     /** Straight to a quick Pause. The rest of this can wait. */
     tempted: "Something is tempting me",
     /** A quiet link, for a new phone or an erased one. */
-    backup: "I have a backup file",
+    backup: "I saved a copy before",
   },
 
   about: {
