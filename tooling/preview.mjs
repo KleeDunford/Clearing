@@ -17,6 +17,12 @@ const app = join(dirname(fileURLToPath(import.meta.url)), "../apps/mobile");
 const target = process.argv[2];
 if (!target) throw new Error("Say where to write the page: node tooling/preview.mjs out.html");
 
+/** What a search of its owner's pages finds it by. Everyone who can open the page can read it. */
+const ABOUT =
+  '<meta name="claude:search" content="A phone app that runs inside the page: an evening look-back, ' +
+  "help when something is tempting, sorting one small area, short lessons, a notebook, and a painted " +
+  'clearing with animals that visit. Cream paper, dark green and hand drawings.">';
+
 /**
  * Runs in the page, before the app. The page's real address may be a file, `about:srcdoc` or a long
  * path on another site: it says nothing about where the app is, and often can't be changed. So the
@@ -114,7 +120,7 @@ try {
   });
 
   html = html
-    .replace(/<title>[^<]*<\/title>/, "<title>Clearing preview</title>")
+    .replace(/<title>[^<]*<\/title>/, () => `<title>Clearing preview</title>\n    ${ABOUT}`)
     .replace(/<link[^>]+rel="(?:icon|shortcut icon|manifest)"[^>]*>/g, "")
     .replace("<body>", () => `<body><script>(${ownAddress})()</script>`);
   writeFileSync(target, html);
