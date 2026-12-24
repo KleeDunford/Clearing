@@ -204,12 +204,12 @@ function One({
   picked: string | null;
   onPick: (id: string) => void;
 }) {
-  const { ask, line } = glade[kind];
+  const { ask } = glade[kind];
   return (
     <>
       <View style={styles.lines}>
         <T as="title">{ask}</T>
-        <T tone="inkSoft">{`${line} ${glade.seeds.uses(uses)}`}</T>
+        <T tone="inkSoft">{glade.seeds.uses(uses)}</T>
       </View>
       {options?.length ? (
         <PictureChoice

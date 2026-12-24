@@ -13,6 +13,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { setDoubleTap } from "@/components/steady";
 import { store } from "@/data";
 import { now } from "@/services/clock";
+import { InFront } from "@/testing/router";
 import { pagesOf } from "./parts/pages";
 import { placesFor, SAFE } from "./art/scene";
 import { nearer, phaseFor, pictureSize, whereTheyStand } from "./picture/places";
@@ -128,6 +129,27 @@ describe("the screen", () => {
     // It can still be opened tonight, and it is kept with the stories.
     expect(screen.queryByRole("button", { name: /^Read the robin/ })).toBeNull();
     await press(/^The robin\. Small/);
+    expect(screen.getByText(/^Forty places, part 1$/)).toBeTruthy();
+  });
+
+  // What lies over the page also lies over the next one, and Help would open out of sight.
+  it("makes way for Help, and is there again afterwards", async () => {
+    await fill((data) => rewardReflection(data, DATE, now()));
+    const at = (front: boolean) => (
+      <InFront value={front}>
+        <GladeScreen />
+      </InFront>
+    );
+    const { rerender } = await render(at(true));
+    const helps = () => screen.queryAllByRole("button", { name: "Help" }).length;
+    const before = helps();
+    await press(/^Read the robin’s story/);
+    expect(helps()).toBe(before + 1);
+    await fireEvent.press(screen.getAllByRole("button", { name: "Help" }).at(-1)!);
+    expect(mockPush).toHaveBeenCalledWith("/help");
+    await rerender(at(false));
+    expect(screen.queryByText(/^Forty places, part 1$/)).toBeNull();
+    await rerender(at(true));
     expect(screen.getByText(/^Forty places, part 1$/)).toBeTruthy();
   });
 
