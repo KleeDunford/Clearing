@@ -12,7 +12,7 @@ import { useState } from "react";
 import type { ReactNode, RefObject } from "react";
 import { StyleSheet, View } from "react-native";
 import type { TextInstance } from "react-native";
-import { Button, Card, ChoiceList, moveFocus, say, T } from "@/components";
+import { Button, Card, ChoiceList, moveFocus, say, T, useInSight } from "@/components";
 import { useChanged } from "@/components/steady";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
@@ -62,6 +62,8 @@ export function StepCard({
   /** The one they have this minute said is done, here or further down, to take back a slip. */
   const [did, setDid] = useState<StepNow | null>(null);
   const [shown, setShown] = useState(step);
+  /** Only a press on the card itself brings it back into sight, never a tick in the list below. */
+  const [presses, setPresses] = useState(0);
   if (shown?.what !== step?.what) {
     setShown(step);
     setDid(shown && (!step || step.at > shown.at) ? shown : null);
@@ -69,9 +71,13 @@ export function StepCard({
   // The next one is under the same button. A double tap must not finish both.
   useChanged(step?.what ?? said.ask);
 
+  const press = (rule: (data: Data, at: Ms) => Change[]) => {
+    save(rule);
+    setPresses((n) => n + 1);
+  };
   const done = (which: StepNow) => {
     tap("done");
-    save(which.done);
+    press(which.done);
     const next = stepNow(store.getData(), item);
     say(next ? `${said.next} ${next.what}` : after ? said.good : said.last);
     moveFocus(heading);
@@ -81,7 +87,7 @@ export function StepCard({
       kind="quiet"
       label={words.undoStep(did.at)}
       onPress={() => {
-        save(did.undo);
+        press(did.undo);
         moveFocus(heading);
       }}
     />
@@ -90,8 +96,13 @@ export function StepCard({
   if (step) {
     const help = helper?.(step);
     return (
-      <Card>
-        <Top item={item} said={did ? said.next : ""} label={words.step(step.at, step.of)} />
+      <Frame presses={presses}>
+        <Top item={item}>
+          {did ? <T as="strong">{said.next}</T> : null}
+          <T as="label" tone="inkSoft">
+            {words.step(step.at, step.of)}
+          </T>
+        </Top>
         <T ref={heading} as="heading">
           {step.what}
         </T>
@@ -113,22 +124,23 @@ export function StepCard({
           />
           {undo}
         </View>
-      </Card>
+      </Frame>
     );
   }
   if (after)
     return (
-      <Card>
+      <Frame presses={presses}>
         {after}
         {undo}
-      </Card>
+      </Frame>
     );
   return (
-    <Card>
-      <Top item={item} label={safetyWords.items[item].name} />
-      <T ref={heading} as="heading">
-        {did ? said.last : said.ask}
-      </T>
+    <Frame presses={presses}>
+      <Top item={item}>
+        <T ref={heading} as="heading">
+          {did ? said.last : said.ask}
+        </T>
+      </Top>
       <View style={styles.buttons}>
         <Button
           label={said.yes}
@@ -142,7 +154,7 @@ export function StepCard({
           kind="secondary"
           label={said.notQuite}
           onPress={() => {
-            save((d, at) => safetyNotQuite(d, item, at));
+            press((d, at) => safetyNotQuite(d, item, at));
             onNotQuite?.();
             say(said.stays);
             moveFocus(heading);
@@ -150,7 +162,7 @@ export function StepCard({
         />
         {undo}
       </View>
-    </Card>
+    </Frame>
   );
 }
 
@@ -194,7 +206,7 @@ export function FixedCard({ item, heading }: Props) {
   const fixedAt = safetyOf(useData()).fixedAt[item];
   const { right, keep } = safetyWords.items[item];
   return (
-    <Card>
+    <Frame>
       <Done title={right} heading={heading}>
         {fixedAt ? day(journalDateFor(fixedAt)) : null}
       </Done>
@@ -213,21 +225,26 @@ export function FixedCard({ item, heading }: Props) {
           }}
         />
       </View>
-    </Card>
+    </Frame>
   );
 }
 
-/** Its drawing, with the number of the step, and "Good." over that when they have done one. */
-function Top({ item, label, said: good }: { item: SafetyItem; label: string; said?: string }) {
+/** The card. After a press on it, its first line is in sight. */
+function Frame({ presses = 0, children }: { presses?: number; children: ReactNode }) {
+  const top = useInSight(presses);
+  return (
+    <View ref={top}>
+      <Card>{children}</Card>
+    </View>
+  );
+}
+
+/** What stands first on the card, with its drawing beside it. */
+function Top({ item, children }: { item: SafetyItem; children: ReactNode }) {
   const { card } = useDrawing();
   return (
     <View style={styles.top}>
-      <View style={styles.label}>
-        {good ? <T as="strong">{good}</T> : null}
-        <T as="label" tone="inkSoft">
-          {label}
-        </T>
-      </View>
+      <View style={styles.beside}>{children}</View>
       <SafetyArt item={item} size={card} trim />
     </View>
   );
@@ -235,6 +252,6 @@ function Top({ item, label, said: good }: { item: SafetyItem; label: string; sai
 
 const styles = StyleSheet.create({
   top: { flexDirection: "row", alignItems: "center", gap: space.m },
-  label: { flex: 1, gap: 2 },
+  beside: { flex: 1, gap: 2 },
   buttons: { gap: gap.under, marginTop: space.s },
 });

@@ -2,6 +2,7 @@ import { letterWords, safetyWords } from "@clearing/content/safety";
 import {
   addDays,
   answerSafety,
+  doSafetyStep,
   journalDateFor,
   safetyForToday,
   safetyOf,
@@ -9,11 +10,13 @@ import {
   saveLetter,
 } from "@clearing/core";
 import type { SafetyAnswer, SafetyItem } from "@clearing/core";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { Reveal } from "@/components/reveal";
 import { setDoubleTap } from "@/components/steady";
 import { commit, store } from "@/data";
 import { SafetyScreen } from ".";
 import { asText, listToSend } from "./send-text";
+import { StepCard } from "./step-card";
 import { inTwo } from "./step-now";
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
@@ -98,6 +101,25 @@ it("has one step on the card; when it is done the next takes its place, and a sl
   await press(words.notToday);
   expect(safetyForToday(store.getData(), today())).toBeNull();
   expect(mockRouter.back).toHaveBeenCalled();
+});
+
+it("a press on the card brings its new words into sight, and a tick somewhere else leaves the page", async () => {
+  const { fixes } = items.paths;
+  await commit(answerSafety(store.getData(), "paths", "problem", now));
+  const show = jest.fn();
+  await render(
+    <Reveal value={show}>
+      <StepCard item="paths" heading={{ current: null }} />
+    </Reveal>,
+  );
+  show.mockClear();
+  await act(async () => commit(doSafetyStep(store.getData(), "paths", fixes[0]!, now)));
+  screen.getByText(what(fixes[1]!));
+  expect(show).not.toHaveBeenCalled();
+  await press(did.label);
+  screen.getByText(what(fixes[2]!));
+  expect(show).toHaveBeenCalledTimes(1);
+  expect(show).toHaveBeenLastCalledWith(expect.anything(), true);
 });
 
 it("after the last step there is one question, and only their yes calls it right", async () => {

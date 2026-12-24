@@ -25,7 +25,7 @@ export * from "./pressable";
 export { ProgressBar } from "./progress";
 export type { Progress } from "./progress";
 export * from "./rating";
-export { useReveal } from "./reveal";
+export { useInSight, useReveal } from "./reveal";
 export { useGroupKeys } from "./roving";
 export * from "./screen";
 export * from "./sheet";
