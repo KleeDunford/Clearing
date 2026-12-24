@@ -1,8 +1,7 @@
 import type { backup } from "@clearing/content/settings";
-import { importChanges, importInto, parseBackup, PORTABLE, settingsOf } from "@clearing/core";
+import { importChanges, importInto, parseBackup, PORTABLE } from "@clearing/core";
 import { visitWordsIn } from "@clearing/core/share";
 import type { Backup, BackupProblem, BackupStart, CollectionName, Data, Ms } from "@clearing/core";
-import { Platform } from "react-native";
 
 type Has = Parameters<typeof backup.restore.holds>[0];
 
@@ -11,10 +10,10 @@ type Has = Parameters<typeof backup.restore.holds>[0];
  * this compiles, so nothing can be in a file without being said.
  */
 const SAID_AS: Record<Exclude<CollectionName, "settings" | "drafts">, keyof Has> = {
-  profile: "hopes",
+  profile: "hope",
   reflections: "lookBacks",
-  pauses: "practice",
-  sorts: "practice",
+  pauses: "tempted",
+  sorts: "sorted",
   maybeBoxes: "maybeBoxes",
   rooms: "rooms",
   roomRatings: "rooms",
@@ -37,11 +36,14 @@ export function contentsOf({ records, settings }: Backup): Has {
       .filter((name) => SAID_AS[name] === line && name !== "roomRatings")
       .reduce((sum, name) => sum + (records[name]?.length ?? 0), 0);
   return {
-    hopes: !!records.profile?.some((p) => p.why || p.values.length || p.roadmap.length),
+    hope: !!records.profile?.some((p) => p.why || p.values.length),
+    habits: !!records.profile?.some((p) => p.roadmap.length),
     visitPage: !!records.profile?.some((p) => visitWordsIn(p).page),
+    afterVisits: !!records.profile?.some((p) => visitWordsIn(p).after),
     townNumbers: !!records.profile?.some((p) => visitWordsIn(p).numbers),
     lookBacks: count("lookBacks"),
-    practice: count("practice"),
+    tempted: count("tempted"),
+    sorted: count("sorted"),
     maybeBoxes: count("maybeBoxes"),
     rooms: count("rooms"),
     safety: !!records.safety?.some((s) => Object.keys(s.answers).length),
@@ -57,13 +59,6 @@ export function contentsOf({ records, settings }: Backup): Has {
 /** Anything a backup would hold: not true on a new or erased device. */
 export const hasEntries = (data: Data) =>
   PORTABLE.some((collection) => Object.keys(data[collection]).length > 0);
-
-/**
- * Whether to say that a browser may clear what they wrote: there is something to lose, and they have
- * never made a file. The words are `backup.browser`.
- */
-export const needsCopy = (data: Data) =>
-  Platform.OS === "web" && !settingsOf(data).backedUpAt && hasEntries(data);
 
 export type Opened =
   | { status: "problem"; problem: BackupProblem }

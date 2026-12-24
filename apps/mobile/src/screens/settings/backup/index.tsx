@@ -4,10 +4,23 @@ import { profileOf, settingsOf } from "@clearing/core";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Columns, Heading, Notice, Screen, Section, T } from "@/components";
+import {
+  Button,
+  Card,
+  Columns,
+  Heading,
+  More,
+  Notice,
+  say,
+  Screen,
+  Section,
+  T,
+} from "@/components";
 import { StepSwap } from "@/components/motion";
 import { useData, useStoreState } from "@/data";
 import { NotDurable } from "@/screens/today/not-durable";
+import { useKept } from "@/services/keep-storage";
+import { canShare, copyText, shareText } from "@/services/share";
 import { isSyncConfigured, useSync } from "@/services/sync";
 import { space } from "@/theme";
 import { calendarDay, HERE, useSaveFile } from "../parts/save-file";
@@ -33,7 +46,9 @@ export function BackupScreen() {
       wide={step.at === "home"}
     >
       <StepSwap stepKey={step.at} direction={step.at === "home" ? "back" : "forward"}>
-        {step.at === "home" && <Home onFile={(file) => setStep({ at: "file", file })} />}
+        {step.at === "home" && (
+          <Home welcome={welcome} onFile={(file) => setStep({ at: "file", file })} />
+        )}
         {step.at === "file" && (
           <BringIn
             file={step.file}
@@ -47,17 +62,23 @@ export function BackupScreen() {
   );
 }
 
-function Home({ onFile }: { onFile: (file: ChosenFile) => void }) {
-  // On a new or erased device there is nothing to save, and a file to bring back.
+function Home({ welcome, onFile }: { welcome: boolean; onFile: (file: ChosenFile) => void }) {
   const started = hasEntries(useData());
+  const { unreadable } = useStoreState();
+  const kept = useKept();
+  // Somebody who starts with a file, on a new or an erased device: that file, and nothing else.
+  if (!unreadable && (welcome || !started)) return <Choose alone onFile={onFile} />;
   return (
     <>
-      <Heading title={words.title} lede={words.lede[HERE]} />
+      <Heading
+        title={words.title}
+        lede={words.lede[HERE === "phone" ? "phone" : kept ? "kept" : "mayClear"]}
+      />
       <NotDurable />
       <CantOpen started={started} />
       <Columns>
         {started && <Save />}
-        <Choose first={!started} onFile={onFile} />
+        <Choose alone={false} onFile={onFile} />
         {isSyncConfigured && <Online />}
       </Columns>
     </>
@@ -109,7 +130,34 @@ function Save() {
           {text.last(calendarDay(backedUpAt))}
         </T>
       ) : null}
+      <AskSomeone />
     </Section>
+  );
+}
+
+/** A message that says what to press, for whoever looks after their phone. */
+function AskSomeone() {
+  const { title, message, send, copy, copied, failed } = words.help;
+  const [outcome, setOutcome] = useState<"copied" | "failed" | null>(null);
+  async function copyIt() {
+    const ok = await copyText(message);
+    setOutcome(ok ? "copied" : "failed");
+    if (ok) say(copied);
+  }
+  async function sendIt() {
+    const result = await shareText(message);
+    setOutcome(result === "copied" || result === "failed" ? result : null);
+  }
+  return (
+    <More label={title}>
+      <Card>
+        <T selectable>{message}</T>
+      </Card>
+      {canShare() ? <Button kind="secondary" icon="send" label={send} onPress={sendIt} /> : null}
+      <Button kind="secondary" icon="copy" label={copy} onPress={copyIt} />
+      {outcome === "copied" ? <Notice kind="good">{copied}</Notice> : null}
+      {outcome === "failed" ? <Notice kind="problem">{failed}</Notice> : null}
+    </More>
   );
 }
 

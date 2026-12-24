@@ -93,17 +93,20 @@ export const hasVisitPage = (page: VisitPage): boolean =>
   hasPlan(page) || !!page.glad || !!page.cant;
 
 /** What a profile, such as one in a backup file, has of theirs from the helping part. */
-export function visitWordsIn(profile: Profile): { page: boolean; numbers: boolean } {
+export function visitWordsIn(profile: Profile): {
+  page: boolean;
+  after: boolean;
+  numbers: boolean;
+} {
   const { answers, pastVisits, theirTown: town } = profile;
   return {
-    page:
-      !!pastVisits?.length ||
-      Object.entries(answers).some(
-        ([key, value]) =>
-          key.startsWith(visitKey("")) &&
-          key !== SINCE &&
-          (Array.isArray(value) ? value.some(Boolean) : !!value),
-      ),
+    page: Object.entries(answers).some(
+      ([key, value]) =>
+        key.startsWith(visitKey("")) &&
+        key !== SINCE &&
+        (Array.isArray(value) ? value.some(Boolean) : !!value),
+    ),
+    after: !!pastVisits?.length,
     numbers: !!(town?.police || town?.fire),
   };
 }

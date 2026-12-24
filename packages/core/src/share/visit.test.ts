@@ -407,10 +407,20 @@ test("a backup file keeps all of it, and one with a visit it can't read says it 
 test("a backup says what is in it of theirs, and nothing that isn't", () => {
   const has = (data: Data) => visitWordsIn(profileOf(data));
   const clean = and(emptyData(), saveVisitPage(emptyData(), EMPTY, NOW));
-  expect(has(clean)).toEqual({ page: false, numbers: false });
-  expect(has(planned())).toEqual({ page: true, numbers: false });
+  expect(has(clean)).toEqual({ page: false, after: false, numbers: false });
+  expect(has(planned())).toEqual({ page: true, after: false, numbers: false });
   expect(has(and(clean, saveTheirTown(clean, { police: "518-555-0100", fire: "" }, NOW)))).toEqual({
     page: false,
+    after: false,
     numbers: true,
   });
+  const before = and(clean, [
+    patchMain(
+      clean,
+      "profile",
+      { pastVisits: [{ on: "2026-01-09", together: "Lunch", note: "" }] },
+      NOW,
+    ),
+  ]);
+  expect(has(before)).toEqual({ page: false, after: true, numbers: false });
 });

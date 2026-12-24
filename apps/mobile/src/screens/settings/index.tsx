@@ -1,5 +1,5 @@
 import { backup, reminders, settings as words } from "@clearing/content/settings";
-import { hopeOf, patchMain, profileOf, settingsOf } from "@clearing/core";
+import { hopeOf, isShort, patchMain, profileOf, settingsOf } from "@clearing/core";
 import type { Settings } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -8,7 +8,6 @@ import { Columns, Line, Lines, Screen, Sections, TextSizes } from "@/components"
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 import { isSyncConfigured, useSync } from "@/services/sync";
-import { needsCopy } from "./backup/contents";
 import { Erase, Erased } from "./erase";
 import { Look } from "./look";
 import { Rows, SwitchRow } from "./parts/rows";
@@ -44,7 +43,7 @@ export function SettingsScreen() {
             {mine && (
               <SwitchRow
                 {...daily.short}
-                on={!!settings.shortLookBack}
+                on={isShort(data)}
                 onChange={(shortLookBack) => change({ shortLookBack })}
               />
             )}
@@ -81,9 +80,7 @@ function Pages({ mine, settings }: { mine: boolean; settings: Settings }) {
         detail={
           settings.backedUpAt
             ? backup.save.last(calendarDay(settings.backedUpAt))
-            : needsCopy(data)
-              ? backup.browser.detail
-              : backup.browser.title
+            : pages.backup.none
         }
         onPress={() => router.push("/settings/backup")}
       />

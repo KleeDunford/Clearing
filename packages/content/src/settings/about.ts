@@ -20,8 +20,8 @@ export const about: {
         "Their things are theirs to decide about. If they use Clearing too, theirs is separate from yours. Neither of you can see the other’s.",
       ],
       body: [
-        "Clearing helps you bring less in, let go at your own pace, and get your rooms back for the life you want. It works in small steps, a few minutes at a time.",
-        "You make every decision. Clearing never tells you to throw something away, and it never scores how much went. If you’re away for a while, you lose nothing.",
+        "Clearing helps you bring less in, let go at your own pace, and use your rooms again. It works in small steps, a few minutes at a time.",
+        "You make every decision. Clearing never tells you to throw something away.",
       ],
     },
     {
@@ -44,7 +44,7 @@ export const about: {
     },
     {
       heading: "The name",
-      body: ["A clearing is an open place in the woods, where the light gets in. Room to live."],
+      body: ["A clearing is an open place in the woods, where the light gets in."],
     },
   ],
   version: (version: string) => `Version ${version}`,

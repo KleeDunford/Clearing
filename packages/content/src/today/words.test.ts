@@ -130,7 +130,7 @@ const all = [
   { ...felt, title: whens.map(felt.title) },
   { ...day, title: whens.map(day.title), note: whens.map(day.note) },
   { ...thought, questions: evenings.map(thought.questions) },
-  { ...closing, lines: evenings.map(closing.lines) },
+  { ...closing, title: closing.title("Tuesday, January 5"), lines: evenings.map(closing.lines) },
   // What is answered in place has no button, and a day without a look-back nothing more to say.
   actions.map((a) =>
     Object.values(action(a, { lesson: "Your why" })).filter((words) => words !== ""),

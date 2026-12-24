@@ -4,11 +4,12 @@ export const account = {
   lede: "You don’t need an account to use Clearing. It does one job: it keeps a copy of your entries online.",
   copied: {
     heading: "What is copied",
-    body: "Everything you write in Clearing, your answers in the lessons, and the clearing with its visitors.",
+    body: "Everything you write in Clearing, your answers in the lessons, and the woods.",
     never: "Photos and this device’s settings are never copied.",
   },
   /** Builds with no online backup set up. */
-  unavailable: "This version of Clearing has no online copy. You can save a backup file instead.",
+  unavailable:
+    "This version of Clearing has no online copy. You can save a copy in a file instead.",
   email: {
     label: "Email address",
     help: "We’ll email you a code to sign in. There is no password.",
@@ -32,7 +33,7 @@ export const account = {
     /** Ended from another device, or the account is gone. */
     signedOut:
       "You’ve been signed out here. Everything is safe on this device. To go on copying, sign in again.",
-    full: "Your online copy is full, so new entries aren’t copied. Everything is safe on this device, and a backup file still saves all of it.",
+    full: "Your online copy is full, so new entries aren’t copied. Everything is safe on this device, and a copy in a file still holds all of it.",
     /** Another device has a newer Clearing, and this one can't read what it wrote. */
     newerVersion:
       "Another device of yours has a newer version of Clearing. Update the app here to go on copying. Everything is safe on this device.",
