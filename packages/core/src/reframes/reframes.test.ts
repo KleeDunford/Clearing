@@ -330,7 +330,7 @@ test("own words and memories can be added, changed and taken out", () => {
   expect([offered(d, "memory"), offered(d, "control"), offered(d)]).toEqual([
     ["w", "x"],
     ["x"],
-    ["x", "w"],
+    ["x"],
   ]);
   const aside = applyChanges(d, [put("ownWords", { ...d.ownWords["x"]!, notAgain: true })]);
   expect(offered(aside, "control")).toEqual([]);

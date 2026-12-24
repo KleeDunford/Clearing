@@ -51,11 +51,12 @@ export function ownReframes(data: Data, beliefs: readonly Belief[] = []): OwnWor
 
 /**
  * The ones to offer to somebody who is stuck: about what they named, then those they tied to no
- * reason. Not the ones about something else, and none they asked not to see again.
+ * reason. None they asked not to see again, and not the ones about something else. That holds while
+ * they can't say what makes it hard, too: it may be a memory, and "someone could use it" is no help.
  */
 export const ownWordsFor = (data: Data, beliefs: readonly Belief[] = []): OwnWords[] =>
   ownReframes(data, beliefs).filter(
-    (w) => !w.notAgain && (!beliefs.length || !w.belief || beliefs.includes(w.belief)),
+    (w) => !w.notAgain && (!w.belief || beliefs.includes(w.belief)),
   );
 
 export interface MemoryInput {
