@@ -8,6 +8,7 @@
 import { list, patchMain, profileOf, settingsOf } from "../data";
 import { habitInFocus, roadmapOf } from "../roadmap/habits";
 import type { RoadmapReason } from "../roadmap/habits";
+import { restsFromSorting } from "../sort/places";
 import { daysBetween, journalDateFor } from "../time";
 import type { Audience, Change, Data, DateKey, HabitKey, Id, Ms, Route } from "../types";
 import type { Lesson } from ".";
@@ -107,8 +108,17 @@ const openedSince = (data: Data, id: Id, date: DateKey) => {
 const turnsHad = (data: Data, id: Id, today: DateKey) =>
   Math.floor(daysLeftAlone(data, id, today) / LIMITS.daysShown);
 
-/** It has had its three days, no other is left to take its place, and a week isn't over. */
-function rests(data: Data, id: Id, today: DateKey): boolean {
+/** Sorting was too much for them today or in the last days, and this one ends in sorting. */
+const tooSoon = (data: Data, day: Lesson, today: DateKey) =>
+  day.audience === "me" && day.habit === "sort" && restsFromSorting(data, today);
+
+/**
+ * It is too soon for it, or it has had its three days and a week isn't over. That matters when no
+ * other is left to take its place.
+ */
+function rests(data: Data, day: Lesson, today: DateKey): boolean {
+  if (tooSoon(data, day, today)) return true;
+  const { id } = day;
   const days = daysLeftAlone(data, id, today);
   const last = settingsOf(data).lessonsShown?.[id]?.last ?? today;
   return (
@@ -146,7 +156,7 @@ export function noteLessonShown(data: Data, id: Id, now: Ms): Change[] {
  * they do already. The rest: the one they stopped in, the one about bringing less in once free
  * things keep turning up, the first lesson, the one for the habit they are on, the one about
  * bringing less in if they said that things come in free, and then as numbered. One that has had
- * its days goes behind the others.
+ * its days goes behind the others, and so does the one about sorting while that is too much.
  */
 export function courseOrder<D extends Lesson>(
   data: Data,
@@ -174,10 +184,14 @@ export function courseOrder<D extends Lesson>(
     return d === focus ? 3 : d === lessIn && said ? 4 : 5;
   };
   const turns = (d: D) => turnsHad(data, d.id, today);
+  const later = (d: D) => Number(tooSoon(data, d, today));
   const left = mine.filter((d) => !finished(data, d));
   const ahead = left
     .filter((d) => !knows(data, d))
-    .sort((a, b) => turns(a) - turns(b) || rank(a) - rank(b) || a.number - b.number);
+    .sort(
+      (a, b) =>
+        later(a) - later(b) || turns(a) - turns(b) || rank(a) - rank(b) || a.number - b.number,
+    );
   return [...done, ...ahead, ...left.filter((d) => knows(data, d))];
 }
 
@@ -236,7 +250,7 @@ export function currentLesson<D extends Lesson>(
   today: DateKey,
 ): NextLesson<D> | null {
   const next = nextLesson(data, days, audience, today);
-  if (!next || rests(data, next.day.id, today)) return null;
+  if (!next || rests(data, next.day, today)) return null;
   // One a day is enough, unless they went on to another by themselves.
   if (
     lessonReadOn(data, days, audience, today) &&

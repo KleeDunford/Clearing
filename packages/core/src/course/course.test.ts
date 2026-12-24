@@ -1,7 +1,10 @@
 import { applyChanges, emptyData, patchMain, profileOf, put, safetyOf, settingsOf } from "../data";
 import { newPauseDraft, savePause } from "../pause";
+import type { Trail } from "../pause/trail";
 import { blankDay } from "../reflect";
 import { activeRooms, addRoom, addStep, roomInFocus } from "../rooms";
+import { newSortDraft, saveSort, sortStop } from "../sort";
+import type { SortStep } from "../sort";
 import type { Data, HabitKey, Place, Profile, Reflection, Route } from "../types";
 import {
   chosenBeliefs,
@@ -60,7 +63,9 @@ test("the lesson for the habit they are on comes second, and the rest as numbere
   expect(ids(withRoadmap(emptyData(), ["reflect"]))).toEqual([1, 2, 3, 4, 5, 6]);
   const settled = withProfile(emptyData(), { roadmap: ["pause", "sort"], settled: ["pause"] });
   expect(ids(settled)).toEqual([1, 5, 2, 3, 4, 6]);
-  expect(courseOrder(emptyData(), days, "supporter", TODAY).map((d) => d.id)).toEqual(["supporter-1"]);
+  expect(courseOrder(emptyData(), days, "supporter", TODAY).map((d) => d.id)).toEqual([
+    "supporter-1",
+  ]);
 });
 
 test("things that come in free or found bring that lesson forward, and buying doesn't", () => {
@@ -146,6 +151,25 @@ test("two things that were free or found bring the lesson about it first, and it
   expect(next(evenings(sofa, 1, [thing("a", "free", "sofa")]))?.day.id).toBe("me-1");
   expect(next(pause(sofa, "chair", "curbside"))?.day.id).toBe("me-4");
   expect(next(pause(sofa, "coat", "shop"))?.day.id).toBe("me-1");
+});
+
+test("after a sort that was too much, the lesson about sorting waits a few days", () => {
+  let d = finish(withRoadmap(emptyData(), ["sort"]), 1, "2027-01-04T09:00:00");
+  const next = (date: string) => nextLesson(d, days, "me", date)?.day.number;
+  expect(next("2027-01-05")).toBe(5);
+  const now = at("2027-01-05T10:00:00");
+  const sorting = {
+    ...newSortDraft(d, now, "s"),
+    trail: ["area", "guess", "sorting"] as Trail<SortStep>,
+  };
+  d = applyChanges(d, saveSort(d, sortStop(sorting, now), now));
+  expect(next("2027-01-05")).toBe(2);
+  expect(next("2027-01-07")).toBe(2);
+  expect(next("2027-01-08")).toBe(5);
+  // With no other left, nothing is put forward for as long.
+  for (const n of [2, 3, 4, 6]) d = finish(d, n, "2027-01-04T10:00:00");
+  expect(currentLesson(d, days, "me", "2027-01-06")).toBeNull();
+  expect(currentLesson(d, days, "me", "2027-01-08")?.day.number).toBe(5);
 });
 
 describe("a lesson nobody opens", () => {
