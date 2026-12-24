@@ -17,6 +17,8 @@ export interface HomeItem {
   /** Said to the person, before anything is touched. */
   ask: string;
   you: string[];
+  /** Where it is about fire or a way out: what to do today, and a second way to ask. */
+  no?: string;
   call: string;
 }
 /** The bathroom goes with the water. The bed goes with the paths, and housing is in Help. */
@@ -34,7 +36,8 @@ export const HOME_ITEMS: HomeItem[] = [
       "Clear the floor in front of it, as wide as the door.",
       "Then do the same for a second way out.",
     ],
-    call: "If it’s too much for the two of you, call the fire department’s everyday number, not 911. Ask if someone can look at the ways out with you both.",
+    no: "Ask for one door. “Everything else stays where it is. Can we clear this one, so you can get out in a fire?”",
+    call: "If it’s too much for the two of you, call their fire department’s everyday number, not 911. Ask if someone can look at the ways out with you both.",
   },
   {
     id: "heaters",
@@ -47,7 +50,8 @@ export const HOME_ITEMS: HomeItem[] = [
       "Look at its cord. It goes straight into the wall, never into an extension cord or power strip.",
       "Ask them to turn it off when they leave the room and when they go to sleep.",
     ],
-    call: "If you can’t clear the space today, leave space heaters and fires off. If that leaves them cold, call 211 and ask about help with heating.",
+    no: "Ask them to leave space heaters and fires off until there’s room. “It’s yours, and it stays yours. Can it stay off tonight?”",
+    call: "If that leaves them cold, call 211 and ask about help with heating.",
   },
   {
     id: "stove",
@@ -59,6 +63,7 @@ export const HOME_ITEMS: HomeItem[] = [
       "Take what’s on the stovetop and in the oven to the place they choose.",
       "Move paper, bags, towels and curtains 3 feet back.",
     ],
+    no: "Ask them not to cook on it until it’s clear. “They stay yours. Can they go on the table for tonight?”",
     call: "If you smell gas, get everyone out right away. Don’t touch light switches or use a phone inside. Call 911 once you’re well away. If the stove is broken, call a repair person, or their landlord if they rent.",
   },
   {
@@ -72,7 +77,7 @@ export const HOME_ITEMS: HomeItem[] = [
       "Look for the date on the back. An alarm needs replacing after 10 years.",
       "Look for a carbon monoxide alarm on every floor too.",
     ],
-    call: "Some fire departments put up smoke alarms for free. Call their everyday number, not 911, and ask.",
+    call: "Some fire departments put up smoke alarms for free. Call the one in their town, on its everyday number, and ask.",
   },
   {
     id: "paths",
@@ -126,10 +131,11 @@ export const HOME_ITEMS: HomeItem[] = [
 
 export const homeWords = {
   title: "Is their home safe?",
-  lede: "Look at one or two of these while you’re there. Start at the top.",
+  lede: "One or two a visit is plenty. Start at the top.",
   /** On every page, before the steps. */
   first: safetyWords.careful.first,
   ask: "You could ask",
   you: "What you can do",
+  no: "If they say no",
   call: "When to call someone",
 };

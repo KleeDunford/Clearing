@@ -8,9 +8,11 @@
  * Outside the course, this is the one place that may say "hoarding" (BRIEF, section 3).
  *
  * Someone who is here for another person gets the same people and numbers, with the words turned
- * round to fit and their own two pages first: see `forSupporter`.
+ * round to fit and their own pages first: see `forSupporter` and `nearThem`.
  */
-import type { Audience } from "@clearing/core";
+import { opensNext } from "@clearing/core/help";
+import type { EasternHours } from "@clearing/core/help";
+import type { Audience, Ms } from "@clearing/core";
 import { CANT_WAIT } from "./cant-wait";
 
 export { helpScreen } from "./screen";
@@ -36,6 +38,8 @@ export interface HelpResource {
   what: string;
   /** Hours, cost, languages, or what to expect. */
   note?: string;
+  /** Where somebody answers at some hours only. While it's closed it says when it opens, and goes last. */
+  hours?: EasternHours;
   actions: HelpAction[];
   /** Where the details were read. For us, not shown. */
   source: string;
@@ -56,7 +60,25 @@ export interface HelpWay {
 }
 
 export type HelpSectionId =
-  "danger" | "hardTime" | "cantWait" | "talk" | "home" | "housing" | "person" | "family";
+  | "danger"
+  | "hardTime"
+  | "cantWait"
+  | "far"
+  | "talk"
+  | "cleared"
+  | "home"
+  | "housing"
+  | "person"
+  | "family";
+
+/** A part of a page with a heading of its own. */
+export interface HelpPart {
+  title: string;
+  text?: string;
+  tips?: string[];
+  links?: HelpWay[];
+  resources?: HelpResource[];
+}
 
 export interface HelpSection {
   id: HelpSectionId;
@@ -71,9 +93,13 @@ export interface HelpSection {
   short?: string;
   /** Pages of the app, shown before the resources, under a heading if it has one. */
   ways?: { title?: string; links: HelpWay[] };
-  /** Over the resources, when there are ways before them. */
+  /** What to know before calling, shown before the resources. */
+  before?: HelpPart;
+  /** Over the resources, when there is something before them. */
   who?: string;
   resources: HelpResource[];
+  /** What else there is, after the resources. */
+  parts?: HelpPart[];
   /** One more page of Help, after the resources. */
   onward?: Exclude<HelpSectionId, "danger" | "hardTime"> | "animals";
   /** Longer guidance, shown after the resources, closed at first. */
@@ -219,6 +245,9 @@ const legalAid: HelpResource = {
   checkedOn: CHECKED,
 };
 
+/** At other hours nobody answers. New York time, as the pages in `source` give it. */
+const weekdays = (from: number, to: number): EasternHours => ({ days: [1, 2, 3, 4, 5], from, to });
+
 const housingCounselor: HelpResource = {
   id: "housing-counselor",
   name: "Housing counselor",
@@ -275,6 +304,7 @@ const eldercare: HelpResource = {
   name: "Eldercare Locator",
   what: "Finds services near you for older adults and the people who help them.",
   note: "Monday to Friday, 8 am to 9 pm Eastern time. Help in many languages. They can help you find who to call if an older adult isn’t safe or cared for.",
+  hours: weekdays(8, 21),
   actions: [
     {
       kind: "call",
@@ -326,6 +356,7 @@ const namiFamily: HelpResource = {
   name: "NAMI Family Caregiver HelpLine",
   what: "Someone for you to talk to, when a person you care about is struggling.",
   note: "Run by the National Alliance on Mental Illness. Free and private. Monday to Friday, 10 am to 10 pm Eastern time. When you call, press 4.",
+  hours: weekdays(10, 22),
   actions: [
     {
       kind: "call",
@@ -401,20 +432,61 @@ const sections: HelpSection[] = [
       title: "Someone you know",
       links: [
         {
-          title: "Share an update",
-          detail: "Tell someone you trust how it’s going",
-          route: "/share",
+          title: "“Rough night. Could you call me tomorrow?”",
+          detail: "Ready to send",
+          route: "/share?say=badNight",
         },
         {
-          title: "Please don’t touch my things",
-          detail: "A message to send to family",
-          route: "/share?say=handsOff",
+          title: "Another message",
+          detail: "How it’s going, or what you need",
+          route: "/share",
         },
       ],
     },
     who: "Someone who will answer now",
     resources: [lifeline, crisisTextLine],
     onward: "person",
+  },
+  {
+    id: "cleared",
+    title: "Someone cleared my home without me",
+    intro:
+      "They were your things, and nobody asked you. It can hurt for a long time. You don’t have to be thankful, whatever anyone says.",
+    who: "Someone to talk to tonight",
+    resources: [lifeline, crisisTextLine],
+    parts: [
+      {
+        title: "When you’re ready",
+        links: [
+          {
+            title: "Write to the person who did it",
+            detail: "What it did, and what you need now",
+            route: "/share?say=cleared",
+          },
+          {
+            title: "Tell a friend",
+            detail: "And ask them to call or come by",
+            route: "/share?say=clearedFriend",
+          },
+          {
+            title: "Write down something you lost",
+            detail: "Your notebook keeps it. It doesn’t need a photo.",
+            route: "/notebook?part=memories&entry=new",
+          },
+        ],
+      },
+      {
+        title: "If a landlord or a letter was part of it",
+        text: "In some states, a landlord can’t clear out a tenant’s things without going to court. A lawyer can tell you what counts where you live.",
+        tips: [
+          "Write down what’s gone, who took it and when.",
+          "Keep every letter and message.",
+          "If any of it may still be somewhere, ask in writing for it to be kept.",
+        ],
+        resources: [legalAid],
+      },
+    ],
+    onward: "housing",
   },
   {
     id: "home",
@@ -572,19 +644,59 @@ const forSupporter: Partial<Record<HelpSectionId, Partial<HelpSection>>> = {
   },
 };
 
-/** For someone who cares about them. It isn't in the other list. */
+/** For someone who cares about them. These two aren't in the other list. */
 const cantWait: HelpSection = {
   id: "cantWait",
   title: "When it can’t wait",
   intro:
-    "If someone is in danger now, call 911. Going at their pace has limits. Even when they say no, get help soon if:",
+    "If someone is in danger now, call 911, or the police in their town if you aren’t there. Going at their pace has limits. Even when they say no, get help soon if:",
   tips: CANT_WAIT,
   then: [
     "If it’s safe to, tell them first: “I’m worried about the stove, so I’m going to ask for advice.”",
   ],
-  resources: [fireDepartment, eldercare, childhelp],
+  before: {
+    title: "What happens if you call",
+    tips: [
+      "You can ask for advice first, without a name or an address.",
+      "For an older adult, someone usually comes to see them and offers help. An adult who can decide for themselves can say no, and that service can’t move them out without a judge.",
+      "Fire and housing inspectors are different. They can order changes and, in the worst cases, close a home. Ask how they work before you give an address.",
+      "Most states take a report without your name. They may still guess, so it’s better if they hear it from you.",
+    ],
+  },
+  who: "Who to call",
+  resources: [fireDepartment, eldercare, childhelp, taskForces],
   onward: "animals",
 };
+
+/** 911.gov: with few exceptions a call can't be passed on to another town. */
+const far: HelpSection = {
+  id: "far",
+  title: "If you live somewhere else",
+  intro:
+    "911 rings where you are, and it mostly can’t pass a call on to another town. If they’re in danger and you aren’t there, call the police where they live, on their full number.",
+  then: [
+    "Look for it now, on the police department’s website. For everything else in Help, give their address and ZIP code, not yours.",
+  ],
+  resources: [],
+};
+
+/** What reads differently when the home is somebody else's, and may be far away. The numbers are the same. */
+const nearThem: Record<string, Partial<Pick<HelpResource, "name" | "what" | "note">>> = {
+  "fire-department": {
+    name: "Their local fire department",
+    note: "Use the everyday number, not 911. You can ask first what happens if they find a problem.",
+  },
+  "red-cross": { note: "Not in every area. Enter their ZIP code to find out." },
+  "211": {
+    what: "Finds help near them with housing, heat, power, food and more.",
+    note: "Private, day and night, with no name needed. 211 connects you near where you are, so for another town, search with their ZIP code.",
+  },
+  eldercare: {
+    what: "Finds services near them, for older adults and the people who help them.",
+  },
+  iocdf: { note: "Enter where they live, then look for someone who treats hoarding." },
+};
+const forThem = (r: HelpResource): HelpResource => ({ ...r, ...nearThem[r.id] });
 
 export const help = {
   title: "Help",
@@ -618,19 +730,38 @@ export const help = {
 export function helpFor(audience: Audience): HelpSection[] {
   if (audience === "me") return sections;
   const theirs = Object.fromEntries(
-    [...sections, cantWait].map((s) => [s.id, { ...s, ...forSupporter[s.id] }]),
+    [...sections, cantWait, far].map((s) => {
+      const section = { ...s, ...forSupporter[s.id] };
+      return [s.id, { ...section, resources: section.resources.map(forThem) }];
+    }),
   ) as Record<HelpSectionId, HelpSection>;
   return (
     [
       "danger",
       "hardTime",
       "cantWait",
+      "far",
       "talk",
       "home",
       "housing",
       "person",
     ] satisfies HelpSectionId[]
   ).map((id) => theirs[id]);
+}
+
+/**
+ * Who to show first at this moment: those who are there now, in the order they stand, and then
+ * those who are closed, each with the moment it opens.
+ */
+export function openFirst(
+  resources: readonly HelpResource[],
+  now: Ms,
+): { resource: HelpResource; opens: Ms | null }[] {
+  const all = resources.map((resource) => ({
+    resource,
+    opens: resource.hours ? opensNext(resource.hours, now) : null,
+  }));
+  return [...all.filter((r) => r.opens === null), ...all.filter((r) => r.opens !== null)];
 }
 
 /** `help.animals`, for someone who is worried about another person's. */

@@ -250,9 +250,9 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "text",
-            text: "It can feel slow to watch. But deciding is the skill they are practicing, and every decision you make for them is one they didn’t get to try.",
+            text: "It can be slow to watch. But when you decide for them, the loss is theirs and the choice was yours.",
           },
-          { type: "key", text: "Nobody can do the practice for someone else." },
+          { type: "key", text: "Nobody can let go for someone else." },
         ],
         button: "Continue",
         evidence: ["F10", "F11", "F17"],
@@ -310,36 +310,40 @@ export const SUPPORTER_DAYS: CourseDay[] = [
       {
         id: "supporter-2-c4",
         kind: "howTo",
-        title: "Think smaller",
-        spot: "drawer",
+        title: "If they don’t want to sort",
+        spot: "path",
         blocks: [
           {
             type: "text",
-            text: "A room is too much for one day. So is a closet. Offer something with an edge: one bag, one shelf, one corner of the table.",
+            text: "Many people don’t, this year or ever. Then leave the sorting alone. You can still do a lot:",
           },
           {
-            type: "text",
-            text: "Ten minutes is plenty. Stop when they want to stop, even if it’s going well. Ending while it still feels all right can make it easier to start again.",
+            type: "items",
+            items: [
+              "a way to the door they can walk in the dark",
+              "a stove with nothing on it",
+              "lunch, a walk, a call about nothing",
+            ],
           },
+          { type: "text", text: "None of it needs them to agree that there’s a problem." },
         ],
         button: "Continue",
-        evidence: ["F8", "F10"],
+        evidence: ["F5", "F15", "F18"],
       },
       {
         id: "supporter-2-c5",
         kind: "howTo",
-        title: "Helping while they sort",
-        spot: "table",
+        title: "If they do",
+        spot: "drawer",
         blocks: [
           {
             type: "items",
             numbered: true,
             items: [
-              "Ask which small area they want to do, and for how long.",
-              "Hold up one thing at a time.",
-              "Ask: “Keep, let go, or not sure yet?” Then wait.",
+              "Let them pick something small: one bag, one shelf, one corner of the table. Ten minutes is plenty.",
+              "Hold up one thing at a time. Ask: “Keep, let go, or not sure yet?” Then wait.",
               "Put it where they say. All three are good answers.",
-              "When the time is up, stop. Offer to carry out what they chose to let go.",
+              "Stop when they want to, even if it’s going well. Offer to carry out what they chose to let go.",
             ],
           },
         ],
@@ -373,7 +377,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           {
             type: "example",
             title: "An invented example",
-            text: "Picture helping someone like Sam, your brother. He’s holding a blue jacket that stopped fitting years ago. “I’m not sure,” he says.",
+            text: "Someone like Sam, your brother, asks you to help. He’s holding a blue jacket that stopped fitting years ago. “I’m not sure,” he says.",
           },
           {
             type: "pick",
@@ -425,7 +429,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "text",
-            text: "Say it once, lightly. If it’s a no, the offer still did some good. Your page for the next visit has it, on Today.",
+            text: "Say it once, lightly. If it’s a no, the offer still did some good. It goes on your page for the next visit.",
           },
         ],
         button: "Finish",
@@ -567,7 +571,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           {
             type: "example",
             title: "An invented example",
-            text: "You’re visiting someone like your mother. A paper bag full of old letters is leaning on the stove. She’s in the other room.",
+            text: "You’re visiting someone like your father. A paper bag full of old letters is leaning on the stove. He’s in the other room.",
           },
           {
             type: "pick",
@@ -576,15 +580,15 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             options: [
               {
                 value: "ask",
-                label: "Tell her, and ask where to put it",
+                label: "Tell him, and ask where to put it",
                 reply:
-                  "This keeps her safe and keeps her in charge. You asked to move it, not to lose it. If a burner is on, move the bag first, then tell her.",
+                  "This keeps him safe and keeps him in charge. You asked to move it, not to lose it. If a burner is on, move the bag first, then tell him.",
               },
               {
                 value: "take",
                 label: "Take the bag out with you when you leave",
                 reply:
-                  "The stove would be safe, and one day she’d look for those letters. Asking takes a minute and keeps her trust.",
+                  "The stove would be safe, and one day he’d look for those letters. Asking takes a minute and keeps his trust.",
               },
               {
                 value: "quiet",
@@ -688,7 +692,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             id: "limits",
             left: "I’m glad to",
             right: "I can’t",
-            help: "A few words on each side. This is for you, not for them.",
+            help: "A few words on each side. They stay on your page, for every visit.",
             savesTo: "visit",
           },
         ],
@@ -723,7 +727,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           { type: "items", items: CANT_WAIT },
           {
             type: "text",
-            text: "If someone is in danger now, call 911, or your local emergency number. In the US, if they talk about not wanting to live, call or text 988 with them.",
+            text: "In danger now: call 911, or the police in their town if you aren’t there. If they talk about not wanting to live, call or text 988 with them.",
           },
           { type: "tool", route: "/help", label: "Open Help" },
         ],

@@ -1,6 +1,7 @@
 /** House rules for the words in supporter/, share/, settings/ and the supporter's course. */
-import { COLLECTIONS } from "@clearing/core";
+import { COLLECTIONS, emptyData } from "@clearing/core";
 import type { CollectionName } from "@clearing/core";
+import { OWN_OFFER, visitPage } from "@clearing/core/share";
 import type { CourseCard } from "../course/types";
 import { SUPPORTER_DAYS } from "../course/supporter";
 import * as settings from "../settings";
@@ -88,6 +89,7 @@ describe("the supporter's course", () => {
 
 test("messages that get sent hold no numbers, links, blanks to fill, or words from the app", () => {
   const sent = [
+    ...Object.values(share.CLEARED_MESSAGES),
     ...Object.values(share.SHARE_TEMPLATES).flatMap((t) => [
       t.message("today"),
       t.message("yesterday"),
@@ -133,6 +135,33 @@ test("the privacy page names everything the app stores", () => {
   };
   expect(Object.keys(says).sort()).toEqual([...COLLECTIONS].sort());
   for (const text of [...Object.values(says), "Photos"]) expect(kept).toContain(text);
+});
+
+test("and says what is kept for someone who is here for another person", () => {
+  const kept = settings.privacy.sections[0]?.supporter?.items?.join("\n") ?? "";
+  for (const text of ["when you’re going", "what you wrote afterwards", "numbers you saved", "day"])
+    expect(kept).toContain(text);
+  expect(kept).toContain(supporter.fightWords.title);
+  expect(kept).toContain(supporter.visitWords.title);
+});
+
+describe("the page for a visit", () => {
+  const { visitLines } = supporter;
+  const base = { ...visitPage(emptyData()), putDown: "everyTime" };
+  const notHere = /not here about the house/;
+
+  test("an offer about the house and “I’m not here about the house” never stand together", () => {
+    for (const { value, house } of supporter.OFFERS) {
+      const lines = visitLines({ ...base, offer: value, offerOwn: "I could wash the pans." });
+      expect({ value, clash: !!house && notHere.test(lines.sayPutDown ?? "") }).toEqual({
+        value,
+        clash: false,
+      });
+      // The words they'd say are never left out for the offer itself.
+      if (value !== OWN_OFFER) expect(lines.sayOffer).toBeTruthy();
+    }
+    expect(visitLines(base).sayPutDown).toMatch(notHere);
+  });
 });
 
 test("times and days read the way people say them", () => {

@@ -1,12 +1,12 @@
 /// <reference types="node" />
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { help, helpFor } from "./index";
+import { help, helpFor, openFirst } from "./index";
 import type { HelpResource } from "./index";
 
+const every = [...help.sections, ...helpFor("supporter")];
 const resources: HelpResource[] = [
-  ...help.sections.flatMap((s) => s.resources),
-  ...helpFor("supporter").flatMap((s) => s.resources),
+  ...every.flatMap((s) => [...s.resources, ...(s.parts ?? []).flatMap((p) => p.resources ?? [])]),
   ...help.outsideUS.resources,
   ...help.animals.resources,
 ];
@@ -16,6 +16,7 @@ test("starts with danger, then distress, then someone to talk to", () => {
     "danger",
     "hardTime",
     "talk",
+    "cleared",
     "home",
     "housing",
     "person",
@@ -27,20 +28,44 @@ test("starts with danger, then distress, then someone to talk to", () => {
 
 test("someone here for another person gets the same numbers, and their own pages first", () => {
   const theirs = helpFor("supporter");
-  expect(theirs.map((s) => s.id).slice(0, 4)).toEqual(["danger", "hardTime", "cantWait", "talk"]);
+  expect(theirs.map((s) => s.id).slice(0, 5)).toEqual([
+    "danger",
+    "hardTime",
+    "cantWait",
+    "far",
+    "talk",
+  ]);
   expect(theirs[0]?.resources[0]?.id).toBe("911");
   expect(theirs[1]?.resources[0]?.id).toBe("988");
   // It is somebody else's home: nothing in the titles or the advice says otherwise.
-  const mine = theirs.flatMap(({ title, intro, tips = [], then = [], ways }) => [
-    ...[title, intro, ...tips, ...then].map((text) => text.replace(/“[^”]*”/g, "")),
+  const mine = theirs.flatMap(({ title, intro, tips = [], then = [], ways, before, ...rest }) => [
+    ...[title, intro, ...tips, ...then, ...(before?.tips ?? [])].map((text) =>
+      text.replace(/“[^”]*”/g, ""),
+    ),
     ...(ways?.links ?? []).flatMap((way) => [way.title, way.detail]),
+    ...rest.resources.flatMap(({ name, what, note = "" }) => [name, what, note]),
   ]);
   expect(mine.filter((text) => /\b(my|your) (home|things|smoke|city)\b|\bI\b/i.test(text))).toEqual(
     [],
   );
-  for (const { id, resources: people } of help.sections)
-    if (id !== "family" && id !== "talk")
-      expect(theirs.find((s) => s.id === id)?.resources).toEqual(people);
+  // The people and their numbers are the same. What is said of them can differ.
+  const reached = (section?: { resources: HelpResource[] }) =>
+    section?.resources.map(({ id, actions }) => ({ id, actions }));
+  for (const section of help.sections)
+    if (!["family", "talk", "cleared"].includes(section.id))
+      expect(reached(theirs.find((s) => s.id === section.id))).toEqual(reached(section));
+});
+
+test("what is open now stands first, and a closed line says when it opens", () => {
+  const { resources: people } = helpFor("supporter").find((s) => s.id === "talk")!;
+  expect(people.map((r) => r.id)).toEqual(["nami-family", "988", "iocdf-family"]);
+  // Thursday, December 24, 2026, at 11 in the evening and at 3 in the afternoon in New York.
+  const late = openFirst(people, Date.UTC(2026, 11, 25, 4));
+  expect(late.map((r) => r.resource.id)).toEqual(["988", "iocdf-family", "nami-family"]);
+  expect(late.at(-1)?.opens).toBe(Date.UTC(2026, 11, 25, 15));
+  const day = openFirst(people, Date.UTC(2026, 11, 24, 20));
+  expect(day.map((r) => r.resource.id)).toEqual(["nami-family", "988", "iocdf-family"]);
+  expect(day.every((r) => r.opens === null)).toBe(true);
 });
 
 test("every number on a button is the number it dials", () => {
@@ -80,8 +105,14 @@ test("every resource says where and when it was checked", () => {
 test("every page a line in Help opens is there", () => {
   const app = join(__dirname, "../../../../apps/mobile/src/app");
   const files = readdirSync(app, { recursive: true, encoding: "utf8" });
-  const pages = files.map((file) => `/${file.replace(/(\/?index)?\.tsx$/, "")}`);
-  const ways = [...help.sections, ...helpFor("supporter")].flatMap((s) => s.ways?.links ?? []);
+  // A folder in brackets, such as (tabs), isn't part of an address.
+  const pages = files.map(
+    (file) => `/${file.replace(/\([^)]*\)\//g, "").replace(/(\/?index)?\.tsx$/, "")}`,
+  );
+  const ways = every.flatMap((s) => [
+    ...(s.ways?.links ?? []),
+    ...(s.parts ?? []).flatMap((p) => p.links ?? []),
+  ]);
   expect(ways.length).toBeGreaterThan(0);
   for (const { route } of ways) expect(pages).toContain(route.replace(/\?.*/, ""));
 });

@@ -8,7 +8,7 @@
  */
 import { patchMain, profileOf } from "../data";
 import { addDays, DAY_CUTOFF_HOUR, daysBetween, isDateKey, journalDateFor } from "../time";
-import type { Change, Data, DateKey, Id, Ms, PastVisit } from "../types";
+import type { Change, Data, DateKey, Id, Ms, PastVisit, Profile } from "../types";
 
 export const VISIT_PARTS = ["morning", "midday", "afternoon", "evening"] as const;
 export type VisitPart = (typeof VISIT_PARTS)[number];
@@ -70,6 +70,15 @@ export const hasPlan = (page: VisitPage): boolean => ONE_VISIT.some((key) => pag
 export const hasVisitPage = (page: VisitPage): boolean =>
   hasPlan(page) || !!page.glad || !!page.cant || !["", "none"].includes(page.putDown);
 
+/** Whether a profile, such as one in a backup file, has anything about visits in it. */
+export const hasVisitWords = ({ answers, pastVisits, theirTown: town }: Profile): boolean =>
+  !!pastVisits?.length ||
+  !!(town?.police || town?.fire) ||
+  Object.entries(answers).some(
+    ([key, value]) =>
+      key.startsWith(visitKey("")) && (Array.isArray(value) ? value.some(Boolean) : !!value),
+  );
+
 const kept = (page: VisitPage) => ({
   ...Object.fromEntries(ONE_VISIT.map((key) => [visitKey(key), page[key].trim()])),
   [visitKey(LIMITS)]: [page.glad.trim(), page.cant.trim()],
@@ -83,6 +92,7 @@ export function saveVisitPage(data: Data, page: VisitPage, now: Ms): Change[] {
   const answers = { ...profileOf(data).answers, ...kept({ ...page, part, offerOwn }) };
   return [patchMain(data, "profile", { answers }, now)];
 }
+
 /** The offer that is in their own words. */
 export const OWN_OFFER = "own";
 
