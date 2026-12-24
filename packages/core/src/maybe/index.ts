@@ -3,19 +3,12 @@
  * once whether anything was needed from it. Whatever the answer, it is the person's own evidence.
  */
 import { list, put, remove } from "../data";
-import { addDays, isDateKey, journalDateFor } from "../time";
+import { addDays, journalDateFor } from "../time";
 import type { Change, Data, DateKey, Id, LeavingPlan, MaybeBox, Ms, WayOut } from "../types";
+import { maybeRevisitDate } from "./days";
 
+export * from "./days";
 export * from "./look";
-
-/** Long enough to find out, short enough to remember. A guess, and always adjustable. */
-export const MAYBE_DAYS = 30;
-export const maybeRevisitDate = (today: DateKey, days = MAYBE_DAYS): DateKey =>
-  addDays(today, days);
-
-/** A day to be asked on has to be a real one, after today. For every "Pick a day" (Pause, too). */
-export const canAskOn = (date: DateKey | null, today: DateKey): date is DateKey =>
-  isDateKey(date) && date > today;
 
 export interface NewMaybeBox {
   /** From `makeId`. Creating a box again with the same id edits it: what is left out stays. */
@@ -97,21 +90,24 @@ export interface MaybeAnswer {
   /** Did they need anything from it? */
   needed: boolean;
   next: "letGo" | "keptSome" | "waitMore";
+  /** They took something out and kept it, and this is about the rest: it goes, or it waits. */
+  tookOut?: boolean;
   /** For "waitMore". Another 30 days unless they pick a date. */
   revisitOn?: DateKey;
   /** For "letGo": how it leaves, and when. Null when they made no plan. */
-  plan?: { way: WayOut; when: DateKey } | null;
+  plan?: (Pick<LeavingPlan, "when" | "backBy"> & { way: WayOut }) | null;
   note?: string;
 }
 
 export function revisitMaybeBox(data: Data, id: Id, answer: MaybeAnswer, now: Ms): Change[] {
-  const box = data.maybeBoxes[id];
-  if (!box) return [];
+  const found = data.maybeBoxes[id];
+  if (!found) return [];
+  const { tookOut: _before, ...box } = found;
   const wait = answer.next === "waitMore";
   // Someone who used something from it at an earlier look is never told they needed nothing.
   const neededBefore = box.outcome === "waitMore" && box.neededAnything === true;
-  const { way, when } = (answer.next === "letGo" && answer.plan) || {};
-  const letGoPlan: LeavingPlan | null = way && when ? { way, when, done: false } : null;
+  const plan = answer.next === "letGo" ? answer.plan : null;
+  const letGoPlan: LeavingPlan | null = plan ? { ...plan, done: false } : null;
   return [
     put("maybeBoxes", {
       ...box,
@@ -122,6 +118,7 @@ export function revisitMaybeBox(data: Data, id: Id, answer: MaybeAnswer, now: Ms
       revisitOn: wait ? (answer.revisitOn ?? maybeRevisitDate(journalDateFor(now))) : box.revisitOn,
       note: answer.note?.trim() ?? box.note,
       ...(letGoPlan || box.letGoPlan ? { letGoPlan } : null),
+      ...(answer.tookOut && answer.next !== "keptSome" ? { tookOut: true } : null),
     }),
   ];
 }

@@ -1,15 +1,10 @@
 import { today as words } from "@clearing/content/today";
 import {
   addDays,
-  answerLeaving,
   answerOffer,
   answerSafety,
   journalDateFor,
-  keepMaybeLook,
-  leavingPlanOf,
-  maybeLookAt,
   maybeNotToday,
-  maybeRevisitDate,
   notFixedYet,
   notHereYet,
   patchMain,
@@ -17,8 +12,9 @@ import {
   resolveWaiting,
   safetyNotQuite,
   safetyOf,
+  sayNeeded,
   sayWhereItIs,
-  undoLeaving,
+  stillLeaving,
   undoMaybeNotToday,
   undoOffer,
   undoPutAway,
@@ -33,6 +29,7 @@ import type { TextInstance } from "react-native";
 import { Button, Card, moveFocus, T } from "@/components";
 import { useChanged } from "@/components/steady";
 import { commit, store, useData } from "@/data";
+import { LeavingAnswers } from "@/screens/sort/leaving-answers";
 import { useOpen } from "@/screens/tools/use-open";
 import { now } from "@/services/clock";
 import { space, useRoom } from "@/theme";
@@ -148,18 +145,9 @@ interface Choices {
 
 function answersTo(action: Asked, data: Data): Choices {
   switch (action.kind) {
-    case "letGo": {
-      const { from, id } = action;
-      const ref = { from, id };
-      const before = leavingPlanOf(data, ref);
-      const answer = (key: "left" | "tomorrow" | "kept"): Answer => ({
-        label: words.letGo[key],
-        said: words.letGo.said[key],
-        rule: (d, at) => answerLeaving(d, ref, key, at),
-        undo: (d, at) => undoLeaving(d, ref, before, at),
-      });
-      return { answers: [answer("left"), answer("kept")], quiet: [answer("tomorrow")] };
-    }
+    // Which day it left, and moving it to another, are asked in place: see <LeavingAnswers>.
+    case "letGo":
+      return { answers: [], quiet: [] };
     case "waiting": {
       const { id, mayBeGone, online } = action;
       const { waitUntil, waitFrom = null } = data.pauses[id] ?? {};
@@ -196,20 +184,7 @@ function answersTo(action: Asked, data: Data): Choices {
         label: yes ? words.maybe.yes : words.maybe.no,
         said: "",
         opens: route,
-        rule: (d, at) =>
-          keepMaybeLook(
-            d,
-            id,
-            {
-              next: null,
-              until: maybeRevisitDate(journalDateFor(at)),
-              note: box?.note ?? "",
-              ...maybeLookAt(d, id),
-              step: "next",
-              needed: yes,
-            },
-            at,
-          ),
+        rule: (d, at) => sayNeeded(d, id, yes, at),
         undo: () => [],
       });
       const later: Answer = {
@@ -365,6 +340,10 @@ export function Answers({
   const narrow = useRoom().width < 300;
   const data = useData();
   const { answers, quiet } = answersTo(action, data);
+  if (action.kind === "letGo") {
+    const it = stillLeaving(data).find((l) => l.from === action.from && l.id === action.id);
+    return it ? <LeavingAnswers it={it} onAnswer={onAnswer} /> : null;
+  }
   if (action.kind === "safety") {
     const page = (
       <Button

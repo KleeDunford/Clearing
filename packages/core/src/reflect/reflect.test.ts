@@ -1,4 +1,5 @@
 import { applyChanges, emptyData, put } from "../data";
+import { leftOnDay, stillLeaving } from "../sort/leaving";
 import { rewardReflection } from "../glade";
 import { addDays } from "../time";
 import type { Change, Collections, Data, MaybeBox, PauseRecord, SortSession } from "../types";
@@ -21,6 +22,7 @@ import {
   saveReflection,
   showAgain,
   sortFelt,
+  wentOutLine,
 } from ".";
 
 jest.mock("../glade", () => ({ rewardReflection: jest.fn(() => []) }));
@@ -294,6 +296,58 @@ test("what left to make room for something is on the list of that day, once", ()
   const unseen = applyChanges(d, saveReflection(d, day, EVENING, { seen: ["cameIn"] }));
   expect(unseen.reflections[DAY]!.wentOut).toHaveLength(1);
   expect(draftReflection(unseen, DAY, EVENING).wentOut).toHaveLength(1);
+});
+
+test("a part of a pile that went another way is on the day it left, once", () => {
+  const LATER = "2027-01-20";
+  const plan = { way: "donate" as const, when: LATER, done: false };
+  const dress = { what: "One dress", plan: { ...plan, way: "return" as const } };
+  const d = data(sort("closet", { letGoPlan: plan, alsoLeaves: [dress, { what: "", plan }] }));
+  expect(draftReflection(d, DAY, EVENING).wentOut).toEqual([]);
+
+  const saidIt = applyChanges(d, leftOnDay(d, { from: "sort", id: "closet~0" }, DAY, EVENING));
+  const day = draftReflection(saidIt, DAY, EVENING);
+  const line = { id: "part:closet~0", what: "One dress", way: "return", sortId: null };
+  expect(day.wentOut).toEqual([line]);
+  expect(isPlanned(saidIt, day.wentOut[0]!)).toBe(false);
+  expect(pileOf(saidIt, { ...line, what: "closet" } as never)).toBe("sort");
+  expect(pileOf(saidIt, day.wentOut[0]!)).toBeNull();
+  const off = save(saidIt, { ...day, wentOut: [] });
+  expect(draftReflection(off, DAY, EVENING).wentOut).toEqual([]);
+  // Said after the day was saved, it is there to read.
+  const early = save(d);
+  const told = applyChanges(
+    early,
+    leftOnDay(early, { from: "sort", id: "closet~0" }, DAY, NEXT_DAY),
+  );
+  expect(daysToRead(told)[0]!.wentOut).toEqual([line]);
+});
+
+test("what was still to leave can be put on a day, and saving the day says that it left then", () => {
+  const plan = { way: "donate" as const, when: "2027-01-20", done: false };
+  const part = { what: "Rags", plan };
+  const d = data(
+    sort("closet", { journalDate: "2027-01-02", letGoPlan: plan, alsoLeaves: [part, part] }),
+    put("maybeBoxes", {
+      id: "b",
+      ...stamps,
+      label: "Hall box",
+      outcome: "letGo",
+      revisitedAt: 1,
+      letGoPlan: plan,
+    } as MaybeBox),
+    pause("chair", { journalDate: "2027-01-02", letGoWhat: "Stool", letGoPlan: plan }),
+  );
+  const lines = stillLeaving(d).map(wentOutLine);
+  expect(lines.map((l) => l.what)).toEqual(["closet", "Rags", "Rags", "Hall box", "Stool"]);
+  expect(new Set(lines.map((l) => l.id)).size).toBe(5);
+  const saved = save(d, { ...draftReflection(d, DAY, EVENING), wentOut: lines });
+  expect(stillLeaving(saved)).toEqual([]);
+  expect(saved.sorts.closet!.alsoLeaves![1]!.plan).toMatchObject({ done: true, leftOn: DAY });
+  // And it is on that day once, however it is read.
+  expect(dayToRead(saved, DAY)!.wentOut).toHaveLength(5);
+  expect(daysToRead(saved)[0]!.wentOut).toHaveLength(5);
+  expect(draftReflection(saved, DAY, EVENING).wentOut).toHaveLength(5);
 });
 
 test("a reason belongs to the day it was given", () => {

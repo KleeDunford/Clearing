@@ -54,8 +54,9 @@ export function rowWordsFor(action: TodayAction, data: Data): RowWords {
     // How long it takes is enough here. Why this one is on the card.
     case "lesson":
       return { title, detail: label };
+    // Which box first, and then the question about it.
     case "maybe":
-      return { title, detail: label ?? detail };
+      return label ? { title: label, detail: title } : { title, detail };
     case "lookBack":
       return { title, detail: action.started ? detail : undefined };
     case "safety": {

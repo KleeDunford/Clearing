@@ -1,11 +1,10 @@
-import { addDays, formatDate, maybeRevisitDate } from "@clearing/core";
+import { formatDate } from "@clearing/core";
 import type { MaybeBox } from "@clearing/core";
 import { maybeWords } from "@clearing/content/maybe";
 import { StyleSheet } from "react-native";
 import { Field, Group, Groups, T, Taped } from "@/components";
-import { useToday } from "@/data";
 import { space } from "@/theme";
-import { DateChoice } from "./date-choice";
+import { BoxDay } from "./date-choice";
 
 const words = maybeWords.form;
 
@@ -22,7 +21,6 @@ export function BoxFields({
   box: BoxDetails;
   onChange: (box: BoxDetails) => void;
 }) {
-  const today = useToday();
   return (
     <Groups>
       <BoxLabel label={box.label} revisitOn={box.revisitOn} />
@@ -40,11 +38,8 @@ export function BoxFields({
         onChangeText={(where) => onChange({ ...box, where })}
       />
       <Group label={words.dateLabel}>
-        <DateChoice
+        <BoxDay
           label={words.dateLabel}
-          choices={[{ value: maybeRevisitDate(today), label: words.month }]}
-          ownLabel={words.ownDate}
-          min={addDays(today, 1)}
           value={box.revisitOn}
           onChange={(revisitOn) => onChange({ ...box, revisitOn })}
         />

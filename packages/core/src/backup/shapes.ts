@@ -26,6 +26,7 @@ import type {
   LetterWent,
   LessKind,
   OnToday,
+  OtherWay,
   PastVisit,
   PauseAnswer,
   PauseQuestionId,
@@ -147,6 +148,7 @@ const category = word<SortCategory>({
   furniture: true,
   gifts: true,
   keepsakes: true,
+  newThings: true,
   mixed: true,
 });
 const ways = {
@@ -223,7 +225,13 @@ const ledgerKind = word<LedgerKind>({
 
 const rating = between(0, 10);
 const answers = map(text, (v) => text(v) || number(v) || list(text)(v));
-const plan = { when: day, done: flag, leftOn: optional(day), notToday: optional(day) };
+const plan = {
+  when: day,
+  done: flag,
+  leftOn: optional(day),
+  notToday: optional(day),
+  backBy: optional(day),
+};
 const leavingPlan = shape<LeavingPlan>({ ...plan, way });
 const stamped = { id: ref, createdAt: time, updatedAt: time };
 /** The single records. Under any other id they would never be read. */
@@ -361,6 +369,7 @@ const SHAPES: { [C in Checked]: Check } = {
     reframeHelped: maybe(ref),
     letGoPlan: maybe(leavingPlan),
     letGoWhat: optional(text),
+    alsoLeaves: optional(list(shape<OtherWay>({ what: text, plan: maybe(leavingPlan) }))),
     piles: optional(list(pile)),
     maybeBoxId: maybe(ref),
     stoppedEarly: flag,
@@ -381,6 +390,7 @@ const SHAPES: { [C in Checked]: Check } = {
     note: text,
     notToday: optional(day),
     letGoPlan: optional(maybe(leavingPlan)),
+    tookOut: optional(flag),
   }),
   memories: shape<Collections["memories"]>({
     ...stamped,

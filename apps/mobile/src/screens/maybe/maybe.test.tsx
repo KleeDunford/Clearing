@@ -1,8 +1,8 @@
-import { createMaybeBox, list, revisitMaybeBox } from "@clearing/core";
+import { createMaybeBox, list, maybeLookAt, revisitMaybeBox } from "@clearing/core";
 import { kitWords } from "@clearing/content/kit";
 import { maybeWords } from "@clearing/content/maybe";
 import { flowWords } from "@clearing/content/pause";
-import { sortWords } from "@clearing/content/sort";
+import { leavingWords, sortWords } from "@clearing/content/sort";
 import { today as todayWords } from "@clearing/content/today";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { store } from "@/data";
@@ -73,7 +73,11 @@ it("asks what they needed on the day, and says back what they found out", async 
   await fireEvent.press(screen.getByLabelText("Back"));
   await press("No, nothing");
   await press(kitWords.next);
-  await press("Keep what I want");
+  await press("Take it out and keep it");
+  await press(kitWords.next);
+  // What they keep is out of it. What happens to the rest is asked too.
+  screen.getByText(maybeWords.revisit.restLabel);
+  await press("Nothing is left in it");
   await press(kitWords.next);
   expect(store.getData().maybeBoxes.cables).toMatchObject({
     neededAnything: false,
@@ -117,14 +121,44 @@ it("has a box that is still at home on its way out, until they say it left or st
 
   const box = () => store.getData().maybeBoxes.cables!;
   await render(<MaybeRevisitScreen id="cables" />);
-  await press(todayWords.letGo.left);
-  screen.getByText(todayWords.letGo.said.left);
+  const { gone, keep, notToday } = leavingWords.answers(false);
+  // Its day hasn't come, so there is nothing to put off.
+  expect(screen.queryByText(notToday)).toBeNull();
+  await press(gone);
+  screen.getByText(leavingWords.said.gone("2027-02-04", "2027-02-04"));
   expect(box().letGoPlan).toMatchObject({ done: true, leftOn: "2027-02-04" });
   await press(todayWords.undo);
   expect(box().letGoPlan).toMatchObject({ done: false });
-  await press(todayWords.letGo.kept);
+  await press(keep);
   expect(box()).toMatchObject({ outcome: "keptSome", letGoPlan: null });
   screen.getByText(maybeWords.outcome.keptSome);
+});
+
+it("keeps some, lets the rest go, and says which day that left", async () => {
+  mockNow += 30 * DAY;
+  const first = await render(<MaybeRevisitScreen id="cables" />);
+  await press("Yes, I used something");
+  await press(kitWords.next);
+  await press("Take it out and keep it");
+  await press(kitWords.next);
+  await press("It can go");
+  await press(kitWords.next);
+  await press("Send it back, or take it to the store");
+  await press(sortWords.plan.next);
+  screen.getByText(maybeWords.outcome.keptSome);
+  screen.getByText("The rest: back to the store, today.");
+  const box = () => store.getData().maybeBoxes.cables!;
+  expect(box()).toMatchObject({ outcome: "letGo", tookOut: true, neededAnything: true });
+  await first.unmount();
+
+  // Two days on, it can have left on any of three.
+  mockNow += 2 * DAY;
+  await render(<MaybeRevisitScreen id="cables" />);
+  await press(leavingWords.answers(false).gone);
+  screen.getByText(leavingWords.whichDay.title);
+  await press(leavingWords.whichDay.yesterday);
+  screen.getByText(leavingWords.said.gone("2027-02-05", "2027-02-06"));
+  expect(box().letGoPlan).toMatchObject({ done: true, leftOn: "2027-02-05" });
 });
 
 it("lets a waiting box be changed or taken out, and asks nothing before its day", async () => {
@@ -149,6 +183,9 @@ it("keeps every answer and word of a look that was not finished, and asks before
   const first = await render(<MaybeRevisitScreen id="cables" />);
   await press("Yes, I used something");
   await press(kitWords.next);
+  // An answer is there at once, for whoever closes the tab right after it.
+  await press("Let it go");
+  expect(maybeLookAt(store.getData(), "cables")).toMatchObject({ needed: true, next: "letGo" });
   await fireEvent.changeText(screen.getByLabelText(revisit.noteLabel), "The long one");
   await first.unmount();
   expect(store.getData().maybeBoxes.cables).toMatchObject({ outcome: null, note: "" });

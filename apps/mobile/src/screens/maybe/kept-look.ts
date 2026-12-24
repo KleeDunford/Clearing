@@ -1,20 +1,21 @@
-import { canAskOn, keepMaybeLook, maybeLookAt, maybeRevisitDate } from "@clearing/core";
+import { canAskOn, keepMaybeLook, maybeDayFor, maybeLookAt } from "@clearing/core";
 import type { DateKey, MaybeBox, MaybeLook } from "@clearing/core";
 import { useEffect, useRef, useState } from "react";
-import { AppState } from "react-native";
+import { AppState, Platform } from "react-native";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 
 /** Long enough to be between two words, short enough that a dead battery loses none of them. */
-const PAUSE = 500;
+const PAUSE = 400;
 
 /**
- * What they have said about a box so far. It is kept on the device as they go, so a reload, a call
- * or a week away brings them back to the same step with every word still there.
+ * What they have said about a box so far. An answer is kept on the device as it is given, and words as
+ * they stop typing, so a reload, a call or a week away brings them back to the same step with all of
+ * it still there.
  */
 export function useKeptLook(box: MaybeBox, today: DateKey) {
   const [look, setLook] = useState<MaybeLook>(() => {
-    const until = maybeRevisitDate(today);
+    const until = maybeDayFor(store.getData(), today);
     const kept = maybeLookAt(store.getData(), box.id);
     if (kept) {
       const { plan } = kept;
@@ -39,8 +40,10 @@ export function useKeptLook(box: MaybeBox, today: DateKey) {
   });
   useEffect(() => {
     const sub = AppState.addEventListener("change", (state) => state !== "active" && keep());
+    if (Platform.OS === "web") window.addEventListener("pagehide", keep);
     return () => {
       sub.remove();
+      if (Platform.OS === "web") window.removeEventListener("pagehide", keep);
       keep();
     };
   }, [keep]);
@@ -52,7 +55,8 @@ export function useKeptLook(box: MaybeBox, today: DateKey) {
       latest.current = { ...latest.current, look: next, changed: true };
       setLook(next);
       clearTimeout(timer.current);
-      timer.current = setTimeout(keep, PAUSE);
+      if ("note" in patch) timer.current = setTimeout(keep, PAUSE);
+      else keep();
     },
     /** Nothing to go on with any more: it is saved, or they don't want it. */
     stopKeeping: () => {

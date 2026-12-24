@@ -9,7 +9,7 @@ import {
   waitingWords,
 } from "@clearing/content/pause";
 import { hopeWords } from "@clearing/content/reframes";
-import { today } from "@clearing/content/today";
+import { leavingWords } from "@clearing/content/sort";
 import {
   addOwnWords,
   createMaybeBox,
@@ -469,14 +469,14 @@ it("has what is leaving and the Maybe boxes on the same page, and another day fo
 
   const planNow = () => leavingPlanOf(store.getData(), { from: "sort", id: "dress" });
   await press("The dress");
-  await press(waitingWords.longer);
-  await press("In a week");
-  await press(words.choice.save);
+  const answers = leavingWords.answers(false);
+  await press(answers.another);
+  await press(leavingWords.anotherDay.week);
   expect(planNow()?.when).toBe("2027-01-12");
-  screen.getByText(waitingWords.leaving.longer("2027-01-12", "2027-01-05"));
+  screen.getByText(leavingWords.said.moved("2027-01-12", "2027-01-05"));
   await press(waitingWords.undo);
   expect(planNow()).toMatchObject(plan);
-  await press(today.letGo.left);
+  await press(answers.gone);
   expect(planNow()).toMatchObject({ done: true, leftOn: "2027-01-05" });
 });
 

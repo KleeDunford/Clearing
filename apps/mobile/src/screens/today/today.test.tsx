@@ -2,6 +2,7 @@ import { hopeWords } from "@clearing/content/reframes";
 import { safetyWords } from "@clearing/content/safety";
 import { learnWords } from "@clearing/content/learn";
 import { wordsFor } from "@clearing/content/supporter";
+import { leavingWords } from "@clearing/content/sort";
 import { today as words } from "@clearing/content/today";
 import { DAY_MS, patchMain, profileOf, put, safetyOf } from "@clearing/core";
 import type { PauseRecord, SortSession } from "@clearing/core";
@@ -67,18 +68,19 @@ afterEach(() => jest.useRealTimers());
 it("answers the let-go pile in place, and takes an answer back", async () => {
   await render(<TodayScreen />);
   setDoubleTap(450);
-  await press(words.letGo.kept);
+  const { gone, keep } = leavingWords.answers(true);
+  await press(keep);
   // The second tap of an unsteady hand lands on whatever took the question's place.
   await press(words.helpNow.items.tempted);
   expect(mockRouter.push).not.toHaveBeenCalled();
   setDoubleTap(0);
   expect(plan()).toBeNull();
-  expect(screen.getByText(words.letGo.said.kept)).toBeTruthy();
-  expect(screen.queryByText(words.letGo.left)).toBeNull();
+  expect(screen.getByText(leavingWords.said.keep(true))).toBeTruthy();
+  expect(screen.queryByText(gone)).toBeNull();
 
   await press(words.undo);
   expect(plan()).toEqual(pile.letGoPlan);
-  expect(screen.queryByText(words.letGo.said.kept)).toBeNull();
+  expect(screen.queryByText(leavingWords.said.keep(true))).toBeNull();
   expect(mockRouter.push).not.toHaveBeenCalled();
 });
 

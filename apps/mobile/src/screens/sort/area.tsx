@@ -7,6 +7,7 @@ import {
   sortNext,
   startedPlaces,
   suggestSession,
+  UNTIL_I_STOP,
 } from "@clearing/core";
 import type { Id, StartedPlace } from "@clearing/core";
 import { toOptions } from "@clearing/content/pause";
@@ -44,7 +45,7 @@ import { AddRoomSheet } from "../rooms/room-picker";
 import type { StepProps } from "./session";
 
 const words = sortWords.area;
-const LENGTHS = [FIRST_TRY_MINUTES, ...SORT_MINUTES].map((value) => ({
+const LENGTHS = [FIRST_TRY_MINUTES, ...SORT_MINUTES, UNTIL_I_STOP].map((value) => ({
   value,
   label: minutesLabel(value),
 }));

@@ -27,19 +27,20 @@ export function useSorted(timer: SortTimer): Ms {
 }
 
 /**
- * Once, as the time they picked goes by: a soft sign from the phone, and the words said aloud. Their
- * eyes and hands are on the pile. Coming back to a sort that is past its time is no news.
+ * Once for each, as the time they picked goes by, and an hour: a soft sign from the phone, and the
+ * words said aloud. Their eyes and hands are on the pile. Coming back to a sort that is past its time
+ * is no news.
  */
-export function useTimeUp(reached: boolean, words: string) {
-  const before = useRef(reached);
+export function useTimeUp(notice: string | null, words: string) {
+  const before = useRef(notice);
   useEffect(readyChime, []);
   useEffect(() => {
-    if (reached && !before.current) {
+    if (notice && notice !== before.current) {
       chime();
       say(words);
     }
-    before.current = reached;
-  }, [reached, words]);
+    before.current = notice;
+  }, [notice, words]);
 }
 
 const TAG = "sorting";

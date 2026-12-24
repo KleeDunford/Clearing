@@ -213,9 +213,13 @@ import {
 import { shareIdeas } from "../share";
 import {
   answerLeaving,
+  backByDay,
+  goingOutToday,
   leavePlaceAlone,
   leavingToAsk,
+  leftOnDay,
   markPlace,
+  moveLeaving,
   newSortDraft,
   putDownSort,
   SORT_LADDER,
@@ -226,7 +230,6 @@ import {
   sortSkip,
   sortStep,
   sortStop,
-  sortToEnd,
   saveSort,
   startedPlaces,
   stillLeaving,
@@ -670,13 +673,25 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
         d = { ...d, piles: some<SortPile>(["keep", "letGo", "letGo", "maybe"]) };
       if (step === "notes") d = { ...d, hardest: text(), easier: text(), beliefs: some(BELIEFS) };
       if (step === "plan" && d.plan)
-        d = { ...d, plan: { way: one(WAYS), when: addDays(today(), upTo(7)) }, what: text() };
+        d = {
+          ...d,
+          plan: { way: one(WAYS), when: addDays(today(), upTo(7)) },
+          what: text(),
+          others: chance(0.3)
+            ? [
+                {
+                  what: text(),
+                  ...backByDay({ way: one(WAYS), when: today() }, addDays(today(), 3)),
+                },
+              ]
+            : [],
+        };
       if (step === "maybe" && d.maybe && chance(0.5))
         d = {
           ...d,
           maybe: { ...d.maybe, label: text(), revisitOn: addDays(today(), 1 + upTo(9)) },
         };
-      if (step === "after" && chance(0.2)) d = sortToEnd(d, now);
+      if (step === "after" && chance(0.2)) d = sortOpen(d, "notes", now);
       else if (step === "sorting" && chance(0.2)) d = sortStop(d, now);
       else if (step !== "guess" && chance(0.1)) d = sortBack(d, now);
       else if (step !== "guess" && chance(0.1)) d = sortSkip(d, now);
@@ -688,9 +703,9 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     const count = practiceCount(data);
     twice(() => [...saveSort(data, d, now), ...dropDraft(data, "sort")]);
     if (chance(0.3)) {
-      const opened = sortOpen(d, chance(0.5) ? "after" : "notes", now);
+      const opened = sortOpen(d, chance(0.5) ? "piles" : "notes", now);
       must(sortStep(sortBack(opened, now)) === "done", "back from what was opened is the end");
-      d = { ...sortToEnd(opened, now), hardest: text() };
+      d = { ...sortBack(opened, now), hardest: text() };
       twice(() => saveSort(data, d, now));
     }
     const began = d.predicted !== null || d.trail.includes("sorting");
@@ -717,6 +732,14 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     twice(() => answerLeaving(data, pile, said, now));
     must(!leavingToAsk(data, now).some((l) => l.id === pile.id), "an answer ends the question");
     if (chance(0.3)) twice(() => undoLeaving(data, pile, pile.plan, now));
+    const other = one(stillLeaving(data));
+    if (other && chance(0.3)) twice(() => moveLeaving(data, other, addDays(today(), upTo(9)), now));
+    else if (other && chance(0.3)) twice(() => leftOnDay(data, other, addDays(today(), -1), now));
+    const asked = new Set(leavingToAsk(data, now).map((l) => l.id));
+    must(
+      !goingOutToday(data, now).some((l) => asked.has(l.id)),
+      "it goes out, or it is asked about",
+    );
   };
 
   const maybe = () => {
@@ -732,6 +755,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     const reply = {
       needed: chance(0.3),
       next: one(["letGo", "keptSome", "waitMore"] as const),
+      tookOut: chance(0.3),
       note: text(),
       plan: chance(0.6) ? { way: one(WAYS), when: addDays(today(), upTo(7)) } : null,
     };

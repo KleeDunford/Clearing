@@ -481,13 +481,6 @@ export const waitingWords = {
     longer: (date: DateKey, from: number | null | undefined, today: DateKey) =>
       `It comes back ${backOn(date, from, today)}.`,
   },
-  leaving: {
-    /** Where nobody said what it is. */
-    noName: "Something you let go",
-    ask: "Is it gone?",
-    /** Said after another day is picked. */
-    longer: (day: DateKey, today: DateKey) => `It leaves ${onDay(day, today)}.`,
-  },
   empty: {
     title: "Nothing is waiting",
     body: "What you’re not sure about, what’s going to leave the house and your Maybe boxes are listed here, each with its day.",

@@ -10,7 +10,7 @@ import { Announcer } from "./announce";
 import { Button } from "./button";
 import { ShowCurrent } from "./current";
 import { Fade, useFoot } from "./foot";
-import { Reveal } from "./reveal";
+import { Reveal, useRevealIn } from "./reveal";
 import { Icon } from "./icon";
 import { arrive } from "./motion/timing";
 import { PlaceContext, usePlace } from "./place";
@@ -55,6 +55,8 @@ function Panel({ open, onClose, title, children, buttons, closeButton = true }: 
   const scroller = useRef<ScrollViewInstance>(null);
   const inside = useRef<ViewInstance>(null);
   const { more, scrolled, measure } = useEdges();
+  // What opens in here scrolls this panel, and not the screen behind it.
+  const { reveal, onScroll } = useRevealIn(scroller);
   const foot = useFoot();
   // A new step in here scrolls this panel back up, and not the screen behind it.
   const scrollToTop = useCallback(() => scroller.current?.scrollTo({ y: 0, animated: false }), []);
@@ -119,7 +121,10 @@ function Panel({ open, onClose, title, children, buttons, closeButton = true }: 
               ref={scroller}
               keyboardShouldPersistTaps="handled"
               scrollEventThrottle={32}
-              onScroll={(e) => measure({ at: e.nativeEvent.contentOffset.y })}
+              onScroll={(e) => {
+                onScroll(e);
+                measure({ at: e.nativeEvent.contentOffset.y });
+              }}
               onLayout={(e) => measure({ seen: e.nativeEvent.layout.height })}
               onContentSizeChange={(_width, all) => measure({ all })}
             >
@@ -132,7 +137,7 @@ function Panel({ open, onClose, title, children, buttons, closeButton = true }: 
               >
                 {/* The screen behind stays where it is when something opens or changes in here. */}
                 <ScrollToTop value={scrollToTop}>
-                  <Reveal value={null}>
+                  <Reveal value={reveal}>
                     <ShowCurrent value={showCurrent}>{children}</ShowCurrent>
                   </Reveal>
                 </ScrollToTop>

@@ -1,17 +1,21 @@
-import { applyChanges, emptyData } from "../data";
-import { leavingToAsk, newSortDraft, saveSort } from "../sort";
+import { applyChanges, emptyData, patchMain } from "../data";
+import { leavingToAsk, newSortDraft, saveSort, sortNext, stillLeaving } from "../sort";
 import { DAY_MS } from "../time";
 import {
   canAskOn,
   closedMaybeBoxes,
   createMaybeBox,
   deleteMaybeBox,
+  dayBeforeLetter,
   dueMaybeBoxes,
   keepMaybeLook,
+  maybeAnswer,
+  maybeDayFor,
   maybeLookAt,
   maybeNotToday,
   openMaybeBoxes,
   revisitMaybeBox,
+  sayNeeded,
   undoMaybeNotToday,
 } from ".";
 import type { MaybeLook } from ".";
@@ -140,4 +144,73 @@ test("a look that was begun is kept for its own box, and goes with it", () => {
   // The box was taken out: nothing of it stays behind.
   const without = applyChanges(both, deleteMaybeBox(both, "c"));
   expect(maybeLookAt(keep(without, "b", look), "c")).toBeNull();
+});
+
+test("with a letter about their home, a box comes up the day before the day in it", () => {
+  const TODAY = "2027-01-05";
+  const withLetter = (letter: object) =>
+    applyChanges(emptyData(), [
+      patchMain(emptyData(), "safety", { letters: [letter] } as object, NOW),
+    ]);
+  const letter = withLetter({ day: "2027-01-29" });
+  expect(maybeDayFor(letter, TODAY)).toBe("2027-01-28");
+  const draft = newSortDraft(letter, NOW, "x");
+  const sorted = { ...draft, trail: ["area", "piles"], piles: ["maybe"], area: "Shelf" } as const;
+  const named = sortNext({ ...sorted, trail: [...sorted.trail], piles: [...sorted.piles] }, NOW);
+  expect(named.maybe).toMatchObject({ revisitOn: "2027-01-28" });
+  // Tomorrow, already behind them, further off than a month, or none at all.
+  for (const other of [
+    { day: "2027-01-06" },
+    { day: "2027-01-02" },
+    { day: "2027-03-20" },
+    { day: null },
+    { day: "2027-01-29", settledAt: 1 },
+  ]) {
+    expect(dayBeforeLetter(withLetter(other), TODAY)).toBeNull();
+    expect(maybeDayFor(withLetter(other), TODAY)).toBe("2027-02-04");
+  }
+});
+
+test("some of it kept: the rest goes with a plan, waits, or there is none", () => {
+  const then = NOW + 30 * DAY_MS;
+  const plan = { way: "donate", when: "2027-02-05" } as const;
+  const look: MaybeLook = {
+    step: "rest",
+    needed: true,
+    next: "keptSome",
+    until: "2027-03-06",
+    note: "Lisbon",
+    plan,
+  };
+  expect(maybeAnswer(look)).toBeNull();
+  const after = (rest: MaybeLook["rest"]) =>
+    applyChanges(data, revisitMaybeBox(data, "b", maybeAnswer({ ...look, rest })!, then));
+  const goes = after("letGo");
+  expect(goes.maybeBoxes.b).toMatchObject({ outcome: "letGo", tookOut: true, note: "Lisbon" });
+  expect(stillLeaving(goes)).toHaveLength(1);
+  const waits = after("waitMore");
+  expect(waits.maybeBoxes.b).toMatchObject({ tookOut: true, revisitOn: "2027-03-06" });
+  expect(openMaybeBoxes(waits)).toHaveLength(1);
+  const all = after("keptSome").maybeBoxes.b!;
+  expect(all).toMatchObject({ outcome: "keptSome" });
+  expect(all.tookOut).toBeUndefined();
+  // What was taken out at one look says nothing about the next one.
+  const later = revisitMaybeBox(waits, "b", { needed: false, next: "letGo" }, then + DAY_MS);
+  expect(applyChanges(waits, later).maybeBoxes.b!.tookOut).toBeUndefined();
+});
+
+test("the same answer given on Today takes nothing back of what they had said", () => {
+  const said = applyChanges(data, sayNeeded(data, "b", false, NOW));
+  expect(maybeLookAt(said, "b")).toMatchObject({ step: "next", needed: false, next: null });
+  const further = {
+    ...maybeLookAt(said, "b")!,
+    step: "plan",
+    next: "letGo",
+    note: "Dust",
+  } as const;
+  const kept = applyChanges(said, keepMaybeLook(said, "b", further, NOW));
+  expect(sayNeeded(kept, "b", false, NOW)).toEqual([]);
+  const other = applyChanges(kept, sayNeeded(kept, "b", true, NOW));
+  expect(maybeLookAt(other, "b")).toMatchObject({ step: "next", needed: true, note: "Dust" });
+  expect(sayNeeded(data, "gone", true, NOW)).toEqual([]);
 });

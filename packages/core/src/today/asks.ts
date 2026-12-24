@@ -13,6 +13,7 @@ import {
   suggestRoadmapChange,
 } from "../roadmap";
 import { roomToRate } from "../rooms";
+import { restsFromRoom } from "../sort/places";
 import { daysBetween, journalDateFor } from "../time";
 import type { Change, Data, DateKey, HabitKey, Ms, Room } from "../types";
 import type { Asking, Offer } from "./actions";
@@ -72,12 +73,13 @@ function offerToday(data: Data, today: DateKey, browser: boolean, dayDone: boole
 /**
  * The room to ask about: the one the Rooms page is asking about, and only when nothing else was
  * asked in the last week. So it never comes with another question, and "not now" holds until next
- * week.
+ * week. A room where sorting was too much is left alone for a day.
  */
 export function roomToAskAbout(data: Data, today: DateKey): Room | null {
   const { askedOn } = settingsOf(data);
   if (askedOn && daysBetween(askedOn, today) < ROOM_ASK_DAYS) return null;
-  return roomToRate(data, today);
+  const room = roomToRate(data, today);
+  return room && restsFromRoom(data, room.id, today) ? null : room;
 }
 
 /** The evening reminder is offered once, after a first look-back. It is always in Settings. */

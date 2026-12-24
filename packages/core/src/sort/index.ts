@@ -2,35 +2,37 @@
  * The Sort session (S4): a short, bounded practice at letting go. The person guesses how hard it
  * will be, sorts, and says how it was. The gap between the two is theirs to see (F11).
  *
- * The shortest way through is where, guess, sort, done. "It's too much right now" goes from the
- * sorting straight to the end, and how it was is offered from there. Stopping early, letting
+ * After the sorting comes where the piles go, and then how it was. "It's too much right now" goes from
+ * the sorting straight to the end, and both are offered from there. Stopping early, letting
  * nothing go and letting a lot go are all saved the same way and earn the same (I4).
  */
 import { applyChanges, draftOf, dropDraft, list, makeId, put, remove } from "../data";
 import { rewardPractice } from "../glade";
-import { canAskOn, createMaybeBox, maybeRevisitDate } from "../maybe";
+import { canAskOn, createMaybeBox, dayBeforeLetter, maybeRevisitDate } from "../maybe";
 import { goBack, goNext, goTo, stepOf } from "../pause/trail";
 import type { Trail } from "../pause/trail";
 import { rankReframes } from "../reframes";
 import type { ReframeCard } from "../reframes";
 import { roomInFocus } from "../rooms";
-import { addDays, isDateKey, journalDateFor, MINUTE_MS } from "../time";
+import { addDays, DAY_CUTOFF_HOUR, isDateKey, journalDateFor, MINUTE_MS } from "../time";
 import type {
   Belief,
   Change,
   Data,
   DateKey,
   Id,
+  LeavingPlan,
   MaybeBox,
   Ms,
+  OtherWay,
   Rating10,
   SortCategory,
   SortPile,
   SortSession,
   WayOut,
 } from "../types";
-import { FIRST_TRY_MINUTES, suggestSession } from "./suggest";
-import { NEW_TIMER, sortedFor, startTimer, stopTimer } from "./timer";
+import { FIRST_TRY_MINUTES, suggestSession, UNTIL_I_STOP, VERY_HARD_END } from "./suggest";
+import { HOUR_IN, NEW_TIMER, sortedFor, startTimer, stopTimer } from "./timer";
 import type { SortTimer } from "./timer";
 
 export * from "./leaving";
@@ -42,16 +44,21 @@ export type SortStep =
   | "area"
   | "guess"
   | "sorting"
-  /** How it was: the hardest moment, and how it is now. */
-  | "after"
   | "piles"
   /** Where the let-go pile goes, and when. Shown when there is one. */
   | "plan"
   /** The Maybe box's name and date. Shown when there is one. */
   | "maybe"
-  | "done"
-  /** What was hardest, what was easier. Opened from the end by whoever wants to write. */
-  | "notes";
+  /** How it was: the hardest moment, and how it is now. */
+  | "after"
+  /** What was hardest, what was easier. Opened from "after" by whoever wants to write. */
+  | "notes"
+  | "done";
+
+/** How something leaves, while they are saying it. `way` is null until it is clear or said. */
+export type SortPlan = Pick<LeavingPlan, "way" | "when" | "backBy">;
+/** Some of the let-go pile that goes another way. */
+export type SortOther = SortPlan & Pick<OtherWay, "what">;
 
 export interface SortDraft {
   id: Id;
@@ -72,14 +79,20 @@ export interface SortDraft {
   hardest: string;
   easier: string;
   reframeHelped: Id | null;
-  /** What the plan step holds. Null until they get there. `way` is null until it is clear or said. */
-  plan: { way: WayOut | null; when: DateKey } | null;
+  /** What the plan step holds. Null until they get there. */
+  plan: SortPlan | null;
   /** What was in the let-go pile, if they say. */
   what?: string;
+  /** What of it goes another way. */
+  others?: SortOther[];
+  /** One more of those, half-way through being said. Not saved with the sort. */
+  adding?: SortOther | null;
   /** They pressed "Save the plan". Having seen the page is not an answer. */
   planned?: boolean;
   /** What the Maybe step holds. Null until they get there. */
   maybe: Pick<MaybeBox, "label" | "where" | "revisitOn"> | null;
+  /** The day before the one in a letter about their home: the box comes up by then. */
+  beforeLetter?: DateKey;
   /** They pressed "Save the box". "No box this time" takes it back. */
   boxed?: boolean;
   /** There is more to do in this spot. Theirs to change at the end. */
@@ -103,6 +116,7 @@ export function newSortDraft(
   { again, ...prefill }: SortPrefill = {},
 ): SortDraft {
   const sorted = list(data, "sorts").some((s) => !s.firstTry);
+  const beforeLetter = dayBeforeLetter(data, journalDateFor(now));
   const draft: SortDraft = {
     id: makeId(now, entropy),
     startedAt: now,
@@ -122,6 +136,7 @@ export function newSortDraft(
     reframeHelped: null,
     plan: null,
     maybe: null,
+    ...(beforeLetter ? { beforeLetter } : null),
   };
   const before = again ? data.sorts[again] : undefined;
   return before ? sortAgain(data, draft, before) : draft;
@@ -153,10 +168,10 @@ export function sortSteps(draft: SortDraft): SortStep[] {
     "area",
     "guess",
     "sorting",
-    "after",
     "piles",
     ...(draft.piles.includes("letGo") ? (["plan"] as const) : []),
     ...(draft.piles.includes("maybe") ? (["maybe"] as const) : []),
+    "after",
     ...(draft.trail.includes("notes") ? (["notes"] as const) : []),
     "done",
   ];
@@ -164,13 +179,13 @@ export function sortSteps(draft: SortDraft): SortStep[] {
 
 export const sortStep = (draft: SortDraft): SortStep => stepOf(draft.trail);
 /**
- * Out of every step there could be, so naming a pile never moves it backward. Once they have been
- * at the end it stays full: whatever they open from there is extra.
+ * Out of every step there could be, so naming a pile never moves it backward. Writing is part of how
+ * it was. Once they have been at the end it stays full: whatever they open from there is extra.
  */
 export function sortProgress({ trail }: Pick<SortDraft, "trail">): { at: number; of: number } {
-  const all: SortStep[] = ["area", "guess", "sorting", "after", "piles", "plan", "maybe", "done"];
-  const ended = trail.includes("done") || stepOf(trail) === "notes";
-  return { at: ended ? all.length : all.indexOf(stepOf(trail)) + 1, of: all.length };
+  const all: SortStep[] = ["area", "guess", "sorting", "piles", "plan", "maybe", "after", "done"];
+  const step = stepOf(trail) === "notes" ? "after" : stepOf(trail);
+  return { at: trail.includes("done") ? all.length : all.indexOf(step) + 1, of: all.length };
 }
 
 /** Every step can be skipped. Saving a plan takes a way out and a real date, saving a box a real date. */
@@ -194,18 +209,30 @@ function arrive(draft: SortDraft, to: Trail<SortStep>, now: Ms): SortDraft {
   const trail =
     step === "done" ? goTo(["area", ...to.slice(1).filter((s) => s !== "done")], "done") : to;
   const today = journalDateFor(now);
-  let { plan, maybe } = draft;
+  let { plan, maybe, others, adding } = draft;
   if (step === "plan") {
-    plan ??= defaultPlan(draft.category, today);
     // Picked on an earlier day and never saved: a pile can't leave yesterday.
-    if (plan.when < today) plan = { ...plan, when: today };
+    const fromToday = <P extends SortPlan>(p: P): P => (p.when < today ? { ...p, when: today } : p);
+    plan = fromToday(plan ?? defaultPlan(draft.category, today));
+    others = others?.map(fromToday);
+    adding = adding && fromToday(adding);
   }
   if (step === "maybe") {
-    maybe ??= { label: draft.area.trim(), where: "", revisitOn: maybeRevisitDate(today) };
-    if (!canAskOn(maybe.revisitOn, today)) maybe = { ...maybe, revisitOn: maybeRevisitDate(today) };
+    const { beforeLetter = "" } = draft;
+    const usual = canAskOn(beforeLetter, today) ? beforeLetter : maybeRevisitDate(today);
+    maybe ??= { label: draft.area.trim(), where: "", revisitOn: usual };
+    if (!canAskOn(maybe.revisitOn, today)) maybe = { ...maybe, revisitOn: usual };
   }
   const timer = step === "sorting" ? startTimer(draft.timer, now) : stopTimer(draft.timer, now);
-  return { ...draft, trail, timer, plan, maybe };
+  return {
+    ...draft,
+    trail,
+    timer,
+    plan,
+    maybe,
+    ...(others && { others }),
+    ...(adding && { adding }),
+  };
 }
 
 const onward = (draft: SortDraft, now: Ms): SortDraft =>
@@ -241,10 +268,17 @@ export const sortedInAll = ({ earlier = 0, timer }: SortDraft, now: Ms): Ms =>
   earlier + sortedFor(timer, now);
 /**
  * The minutes until the app says that the time is up: what they picked. Coming back to one that they
- * put down it is two, because beginning again is the hard part. They can always keep going.
+ * put down it is two, because beginning again is the hard part. They can always keep going. Nobody
+ * who sorts until they stop is told that the time is up.
  */
 export const sortMinutes = ({ earlier = 0, minutes }: Pick<SortDraft, "earlier" | "minutes">) =>
-  earlier >= MINUTE_MS ? Math.min(minutes, FIRST_TRY_MINUTES) : minutes;
+  earlier >= MINUTE_MS && minutes !== UNTIL_I_STOP ? Math.min(minutes, FIRST_TRY_MINUTES) : minutes;
+
+/** What the page says once enough time has gone by: that the time is up, and later that it's an hour. */
+export function sortNotice(draft: SortDraft, sorted: Ms): "time" | "hour" | null {
+  if (sorted >= HOUR_IN) return "hour";
+  return sorted >= sortMinutes(draft) * MINUTE_MS ? "time" : null;
+}
 
 /**
  * Leaves the step they are on without an answer to it. The words in a plan or a box stay on its
@@ -263,18 +297,24 @@ export function sortSkip(draft: SortDraft, now: Ms): SortDraft {
     now,
   );
 }
-/** "Finish here": from how it was, or any step after it, straight to the end. */
-export const sortToEnd = (draft: SortDraft, now: Ms): SortDraft =>
-  arrive(draft, goTo(draft.trail, "done"), now);
 /** "It's too much right now", and stop: to the end, nothing asked, and the spot kept and left alone. */
 export const sortStop = (draft: SortDraft, now: Ms): SortDraft =>
-  sortToEnd({ ...draft, unfinished: true, tooMuch: true }, now);
-/** Something offered at the end. Going on from it, or back, leads to the end again. */
+  arrive({ ...draft, unfinished: true, tooMuch: true }, goTo(draft.trail, "done"), now);
+/** The piles after "too much", or a few words about how it was. Going on from it leads to the end. */
 export const sortOpen = (
   draft: SortDraft,
-  step: Extract<SortStep, "after" | "notes">,
+  step: Extract<SortStep, "piles" | "notes">,
   now: Ms,
 ): SortDraft => arrive(draft, goTo(draft.trail, step), now);
+
+/** From here on, and until the day turns, nobody is asked to start another one. A guess (P11). */
+const LATE = 21;
+/** Whether the end offers another one: not at night, not after too much, not after a very hard one. */
+export function offersAnother(draft: Pick<SortDraft, "tooMuch" | "end">, now: Ms): boolean {
+  const hour = new Date(now).getHours();
+  const late = hour >= LATE || hour < DAY_CUTOFF_HOUR;
+  return !late && !draft.tooMuch && (draft.end ?? 0) < VERY_HARD_END;
+}
 
 const WAY_FOR: Partial<Record<SortCategory, WayOut>> = {
   rubbish: "bin",
@@ -282,12 +322,13 @@ const WAY_FOR: Partial<Record<SortCategory, WayOut>> = {
   packaging: "recycle",
   junkMail: "recycle",
   papers: "recycle",
+  newThings: "return",
 };
 /**
  * Out today is best: a let-go pile that waits by the door tends to come back in. How it leaves is
  * filled in only when the kind of things says it: nobody has said "donate" yet.
  */
-export function defaultPlan(category: SortCategory, today: DateKey) {
+export function defaultPlan(category: SortCategory, today: DateKey): SortPlan {
   return { way: WAY_FOR[category] ?? null, when: today };
 }
 export function planDates(today: DateKey): { today: DateKey; tomorrow: DateKey; week: DateKey } {
@@ -312,6 +353,11 @@ export function sortReframes(
 /* -------------------------------------------------------------------- saving */
 
 const maybeIdFor = (sortId: Id): Id => `${sortId}-maybe`;
+/** What has been said about it since it was last saved stays: that it has left, or "not today". */
+function planToSave({ way, when, backBy }: SortPlan, before?: LeavingPlan | null): LeavingPlan {
+  const { backBy: _was, ...said } = before ?? { done: false };
+  return { ...said, way, when, ...(way === "return" && backBy ? { backBy } : null) };
+}
 
 /**
  * Writes the session, its Maybe box, and whatever the practice earned. Saving the same draft again
@@ -326,6 +372,7 @@ export function saveSort(data: Data, draft: SortDraft, now: Ms): Change[] {
   const actualSeconds = Math.round(sortedInAll(draft, now) / 1000);
   const what = draft.piles.includes("letGo") ? draft.what?.trim() : "";
   const leaveAlone = draft.tooMuch ? "tooMuch" : draft.leaveAlone;
+  const others = plan?.way ? (draft.others ?? []) : [];
   const session: SortSession = {
     id: draft.id,
     createdAt: before?.createdAt ?? now,
@@ -346,13 +393,20 @@ export function saveSort(data: Data, draft: SortDraft, now: Ms): Change[] {
     hardest: draft.hardest.trim(),
     easier: draft.easier.trim(),
     reframeHelped: draft.reframeHelped,
-    letGoPlan: plan?.way
-      ? { done: false, ...before?.letGoPlan, way: plan.way, when: plan.when }
-      : null,
+    letGoPlan: plan?.way ? planToSave(plan, before?.letGoPlan) : null,
     ...(what ? { letGoWhat: what } : null),
+    ...(others.length
+      ? {
+          alsoLeaves: others.map((other, n) => ({
+            what: other.what.trim(),
+            plan: planToSave(other, before?.alsoLeaves?.[n]?.plan),
+          })),
+        }
+      : null),
     ...(draft.piles.length ? { piles: draft.piles } : null),
     maybeBoxId: box ? boxId : null,
-    stoppedEarly: actualSeconds * 1000 < draft.minutes * MINUTE_MS,
+    stoppedEarly:
+      draft.minutes !== UNTIL_I_STOP && actualSeconds * 1000 < draft.minutes * MINUTE_MS,
     // The try in the welcome is saved by the welcome.
     firstTry: false,
     unfinished: draft.unfinished ?? false,

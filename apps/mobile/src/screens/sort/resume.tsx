@@ -1,6 +1,6 @@
 import { sortMinutes, sortResume, sortStep, startedPlaces } from "@clearing/core";
 import type { SortDraft } from "@clearing/core";
-import { categoryLabels, placeName, sortWords } from "@clearing/content/sort";
+import { categoryLabels, placeName, resumeTitle, sortWords } from "@clearing/content/sort";
 import { Button, Screen, T } from "@/components";
 import { Spot } from "@/components/art";
 import { store } from "@/data";
@@ -21,7 +21,7 @@ export function Resume({
   const data = store.getData();
   // The same minutes as on Today and in the room. Said here, and not again once the clock runs.
   const place = begun && startedPlaces(data, undefined, now()).find((p) => p.sortId === null);
-  const room = data.rooms[draft.roomId ?? ""]?.name;
+  const name = placeName(draft, data.rooms[draft.roomId ?? ""]?.name);
   const carryOn =
     sortStep(draft) === "sorting"
       ? sortWords.resume.carryOnFor(sortMinutes(sortResume(draft, now())))
@@ -29,8 +29,8 @@ export function Resume({
   return (
     <Screen
       back
-      title={words.title}
-      lede={words.body}
+      title={resumeTitle(draft, name)}
+      lede={begun ? sortWords.resume.body : undefined}
       footer={
         <>
           <Button label={carryOn} onPress={onCarryOn} />
@@ -39,7 +39,7 @@ export function Resume({
       }
     >
       <Spot name="drawer" size={132} trim />
-      <T as="heading">{placeName(draft, room) || categoryLabels[draft.category].label}</T>
+      <T as="heading">{name || categoryLabels[draft.category].label}</T>
       {place ? <T tone="inkSoft">{sortWords.sorting.timeSpoken(place.minutes)}</T> : null}
     </Screen>
   );

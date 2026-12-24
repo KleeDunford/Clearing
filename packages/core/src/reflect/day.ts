@@ -5,7 +5,8 @@
 import { applyChanges, list, put } from "../data";
 import { rewardReflection } from "../glade";
 import { decidedOn } from "../pause/decided";
-import { leftHomeOn } from "../sort/leaving";
+import { leavingPlanOf, leftHomeOn, leftOnDay, partId, sortOfPart } from "../sort/leaving";
+import type { Leaving, LeavingRef } from "../sort/leaving";
 import { addDays, journalDateFor } from "../time";
 import type {
   Belief,
@@ -18,6 +19,7 @@ import type {
   PauseRecord,
   Reflection,
   SortSession,
+  WayOut,
   WentOut,
 } from "../types";
 import { closingFor } from "./after";
@@ -81,18 +83,24 @@ function withWhatCame<Day extends ReflectionDraft>(data: Data, draft: Day): Day 
   );
   const came = pauses.filter((p) => p.outcome === "took" || p.waitResult === "took");
   const ridden = pauses.filter((p) => p.outcome === "left" || p.waitResult === "left");
-  const went = sorts.filter(left);
+  // They may have put it on this day, or another, themselves: see `wentOutLine`.
+  const listed = new Set([draft, ...others].flatMap((r) => r.wentOut.map((w) => w.id)));
+  const went = sorts.filter((s) => left(s) && !listed.has(wentOutFrom(s).id));
   const boxesSeen = draft.boxIds ?? [];
   const boxes = list(data, "maybeBoxes").filter(
-    (b) =>
-      boxLeftOn(b) === date &&
-      !boxesSeen.includes(b.id) &&
-      ![draft, ...others].some((r) => r.wentOut.some((w) => w.id === boxLine(b))),
+    (b) => boxLeftOn(b) === date && !boxesSeen.includes(b.id) && !listed.has(boxLine(b)),
   );
   // One thing that left to make room for another, once they said that it did.
   const madeRoom = list(data, "pauses").filter(
-    (p) => p.letGoPlan?.leftOn === date && !boxesSeen.includes(roomSeen(p)),
+    (p) =>
+      p.letGoPlan?.leftOn === date &&
+      !boxesSeen.includes(roomSeen(p)) &&
+      !listed.has(roomWentOut(p).id),
   );
+  // A part of a pile that went another way than the rest, on the day they say it did.
+  const parts = list(data, "sorts")
+    .flatMap(partsOf)
+    .filter((p) => p.leftOn === date && !boxesSeen.includes(p.id) && !listed.has(p.line.id));
   // What made something hard on the day it began is that day's, also when it ends on this one.
   const reasons: Belief[] = beliefsIntroduced(data)
     ? [...pauses, ...sorts].flatMap((x) => (x.journalDate === date ? x.beliefs : []))
@@ -106,10 +114,11 @@ function withWhatCame<Day extends ReflectionDraft>(data: Data, draft: Day): Day 
       ...went.map(wentOutFrom),
       ...boxes.map(boxWentOut),
       ...madeRoom.map(roomWentOut),
+      ...parts.map((p) => p.line),
     ],
     pauseIds: [...draft.pauseIds, ...pauses.map((p) => p.id)],
     sortIds: [...draft.sortIds, ...sorts.map((s) => s.id)],
-    boxIds: [...boxesSeen, ...boxes.map((b) => b.id), ...madeRoom.map(roomSeen)],
+    boxIds: [...boxesSeen, ...[...boxes, ...parts].map((x) => x.id), ...madeRoom.map(roomSeen)],
     urgesRidden: draft.urgesRidden + ridden.length,
     beliefs: [...new Set([...draft.beliefs, ...reasons])],
   };
@@ -119,7 +128,7 @@ function withWhatCame<Day extends ReflectionDraft>(data: Data, draft: Day): Day 
 function withoutFilledIn<Day extends ReflectionDraft>(day: Day, lines: readonly WentOut[]): Day {
   if (!lines.length) return day;
   const offeredAgain = (id: string) =>
-    lines.some((w) => w.sortId === id || w.id === BOX + id || w.id === ROOM + id);
+    lines.some((w) => w.sortId === id || [BOX, ROOM, PART].some((kind) => w.id === kind + id));
   return {
     ...day,
     wentOut: day.wentOut.filter((w) => !lines.includes(w)),
@@ -155,7 +164,10 @@ export function daysToRead(data: Data): Reflection[] {
       pauses.has(p.id) ? null : endedOn(p),
       boxes.has(roomSeen(p)) ? null : p.letGoPlan?.leftOn,
     ]),
-    ...list(data, "sorts").map((s) => (piles.has(s.id) ? null : leftOn(s))),
+    ...list(data, "sorts").flatMap((s) => [
+      piles.has(s.id) ? null : leftOn(s),
+      ...partsOf(s).map((p) => (boxes.has(p.id) ? null : p.leftOn)),
+    ]),
     ...list(data, "maybeBoxes").map((b) => (boxes.has(b.id) ? null : boxLeftOn(b))),
   ]);
   return days.map((day) => (added.has(day.id) ? dayToRead(data, day.id)! : day));
@@ -214,6 +226,8 @@ export function isPlanned(data: Data, { id, sortId }: WentOut): boolean {
 export function pileOf(data: Data, { id, what, sortId }: WentOut): "sort" | "maybeBox" | null {
   const sort = data.sorts[sortId ?? ""];
   if (sort) return !sort.firstTry && sort.area === what ? "sort" : null;
+  const part = id.startsWith(PART) && data.sorts[sortOfPart(id.slice(PART.length)) ?? ""];
+  if (part) return part.area === what ? "sort" : null;
   const box = Object.values(data.maybeBoxes).find((b) => boxLine(b) === id);
   return box?.label === what ? "maybeBox" : null;
 }
@@ -229,13 +243,42 @@ const boxWentOut = (b: MaybeBox): WentOut => ({
 
 const ROOM = "room:";
 /** What made room for it, and the thing itself when that went back to the store: two lines. */
-const roomSeen = ({ id, letGoPlan }: PauseRecord) => (letGoPlan?.way ? `${id}:back` : id);
+const BACK = ":back";
+const roomLine = (id: string, way: WayOut | null | undefined) => (way ? id + BACK : id);
+const roomSeen = ({ id, letGoPlan }: PauseRecord) => roomLine(id, letGoPlan?.way);
 const roomWentOut = (p: PauseRecord): WentOut => ({
   id: ROOM + roomSeen(p),
   what: p.letGoWhat ?? "",
   way: p.letGoPlan?.way ?? null,
   sortId: null,
 });
+
+const PART = "part:";
+const partsOf = ({ id, area, alsoLeaves = [] }: SortSession) =>
+  alsoLeaves.map(({ what, plan }, n) => ({
+    id: partId(id, n),
+    leftOn: plan?.leftOn ?? null,
+    line: { id: PART + partId(id, n), what: what || area, way: plan?.way ?? null, sortId: null },
+  }));
+
+/**
+ * What is still to leave, as a line for "went out": for a day that asks whether any of it did. Put it
+ * on the list, and saving the day says that it left then (`saveReflection`).
+ */
+export function wentOutLine({ from, id, what, name, plan }: Leaving): WentOut {
+  const line = { what: what || name, way: plan.way, sortId: null };
+  if (from === "maybeBox") return { ...line, id: BOX + id };
+  if (from === "pause") return { ...line, id: ROOM + roomLine(id, plan.way) };
+  return sortOfPart(id) ? { ...line, id: PART + id } : { ...line, id: `sort:${id}`, sortId: id };
+}
+/** The plan that a line on the list belongs to. */
+function refOf({ id, sortId }: WentOut): LeavingRef | null {
+  if (sortId) return { from: "sort", id: sortId };
+  if (id.startsWith(PART)) return { from: "sort", id: id.slice(PART.length) };
+  if (id.startsWith(ROOM))
+    return { from: "pause", id: id.slice(ROOM.length).replace(/:back$/, "") };
+  return id.startsWith(BOX) ? { from: "maybeBox", id: id.slice(BOX.length) } : null;
+}
 
 /* ------------------------------------------------------------------- steps */
 
@@ -343,24 +386,18 @@ export function saveReflection(
   };
   const changes: Change[] = [put("reflections", record)];
   // What is on the list left that day, so nothing asks whether it has.
-  const left = { done: true, leftOn: record.id };
-  for (const { id, sortId } of record.wentOut) {
-    const sort = data.sorts[sortId ?? ""];
-    if (sort?.letGoPlan && !sort.letGoPlan.done)
-      changes.push(
-        put("sorts", { ...sort, letGoPlan: { ...sort.letGoPlan, ...left }, updatedAt: now }),
-      );
-    const box = id.startsWith(BOX) ? data.maybeBoxes[id.slice(BOX.length)] : undefined;
-    if (box?.letGoPlan && !box.letGoPlan.done)
-      changes.push(
-        put("maybeBoxes", { ...box, letGoPlan: { ...box.letGoPlan, ...left }, updatedAt: now }),
-      );
+  for (const line of record.wentOut) {
+    const ref = refOf(line);
+    // One after the other: two parts of a pile are in one record.
+    const sofar = applyChanges(data, changes);
+    if (ref && leavingPlanOf(sofar, ref)?.done === false)
+      changes.push(...leftOnDay(sofar, ref, record.id, now));
   }
   return [...changes, ...rewardReflection(applyChanges(data, changes), record.id, paidAt, now)];
 }
 
 /** A line the app filled in, by its id. */
-const FILLED = /^(sort|maybe|room):/;
+const FILLED = /^(sort|maybe|room|part):/;
 
 /** The sorting they did on a day, for its page. The one small thing of a first try is on its list. */
 export const sortsOn = (data: Data, date: DateKey): SortSession[] =>

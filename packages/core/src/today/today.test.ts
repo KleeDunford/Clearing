@@ -466,6 +466,20 @@ test("after the last lesson a step in their room leads, with a day off after eac
   const done = with_(d, put("rooms", { ...room, steps: more }));
   expect(kinds(done, "2027-01-09T09:00:00").slice(0, 3)).toEqual(["day", "rest", "yesterday"]);
   expect(kinds(done, "2027-01-11T09:00:00").slice(0, 2)).toEqual(["day", "roomStep"]);
+  // A sort in there was too much: a day's rest from that room, and then its steps are back.
+  const tooMuch = { id: "s", ...stamps, area: "Under the sink", roomId: "k", letGoPlan: null };
+  const stopped = with_(
+    d,
+    put("sorts", {
+      ...tooMuch,
+      journalDate: "2027-01-08",
+      leaveAlone: "tooMuch",
+    } as unknown as SortSession),
+  );
+  const steps = ["08T20:00:00", "09T09:00:00", "10T09:00:00"].map((time) =>
+    kinds(stopped, `2027-01-${time}`).includes("roomStep"),
+  );
+  expect(steps).toEqual([false, false, true]);
   // While there are lessons, they lead.
   const { course, ...others } = d;
   const { "me-3": _last, ...read } = course;

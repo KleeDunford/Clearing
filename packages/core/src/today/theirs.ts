@@ -8,6 +8,7 @@ import { headline } from "../insights/headline";
 import type { Headline } from "../insights/headline";
 import { practiceDates } from "../roadmap/habits";
 import { activeRooms, roomInFocus, stepsInOrder } from "../rooms";
+import { restsFromRoom } from "../sort/places";
 import { addDays, weekdayOf } from "../time";
 import type { Data, DateKey, Id } from "../types";
 import { nameFor } from "./half-done";
@@ -35,6 +36,7 @@ export function theirNext(data: Data, today: DateKey): TheirAction | null {
   if (practised.includes(today) || practised.includes(addDays(today, -1))) return null;
   const first = roomInFocus(data);
   for (const room of [...(first ? [first] : []), ...activeRooms(data)]) {
+    if (restsFromRoom(data, room.id, today)) continue;
     const step = stepsInOrder(room).find((s) => !s.doneAt);
     if (step)
       return {

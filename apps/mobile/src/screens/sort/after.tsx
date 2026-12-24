@@ -1,12 +1,13 @@
-import { sortNext, sortToEnd } from "@clearing/core";
+import { sortNext, sortOpen, sortSkip } from "@clearing/core";
 import { isStillHard, sortWords } from "@clearing/content/sort";
-import { RatingPair } from "@/components";
+import { LinkRow, RatingPair } from "@/components";
 import { HelpNotice } from "./help-notice";
 import type { StepProps } from "./session";
 
 const words = sortWords.after;
 
-export function AfterStep({ draft, edit }: StepProps) {
+/** How it was. The piles have their place by now, so nothing here keeps them waiting. */
+export function AfterStep({ draft, edit, move }: StepProps) {
   return (
     <>
       <RatingPair
@@ -20,11 +21,18 @@ export function AfterStep({ draft, edit }: StepProps) {
         second={{ label: words.endLabel, value: draft.end, onChange: (end) => edit({ end }) }}
       />
       {isStillHard(draft.end) ? <HelpNotice>{words.stillHard}</HelpNotice> : null}
+      <LinkRow
+        boxed
+        spot="notebook"
+        title={words.write.title}
+        detail={words.write.detail}
+        onPress={() => move((d, at) => sortOpen(d, "notes", at))}
+      />
     </>
   );
 }
 
 export const afterButtons = ({ move }: StepProps) => ({
   next: { onPress: () => move(sortNext) },
-  skip: { label: words.toEnd, onPress: () => move(sortToEnd) },
+  skip: () => move(sortSkip),
 });

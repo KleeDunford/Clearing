@@ -1,16 +1,16 @@
 import {
   draftOf,
-  MINUTE_MS,
   newSortDraft,
   putDownSort,
   sortBack,
   sortMinutes,
+  sortNotice,
   sortProgress,
   sortResume,
   sortStep,
   timerNow,
 } from "@clearing/core";
-import type { SortDraft, SortStep } from "@clearing/core";
+import type { DateKey, Id, SortDraft, SortStep } from "@clearing/core";
 import { placeName, sortWords } from "@clearing/content/sort";
 import { randomUUID } from "expo-crypto";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -50,6 +50,7 @@ const STEPS: Record<SortStep, { Body: ComponentType<StepProps>; buttons: Buttons
   done: { Body: FinishStep, buttons: finishButtons },
   notes: { Body: NotesStep, buttons: notesButtons },
 };
+
 /**
  * /sort. `?room=<id>` starts it in one room, `?area=` with the spot filled in, and `?again=<id>` in
  * the spot of an earlier sort, on the last page before the clock (`startedPlaces` in core).
@@ -74,7 +75,14 @@ export function SortScreen() {
   return (
     <>
       {draft ? (
-        <Session first={draft} home={room ? `/room/${room}` : "/"} />
+        <Session
+          key={draft.id}
+          first={draft}
+          home={room ? `/room/${room}` : "/"}
+          onAnother={(roomId) =>
+            setDraft(newSortDraft(store.getData(), now(), randomUUID(), { roomId }))
+          }
+        />
       ) : kept ? (
         <Resume
           draft={kept}
@@ -96,8 +104,32 @@ function keptSession(): SortDraft | null {
   return draft && { ...draft, timer: timerNow(draft.timer, data.drafts.sort!.updatedAt, now()) };
 }
 
+/** The title of a step, and the line under it. */
+function headingOf(
+  draft: SortDraft,
+  notice: StepProps["notice"],
+  today: DateKey,
+): { title: string; help?: string } {
+  const { sorting, notes } = sortWords;
+  const step = sortStep(draft);
+  if (step === "done") return { title: finishOf(draft, today).title };
+  if (step === "notes") return { ...notes, help: draft.roomId ? notes.help : notes.helpNoRoom };
+  if (step !== "sorting" || !notice) return sortWords[step];
+  return notice === "hour"
+    ? sorting.hourIn
+    : { ...sorting.timeReached, title: sorting.timeReached.title(sortMinutes(draft)) };
+}
+
 /** `home` is where closing it leads after a reload, when there is nothing to go back to. */
-function Session({ first, home }: { first: SortDraft; home: Href }) {
+function Session({
+  first,
+  home,
+  onAnother,
+}: {
+  first: SortDraft;
+  home: Href;
+  onAnother: (roomId: Id | null) => void;
+}) {
   const router = useRouter();
   const today = useToday();
   const leave = useCallback(
@@ -107,16 +139,15 @@ function Session({ first, home }: { first: SortDraft; home: Href }) {
   const session = useSortSession(first, leave);
   const [closing, setClosing] = useState(false);
   const { draft, move } = session.step;
-  const minutes = sortMinutes(draft);
   const step = sortStep(draft);
   const { Body, buttons } = STEPS[step];
 
   const sorted = useSorted(draft.timer);
   useScreenOn(draft.timer.startedAt !== null);
-  const reached = step === "sorting" && sorted >= minutes * MINUTE_MS;
-  const props: StepProps = { ...session.step, reached };
-  const { title: ended, help: orGoOn } = sortWords.sorting.timeReached;
-  useTimeUp(reached, `${ended(minutes)}. ${orGoOn}`);
+  const notice = step === "sorting" ? sortNotice(draft, sorted) : null;
+  const props: StepProps = { ...session.step, notice, another: () => onAnother(draft.roomId) };
+  const { title, help } = headingOf(draft, notice, today);
+  useTimeUp(notice, `${title}. ${help}`);
 
   const name = placeName(draft, store.getData().rooms[draft.roomId ?? ""]?.name);
   const over =
@@ -125,12 +156,6 @@ function Session({ first, home }: { first: SortDraft; home: Href }) {
       : step === "sorting"
         ? name || undefined
         : undefined;
-  const heading: { title: string; help?: string } =
-    step === "done"
-      ? { title: finishOf(draft, today).title }
-      : reached
-        ? { title: ended(minutes), help: orGoOn }
-        : sortWords[step];
 
   return (
     <>
@@ -139,10 +164,10 @@ function Session({ first, home }: { first: SortDraft; home: Href }) {
         progress={sortProgress(draft)}
         onBack={step === "area" ? undefined : () => move(sortBack)}
         onClose={() => (session.asksBeforeClosing() ? setClosing(true) : session.close())}
-        above={step === "done" ? <FinishArt /> : undefined}
+        above={step === "done" ? <FinishArt draft={draft} /> : undefined}
         over={over}
-        title={heading.title}
-        help={heading.help}
+        title={title}
+        help={help}
         {...buttons(props)}
       >
         <Body {...props} />
