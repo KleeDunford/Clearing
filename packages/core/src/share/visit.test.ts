@@ -9,6 +9,7 @@ import {
   finishVisit,
   hasPlan,
   hasVisitPage,
+  hasVisitWords,
   lookedAt,
   notesFromVisits,
   saveTheirTown,
@@ -227,4 +228,14 @@ test("a backup file keeps all of it, and one with a visit it can't read says it 
   ]);
   const said = parseBackup(JSON.stringify(exportData(broken, NOW, "1")));
   expect(said).toEqual({ ok: false, problem: "damaged" });
+});
+
+test("a backup says it has a page for a visit, only when there is something on it", () => {
+  const has = (data: Data) => hasVisitWords(profileOf(data));
+  const clean = and(emptyData(), saveVisitPage(emptyData(), EMPTY, NOW));
+  expect(has(clean)).toBe(false);
+  expect(has(planned())).toBe(true);
+  expect(has(and(clean, saveTheirTown(clean, { police: "518-555-0100", fire: "" }, NOW)))).toBe(
+    true,
+  );
 });
