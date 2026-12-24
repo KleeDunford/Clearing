@@ -1,4 +1,4 @@
-import { COURSE_DAYS } from "@clearing/content/course";
+import { courseDays } from "@clearing/content/course";
 import type { CourseDay } from "@clearing/content/course";
 import { learnWords } from "@clearing/content/learn";
 import {
@@ -9,6 +9,7 @@ import {
   nextLesson,
   profileOf,
 } from "@clearing/core";
+import { livesTogether } from "@clearing/core/share";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { Columns, Line, Lines, More, Screen, Section, Sections, Tick } from "@/components";
@@ -17,14 +18,14 @@ import { LessonNow, NoLessonNow } from "./lesson-now";
 import { lessonsDone, ownDrawing } from "./lessons";
 import { useLessonShown } from "./use-lesson-shown";
 
-const DAYS = Object.values(COURSE_DAYS);
-
 /** The lesson for today and why it is that one, then what is still to come. All of them are open. */
 export function LearnScreen() {
   const router = useRouter();
   const data = useData();
   const today = useToday();
   const { audience } = profileOf(data);
+  const together = livesTogether(data);
+  const DAYS = Object.values(courseDays(together));
   const { list, read, roadmap, supporterMore } = learnWords;
   const readToday = lessonReadOn(data, DAYS, audience, today);
   // One that Today leaves alone for a while can still be the next one here.
@@ -98,7 +99,7 @@ export function LearnScreen() {
           ) : (
             <Section title={supporterMore.title}>
               <Lines>
-                {supporterMore.links.map(({ route, spot, title, detail }) => (
+                {supporterMore.links(together).map(({ route, spot, title, detail }) => (
                   <Line
                     key={route}
                     spot={spot}

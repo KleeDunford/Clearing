@@ -1,40 +1,67 @@
 import { settings as words } from "@clearing/content/settings";
-import { patchMain, profileOf } from "@clearing/core";
+import { profileOf } from "@clearing/core";
+import type { Audience } from "@clearing/core";
+import { changePart, sayLiveTogether } from "@clearing/core/share";
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { Confirm, Line } from "@/components";
+import { Chips, Line, Lines, Screen, Section, Sections, spoken, Tick } from "@/components";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 
 const { who } = words;
+const PARTS = ["me", "supporter"] as const satisfies Audience[];
 
-/** Undoes a wrong choice in the first run. It changes every tab, so it asks first. */
-export function Who() {
+/**
+ * /settings/who: the way between the two parts, for someone who needs both. Whatever they wrote in
+ * either stays, so nothing is asked first. In the helping part it is also where to say whether they
+ * live together.
+ */
+export function WhoScreen() {
   const router = useRouter();
-  const profile = profileOf(useData());
-  const [asking, setAsking] = useState(false);
-  const other = profile.audience === "me" ? "supporter" : "me";
+  const { audience, roadmap, liveTogether } = profileOf(useData());
   // Someone who came for another person has never made a plan of their own.
-  const first = other === "me" && !profile.roadmap.length;
-
-  function change() {
-    setAsking(false);
-    void commit([patchMain(store.getData(), "profile", { audience: other }, now())]);
+  const first = !roadmap.length;
+  const change = (to: Audience) => {
+    void commit(changePart(store.getData(), to, now()));
     router.dismissTo("/");
-    if (first) router.push("/welcome");
-  }
-
+    if (to === "me" && first) router.push("/welcome");
+  };
+  const { title, yes, no } = who.liveTogether;
   return (
-    <>
-      <Line title={who.title} detail={who.now[profile.audience]} onPress={() => setAsking(true)} />
-      <Confirm
-        open={asking}
-        onClose={() => setAsking(false)}
-        title={who.ask[other].title}
-        body={first ? who.ask.me.first : who.ask[other].body}
-        confirmLabel={who.confirm}
-        onConfirm={change}
-      />
-    </>
+    <Screen title={who.title} lede={who.lede} back backTo="/settings">
+      <Sections>
+        <Lines>
+          {PARTS.map((part) => {
+            const here = part === audience;
+            const { title, detail } = who.parts[part];
+            return (
+              <Line
+                key={part}
+                title={title}
+                detail={part === "me" && first ? who.parts.me.first : detail}
+                heard={here ? spoken(title, who.here) : undefined}
+                end={here ? <Tick /> : undefined}
+                onPress={() => (here ? router.dismissTo("/") : change(part))}
+              />
+            );
+          })}
+        </Lines>
+        {audience === "supporter" ? (
+          <Section title={title}>
+            <Chips
+              single
+              label={title}
+              options={[
+                { value: "yes", label: yes },
+                { value: "no", label: no },
+              ]}
+              value={liveTogether === "yes" || liveTogether === "no" ? [liveTogether] : []}
+              onChange={([answer]) =>
+                void commit(sayLiveTogether(store.getData(), answer ?? "skipped", now()))
+              }
+            />
+          </Section>
+        ) : null}
+      </Sections>
+    </Screen>
   );
 }

@@ -1,12 +1,14 @@
 import { openFirst } from "@clearing/content/help";
 import type { HelpPart, HelpResource, HelpWay } from "@clearing/content/help";
+import { someoneForMe } from "@clearing/core/share";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Line, LinkRow, Lines, More, Screen, Section, T } from "@/components";
 import { Spot } from "@/components/art";
-import { useNow } from "@/data";
+import { useData, useNow } from "@/data";
 import { Items } from "@/screens/course/blocks/reading";
+import { useTheirWords } from "@/screens/share/words";
 import { gap, space, useDrawing, useTheme } from "@/theme";
 import type { HelpPage, HelpPages } from "./pages";
 import { Resource } from "./resource";
@@ -27,6 +29,10 @@ export function HelpPageScreen({
   const { spot } = useDrawing();
   const { title, intro, tips, then = [], ways, before, who, resources, parts = [] } = page;
   const { more, onward } = page;
+  const { person } = useTheirWords().room.talk;
+  /** The name a supporter gave in their last lesson goes before any number. */
+  const someone = someoneForMe(useData());
+  const name = need === "talk" && pages.supporter && someone;
   const next = onward && pages.list.find((line) => line.id === onward);
   // A heading or the last of the links above has set the first of them apart already.
   const apart = who !== undefined || (ways !== undefined && !ways.title);
@@ -35,6 +41,7 @@ export function HelpPageScreen({
     <Screen title={title} back backTo="/help" noHelp>
       {need === "cleared" ? <Spot name="chairByWindow" size={spot} trim /> : null}
       <T>{intro}</T>
+      {name ? <T>{person(name)}</T> : null}
       {tips ? <Items block={{ type: "items", items: tips }} /> : null}
       {then.map((line) => (
         <T key={line}>{line}</T>
@@ -100,7 +107,7 @@ function Links({ links }: { links: HelpWay[] }) {
 }
 
 /** Those who are there at this hour, then those who are closed and when they open. */
-function People({
+export function People({
   resources,
   level,
   ruledFirst,

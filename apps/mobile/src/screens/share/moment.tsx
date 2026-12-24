@@ -1,4 +1,3 @@
-import { HOME_ITEMS, PHRASEBOOK, supporterSay, supporterToday } from "@clearing/content/supporter";
 import type { Moment, MomentId } from "@clearing/content/supporter";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
@@ -8,13 +7,13 @@ import { useHelpPages } from "@/screens/help/pages";
 import { space } from "@/theme";
 import { NextRow } from "./next-row";
 import { Better, Quotes } from "./quote";
-
-export const findMoment = (id: unknown) => PHRASEBOOK.find((m) => m.id === id);
+import { useTheirWords } from "./words";
 
 /** One moment: the words that come out first, quiet and struck through, and better ones, large. */
 export function MomentPage({ moment }: { moment: Moment }) {
   const router = useRouter();
-  const next = PHRASEBOOK[PHRASEBOOK.indexOf(moment) + 1];
+  const { moments } = useTheirWords();
+  const next = moments[moments.indexOf(moment) + 1];
   const after = AFTER[moment.id];
   return (
     <Screen title={moment.title} lede={moment.tip} back backTo="/share">
@@ -38,6 +37,7 @@ export function MomentPage({ moment }: { moment: Moment }) {
 /** Words are not enough about a danger: what to look at, and who to call when they say no. */
 function Danger() {
   const router = useRouter();
+  const { today } = useTheirWords();
   const cantWait = useHelpPages().list.find((line) => line.id === "cantWait");
   return (
     <Lines>
@@ -49,7 +49,7 @@ function Danger() {
           onPress={() => router.push({ pathname: "/help", params: { need: "cantWait" } })}
         />
       ) : null}
-      <Line spot="nightLight" {...supporterToday.home} onPress={() => router.push("/share/home")} />
+      <Line spot="nightLight" {...today.home} onPress={() => router.push("/share/home")} />
     </Lines>
   );
 }
@@ -57,10 +57,11 @@ function Danger() {
 /** A second heater has come in. There is nothing to win, but there is something to look at. */
 function CouldHurt() {
   const router = useRouter();
-  const heaters = HOME_ITEMS.find((item) => item.id === "heaters")!;
-  const safety = findMoment("safety")!;
+  const { say, homeItems, moments } = useTheirWords();
+  const heaters = homeItems.find((item) => item.id === "heaters")!;
+  const safety = moments.find((moment) => moment.id === "safety")!;
   return (
-    <Section title={supporterSay.couldHurt}>
+    <Section title={say.couldHurt}>
       <Lines>
         <Line
           title={heaters.name}
@@ -77,9 +78,21 @@ function CouldHurt() {
 
 function Fight() {
   const router = useRouter();
+  const { today } = useTheirWords();
   return (
     <Lines>
-      <Line spot="wave" {...supporterToday.fight} onPress={() => router.push("/share/fight")} />
+      <Line spot="wave" {...today.fight} onPress={() => router.push("/share/fight")} />
+    </Lines>
+  );
+}
+
+/** Asking for a chair may not be enough. */
+function Room() {
+  const router = useRouter();
+  const { today, art } = useTheirWords();
+  return (
+    <Lines>
+      <Line spot={art.room} {...today.room} onPress={() => router.push("/share/room")} />
     </Lines>
   );
 }
@@ -95,6 +108,7 @@ const AFTER: Partial<Record<MomentId, ReactNode>> = {
   voices: <Fight />,
   safety: <Danger />,
   danger: <Danger />,
+  room: <Room />,
   newThing: <CouldHurt />,
   badDay: <ForYou />,
 };

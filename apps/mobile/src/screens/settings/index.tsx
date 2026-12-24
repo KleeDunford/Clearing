@@ -13,7 +13,6 @@ import { Erase, Erased } from "./erase";
 import { Look } from "./look";
 import { Rows, SwitchRow } from "./parts/rows";
 import { calendarDay } from "./parts/save-file";
-import { Who } from "./who";
 
 const { pages, daily } = words;
 
@@ -91,7 +90,11 @@ function Pages({ mine, settings }: { mine: boolean; settings: Settings }) {
       {isSyncConfigured && <Account />}
       <Line {...pages.privacy} onPress={() => router.push("/settings/privacy")} />
       <Line {...pages.about} onPress={() => router.push("/settings/about")} />
-      <Who />
+      <Line
+        title={words.who.title}
+        detail={words.who.now[profileOf(data).audience]}
+        onPress={() => router.push("/settings/who")}
+      />
     </Lines>
   );
 }

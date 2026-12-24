@@ -16,6 +16,7 @@ import type { Audience, Ms } from "@clearing/core";
 import { either, read } from "../supporter/either";
 import type { Written } from "../supporter/either";
 import { homeWords } from "../supporter/home";
+import { roomWords } from "../supporter/room";
 import { CANT_WAIT } from "./cant-wait";
 
 export { helpScreen } from "./screen";
@@ -587,7 +588,7 @@ const forSupporter: Partial<Record<HelpSectionId, Written<Partial<HelpSection>>>
   talk: {
     title: "Someone for you to talk to",
     intro: "Living close to this is hard, and you may be worn out. There’s help for you too.",
-    ways: undefined,
+    ways: { links: [{ title: roomWords.title, detail: roomWords.row, route: "/share/room" }] },
     who: undefined,
     resources: [namiFamily, lifeline, familyGuide],
     onward: undefined,

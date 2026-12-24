@@ -1,14 +1,8 @@
-import { OFFERS, PUT_DOWN, visitWords } from "@clearing/content/supporter";
+import { choicesFor, OFFERS, PUT_DOWN } from "@clearing/content/supporter";
 import type { Choice } from "@clearing/content/supporter";
 import { addDays, formatDate, weekdayOf } from "@clearing/core";
 import type { DateKey } from "@clearing/core";
-import {
-  hasVisitPage,
-  OWN_OFFER,
-  saveVisitPage,
-  VISIT_PARTS,
-  visitPage,
-} from "@clearing/core/share";
+import { hasVisitPage, OWN, saveVisitPage, VISIT_PARTS, visitPage } from "@clearing/core/share";
 import type { VisitPage } from "@clearing/core/share";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Platform, View } from "react-native";
@@ -27,15 +21,16 @@ import {
 } from "@/components";
 import { commit, store, useToday } from "@/data";
 import { now } from "@/services/clock";
+import { useTheirWords } from "./words";
 
-const { ask, notes, part: parts } = visitWords;
-const PARTS = VISIT_PARTS.map((value) => ({ value, label: parts[value] }));
 /** Long enough to be a pause in the typing. */
 const PAUSE = 600;
 
-/** The questions about the next visit. Everything can be left empty. */
+/** The questions about the next visit, or this week. Everything can be left empty. */
 export function WriteVisit({ start, onDone }: { start: VisitPage; onDone: () => void }) {
   const today = useToday();
+  const { visit: words, together } = useTheirWords();
+  const { ask, notes, part: parts } = words;
   const [page, setPage] = useState(() =>
     // A day that has been says nothing about the next visit.
     start.when && start.when < today ? { ...start, when: "" as const, part: "" as const } : start,
@@ -76,20 +71,22 @@ export function WriteVisit({ start, onDone }: { start: VisitPage; onDone: () => 
 
   return (
     <Screen
-      title={ask.title}
+      title={words.title}
       lede={ask.lede}
       // Opened from their page, so that's where back goes.
       back={hasVisitPage(start) ? finish : true}
       footer={<Button label={ask.done} onPress={finish} />}
     >
       <Groups>
-        <WhichDay value={page.when} today={today} onChange={(when) => change({ when })} />
+        {together ? null : (
+          <WhichDay value={page.when} today={today} onChange={(when) => change({ when })} />
+        )}
         {page.when ? (
           <Group label={ask.part}>
             <Chips
               single
               label={ask.part}
-              options={PARTS}
+              options={VISIT_PARTS.map((value) => ({ value, label: parts[value] }))}
               value={page.part ? [page.part] : []}
               onChange={([part]) => change({ part: part ?? "" })}
             />
@@ -99,32 +96,39 @@ export function WriteVisit({ start, onDone }: { start: VisitPage; onDone: () => 
           multiline
           {...ask.together}
           value={page.together}
-          onChangeText={(together) => change({ together })}
+          onChangeText={(text) => change({ together: text })}
         />
         <Pick
           label={ask.offer}
-          options={OFFERS}
+          options={choicesFor(OFFERS, together)}
           value={page.offer}
           onChange={(offer) => change({ offer })}
         />
-        {page.offer === OWN_OFFER ? (
+        {page.offer === OWN ? (
           <Field
             {...ask.offerOwn}
             value={page.offerOwn}
             onChangeText={(offerOwn) => change({ offerOwn })}
           />
         ) : null}
-        <Field {...ask.leave} value={page.leave} onChangeText={(leave) => change({ leave })} />
+        <Pick
+          label={ask.putDown}
+          options={choicesFor(PUT_DOWN, together)}
+          value={page.putDown}
+          onChange={(putDown) => change({ putDown })}
+        />
+        {page.putDown === OWN ? (
+          <Field
+            {...ask.putDownOwn}
+            value={page.putDownOwn}
+            onChangeText={(putDownOwn) => change({ putDownOwn })}
+          />
+        ) : null}
+        <Field {...ask.forMe} value={page.forMe} onChangeText={(forMe) => change({ forMe })} />
         <More label={notes.always}>
           <Groups>
             <Field label={ask.glad} value={page.glad} onChangeText={(glad) => change({ glad })} />
             <Field {...ask.cant} value={page.cant} onChangeText={(cant) => change({ cant })} />
-            <Pick
-              label={ask.putDown}
-              options={PUT_DOWN}
-              value={page.putDown}
-              onChange={(putDown) => change({ putDown })}
-            />
           </Groups>
         </More>
         {Platform.OS === "web" ? (
@@ -149,6 +153,7 @@ function WhichDay({
   today: DateKey;
   onChange: (day: DateKey | "") => void;
 }) {
+  const { ask } = useTheirWords().visit;
   const tomorrow = addDays(today, 1);
   const weekend = [6, 0]
     .map((day) => addDays(today, (day - weekdayOf(today) + 7) % 7))

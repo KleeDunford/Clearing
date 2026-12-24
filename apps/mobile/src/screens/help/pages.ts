@@ -3,6 +3,7 @@ import { animalsFor, help, helpFor, helpScreen } from "@clearing/content/help";
 import type { HelpSection, HelpSectionId } from "@clearing/content/help";
 import { profileOf } from "@clearing/core";
 import type { Audience } from "@clearing/core";
+import { livesTogether } from "@clearing/core/share";
 import { useData } from "@/data";
 
 export type HelpPage = Omit<HelpSection, "id" | "short">;
@@ -14,6 +15,8 @@ export type PageId = Exclude<HelpSectionId, OpenId> | "animals" | "elsewhere";
 export interface HelpPages {
   /** Whether they are here for someone else. */
   supporter: boolean;
+  /** The other person may be somewhere else, where 911 would not reach. */
+  elsewhere: boolean;
   urgent: HelpSection[];
   /** The pages on the list, in order, with what is behind each. */
   list: { id: PageId; title: string; detail?: string }[];
@@ -23,9 +26,9 @@ export interface HelpPages {
 
 const isOpen = (id: HelpSectionId): id is OpenId => id === "danger" || id === "hardTime";
 
-export function pagesFor(audience: Audience): HelpPages {
+export function pagesFor(audience: Audience, together = false): HelpPages {
   const supporter = audience === "supporter";
-  const sections = helpFor(audience);
+  const sections = helpFor(audience, together);
   const rows: Partial<Record<PageId, string>> = {
     ...helpScreen.rows,
     ...(supporter && helpScreen.supporterRows),
@@ -35,6 +38,7 @@ export function pagesFor(audience: Audience): HelpPages {
   const all = [...sections, ...help.sections, ...helpFor("supporter")];
   return {
     supporter,
+    elsewhere: supporter && !together,
     urgent: sections.filter((s) => isOpen(s.id)),
     list: [
       ...sections.flatMap(({ id, title }) => (isOpen(id) ? [] : [{ id, title }])),
@@ -49,4 +53,7 @@ export function pagesFor(audience: Audience): HelpPages {
   };
 }
 
-export const useHelpPages = () => pagesFor(profileOf(useData()).audience);
+export const useHelpPages = () => {
+  const data = useData();
+  return pagesFor(profileOf(data).audience, livesTogether(data));
+};

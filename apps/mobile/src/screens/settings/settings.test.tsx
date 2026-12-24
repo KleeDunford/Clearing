@@ -8,6 +8,7 @@ import { BackupScreen } from "./backup";
 import { HopeScreen } from "./hope";
 import { SettingsScreen } from "./index";
 import { PrivacyScreen } from "./privacy";
+import { WhoScreen } from "./who";
 
 const mockRouter = {
   canGoBack: () => true,
@@ -102,6 +103,32 @@ it("shows a supporter only what is for them", async () => {
   expect(screen.queryByText(/photo|remind/i)).toBeNull();
   await render(<BackupScreen />);
   expect(screen.queryByText(/photo|remind/i)).toBeNull();
+});
+
+it("goes from one part to the other and back, and loses nothing on the way", async () => {
+  const { parts, liveTogether } = words.who;
+  const answers = { "visit:together": "Lunch" };
+  await write({ roadmap: ["pause"], answers });
+  const button = (title: string) => screen.getByRole("button", { name: new RegExp(`^${title}`) });
+  const me = await render(<WhoScreen />);
+  expect(screen.queryByText(liveTogether.title)).toBeNull();
+  await fireEvent.press(button(parts.supporter.title));
+  expect(profileOf(store.getData()).audience).toBe("supporter");
+  expect(mockRouter.dismissTo).toHaveBeenLastCalledWith("/");
+  await me.unmount();
+
+  await render(<WhoScreen />);
+  await fireEvent.press(screen.getByRole("radio", { name: liveTogether.yes }));
+  expect(profileOf(store.getData()).liveTogether).toBe("yes");
+  await fireEvent.press(button(parts.me.title));
+  expect(profileOf(store.getData())).toMatchObject({
+    audience: "me",
+    roadmap: ["pause"],
+    liveTogether: "yes",
+    answers,
+  });
+  // They have a plan already, so there is no first run.
+  expect(mockRouter.push).not.toHaveBeenCalledWith("/welcome");
 });
 
 it("changes their hope, takes it away and puts it back", async () => {

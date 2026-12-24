@@ -9,6 +9,8 @@ import { either } from "./either";
 
 export const roomWords = {
   title: either("If you need time away", "If you need room, or time away"),
+  /** Under the title, wherever a row leads here. */
+  row: either("Fewer visits, or none for a while", "A bed, a room, or a few nights elsewhere"),
   body: either(
     [
       "You can visit less for a while, or meet somewhere that isn’t the house.",

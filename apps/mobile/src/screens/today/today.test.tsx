@@ -1,6 +1,7 @@
 import { hopeWords } from "@clearing/content/reframes";
 import { safetyWords } from "@clearing/content/safety";
-import { supporterToday } from "@clearing/content/supporter";
+import { learnWords } from "@clearing/content/learn";
+import { wordsFor } from "@clearing/content/supporter";
 import { today as words } from "@clearing/content/today";
 import { DAY_MS, patchMain, profileOf, put, safetyOf } from "@clearing/core";
 import type { PauseRecord, SortSession } from "@clearing/core";
@@ -203,22 +204,48 @@ it("shows their own words in the first days, and lets them take those away", asy
 
 describe("for a supporter", () => {
   const plan = (answers: Record<string, string>) =>
-    store.commit([patchMain(store.getData(), "profile", { audience: "supporter", answers }, NOW)]);
-  const { visit, after, fight, say } = supporterToday;
+    store.commit([
+      patchMain(
+        store.getData(),
+        "profile",
+        { audience: "supporter", answers, liveTogether: "no" },
+        NOW,
+      ),
+    ]);
+  const { visit, after, fight, throwing, say, across, quiet } = wordsFor(false).today;
+  const link = (title: string) => screen.queryByRole("button", { name: new RegExp(title) });
+
+  it("asks once whether they live together, and then speaks of their week", async () => {
+    await store.commit([patchMain(store.getData(), "profile", { audience: "supporter" }, NOW)]);
+    const { liveTogether, visit: week, home } = wordsFor(true).today;
+    await render(<TodayScreen />);
+    expect(screen.getByText(liveTogether.title)).toBeTruthy();
+    expect(link(visit.title)).toBeTruthy();
+    await press(liveTogether.yes);
+    expect(screen.queryByText(liveTogether.title)).toBeNull();
+    expect(link(week.title)).toBeTruthy();
+    expect(link(home.title.replace("?", ""))).toBeTruthy();
+    expect(link(visit.title)).toBeNull();
+    // Pressed by mistake.
+    await press(words.undo);
+    expect(screen.getByText(liveTogether.title)).toBeTruthy();
+  });
 
   it("has the head and the foot of everybody's Today, without the tools", async () => {
     await plan({});
     await render(<TodayScreen />);
     expect(screen.getByText(/^Friday, January.8$/)).toBeTruthy();
-    expect(screen.getByText(supporterToday.line.lesson)).toBeTruthy();
+    expect(screen.getByText(learnWords.start)).toBeTruthy();
     expect(screen.getByText(say.title)).toBeTruthy();
+    expect(screen.getByText(throwing.title)).toBeTruthy();
+    expect(screen.getByText(across.own)).toBeTruthy();
     expect(screen.getByText(words.links.settings)).toBeTruthy();
     expect(screen.queryByText(words.links.tools)).toBeNull();
     // Nothing says there will be a fight.
     expect(screen.queryByText(fight.title)).toBeNull();
   });
 
-  it("leads with the visit on its day, and then asks how it went", async () => {
+  it("leads with the visit on its day, then asks how it went, with the plan still at hand", async () => {
     await plan({ "visit:when": "2027-01-08", "visit:part": "midday", "visit:together": "Lunch" });
     const noon = await render(<TodayScreen />);
     expect(screen.getByText(visit.title)).toBeTruthy();
@@ -229,7 +256,10 @@ describe("for a supporter", () => {
 
     jest.setSystemTime(new Date("2027-01-08T20:30:00"));
     await render(<TodayScreen />);
-    expect(screen.queryByText("Lunch")).toBeNull();
+    expect(screen.getByText(after.title)).toBeTruthy();
+    expect(screen.getByText("Lunch")).toBeTruthy();
+    await fireEvent.press(link(visit.been)!);
+    expect(mockRouter.push).toHaveBeenLastCalledWith("/share/visit");
     expect(screen.getByText(fight.title)).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: after.skip }));
     expect(screen.queryByText(after.title)).toBeNull();
@@ -242,7 +272,9 @@ describe("for a supporter", () => {
     await plan({ "visit:when": "2027-01-08", "visit:together": "Lunch" });
     await store.commit([patchMain(store.getData(), "settings", { discreet: true }, NOW)]);
     await render(<TodayScreen />);
-    expect(screen.getByText(visit.title)).toBeTruthy();
-    expect(screen.queryByText("Lunch")).toBeNull();
+    expect(screen.getByText(quiet.visit)).toBeTruthy();
+    expect(screen.getByText(quiet.throwing)).toBeTruthy();
+    for (const shown of ["Lunch", visit.title, throwing.title, fight.title, say.title])
+      expect(screen.queryByText(shown)).toBeNull();
   });
 });

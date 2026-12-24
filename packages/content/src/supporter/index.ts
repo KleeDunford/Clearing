@@ -77,14 +77,14 @@ export const supporterToday = {
   throwing: { title: throwingWords.title, detail: "Whose is it, and what else this hour could be" },
   say: { title: "What can I say?", detail: "Words for the hard moments" },
   home: { title: homeWords.title, detail: "What to look at, and what you can do" },
-  /** These two are on Learn. */
+  /** On Learn. The page about room is on Help and after a fight, too. */
   showing: { title: showingWords.title, detail: "Whether to, and how" },
-  room: {
-    title: roomWords.title,
-    detail: either("Fewer visits, or none for a while", "A bed, a room, or a few nights elsewhere"),
+  room: { title: roomWords.title, detail: roomWords.row },
+  /** The way across to the other part, at the foot of Today: from here, and from there. */
+  across: {
+    own: either("I’d like this for myself, too", "Some of it is mine, too"),
+    helping: either("I’m helping someone, too", "Someone I live with keeps things too"),
   },
-  /** The way to their own part of Clearing, at the foot of the page. */
-  own: either("I’d like this for myself, too", "Some of it is mine, too"),
   /** In place of the titles while details are hidden: whoever looks on learns nothing from them. */
   quiet: {
     visit: visitWords.cover.title,

@@ -1,7 +1,8 @@
-import { COURSE_DAYS } from "@clearing/content/course";
+import { courseDays } from "@clearing/content/course";
 import type { CourseDay } from "@clearing/content/course";
 import { learnWords, lessonWords } from "@clearing/content/learn";
 import { isEvening, journalDateFor, nextLesson } from "@clearing/core";
+import { livesTogether } from "@clearing/core/share";
 import { useRouter } from "expo-router";
 import { Flow, T } from "@/components";
 import { Plate } from "@/components/art";
@@ -17,7 +18,7 @@ export function Ending({ day, onDone }: { day: CourseDay; onDone: () => void }) 
   const router = useRouter();
   const data = useData();
   const now = useNow();
-  const days = Object.values(COURSE_DAYS);
+  const days = Object.values(courseDays(livesTogether(data)));
   const today = journalDateFor(now);
   const next = nextLesson(data, days, day.audience, today)?.day;
   const { tomorrow, finished } = learnWords;
