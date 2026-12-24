@@ -1,5 +1,5 @@
 import type { CardBlock, CourseDay } from "@clearing/content/course";
-import { answerFromSafety, chosenBeliefs, profileOf, roomInFocus } from "@clearing/core";
+import { chosenBeliefs, profileOf, roomInFocus, saidInLesson } from "@clearing/core";
 import type { Data, LessonAnswers } from "@clearing/core";
 import { visitKey } from "@clearing/core/share";
 
@@ -7,7 +7,11 @@ export type Answer = LessonAnswers[string];
 export type Block<K extends CardBlock["type"]> = Extract<CardBlock, { type: K }>;
 
 /** What the rest of the app already knows, for a question that is copied there. */
-function known(data: Data, block: Block<"pick" | "write" | "twoSides">): Answer | null {
+function known(
+  data: Data,
+  block: Block<"pick" | "write" | "twoSides">,
+  said: Answer | undefined,
+): Answer | null {
   const profile = profileOf(data);
   switch (block.savesTo) {
     case "profile.why":
@@ -26,7 +30,7 @@ function known(data: Data, block: Block<"pick" | "write" | "twoSides">): Answer 
       return roomInFocus(data)?.purpose ?? "";
     case "safety.paths":
     case "safety.alarms":
-      return answerFromSafety(data, block.savesTo);
+      return saidInLesson(data, block.savesTo, asText(said));
     case "ownWords.rule":
     case "ownWords.reframe":
       return data.ownWords[`course:${block.id}`]?.text ?? "";
@@ -52,7 +56,7 @@ export function opening(
   const told = new Set<string>();
   for (const block of day.cards.flatMap((card) => card.blocks)) {
     if (block.type !== "pick" && block.type !== "write" && block.type !== "twoSides") continue;
-    const now = known(data, block);
+    const now = known(data, block, answers[block.id]);
     if (now === null) continue;
     answers[block.id] = now;
     if (Array.isArray(now) ? now.length : now) told.add(block.id);

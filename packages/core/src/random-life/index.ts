@@ -7,6 +7,7 @@
 import { exportData, importChanges, parseBackup, readRecord } from "../backup";
 import {
   CHECK_IN_QUESTIONS,
+  checkInAlso,
   checkInChanges,
   checkInTrend,
   checkInWorry,
@@ -128,6 +129,7 @@ import {
   answerSticking,
   canContinue,
   canSkip,
+  changeHope,
   closeLater,
   finishOnramp,
   HABITS,
@@ -792,6 +794,7 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
       }
     }
     if (chance(0.2)) twice(() => settleHabit(data, one(HABITS), chance(0.7), now));
+    if (chance(0.1)) twice(() => changeHope(data, chance(0.5) ? text() : "", now));
   };
   const safety = () => {
     const item = safetyForToday(data, today()) ?? one(SAFETY_ITEMS);
@@ -998,6 +1001,7 @@ export function check(data: Data, now: Ms, joined = false) {
     checkInTrend(data),
     checkInWorry(data),
     checkInChanges(data),
+    checkInAlso(data),
     ...activeRooms(data).flatMap((room) => [startedPlaces(data, room.id), notesIn(data, room.id)]),
     ownEvidence(data, today),
     roomToRate(data, today),

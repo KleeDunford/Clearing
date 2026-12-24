@@ -3,13 +3,11 @@ import { activeRooms, addRoom, addStep, roomInFocus } from "../rooms";
 import { answerSafety } from "../safety";
 import type { Data, HabitKey, Profile } from "../types";
 import {
-  answerFromSafety,
   chosenBeliefs,
   courseOrder,
   currentLesson,
   dayStatus,
   finishDay,
-  maybeFixed,
   nextLesson,
   saveCard,
 } from ".";
@@ -232,21 +230,17 @@ describe("answers copied to the rest of the app", () => {
     });
   });
 
-  test("what they say about the path goes on the safety list, and only they can call it fixed", () => {
+  test("what they say about the path is the answer on the safety list, and the last one counts", () => {
     const paths = (d: Data) => safetyOf(d).answers.paths;
-    expect(paths(save(emptyData(), { path: "clear" }))).toBe("ok");
     expect(paths(save(emptyData(), { path: "tight" }))).toBe("unsure");
     expect(paths(save(emptyData(), { path: "private" }))).toBeUndefined();
-    let d = save(emptyData(), { path: "blocked" });
+    const d = save(emptyData(), { path: "blocked" });
     expect(paths(d)).toBe("problem");
-    expect(answerFromSafety(d, "safety.paths")).toBe("blocked");
-    expect(maybeFixed(d, "safety.paths", "blocked")).toBeNull();
-    d = save(d, { path: "clear" });
-    expect(paths(d)).toBe("problem");
-    expect(maybeFixed(d, "safety.paths", "clear")).toBe("paths");
-    d = applyChanges(d, answerSafety(d, "paths", "ok", 60));
-    expect(maybeFixed(d, "safety.paths", "clear")).toBeNull();
-    expect(answerFromSafety(d, "safety.paths")).toBe("clear");
+    expect(paths(save(d, { path: "private" }, 55))).toBe("problem");
+    const clear = save(d, { path: "clear" }, 60);
+    expect(safetyOf(clear)).toMatchObject({ answers: { paths: "ok" }, fixedAt: { paths: 60 } });
+    // Going on with the answer as it was changes nothing.
+    expect(safetyOf(save(clear, { path: "clear" }, 70)).fixedAt.paths).toBe(60);
   });
 
   test("when they could look back sets the time a reminder starts from, not one that is on", () => {

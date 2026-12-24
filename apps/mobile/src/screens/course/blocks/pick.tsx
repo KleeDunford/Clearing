@@ -9,7 +9,6 @@ import { useData, useToday } from "@/data";
 import { gap } from "@/theme";
 import { asList, asText } from "../answers";
 import type { Answer, Block } from "../answers";
-import { MaybeFixed } from "./maybe-fixed";
 import { Question } from "./reading";
 import { RoomPick } from "./room-pick";
 
@@ -36,8 +35,6 @@ export function Pick(props: PickProps) {
   // What they said another day is only shown. An answer they give now is answered.
   const said = told && value === before ? undefined : replyTo(block, value, data, today);
   const one = asText(value);
-  const safety =
-    block.savesTo === "safety.paths" || block.savesTo === "safety.alarms" ? block.savesTo : null;
   return (
     <View style={styles.wrap}>
       <Question>{(told && block.again) || block.question}</Question>
@@ -60,7 +57,6 @@ export function Pick(props: PickProps) {
         />
       )}
       <Reply text={said} />
-      {safety ? <MaybeFixed savesTo={safety} answer={one} /> : null}
     </View>
   );
 }

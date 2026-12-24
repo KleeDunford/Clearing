@@ -31,13 +31,16 @@ export function checkInsOf(data: Data): CheckIn[] {
   return list(data, "checkIns").sort((a, b) => (a.journalDate < b.journalDate ? -1 : 1));
 }
 
-/** Doing it again on the same day replaces that day's answers. */
+/**
+ * Doing it again on the same day replaces that day's answers. To change a check from another day,
+ * give its date: it stays the check of that day.
+ */
 export function saveCheckIn(
   data: Data,
   input: { answers: CheckIn["answers"]; note: string },
   now: Ms,
+  id: DateKey = journalDateFor(now),
 ): Change[] {
-  const id = journalDateFor(now);
   return [
     put("checkIns", {
       id,
@@ -91,12 +94,33 @@ export function checkInChanges(
   return {
     since: before.journalDate,
     latest: last.journalDate,
-    questions: CHECK_IN_QUESTIONS.map((id) => {
-      const from = before.answers[id];
-      const to = last.answers[id];
-      return { id, from, to, change: to < from ? "easier" : to > from ? "harder" : "same" };
-    }),
+    questions: beside(before, last),
   };
+}
+
+const beside = (before: CheckIn, last: CheckIn): CheckInAnswerChange[] =>
+  CHECK_IN_QUESTIONS.map((id) => {
+    const from = before.answers[id];
+    const to = last.answers[id];
+    return { id, from, to, change: to < from ? "easier" : to > from ? "harder" : "same" };
+  });
+
+/**
+ * What else moved: since the last time, when that wasn't long before, and since the first. Only the
+ * answers that are another one, and nothing of the check that `checkInChanges` already shows.
+ */
+export function checkInAlso(data: Data): { since: DateKey; questions: CheckInAnswerChange[] }[] {
+  const shown = checkInChanges(data);
+  if (!shown) return [];
+  const all = checkInsOf(data);
+  const last = all.at(-1)!;
+  return [...new Set([all.at(-2)!, all[0]!])]
+    .filter((before) => before.journalDate !== shown.since)
+    .map((before) => ({
+      since: before.journalDate,
+      questions: beside(before, last).filter((q) => q.change !== "same"),
+    }))
+    .filter((also) => also.questions.length > 0);
 }
 
 export interface CheckInTrend {

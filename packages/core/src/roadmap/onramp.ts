@@ -5,6 +5,7 @@
  */
 import { applyChanges, makeId, patchMain, profileOf, put, safetyOf } from "../data";
 import { rewardPractice } from "../glade";
+import { answerSafety } from "../safety";
 import { journalDateFor } from "../time";
 import type {
   Audience,
@@ -228,18 +229,13 @@ export function finishOnramp(data: Data, draft: OnrampDraft, now: Ms): Change[] 
 
   // Someone may go through this again later. What they skip then keeps its earlier answer.
   const values = draft.values.length ? draft.values : profile.values;
-  const why = draft.why.trim() || profile.why || (values[0] ?? "");
+  // One they have taken away stays away: `profile.values` can still hold others from a lesson.
+  const why = draft.why.trim() || profile.why || (draft.values[0] ?? "");
   const room = firstRoom(data, draft, now);
-  const safety: Change[] = draft.safety
-    ? [
-        patchMain(
-          data,
-          "safety",
-          { answers: { ...safetyOf(data).answers, [FIRST_SAFETY_ITEM]: draft.safety } },
-          now,
-        ),
-      ]
-    : [];
+  const safety: Change[] =
+    draft.safety && draft.safety !== safetyOf(data).answers[FIRST_SAFETY_ITEM]
+      ? answerSafety(data, FIRST_SAFETY_ITEM, draft.safety, now)
+      : [];
   const problem = openSafetyProblems(applyChanges(data, safety)).length > 0;
   const order = profile.roadmap.length ? profile.roadmap : HABITS;
   const changes: Change[] = [

@@ -1,7 +1,6 @@
 import { COURSE_DAYS } from "@clearing/content/course";
 import { learnWords, lessonWords } from "@clearing/content/learn";
 import { roomWords } from "@clearing/content/rooms";
-import { safetyWords } from "@clearing/content/safety";
 import { addRoom, answerSafety, patchMain, profileOf, safetyOf, saveCard } from "@clearing/core";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { changed, setDoubleTap } from "@/components/steady";
@@ -145,17 +144,18 @@ it("offers the room they have, then the others by name", async () => {
   expect(profileOf(store.getData()).firstRoomId).toBe("r2");
 });
 
-it("lets them mark a path as fixed, and take it back", async () => {
+it("keeps what they say about the path as the answer on the safety list, at once", async () => {
   await store.commit(answerSafety(store.getData(), "paths", "problem", Date.now()));
   const block = await openAt("me-8", "way-out");
   if (block.type !== "pick") throw new Error("Not a question with answers");
-  const paths = () => safetyOf(store.getData()).answers.paths;
-  await fireEvent.press(screen.getByRole("radio", { name: block.options[0]!.label }));
-  await act(async () => jest.advanceTimersByTime(1000));
-  expect(paths()).toBe("problem");
-
-  await press(safetyWords.item.fixed);
-  expect(paths()).toBe("ok");
-  await press(safetyWords.item.undo);
-  expect(paths()).toBe("problem");
+  const [clear, tight, blocked] = block.options.map(({ label }) => label);
+  const say = async (label = "") => {
+    await fireEvent.press(screen.getByRole("radio", { name: label }));
+    await act(async () => jest.advanceTimersByTime(1000));
+    return safetyOf(store.getData()).answers.paths;
+  };
+  expect(screen.getByRole("radio", { name: blocked })).toBeChecked();
+  expect(await say(clear)).toBe("ok");
+  expect(await say(tight)).toBe("unsure");
+  expect(await say(blocked)).toBe("problem");
 });
