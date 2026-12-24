@@ -37,7 +37,15 @@ export function DayPaper({
         </T>
         {day.dayRating ? <Weather day={day.dayRating} size={48} /> : null}
       </View>
-      {own ? <Written ruled>{own}</Written> : hidden ? <T>{hidden}</T> : <Facts {...facts} />}
+      {own ? (
+        <Written ruled numberOfLines={LINES}>
+          {own}
+        </Written>
+      ) : hidden ? (
+        <T>{hidden}</T>
+      ) : (
+        <Facts {...facts} />
+      )}
     </Taped>
   );
   if (!onPress) return paper;
