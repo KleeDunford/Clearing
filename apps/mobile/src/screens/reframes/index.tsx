@@ -99,6 +99,8 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
   const [noteId] = useState(() => makeId(now(), randomUUID()));
   const boxId = boxOfThing(thingId);
   const [helpedBy, setHelpedBy] = useState<string | null>(null);
+  /** The line of each card that is in the notebook now, in their words or as it was. */
+  const [lines, setLines] = useState<Record<string, string>>({});
   const open = (next: Page) => {
     setBackward(false);
     setTrail([...trail, next]);
@@ -214,7 +216,15 @@ function StuckOnOne({ onLeave: leave }: { onLeave: () => void }) {
       }
       case "helped":
         return (
-          <Helped {...here} last={!atHome} onBack={goBack} onDone={() => onward(here.belief)} />
+          <Helped
+            card={here.card}
+            belief={here.belief}
+            last={!atHome}
+            kept={lines[here.card.id] ?? null}
+            onKept={(text) => setLines({ ...lines, [here.card.id]: text })}
+            onBack={goBack}
+            onDone={() => onward(here.belief)}
+          />
         );
       case "goes":
         return (

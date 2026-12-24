@@ -324,7 +324,11 @@ it("keeps a thought in their own words, and shows it early the next time", async
   );
   await press(reframeWords.save);
   screen.getByText(reframeWords.written.title);
-  // Done never saves the same words twice.
+  // Done never saves the same words twice, and Back comes to the line that is in the notebook.
+  await press(kitWords.next);
+  await fireEvent.press(screen.getByLabelText("Back"));
+  screen.getByText(reframeWords.written.title);
+  expect(screen.queryByText(reframeWords.save)).toBeNull();
   await press(kitWords.next);
   await press(goes.choices.notNow.label);
   await press(kitWords.next);
