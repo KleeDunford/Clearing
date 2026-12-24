@@ -36,6 +36,10 @@ beforeEach(async () => {
 const press = async (name: string) => {
   await act(async () => fireEvent.press(screen.getByRole("button", { name })));
 };
+/** The name of a habit opens it. Why it stands there is part of the same button. */
+const open = async (title: string) => {
+  await act(async () => fireEvent.press(screen.getByText(title)));
+};
 
 test("a habit is settled when they say so, and it can be taken back", async () => {
   await render(<RoadmapScreen />);
@@ -53,10 +57,20 @@ test("with all five settled, each one can be picked up again", async () => {
   for (let i = 0; i < 5; i++) await press(words.settle);
   expect(habitInFocus(store.getData())).toBeNull();
   expect(screen.getByText(words.again(false))).toBeTruthy();
-  await act(async () =>
-    fireEvent.press(screen.getAllByRole("button", { name: words.unsettle })[2]!),
-  );
+  await open(words.habits.sort.title);
+  await press(words.unsettle);
   expect(habitInFocus(store.getData())).toBe("sort");
+});
+
+test("any habit can be opened and called settled, not only the one they are on", async () => {
+  await render(<RoadmapScreen />);
+  await open(words.habits.safe.title);
+  expect(screen.getByText(words.habits.safe.what)).toBeTruthy();
+  // One at a time is open.
+  expect(screen.queryByText(words.habits.reflect.what)).toBeNull();
+  await press(words.settle);
+  expect(profile().settled).toEqual(["safe"]);
+  expect(habitInFocus(store.getData())).toBe("reflect");
 });
 
 test("a habit changes places, and the open one follows the order", async () => {

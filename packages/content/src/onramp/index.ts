@@ -1,6 +1,6 @@
 /**
  * Words for the first run (`/welcome`), for the short questions of the second and third day
- * (`/welcome?ask=habits` and `?ask=home`), and for the roadmap (`/roadmap`).
+ * (`/welcome?ask=habits` and `?ask=home`), and for the five habits (`/roadmap`).
  */
 import type {
   FirstTry,
@@ -13,6 +13,7 @@ import type {
   SafetyAnswer,
   StickingPoint,
 } from "@clearing/core";
+import { letterWords } from "../safety/letter";
 
 interface Choice {
   label: string;
@@ -34,7 +35,7 @@ export const onramp = {
     title: "Stop for now?",
     body: "What you’ve said is kept. You can finish this from Today.",
     stop: "Stop for now",
-    stay: "Keep going",
+    stay: "Continue",
   },
 
   who: {
@@ -52,8 +53,6 @@ export const onramp = {
   about: {
     me: {
       title: "What Clearing is",
-      /** What comes next. */
-      lede: "About five minutes. You can skip any of it.",
       points: [
         {
           title: "It’s self-help",
@@ -68,18 +67,19 @@ export const onramp = {
           text: "They’re kept on this phone or computer. They go nowhere unless you back them up or share them yourself.",
         },
       ],
+      /** By the button: it is about what comes next. */
+      next: "A few questions first, about five minutes. You can skip any of them.",
       button: "Continue",
     },
     supporter: {
       title: "How this can help",
-      lede: "",
       points: [
         {
           title: "Four short lessons for you",
           text: "What tends to help, what tends to make things harder, and what to say. It’s self-help, not treatment.",
         },
         {
-          title: "Their things stay their choice",
+          title: "Their things are theirs to decide about",
           text: "Nothing here asks you to sort, move or throw away what belongs to someone else.",
         },
         {
@@ -87,6 +87,7 @@ export const onramp = {
           text: "They’re kept on this phone or computer. Clearing never sends them to the person you care about.",
         },
       ],
+      next: "",
       button: "Start the first lesson",
     },
     /** Straight to Today, from the page that says how long this takes. */
@@ -98,7 +99,7 @@ export const onramp = {
     /** What it is for comes first. */
     body: "Two minutes, to see how deciding feels. Pick something easy within reach, like a receipt or an empty box.",
     question: "How uncomfortable will it be to decide about it?",
-    needs: "Pick a number to go on",
+    needs: "Pick a number, or skip this",
     /** Past it, for whoever has nothing left to pick, nothing near, or no wish to. */
     skip: "Nothing to pick, or not now",
     /** What the record goes by. Nobody is asked to name it. */
@@ -106,7 +107,7 @@ export const onramp = {
   },
   discomfort: { low: "not at all", high: "the most I can imagine" },
   tryDecide: {
-    title: "Now you decide",
+    title: "What happens to it?",
     body: "Hold it for a moment.",
     options: {
       keep: "Keep it",
@@ -117,7 +118,10 @@ export const onramp = {
     /** Over the second glass, once they have decided. */
     question: "How uncomfortable do you feel now?",
   },
-  /** Under the two glasses, which show the numbers. */
+  /**
+   * Under the two glasses, which show the numbers. The endings look at what they chose: nobody who
+   * wasn't sure is told that they decided.
+   */
   tryResult: {
     guess: "Your guess",
     end: "How it felt",
@@ -125,14 +129,10 @@ export const onramp = {
       title: "Easier than you guessed",
       text: "When something feels hard later on, you can think back to this.",
     },
-    same: {
-      title: "About what you expected",
-      text: "You knew what was coming, and you decided.",
-    },
-    harder: {
-      title: "Harder than you guessed",
-      text: "That’s good to know, and it’s why we start small. You decided.",
-    },
+    same: { title: "Your guess was close", text: "" },
+    harder: { title: "Harder than you guessed", text: "That happens. It’s worth knowing." },
+    /** "Not sure yet", whatever the two numbers are. */
+    unsure: { title: "You looked at it. It can wait.", text: "" },
   },
 
   hope: {
@@ -146,6 +146,8 @@ export const onramp = {
       "Let a repair person in",
       "Feel calm when I come home",
     ],
+    /** The last of the ready answers. It is no hope to keep: it leads to the two questions about it. */
+    letter: letterWords.title,
     own: { label: "In your own words", placeholder: "Such as having my sister to stay" },
     needs: "Pick one or write one, or skip this",
   },
@@ -169,7 +171,7 @@ export const onramp = {
   /** The six questions of the second day. */
   habits: {
     title: "What gets in the way?",
-    help: "There’s no score. Your answers decide what comes first.",
+    help: "Your answers pick a good place to start. You can change it.",
     questions: {
       incoming: "Do things keep coming in?",
       deciding: "Is it hard to decide what to do with a thing?",
@@ -207,19 +209,21 @@ export const onramp = {
       } satisfies Record<Route, Choice>,
     },
     answers: safetyAnswers,
-    note: "Thank you for saying so. That comes first on your roadmap now.",
+    note: "Thank you for saying so. That comes first now.",
   },
   /** In place of Continue being ready, on every page of those questions. */
   needs: "Pick an answer, or skip this",
 
   roadmap: {
-    title: "Your roadmap",
-    body: "Five habits, one at a time. This is the one to start with.",
+    title: "Your five habits",
+    body: "One at a time. This is the one to start with.",
     /** When it is opened again later. `building` is false once all five feel settled. */
     again: (building: boolean) =>
       building
-        ? "Five habits, one at a time. The open one is the one you’re on now."
-        : "Five habits, and all of them feel settled. Come back to any of them when you like.",
+        ? "One at a time, in your order. Open any of them."
+        : "All five feel settled. Come back to any of them when you like.",
+    /** On the first that isn't settled. */
+    now: "You’re on this one now",
     /** The habit they are on, or any other: theirs to say, and to take back. */
     settle: "This one feels settled",
     /** Under a habit that is. */
@@ -248,31 +252,32 @@ export const onramp = {
       if (habit === "reflect") return `${said} This one starts tonight too.`.trim();
       return said || "This one can wait its turn.";
     },
+    /** The names of the lessons, and of the habits wherever else they stand. */
     habits: {
       reflect: {
-        title: "Look back each evening",
+        title: "Looking back each evening",
         what: "Two minutes to write down what came in, what went out and how the day was.",
         tonight: "Tonight, open Clearing before bed and write about today. One line is plenty.",
       },
       pause: {
-        title: "Pause before bringing something in",
+        title: "Bringing less in",
         what: "A few questions to ask before you buy, take or accept something. You can still take it.",
         tonight:
           "Tonight, write down anything that came in today. Noticing is where pausing starts.",
       },
       sort: {
-        title: "Practice letting go",
+        title: "Practicing letting go",
         what: "A few minutes in one small area. You choose what stays, and you notice how it feels.",
         tonight:
           "Tonight, think of one small spot, like a drawer or a bag, and write it down. There’s nothing to sort yet.",
       },
       place: {
-        title: "Give what stays a home",
+        title: "A home for what stays",
         what: "Everything you keep gets a spot of its own, so you can find it and use the room.",
         tonight: "Tonight, pick one thing you use every day and decide where it lives.",
       },
       safe: {
-        title: "Keep the way clear",
+        title: "Safe at home",
         what: "Doors, paths, the stove and heaters come first. Safer is progress, even if nothing leaves.",
         tonight:
           "Tonight, make a start on the path from your bed to the door. Move small things to one side. Nothing has to go.",

@@ -5,7 +5,9 @@ import { onramp } from "@clearing/content/onramp";
 import { lessWords, patternWords } from "@clearing/content/patterns";
 import { roomWords } from "@clearing/content/rooms";
 import { inShort, today as words } from "@clearing/content/today";
+import { journalDateFor } from "@clearing/core";
 import type { Data, HelpNow, Offer, TodayAction } from "@clearing/core";
+import { now } from "@/services/clock";
 import { stepNow } from "../safety/step-now";
 
 /**
@@ -29,10 +31,8 @@ export function wordsFor(action: TodayAction, data: Data) {
     }
     case "safety":
       return words.action(action, { step: stepFor(data, action) });
-    case "pattern":
-      return words.action(action, {
-        shows: patternWords.headline(action.show, { rooms: data.rooms }),
-      });
+    case "goingOut":
+      return words.action(action, { on: journalDateFor(now()) });
     case "offer":
       return { ...offerWords(action.offer), button: "" };
     default:
@@ -43,8 +43,8 @@ export function wordsFor(action: TodayAction, data: Data) {
 export interface RowWords {
   title: string;
   detail?: string;
-  /** Where the detail says how a step begins: once the row is open, its number and all of it. */
-  whole?: { detail: string; text: string };
+  /** Once the row is open: what stands under its title then, and all there is to read. */
+  whole?: { detail?: string; text: string };
 }
 /** The same on a row, which has no label over it. */
 export function rowWordsFor(action: TodayAction, data: Data): RowWords {
@@ -58,6 +58,10 @@ export function rowWordsFor(action: TodayAction, data: Data): RowWords {
       return label ? { title: label, detail: title } : { title, detail };
     case "lookBack":
       return { title, detail: action.started ? detail : undefined };
+    case "pattern": {
+      const rule = patternWords.worth.rule(action.show);
+      return { title, detail, whole: rule ? { text: words.pattern.fits(rule) } : undefined };
+    }
     case "safety": {
       const step = stepFor(data, action);
       if (!step) return { title, detail };
@@ -96,11 +100,12 @@ export function offerWords(offer: Offer): OfferWords {
       const { body, ...rest } = lessWords.offer(offer.less);
       return { ...rest, label: lessWords.label, detail: body };
     }
+    // One tap on how it is working is the answer: see <Levels>.
     case "room":
       return {
         title: roomWords.rate.ask(offer.name),
         detail: words.room.body,
-        yes: roomWords.room.rate,
+        yes: "",
         no: words.room.no,
       };
   }
@@ -112,7 +117,7 @@ export function drawingFor(action: TodayAction): SpotName | null {
     case "safety":
       return null;
     case "lesson":
-      return COURSE_DAYS[action.dayId]?.cards.find((card) => card.spot)?.spot ?? "notebook";
+      return COURSE_DAYS[action.dayId]?.cards.find((card) => card.spot)?.spot ?? "seedling";
     case "offer":
       return OFFERS[action.offer.kind];
     default:
@@ -121,16 +126,18 @@ export function drawingFor(action: TodayAction): SpotName | null {
 }
 const SPOTS: Record<Exclude<TodayAction["kind"], "safety" | "lesson" | "offer">, SpotName> = {
   welcome: "path",
-  lookBack: "lamp",
+  lookBack: "notebook",
   yesterday: "calendar",
   waiting: "priceTag",
   maybe: "box",
+  goingOut: "bundle",
   letGo: "bundle",
+  letterWent: "letter",
   place: "drawer",
   endedUp: "shelf",
   roomStep: "shelf",
   questions: "path",
-  pattern: "closedNotebook",
+  pattern: "glasses",
   backup: "closedNotebook",
   checkIn: "calendar",
   rest: "cup",
@@ -144,7 +151,7 @@ const OFFERS: Record<Offer["kind"], SpotName> = {
 };
 
 export const HELP_SPOTS: Record<HelpNow["kind"], SpotName> = {
-  talk: "chairs",
+  talk: "call",
   tempted: "bag",
   sort: "drawer",
   stuck: "hands",

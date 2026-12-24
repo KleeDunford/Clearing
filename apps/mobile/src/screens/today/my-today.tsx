@@ -1,11 +1,12 @@
 import { ME_DAYS, SUPPORTER_DAYS } from "@clearing/content/course";
+import { ruleIdeas } from "@clearing/content/patterns";
 import { today as words } from "@clearing/content/today";
 import {
   gladeView,
-  hopeOf,
   isPastMidnight,
   isPutAway,
   journalDateFor,
+  letterOnToday,
   lineFor,
   showsHope,
   todayPlan,
@@ -18,6 +19,7 @@ import { Columns, LinkRow, Screen, Section } from "@/components";
 import { useData, useNow } from "@/data";
 import { Forest } from "@/screens/glade/art/forest";
 import { useLessonShown } from "@/screens/learn/use-lesson-shown";
+import { needsCopy } from "@/screens/settings/backup/contents";
 import { useOpen } from "@/screens/tools/use-open";
 import { gap, space, useRoom, useWide } from "@/theme";
 import { useAnswers } from "./answers";
@@ -35,11 +37,14 @@ import { Wish } from "./wish";
 import { wordsFor } from "./words";
 
 const DAYS = [...ME_DAYS, ...SUPPORTER_DAYS];
-const HERE = { browser: Platform.OS === "web" };
+const HERE = { browser: Platform.OS === "web", ruleIdeas };
 /** With fewer rows than this there is room to say who came by. */
 const ROWS = 3;
+/** A window this tall has room under everything for the woods: a tablet held upright. */
+const TALL = 1000;
 
-const keyOf = (a: TodayAction) => `${a.kind} ${"id" in a ? a.id : ""}`;
+const keyOf = (a: TodayAction) =>
+  `${a.kind} ${"id" in a ? a.id : a.kind === "goingOut" ? a.it.id : ""}`;
 
 /** Today: one thing that leads, help for this minute, and at most three quiet rows. */
 export function MyToday() {
@@ -54,22 +59,27 @@ export function MyToday() {
   const { answerIn, said } = useAnswers();
   const [all, setAll] = useState(false);
   const date = journalDateFor(now);
-  const plan = todayPlan(data, now, DAYS, HERE);
+  const plan = todayPlan(data, now, DAYS, { ...HERE, needsCopy: needsCopy(data) });
   useNoted(plan);
   const answered = said("main");
   const { more, waiting } = answered ? withLeadAsRow(plan) : plan;
   const { mood, primary, dayPart } = plan;
   useLessonShown([primary, ...more].find((a) => a.kind === "lesson")?.dayId);
   const glade = gladeView(data, date);
-  const visits = more.length < ROWS && !isPutAway(data, "visitors", date) ? glade.unseen : [];
+  // In the middle of a sort that is the one thing here.
+  const sorting = primary.kind === "place" && primary.running;
+  const visits =
+    more.length < ROWS && !sorting && !isPutAway(data, "visitors", date) ? glade.unseen : [];
   // The day is written, or it was a hard one: the place itself, and nothing to start.
   const resting = mood === "done" || mood === "hard";
   // Once the day is written, the title says so and there is no card.
   const closed = resting && !!data.reflections[date];
 
-  const wish = mood === "day" && !plan.helpNow.some(({ kind }) => kind === "talk");
-  const hope = wish && showsHope(data, date) && !!hopeOf(data);
-  const fits = useFits({ rows: plan.helpNow.length, wish: hope });
+  const fits = useFits({
+    rows: plan.helpNow.length,
+    wish: showsHope(data),
+    letter: !!letterOnToday(data, date),
+  });
   const rightNow = <RightNow items={plan.helpNow} onOpen={open} />;
   const row = (action: TodayAction, i: number) => (
     <Row
@@ -103,11 +113,14 @@ export function MyToday() {
         </View>
       </Section>
     ) : null;
+  // The rest of the day is theirs when nothing is asked, and nobody has to hear it after a hard sort.
+  const quiet = primary.kind === "rest" && (more.length > 0 || mood === "hard");
   const lead =
     answered ??
-    (closed ? null : (
+    (closed || quiet ? null : (
       <MainAction action={primary} fits={fits} onOpen={open} onAnswer={answerIn("main")} />
     ));
+  const upright = wide && height >= TALL && !resting;
   // In two columns the rows are beside the card and "Right now", which is there when there are none.
   const beside = wide && !!lead && !alsoHere;
   return (
@@ -129,9 +142,9 @@ export function MyToday() {
           date={date}
           when={isPastMidnight(now) ? words.still(date) : undefined}
           title={closed ? wordsFor(primary, data).title : lineFor(words.hello[dayPart], date)}
-          line={mood === "day" ? undefined : lineFor(words.line[mood], date)}
+          line={closed || mood === "day" || mood === "done" ? undefined : words.line[mood]}
         >
-          {wish ? <Wish today={date} /> : null}
+          <Wish today={date} />
         </Greeting>
         <NotDurable />
         <Unreadable />
@@ -143,6 +156,9 @@ export function MyToday() {
           {beside ? rightNow : (alsoHere ?? <View />)}
         </Columns>
         <Links />
+        {upright ? (
+          <Forest height={300} areas={["glade", ...glade.parts]} spring={glade.spring} />
+        ) : null}
       </View>
     </Screen>
   );

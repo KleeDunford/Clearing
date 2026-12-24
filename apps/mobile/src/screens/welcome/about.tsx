@@ -13,17 +13,17 @@ export const about: Step = ({ draft, next, stop, canLeave }) => {
   const words = onramp.about[audience];
   return {
     title: words.title,
-    help: words.lede || undefined,
-    children: <Points points={words.points} />,
+    children: <Points points={words.points} next={words.next} />,
     next: { label: words.button, onPress: () => next() },
     skip:
       audience === "me" && !canLeave ? { label: onramp.about.skipAll, onPress: stop } : undefined,
   };
 };
 
-const ART: SpotName[] = ["seedling", "hands", "notebook"];
+const ART: SpotName[] = ["seedling", "key", "notebook"];
 
-function Points({ points }: { points: { title: string; text: string }[] }) {
+/** `next`: what comes after this page and how long it takes, by the button that leads there. */
+function Points({ points, next }: { points: { title: string; text: string }[]; next: string }) {
   const { card } = useDrawing();
   return (
     <View style={styles.points}>
@@ -36,6 +36,7 @@ function Points({ points }: { points: { title: string; text: string }[] }) {
           </View>
         </View>
       ))}
+      {next ? <T as="strong">{next}</T> : null}
       <NotDurable />
     </View>
   );

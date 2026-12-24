@@ -1,21 +1,22 @@
-import type { TodayAction } from "@clearing/core";
+import type { SoFar, TodayAction } from "@clearing/core";
+import { today as words } from "@clearing/content/today";
 import { StyleSheet, View } from "react-native";
-import { Button, Card, T } from "@/components";
+import { Button, Card, Icon, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Enter, Settle } from "@/components/motion";
 import { useData } from "@/data";
-import { space, useDrawing, useWide } from "@/theme";
+import { space, useDrawing, useTheme, useWide } from "@/theme";
 import { Answers, awayFor, isAsked } from "./answers";
 import type { OnAnswer } from "./answers";
 import { ActionArt } from "./art";
 import type { useFits } from "./fit";
 import { PutAway } from "./put-away";
-import { wordsFor } from "./words";
+import { stepFor, wordsFor } from "./words";
 
 /** Under this height, with the size of the words taken off, the page is closer together. */
 export const TIGHT = 480;
 
-/** The one thing Today is about, on the one white card. With nothing to do, a cup of tea instead. */
+/** The one thing Today is about, on the one white card. With nothing asked, a cup of tea instead. */
 export function MainAction({
   action,
   fits,
@@ -51,6 +52,7 @@ export function MainAction({
     );
   const away = awayFor(action, data);
   const asked = isAsked(action);
+  const soFar = action.kind === "lookBack" ? action.soFar : undefined;
   // A safety step can be long, so it has the whole width.
   const below = action.kind === "safety";
   const whole = fits({ label, title, detail, quiet: asked, below });
@@ -78,6 +80,7 @@ export function MainAction({
           </View>
           {below ? about : null}
         </View>
+        {soFar ? <DoneToday soFar={soFar} /> : null}
         {asked ? (
           <Answers lead whole={whole} action={action} onAnswer={onAnswer} onOpen={onOpen} />
         ) : (
@@ -92,6 +95,34 @@ export function MainAction({
   );
 }
 
+/** What they did for their home today, each with a tick, and what comes next. */
+function DoneToday({ soFar: { did, next } }: { soFar: SoFar }) {
+  const data = useData();
+  const { color } = useTheme();
+  const step = next && stepFor(data, { kind: "safety", ...next });
+  const then = next && (step?.what ?? wordsFor({ kind: "safety", ...next }, data).title);
+  return (
+    <>
+      <View role="list" style={styles.did}>
+        {did.map((one, i) => (
+          <View key={i} role="listitem" style={styles.tick}>
+            <Icon name="check" size={22} color={color.brand} />
+            <T style={styles.text}>{words.soFar.did(one)}</T>
+          </View>
+        ))}
+      </View>
+      {then ? (
+        <View>
+          <T as="label" tone="brand">
+            {words.soFar.next}
+          </T>
+          <T>{then}</T>
+        </View>
+      ) : null}
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
   card: { gap: space.l },
   words: { gap: space.xs },
@@ -100,6 +131,8 @@ const styles = StyleSheet.create({
   // The label ends before the X, and without one the drawing begins under it.
   clear: { paddingRight: 28 },
   under: { marginTop: 26 },
+  did: { gap: space.s },
+  tick: { flexDirection: "row", alignItems: "flex-start", gap: space.s },
   corner: { position: "absolute", top: 4, right: 4 },
   rest: { alignItems: "center", gap: space.m, paddingVertical: space.s },
 });

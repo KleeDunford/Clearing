@@ -1,16 +1,20 @@
 import { kitWords } from "@clearing/content/kit";
 import { onramp } from "@clearing/content/onramp";
+import { letterWords } from "@clearing/content/safety";
+import { wordsFor } from "@clearing/content/supporter";
 import {
   DAY_MS,
   finishOnramp,
   keepOnramp,
   newOnramp,
   onrampStarted,
+  patchMain,
   profileOf,
   safetyOf,
   stickingOf,
 } from "@clearing/core";
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
+import { Text } from "react-native";
 import { store } from "@/data";
 import { fillGlass, levelOf } from "@/testing/glass";
 import { WelcomeScreen } from "./index";
@@ -94,6 +98,69 @@ it("keeps their own words in the list while they try a ready-made answer, and af
   await press(kitWords.skip);
   expect(profileOf(store.getData())).toMatchObject({ why: mine, values: [] });
   expect(store.getData().sorts).toEqual({});
+});
+
+it("asks whoever has a letter about that, and then about the way out", async () => {
+  const { ask } = letterWords;
+  await render(<WelcomeScreen />);
+  await press(who.me);
+  await press(about.me.button);
+  await press(hope.letter, "radio");
+  await press(kitWords.next);
+  await press(ask.who.landlord, "radio");
+  await press(ask.no, "radio");
+  await press(kitWords.next);
+  // No glass and no room: they came for one thing.
+  expect(screen.getByText(safety.title)).toBeTruthy();
+  await press(safety.answers.problem, "radio");
+  await press(kitWords.next);
+  const data = store.getData();
+  expect(safetyOf(data)).toMatchObject({ answers: { housing: "problem", paths: "problem" } });
+  expect(safetyOf(data).letters).toMatchObject([{ from: "landlord", day: null }]);
+  // It was no hope, so it doesn't stand at the top of Today as one.
+  expect(profileOf(data).why).toBe("");
+});
+
+it("asks whoever comes for somebody else if they live together", async () => {
+  const { liveTogether } = wordsFor(false).today;
+  await render(<WelcomeScreen />);
+  await press(who.supporter);
+  expect(screen.getByText(liveTogether.title)).toBeTruthy();
+  await press(liveTogether.yes, "radio");
+  await press(kitWords.next);
+  await press(about.supporter.button);
+  expect(profileOf(store.getData())).toMatchObject({ audience: "supporter", liveTogether: "yes" });
+  expect(mockRouter.replace).toHaveBeenCalledWith("/course/supporter-1");
+});
+
+it("never tells somebody who wasn't sure yet that it was easy or decided", async () => {
+  await render(<WelcomeScreen />);
+  await press(who.me);
+  await press(about.me.button);
+  await press(kitWords.skip);
+  await fillGlass(tryThing.question, 6);
+  await press(kitWords.next);
+  await press(tryDecide.options.maybe, "radio");
+  await fillGlass(tryDecide.question, 2);
+  await press(kitWords.next);
+  expect(screen.getByText(tryResult.unsure.title)).toBeTruthy();
+});
+
+it("goes to Today when every question of the third day has its answer", async () => {
+  const done = finishOnramp(store.getData(), { ...newOnramp(), audience: "me" }, Date.now());
+  await store.commit(done);
+  const answers = { exits: "ok", paths: "ok", stove: "ok", heaters: "ok", alarms: "ok" } as const;
+  await store.commit([
+    patchMain(store.getData(), "safety", { answers }, Date.now()),
+    patchMain(store.getData(), "profile", { acquires: ["gift"] }, Date.now()),
+  ]);
+  mockParams = { ask: "home" };
+  await render(
+    <Text>
+      <WelcomeScreen />
+    </Text>,
+  );
+  expect(screen.getByText("to /")).toBeTruthy();
 });
 
 it("lets them skip all of it, and keeps a way back", async () => {

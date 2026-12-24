@@ -37,7 +37,10 @@ export function HopeNote({ room, level }: { room?: { id: Id; name: string }; lev
   );
 }
 
-/** Their words by themselves, on a page about something else. One press changes or removes them. */
+/**
+ * Their words with a quiet label over them, on a page about something else. One press changes or
+ * removes them.
+ */
 export function HopeLine() {
   const text = hopeOf(useData());
   const { color, textScale } = useTheme();
@@ -73,11 +76,16 @@ export function HopeLine() {
     <>
       <Tap
         onPress={() => setOpen(true)}
-        accessibilityLabel={spoken(words.label, `“${text}”`, words.change)}
+        accessibilityLabel={spoken(words.label, text, words.change)}
         style={styles.small}
       >
-        <Written tone="inkSoft" style={[styles.words, ownSize(textScale)]}>{`“${text}”`}</Written>
-        <Icon name="chevron-right" color={color.inkQuiet} />
+        <View style={styles.words}>
+          <T as="small" tone="inkQuiet">
+            {words.label}
+          </T>
+          <Written style={ownSize(textScale)}>{text}</Written>
+        </View>
+        <Icon name="chevron-right" size={20} color={color.inkQuiet} />
       </Tap>
       <Sheet
         open={open}

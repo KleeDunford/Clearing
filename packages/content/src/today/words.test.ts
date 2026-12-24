@@ -1,5 +1,5 @@
 /** Every line the daily features can say, said once. */
-import { HABITS, lineFor, SAFETY_ITEMS } from "@clearing/core";
+import { HABITS, SAFETY_ITEMS } from "@clearing/core";
 import type { TodayAction } from "@clearing/core";
 import { history, onItsLine } from "../history";
 import { onramp } from "../onramp";
@@ -66,6 +66,27 @@ const actions: TodayAction[] = [
       item: "Hall shelf",
     },
   ]),
+  ...(["donate", "return", null] as const).map((way): TodayAction => {
+    const plan = { way, when: "2027-01-05", done: false };
+    return {
+      kind: "goingOut",
+      route: null,
+      it: { from: "sort", id: "s", what: way ? "jars and lids" : "", name: "", plan },
+    };
+  }),
+  { kind: "letterWent", route: null, from: "landlord", day: "2027-01-05" },
+  { kind: "letterWent", route: null, from: "court", day: "2027-01-05" },
+  {
+    kind: "pattern",
+    route: "/patterns",
+    show: [{ code: "weekday", weekday: 6, isToday: true, counts: [] }],
+  },
+  {
+    kind: "lookBack",
+    route: "",
+    date: "2027-01-05",
+    soFar: { did: [], next: null },
+  },
   { kind: "checkIn", route: "/check-in" },
   { kind: "backup", route: "/settings/backup" },
   { kind: "rest", route: null, until: "evening" },
@@ -81,22 +102,35 @@ function words(value: unknown): string[] {
   return [];
 }
 
-const { roadmap, about, ...onrampRest } = onramp;
-const { lede: _none, ...forSupporter } = about.supporter;
+const { roadmap, about, tryResult: tried, ...onrampRest } = onramp;
+const { next: _none, ...forSupporter } = about.supporter;
 const { why, ...roadmapRest } = roadmap;
-const { action, suggestion, visitors, still, safety, ...todayRest } = today;
+const { same, unsure, ...tryResult } = tried;
+const { action, suggestion, visitors, still, safety, soFar, maybe, ...todayRest } = today;
 const { cameIn, wentOut, felt, day, nav, thought, closing, ...reflectRest } = reflect;
 const whens = ["today", "yesterday"] as const;
 const kinds = ["hard", "cameIn", "practice", "quiet", "usual"] as const;
 const { sorted, leftThere, day: page, ...historyRest } = history;
 const all = [
   onrampRest,
+  [tryResult, same.title, unsure.title],
   { ...about, supporter: forSupporter },
   roadmapRest,
   why({ habit: "reflect", reason: "next" }),
   HABITS.map((habit) => why({ habit, reason: "next" }, true)),
   why({ habit: "sort", reason: "deciding" }, true),
   todayRest,
+  soFar.title,
+  { ...maybe, moved: maybe.moved("2027-01-09", "2027-01-05") },
+  (
+    [
+      { kind: "step", item: "stove", step: "Move the towels. They burn." },
+      { kind: "right", item: "stove" },
+      { kind: "letter", from: "city", step: "call" },
+      { kind: "sort", id: "s", area: null },
+      { kind: "sort", id: "s", area: "Hall shelf" },
+    ] as const
+  ).map(soFar.did),
   { ...safety, said: [safety.said.did("Move the rug. It slides."), safety.said.did(null)] },
   reflectRest,
   historyRest,
@@ -110,17 +144,11 @@ const all = [
   { ...closing, lines: kinds.map(closing.lines) },
   // What is answered in place has no button, and a day without a look-back nothing more to say.
   actions.map((a) =>
-    Object.values(action(a, { lesson: "Your why" })).filter((words) => words !== ""),
+    Object.values(action(a, { lesson: "Your why", on: "2027-01-05" })).filter(
+      (words) => words !== "",
+    ),
   ),
   actions.map((a) => action(a, { step: { text: "Move the rug.", at: 2, of: 5 } }).title),
-  action(
-    {
-      kind: "pattern",
-      route: "/patterns",
-      show: { code: "weekday", weekday: 6, isToday: true, counts: [] },
-    },
-    { shows: "S" },
-  ),
   (["cameIn", "noSpot", "hardToDecide", "again"] as const).map((r) =>
     suggestion(r, "Practice letting go"),
   ),
@@ -178,6 +206,11 @@ test("feelings read as a sentence", () => {
   expect(page.felt(["Tired", "Proud", "Sad"])).toBe("You felt tired, proud and sad.");
 });
 
-test("lists of lines can be picked by date", () => {
-  expect(lineFor(today.line.done, "2027-01-05")).toEqual(expect.any(String));
+test("one thing has one name, in the words of Today, the welcome and the five habits", () => {
+  const old =
+    /roadmap|small area to sort|I want to sort|Keep going|Go on\b|You decided|no score|the practice\b|the habit\b/i;
+  const mine = [todayRest, onrampRest, roadmapRest, tried, about].flatMap(words);
+  expect(mine.filter((line) => old.test(line))).toEqual([]);
+  // "You decide" stands once.
+  expect(mine.filter((line) => /you decide/i.test(line))).toEqual(["You decide, always"]);
 });

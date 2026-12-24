@@ -3,7 +3,9 @@ import { tools } from ".";
 import { checkInWords } from "../check-in";
 import { help } from "../help";
 import { maybeWords } from "../maybe";
+import { notebookWords } from "../notebook";
 import { onramp } from "../onramp";
+import { patternWords } from "../patterns";
 import { pauseWords, waitingWords } from "../pause";
 import { reframeWords } from "../reframes";
 import { letterWords, safetyWords } from "../safety";
@@ -22,6 +24,8 @@ const titles: Record<string, string[]> = {
   "/check-in": [checkInWords.title, checkInWords.intro.title],
   "/safety": [safetyWords.title, safetyWords.intro.title, safetyWords.list.title],
   "/safety/letter": [letterWords.title],
+  "/patterns": [patternWords.title],
+  "/notebook/rule": [notebookWords.rule.title],
   "/share": [share.title],
   "/help": [help.title],
 };
@@ -36,6 +40,11 @@ test("every row on All tools has the name of the page it opens", () => {
   );
   for (const { route, title } of rows)
     for (const name of titles[route] ?? []) expect({ route, name }).toEqual({ route, name: title });
+});
+
+test("no drawing is on the page twice", () => {
+  const spots = rows.map((row) => row.spot);
+  expect(new Set(spots).size).toBe(spots.length);
 });
 
 test("the same goes for the rows outside All tools", () => {

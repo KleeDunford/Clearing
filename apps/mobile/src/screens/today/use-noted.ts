@@ -1,4 +1,4 @@
-import { noteShown } from "@clearing/core";
+import { applyChanges, noteShown, noteWorthKnowing } from "@clearing/core";
 import type { TodayPlan } from "@clearing/core";
 import { useIsFocused } from "expo-router";
 import { useEffect, useRef } from "react";
@@ -19,7 +19,12 @@ export function useNoted({ primary, more }: TodayPlan) {
   const shown = [primary, ...more].map((a) => `${a.kind} ${"route" in a ? a.route : ""}`).join();
   useEffect(() => {
     if (!inFront) return;
-    const changes = noteShown(store.getData(), latest.current, now());
+    const data = store.getData();
+    const changes = noteShown(data, latest.current, now());
+    // What tempts them most is held out on one day, and never again.
+    const pattern = latest.current.find((a) => a.kind === "pattern");
+    if (pattern)
+      changes.push(...noteWorthKnowing(applyChanges(data, changes), pattern.show, now()));
     if (changes.length) void commit(changes);
     if (latest.current.some((a) => a.kind === "backup")) void askToKeep();
   }, [inFront, shown]);

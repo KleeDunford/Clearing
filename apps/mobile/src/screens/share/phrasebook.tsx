@@ -14,7 +14,7 @@ const art: Record<MomentId, SpotName> = {
   voices: "cup",
   safety: "alarm",
   danger: "hall",
-  no: "hands",
+  no: "key",
   myNo: "scales",
   room: "bed",
   sorting: "drawer",

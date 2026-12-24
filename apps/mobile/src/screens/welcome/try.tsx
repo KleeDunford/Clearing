@@ -7,7 +7,6 @@ import { Chips, Group, RatingTen, T, useReveal } from "@/components";
 import { Enter } from "@/components/motion";
 import { now } from "@/services/clock";
 import { gap } from "@/theme";
-import { Drawing } from "./drawing";
 import { Jars } from "./jars";
 import type { Step } from "./step";
 
@@ -24,7 +23,7 @@ export const tryThing: Step = ({ draft, change, next, skip }) => {
   const words = onramp.tryThing;
   const mine = draft.firstTry ?? fresh();
   return {
-    above: <Drawing name="drawer" />,
+    // No drawing: the glass, and how to fill it, have to be in sight.
     title: words.title,
     help: words.body,
     children: (
@@ -106,17 +105,20 @@ function HowNow({
 }
 
 export const tryResult: Step = ({ draft, next }) => {
-  const { predicted, end } = draft.firstTry ?? {};
-  const result = firstTryResult(draft);
-  const words = onramp.tryResult[result ?? "same"];
+  const { predicted, end, decision } = draft.firstTry ?? {};
+  // Whoever wasn't sure yet hasn't decided, however it felt.
+  const how = decision === "maybe" ? "unsure" : (firstTryResult(draft) ?? "same");
+  const words = onramp.tryResult[how];
   return {
     title: words.title,
     children: (
       <>
         <Jars guess={predicted ?? 0} end={end ?? 0} />
-        <Enter index={5}>
-          <T>{words.text}</T>
-        </Enter>
+        {words.text ? (
+          <Enter index={5}>
+            <T center>{words.text}</T>
+          </Enter>
+        ) : null}
       </>
     ),
     next: { onPress: () => next() },

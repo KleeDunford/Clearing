@@ -13,7 +13,7 @@ import type { Thought } from "./thoughts";
 export const beliefArt: Record<Belief, SpotName> = {
   emotional: "quilt",
   memory: "photo",
-  control: "hands",
+  control: "key",
   responsibility: "thread",
   repair: "toolbox",
   deal: "priceTag",

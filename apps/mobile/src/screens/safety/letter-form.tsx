@@ -1,6 +1,6 @@
 import { letterWords } from "@clearing/content/safety";
 import { answerSafety, removeLetter, safetyOf, saveLetter } from "@clearing/core";
-import type { DateKey, Letter, LetterFrom } from "@clearing/core";
+import type { Letter, LetterFrom, LetterSaid } from "@clearing/core";
 import { useState } from "react";
 import {
   Button,
@@ -20,14 +20,49 @@ import { save } from "./step-card";
 const words = letterWords.ask;
 const FROM: LetterFrom[] = ["landlord", "city", "court", "unsure"];
 
-interface Draft {
-  from: LetterFrom | null;
-  /** Whether there is a day in it. */
-  has: "yes" | "no" | null;
-  day: DateKey | null;
+/** Two questions on one page: who it is from, and whether there is a day in it. */
+export function LetterQuestions({
+  value: { from, has, day },
+  onChange,
+}: {
+  value: LetterSaid;
+  onChange: (said: Partial<LetterSaid>) => void;
+}) {
+  const today = useToday();
+  return (
+    <Groups>
+      <Group label={words.from}>
+        <ChoiceList
+          label={words.from}
+          options={FROM.map((value) => ({ value, label: words.who[value] }))}
+          value={from}
+          onChange={(from) => onChange({ from })}
+        />
+      </Group>
+      <Group label={words.day} help={words.dayHelp}>
+        <ChoiceList
+          label={words.day}
+          options={[
+            { value: "yes", label: words.yes },
+            { value: "no", label: words.no },
+          ]}
+          value={has}
+          onChange={(has) => onChange({ has })}
+        />
+        {has === "yes" ? (
+          <DayPicker
+            label={words.pick}
+            value={day}
+            min={today}
+            onChange={(day) => onChange({ day })}
+          />
+        ) : null}
+      </Group>
+    </Groups>
+  );
 }
 
-/** Two questions on one page: who it is from, and whether there is a day in it. */
+/** Their letter, to put in or to change. */
 export function LetterForm({
   letter,
   addDay,
@@ -39,10 +74,9 @@ export function LetterForm({
   /** When this was opened to change a letter. A new one's own page takes the place of this. */
   onSaved?: () => void;
 }) {
-  const today = useToday();
   const leave = useLeave("/safety");
   const { housing } = safetyOf(useData()).answers;
-  const [{ from, has, day }, change, draft] = useDraft<Draft>(
+  const [said, change, draft] = useDraft<LetterSaid>(
     letter ? `letter:${letter.savedAt}` : "letter:new",
     {
       from: letter?.from ?? null,
@@ -51,6 +85,7 @@ export function LetterForm({
     },
   );
   const [removing, setRemoving] = useState(false);
+  const { from, has, day } = said;
   const needsDay = has === "yes" && !day;
   const keep = () => {
     if (!from) return;
@@ -73,35 +108,7 @@ export function LetterForm({
       }
     >
       <LeftHere draft={draft} />
-      <Groups>
-        <Group label={words.from}>
-          <ChoiceList
-            label={words.from}
-            options={FROM.map((value) => ({ value, label: words.who[value] }))}
-            value={from}
-            onChange={(from) => change((was) => ({ ...was, from }))}
-          />
-        </Group>
-        <Group label={words.day} help={words.dayHelp}>
-          <ChoiceList
-            label={words.day}
-            options={[
-              { value: "yes", label: words.yes },
-              { value: "no", label: words.no },
-            ]}
-            value={has}
-            onChange={(has) => change((was) => ({ ...was, has }))}
-          />
-          {has === "yes" ? (
-            <DayPicker
-              label={words.pick}
-              value={day}
-              min={today}
-              onChange={(day) => change((was) => ({ ...was, day }))}
-            />
-          ) : null}
-        </Group>
-      </Groups>
+      <LetterQuestions value={said} onChange={(more) => change((was) => ({ ...was, ...more }))} />
       {letter ? (
         <Button kind="quiet" label={letterWords.remove} onPress={() => setRemoving(true)} />
       ) : housing === "problem" || housing === "unsure" ? (

@@ -1,13 +1,14 @@
 import { pauseWords } from "@clearing/content/pause";
-import { placeName, resumeTitle } from "@clearing/content/sort";
+import { placeName, resumeTitle, sortWords } from "@clearing/content/sort";
 import { today as words } from "@clearing/content/today";
-import { draftOf } from "@clearing/core";
+import { draftOf, settingsOf } from "@clearing/core";
 import type { HelpNow, SortDraft } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
 import { Icon, Section, spoken, T, Tap } from "@/components";
 import { Spot } from "@/components/art";
 import { useData } from "@/data";
 import { space, useRoom, useTheme } from "@/theme";
+import { useRowArt } from "./fit";
 import { HELP_SPOTS } from "./words";
 
 /**
@@ -24,15 +25,19 @@ export function RightNow({
 }) {
   const data = useData();
   const { color } = useTheme();
-  // On a narrow phone each name still has one line.
   const narrow = useRoom().width < 375;
+  const size = useRowArt();
   if (!items.length) return null;
   const sort = draftOf<SortDraft>(data, "sort");
+  const spot = sort ? placeName(sort, data.rooms[sort.roomId ?? ""]?.name) : "";
+  const begun = sort ? resumeTitle(sort, spot) : undefined;
   const halfway: Partial<Record<HelpNow["kind"], string>> = {
     tempted: draftOf(data, "pause") ? pauseWords.resume.title : undefined,
-    sort: sort
-      ? resumeTitle(sort, placeName(sort, data.rooms[sort.roomId ?? ""]?.name))
-      : undefined,
+    // They have only said where. Its name can stay off this screen.
+    sort:
+      begun === sortWords.resumeEarly.picked && !settingsOf(data).discreet
+        ? `${begun}: ${spot}`
+        : begun,
   };
   return (
     <Section title={words.helpNow.title}>
@@ -50,7 +55,7 @@ export function RightNow({
                 accessibilityLabel={spoken(title, detail)}
                 style={[styles.row, narrow && styles.close]}
               >
-                <Spot name={HELP_SPOTS[kind]} size={narrow ? 36 : 40} />
+                <Spot name={HELP_SPOTS[kind]} size={size} />
                 <View style={styles.words}>
                   <T as="strong">{title}</T>
                   {detail ? (

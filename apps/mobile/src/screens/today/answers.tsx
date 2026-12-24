@@ -1,38 +1,52 @@
+import { patternWords } from "@clearing/content/patterns";
+import { roomWords } from "@clearing/content/rooms";
+import { letterWords } from "@clearing/content/safety";
 import { today as words } from "@clearing/content/today";
 import {
   addDays,
+  addOwnWords,
   answerOffer,
   answerSafety,
+  deleteOwnWords,
   journalDateFor,
+  makeId,
   maybeNotToday,
   notFixedYet,
   notHereYet,
   patchMain,
   putAway,
+  rateOnToday,
   resolveWaiting,
+  ROOM_USES,
+  ruleAbout,
   safetyNotQuite,
   safetyOf,
+  sayHowItWent,
   sayNeeded,
   sayWhereItIs,
   stillLeaving,
   undoMaybeNotToday,
   undoOffer,
   undoPutAway,
+  unrateOnToday,
   unsayWhereItIs,
   waitLonger,
 } from "@clearing/core";
-import type { Change, Data, EndedUp, Ms, TodayAction } from "@clearing/core";
+import type { Change, Data, EndedUp, Id, LetterWent, Ms, TodayAction } from "@clearing/core";
+import { randomUUID } from "expo-crypto";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import type { TextInstance } from "react-native";
-import { Button, Card, moveFocus, T } from "@/components";
+import { Button, Card, ChoiceList, moveFocus, T } from "@/components";
 import { useChanged } from "@/components/steady";
 import { commit, store, useData } from "@/data";
 import { LeavingAnswers } from "@/screens/sort/leaving-answers";
 import { useOpen } from "@/screens/tools/use-open";
 import { now } from "@/services/clock";
 import { space, useRoom } from "@/theme";
+import { AnotherDay } from "./another-day";
 import { offerWords, stepFor, wordsFor } from "./words";
 
 /** The white card, or the rows. What is said back stands where the question was. */
@@ -46,7 +60,7 @@ export interface Answer {
   undo: Rule;
   /** A page it opens, where the rest of it is said. */
   opens?: string;
-  /** It changed the roadmap, so there is a way to look at it. */
+  /** It changed the order of the habits, so there is a way to look at it. */
   roadmap?: boolean;
 }
 export type OnAnswer = (answer: Answer) => void;
@@ -132,10 +146,21 @@ function Said({
 /* ---------------------------------------------------------------- the questions */
 
 type Of<K extends TodayAction["kind"]> = Extract<TodayAction, { kind: K }>;
+const ASKED = [
+  ...["goingOut", "letGo", "waiting", "maybe", "endedUp", "safety", "letterWent"],
+  ...["pattern", "offer"],
+];
 export type Asked =
-  Of<"letGo"> | Of<"waiting"> | Of<"maybe"> | Of<"endedUp"> | Of<"safety"> | Of<"offer">;
-export const isAsked = (action: TodayAction): action is Asked =>
-  ["letGo", "waiting", "maybe", "endedUp", "safety", "offer"].includes(action.kind);
+  | Of<"goingOut">
+  | Of<"letGo">
+  | Of<"waiting">
+  | Of<"maybe">
+  | Of<"endedUp">
+  | Of<"safety">
+  | Of<"letterWent">
+  | Of<"pattern">
+  | Of<"offer">;
+export const isAsked = (action: TodayAction): action is Asked => ASKED.includes(action.kind);
 
 /** The answers, and under them the quieter ones: another day, or not to say. */
 interface Choices {
@@ -146,8 +171,40 @@ interface Choices {
 function answersTo(action: Asked, data: Data): Choices {
   switch (action.kind) {
     // Which day it left, and moving it to another, are asked in place: see <LeavingAnswers>.
+    case "goingOut":
     case "letGo":
       return { answers: [], quiet: [] };
+    case "letterWent": {
+      const { said, skip } = words.letterWent;
+      const { letters, answers: list, fixedAt } = safetyOf(data);
+      const answer = (label: string, back: string, how: LetterWent | null): Answer => ({
+        label,
+        said: back,
+        rule: (d, at) => sayHowItWent(d, how, at),
+        undo: (d, at) => [patchMain(d, "safety", { letters, answers: list, fixedAt }, at)],
+      });
+      return {
+        answers: letterWords.went
+          .options(action.from)
+          .map(({ value, label }) => answer(label, said[value], value)),
+        quiet: [answer(skip, said.skipped, null)],
+      };
+    }
+    case "pattern": {
+      const { save, said, see } = words.pattern;
+      const text = patternWords.worth.rule(action.show);
+      const id: Id = makeId(now(), randomUUID());
+      const [first] = action.show;
+      const about = (first && ruleAbout(first)) ?? undefined;
+      const keep: Answer = {
+        label: save,
+        said,
+        rule: (d, at) => addOwnWords(d, { id, kind: "rule", text, about }, at),
+        undo: (d) => deleteOwnWords(d, id),
+      };
+      const all = { label: see, said: "", rule: () => [], undo: () => [], opens: action.route };
+      return text ? { answers: [keep], quiet: [all] } : { answers: [all], quiet: [] };
+    }
     case "waiting": {
       const { id, mayBeGone, online } = action;
       const { waitUntil, waitFrom = null } = data.pauses[id] ?? {};
@@ -261,12 +318,7 @@ function answersTo(action: Asked, data: Data): Choices {
     case "offer": {
       const { offer } = action;
       const { yes, no, done } = offerWords(offer);
-      const page =
-        offer.kind === "reminder"
-          ? "/settings/reminders"
-          : offer.kind === "room"
-            ? `/room/${offer.id}?rate=today`
-            : undefined;
+      const page = offer.kind === "reminder" ? "/settings/reminders" : undefined;
       const changesRoadmap =
         offer.kind === "suggestion" ||
         offer.kind === "again" ||
@@ -279,12 +331,18 @@ function answersTo(action: Asked, data: Data): Choices {
         opens: is ? page : undefined,
         roadmap: is && changesRoadmap,
       });
-      return { answers: [answer(true), answer(false)], quiet: [] };
+      // How a room is working is said with one of five answers: see <Levels>.
+      return offer.kind === "room"
+        ? { answers: [], quiet: [answer(false)] }
+        : { answers: [answer(true), answer(false)], quiet: [] };
     }
   }
 }
 
-/** The X beside what the app offers by itself. A promise has none: it is answered. */
+/**
+ * What puts away something the app offers by itself: the X, or "Not today" inside a safety step. A
+ * promise has none, and neither has a question with a "no" among its answers: they are answered.
+ */
 export function awayFor(action: TodayAction, data: Data): Answer | null {
   const title = wordsFor(action, data).title;
   const { said } = words.putAway;
@@ -296,9 +354,7 @@ export function awayFor(action: TodayAction, data: Data): Answer | null {
   });
   switch (action.kind) {
     case "questions":
-    case "endedUp":
     case "checkIn":
-    case "offer":
       return answer(said.questions);
     case "safety":
     case "backup":
@@ -309,7 +365,6 @@ export function awayFor(action: TodayAction, data: Data): Answer | null {
     case "lookBack":
     case "yesterday":
     case "roomStep":
-    case "pattern":
       return answer(said.week);
     default:
       return null;
@@ -340,10 +395,19 @@ export function Answers({
   const narrow = useRoom().width < 300;
   const data = useData();
   const { answers, quiet } = answersTo(action, data);
+  if (action.kind === "goingOut") return <LeavingAnswers it={action.it} onAnswer={onAnswer} />;
   if (action.kind === "letGo") {
     const it = stillLeaving(data).find((l) => l.from === action.from && l.id === action.id);
-    return it ? <LeavingAnswers it={it} onAnswer={onAnswer} /> : null;
+    // By the name in the question, which can be hidden.
+    const named = it && { ...it, what: action.what ?? "", name: action.item ?? "" };
+    return named ? <LeavingAnswers it={named} onAnswer={onAnswer} /> : null;
   }
+  // On the card the X says "not today". In a row it is one of the answers.
+  const away = action.kind === "safety" && !lead ? awayFor(action, data) : null;
+  const row: { label: string; onPress: () => void }[] = [
+    ...(away ? [{ label: words.safety.notToday, onPress: () => onAnswer(away) }] : []),
+    ...quiet.map((answer) => ({ label: answer.label, onPress: () => onAnswer(answer) })),
+  ];
   if (action.kind === "safety") {
     const page = (
       <Button
@@ -353,25 +417,31 @@ export function Answers({
       />
     );
     // Nobody can say they did what they haven't read. Its own page has it, and the same buttons.
-    if (!whole || !answers.length) return page;
+    if (!whole || !answers.length)
+      return (
+        <View>
+          {page}
+          <Quiet row={row} />
+        </View>
+      );
     // The page of a letter helps with the step: the words to say, the note, the number.
     if (action.item === "housing")
       return (
-        <View style={styles.answers}>
+        <View>
           {page}
-          <Button kind="quiet" label={answers[0]!.label} onPress={() => onAnswer(answers[0]!)} />
+          <Quiet
+            row={[{ label: answers[0]!.label, onPress: () => onAnswer(answers[0]!) }, ...row]}
+          />
         </View>
       );
+    row.push({ label: words.safety.how, onPress: () => onOpen(action.route) });
   }
   const pair = answers.length === 2 && !narrow;
-  const row = [
-    ...quiet.map((answer) => ({ label: answer.label, onPress: () => onAnswer(answer) })),
-    ...(action.kind === "safety"
-      ? [{ label: words.safety.how, onPress: () => onOpen(action.route) }]
-      : []),
-  ];
   return (
     <View>
+      {action.kind === "offer" && action.offer.kind === "room" ? (
+        <Levels roomId={action.offer.id} name={action.offer.name} onAnswer={onAnswer} />
+      ) : null}
       <View style={[styles.answers, pair && styles.pair]}>
         {answers.map((answer) => (
           <Button
@@ -383,14 +453,52 @@ export function Answers({
           />
         ))}
       </View>
-      {row.length ? (
-        <View style={styles.quiet}>
-          {row.map((button) => (
-            <Button key={button.label} kind="quiet" {...button} style={styles.link} />
-          ))}
-        </View>
-      ) : null}
+      <Quiet row={row}>
+        {action.kind === "waiting" || action.kind === "maybe" ? (
+          <AnotherDay action={action} onAnswer={onAnswer} style={styles.link} />
+        ) : null}
+      </Quiet>
     </View>
+  );
+}
+
+/** What is as good as an answer, in plain words under them. `children` is one more of the kind. */
+function Quiet({
+  row,
+  children,
+}: {
+  row: { label: string; onPress: () => void }[];
+  children?: ReactNode;
+}) {
+  if (!row.length && !children) return null;
+  return (
+    <View style={styles.quiet}>
+      {row.map((button) => (
+        <Button key={button.label} kind="quiet" {...button} style={styles.link} />
+      ))}
+      {children}
+    </View>
+  );
+}
+
+/** How a room is working now, in one tap. */
+function Levels({ roomId, name, onAnswer }: { roomId: Id; name: string; onAnswer: OnAnswer }) {
+  const before = useData();
+  const { levels, ask } = roomWords.rate;
+  return (
+    <ChoiceList
+      label={ask(name)}
+      options={ROOM_USES.map((value) => ({ value, label: levels[value] }))}
+      value={null}
+      onChange={(use) =>
+        onAnswer({
+          label: levels[use],
+          said: words.room.said,
+          rule: (d, at) => rateOnToday(d, roomId, use, at),
+          undo: (d, at) => unrateOnToday(d, roomId, before, at),
+        })
+      }
+    />
   );
 }
 
