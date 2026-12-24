@@ -20,8 +20,11 @@ export const helpScreen = {
     talk: "Day or night, and a message to send",
     cleared: "Who to talk to, words to send, and legal help",
     home: "Fire, falls, smoke alarms and poison",
-    housing: "Eviction, rent, or a letter from the city",
-    person: "Therapists, support groups and more",
+    housing: "Eviction or rent",
+    person: "To carry, drive or fix, or to talk to",
+    therapist: "Trained to help with letting go",
+    money: "A credit counselor to go through it with you",
+    shopping: "Groups, and who to ask",
     family: "What helps, and help for you",
     animals: "More than you can look after",
   },
@@ -30,6 +33,7 @@ export const helpScreen = {
     cantWait: "Who to call, and what happens then",
     far: "The number to have before you need it",
     talk: "A helpline for families, and 988",
+    person: "Services near them",
     animals: "More than they can look after",
   },
   /** On the card about danger, for someone who may not be in the same town. */
@@ -52,11 +56,26 @@ export const helpScreen = {
   },
   /** Beside a line that has hours. */
   closed: (when: string) => `Closed now. Opens ${when}.`,
-  /** "Monday at 10 am". `local`: the hours beside it are in New York time, and this isn't. */
+  /** "Monday at 10 am". After midnight "today" and "tomorrow" are two days at once, so it says neither. */
   opens: (day: string, hour: string, local: boolean) =>
     `${day} at ${hour}${local ? ", your time" : ""}`,
-  today: "today",
-  tomorrow: "tomorrow",
+  /** Somebody whose name they wrote down in a lesson, first under "Someone you know". */
+  someone: {
+    title: "Someone you know",
+    /** A supporter's own person, on "Someone for you to talk to". */
+    call: {
+      today: "Today could be a good day to call.",
+      tonight: "Tonight could be a good night to call.",
+      tomorrow: "Tomorrow could be a good day to call.",
+    },
+    /** The one who could help, from the lesson about support. */
+    wrote: "You wrote this down in a lesson.",
+    message: {
+      title: "“Rough night. Could you call me tomorrow?”",
+      detail: "Ready to send",
+      route: "/share?say=badNight",
+    },
+  },
   copy: "Copy",
   copyThis: (what: string) => `Copy ${what}`,
   copied: "Copied",

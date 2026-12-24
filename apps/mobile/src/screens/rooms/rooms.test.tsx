@@ -9,11 +9,15 @@ import {
   editRoom,
   emptyData,
   gladeOf,
+  journalDateFor,
   latestRating,
   patchMain,
+  put,
   rateRoom,
+  removeStep,
   safetyStepsLeft,
 } from "@clearing/core";
+import type { SortSession } from "@clearing/core";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react-native";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
@@ -92,19 +96,61 @@ it("offers only ideas that aren't on the list, and a second tap takes one back",
   expect(texts()).toEqual([first!.text]);
 });
 
-it("keeps words that were in the box when the panel closed, and puts back what was taken off", async () => {
+it("keeps a half-typed step in the box until Done, and puts back what was taken off", async () => {
   await commit(addRoom(emptyData(), ROOM, now()));
   await render(<RoomScreen id="k" />);
+  const texts = () => store.getData().rooms.k!.steps.map((s) => s.text);
   await press(words.addStep.open);
   await fireEvent.changeText(screen.getByLabelText(words.addStep.label), "Fix the blue lamp");
   await press("Close");
-  const texts = () => store.getData().rooms.k!.steps.map((s) => s.text);
+  expect(texts()).toEqual([]);
+
+  await press(words.addStep.open);
+  expect(screen.getByLabelText(words.addStep.label).props.value).toBe("Fix the blue lamp");
+  await press(words.addStep.close);
   expect(texts()).toEqual(["Fix the blue lamp"]);
 
-  await press(new RegExp(words.takeOff));
-  expect(texts()).toEqual([]);
+  await act(() =>
+    commit(removeStep(store.getData(), "k", store.getData().rooms.k!.steps[0]!.id, now())),
+  );
   await press(new RegExp(words.putBack));
   expect(texts()).toEqual(["Fix the blue lamp"]);
+});
+
+it("asks a new room what it's for before anything else", async () => {
+  await commit(addRoom(emptyData(), { ...ROOM, purpose: "" }, now()));
+  const page = await render(<RoomScreen id="k" />);
+  expect(screen.queryByText(words.noSteps)).toBeNull();
+  await press(words.noPurpose);
+  expect(mockRouter.push).toHaveBeenLastCalledWith("/room/k?edit=purpose");
+  await page.unmount();
+
+  mockParams = { edit: "purpose" };
+  await render(<RoomScreen id="k" />);
+  await press("Cook dinner at the stove", "radio");
+  await press(words.savePurpose);
+  expect(store.getData().rooms.k!.purpose).toBe("Cook dinner at the stove");
+  expect(mockRouter.back).toHaveBeenCalledTimes(1);
+});
+
+it("lets go of a spot they started here, and takes that back", async () => {
+  const at = now();
+  const sort = {
+    ...{ id: "s", createdAt: at, updatedAt: at, journalDate: journalDateFor(at) },
+    ...{ area: "The counter", roomId: "k", category: "other", trail: [] },
+    ...{ plannedMinutes: 10, actualSeconds: 600, unfinished: true, hardest: "", easier: "" },
+  } as unknown as SortSession;
+  await commit([...addRoom(emptyData(), ROOM, at), put("sorts", sort)]);
+  await render(<RoomScreen id="k" />);
+  const { sorting } = words;
+  await press(/^The counter/);
+  await press(sorting.finished);
+  screen.getByText(sorting.said.finished("The counter"));
+  expect(store.getData().sorts.s!.unfinished).toBe(false);
+  await press(new RegExp(sorting.undo));
+  await press(/^The counter/);
+  await press(sorting.goOn);
+  expect(mockRouter.push).toHaveBeenLastCalledWith("/sort?again=s");
 });
 
 it("ticks the next step off here and on the safety list, and takes a slip back", async () => {
@@ -198,7 +244,7 @@ it("says a better room opened a path, says a harder one kindly, and keeps the pa
   await press("Back");
   await press(roomWords.rate.levels[1], "radio");
   await press("Save");
-  expect(screen.getByText(roomWords.rate.saved.harder.body)).toBeTruthy();
+  expect(screen.getByText(roomWords.rate.saved.harder.body!)).toBeTruthy();
   await fireEvent.changeText(screen.getByLabelText(roomWords.rate.note), "Boxes came");
   await press("Done");
 

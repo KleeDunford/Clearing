@@ -12,7 +12,7 @@ import {
 import type { Room, RoomChange, RoomUse } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Button, ChoiceList, Field, Flow, Line, Lines, More, T } from "@/components";
+import { Button, ChoiceList, Field, Flow, Line, Lines, More, say, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Settle } from "@/components/motion";
 import { commit, store, useData, useKept, useToday } from "@/data";
@@ -29,7 +29,10 @@ interface Saved {
   reward: string;
 }
 
-/** One question, then what it means. A worse day gets the same drawing and the same light. */
+/**
+ * One question. A room that got better or harder gets a page that says so, and a place to write what
+ * made the difference. Otherwise there is nothing more to say than "Saved".
+ */
 export function RateRoom({ room, fromRoom }: { room: Room; fromRoom: boolean }) {
   const router = useRouter();
   const leave = useLeave(`/room/${room.id}`);
@@ -49,11 +52,12 @@ export function RateRoom({ room, fromRoom }: { room: Room; fromRoom: boolean }) 
     const changes = rateRoom(data, room.id, use, note, now());
     const after = applyChanges(data, changes);
     void commit(changes);
-    setSaved({
-      use,
-      change: roomChange(after, room.id) ?? "first",
-      reward: rewardLine(rewardSummary(data, after)),
-    });
+    const change = roomChange(after, room.id) ?? "first";
+    const reward = rewardLine(rewardSummary(data, after));
+    if (reward || change === "better" || change === "harder")
+      return setSaved({ use, change, reward });
+    say(Object.values(words.saved[change]).join(". "));
+    leave();
   };
   const keepNote = useKept(note, (words) => {
     if (saved) void commit(rateRoom(store.getData(), room.id, saved.use, words, now()));
@@ -68,6 +72,7 @@ export function RateRoom({ room, fromRoom }: { room: Room; fromRoom: boolean }) 
       <Flow
         step="rate"
         progress={{ at: 1, of: 2 }}
+        bar={false}
         title={words.question}
         help={words.about(room.name, room.purpose)}
         onClose={leave}
@@ -88,6 +93,7 @@ export function RateRoom({ room, fromRoom }: { room: Room; fromRoom: boolean }) 
     <Flow
       step="saved"
       progress={{ at: 2, of: 2 }}
+      bar={false}
       title={title}
       help={body}
       onBack={then(() => setSaved(null))}
@@ -111,7 +117,7 @@ export function RateRoom({ room, fromRoom }: { room: Room; fromRoom: boolean }) 
           <T>{saved.reward}</T>
           <Button
             kind="secondary"
-            label={words.clearing}
+            label={words.woods}
             onPress={then(() => router.dismissTo("/glade"))}
           />
         </>

@@ -1,5 +1,5 @@
 /** Every line the daily features can say, said once. */
-import { HABITS, lineFor, URGENT } from "@clearing/core";
+import { HABITS, lineFor, SAFETY_ITEMS } from "@clearing/core";
 import type { TodayAction } from "@clearing/core";
 import { history, onItsLine } from "../history";
 import { onramp } from "../onramp";
@@ -34,7 +34,14 @@ const actions: TodayAction[] = [
     minutes: 0,
     running: false,
   },
-  ...URGENT.map((item): TodayAction => ({ kind: "safety", route: "", item })),
+  ...SAFETY_ITEMS.flatMap((item) =>
+    (["problem", "unsure"] as const).map((state): TodayAction => ({
+      kind: "safety",
+      route: "",
+      item,
+      state,
+    })),
+  ),
   { kind: "endedUp", route: null, pauseId: "p", item: "table saw" },
   { kind: "endedUp", route: null, pauseId: "p", item: null },
   { kind: "roomStep", route: "", roomId: "r", room: "Den", step: "Clear one chair" },

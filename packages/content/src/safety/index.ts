@@ -5,18 +5,28 @@
  * The fixes are written for an older person who may be alone: feet on clear floor, one thing at a
  * time, nothing heavy, nothing above the shoulder.
  */
-import type { SafetyAnswer, SafetyItem, SafetyState } from "@clearing/core";
+import { formatDate } from "@clearing/core";
+import type { DateKey, SafetyAnswer, SafetyItem, SafetyState } from "@clearing/core";
+
+export { letterWords } from "./letter";
 
 interface Item {
-  /** Short name, for a list. */
+  /** Short name, for a list and over its page. */
   name: string;
-  /** Asked so that "yes" means safe. */
+  /** The same thing inside a sentence: "To fix: the path to the door". */
+  thing: string;
+  /** What is true once it is right, for somebody else to read. */
+  right: string;
+  /** One question about one thing, for a plain yes or no. */
   question: string;
+  /** What a yes says. Nearly always that it's right, and for some that it isn't. */
+  yes?: "ok" | "problem";
   help?: string;
   why: string;
   /**
    * First things to do, in order. Each is shown by itself, so each reads right by itself, and its
-   * first sentence is the thing to do. Each can be finished: "This is done".
+   * first sentence is the thing to do. Each can be finished: "This is done". None for a letter: what
+   * there is to do about it depends on who it is from, and is in ./letter.
    */
   fixes: string[];
   /** Under the step, in place of `careful.first`. Null for an alarm or a letter: nothing to move. */
@@ -34,8 +44,10 @@ interface Item {
 const items: Record<SafetyItem, Item> = {
   exits: {
     name: "Ways out",
+    thing: "the way out",
+    right: "Two ways out open all the way.",
     question: "Are there two ways out of your home that open all the way?",
-    help: "A window counts, if you could get out of it safely. “I’m not sure” is a good answer if you live upstairs or have one door.",
+    help: "A window counts, if you could get out of it safely.",
     why: "In a fire there can be very little time. A clear way out helps you leave, and helps firefighters reach you.",
     fixes: [
       "Open your front door. Move what stops it from opening all the way.",
@@ -43,16 +55,18 @@ const items: Record<SafetyItem, Item> = {
       "Pick a second way out, a door or a window. Check that it opens all the way, and clear the floor in front of it.",
     ],
     keep: ["Let nothing stand in front of either way out, even for a minute."],
-    call: "Your fire department has a non-emergency number. Ask if someone can look at your ways out with you. In a fire, get out first, then call 911, and don’t go back in.",
+    call: "Your fire department has a non-emergency number. Ask if someone can look at your ways out with you, most of all if you live upstairs or have one door. In a fire, get out first, then call 911, and don’t go back in.",
   },
   paths: {
     name: "Paths",
+    thing: "the path to the door",
+    right: "The paths to the bathroom and the front door are clear.",
     question:
       "Can you walk from your bed to the bathroom and the front door without stepping over things?",
     why: "Things on the floor are easy to trip on, most of all in the dark.",
     fixes: [
-      "Clear the path from your bed to the bathroom. Move things to one side, or into another room. Boxes can stay closed.",
-      "Clear the path from your bed to the front door. Moving things to one side is enough.",
+      "Clear the path from your bed to the bathroom. Move what’s yours to one side, and ask first about the rest. Boxes can stay closed.",
+      "Clear the path from your bed to the front door. Move what’s yours to one side, and ask first about the rest.",
       "Make both paths wide enough to walk straight, without turning sideways.",
       "Pick up rugs that slide, and tuck cords along the wall.",
       "Put a night light between your bed and the bathroom.",
@@ -61,8 +75,11 @@ const items: Record<SafetyItem, Item> = {
   },
   heaters: {
     name: "Heaters",
-    question: "Is there 3 feet of clear space around everything that gives off heat?",
-    help: "Space heaters, radiators, fireplaces, wood stoves, the furnace and the water heater. 3 feet is about one big step. Medical oxygen needs 5 feet.",
+    thing: "the heaters",
+    right: "Nothing that could burn is near a heater.",
+    question: "Is there anything within 3 feet of a heater that could burn?",
+    yes: "problem",
+    help: "3 feet is about one big step. Space heaters, radiators, fireplaces, wood stoves, the furnace and the water heater all count. Medical oxygen needs 5 feet.",
     why: "Paper, cloth and boxes can catch fire when they are too close to heat.",
     fixes: [
       "Turn off any space heater, or let the fire go out. Let it cool before you move anything near it.",
@@ -80,8 +97,12 @@ const items: Record<SafetyItem, Item> = {
   },
   stove: {
     name: "Stove",
-    question: "Does your stove work, with nothing on it or near it that could burn?",
-    why: "Things on or near a stove can catch fire. A stove that works means a hot meal at home.",
+    thing: "the stove",
+    right: "The stove is clear.",
+    question: "Is there anything on or near the stove that could burn?",
+    yes: "problem",
+    help: "Such as paper, bags, towels or curtains.",
+    why: "Things on or near a stove can catch fire. A clear stove means a hot meal at home.",
     fixes: [
       "With the burners off and cool, take everything off the stovetop.",
       "With the oven off and cool, take everything out of it.",
@@ -93,6 +114,8 @@ const items: Record<SafetyItem, Item> = {
   },
   alarms: {
     name: "Smoke alarms",
+    thing: "the smoke alarms",
+    right: "The smoke alarms work.",
     question: "Is there a working smoke alarm on every floor and near where you sleep?",
     help: "Working means it beeps when you press the test button.",
     why: "An alarm can wake you while there is still time to get out.",
@@ -108,8 +131,11 @@ const items: Record<SafetyItem, Item> = {
   },
   outlets: {
     name: "Outlets and cords",
-    question: "Are your outlets and cords in good shape, with nothing piled on them?",
-    help: "Good shape means not warm, not cracked, not sparking, and not under a rug.",
+    thing: "the outlets and cords",
+    right: "The outlets and cords are in good shape.",
+    question: "Is any outlet or cord warm, cracked, sparking or covered?",
+    yes: "problem",
+    help: "Covered means under a rug or a pile.",
     why: "A cord that is worn, pinched or overloaded can start a fire.",
     fixes: [
       "Take paper, clothes and rugs off cords and outlets.",
@@ -121,7 +147,9 @@ const items: Record<SafetyItem, Item> = {
   },
   stairs: {
     name: "Stairs",
-    question: "Are your stairs clear, with a rail you can hold and a light that works?",
+    thing: "the stairs",
+    right: "The stairs are clear.",
+    question: "Can you go up and down your stairs without stepping over things?",
     why: "A clear step, a rail and a light help you keep your footing. Stairs may also be your way out.",
     fixes: [
       "Clear the lower half of the stairs, one step at a time. Sit down to do it if that feels steadier.",
@@ -137,7 +165,10 @@ const items: Record<SafetyItem, Item> = {
   },
   water: {
     name: "Water and leaks",
-    question: "Is your water running, with no leaks or damp patches?",
+    thing: "the water",
+    right: "The water runs, and nothing leaks.",
+    question: "Do you have a leak, a damp patch, or no running water?",
+    yes: "problem",
     why: "Damp things can grow mold within a day or two. Water near electricity is dangerous.",
     fixes: [
       "Put a bucket under a drip, and move paper and cloth away from the wet.",
@@ -149,6 +180,8 @@ const items: Record<SafetyItem, Item> = {
   },
   bathroom: {
     name: "Bathroom",
+    thing: "the bathroom",
+    right: "The toilet, the sink, and the tub or shower can be used.",
     question: "Can you use your toilet, your sink, and your tub or shower?",
     why: "Being able to wash and use the toilet at home keeps you well.",
     fixes: [
@@ -161,7 +194,9 @@ const items: Record<SafetyItem, Item> = {
   },
   bed: {
     name: "Bed",
-    question: "Can you lie flat in your bed, and get in and out of it easily?",
+    thing: "the bed",
+    right: "The bed is clear to sleep in.",
+    question: "Can you lie flat in your own bed?",
     why: "A good night’s sleep makes every other step easier.",
     fixes: [
       "Clear the side of the bed you get out of, down to the floor.",
@@ -172,16 +207,14 @@ const items: Record<SafetyItem, Item> = {
     call: "If the bed is broken, or you can’t get to it, ask someone to help you clear the way.",
   },
   housing: {
-    name: "Your place to live",
-    question: "Is your housing secure, with no warnings from a landlord, the city or an inspector?",
-    why: "A letter with a date on it is easier to deal with early, and there is often help.",
-    fixes: [
-      "Find the newest letter about your home. Write its date on your calendar.",
-      "If the letter is from a court, call the court clerk. Ask how long you have to answer, and if there is a court date.",
-      "If the letter is from your landlord or the city, answer it. A short note that says you want to work this out is enough.",
-      "Ask for more time, in writing, so you have a record. In the US, fair housing law may give you the right to ask if a health condition makes this hard. That can be true even after an eviction has started.",
-      "Start with one thing the letter names. Often it is a door, a path or the stove.",
-    ],
+    name: "A letter about your home",
+    thing: "the letter about your home",
+    right: "The letter about the home is answered.",
+    question: "Do you have a letter or a warning about your home?",
+    yes: "problem",
+    help: "From a landlord, a city or county, or a court.",
+    why: "A letter with a day in it is easier to deal with early, and there is often help.",
+    fixes: [],
     careful: null,
     call: "Call a legal aid office as soon as you can. You may qualify for free help. A HUD housing counselor can help too, at 800-569-4287.",
     phone: { label: "Call a housing counselor", number: "800-569-4287" },
@@ -190,41 +223,62 @@ const items: Record<SafetyItem, Item> = {
 
 /** The page has one name, before the first answer and after it. */
 const TITLE = "Your safety list";
+/** "the stove", "the stove and one more", "the stove and 2 more": names in the middle of a line. */
+const andMore = (first: string, more: number) =>
+  !more ? first : `${first} and ${more === 1 ? "one" : more} more`;
+
+/**
+ * The answers to one question, in the order they stand there. What is stored says whether the thing
+ * is right, so for a question about trouble a yes is stored as a problem.
+ */
+export function safetyAnswers(item: SafetyItem): { value: SafetyAnswer; label: string }[] {
+  const { yes = "ok", none } = items[item];
+  return [
+    { value: yes, label: "Yes" },
+    { value: yes === "ok" ? "problem" : "ok", label: "No" },
+    { value: "unsure", label: "I’m not sure" },
+    ...(none ? [{ value: "na" as const, label: none }] : []),
+  ];
+}
+/** The words they picked, for the row that shows an answer they gave. */
+export const safetyAnswerSaid = (item: SafetyItem, answer: SafetyAnswer): string =>
+  safetyAnswers(item).find((a) => a.value === answer)?.label ?? "";
+
+const LONG = { month: "long", day: "numeric", year: "numeric" } as const;
+/** How many there are in the list, in words. A letter is not a place at home. */
+const PLACES = "There are ten places to look at. It takes a few minutes.";
 
 export const safetyWords = {
   title: TITLE,
   /** Under the title, where rooms are listed. */
   row: {
-    start: "Doors, paths and alarms",
-    fix: (first: string, more: number) =>
-      more ? `To fix: ${first} and ${more} more` : `To fix: ${first}`,
-    unsure: (things: number) =>
-      things === 1 ? "One thing worth a look" : `${things} things worth a look`,
-    /** Some questions haven't been asked. They don't have to be, so this doesn't count them. */
-    soFar: "Nothing to fix so far",
+    start: PLACES,
+    fix: (item: SafetyItem, more: number) => `To fix: ${andMore(items[item].thing, more)}`,
+    /** The only thing open is a letter. */
+    letter: items.housing.name,
+    unsure: (item: SafetyItem, more: number) => `Worth a look: ${andMore(items[item].thing, more)}`,
+    /** Some questions haven't been asked. */
+    unasked: (item: SafetyItem, more: number) =>
+      `Not looked at yet: ${andMore(items[item].thing, more)}`,
     fine: "Nothing to fix right now",
   },
   intro: {
     title: TITLE,
-    body: "Eleven short questions. If something needs fixing, you’ll get first steps and who to call. The phone numbers are for the US.",
-    privacy: "Your answers stay on this device unless you back them up.",
+    body: `${PLACES} Where something needs fixing, you’ll get one small step at a time, and who to call.`,
+    privacy:
+      "Your answers stay on this device unless you back them up. The phone numbers are for the US.",
     skip: "Skip any question, or stop whenever you like.",
     button: "Start",
   },
   items,
-  /** "na" is offered only where an item has a `none` label, and that label is the answer. */
-  answers: {
-    ok: "Yes",
-    problem: "Not right now",
-    unsure: "I’m not sure",
-  } satisfies Record<Exclude<SafetyAnswer, "na">, string>,
   whyTitle: "Why it matters",
   callTitle: "When to call someone",
   /** On the button, while there is no answer. */
   needs: "Pick the one that fits, or skip it.",
+  needsOne: "Pick the one that fits.",
   finish: "See my list",
-  /** After one question asked on its own. */
-  done: "Done",
+  /** Under one question asked on its own. */
+  save: "Save",
 
   careful: {
     /** The one line under a step. */
@@ -233,6 +287,7 @@ export const safetyWords = {
     title: "Before you move anything",
     stop: "If you feel faint or your chest hurts, stop and call 911, or your local emergency number.",
     items: [
+      "Ask first about anything that isn’t yours.",
       "Take things from the top of a pile.",
       "Leave anything heavy, or higher than your shoulder, for when someone is with you.",
       "Keep a phone in your pocket.",
@@ -296,38 +351,54 @@ export const safetyWords = {
       na: "Not in my home",
     } satisfies Partial<Record<SafetyState, string>>,
     /** `open`: not sure, or not asked yet. */
-    summary(problems: number, open: number): string {
-      if (problems === 1) return "One thing to fix.";
-      if (problems > 1) return "The first one is enough for now.";
-      return open ? "Nothing to fix so far." : "Nothing needs fixing right now.";
+    summary({ problems, unsure, unasked }: Record<"problems" | "unsure" | "unasked", number>) {
+      if (problems + unsure > 1) return "The first one is enough for now.";
+      if (problems) return "One thing to do.";
+      if (unsure) return "One thing is worth a look.";
+      return unasked ? "What you’ve looked at so far is fine." : "Nothing needs fixing right now.";
     },
-    /** The button on the first problem, before its first step is done and after. */
+    /** The button on the first thing that is open, before its first step is done and after. */
     start: "Start",
-    goOn: "Go on",
-    /** Over the other problems. */
+    goOn: "Continue",
+    look: "Take a look",
+    /** Over the others that aren't right. */
     then: "Then, when you’re ready",
-    carryOn: "Go on with the questions",
+    /** Under "Not asked yet": "The stairs, the heaters and the bed." */
+    names(which: readonly SafetyItem[]): string {
+      const things = which.map((item) => items[item].thing);
+      const last = things.pop() ?? "";
+      const all = things.length ? `${things.join(", ")} and ${last}` : last;
+      return `${all.charAt(0).toUpperCase()}${all.slice(1)}.`;
+    },
+    carryOn: "Continue",
     /** Folded away: what was never a problem. */
     fine: "Fine, or not in my home",
     again: "Go through the questions again",
+  },
+
+  /** What a step says when it is done, on Today and on its own page. */
+  did: {
+    label: "This is done",
+    good: "Good.",
+    /** Over the next step, which has taken its place. */
+    next: "Good. This is next.",
+    /** Instead of a step, after the last one: one question, for any of them. */
+    last: "Good. Is it all right now?",
+    /** The same, when they come back to it later. */
+    ask: "You’ve done every step. Is it all right now?",
+    yes: "Yes",
+    notQuite: "Not quite",
+    /** After "Not quite". The steps start again behind the rest of the list. */
+    stays: "It stays on your list. Some of this is easier with someone beside you.",
   },
 
   /** One thing on the list, on a page of its own. */
   item: {
     /** Over the step they are on. */
     step: (at: number, of: number) => `Step ${at} of ${of}`,
-    didIt: "This is done",
     notToday: "Not today",
-    /** Over the item's own question, after the last step. */
-    stepsDone: "Every step is done",
-    /** Read aloud when the next step takes its place. */
-    next: (at: number, of: number) => `Done. Step ${at} of ${of}.`,
     /** After a tap by accident. */
     undoStep: (at: number) => `Undo step ${at}`,
-    /** After the last step, under the item's own question. "Yes" is `answers.ok`. */
-    notQuite: "Not quite",
-    /** After that, over all the steps. The one they pick is the step they are on again. */
-    which: "Which step needs more time?",
     fixedNote: "Your home is safer than it was.",
     undo: "Not fixed yet",
     back: "Back to my list",
@@ -338,10 +409,34 @@ export const safetyWords = {
     answer: "Your answer",
   },
 
+  /** The list as a page for somebody else: a landlord, an inspector, a son. */
+  send: {
+    title: "Send or print this list",
+    /** On a phone, where the app can't print. */
+    titleSend: "Send this list",
+    lede: "This is all of it. Nothing else about you is on it.",
+    /** What is on the paper. `today` is the day it is sent. */
+    heading: (today: DateKey) => `Safety at home, ${formatDate(today, LONG)}`,
+    right: "Right now",
+    since: (right: string, on: DateKey) =>
+      `${right.replace(/\.$/, "")} (since ${formatDate(on, { month: "long", day: "numeric" })}).`,
+    working: "Being worked on",
+    /** What isn't on it, under the paper. */
+    unasked: "What you haven’t looked at, or aren’t sure about, isn’t on it.",
+    withWorking: "Show what I’m still working on",
+    empty: "There is nothing to put on it yet. What you’ve looked at will stand here.",
+    share: "Choose who gets it",
+    copy: "Copy the list",
+    copied: "Copied. You can paste it into a text or an email.",
+    print: "Print it",
+    failed: "That didn’t open. You can copy the list instead.",
+    copyFailed: "That didn’t copy. Press and hold the list to select it.",
+  },
+
   /** Offered when `supportNeeded` gives a reason. The person can always carry on without it. */
   support: {
-    title: "You don’t have to fix this alone",
-    body: "Some of this is easier, and safer, with someone beside you.",
+    title: "You don’t have to do this alone",
+    body: "Someone can lift, drive, or look at it with you.",
     button: "See who can help",
   },
 };

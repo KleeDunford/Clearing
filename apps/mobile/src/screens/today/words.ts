@@ -4,16 +4,17 @@ import { COURSE_DAYS } from "@clearing/content/course";
 import { onramp } from "@clearing/content/onramp";
 import { lessWords, patternWords } from "@clearing/content/patterns";
 import { roomWords } from "@clearing/content/rooms";
-import { safetyWords } from "@clearing/content/safety";
 import { inShort, today as words } from "@clearing/content/today";
-import { safetyStepNow, safetyStepsLeft } from "@clearing/core";
-import type { Data, HelpNow, Offer, SafetyItem, TodayAction } from "@clearing/core";
+import type { Data, HelpNow, Offer, TodayAction } from "@clearing/core";
+import { stepNow } from "../safety/step-now";
 
-/** The step Today shows for something unsafe, and the one after it. Null once they are all done. */
-export function stepFor(data: Data, item: SafetyItem) {
-  const { fixes } = safetyWords.items[item];
-  const step = safetyStepNow(data, item, fixes);
-  return step && { ...step, next: safetyStepsLeft(data, item, fixes)[1] ?? null };
+/**
+ * The step Today shows for something on the safety list, and what comes after it. Null once they are
+ * all done, and for something they weren't sure of: that has its question.
+ */
+export function stepFor(data: Data, { item, state }: Extract<TodayAction, { kind: "safety" }>) {
+  const step = state === "problem" ? stepNow(data, item) : null;
+  return step && { ...step, text: [step.what, step.how].filter(Boolean).join(" ") };
 }
 
 export function wordsFor(action: TodayAction, data: Data) {
@@ -27,7 +28,7 @@ export function wordsFor(action: TodayAction, data: Data) {
       });
     }
     case "safety":
-      return words.action(action, { step: stepFor(data, action.item) });
+      return words.action(action, { step: stepFor(data, action) });
     case "pattern": {
       const { show } = action;
       const room = show.code === "roomBetter" ? data.rooms[show.roomId]?.name : undefined;
@@ -58,7 +59,7 @@ export function rowWordsFor(action: TodayAction, data: Data): RowWords {
     case "lookBack":
       return { title, detail: action.started ? detail : undefined };
     case "safety": {
-      const step = stepFor(data, action.item);
+      const step = stepFor(data, action);
       if (!step) return { title, detail };
       const at = words.safety.at(step.at, step.of);
       const whole = { detail: at, text: step.text };

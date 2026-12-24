@@ -1,5 +1,5 @@
 import { roomWords } from "@clearing/content/rooms";
-import { putStepBack, removeStep, stepsInOrder } from "@clearing/core";
+import { putStepBack, stepsInOrder } from "@clearing/core";
 import type { Id, Room, RoomStep } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -16,13 +16,14 @@ import { tickStep } from "./finish";
 
 const words = roomWords.room;
 
-/** The next small step on a card, with the others under it and the finished ones folded away. */
-export function Steps({ room }: { room: Room }) {
+/**
+ * The next small step on a card, with the others under it and the finished ones folded away.
+ * `main` off: another button on the page is the one to press first.
+ */
+export function Steps({ room, main = true }: { room: Room; main?: boolean }) {
   const [adding, setAdding] = useState(false);
   // The step they have this minute said is done. It has the card to itself until they go on.
   const [justDone, setJustDone] = useState<Id | null>(null);
-  // Words that were in the box when the sheet was closed. They are on the list, and can come off.
-  const [kept, setKept] = useState<Id | null>(null);
   // What was finished before this visit is folded away. A step ticked now stays where it is, so a
   // second tap takes the tick back.
   const [before] = useState(
@@ -41,7 +42,6 @@ export function Steps({ room }: { room: Room }) {
   const done = here.find((s) => s.id === justDone && s.doneAt !== null);
   const onCard = done ?? next;
   const others = here.filter((s) => s !== onCard);
-  const keptStep = here.find((s) => s.id === kept && s.doneAt === null);
 
   const tick = (step: RoomStep) => commit(tickStep(store.getData(), room, step, now()));
   const row = (step: RoomStep, i: number, all: RoomStep[]) => (
@@ -74,6 +74,7 @@ export function Steps({ room }: { room: Room }) {
             {next.safety ? <SafetyFirst /> : null}
             <T>{next.text}</T>
             <Button
+              kind={main ? "primary" : "secondary"}
               label={words.didIt}
               onPress={() => {
                 setJustDone(next.id);
@@ -85,7 +86,12 @@ export function Steps({ room }: { room: Room }) {
         ) : (
           <>
             <T>{words.noSteps}</T>
-            <Button icon="plus" label={words.addStep.open} onPress={() => setAdding(true)} />
+            <Button
+              kind={main ? "primary" : "secondary"}
+              icon="plus"
+              label={words.addStep.open}
+              onPress={() => setAdding(true)}
+            />
           </>
         )}
       </Card>
@@ -109,20 +115,6 @@ export function Steps({ room }: { room: Room }) {
           }}
         />
       ))}
-      {keptStep ? (
-        <LinkRow
-          boxed
-          quiet
-          title={words.isOn(keptStep.text)}
-          detail={words.takeOff}
-          right="x"
-          onPress={() => {
-            void commit(removeStep(store.getData(), room.id, keptStep.id, now()));
-            say(words.addStep.off);
-          }}
-        />
-      ) : null}
-
       {others.length ? (
         <Section title={words.others}>
           <CheckList label={words.others}>{others.map(row)}</CheckList>
@@ -141,7 +133,7 @@ export function Steps({ room }: { room: Room }) {
           <CheckList label={words.done}>{past.map(row)}</CheckList>
         </More>
       ) : null}
-      <AddStepSheet room={room} open={adding} onClose={() => setAdding(false)} onKept={setKept} />
+      <AddStepSheet room={room} open={adding} onClose={() => setAdding(false)} />
     </View>
   );
 }

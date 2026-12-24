@@ -1,4 +1,6 @@
-import { goodTimeToCall, opensNext } from ".";
+import { goodTimeToCall, opensNext, someoneToHelp } from ".";
+import { emptyData } from "../data";
+import type { CourseProgress } from "../types";
 
 const FAMILY = { days: [1, 2, 3, 4, 5], from: 10, to: 22 };
 /** What a line with these hours says at this moment in New York, given as UTC. */
@@ -39,4 +41,11 @@ test("late at night, also after midnight, tomorrow is the day to call somebody",
     "tonight",
     "tomorrow",
   ]);
+});
+
+test("who came to mind in the lesson about support is somebody to ask for a hand", () => {
+  const data = emptyData();
+  expect(someoneToHelp(data)).toBe("");
+  const lesson = { answers: { who: "  My neighbor Ana " } } as unknown as CourseProgress;
+  expect(someoneToHelp({ ...data, course: { "me-9": lesson } })).toBe("My neighbor Ana");
 });

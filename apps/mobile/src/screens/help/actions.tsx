@@ -21,7 +21,16 @@ export const unbroken = (label: string) => label.replaceAll("-", "\u2060-\u2060"
  * The ways to reach someone. Every button asks nothing first. Where the device can't call, or a
  * button didn't work, the number or address itself is there to use on any phone.
  */
-export function Actions({ actions, urgent }: { actions: HelpAction[]; urgent?: boolean }) {
+export function Actions({
+  actions,
+  urgent,
+  lead,
+}: {
+  actions: HelpAction[];
+  urgent?: boolean;
+  /** The first of them is the main button of its page. */
+  lead?: boolean;
+}) {
   const [failed, setFailed] = useState<HelpAction | null>(null);
   useSay(failed && help.cantOpen, "now");
   const byHand = actions.filter((a) => a.kind !== "web" && !canCall());
@@ -53,7 +62,7 @@ export function Actions({ actions, urgent }: { actions: HelpAction[]; urgent?: b
               hint={a.kind === "web" ? helpScreen.opensOutside : undefined}
               icon={icons[a.kind]}
               kind={
-                urgent && a.kind === "call"
+                (urgent && a.kind === "call") || (lead && !i)
                   ? "primary"
                   : a.kind === "web" && i > 0
                     ? "quiet"

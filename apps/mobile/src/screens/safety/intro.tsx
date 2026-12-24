@@ -14,7 +14,7 @@ export function SafetyIntro() {
       back
       footer={<Button label={words.button} onPress={() => router.push("/safety?ask=all")} />}
     >
-      <Spot name="nightLight" size={spot} trim />
+      <Spot name="alarm" size={spot} trim />
       <Heading title={words.title} lede={words.body} />
       <T>{words.skip}</T>
       <T as="small" tone="inkSoft">

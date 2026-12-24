@@ -1,5 +1,6 @@
 import { help, helpScreen } from "@clearing/content/help";
 import { useRouter } from "expo-router";
+import type { Href } from "expo-router";
 import { useRef } from "react";
 import { StyleSheet, View } from "react-native";
 import type { ScrollViewInstance, TextInstance, ViewInstance } from "react-native";
@@ -50,8 +51,13 @@ export function HelpHome({ pages: { supporter, urgent, list } }: { pages: HelpPa
         {help.jumpTitle}
       </T>
       <Lines>
-        {list.map(({ id, title, detail }) => (
-          <Line key={id} title={title} detail={detail} onPress={() => open(id)} />
+        {list.map(({ id, title, detail, route }) => (
+          <Line
+            key={id}
+            title={title}
+            detail={detail}
+            onPress={() => (route ? router.push(route as Href) : open(id as PageId))}
+          />
         ))}
       </Lines>
     </View>

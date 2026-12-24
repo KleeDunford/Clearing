@@ -4,16 +4,7 @@ import type { LessOffer } from "../needless";
 import type { RoadmapSuggestion } from "../roadmap";
 import type { SafetyNow } from "../safety";
 import type { LeavingRef } from "../sort/leaving";
-import type {
-  DateKey,
-  DayPart,
-  HabitKey,
-  Id,
-  LaterQuestions,
-  Place,
-  SafetyItem,
-  WayOut,
-} from "../types";
+import type { DateKey, DayPart, HabitKey, Id, LaterQuestions, Place, WayOut } from "../types";
 import type { PlaceLeft } from "./half-done";
 import type { TheirAction } from "./theirs";
 

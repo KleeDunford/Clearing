@@ -1,5 +1,11 @@
 /** The house rules for words (docs/build/BRIEF.md §3), checked on these four features. */
-import { CHECK_IN_QUESTIONS, ROOM_KINDS, ROOM_USES, SAFETY_ITEMS } from "@clearing/core";
+import {
+  CHECK_IN_QUESTIONS,
+  ROOM_KINDS,
+  ROOM_USES,
+  SAFETY_ITEMS,
+  SAFETY_PLACES,
+} from "@clearing/core";
 import type { Headline, LessOffer } from "@clearing/core";
 import { lessWords, patternWords, ruleAbout, ruleIdeas, WEEKDAYS } from ".";
 import { checkInWords } from "../check-in";
@@ -81,9 +87,6 @@ const said = [
   ...ROOM_USES.map((use) => roomWords.card.use(use)),
   patternWords.headline({ code: "helped", reframeId: "gone", times: 2 }),
   roomWords.rate.ask("Kitchen"),
-  safetyWords.list.summary(0, 0),
-  safetyWords.list.summary(0, 3),
-  safetyWords.list.summary(4, 1),
 ];
 
 test("nothing shames, pushes, promises or shouts", () => {
@@ -143,9 +146,10 @@ test("every room starts with something safer to do, and every safety item says w
     expect(purposes.length).toBeGreaterThanOrEqual(3);
   }
   for (const item of SAFETY_ITEMS) {
-    expect(safetyWords.items[item].fixes.length).toBeGreaterThanOrEqual(3);
+    // What to do about a letter depends on who it is from: safety/letter.ts.
+    expect(safetyWords.items[item].fixes.length >= 3).toBe(item !== "housing");
     expect(safetyWords.items[item].call).not.toBe("");
   }
-  expect(safetyWords.intro.body).toContain("Eleven");
-  expect(SAFETY_ITEMS).toHaveLength(11);
+  for (const text of [safetyWords.intro.body, safetyWords.row.start]) expect(text).toContain("ten");
+  expect(SAFETY_PLACES).toHaveLength(10);
 });

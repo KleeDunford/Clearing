@@ -3,6 +3,7 @@
  * of its own (Learn, Rooms, the Notebook, the clearing) isn't here.
  */
 import type { SpotName } from "../course/types";
+import { letterWords } from "../safety/letter";
 
 export interface ToolLink {
   route: string;
@@ -68,6 +69,12 @@ export const tools: {
           detail: "Doors, paths, stove, heaters and alarms",
         },
         {
+          route: "/safety/letter",
+          spot: "letter",
+          title: letterWords.title,
+          detail: letterWords.row,
+        },
+        {
           route: "/check-in",
           spot: "calendar",
           title: "Your monthly check",
@@ -86,7 +93,7 @@ export const tools: {
       links: [
         {
           route: "/share",
-          spot: "letter",
+          spot: "chairs",
           title: "Share an update",
           detail: "You write it and send it",
         },

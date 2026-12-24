@@ -5,7 +5,7 @@
  * The rule for summer time is written out, because not every phone knows the time in other places.
  */
 import { DAY_MS, HOUR_MS } from "../time";
-import type { Ms } from "../types";
+import type { Data, Ms } from "../types";
 
 /** On the clock in New York: `from` 10 `to` 22 is 10 am to 10 pm. `days`: 0 is Sunday. */
 export interface EasternHours {
@@ -43,6 +43,12 @@ export function opensNext({ days, from, to }: EasternHours, now: Ms): Ms | null 
     if (now < at(to)) return null;
   }
   return null;
+}
+
+/** Who came to mind in the lesson about support, in their words: somebody who could give a hand. */
+export function someoneToHelp(data: Data): string {
+  const who = data.course["me-9"]?.answers.who;
+  return typeof who === "string" ? who.trim() : "";
 }
 
 /**
