@@ -113,8 +113,8 @@ const STARTS: Record<VisitPart | "", number> = {
   midday: 11,
   afternoon: 13,
   evening: 17,
-  // Any hour of that day: it may be in the morning.
-  "": DAY_CUTOFF_HOUR,
+  // Nobody said. Any earlier, and a day that hasn't begun would open with a fight.
+  "": 11,
 };
 /** From six on the day itself. An evening visit is asked about the day after. */
 const EVENING = 18;

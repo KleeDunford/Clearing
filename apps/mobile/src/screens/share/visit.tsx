@@ -84,7 +84,8 @@ function Read({
   const { mine, say, notes, after } = words;
   const { offer, sayOffer, putDown, sayPutDown } = visitLines(page);
   // A plan with no day on it: reading it is the nearest there is to a visit.
-  const undated = hasPlan(page) && !page.when;
+  const planned = hasPlan(page);
+  const undated = planned && !page.when;
   useEffect(() => {
     const changes = undated ? lookedAt(store.getData(), "visit", now()) : [];
     if (changes.length) void commit(changes);
@@ -94,11 +95,12 @@ function Read({
       <Columns>
         <View style={styles.papers}>
           <Paper
-            title={notes.once}
+            // Between two visits, the line for next time is all there is.
+            title={planned ? notes.once : mine.last}
             when={page.when ? words.on(formatDate(page.when), page.part) : ""}
             tilt={-0.8}
             lines={[
-              [mine.last, last?.note],
+              [planned ? mine.last : "", last?.note],
               [mine.together, page.together],
               [mine.offer, offer],
               [mine.leave, page.leave],
@@ -141,13 +143,13 @@ function Read({
           <View style={styles.foot}>
             <Lines>
               <Line spot="chairs" {...supporterToday.say} onPress={() => router.push("/share")} />
-              {hasPlan(page) && stage !== "coming" ? (
+              {planned && stage !== "coming" ? (
                 <Line spot="twoCups" title={after.title} detail={after.detail} onPress={onBeen} />
               ) : null}
             </Lines>
             <Button
-              kind={hasPlan(page) ? "secondary" : "primary"}
-              label={hasPlan(page) ? words.change : words.make}
+              kind={planned ? "secondary" : "primary"}
+              label={planned ? words.change : words.make}
               onPress={onChange}
             />
           </View>
@@ -179,9 +181,11 @@ function Paper({
       </View>
       {written.map(([label, text]) => (
         <View key={label}>
-          <T as="small" tone="inkSoft">
-            {label}
-          </T>
+          {label ? (
+            <T as="small" tone="inkSoft">
+              {label}
+            </T>
+          ) : null}
           <Written>{text}</Written>
         </View>
       ))}

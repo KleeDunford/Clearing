@@ -135,6 +135,10 @@ test("a fight is close from the hour of the visit until the next evening", () =>
   expect(close("2027-01-10T12:50:00")).toBe(true);
   expect(close("2027-01-11T21:00:00")).toBe(true);
   expect(close("2027-01-12T08:00:00")).toBe(false);
+  // With no part of the day, the morning doesn't open with it.
+  const anyTime = planned({ part: "" });
+  expect(close("2027-01-10T08:40:00", anyTime)).toBe(false);
+  expect(close("2027-01-10T11:10:00", anyTime)).toBe(true);
   // Also when they have said how it went by then.
   const said = and(data, finishVisit(data, "", at("2027-01-10T18:30:00")));
   expect(close("2027-01-11T08:00:00", said)).toBe(true);

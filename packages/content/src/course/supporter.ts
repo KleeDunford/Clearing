@@ -41,10 +41,6 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             type: "text",
             text: "It’s hard to love someone whose home is filling up. You may be worried, angry and tired, all before breakfast. None of that makes you unkind.",
           },
-          {
-            type: "text",
-            text: "These four short lessons are for you. Today is about what is going on, because the rest makes more sense after that.",
-          },
         ],
         button: "Start",
         evidence: ["F18"],
@@ -217,7 +213,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             type: "write",
             id: "together",
             label: "Something I’d like to do with them",
-            help: "A few words, or skip it. It goes on your page for the next visit.",
+            help: "It goes on your page for the next visit.",
             savesTo: "visit",
             placeholder: "Cards, a walk, a phone call about nothing",
           },
@@ -426,10 +422,12 @@ export const SUPPORTER_DAYS: CourseDay[] = [
             question: "Which could you offer this week?",
             savesTo: "visit",
             options: withWords(OFFERS),
+            // For "Something else", which has no words yet.
+            reply: "There’s room for your own words on your page for the visit.",
           },
           {
             type: "text",
-            text: "Say it once, lightly. If it’s a no, the offer still did some good. It goes on your page for the next visit.",
+            text: "Say it once, lightly. It goes on your page for the next visit.",
           },
         ],
         button: "Finish",
@@ -461,7 +459,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "text",
-            text: "You may have done one or two. That doesn’t make you the villain, and it isn’t too late. There is a card for that near the end.",
+            text: "You may have done one or two. That doesn’t make you the villain, and it isn’t too late.",
           },
         ],
         button: "Continue",
@@ -618,7 +616,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "text",
-            text: "One is enough, and none is fine. It helps to have something else ready to say.",
+            text: "One is enough, and none is fine.",
           },
         ],
         button: "Finish",
@@ -711,7 +709,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "text",
-            text: "Begin with one. If things land there again, ask where they’d like them to go, the way you would the first time.",
+            text: "If things land there again, ask where they’d like them to go, the way you would the first time.",
           },
         ],
         button: "Continue",
@@ -815,7 +813,7 @@ export const SUPPORTER_DAYS: CourseDay[] = [
           },
           {
             type: "text",
-            text: "That was the last lesson. You took the time to understand, and that is already help. Come back to any of it whenever you like.",
+            text: "You took the time to understand, and that is already help.",
           },
         ],
         button: "Finish",
