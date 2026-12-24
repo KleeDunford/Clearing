@@ -51,7 +51,7 @@ export const helpScreen = {
     change: "Change the numbers",
   },
   /** Beside a line that has hours. */
-  closed: (when: string) => `Closed right now. It opens ${when}.`,
+  closed: (when: string) => `Closed now. Opens ${when}.`,
   /** "Monday at 10 am". `local`: the hours beside it are in New York time, and this isn't. */
   opens: (day: string, hour: string, local: boolean) =>
     `${day} at ${hour}${local ? ", your time" : ""}`,

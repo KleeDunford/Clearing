@@ -42,7 +42,6 @@ export function AfterVisit({
       <Field
         multiline
         label={words.field}
-        help={words.detail}
         placeholder={words.placeholder}
         value={note}
         onChangeText={setNote}

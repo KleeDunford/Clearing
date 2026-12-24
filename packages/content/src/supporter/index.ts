@@ -351,7 +351,7 @@ export const ENCOURAGEMENT: MessageGroup[] = [
     title: "Any day",
     messages: [
       "I’m free Saturday morning if you’d like company while you sort. No is a fine answer too.",
-      "Coffee this week? I promise not to ask about the house.",
+      "Coffee this week? We can leave the house out of it.",
       "If there’s anything you’ve decided to give away, I can drop it off for you. Tell me what day works.",
     ],
   },

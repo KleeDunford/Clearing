@@ -657,10 +657,9 @@ const cantWait: HelpSection = {
   before: {
     title: "What happens if you call",
     tips: [
-      "You can ask for advice first, without a name or an address.",
+      "You can ask for advice first, without a name or an address. Most states take a report without your name too.",
       "For an older adult, someone usually comes to see them and offers help. An adult who can decide for themselves can say no, and that service can’t move them out without a judge.",
-      "Fire and housing inspectors are different. They can order changes and, in the worst cases, close a home. Ask how they work before you give an address.",
-      "Most states take a report without your name. They may still guess, so it’s better if they hear it from you.",
+      "Fire and housing inspectors can order changes and, in the worst cases, close a home. Ask how they work before you give an address.",
     ],
   },
   who: "Who to call",
@@ -693,6 +692,9 @@ const nearThem: Record<string, Partial<Pick<HelpResource, "name" | "what" | "not
   },
   eldercare: {
     what: "Finds services near them, for older adults and the people who help them.",
+  },
+  "task-forces": {
+    note: "Some work with housing inspectors, so you can ask how they work before you give a name. If their area isn’t listed, call the health department there.",
   },
   iocdf: { note: "Enter where they live, then look for someone who treats hoarding." },
 };

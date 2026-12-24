@@ -4,9 +4,10 @@ import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Line, LinkRow, Lines, More, Screen, Section, T } from "@/components";
+import { Spot } from "@/components/art";
 import { useNow } from "@/data";
 import { Items } from "@/screens/course/blocks/reading";
-import { gap, space, useTheme } from "@/theme";
+import { gap, space, useDrawing, useTheme } from "@/theme";
 import type { HelpPage, HelpPages } from "./pages";
 import { Resource } from "./resource";
 import { Town } from "./town";
@@ -23,6 +24,7 @@ export function HelpPageScreen({
 }) {
   const { color } = useTheme();
   const router = useRouter();
+  const { spot } = useDrawing();
   const { title, intro, tips, then = [], ways, before, who, resources, parts = [] } = page;
   const { more, onward } = page;
   const next = onward && pages.list.find((line) => line.id === onward);
@@ -31,6 +33,7 @@ export function HelpPageScreen({
 
   return (
     <Screen title={title} back backTo="/help" noHelp>
+      {need === "cleared" ? <Spot name="chairByWindow" size={spot} trim /> : null}
       <T>{intro}</T>
       {tips ? <Items block={{ type: "items", items: tips }} /> : null}
       {then.map((line) => (
