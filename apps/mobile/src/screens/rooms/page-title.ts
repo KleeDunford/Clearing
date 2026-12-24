@@ -10,7 +10,7 @@ import { useData } from "@/data";
  * The history is read by whoever uses the computer, and it stays when the app is locked or its data
  * is erased. So it says only what kind of room this is, in the app's own words, which tells no more
  * than "Clearing" beside it does. It never has the name a person typed, or what the room is for.
- * Someone who asked for "Hide details on Today" is asking for exactly this, and then it says "A
+ * Someone who asked for "Hide names on Today" is asking for exactly this, and then it says "A
  * room", as it does for a kind of its own.
  */
 export function useRoomTitle(room: Room): string | undefined {

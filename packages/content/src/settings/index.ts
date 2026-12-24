@@ -50,7 +50,7 @@ export const settings = {
   },
   daily: {
     discreet: {
-      title: "Hide details on Today",
+      title: "Hide names on Today",
       detail: "No names of things and nothing you wrote, in case others see your screen.",
     },
     /** Settings.shortLookBack. Core's needless/ offers it once the habit has settled. */
