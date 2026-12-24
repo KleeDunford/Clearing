@@ -2,7 +2,7 @@ import { safetyWords } from "@clearing/content/safety";
 import { answerSafety, SAFETY_ITEMS, safetyOf } from "@clearing/core";
 import type { SafetyAnswer, SafetyItem } from "@clearing/core";
 import { useState } from "react";
-import { ChoiceList, Flow, HelpLink, More, T, useSay } from "@/components";
+import { ChoiceList, Flow, More, T } from "@/components";
 import { commit, store, useData } from "@/data";
 import { now } from "@/services/clock";
 import { useLeave } from "../rooms/leave";
@@ -35,19 +35,19 @@ export function SafetyQuestions({ which }: { which: "all" | "rest" | SafetyItem 
   ];
   const end = items.length === 1 ? safetyWords.done : safetyWords.finish;
   const go = () => (last ? leave() : setAt(at + 1));
-  const noted = answer === "problem" || answer === "unsure" ? safetyWords.noted : null;
-  useSay(noted);
 
   return (
     <Flow
       step={item}
       progress={{ at: at + 1, of: Math.max(items.length, 1) }}
+      bar={items.length > 1}
       title={words.question}
       help={words.help}
       onBack={at > 0 ? () => setAt(at - 1) : undefined}
       onClose={leave}
       next={{ label: last ? end : undefined, onPress: go, needs: !answer && safetyWords.needs }}
-      skip={go}
+      // One question that they opened themselves: the X is the way out of it.
+      skip={items.length > 1 ? go : undefined}
     >
       <ChoiceList
         label={words.question}
@@ -55,11 +55,9 @@ export function SafetyQuestions({ which }: { which: "all" | "rest" | SafetyItem 
         value={answer}
         onChange={(next) => commit(answerSafety(store.getData(), item, next, now()))}
       />
-      {noted ? <T tone="inkSoft">{noted}</T> : null}
       <More label={safetyWords.whyTitle}>
         <T tone="inkSoft">{words.why}</T>
       </More>
-      <HelpLink />
     </Flow>
   );
 }

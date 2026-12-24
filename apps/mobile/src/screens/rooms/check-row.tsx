@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { ChoiceMark, T, Tap } from "@/components";
+import { ChoiceMark, T, Tap, useGroupKeys } from "@/components";
 import { tap } from "@/services/haptics";
 import { space, type, useTheme } from "@/theme";
 
@@ -45,8 +45,9 @@ export function CheckRow({
 
 /** A group of lines with a name read out before them. */
 export function CheckList({ label, children }: { label: string; children: ReactNode }) {
+  const group = useGroupKeys();
   return (
-    <View role="group" accessibilityLabel={label}>
+    <View ref={group} role="group" accessibilityLabel={label}>
       {children}
     </View>
   );

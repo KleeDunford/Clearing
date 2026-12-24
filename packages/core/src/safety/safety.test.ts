@@ -5,8 +5,11 @@ import {
   SAFETY_ITEMS,
   safetyForToday,
   safetyNotToday,
+  safetyStepNow,
   safetySteps,
   safetyStepsLeft,
+  saidInLesson,
+  sayInLesson,
   supportNeeded,
   undoSafetyStep,
 } from ".";
@@ -78,8 +81,57 @@ test("a fix taken back keeps the steps they did; a new problem starts them again
   expect(safetyOf(d).fixedAt).toEqual({});
   expect(safetyStepsLeft(d, "paths", steps)).toEqual([]);
 
-  d = answer(answer(d, "paths", "ok", NOW + 3), "paths", "problem", NOW + DAY_MS);
+  // Yes and no again on one day is a slip.
+  d = answer(answer(d, "paths", "ok", NOW + 3), "paths", "problem", NOW + 4);
+  expect(safetyStepsLeft(d, "paths", steps)).toEqual([]);
+
+  d = answer(answer(d, "paths", "ok", NOW + 5), "paths", "problem", NOW + DAY_MS);
   expect(safetyStepsLeft(d, "paths", steps)).toEqual(steps);
+});
+
+test("the step they are on says its place, also when another was done first", () => {
+  const steps = ["One", "Two", "Three"];
+  let d = answer(emptyData(), "paths", "problem");
+  const now = () => safetyStepNow(d, "paths", steps);
+  const did = (text: string) => (d = applyChanges(d, doSafetyStep(d, "paths", text, NOW)));
+  expect(now()).toEqual({ text: "One", at: 1, of: 3 });
+  did("Two");
+  expect(now()).toEqual({ text: "One", at: 1, of: 3 });
+  did("One");
+  expect(now()).toEqual({ text: "Three", at: 3, of: 3 });
+  did("Three");
+  expect(now()).toBeNull();
+});
+
+test("a lesson, the welcome and the list share one answer, and the last one counts", () => {
+  const PATHS = "safety.paths";
+  const say = (d: Data, said: string, now = NOW) =>
+    applyChanges(d, sayInLesson(d, PATHS, said, now));
+  const state = (d: Data) => safetySteps(d).find((s) => s.item === "paths")?.state;
+
+  expect(saidInLesson(emptyData(), PATHS, "private")).toBeNull();
+  expect(sayInLesson(emptyData(), PATHS, "private", NOW)).toEqual([]);
+  // Tight is worth a look.
+  let d = say(emptyData(), "tight");
+  expect(state(d)).toBe("unsure");
+  expect(saidInLesson(d, PATHS, "tight")).toBe("tight");
+  // "I'm not sure", said on the list, isn't "tight".
+  expect(saidInLesson(d, PATHS)).toBe("");
+  expect(saidInLesson(d, PATHS, "clear")).toBe("");
+  expect(saidInLesson(d, PATHS, "private")).toBe("private");
+
+  // Blocked, said on the list. In the lesson it is clear now: that is a fix, and at once.
+  d = answer(d, "paths", "problem");
+  expect(saidInLesson(d, PATHS, "tight")).toBe("blocked");
+  d = say(d, "clear", NOW + 1);
+  expect(state(d)).toBe("fixed");
+  expect(safetyForToday(d, journalDateFor(NOW))).toBeNull();
+  expect(saidInLesson(d, PATHS, "blocked")).toBe("clear");
+  // The same again is no news.
+  expect(sayInLesson(d, PATHS, "clear", NOW + 2)).toEqual([]);
+
+  expect(saidInLesson(answer(d, "alarms", "problem"), "safety.alarms")).toBe("silent");
+  expect(saidInLesson(d, "room.purpose")).toBeNull();
 });
 
 test("what blocks the way stays on Today until it is fixed, except on a day they said no", () => {

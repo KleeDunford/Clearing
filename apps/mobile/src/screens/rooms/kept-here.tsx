@@ -5,37 +5,33 @@ import type { Room, RoomNote } from "@clearing/core";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { Line, Lines, List, More, Section, T, Written } from "@/components";
+import { Line, List, More, Section, T, Written } from "@/components";
 import { useData } from "@/data";
 import { space, useTheme } from "@/theme";
 import { useDay } from "./dates";
 
 const SHOWN = 3;
 
-/** The small areas they started in this room and left, each a way to go on, and a way to start one. */
+/** Lines for the small areas they started in this room and left, and one to start another. */
 export function SortingHere({ room }: { room: Room }) {
   const router = useRouter();
   const words = roomWords.room.sorting;
   const started = startedPlaces(useData(), room.id).slice(0, SHOWN);
   return (
-    <Section title={words.title}>
-      <Lines label={words.title}>
-        {started.map((place) => (
-          <Line
-            key={place.route}
-            title={place.area || words.noName}
-            detail={startedWords.ask(place)}
-            onPress={() => router.push(place.route as Href)}
-          />
-        ))}
+    <>
+      {started.map((place) => (
         <Line
-          quiet
-          title={words.start}
-          right="plus"
-          onPress={() => router.push(`/sort?room=${encodeURIComponent(room.id)}` as Href)}
+          key={place.route}
+          title={place.area || words.noName}
+          detail={startedWords.ask(place)}
+          onPress={() => router.push(place.route as Href)}
         />
-      </Lines>
-    </Section>
+      ))}
+      <Line
+        title={words.start}
+        onPress={() => router.push(`/sort?room=${encodeURIComponent(room.id)}` as Href)}
+      />
+    </>
   );
 }
 

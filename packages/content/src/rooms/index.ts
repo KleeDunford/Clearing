@@ -25,7 +25,8 @@ const kinds: Record<RoomKind, Kind> = {
       "Make tea without moving things first",
     ],
     steps: [
-      safe("With the burners off and cool, take everything off the stovetop and out of the oven."),
+      safe("With the burners off and cool, take everything off the stovetop."),
+      safe("With the oven off and cool, take everything out of it."),
       safe("Move paper, bags and towels 3 feet back from the stove."),
       safe("Clear the floor in front of the stove, so you can stand there steadily."),
       step("Clear one piece of counter, the size of a cutting board."),
@@ -185,12 +186,8 @@ export const roomWords = {
     button: "Add a room",
   },
   add: "Add another room",
-  card: {
-    use: (use: RoomUse) => levels[use],
-    /** The first open step, on the list of rooms. */
-    next: (step: string) => `Next: ${step}`,
-  },
-
+  /** How well a room can be used, in a few words: Patterns shows then and now. */
+  card: { use: (use: RoomUse) => levels[use] },
   order: {
     button: "Change the order",
     help: "The arrows move a room up or down.",
@@ -206,20 +203,19 @@ export const roomWords = {
     kind: "What kind of room is it?",
     name: {
       label: "What do you call it?",
-      help: "So you can tell it from the others. You can leave it empty.",
+      help: "So you can tell it from the others.",
       field: "Its name",
       placeholder: "Such as the back room",
     },
     purpose: {
       title: "What do you want it for?",
-      help: "Pick one, or write your own.",
       label: "In your own words",
       placeholder: "I want to…",
-      needs: "Pick one or write a few words. You can skip it too.",
+      needs: "Pick one, write your own, or skip it.",
     },
     steps: {
       title: "A first small step",
-      help: "Each takes ten minutes or less. One or two is plenty. You can add more later.",
+      help: "Each takes ten minutes or less. One or two is plenty.",
     },
     /** On the button, while no kind of room is picked. */
     needs: "Pick the kind of room first.",
@@ -296,7 +292,6 @@ export const roomWords = {
     putBack: "Put it back",
 
     sorting: {
-      title: "Sorting in here",
       /** When they gave the place no name. */
       noName: "A small area",
       start: "Sort a small area in here",
@@ -324,7 +319,7 @@ export const roomWords = {
     about: (name: string, purpose: string) => (purpose ? `${name}: ${purpose}` : name),
     needs: "Pick the one that fits best.",
     before: "What you said before",
-    note: { label: "What made the difference?", help: "Optional." },
+    note: "What made the difference?",
     button: "Save",
     saved: {
       first: { title: "Saved", body: "This is where you’re starting from." },

@@ -1,7 +1,7 @@
 import { reminders } from "@clearing/content/settings";
 import { EVERY_DAY } from "@clearing/core";
 import { StyleSheet, View } from "react-native";
-import { chosenLook, T, Tap, Tick } from "@/components";
+import { chosenLook, T, Tap, Tick, useGroupKeys } from "@/components";
 import { radius, space, useTheme } from "@/theme";
 
 const { days: words } = reminders;
@@ -15,10 +15,11 @@ export function Weekdays({
   onChange: (days: number[]) => void;
 }) {
   const all = EVERY_DAY.every((d) => value.includes(d));
+  const days = useGroupKeys();
   return (
     <View style={styles.wrap}>
       <T as="label">{words.label}</T>
-      <View role="group" accessibilityLabel={words.label} style={styles.days}>
+      <View ref={days} role="group" accessibilityLabel={words.label} style={styles.days}>
         {EVERY_DAY.map((day) => {
           const on = value.includes(day);
           return (

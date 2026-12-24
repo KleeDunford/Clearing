@@ -1,4 +1,12 @@
-import { checkInChanges, checkInDue, checkInTrend, checkInWorry, saveCheckIn } from ".";
+import {
+  checkInAlso,
+  checkInChanges,
+  checkInDue,
+  checkInTrend,
+  checkInWorry,
+  saveCheckIn,
+  settledButHarder,
+} from ".";
 import type { CheckInAnswer } from ".";
 import { applyChanges, emptyData, patchMain } from "../data";
 import { addDays, DAY_MS, journalDateFor } from "../time";
@@ -54,6 +62,52 @@ test("two checks in one week aren't set side by side", () => {
   // A month on, the later of the two is the one to look back at.
   d = save(d, 31, 1);
   expect(checkInChanges(d)!.questions[0]).toMatchObject({ from: 2, to: 1 });
+});
+
+test("beside that, what moved since the last time and since the first", () => {
+  expect(checkInAlso(months([3, 3, 3, 1, 1], [2, 3, 3, 1, 1]))).toEqual([]);
+  // Four months: next to the third, and to the first.
+  const long = months([3, 3, 3, 1, 1], [2, 3, 3, 1, 1], [1, 3, 3, 1, 1], [1, 3, 3, 2, 1]);
+  expect(checkInAlso(long)).toMatchObject([
+    {
+      since: "2027-01-04",
+      questions: [
+        { id: "space", from: 3, to: 1, change: "easier" },
+        { id: "distress", from: 1, to: 2, change: "harder" },
+      ],
+    },
+  ]);
+  // One of her own accord, 13 days after the last. That month was heavy, and this one isn't.
+  const save = (d: Data, day: number, distress: CheckInAnswer) => {
+    const answers = { space: 1, lettingGo: 1, bringingIn: 1, distress, life: 1 } as const;
+    return applyChanges(d, saveCheckIn(d, { answers, note: "" }, START + day * DAY_MS));
+  };
+  const soon = save(save(save(emptyData(), 0, 1), 28, 2), 41, 1);
+  expect(checkInChanges(soon)).toMatchObject({ since: "2027-01-04" });
+  expect(checkInAlso(soon)).toMatchObject([
+    { since: "2027-02-01", questions: [{ id: "distress", from: 2, to: 1, change: "easier" }] },
+  ]);
+});
+
+test("a habit they called settled is named when the check says it got harder", () => {
+  const settled = (d: Data) =>
+    applyChanges(d, [patchMain(d, "profile", { settled: ["reflect", "pause"] }, START)]);
+  const more = months([2, 2, 1, 1, 1], [2, 3, 2, 1, 1]);
+  expect(settledButHarder(more)).toBeNull();
+  // Letting go got harder too, and that one was never called settled.
+  expect(settledButHarder(settled(more))).toBe("pause");
+  expect(settledButHarder(settled(months([2, 2, 2, 1, 1], [2, 2, 1, 3, 1])))).toBeNull();
+  expect(settledButHarder(settled(months([2, 2, 2, 1, 1])))).toBeNull();
+});
+
+test("a check that is changed another day stays the check of its own day", () => {
+  const d = months([3, 3, 3, 1, 1]);
+  const answers = { ...d.checkIns["2027-01-04"]!.answers, space: 2 } as const;
+  const later = START + DAY_MS;
+  const after = applyChanges(d, saveCheckIn(d, { answers, note: "" }, later, "2027-01-04"));
+  expect(Object.values(after.checkIns)).toEqual([
+    expect.objectContaining({ id: "2027-01-04", answers, createdAt: START, updatedAt: later }),
+  ]);
 });
 
 test("three checks in one week are not months", () => {

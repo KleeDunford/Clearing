@@ -2,20 +2,19 @@ import { settings as words } from "@clearing/content/settings";
 import { settingsOf } from "@clearing/core";
 import type { Settings, ThemeChoice } from "@clearing/core";
 import { Platform, StyleSheet, View } from "react-native";
-import { Group, Groups, Section, TextSizes, Tiles } from "@/components";
+import { Group, Groups, More, Tiles } from "@/components";
 import { useData } from "@/data";
 import { dark, light, radius, useTheme } from "@/theme";
 import { Rows, SwitchRow } from "./parts/rows";
 
 const { look } = words;
 
-/** Text size, colors, movement and taps. Each one changes the whole app at once. */
+/** Colors, movement and taps, folded away. Each one changes the whole app at once. */
 export function Look({ change }: { change: (patch: Partial<Settings>) => void }) {
   const settings = settingsOf(useData());
   return (
-    <Section title={look.heading}>
+    <More label={look.title}>
       <Groups>
-        <TextSizes />
         <Group label={look.theme.label}>
           <Tiles
             label={look.theme.label}
@@ -41,7 +40,7 @@ export function Look({ change }: { change: (patch: Partial<Settings>) => void })
           )}
         </Rows>
       </Groups>
-    </Section>
+    </More>
   );
 }
 

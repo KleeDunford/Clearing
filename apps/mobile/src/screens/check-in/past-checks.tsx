@@ -7,19 +7,20 @@ import {
   checkInTrend,
 } from "@clearing/core";
 import type { CheckIn, CheckInTrend, Data, DateKey } from "@clearing/core";
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Screen, Section, Sections, T } from "@/components";
-import { space } from "@/theme";
+import { Button, More, Screen, Section, Sections, T } from "@/components";
+import { gap, space } from "@/theme";
 import { Chart } from "../patterns/charts/chart";
 import { LevelLine } from "../patterns/charts/level-line";
-import { dayName, dayShort, monthName } from "../patterns/dates";
+import { dayName, dayShort } from "../patterns/dates";
 import { Fold } from "../patterns/section";
-import { Changes } from "./changes";
+import { Also, Changes } from "./changes";
 import { HelpOffer } from "./help-offer";
 
 const { trend: words, past, questions } = checkInWords;
 
-/** The checks so far: what has changed, one question at a time, and each check to read again. */
+/** The checks so far, each to read again or change, and under them what has changed. */
 export function PastChecks({
   data,
   today,
@@ -27,7 +28,8 @@ export function PastChecks({
 }: {
   data: Data;
   today: DateKey;
-  onCheck: () => void;
+  /** A new one, or the saved one of that day to change. */
+  onCheck: (day: DateKey | null) => void;
 }) {
   const checks = checkInsOf(data);
   const trend = checkInTrend(data);
@@ -37,62 +39,64 @@ export function PastChecks({
   return (
     <Screen
       title={checkInWords.title}
-      lede={
-        changed
-          ? checkInWords.changed.title(since)
-          : checks.length === 1
-            ? checkInWords.saved.first
-            : undefined
-      }
+      lede={checks.length === 1 ? checkInWords.saved.first : undefined}
       back
     >
       <Sections>
         <HelpOffer data={data} />
-        {changed ? <Changes {...changed} since={since} /> : null}
-        {trend.ready && <Questions trend={trend} today={today} />}
-        <Section title={past.title}>
-          <View>
-            {[...checks].reverse().map((check, i) => (
+        <View role="list" aria-label={past.title}>
+          {[...checks].reverse().map((check, i) => (
+            <View key={check.id} role="listitem">
               <Fold
-                key={check.id}
                 title={dayName(check.journalDate, today)}
                 finding={check.note}
                 lines={2}
                 first={i === 0}
               >
                 <Answers check={check} />
+                <Button
+                  kind="quiet"
+                  label={past.change}
+                  onPress={() => onCheck(check.journalDate)}
+                  style={styles.change}
+                />
               </Fold>
-            ))}
-          </View>
+            </View>
+          ))}
+        </View>
+        <View style={styles.next}>
           {next !== null && next > today && (
             <T as="small" tone="inkSoft">
               {past.next(dayName(next, today))}
             </T>
           )}
-          <Button
-            kind="secondary"
-            label={data.checkIns[today] ? past.changeToday : past.again}
-            onPress={onCheck}
-          />
-        </Section>
+          {data.checkIns[today] ? null : (
+            <Button kind="secondary" label={past.again} onPress={() => onCheck(null)} />
+          )}
+        </View>
+        {changed ? (
+          <Folded title={checkInWords.changed.title(since)}>
+            <Changes {...changed} since={since} />
+          </Folded>
+        ) : null}
+        <Also data={data} today={today} Part={Folded} />
+        {trend.ready && <Questions trend={trend} today={today} />}
       </Sections>
     </Screen>
   );
 }
 
+const Folded = ({ title, children }: { title: string; children: ReactNode }) => (
+  <More label={title}>{children}</More>
+);
+
 function Questions({ trend, today }: { trend: CheckInTrend; today: DateKey }) {
-  const { points, since } = trend;
+  const { points } = trend;
   return (
     <Section title={words.title} note={words.about}>
       <View>
-        {trend.questions.map(({ id, change }, i) => (
-          <Fold
-            key={id}
-            title={questions[id].name}
-            // What is much the same as at the start is left to the drawing.
-            finding={change === "same" ? "" : words.change(id, change, monthName(since, today))}
-            first={i === 0}
-          >
+        {trend.questions.map(({ id }, i) => (
+          <Fold key={id} title={questions[id].name} finding="" first={i === 0}>
             <Chart
               title={questions[id].name}
               rows={points.map((p) => words.row(dayName(p.journalDate, today), id, p.answers[id]))}
@@ -134,5 +138,7 @@ function Answers({ check }: { check: CheckIn }) {
 }
 
 const styles = StyleSheet.create({
+  next: { gap: gap.under },
   answers: { gap: space.m },
+  change: { alignSelf: "flex-start", paddingHorizontal: 0 },
 });

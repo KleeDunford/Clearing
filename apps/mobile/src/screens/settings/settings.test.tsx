@@ -1,11 +1,13 @@
 import { backup, settings as words } from "@clearing/content/settings";
-import { exportData, patchMain, profileOf } from "@clearing/core";
+import { exportData, patchMain, profileOf, settingsOf } from "@clearing/core";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { store } from "@/data";
 import * as files from "@/services/backup-file";
 import { BackupScreen } from "./backup";
+import { HopeScreen } from "./hope";
 import { SettingsScreen } from "./index";
+import { PrivacyScreen } from "./privacy";
 
 const mockRouter = {
   canGoBack: () => true,
@@ -84,8 +86,42 @@ it("doesn't say a backup is in while this device can't save it", async () => {
 
 it("shows a supporter only what is for them", async () => {
   await write({ audience: "supporter" });
-  await render(<SettingsScreen />);
-  expect(screen.getByRole("button", { name: new RegExp(words.pages.help.detail) })).toBeTruthy();
-  expect(screen.queryByText(words.daily.heading)).toBeNull();
+  const settings = await render(<SettingsScreen />);
+  // Their Today shows what they plan for a visit, so it can be hidden. They have no look-back.
+  await fireEvent.press(
+    screen.getByRole("switch", { name: new RegExp(words.daily.discreet.title) }),
+  );
+  expect(settingsOf(store.getData()).discreet).toBe(true);
+  expect(screen.queryByText(words.daily.short.title)).toBeNull();
   expect(screen.queryByText(words.pages.reminders.title)).toBeNull();
+  expect(screen.queryByText(words.pages.hope.title)).toBeNull();
+  await settings.unmount();
+
+  // They can't add photos here, or be reminded.
+  await render(<PrivacyScreen />);
+  expect(screen.queryByText(/photo|remind/i)).toBeNull();
+  await render(<BackupScreen />);
+  expect(screen.queryByText(/photo|remind/i)).toBeNull();
+});
+
+it("changes their hope, takes it away and puts it back", async () => {
+  const button = (name: string) => screen.getByRole("button", { name });
+  const field = () => screen.getByLabelText(words.hope.title);
+  await render(<SettingsScreen />);
+  expect(screen.getByText("I'd like to have my sister to stay")).toBeTruthy();
+
+  await render(<HopeScreen />);
+  await fireEvent.press(button(words.hope.remove));
+  expect(why()).toBe("");
+  expect(field().props.value).toBe("");
+  expect(screen.getByText(words.hope.removed)).toBeTruthy();
+  await pause();
+  await fireEvent.press(button(words.hope.undo));
+  expect(why()).toBe("I'd like to have my sister to stay");
+  expect(field().props.value).toBe("I'd like to have my sister to stay");
+
+  await fireEvent.changeText(field(), "Cook again");
+  await fireEvent.press(button(words.hope.save));
+  expect(why()).toBe("Cook again");
+  expect(mockRouter.back).toHaveBeenCalled();
 });

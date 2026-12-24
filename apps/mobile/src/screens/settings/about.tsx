@@ -1,15 +1,11 @@
 import { about } from "@clearing/content/settings";
 import { profileOf } from "@clearing/core";
 import Constants from "expo-constants";
-import { useRouter } from "expo-router";
-import { StyleSheet } from "react-native";
-import { Button, Heading, Screen, Section, Sections, T } from "@/components";
+import { Heading, Screen, Section, Sections, T } from "@/components";
 import { Mark } from "@/components/art";
 import { useData } from "@/data";
-import { space } from "@/theme";
 
 export function AboutScreen() {
-  const router = useRouter();
   const helping = profileOf(useData()).audience === "supporter";
   const version = Constants.expoConfig?.version;
   return (
@@ -25,13 +21,6 @@ export function AboutScreen() {
           </Section>
         ))}
       </Sections>
-      <Button
-        kind="secondary"
-        icon="life-buoy"
-        label={about.helpButton}
-        onPress={() => router.push("/help")}
-        style={styles.help}
-      />
       {version ? (
         <T as="small" tone="inkQuiet">
           {about.version(version)}
@@ -40,5 +29,3 @@ export function AboutScreen() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({ help: { marginTop: space.l } });

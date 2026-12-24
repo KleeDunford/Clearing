@@ -15,7 +15,8 @@ import { useState } from "react";
 import { Button, ChoiceList, Field, Flow, Line, Lines, More, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Settle } from "@/components/motion";
-import { commit, store, useData, useToday } from "@/data";
+import { commit, store, useData, useKept, useToday } from "@/data";
+import { useDrawing } from "@/theme";
 import { now } from "@/services/clock";
 import { useDay } from "./dates";
 import { ROOM_ART } from "./drawings";
@@ -33,6 +34,7 @@ export function RateRoom({ room, fromRoom }: { room: Room; fromRoom: boolean }) 
   const router = useRouter();
   const leave = useLeave(`/room/${room.id}`);
   const words = roomWords.rate;
+  const { spot } = useDrawing();
   // Today's answer can still be changed, so it is shown. An older one could sway this one.
   const [today] = useState(() =>
     ratingsOf(store.getData(), room.id).find((r) => r.journalDate === journalDateFor(now())),
@@ -53,9 +55,9 @@ export function RateRoom({ room, fromRoom }: { room: Room; fromRoom: boolean }) 
       reward: rewardLine(rewardSummary(data, after)),
     });
   };
-  const keepNote = () => {
-    if (saved) void commit(rateRoom(store.getData(), room.id, saved.use, note, now()));
-  };
+  const keepNote = useKept(note, (words) => {
+    if (saved) void commit(rateRoom(store.getData(), room.id, saved.use, words, now()));
+  });
   const then = (go: () => void) => () => {
     keepNote();
     go();
@@ -102,7 +104,7 @@ export function RateRoom({ room, fromRoom }: { room: Room; fromRoom: boolean }) 
       }
     >
       <Settle>
-        <Spot name={ROOM_ART[room.kind]} size={112} />
+        <Spot name={ROOM_ART[room.kind]} size={spot} />
       </Settle>
       {saved.reward ? (
         <>
@@ -115,14 +117,7 @@ export function RateRoom({ room, fromRoom }: { room: Room; fromRoom: boolean }) 
         </>
       ) : null}
       {saved.change === "better" || saved.change === "harder" ? (
-        <Field
-          label={words.note.label}
-          help={words.note.help}
-          value={note}
-          onChangeText={setNote}
-          onBlur={keepNote}
-          multiline
-        />
+        <Field label={words.note} value={note} onChangeText={setNote} multiline />
       ) : null}
     </Flow>
   );

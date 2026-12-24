@@ -2,18 +2,18 @@ import { backup, settings as words } from "@clearing/content/settings";
 import { profileOf } from "@clearing/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Notice, Screen, Section, Sheet, T, useSay } from "@/components";
+import { Button, Notice, Screen, Sheet, T, useSay } from "@/components";
 import { Spot } from "@/components/art";
 import { useData } from "@/data";
 import { eraseAll } from "@/services/erase";
 import { useSync } from "@/services/sync";
-import { space } from "@/theme";
+import { space, useDrawing } from "@/theme";
 import { hasEntries } from "./backup/contents";
 import { HERE, useSaveFile } from "./parts/save-file";
 
 const { erase } = words;
 
-/** "Start over". Offers a backup first, and says so if anything may still be here. */
+/** Starting over. Offers a backup first, and says so if anything may still be here. */
 export function Erase({ onErased }: { onErased: () => void }) {
   const data = useData();
   const { state } = useSync();
@@ -34,7 +34,7 @@ export function Erase({ onErased }: { onErased: () => void }) {
   };
 
   return (
-    <Section title={erase.heading} note={erase.detail}>
+    <>
       <Button kind="danger" label={erase.button} onPress={() => setOpen(true)} />
       <Sheet
         open={open}
@@ -75,17 +75,18 @@ export function Erase({ onErased }: { onErased: () => void }) {
         {file.state === "failed" && <Notice kind="problem">{backup.save.failed}</Notice>}
         {file.state === "done" && <Notice kind="good">{backup.save.done[HERE]}</Notice>}
       </Sheet>
-    </Section>
+    </>
   );
 }
 
 /** Said on a page of its own, so nobody has to wonder whether it worked. */
 export function Erased({ onNext }: { onNext: () => void }) {
   useSay(erase.done);
+  const { page } = useDrawing();
   return (
     <Screen>
       <View style={styles.erased}>
-        <Spot name="seedling" size={160} />
+        <Spot name="seedling" size={page} />
         <T as="title" center>
           {erase.done}
         </T>

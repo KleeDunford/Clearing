@@ -25,8 +25,9 @@ export const SAFETY_ITEMS: readonly SafetyItem[] = [
 ];
 
 /**
- * Saves one answer. Going from a problem to fine is a fix, and keeps its date. When something that
- * was fine becomes a problem, its first steps start again.
+ * Saves one answer, whoever asks: the list, the welcome or a lesson. Going from a problem to fine is
+ * a fix, and keeps its date. When something that was fine becomes a problem, its first steps start
+ * again. An answer taken back on the same day was a slip, and loses them nothing.
  */
 export function answerSafety(
   data: Data,
@@ -37,7 +38,8 @@ export function answerSafety(
   const { answers, fixedAt, stepsDone } = safetyOf(data);
   const { [item]: fixedBefore, ...others } = fixedAt;
   const fixed = answer !== "ok" ? undefined : answers[item] === "problem" ? now : fixedBefore;
-  const again = answer === "problem" && (answers[item] === "ok" || answers[item] === "na");
+  const sameDay = !!fixedBefore && journalDateFor(fixedBefore) === journalDateFor(now);
+  const again = answer === "problem" && answers[item] === "ok" && !sameDay;
   return [
     patchMain(
       data,
@@ -62,6 +64,40 @@ export function notFixedYet(data: Data, item: SafetyItem, now: Ms): Change[] {
   ];
 }
 
+/* ------------------------------------------------------------- in a lesson */
+
+/** What an answer in a lesson says about something on this list. The others say nothing. */
+const SAID: Record<string, { item: SafetyItem; says: Record<string, SafetyAnswer> }> = {
+  "safety.paths": { item: "paths", says: { clear: "ok", tight: "unsure", blocked: "problem" } },
+  "safety.alarms": { item: "alarms", says: { work: "ok", reach: "unsure", silent: "problem" } },
+};
+
+/**
+ * Saves what they said about it in a lesson, as if they had said it on the list: there is one answer,
+ * and the last one counts. `savesTo` is what the question in the lesson is for. An answer such as
+ * "I'd rather not say" leaves the list as it is.
+ */
+export function sayInLesson(data: Data, savesTo: string, said: string, now: Ms): Change[] {
+  const { item, says } = SAID[savesTo] ?? {};
+  const answer = says?.[said];
+  if (!item || !answer || answer === safetyOf(data).answers[item]) return [];
+  return answerSafety(data, item, answer, now);
+}
+
+/**
+ * The answer a lesson shows as theirs: what they said there, while the list still says the same, and
+ * otherwise what the list says now. "" when the list has "I'm not sure": the lesson would put it
+ * another way, and those are words they never said. Null when nobody has asked them yet.
+ */
+export function saidInLesson(data: Data, savesTo: string, said = ""): string | null {
+  const { item, says = {} } = SAID[savesTo] ?? {};
+  const now = item && safetyOf(data).answers[item];
+  if (!now) return null;
+  if (says[said] === now) return said;
+  if (now === "unsure") return says[said] ? "" : said;
+  return Object.keys(says).find((value) => says[value] === now) ?? null;
+}
+
 /* ----------------------------------------------------------- the first steps */
 
 const doneFor = (data: Data, item: SafetyItem) => safetyOf(data).stepsDone?.[item] ?? [];
@@ -80,6 +116,23 @@ export function safetyStepsLeft(
 ): readonly string[] {
   const done = new Set(doneFor(data, item).map((s) => s.text));
   return steps.filter((step) => !done.has(step));
+}
+
+export interface SafetyStepNow {
+  text: string;
+  /** "Step 2 of 5". */
+  at: number;
+  of: number;
+}
+
+/** The step they are on: the first that is still to do. Null when they have done them all. */
+export function safetyStepNow(
+  data: Data,
+  item: SafetyItem,
+  steps: readonly string[],
+): SafetyStepNow | null {
+  const [text] = safetyStepsLeft(data, item, steps);
+  return text === undefined ? null : { text, at: steps.indexOf(text) + 1, of: steps.length };
 }
 
 /** One step done. Where the same step waits on a room's list, it is ticked off there too. */

@@ -17,7 +17,7 @@ export const NO_ANSWERS: CheckInDraft = { step: STEPS[0]!, answers: {}, note: ""
 export const keptAnswers = (data: Data) => draftOf<CheckInDraft>(data, "checkIn");
 export const dropAnswers = (data: Data) => dropDraft(data, "checkIn");
 
-/** Starts from what they already said that day, if they did a check that day. */
+/** What they said in the check of that day. */
 export function answersOn(data: Data, date: DateKey): CheckInDraft {
   const done = data.checkIns[date];
   return done ? { ...NO_ANSWERS, answers: done.answers, note: done.note } : NO_ANSWERS;

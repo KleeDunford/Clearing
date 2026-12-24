@@ -1,8 +1,11 @@
 import { checkInWords } from "@clearing/content/check-in";
-import type { CheckInAnswerChange, checkInChanges } from "@clearing/core";
+import { checkInAlso } from "@clearing/core";
+import type { CheckInAnswerChange, checkInChanges, Data, DateKey } from "@clearing/core";
+import type { ComponentType, ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { List, Section, Sections, T } from "@/components";
 import { gap, space, useTheme } from "@/theme";
+import { dayName, monthName } from "../patterns/dates";
 
 const { changed: words, questions } = checkInWords;
 
@@ -18,8 +21,8 @@ export function Changes({ questions: all, since }: Changed & { since: string }) 
   if (!easier.length && !harder.length) return <T>{words.none(since)}</T>;
   return (
     <Sections>
-      {easier.length ? <Part title={words.easier} changes={easier} /> : null}
-      {harder.length ? <Part title={words.harder} changes={harder} note={words.kind} /> : null}
+      {easier.length ? <Moved title={words.easier} changes={easier} /> : null}
+      {harder.length ? <Moved title={words.harder} changes={harder} note={words.kind} /> : null}
       {same.length ? (
         <Section title={words.same}>
           <T>{same.map((q) => questions[q.id].name).join(", ")}</T>
@@ -29,7 +32,28 @@ export function Changes({ questions: all, since }: Changed & { since: string }) 
   );
 }
 
-function Part({
+/** What else moved, a sentence each: since the last time, when that wasn't long ago, and the first. */
+export function Also({
+  data,
+  today,
+  Part = Section,
+}: {
+  data: Data;
+  today: DateKey;
+  Part?: ComponentType<{ title: string; children: ReactNode }>;
+}) {
+  return checkInAlso(data).map(({ since, questions: moved }) => (
+    <Part key={since} title={words.title(dayName(since, today))}>
+      {moved.map(({ id, change }) =>
+        change === "same" ? null : (
+          <T key={id}>{questions[id].change[change](monthName(since, today))}</T>
+        ),
+      )}
+    </Part>
+  ));
+}
+
+function Moved({
   title,
   changes,
   note,

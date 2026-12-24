@@ -76,7 +76,7 @@ const said = [
   patternWords.placeMost({ place: "person", days: 3, of: 3 }),
   ...offers.flatMap((o) => strings(lessWords.offer(o))),
   ...CHECK_IN_QUESTIONS.flatMap((id) =>
-    (["easier", "same", "harder"] as const).map((c) => checkInWords.trend.change(id, c, "January")),
+    (["easier", "harder"] as const).map((c) => checkInWords.questions[id].change[c]("January")),
   ),
   ...ROOM_USES.map((use) => roomWords.card.use(use)),
   patternWords.headline({ code: "helped", reframeId: "gone", times: 2 }),

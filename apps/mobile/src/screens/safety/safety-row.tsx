@@ -24,7 +24,7 @@ export function SafetyRow() {
   return (
     <LinkRow
       boxed
-      spot="hall"
+      spot="nightLight"
       title={safetyWords.title}
       detail={detail}
       onPress={() => router.push("/safety")}

@@ -12,7 +12,7 @@ jest.mock("expo-router", () => ({
   ...jest.requireActual<object>("@/testing/router"),
   useRouter: () => mockRouter,
 }));
-const mockNow = new Date("2027-06-19T20:00:00").getTime();
+let mockNow = new Date("2027-06-19T20:00:00").getTime();
 jest.mock("@/services/clock", () => ({
   ...jest.requireActual<object>("@/services/clock"),
   now: () => mockNow,
@@ -42,7 +42,7 @@ it("keeps the place of someone who stops, and saves all five answers at the end"
   await answer("bringingIn", 0);
   await answer("distress", 4);
   await answer("life", 0);
-  await fireEvent.changeText(screen.getByLabelText(words.note.label), " Ruth came. ");
+  await fireEvent.changeText(screen.getByLabelText(words.note.title), " Ruth came. ");
   await press(words.note.button);
 
   expect(store.getData().checkIns["2027-06-19"]).toMatchObject({
@@ -66,8 +66,10 @@ it("shows from the second check on what they said then and now, better or worse"
   const is = { ...was, space: 2, distress: 2 } as const;
   await commit(saveCheckIn(store.getData(), { answers: is, note: "" }, now));
 
+  // The checks come first, and what has changed is folded away under them.
   await render(<CheckInScreen />);
-  screen.getByText(words.changed.title("May 22"));
+  screen.getByText("June 19");
+  await press(words.changed.title("May 22"));
   for (const said of [
     words.questions.space.answers[3],
     words.questions.space.answers[2],
@@ -77,4 +79,31 @@ it("shows from the second check on what they said then and now, better or worse"
     screen.getByText(said);
   screen.getByText(words.changed.kind);
   screen.getByText("Letting go, Bringing things in, Everyday life");
+});
+
+it("changes the check they saved, also the next day, and always leads to all of them", async () => {
+  const id = "2027-06-19";
+  const was = store.getData().checkIns[id]!;
+  const past = await render(<CheckInScreen />);
+  await press("June 19");
+  await press(words.past.change);
+  await answer("space", 0);
+  // They stop here. There is nothing half-done to go on with, and no second check.
+  await fireEvent.press(screen.getByLabelText("Close"));
+  await past.unmount();
+  mockNow += 86_400_000;
+  expect(store.getData().drafts).toEqual({});
+  expect(Object.keys(store.getData().checkIns)).toEqual(["2027-05-22", id]);
+  expect(store.getData().checkIns[id]).toMatchObject({ answers: { ...was.answers, space: 0 } });
+
+  // One they left half-way isn't in the way of the others.
+  await render(<CheckInScreen />);
+  await press(words.past.again);
+  await press(words.intro.button);
+  await answer("space", 1);
+  await screen.unmount();
+  await render(<CheckInScreen />);
+  screen.getByText(words.resume.carryOn);
+  await press(words.saved.seeAll);
+  screen.getByLabelText(words.past.title);
 });

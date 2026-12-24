@@ -10,9 +10,9 @@ export interface PrivacySection {
   /** Shown in the order body, items, after. */
   body?: string[];
   items?: string[];
-  /** In place of `items`, for someone who is here to help another person. */
-  supporter?: string[];
   after?: string[];
+  /** In place of the same parts, for someone who is here to help another person. */
+  supporter?: Pick<PrivacySection, "body" | "items" | "after">;
   /** About accounts: left out of a version that has none. */
   account?: true;
   /** One more item, for a version that has accounts. */
@@ -43,12 +43,17 @@ export const privacy: {
         "Anything you started and left halfway, until you finish it",
         "Your settings",
       ],
-      supporter: [
-        "Your place in the lessons, and your answers",
-        "Your page for a visit: what you’d like to do, what you’ll offer and what you can’t do",
-        "Your settings",
-        "What you wrote for yourself, if you ever used Clearing that way on this device",
-      ],
+      supporter: {
+        items: [
+          "Your place in the lessons, and your answers",
+          "Your page for a visit: when you’re going, what you’ll offer, what you can’t do, and what you wrote afterwards",
+          "The police and fire numbers you saved for their town",
+          "The day you last opened “Before a visit” or “If it turned into a fight”",
+          "Anything you started and left halfway, until you finish it",
+          "Your settings",
+          "What you wrote for yourself, if you ever used Clearing that way on this device",
+        ],
+      },
     },
     {
       heading: "Where it is kept",
@@ -71,13 +76,21 @@ export const privacy: {
         "Reminders are set on the phone itself. Nothing is sent to make them appear.",
         "If someone you know uses Clearing too, your app and theirs aren’t connected. Nobody can look in.",
       ],
+      supporter: {
+        after: [
+          "If they use Clearing too, your app and theirs aren’t connected. Neither of you can look in.",
+        ],
+      },
     },
     {
       heading: "Your phone’s own backups",
       body: [
         "What you write is left out of the backups your phone makes by itself, so a new phone starts empty. A backup file brings your words over.",
+      ],
+      after: [
         "On an iPhone, photos you add here can be in its iCloud backup. You can turn that off in the phone’s settings.",
       ],
+      supporter: { after: [] },
     },
     {
       heading: "If you use a browser",

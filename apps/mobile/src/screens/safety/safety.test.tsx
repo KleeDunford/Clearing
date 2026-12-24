@@ -1,11 +1,10 @@
-import { roomWords } from "@clearing/content/rooms";
 import { safetyWords } from "@clearing/content/safety";
 import {
-  activeRooms,
   answerSafety,
   journalDateFor,
   safetyForToday,
   safetyOf,
+  safetyStepsLeft,
 } from "@clearing/core";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { setDoubleTap } from "@/components/steady";
@@ -27,71 +26,96 @@ jest.mock(
 const press = (name: string, role = "button") =>
   fireEvent.press(screen.getByRole(role as "button", { name }));
 
-it("one answer is enough: it is saved, it leads the list, and it can be marked as fixed", async () => {
+const { item: words, items, answers } = safetyWords;
+const now = Date.now();
+const answerOf = (item: "paths" | "exits") => safetyOf(store.getData()).answers[item];
+
+it("one answer is enough: it is saved, and it leads the list", async () => {
   mockParams = { ask: "all" };
   const questions = await render(<SafetyScreen />);
   expect(screen.getByRole("button", { name: "Skip" })).toBeTruthy();
-  await press(safetyWords.answers.problem, "radio");
+  await press(answers.problem, "radio");
   await press("Close");
   expect(mockRouter.back).toHaveBeenCalled();
   expect(safetyOf(store.getData()).answers).toEqual({ exits: "problem" });
   await questions.unmount();
 
   mockParams = {};
-  const list = await render(<SafetyScreen />);
-  expect(screen.getByText(safetyWords.items.exits.fixes[0]!)).toBeTruthy();
-  expect(screen.getByText(safetyWords.support.reasons.exits)).toBeTruthy();
-  await list.unmount();
-
-  mockParams = { item: "exits" };
   await render(<SafetyScreen />);
-  setDoubleTap(450);
-  await press(safetyWords.item.fixed);
-  expect(screen.getByText(safetyWords.item.fixedNote)).toBeTruthy();
-  expect(safetyOf(store.getData()).fixedAt.exits).toBeGreaterThan(0);
-
-  // The buttons have moved under the finger: the second half of a double tap does nothing.
-  await press(safetyWords.item.undo);
-  setDoubleTap(0);
-  expect(safetyOf(store.getData()).answers.exits).toBe("ok");
+  screen.getByText(words.step(1, items.exits.fixes.length));
+  screen.getByText(safetyWords.support.title);
+  await press(safetyWords.list.start);
+  expect(mockRouter.push).toHaveBeenCalledWith("/safety?item=exits");
 });
 
-it("shows one step at a time, asks after each, and lets go of the day with Not today", async () => {
-  const { fixes, question } = safetyWords.items.paths;
+it("has one step on the card; when it is done the next takes its place, and a slip can be undone", async () => {
+  const { fixes } = items.paths;
   await store.erase();
-  await commit(answerSafety(store.getData(), "paths", "problem", Date.now()));
+  await commit(answerSafety(store.getData(), "paths", "problem", now));
   mockParams = { item: "paths" };
   await render(<SafetyScreen />);
+  const left = () => safetyStepsLeft(store.getData(), "paths", fixes).length;
+  screen.getByText(words.step(1, 5));
+  screen.getByText(safetyWords.careful.first);
 
-  await press(safetyWords.item.didIt);
-  screen.getByText(question);
-  await press(safetyWords.item.notYet);
-  // The one that is done is in the list, with its tick. The next one has the card.
-  expect(screen.getByRole("checkbox", { name: fixes[0]!, checked: true })).toBeTruthy();
-  expect(screen.queryByRole("checkbox", { name: fixes[1]! })).toBeNull();
-  screen.getByText(fixes[1]!);
+  setDoubleTap(450);
+  await press(words.didIt);
+  screen.getByText(words.step(2, 5));
+  // The next one is under the same finger: the second half of a double tap does nothing.
+  await press(words.didIt);
+  setDoubleTap(0);
+  expect(left()).toBe(4);
 
-  await press(safetyWords.item.notToday);
+  await press(words.undoStep(1));
+  screen.getByText(words.step(1, 5));
+  expect(left()).toBe(5);
+
+  // All of them are one row down, and one can be done out of turn.
+  await press(words.all(5));
+  await press(fixes[0]!, "checkbox");
+  screen.getByText(words.step(2, 5));
+
+  await press(words.notToday);
   expect(safetyForToday(store.getData(), journalDateFor(Date.now()))).toBeNull();
   expect(mockRouter.back).toHaveBeenCalled();
-
-  await press(safetyWords.item.didIt);
-  await press(safetyWords.answers.ok);
-  expect(safetyOf(store.getData()).answers.paths).toBe("ok");
 });
 
-it("puts steps in a room that isn't there yet", async () => {
-  mockParams = { item: "stove" };
+it("after the last step only their yes calls it fixed, and Not quite opens a step again", async () => {
+  const { fixes, question, call } = items.exits;
   await store.erase();
-  await commit(answerSafety(store.getData(), "stove", "problem", Date.now()));
+  await commit(answerSafety(store.getData(), "exits", "problem", now));
+  mockParams = { item: "exits" };
   await render(<SafetyScreen />);
-  await press(safetyWords.addToRoom.button);
-  await press(roomWords.picker.first);
-  await press("Kitchen", "radio");
-  await press(roomWords.picker.add);
-  await press(safetyWords.addToRoom.save("Kitchen"));
-  const [kitchen] = activeRooms(store.getData());
-  expect(kitchen!.steps).toMatchObject([
-    { text: safetyWords.items.stove.fixes[0], safety: true, doneAt: null },
-  ]);
+  for (let i = 0; i < fixes.length; i++) await press(words.didIt);
+  screen.getByText(question);
+  expect(answerOf("exits")).toBe("problem");
+
+  await press(words.notQuite);
+  screen.getByText(call);
+  await press(fixes[1]!.split(". ")[0]!);
+  screen.getByText(words.step(2, fixes.length));
+  expect(safetyStepsLeft(store.getData(), "exits", fixes)).toEqual([fixes[1]]);
+
+  await press(words.didIt);
+  await press(answers.ok);
+  screen.getByText(words.fixedNote);
+  expect(safetyOf(store.getData()).fixedAt.exits).toBeGreaterThan(0);
+  await press(words.undo);
+  expect(answerOf("exits")).toBe("problem");
+});
+
+it("shows the answer they gave as a row, and asks what they weren't sure of right there", async () => {
+  await store.erase();
+  await commit(answerSafety(store.getData(), "paths", "ok", now));
+  mockParams = { item: "paths" };
+  const sure = await render(<SafetyScreen />);
+  await press(`${words.answer}. ${answers.ok}`);
+  expect(mockRouter.push).toHaveBeenCalledWith("/safety?ask=paths");
+  await sure.unmount();
+
+  await commit(answerSafety(store.getData(), "paths", "unsure", now));
+  await render(<SafetyScreen />);
+  await press(answers.problem);
+  expect(answerOf("paths")).toBe("problem");
+  screen.getByText(words.step(1, 5));
 });

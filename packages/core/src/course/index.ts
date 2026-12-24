@@ -5,20 +5,11 @@
  * gap costs nothing: the next one waits where it was. Core never imports the course itself, so
  * callers pass the days in; `CourseDay` from the content package fits `Lesson` as it is.
  */
-import {
-  applyChanges,
-  makeId,
-  patchMain,
-  profileOf,
-  put,
-  remove,
-  safetyOf,
-  settingsOf,
-} from "../data";
+import { applyChanges, makeId, patchMain, profileOf, put, remove, settingsOf } from "../data";
 import { habitInFocus, roadmapOf } from "../roadmap/habits";
 import type { RoadmapReason } from "../roadmap/habits";
 import { activeRooms, addRoom, editRoom, ratingsOf, roomInFocus, ROOM_KINDS } from "../rooms";
-import { answerSafety } from "../safety";
+import { sayInLesson } from "../safety";
 import { visitKey } from "../share/visit";
 import { journalDateFor } from "../time";
 import type {
@@ -36,8 +27,6 @@ import type {
   Room,
   RoomKind,
   Route,
-  SafetyAnswer,
-  SafetyItem,
 } from "../types";
 
 /** The parts of a course card these rules read. */
@@ -242,30 +231,6 @@ const LOOK_BACK_AT: Readonly<Record<string, string>> = {
   bed: "22:00",
 };
 
-/** What an answer in a lesson says about something on the safety list. The others say nothing. */
-const ON_THE_LIST: Record<string, { item: SafetyItem; says: Record<string, SafetyAnswer> }> = {
-  "safety.paths": { item: "paths", says: { clear: "ok", tight: "unsure", blocked: "problem" } },
-  "safety.alarms": { item: "alarms", says: { work: "ok", reach: "unsure", silent: "problem" } },
-};
-
-/** The answer that says what the safety list says now, or null when it says nothing certain. */
-export function answerFromSafety(data: Data, savesTo: string): string | null {
-  const found = ON_THE_LIST[savesTo];
-  const now = found && safetyOf(data).answers[found.item];
-  if (!found || (now !== "ok" && now !== "problem")) return null;
-  return Object.keys(found.says).find((value) => found.says[value] === now) ?? null;
-}
-
-/**
- * The thing on the safety list that is still down as a problem, when the answer they gave says it
- * is fine. A lesson then offers to mark it as fixed: that is theirs to say.
- */
-export function maybeFixed(data: Data, savesTo: string, answer: string): SafetyItem | null {
-  const found = ON_THE_LIST[savesTo];
-  if (!found || found.says[answer] !== "ok") return null;
-  return safetyOf(data).answers[found.item] === "problem" ? found.item : null;
-}
-
 /** Copies the answers in this save. Going through an old day again changes nothing by itself. */
 function copyAnswers(data: Data, day: Lesson, answers: LessonAnswers, now: Ms): Change[] {
   const all: Change[] = [];
@@ -313,15 +278,9 @@ function copyAnswers(data: Data, day: Lesson, answers: LessonAnswers, now: Ms): 
         break;
       }
       case "safety.paths":
-      case "safety.alarms": {
-        const { item, says } = ON_THE_LIST[block.savesTo]!;
-        const before = safetyOf(after).answers[item];
-        const said = says[text];
-        // A problem stays on the list until they say it is fixed: see `maybeFixed`.
-        if (said && said !== before && before !== "problem")
-          save(answerSafety(after, item, said, now));
+      case "safety.alarms":
+        save(sayInLesson(after, block.savesTo, text, now));
         break;
-      }
       case "reminder.time": {
         // The time the reminder is offered at. One that is on already keeps the time they gave it.
         const { reminder } = settingsOf(after);

@@ -102,7 +102,6 @@ export function NewRoom() {
       <Flow
         {...shared}
         title={words.purpose.title}
-        help={words.purpose.help}
         next={{ onPress: () => goTo(1), needs: !purpose.trim() && words.purpose.needs }}
         skip={() => goTo(1)}
       >
