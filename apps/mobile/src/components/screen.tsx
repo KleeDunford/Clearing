@@ -27,6 +27,7 @@ import type {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { gap, radius, size, space, useTheme, useWide } from "@/theme";
+import { HasTitle } from "./empty";
 import { InSight, useFoot } from "./foot";
 import {
   AmongButtons,
@@ -221,7 +222,9 @@ function Frame({
         />
         <ScrollToTop value={scrollToTop}>
           <Reveal value={reveal}>
-            <InSight value={foot.inSight}>{children}</InSight>
+            <InSight value={foot.inSight}>
+              <HasTitle value={!!title}>{children}</HasTitle>
+            </InSight>
           </Reveal>
         </ScrollToTop>
       </CornerTaken>

@@ -76,11 +76,13 @@ export function PastChecks({
           )}
         </View>
         {changed ? (
-          <Folded title={checkInWords.changed.title(since)}>
-            <Changes {...changed} since={since} />
-          </Folded>
+          <View>
+            <Folded title={checkInWords.changed.title(since)}>
+              <Changes {...changed} since={since} />
+            </Folded>
+            <Also also={checkInAlso(data)} today={today} Part={Folded} />
+          </View>
         ) : null}
-        <Also also={checkInAlso(data)} today={today} Part={Folded} />
         {trend.ready && <Questions trend={trend} today={today} />}
       </Sections>
     </Screen>

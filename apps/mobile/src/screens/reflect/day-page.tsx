@@ -266,7 +266,7 @@ function First({ whole, children }: { whole: string; children: string }) {
 const LONG = 110;
 
 const Label = ({ children }: { children: string }) => (
-  <T as="small" tone="inkSoft" level={3}>
+  <T as="small" tone="inkSoft" level={2}>
     {children}
   </T>
 );

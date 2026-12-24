@@ -1,4 +1,5 @@
 import { kitWords } from "@clearing/content/kit";
+import { createContext, useContext } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { gap, space, useDrawing } from "@/theme";
@@ -6,9 +7,12 @@ import { Spot } from "./art";
 import type { SpotName } from "./art";
 import { T } from "./text";
 
+/** False on a page without a title of its own, such as one that is reached by an old link. */
+export const HasTitle = createContext(true);
+
 /**
  * A place with nothing in it yet: a drawing, a line or two, the one thing to do about it, and what
- * could grow here. The page around it keeps its own title.
+ * could grow here. The page around it keeps its own title. Where it has none, `title` is it.
  */
 export function Empty({
   art,
@@ -26,6 +30,7 @@ export function Empty({
   example?: ReactNode;
 }) {
   const { spot } = useDrawing();
+  const under = useContext(HasTitle);
   return (
     <View style={styles.wrap}>
       {art ? (
@@ -34,7 +39,7 @@ export function Empty({
         </View>
       ) : null}
       <View style={styles.words}>
-        {title ? <T as="heading">{title}</T> : null}
+        {title ? <T as={under ? "heading" : "title"}>{title}</T> : null}
         <T tone="inkSoft">{body}</T>
       </View>
       {children}

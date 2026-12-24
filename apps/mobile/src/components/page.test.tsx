@@ -5,9 +5,11 @@ import type { RefObject } from "react";
 import { AccessibilityInfo } from "react-native";
 import type { TextInstance } from "react-native";
 import { InFront } from "@/testing/router";
+import { Empty } from "./empty";
 import { Flow } from "./flow";
 import { Page } from "./page";
 import { Button } from "./button";
+import { Screen } from "./screen";
 import { T } from "./text";
 
 jest.mock(
@@ -76,4 +78,17 @@ it("says the line over the question and the step along with the question", async
     "How was it? Kitchen. Step 3 of 8",
   );
   expect(screen.getByRole("progressbar")).toHaveAccessibilityValue({ text: "Step 3 of 8" });
+});
+
+it("every page has one main heading, also one that is nothing but an empty place", async () => {
+  const inPage = (title?: string) => (
+    <Screen back title={title}>
+      <Empty title="That page isn’t here" body="The link may be old." />
+    </Screen>
+  );
+  const levels = () => screen.getAllByRole("header").map((h) => h.props["aria-level"] as number);
+  const { rerender } = await render(inPage());
+  expect(levels()).toEqual([1]);
+  await rerender(inPage("Your rules"));
+  expect(levels()).toEqual([1, 2]);
 });

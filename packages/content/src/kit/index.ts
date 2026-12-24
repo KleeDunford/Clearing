@@ -26,7 +26,7 @@ export const kitWords = {
     cleared: "Cleared.",
     putBack: "Put it back",
     /** On the button that leads to such a page. */
-    goOn: "Go on writing",
+    goOn: "Continue writing",
   },
   /** For screen readers: the answers, after a title that has asked the question already. */
   answers: "Answers",

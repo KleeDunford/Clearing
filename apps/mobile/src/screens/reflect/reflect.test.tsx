@@ -106,7 +106,7 @@ test("something that came in brings the same reward, and is saved as it was writ
   expect(screen.getByLabelText("Read the robin’s story")).toBeTruthy();
 });
 
-test("the fourteenth evening says what it brought to the clearing", async () => {
+test("the fourteenth evening says what it brought to the woods", async () => {
   for (let i = 1; i <= 13; i++) {
     const id = addDays(today, -i);
     const then = new Date(`${id}T20:00:00`).getTime();
@@ -118,7 +118,7 @@ test("the fourteenth evening says what it brought to the clearing", async () => 
   await render(<ReflectScreen date="today" />);
   await press("Bought");
   await press("Save and stop here");
-  expect(screen.getByText(/^You’ve looked back on 14 evenings\. In the clearing, /)).toBeTruthy();
+  expect(screen.getByText(/^You’ve looked back on 14 evenings\. In the woods, /)).toBeTruthy();
 });
 
 test("after a hard day nothing more is asked, and somebody to talk to is there", async () => {
