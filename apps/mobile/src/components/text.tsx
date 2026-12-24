@@ -21,6 +21,11 @@ export interface TProps extends TextProps {
    * "heading" is 2 without being told. A label over a group of things under a heading is 3.
    */
   level?: 1 | 2 | 3;
+  /**
+   * The px it is sure to have, where that is known. A short last word then stays with the one before
+   * it if both fit in that. Without it, only if they fit wherever they stand.
+   */
+  room?: number;
   ref?: Ref<TextInstance>;
 }
 
@@ -60,7 +65,7 @@ function levelOf(as: TypeRole, role: TextProps["accessibilityRole"], level?: num
 }
 
 /** All text in the app. Sizes follow the text-size setting; headings are announced as headings. */
-export function T({ as = "body", tone = "ink", center, level, ref, style, ...rest }: TProps) {
+export function T({ as = "body", tone = "ink", center, level, room, ref, style, ...rest }: TProps) {
   const { color, textScale } = useTheme();
   const t = type[as];
   const scale = scaleOf(as, textScale);
@@ -102,7 +107,7 @@ export function T({ as = "body", tone = "ink", center, level, ref, style, ...res
       ref={node}
       style={[!isSerif(as) && roomy, breaks, base, style]}
     >
-      {unbroken(rest.children, fitsIn(as, scale))}
+      {unbroken(rest.children, fitsIn(as, scale, room))}
     </Text>
   );
 }

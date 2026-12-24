@@ -4,7 +4,6 @@ import { StyleSheet, View } from "react-native";
 import type { SpotName } from "@clearing/content";
 import { InColumns, size, space, useDrawing, useRoom, useTheme } from "@/theme";
 import { Spot } from "./art";
-import { unbroken } from "./breaks";
 import { useHeardOnce } from "./heard";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
@@ -12,7 +11,6 @@ import { InList } from "./list";
 import { Tap } from "./pressable";
 import { spoken } from "./spoken";
 import { scaleOf, T } from "./text";
-import { fitsIn } from "./word-width";
 
 /*
  * There are three kinds of row, and no more:
@@ -136,9 +134,6 @@ export function LinkRow({
   const { color, textScale } = useTheme();
   const drawing = useDrawing().row;
   const { roomy, room } = useSpaceFor(title, drawing);
-  const as = quiet ? "body" : "strong";
-  // There can be an X beside the row. How wide something else at its end is, isn't known here.
-  const together = end === undefined ? unbroken(title, fitsIn(as, textScale, room - 56)) : title;
   const rule = { borderColor: color.line };
   const style = [
     styles.row,
@@ -151,7 +146,10 @@ export function LinkRow({
       {icon ? <Icon name={icon} color={color.brand} /> : null}
       {roomy ? spot ? <Spot name={spot} size={drawing} /> : art : null}
       <View style={styles.words}>
-        <T as={as}>{together}</T>
+        {/* There can be an X beside the row. How wide something else at its end is, isn't known here. */}
+        <T as={quiet ? "body" : "strong"} room={end === undefined ? room - 56 : undefined}>
+          {title}
+        </T>
         {own ? (
           <T as="written" tone="inkSoft" style={ownSize(textScale)}>
             {own}
