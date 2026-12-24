@@ -5,7 +5,7 @@
  * gap costs nothing: the next one waits where it was. Core never imports the course itself, so
  * callers pass the days in; `CourseDay` from the content package fits `Lesson` as it is.
  */
-import { applyChanges, makeId, patchMain, profileOf, put, remove, settingsOf } from "../data";
+import { applyChanges, list, makeId, patchMain, profileOf, put, remove, settingsOf } from "../data";
 import { habitInFocus, roadmapOf } from "../roadmap/habits";
 import type { RoadmapReason } from "../roadmap/habits";
 import { activeRooms, addRoom, editRoom, ratingsOf, roomInFocus, ROOM_KINDS } from "../rooms";
@@ -61,6 +61,8 @@ export type LessonReason =
   | { kind: "habit"; habit: HabitKey; said: RoadmapReason }
   /** They said things come in free, or found. */
   | { kind: "comesIn" }
+  /** Free things have tempted them more than once. */
+  | { kind: "freeFinds" }
   | { kind: "next" };
 
 /** What nobody has to pay for comes in without a decision, so that lesson can't wait (F4). */
@@ -68,6 +70,15 @@ const NO_PRICE: readonly Route[] = ["free", "found"];
 
 const finished = (data: Data, day: Lesson) => Boolean(data.course[day.id]?.completedAt);
 const comesInFree = (data: Data) => profileOf(data).acquires.some((r) => NO_PRICE.includes(r));
+/** How often it takes before a lesson moves up, or is as good as done. Guesses (P11). */
+const FREE_FINDS = 2;
+const LOOK_BACKS = 3;
+/** They have come here with free things that tempted them. What they did with those is their own. */
+const keepsFindingFree = (data: Data) =>
+  list(data, "pauses").filter((p) => !p.placeSkipped && NO_PRICE.includes(p.route)).length >=
+  FREE_FINDS;
+/** The first lesson is about looking back. Someone who does that already needn't start with it. */
+const looksBack = (data: Data) => Object.keys(data.reflections).length >= LOOK_BACKS;
 
 /** The one they stopped in, as long as they haven't finished another since. */
 function stoppedIn<D extends Lesson>(data: Data, mine: readonly D[]): D | undefined {
@@ -80,8 +91,9 @@ function stoppedIn<D extends Lesson>(data: Data, mine: readonly D[]): D | undefi
 
 /**
  * The lessons in the order they were finished, then the one they stopped in, then the order to
- * suggest the rest: the first lesson, the one for the habit they are on, the one about bringing
- * less in if things come in free, and then as numbered. So a roadmap that changes halfway moves
+ * suggest the rest: the one about bringing less in if they keep finding free things, the first
+ * lesson, the one for the habit they are on, the one about bringing less in if they said things
+ * come in free, and then as numbered. So a roadmap that changes halfway moves
  * only what is still ahead.
  */
 export function courseOrder<D extends Lesson>(
@@ -100,10 +112,13 @@ export function courseOrder<D extends Lesson>(
     mine.find((d) => d.habit !== null && d.habit === habit);
   const focus = audience === "me" ? teaches(habitInFocus(data)) : undefined;
   const free = audience === "me" && comesInFree(data) ? teaches("pause") : undefined;
+  const finds = audience === "me" && keepsFindingFree(data) ? teaches("pause") : undefined;
+  const known = audience === "me" && looksBack(data);
   const rank = (d: D) => {
     if (d === stopped) return 0;
-    if (d.number === 1) return 1;
-    return d === focus ? 2 : d === free ? 3 : 4;
+    if (d === finds) return 1;
+    if (d.number === 1) return known ? 6 : 2;
+    return d === focus ? 3 : d === free ? 4 : 5;
   };
   const ahead = mine
     .filter((d) => !finished(data, d))
@@ -143,7 +158,9 @@ export function nextLesson<D extends Lesson>(
 
 function reasonFor(data: Data, day: Lesson): LessonReason {
   if (data.course[day.id]) return { kind: "started" };
-  if (day.number === 1) return { kind: "first" };
+  if (day.audience === "me" && day.habit === "pause" && keepsFindingFree(data))
+    return { kind: "freeFinds" };
+  if (day.number === 1) return { kind: looksBack(data) ? "next" : "first" };
   if (day.audience !== "me" || day.habit === null) return { kind: "next" };
   const said = roadmapOf(data).find((step) => step.habit === day.habit)?.reason ?? "next";
   if (said === "next" && day.habit === "pause" && comesInFree(data)) return { kind: "comesIn" };

@@ -1,0 +1,69 @@
+/** What they said they would come back to, and whose day is here. Nothing here is ever let drop. */
+import { settingsOf } from "../data";
+import { comesUpOn, dueMaybeBoxes } from "../maybe";
+import { mayBeGone, waitingList } from "../pause/waiting";
+import { leavingToAsk } from "../sort/leaving";
+import { daysBetween, journalDateFor } from "../time";
+import type { Data, DateKey, Ms, PauseRecord } from "../types";
+import type { Promised } from "./actions";
+import { nameFor } from "./half-done";
+
+/** It leads Today on its day and the next. After that it is a row, for as long as it takes. A guess. */
+const LEADS_FOR = 1;
+
+export interface Due {
+  /** The day it came up. */
+  since: DateKey;
+  /** New enough to lead. */
+  fresh: boolean;
+  action: Promised;
+}
+
+/** Everything that waits for an answer, the latest to come up first. */
+export function promisesDue(data: Data, now: Ms): Due[] {
+  const today = journalDateFor(now);
+  const due: Omit<Due, "fresh">[] = [
+    ...leavingToAsk(data, now).map(({ from, id, what, name, plan, since }) => ({
+      since,
+      action: {
+        kind: "letGo" as const,
+        route: null,
+        from,
+        id,
+        way: plan.way,
+        what: nameFor(data, what),
+        item: nameFor(data, name),
+      },
+    })),
+    ...waitingList(data, now).flatMap(({ pause, due }) =>
+      due ? [{ since: pause.waitUntil ?? today, action: theThing(data, pause) }] : [],
+    ),
+    ...dueMaybeBoxes(data, today).map((box) => ({
+      since: comesUpOn(box),
+      action: {
+        kind: "maybe" as const,
+        route: `/maybe/${box.id}`,
+        id: box.id,
+        item: nameFor(data, box.label),
+      },
+    })),
+  ];
+  return due
+    .map((d) => ({ ...d, fresh: daysBetween(d.since, today) <= LEADS_FOR }))
+    .sort((a, b) => daysBetween(a.since, b.since));
+}
+
+/** The thing they waited on, by name, or by where it was. Names stay off a shared screen. */
+function theThing(data: Data, pause: PauseRecord): Promised {
+  const item = nameFor(data, pause.item);
+  const place = pause.placeSkipped ? null : pause.place;
+  return {
+    kind: "waiting",
+    route: null,
+    id: pause.id,
+    item,
+    ...(place && !item && !settingsOf(data).discreet ? { place } : null),
+    ...(pause.answers.whereLive === "no" ? { noSpot: true } : null),
+    ...(mayBeGone(place) ? { mayBeGone: true } : null),
+  };
+}

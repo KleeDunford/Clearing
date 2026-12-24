@@ -169,12 +169,23 @@ export interface Settings extends Stamped {
   unreadableSeen?: number;
   /** They said no to a daytime nudge built from their own notes: not offered again before this date. */
   nudgeAskAgain?: DateKey;
-  /** The day they last answered one of the gentle questions at the foot of Today. One a day at most. */
+  /** The day they last answered one of the gentle questions on Today. One a day at most. */
   askedOn?: DateKey;
+  /** What Today has offered, so that it can step back by itself or be put away. See today/offered. */
+  onToday?: Record<string, OnToday>;
   /** The day the evening reminder was offered on Today. It is offered once. */
   reminderOffered?: DateKey;
   /** For each kind of "you may need less of this" offer: not before this date. See needless/. */
   lessAskAgain?: Partial<Record<LessKind, DateKey>>;
+}
+
+/** One offer on Today. */
+export interface OnToday {
+  /** On how many days it was there without being taken up, and the last of them. */
+  days: number;
+  last: DateKey;
+  /** Put away until this day. */
+  back?: DateKey;
 }
 
 /** What the app can offer to thin out once a habit has settled. */

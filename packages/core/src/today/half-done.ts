@@ -1,5 +1,7 @@
 /**
- * What somebody began and left, read from the records of the sort and the Pause, so that Today can hold it out to them by name. None of it is ever pressed: it is one quiet row.
+ * What somebody began and left, read from the records of the sort and the Pause, so that Today can
+ * hold it out to them by name. None of it is ever pressed: it is one quiet row, unless they are in
+ * the middle of it.
  */
 import { list, put, settingsOf } from "../data";
 import { decidedOn, keepDay } from "../pause/decided";
@@ -11,9 +13,9 @@ import type { Change, Data, DateKey, EndedUp, Id, Ms, PauseRecord } from "../typ
 export const nameFor = (data: Data, text: string): string | null =>
   settingsOf(data).discreet ? null : text.trim() || null;
 
-/** A spot they were sorting and left with more to do. */
+/** A spot they are sorting this minute, or one they stopped with more to do. */
 export interface PlaceLeft {
-  /** For the X, with `leavePlaceAlone`. Null is the sort that is still open. */
+  /** The sort that ended there. Null while they are still in it. */
   sortId: Id | null;
   /** Where to go on: the open sort, or a new one there. */
   route: string;
@@ -25,40 +27,38 @@ export interface PlaceLeft {
   minutes: number;
   /** They are sorting there right now, so this is something to go back to and not an offer. */
   running: boolean;
-  /** Still open, so "sort a small area" leads to the same page. */
-  open: boolean;
 }
 
-/**
- * After this the spot is on the sort page, where it can wait as long as it likes. One they put down
- * in the middle, to go on later, stays longer than one they stopped for the day. Guesses (P11).
- */
-const LEFT_FOR_DAYS = { open: 7, stopped: 3 };
+/** After this the spot is on the sort page, where it can wait as long as it likes. A guess (P11). */
+const LEFT_FOR_DAYS = 3;
 
 /**
- * The one Today can offer: the latest, from the day after they stopped there. One they put down in
- * the middle, or that is still running, is there the same day. Never one that was too much, or whose
- * offer they put away, and nothing at all in the days after a sort that was too much.
+ * The one they are in the middle of. Otherwise the latest they stopped for the day, from the day
+ * after, and never one whose offer they put away. After a sort that was too much there is nothing
+ * at all for some days. One they put down to go on with is not here: "I want to sort a small area"
+ * is where it is held, by name.
  */
 export function placeLeft(data: Data, now: Ms): PlaceLeft | null {
   const today = journalDateFor(now);
-  const place = startedPlaces(data, undefined, now).find((p) => {
-    const days = daysBetween(p.lastOn, today);
-    if (p.leaveAlone) return false;
-    return p.sortId === null
-      ? days <= LEFT_FOR_DAYS.open
-      : days > 0 && days <= LEFT_FOR_DAYS.stopped;
-  });
-  if (!place || (restsFromSorting(data, today) && !place.running)) return null;
-  const { sortId, area, roomId, minutes, running, route } = place;
+  const places = startedPlaces(data, undefined, now);
+  const running = places.find((p) => p.running);
+  const place =
+    running ??
+    (restsFromSorting(data, today)
+      ? undefined
+      : places.find((p) => {
+          const days = daysBetween(p.lastOn, today);
+          return p.sortId !== null && !p.leaveAlone && days > 0 && days <= LEFT_FOR_DAYS;
+        }));
+  if (!place) return null;
+  const { sortId, area, roomId, minutes, route } = place;
   return {
     sortId,
-    running,
+    running: place.running,
     route,
     area: nameFor(data, area),
     room: nameFor(data, data.rooms[roomId ?? ""]?.name ?? ""),
     minutes,
-    open: sortId === null,
   };
 }
 

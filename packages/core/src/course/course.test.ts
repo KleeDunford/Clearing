@@ -1,6 +1,6 @@
-import { applyChanges, emptyData, patchMain, profileOf, safetyOf, settingsOf } from "../data";
+import { applyChanges, emptyData, patchMain, profileOf, put, safetyOf, settingsOf } from "../data";
 import { activeRooms, addRoom, addStep, roomInFocus } from "../rooms";
-import type { Data, HabitKey, Profile } from "../types";
+import type { Data, HabitKey, PauseRecord, Profile, Reflection, Route } from "../types";
 import {
   chosenBeliefs,
   courseOrder,
@@ -68,6 +68,33 @@ test("things that come in free or found bring that lesson forward, and buying do
   expect(ids(withProfile(emptyData(), { ...STREET, roadmap: ["sort"] }))).toEqual([
     1, 5, 4, 2, 3, 6,
   ]);
+});
+
+test("someone who keeps coming with free things gets that lesson first, whatever they did with them", () => {
+  const tempted = (d: Data, ...routes: Route[]) =>
+    applyChanges(
+      d,
+      routes.map((route, i) =>
+        put("pauses", {
+          ...{ id: `p${i}`, createdAt: i, updatedAt: i, route },
+          outcome: i ? "left" : "took",
+        } as PauseRecord),
+      ),
+    );
+  const why = (d: Data) => nextLesson(d, days, "me");
+  expect(ids(tempted(emptyData(), "found", "bought", "bought"))[0]).toBe(1);
+  const often = tempted(emptyData(), "found", "free");
+  expect(why(often)).toMatchObject({ day: { number: 4 }, reason: { kind: "freeFinds" } });
+  // Once it is read, the rest come as they always did.
+  expect(why(finish(often, 4, "2027-01-05T09:00:00"))?.day.number).toBe(1);
+});
+
+test("someone who looks back on their days doesn't have to start with the lesson about it", () => {
+  const evenings = ["2027-01-05", "2027-01-06", "2027-01-07"].map((id) =>
+    put("reflections", { id, createdAt: 1, updatedAt: 1 } as Reflection),
+  );
+  expect(ids(applyChanges(emptyData(), evenings.slice(1)))[0]).toBe(1);
+  expect(ids(applyChanges(emptyData(), evenings))).toEqual([2, 3, 4, 5, 6, 1]);
 });
 
 test("a roadmap that changes later moves what is ahead, not what is done", () => {
