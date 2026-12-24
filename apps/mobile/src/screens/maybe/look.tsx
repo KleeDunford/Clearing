@@ -19,12 +19,13 @@ import { toOptions } from "@clearing/content/pause";
 import { sortWords } from "@clearing/content/sort";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { ChoiceList, Field, Flow, Group, Groups, say, T } from "@/components";
+import { Button, ChoiceList, Field, Flow, Group, Groups, say, T } from "@/components";
 import { Spot } from "@/components/art";
 import { Enter, Settle } from "@/components/motion";
 import { commit, store, useToday } from "@/data";
 import { LeaveSheet } from "@/screens/sort/leave-sheet";
 import { WayOutFields } from "@/screens/sort/way-out";
+import { AnotherDay } from "@/screens/today/another-day";
 import { now } from "@/services/clock";
 import { size, space } from "@/theme";
 import { BoxLabel } from "./box-fields";
@@ -128,7 +129,21 @@ export function Look({
         title={words.neededLabel}
         help={words.neededHelp}
         next={{ needs: needed === null && words.missing, onPress: () => edit({ step: "next" }) }}
-        skip={due ? { label: words.notNow, onPress: notToday } : undefined}
+        footer={
+          due ? (
+            <>
+              <Button kind="quiet" label={words.notToday} onPress={notToday} />
+              <AnotherDay
+                action={{ kind: "maybe", id: box.id }}
+                onAnswer={({ said, rule }) => {
+                  void commit(rule(store.getData(), now()));
+                  say(said);
+                  onLeave();
+                }}
+              />
+            </>
+          ) : null
+        }
       >
         <ChoiceList
           label={words.neededLabel}

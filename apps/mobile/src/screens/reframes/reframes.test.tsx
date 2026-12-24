@@ -79,11 +79,11 @@ it("never sets a thing that holds a memory against their hope, their rules or th
   await store.commit([
     patchMain(store.getData(), "profile", { why: "Supper with my daughter" }, now),
   ]);
-  expect(deal("responsibility").slice(0, 3)).toEqual(["card", "hope", "card"]);
+  expect(deal("responsibility").slice(0, 4)).toEqual(["card", "card", "hope", "card"]);
   const rule = { id: "r", kind: "rule", text: "One in, one out" } as const;
   await store.commit(addOwnWords(store.getData(), rule, now));
   expect(new Set(deal("memory"))).toEqual(new Set(["card"]));
-  expect(deal("responsibility").slice(0, 3)).toEqual(["card", "rule", "card"]);
+  expect(deal("responsibility").slice(0, 4)).toEqual(["card", "card", "rule", "card"]);
   // Not sure what makes it hard, it may be a memory: what they wrote about waste stays out of it.
   const waste = { id: "w", kind: "reframe", text: "Someone can use it", belief: "responsibility" };
   await store.commit(addOwnWords(store.getData(), { ...waste } as OwnWordsInput, now));

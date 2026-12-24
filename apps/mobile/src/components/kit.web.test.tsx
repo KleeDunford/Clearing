@@ -14,6 +14,7 @@ import type { Spot } from "./focus";
 import { Group } from "./layout";
 import { LinkRow, Line, Lines } from "./lines";
 import { List } from "./list";
+import { More } from "./more";
 import { Page } from "./page";
 import { Tap } from "./pressable";
 import { RatingTen } from "./rating";
@@ -143,6 +144,20 @@ it("a question is heard once, whether the title asks it or a line over the answe
   ]);
   const printed = all("*").filter((e) => !e.childElementCount && reads(e) === "From where?");
   expect(printed.map((e) => e.ariaHidden)).toEqual(["true"]);
+});
+
+it("a button that folds answers away keeps its name when it is open", async () => {
+  const label = "Where were you?";
+  await show(
+    <More label={label}>
+      <ChoiceList label={label} options={options} value={null} onChange={() => {}} />
+    </More>,
+  );
+  await press(label);
+  const button = one("[aria-expanded=true]");
+  expect([...button.querySelectorAll("[aria-hidden=true]")].filter((e) => reads(e))).toEqual([]);
+  expect(reads(button)).toBe(label);
+  expect(one("[role=radiogroup]")!.ariaLabel).toBe(kitWords.answers);
 });
 
 it("Enter in a line keeps focus there, and adding says what was added", async () => {

@@ -7,6 +7,7 @@ import {
   withPrice,
 } from "@clearing/content/pause";
 import {
+  addDays,
   mayBeGone,
   nameWaiting,
   needsRoom,
@@ -29,7 +30,6 @@ import {
   T,
   useReveal,
   useSay,
-  Written,
 } from "@/components";
 import { Enter } from "@/components/motion";
 import { commit, store } from "@/data";
@@ -39,10 +39,11 @@ import { Lines } from "./lines";
 import { MakeRoom } from "./make-room";
 import { useSaved } from "./use-saved";
 import { WaitDay } from "./wait-day";
+import { YourNote } from "./your-note";
 
 interface ThingProps {
   pause: PauseRecord;
-  /** The record as it was when the screen opened: what "Change my answer" goes back to. */
+  /** The record as it was when the screen opened: what "Undo" goes back to. */
   before: PauseRecord;
   today: DateKey;
 }
@@ -87,33 +88,39 @@ export function WaitingRow({
           onPress={onToggle}
         />
       )}
-      {open || answered ? <Deciding {...thing} /> : null}
+      {open || answered ? <Deciding due={due} {...thing} /> : null}
     </View>
   );
 }
 
 /** The question and its answers, or what they answered. */
-function Deciding({ pause, before, today }: ThingProps) {
+function Deciding({ pause, before, today, due }: ThingProps & { due: boolean }) {
   const { page } = useDrawing();
   const [picking, setPicking] = useState(false);
   const [time, setTime] = useState<WaitTime | null>(null);
-  /** Somebody else took it. It is saved like leaving it, and the line after it says so. */
-  const [gone, setGone] = useState(false);
+  /** Saved like leaving it, or like another day, and the line after it says what they said. */
+  const [how, setHow] = useState<"gone" | "notToday" | null>(null);
   // One they put on the list in a hurry. The questions stay while they are being answered.
   const [bare] = useState(!pause.item || !!pause.placeSkipped);
   const { id, waitResult, waitUntil, waitFrom, photoId } = pause;
   const place = placeOf(pause);
   const answered = isAnswered(pause, before);
   const answers = place === "online" ? words.online : words;
-  const said = waitResult
-    ? words.done[gone && waitResult === "left" ? "gone" : waitResult]
-    : words.done.longer(waitUntil ?? today, waitFrom, today);
+  const said = how
+    ? words.done[how]
+    : waitResult
+      ? words.done[waitResult]
+      : words.done.longer(waitUntil ?? today, waitFrom, today);
   useSay(answered ? said : null);
-  const decide = (result: "left" | "took", wasGone = false) => {
-    setGone(wasGone);
-    void commit(resolveWaiting(store.getData(), id, result, now()));
+  const decide = (result: "left" | "took" | "gone") => {
+    const gone = result === "gone";
+    setHow(gone ? "gone" : null);
+    void commit(resolveWaiting(store.getData(), id, gone ? "left" : result, now()));
   };
-  const askOn = (day: WaitTime) => void commit(waitLonger(store.getData(), id, day, now()));
+  const askOn = (day: WaitTime, notToday = false) => {
+    setHow(notToday ? "notToday" : null);
+    void commit(waitLonger(store.getData(), id, day, now()));
+  };
 
   if (answered)
     return (
@@ -142,9 +149,18 @@ function Deciding({ pause, before, today }: ThingProps) {
       <Button kind="secondary" label={answers.left} onPress={() => decide("left")} />
       <Button kind="secondary" label={answers.took} onPress={() => decide("took")} />
       {mayBeGone(place) ? (
-        <Button kind="secondary" label={words.gone} onPress={() => decide("left", true)} />
+        <Button kind="secondary" label={words.gone} onPress={() => decide("gone")} />
       ) : null}
-      <Button kind="quiet" label={words.longer} onPress={() => setPicking(true)} />
+      <View>
+        {due ? (
+          <Button
+            kind="quiet"
+            label={words.notToday}
+            onPress={() => askOn({ waitUntil: addDays(today, 1), waitFrom: null }, true)}
+          />
+        ) : null}
+        <Button kind="quiet" label={words.longer} onPress={() => setPicking(true)} />
+      </View>
       <Sheet
         open={picking}
         onClose={() => setPicking(false)}
@@ -170,18 +186,13 @@ function Deciding({ pause, before, today }: ThingProps) {
 function Said({ pause }: { pause: PauseRecord }) {
   const { reasons, words: note } = saidThen(pause);
   const lines = reasons.map((r) => pauseWords.verdict.reasons[r]);
+  const [cantPay, noSpot] = [reasons.includes("cantPay"), reasons.includes("noSpot")];
+  const nothingElse = reasons.length === Number(cantPay) + Number(noSpot);
   return (
     <>
-      {note ? (
-        <View>
-          <T as="small" tone="inkSoft">
-            {words.yourNote}
-          </T>
-          <Written>{`“${note}”`}</Written>
-        </View>
-      ) : null}
-      {reasons.length === 1 && reasons[0] === "noSpot" ? (
-        <T>{words.noSpot}</T>
+      {note ? <YourNote text={note} /> : null}
+      {lines.length && nothingElse ? (
+        <T>{words.inTheWay({ cantPay, noSpot })}</T>
       ) : lines.length ? (
         <Group label={words.youSaid}>
           <Lines lines={lines} />

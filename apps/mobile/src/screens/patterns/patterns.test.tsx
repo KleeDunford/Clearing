@@ -116,7 +116,7 @@ it("has one open, and the others as rows that open when they are pressed", async
   expect(screen.getAllByLabelText("The hardest moment was 5. At the end it was 2.")).toHaveLength(
     2,
   );
-  await fireEvent.press(screen.getAllByText("Sort one small area")[0]!);
+  await fireEvent.press(screen.getAllByText("Sort a small area")[0]!);
   expect(mockPush).toHaveBeenCalledWith("/sort");
   // They have seen it, so it stays from now on.
   expect(store.getData().profile.main?.patternsShown).toEqual(["eased"]);

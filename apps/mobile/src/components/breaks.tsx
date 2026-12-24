@@ -13,9 +13,9 @@ const HYPHENATED = /[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+/gu;
 const lettersIn = (word: string) => word.replace(/[^\p{L}\p{N}]/gu, "").length;
 
 /** "do." doesn't stand on a line by itself. Every other line fills up. */
-const keepLast = (words: string) =>
-  words.replace(/ (\S+)(?=\n|$)/g, (whole, last: string) =>
-    lettersIn(last) < SHORT ? `\u00a0${last}` : whole,
+const keepLast = (words: string, fits: (two: string) => boolean) =>
+  words.replace(/(\S+) (\S+)(?=\n|$)/g, (two, before: string, last: string) =>
+    lettersIn(last) < SHORT && fits(two) ? `${before}\u00a0${last}` : two,
   );
 
 /** "let-go" stays in one piece. The app's fonts have no hyphen that sees to that. */
@@ -43,13 +43,19 @@ function whole(words: string, at: number): ReactNode {
   return Platform.OS === "web" ? parts : parts.join("");
 }
 
-/** The words of a <T>, with the two places where a line may not break. */
-export function unbroken(children: ReactNode): ReactNode {
-  if (typeof children === "string") return whole(keepLast(children), 0);
+/**
+ * The words of a <T>, with the two places where a line may not break. `fits` says whether two words
+ * are sure to have room beside each other: held together where they don't, one is cut in the middle.
+ */
+export function unbroken(
+  children: ReactNode,
+  fits: (two: string) => boolean = () => true,
+): ReactNode {
+  if (typeof children === "string") return whole(keepLast(children, fits), 0);
   if (!Array.isArray(children)) return children;
   const last = children.length - 1;
   return Children.map(children, (child, i) =>
-    typeof child === "string" ? whole(i === last ? keepLast(child) : child, i) : child,
+    typeof child === "string" ? whole(i === last ? keepLast(child, fits) : child, i) : child,
   );
 }
 

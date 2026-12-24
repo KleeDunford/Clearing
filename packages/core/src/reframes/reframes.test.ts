@@ -10,6 +10,7 @@ import {
   BELIEFS,
   deleteMemory,
   deleteOwnWords,
+  evidenceFor,
   isForAnyone,
   markHelped,
   NO_REASONS,
@@ -321,6 +322,21 @@ test("a thought that helped outside a Pause counts too, once a day, and never tw
   // Marked on the page of thoughts and in the Pause it was opened from.
   d = applyChanges(d, [pause(1, { reframeHelped: "d", journalDate: TODAY })]);
   expect(reframesThatHelped(d)).toEqual([{ id: "d", times: 2 }]);
+});
+
+test("a fact of theirs is said where it speaks to the reason they gave", () => {
+  const rated = sort(1, { predicted: 8, peak: 4 });
+  const box = put("maybeBoxes", {
+    ...{ id: "b", label: "Cables", journalDate: "2026-11-24" },
+    ...{ neededAnything: false, revisitedAt: NOW },
+  } as MaybeBox);
+  const said = (belief: Belief | null, moment: "sort" | "pause" = "sort") =>
+    evidenceFor(withData(rated, box), TODAY, moment, belief ? [belief] : [])?.kind;
+  expect([said(null), said("emotional")]).toEqual(["easierThanGuessed", "easierThanGuessed"]);
+  // How hard sorting was is no answer to "it would be a waste". That they needed nothing is one.
+  expect(said("responsibility")).toBe("boxNotNeeded");
+  for (const belief of ["repair", "paid", "control"] as const) expect(said(belief)).toBeUndefined();
+  expect(said("repair", "pause")).toBe("boxNotNeeded");
 });
 
 test("evidence is true, comes from them, and stays quiet when it would hurt", () => {

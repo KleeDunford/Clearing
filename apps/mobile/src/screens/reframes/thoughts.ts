@@ -6,10 +6,10 @@ import {
   reframeWords,
 } from "@clearing/content/reframes";
 import {
+  evidenceFor,
   hopeOf,
   isForAnyone,
   keepsFirst,
-  ownEvidence,
   ownWordsFor,
   rankReframes,
   ruleFor,
@@ -42,12 +42,6 @@ const MOST = 7;
 /** Where what they want from their home speaks to the reason. */
 const HOPE_FITS: readonly Belief[] = ["control", "responsibility", "repair", "deal"];
 
-/** The thoughts they wrote or kept: about this reason, then those they tied to none. */
-const ownThoughts = (data: Data, beliefs: readonly Belief[]): Thought[] =>
-  ownWordsFor(data, beliefs)
-    .slice(0, MOST_OF_THEIRS)
-    .map(({ id, text }) => ({ kind: "own", id, text: lineToKeep(text) }));
-
 /**
  * One more thing of theirs: a rule that fits, a fact from their notes, or their hope.
  *
@@ -66,27 +60,19 @@ function alsoTheirs(
   // they nag.
   const rule = moment === "pause" ? null : ruleFor(data, moment);
   if (rule) return [{ kind: "rule", id: rule.id, text: rule.text }];
-  const [fact] = ownEvidence(data, today, moment);
+  const fact = evidenceFor(data, today, moment, beliefs);
   if (fact) return [{ kind: "evidence", id: "evidence", text: evidenceLine(fact) }];
   const hope = moment === "pause" ? "" : hopeOf(data);
   const fits = HOPE_FITS.some((b) => beliefs.includes(b));
   return hope && fits ? [{ kind: "hope", id: "hope", text: hope }] : [];
 }
 
-/** Everything of theirs, best first. For a page that puts the cards after it. */
-export const theirThoughts = (
-  data: Data,
-  today: DateKey,
-  moment: Moment,
-  beliefs: readonly Belief[],
-): Thought[] => [...ownThoughts(data, beliefs), ...alsoTheirs(data, today, moment, beliefs)];
-
 export const cardThought = (card: ReframeCard): Thought => ({ kind: "card", id: card.id, card });
 
 /**
- * What to read, in order: their own words, then the card that answers what they said, one more
- * thing of theirs, and the other cards. Where a thing holds a memory or is part of them, that they
- * can keep it comes before all of it.
+ * What to read, in order: their own words, two cards that answer what they said, one more thing of
+ * theirs, and the other cards. Where a thing holds a memory or is part of them, or nobody has said
+ * why, that they can keep it comes before all of it.
  */
 export function inOrder(
   data: Data,
@@ -95,11 +81,14 @@ export function inOrder(
   beliefs: readonly Belief[],
   cards: readonly ReframeCard[],
 ): Thought[] {
-  const [first, ...rest] = cards.map(cardThought);
-  const own = ownThoughts(data, beliefs);
+  const own = ownWordsFor(data, beliefs)
+    .slice(0, MOST_OF_THEIRS)
+    .map(({ id, text }): Thought => ({ kind: "own", id, text: lineToKeep(text) }));
+  const [first, second, ...rest] = cards.map(cardThought);
   const lead = first ? [first] : [];
   return [
     ...(cards[0]?.first && keepsFirst(beliefs) ? [...lead, ...own] : [...own, ...lead]),
+    ...(second ? [second] : []),
     ...alsoTheirs(data, today, moment, beliefs),
     ...rest,
   ];

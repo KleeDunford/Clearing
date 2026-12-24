@@ -11,6 +11,9 @@ import { space, useRoom, useTheme } from "@/theme";
 import { useRowArt } from "./fit";
 import { HELP_SPOTS } from "./words";
 
+/** What a name has beside its drawing and the arrow on a phone 320 px wide. */
+const ROOM = 200;
+
 /**
  * Help for this minute: always here, always under the same names, and on the first screen of a
  * phone whatever else there is. So its rows are lower than others. One left half-way says so, and
@@ -54,7 +57,9 @@ export function RightNow({
               >
                 <Spot name={HELP_SPOTS[kind]} size={size} />
                 <View style={styles.words}>
-                  <T as="strong">{title}</T>
+                  <T as="strong" room={ROOM}>
+                    {title}
+                  </T>
                   {detail ? (
                     <T as="small" tone="inkSoft">
                       {detail}

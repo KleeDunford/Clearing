@@ -11,7 +11,7 @@ import { WaitDay } from "@/screens/pause/wait-day";
 import type { OnAnswer } from "./answers";
 
 /** What can come back on another day than tomorrow. What leaves has this in <LeavingAnswers>. */
-export type CanWait = Extract<TodayAction, { kind: "waiting" | "maybe" }>;
+export type CanWait = Pick<Extract<TodayAction, { kind: "waiting" | "maybe" }>, "kind" | "id">;
 
 /** "Pick another day", beside "Not today": the days that fit, or any other. */
 export function AnotherDay({

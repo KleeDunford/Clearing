@@ -53,6 +53,8 @@ const actions: TodayAction[] = [
   { kind: "waiting", route: null, id: "w", item: null, place: "curbside", noSpot: true },
   { kind: "waiting", route: null, id: "w", item: "Blue lamp", mayBeGone: true },
   { kind: "waiting", route: null, id: "w", item: "Blue lamp", noSpot: true },
+  { kind: "waiting", route: null, id: "w", item: "Blue lamp", note: "Not on the card", price: 60 },
+  { kind: "waiting", route: null, id: "w", item: "Blue lamp", cantPay: true, noSpot: true },
   { kind: "maybe", route: "", id: "b", item: null },
   { kind: "maybe", route: "", id: "b", item: "Hall closet" },
   { kind: "questions", route: "", which: "setup" },
@@ -212,6 +214,17 @@ test("a thing on its line starts with a capital, unless its name has one further
   expect(["a lamp", "Mom’s pan", "iPad", "éclair tin", ""].map(onItsLine)).toEqual([
     ...["A lamp", "Mom’s pan", "iPad", "Éclair tin", ""],
   ]);
+});
+
+test("a thing whose day it is says what stood in the way, and nothing of its own beside a note", () => {
+  const lamp = { kind: "waiting", route: null, id: "w", item: "Blue lamp" } as const;
+  const about = (said: object) => action({ ...lamp, ...said }).detail;
+  expect(about({ price: 180, cantPay: true, noSpot: true })).toBe(
+    "It was $180. You said you’d have to borrow to pay for it, and there’s no empty spot for it yet.",
+  );
+  expect(about({ cantPay: true })).toBe("You said you’d have to borrow to pay for it.");
+  expect(about({ noSpot: true })).toBe("You said there’s no empty spot for it yet.");
+  expect([about({ note: "Not on the card" }), about({})]).toEqual(["", "You gave it time."]);
 });
 
 test("what they left is said by its name, when it has one", () => {

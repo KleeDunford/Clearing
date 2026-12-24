@@ -64,7 +64,7 @@ export const onramp = {
         },
         {
           title: "Your notes stay with you",
-          text: "They’re kept on this phone or computer. They go nowhere unless you back them up or share them yourself.",
+          text: "They’re kept on this phone or computer. They go nowhere unless you save a copy or share them yourself.",
         },
       ],
       button: "Continue",

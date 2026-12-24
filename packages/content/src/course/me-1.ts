@@ -76,7 +76,7 @@ export const me1: CourseDay = {
         },
         {
           type: "text",
-          text: "What you write stays on this device, unless you back it up or share it.",
+          text: "What you write stays on this device, unless you save a copy or share it.",
         },
       ],
       button: "Continue",

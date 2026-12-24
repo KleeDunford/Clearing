@@ -5,9 +5,10 @@ import { onDay } from "../pause";
 import type { Labels } from "../pause";
 import { fromWhere, lastDayLine, leavesHow, leavingWords, saysWhere } from "../sort";
 
+/** The answers to `neededLabel`, on Today and on its own page. */
 export const neededLabels: Labels<"no" | "yes"> = {
   no: { label: "No, nothing" },
-  yes: { label: "Yes, I used something" },
+  yes: { label: "Yes, I did" },
 };
 /**
  * What happens to it. Someone who needed something from it wants that out first. A box they used
@@ -112,9 +113,9 @@ export const maybeWords = {
     dateLabel: "When do you want to be asked again?",
     save: "Save",
     missing: "Pick whichever is closest.",
-    /** On the button what happens, and aloud once it has. */
-    notNow: "Not today, ask me tomorrow",
-    putOff: "That’s fine. It will come up again tomorrow.",
+    /** The same on Today and on its own page. `putOff` is said once. */
+    notToday: "Not today",
+    putOff: "That’s fine. It will be here tomorrow.",
   },
   /** After "Let it go": how it leaves, and when. The questions are the ones after a sort. */
   plan: {

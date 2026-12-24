@@ -176,7 +176,11 @@ it("keeps their place when the screen goes away, through a quick one in between"
 
   mockNow += 60_000;
   const quick = await render(<PauseScreen />);
-  await answerSpot();
+  // It is there by its name, so the button that starts another one doesn't say "Continue".
+  screen.getByText("“a blue lamp”");
+  expect(screen.queryByRole("button", { name: kitWords.next })).toBeNull();
+  await press(words.spot.choices.no.label);
+  await press(words.start.startAnother);
   await choose("left");
   await quick.unmount();
   expect(kept()).toBe("a blue lamp");
@@ -412,8 +416,14 @@ it("brings a thing back this evening, not the minute after", async () => {
   await render(<WaitingScreen />);
   screen.getByText(waitingWords.dueTitle);
   // It opens on what they said themselves, and has a way to say it's gone.
-  screen.getByText(waitingWords.noSpot);
+  screen.getByText(waitingWords.inTheWay({ noSpot: true }));
   screen.getByText(waitingWords.gone);
+  // It can wait until tomorrow, as on Today, and that can be taken back.
+  await press(waitingWords.notToday);
+  screen.getByText(waitingWords.done.notToday);
+  expect(pauses()[0]).toMatchObject({ waitUntil: "2027-01-06", waitResult: null });
+  await press(waitingWords.undo);
+  screen.getByText(waitingWords.ask);
 });
 
 it("lets them name a thing in the list that was put there in a hurry", async () => {

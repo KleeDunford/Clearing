@@ -303,7 +303,7 @@ export const patternWords = {
       case "asGuessed":
       case "bothWays":
       case "eased":
-        return "Sort one small area";
+        return "Sort a small area";
       case "harder":
         return "Try a smaller area";
       case "weekday":

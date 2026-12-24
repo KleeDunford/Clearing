@@ -112,9 +112,12 @@ export const pauseWords = {
   start: {
     title: "Something is tempting me",
     lede: "Take a minute before it comes home. You can still get it.",
-    /** Over the two longer ways, and one left half-way. The question itself is `spot`. */
+    /** Over the two longer ways. The question itself is `spot`. */
     moreTitle: "If you have more time",
+    /** One of those left half-way: it comes first. Then the question is about something new. */
     carryOn: "Continue the one you started",
+    another: "Something else: where would it live?",
+    startAnother: "Start a new one",
   },
   resume: { ...flowWords.resume, title: "You started one before" },
 
@@ -459,9 +462,16 @@ export const waitingWords = {
   comesUp: (date: DateKey, from: number | null | undefined, today: DateKey) =>
     `Comes back ${backOn(date, from, today)}.`,
   yourNote: "Your note",
-  /** Over more than one thing they said. One alone is a sentence: "You said there's no empty …" */
+  /** Over more they said. What stood in the way is a sentence: "You said there's no empty …" */
   youSaid: "What you said",
-  noSpot: "You said there’s no empty spot for it yet.",
+  /** What stood in the way that day, when that is all they said. Empty without. */
+  inTheWay: ({ cantPay, noSpot }: { cantPay?: boolean; noSpot?: boolean }): string => {
+    const said = [
+      cantPay ? "you’d have to borrow to pay for it" : "",
+      noSpot ? "there’s no empty spot for it yet" : "",
+    ].filter(Boolean);
+    return said.length ? `You said ${said.join(", and ")}.` : "";
+  },
   ask: "Do you still want it?",
   /** The same on Today, where two of them stand side by side. */
   left: "No, leave it",
@@ -471,13 +481,16 @@ export const waitingWords = {
   /** Offered where a thing may be somebody else's by now. */
   gone: "It’s gone already",
   /** Beside every answer, for all that waits. */
+  notToday: "Not today",
   longer: "Pick another day",
-  undo: "Change my answer",
+  /** Takes the answer back, here and on Today. */
+  undo: "Undo",
   /** Said once, after they decide. */
   done: {
     left: "You gave it time, and it stays where it is.",
     took: "You gave it time, and you still want it.",
     gone: "Then there’s nothing left to decide.",
+    notToday: "That’s fine. It will be here tomorrow.",
     longer: (date: DateKey, from: number | null | undefined, today: DateKey) =>
       `It comes back ${backOn(date, from, today)}.`,
   },

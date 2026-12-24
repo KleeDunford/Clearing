@@ -37,7 +37,7 @@ export const nameOfDraft = ({ item, length }: PauseDraft): string =>
 
 /**
  * The first page asks where it would live, and that is all somebody in a hurry is asked. It can
- * stay open. The longer ways are under it.
+ * stay open. The longer ways are under it, and one of those left half-way is over it, by its name.
  */
 export function Start({
   draft,
@@ -68,10 +68,25 @@ export function Start({
       lede={start.lede}
       back={onBack}
       sheet
-      footer={<Button label={kitWords.next} onPress={() => onDraft(pauseNext(draft))} />}
+      footer={
+        <Button
+          label={kept ? start.startAnother : kitWords.next}
+          onPress={() => onDraft(pauseNext(draft))}
+        />
+      }
     >
       <Sections>
-        <Section title={spot.title} note={spot.help}>
+        {kept ? (
+          <Lines>
+            <Line
+              spot="notebook"
+              title={start.carryOn}
+              detail={nameOfDraft(kept)}
+              onPress={() => onCarryOn(kept)}
+            />
+          </Lines>
+        ) : null}
+        <Section title={kept ? start.another : spot.title} note={spot.help}>
           <ChoiceList
             label={spot.choiceLabel}
             options={toOptions(spot.choices)}
@@ -92,14 +107,6 @@ export function Start({
         </Section>
         <Section title={start.moreTitle}>
           <Lines>
-            {kept ? (
-              <Line
-                spot="notebook"
-                title={start.carryOn}
-                detail={nameOfDraft(kept)}
-                onPress={() => onCarryOn(kept)}
-              />
-            ) : null}
             {toOptions(lengthLabels).map(({ value, label, detail }) => (
               <Line
                 key={value}

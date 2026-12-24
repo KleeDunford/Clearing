@@ -87,14 +87,15 @@ const LETTER = 9.4;
 const BESIDE = 24 + 2 * space.m;
 
 /**
- * Whether a drawing leaves the title enough of the row: two lines are fine, and with three or more
- * the words need the whole width. Then the drawing goes, and only then.
+ * The room a drawing leaves for the title, and whether that is enough: two lines are fine, and with
+ * three or more the words need the whole width. Then the drawing goes, and only then.
  */
-function useSpaceFor(title: string, drawing: number): boolean {
+function useSpaceFor(title: string, drawing: number): { roomy: boolean; room: number } {
   const { width, scale } = useRoom();
   const inColumns = useContext(InColumns);
   const page = Math.min(width * scale - 2 * size.margin, inColumns ? size.wide / 2 : size.page);
-  const letters = Math.floor((page - drawing - BESIDE) / (LETTER * scale));
+  const room = page - drawing - BESIDE;
+  const letters = Math.floor(room / (LETTER * scale));
   let lines = 1;
   let at = 0;
   for (const word of title.split(/\s+/)) {
@@ -103,7 +104,7 @@ function useSpaceFor(title: string, drawing: number): boolean {
     // A word that is wider than the row is broken in two.
     if (at > letters) lines++;
   }
-  return lines < 3;
+  return { roomy: lines < 3, room };
 }
 
 /** Their words in a row, or in one line on a page, are a size smaller than in the notebook. */
@@ -132,7 +133,7 @@ export function LinkRow({
 }: LinkRowProps) {
   const { color, textScale } = useTheme();
   const drawing = useDrawing().row;
-  const roomy = useSpaceFor(title, drawing);
+  const { roomy, room } = useSpaceFor(title, drawing);
   const rule = { borderColor: color.line };
   const style = [
     styles.row,
@@ -145,7 +146,10 @@ export function LinkRow({
       {icon ? <Icon name={icon} color={color.brand} /> : null}
       {roomy ? spot ? <Spot name={spot} size={drawing} /> : art : null}
       <View style={styles.words}>
-        <T as={quiet ? "body" : "strong"}>{title}</T>
+        {/* There can be an X beside the row. How wide something else at its end is, isn't known here. */}
+        <T as={quiet ? "body" : "strong"} room={end === undefined ? room - 56 : undefined}>
+          {title}
+        </T>
         {own ? (
           <T as="written" tone="inkSoft" style={ownSize(textScale)}>
             {own}

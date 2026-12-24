@@ -37,6 +37,11 @@ export interface ReframeCard {
    * When somebody has said what it is, they are shown no card about something else.
    */
   beliefs: Belief[];
+  /**
+   * The one it answers straight. The others go with their reasons, or are about several things at
+   * once: they are read after two of these.
+   */
+  answers?: Belief;
   /** Which way it leans. Left out when it leans neither way. */
   leans?: "keep" | "letGo";
   /** About things of these kinds and no others: shown when the app knows it is one of them. */
@@ -79,7 +84,8 @@ export interface ReframeWish {
  * Every card that fits, best first. The same input always gives the same order; a new Pause or
  * Sort session reshuffles the ties, so it is not the same three each time. The weights are guesses.
  *
- * What they said comes first: a card about their reason before one for anybody. For a thing at home
+ * What they said comes first: a card that answers their reason, then one that goes with it, and then
+ * one for anybody. For a thing at home
  * ("sort") the two sides then take turns, one that leans to keeping after each one that doesn't, and
  * where it holds a memory or is part of them the very first says that they can keep it.
  */
@@ -98,20 +104,21 @@ export function rankReframes(
   const score = (card: ReframeCard) => {
     let n = 3 * draw(card.id, shuffle);
     if (card.beliefs.some((b) => beliefs.includes(b))) n += isForAnyone(card) ? 6 : 9;
+    if (card.answers && beliefs.includes(card.answers)) n += 7;
     // Nobody has said what it is about, so a card for anyone is the safest.
     if (!beliefs.length && isForAnyone(card)) n += 4;
     if (usual && card.beliefs.includes(usual)) n += 3;
     // A card about the one at home makes no sense to someone who said they don't have one.
-    if (card.fits && reasons.length) n += answered(card) ? 8 : -5;
+    if (card.fits && reasons.length) n += answered(card) ? 13 : -5;
     // Written for one way of coming in: a guess when that is not known. When it is all that is
-    // known about the thing, nothing fits better.
-    if (card.routes) n += !route ? -2 : beliefs.length ? 2 : 6;
-    // A cart and a sale before anything else, for somebody who has one open.
-    if (card.where === "online") n += 8;
+    // known about the thing, nothing fits better, but nobody has spoken of a memory.
+    if (card.routes) n += !route ? -2 : beliefs.length ? 2 : isAboutMemory(card) ? 0 : 6;
+    // A cart and a sale before anything else, for somebody who has one open and hasn't said why.
+    if (card.where === "online") n += beliefs.length ? 3 : 8;
     n += 3 * Math.min(3, helped[card.id] ?? 0);
     // More than a card that fits is worth, or that one would come up every time.
-    if (last?.includes(card.id)) n -= 12;
-    else if (beforeLast?.includes(card.id)) n -= 6;
+    if (last?.includes(card.id)) n -= 17;
+    else if (beforeLast?.includes(card.id)) n -= 9;
     return n;
   };
 
@@ -143,6 +150,9 @@ export const keepsFirst = (beliefs: readonly Belief[]): boolean =>
 /** Every reason but "it isn't mine", which has cards of its own. */
 export const isForAnyone = (card: ReframeCard): boolean =>
   BELIEFS.every((belief) => belief === "notMine" || card.beliefs.includes(belief));
+
+const isAboutMemory = (card: ReframeCard): boolean =>
+  !isForAnyone(card) && card.beliefs.includes("memory");
 
 /** "They'd like it back" and "could it go back?" guess too much where nobody has said a word of it. */
 const onlyWhenSaid = ({ beliefs }: ReframeCard): boolean =>

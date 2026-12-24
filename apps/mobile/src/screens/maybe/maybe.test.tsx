@@ -1,7 +1,7 @@
 import { createMaybeBox, list, maybeLookAt, revisitMaybeBox } from "@clearing/core";
 import { kitWords } from "@clearing/content/kit";
 import { maybeWords } from "@clearing/content/maybe";
-import { flowWords } from "@clearing/content/pause";
+import { flowWords, pauseWords } from "@clearing/content/pause";
 import { leavingWords, sortWords } from "@clearing/content/sort";
 import { today as todayWords } from "@clearing/content/today";
 import { fireEvent, render, screen } from "@testing-library/react-native";
@@ -60,7 +60,7 @@ it("asks what they needed on the day, and says back what they found out", async 
 
   // A slip of the finger: going back and answering again leaves no trace of the first answer.
   for (let i = 0; i < 3; i++) await fireEvent.press(screen.getByLabelText("Back"));
-  await press("Yes, I used something");
+  await press("Yes, I did");
   await press(kitWords.next);
   await press("Wait a while longer");
   await press(kitWords.next);
@@ -89,7 +89,7 @@ it("asks what they needed on the day, and says back what they found out", async 
 it("puts a box off until tomorrow, and it is waiting until then", async () => {
   mockNow += 30 * DAY;
   const first = await render(<MaybeRevisitScreen id="cables" />);
-  await press(maybeWords.revisit.notNow);
+  await press(maybeWords.revisit.notToday);
   expect(mockRouter.back).toHaveBeenCalledTimes(1);
   await first.unmount();
 
@@ -102,6 +102,19 @@ it("puts a box off until tomorrow, and it is waiting until then", async () => {
   mockNow += DAY;
   await render(<MaybeRevisitScreen id="cables" />);
   screen.getByText(maybeWords.revisit.neededLabel);
+});
+
+it("can be given another day on its own page too, with the answers it has on Today", async () => {
+  mockNow += 30 * DAY;
+  await render(<MaybeRevisitScreen id="cables" />);
+  screen.getByText(todayWords.maybe.no);
+  screen.getByText(todayWords.maybe.yes);
+  screen.getByText(todayWords.maybe.notToday);
+  const { revisitOn } = store.getData().maybeBoxes.cables!;
+  await press(todayWords.waiting.another);
+  await press(pauseWords.choice.save);
+  expect(store.getData().maybeBoxes.cables!.revisitOn > revisitOn).toBe(true);
+  expect(mockRouter.back).toHaveBeenCalledTimes(1);
 });
 
 it("has a box that is still at home on its way out, until they say it left or stays", async () => {
@@ -137,7 +150,7 @@ it("has a box that is still at home on its way out, until they say it left or st
 it("keeps some, lets the rest go, and says which day that left", async () => {
   mockNow += 30 * DAY;
   const first = await render(<MaybeRevisitScreen id="cables" />);
-  await press("Yes, I used something");
+  await press("Yes, I did");
   await press(kitWords.next);
   await press("Take it out and keep it");
   await press(kitWords.next);
@@ -181,7 +194,7 @@ it("keeps every answer and word of a look that was not finished, and asks before
   mockNow += 30 * DAY;
   const { revisit } = maybeWords;
   const first = await render(<MaybeRevisitScreen id="cables" />);
-  await press("Yes, I used something");
+  await press("Yes, I did");
   await press(kitWords.next);
   // An answer is there at once, for whoever closes the tab right after it.
   await press("Let it go");
