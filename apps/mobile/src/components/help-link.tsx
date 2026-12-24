@@ -57,7 +57,16 @@ function useFirstLine() {
  *
  * `onPicture` is for a page with a picture behind the clock: each gets a small paper label.
  */
-export function Corner({ onPicture, textSize }: { onPicture?: boolean; textSize?: boolean }) {
+export function Corner({
+  onPicture,
+  textSize,
+  side: given,
+}: {
+  onPicture?: boolean;
+  textSize?: boolean;
+  /** From the right edge to its words, on a page that is narrower than the window. */
+  side?: number;
+}) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { desk } = useWide();
@@ -65,7 +74,7 @@ export function Corner({ onPicture, textSize }: { onPicture?: boolean; textSize?
   const tab = useContext(OnTab);
   // Its words end where a page in two columns does, whatever kind of page this one is.
   const page = tab && desk ? width - size.side : width;
-  const side = Math.max(size.margin, (page - size.wide) / 2);
+  const side = given ?? Math.max(size.margin, (page - size.wide) / 2);
   const top = (onPicture ? insets.top : 0) + usePageTop() + useFirstLine() / 2 - size.target / 2;
   const things = (
     <>

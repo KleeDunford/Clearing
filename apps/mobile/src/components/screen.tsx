@@ -174,7 +174,7 @@ function Frame({
   };
   const corner = !hasBar && !noHelp;
   // With no first line to stand beside, the way to Help has a line of its own. (A tab has one.)
-  const alone = corner && !hero && !onTab && !over && !title && !lede;
+  const alone = corner && (!hero || (beside && low)) && !onTab && !over && !title && !lede;
 
   const words = (
     <View
@@ -290,7 +290,12 @@ function Frame({
       ) : null}
       <View style={onSheet ? styles.asTall : styles.fill} key="page">
         {onSheet ? <Paper /> : null}
-        {corner && beside ? <Corner textSize={textSize} /> : null}
+        {corner && beside ? (
+          <Corner
+            textSize={textSize}
+            side={Math.max(size.margin, (window.width * (1 - PICTURE_SHARE) - BESIDE) / 2)}
+          />
+        ) : null}
         {page}
       </View>
       {onSheet ? <View style={[styles.underSheet, { minHeight: bottom }]} /> : null}

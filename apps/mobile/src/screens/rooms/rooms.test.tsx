@@ -8,13 +8,15 @@ import {
   emptyData,
   gladeOf,
   latestRating,
+  patchMain,
   rateRoom,
   safetyStepsLeft,
 } from "@clearing/core";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react-native";
 import { commit, store } from "@/data";
 import { now } from "@/services/clock";
 import { RoomsScreen } from ".";
+import { useRoomTitle } from "./page-title";
 import { RoomScreen } from "./room";
 import { RoomPicker } from "./room-picker";
 
@@ -179,4 +181,13 @@ it("says a better room opened a path, says a harder one kindly, and keeps the pa
   expect(latestRating(store.getData(), "k")).toMatchObject({ use: 1, note: "Boxes came" });
   expect(gladeOf(store.getData()).areas).toContain("pond");
   expect(mockRouter.back).toHaveBeenCalledTimes(1);
+});
+
+it("is called after its kind in the browser, never by their words, and not at all if they asked", async () => {
+  await store.commit(addRoom(store.getData(), { ...ROOM, name: "Where Dad slept" }, now()));
+  const title = async () =>
+    (await renderHook(() => useRoomTitle(store.getData().rooms.k!))).result.current;
+  expect(await title()).toBe("Kitchen");
+  await store.commit([patchMain(store.getData(), "settings", { discreet: true }, now())]);
+  expect(await title()).toBeUndefined();
 });
