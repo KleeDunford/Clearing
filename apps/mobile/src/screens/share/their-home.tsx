@@ -2,7 +2,7 @@ import { HOME_ITEMS, homeWords as words, supporterSay } from "@clearing/content/
 import type { HomeItem } from "@clearing/content/supporter";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { Columns, Line, Lines, Screen, Section, Sections, T } from "@/components";
+import { List, Line, Lines, Screen, Section, Sections, T } from "@/components";
 import { Items } from "@/screens/course/blocks/reading";
 import { useHelpPages } from "@/screens/help/pages";
 import { space } from "@/theme";
@@ -26,7 +26,7 @@ function Places() {
   return (
     <Screen title={words.title} lede={words.lede} back wide>
       <Sections>
-        <Columns flow>
+        <List columns>
           {HOME_ITEMS.map(({ id, name }) => (
             <Line
               key={id}
@@ -34,7 +34,7 @@ function Places() {
               onPress={() => router.push({ pathname: "/share/home", params: { look: id } })}
             />
           ))}
-        </Columns>
+        </List>
         <Section title={supporterSay.calls}>
           <Lines>
             {list

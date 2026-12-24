@@ -1,7 +1,7 @@
 import { history } from "@clearing/content/history";
 import { reflect } from "@clearing/content/reflect";
 import { formatDate, saysQuiet, sortsOn } from "@clearing/core";
-import type { DateKey, Reflection } from "@clearing/core";
+import type { Data, DateKey, Reflection } from "@clearing/core";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
@@ -12,12 +12,11 @@ import { wentOutName } from "@/screens/reflect/names";
 import { space, type, useTheme } from "@/theme";
 
 /**
- * One day: the date in the margin, and beside it their own sentence, then what came in and out. A
- * kinder thought is there only if they chose to read it again: people are hard on themselves in that
- * box, and this is a list to look through. It is always on the day's own page.
+ * What a day is remembered by: their own sentence, then what came in and out. A kinder thought is
+ * there only if they chose to read it again: people are hard on themselves in that box, and this is
+ * a list to look through. It is always on the day's own page.
  */
-export function DayRow({ day, halfChanged }: { day: Reflection; halfChanged?: boolean }) {
-  const data = useData();
+export function wordsOf(data: Data, day: Reflection): { own: string; facts: string[] } {
   const own = day.learned || (day.keepThought ? day.reframe : "");
   const lines = [
     day.cameIn.length > 0 && history.cameIn(day.cameIn.map((t) => t.what)),
@@ -27,13 +26,18 @@ export function DayRow({ day, halfChanged }: { day: Reflection; halfChanged?: bo
       .filter((s) => !day.wentOut.some((t) => t.sortId === s.id))
       .map((s) => history.sorted(Math.round(s.actualSeconds / 60), s.area)),
   ].filter((line) => line !== false);
-  const facts = lines.length || !saysQuiet(day) ? lines : own ? [] : [history.quiet];
+  return { own, facts: lines.length || !saysQuiet(day) ? lines : own ? [] : [history.quiet] };
+}
+
+/** One day: the date in the margin, and beside it the words of that day. */
+export function DayRow({ day, halfChanged }: { day: Reflection; halfChanged?: boolean }) {
+  const { own, facts } = wordsOf(useData(), day);
   return (
     <Row
       date={day.id}
       own={own}
       lines={facts}
-      quiet={!own && !lines.length}
+      quiet={!own && facts[0] === history.quiet}
       note={halfChanged ? history.open.halfChanged : undefined}
       rating={day.dayRating}
     />

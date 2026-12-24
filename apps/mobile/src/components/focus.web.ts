@@ -116,9 +116,16 @@ function linesOver(title: HTMLElement) {
   return over;
 }
 
+/** A <T> holds its last words together with a space that can't break. Here it is any other space. */
+const plain = (words: string | null | undefined) => (words ?? "").replaceAll("\u00a0", " ").trim();
+
 /** Each piece of text by itself: run together, "Kitchen" and "2 of 6" would be one word. */
 const linesOf = (e: HTMLElement) =>
-  spoken(...(e.innerText ?? e.textContent ?? "").split(/\n+/).map((s) => s.trim()));
+  spoken(
+    ...plain(e.innerText ?? e.textContent)
+      .split(/\n+/)
+      .map((s) => s.trim()),
+  );
 
 /** Some browsers leave focus on a button that has just been turned off, where no key works. */
 export const isLost = () => {
@@ -177,7 +184,7 @@ export function headingOver(spot: Spot | null): () => Spot | null {
 
 export const nameOf = (spot: Spot | null) => {
   const e = asElement(spot);
-  return e ? (e.getAttribute("aria-label") ?? e.textContent ?? "") : "";
+  return e ? plain(e.getAttribute("aria-label") ?? e.textContent) : "";
 };
 
 export function findAgain(name: string, near: Spot | null): Spot | null {
@@ -190,7 +197,7 @@ export const firstOf = (spots: Spot[]): Spot | null =>
   spots
     .filter((spot) => asElement(spot)?.isConnected)
     .sort((a, b) => (isBefore(asElement(a)!, asElement(b)!) ? -1 : 1))[0] ?? null;
-export const wordsOf = (spot: Spot | null) => asElement(spot)?.textContent?.trim() ?? "";
+export const wordsOf = (spot: Spot | null) => plain(asElement(spot)?.textContent);
 
 export const setLevel = (spot: Spot, level: number) =>
   asElement(spot)?.setAttribute("aria-level", String(level));
@@ -210,10 +217,10 @@ export function hearOnce(spot: Spot | null, instead: string | null, asked?: stri
   const known = called.get(e);
   const own = known && known.now === label ? known.own : label;
   if (!own) return;
-  const question = (asked ?? own).trim();
+  const question = plain(asked ?? own);
   const page = e.closest(WHOLE) ?? document.body;
   const title = [...page.querySelectorAll(HEADINGS)].some(
-    (h) => h.textContent?.trim() === question && isBefore(h, e),
+    (h) => plain(h.textContent) === question && isBefore(h, e),
   );
   const now = title ? instead : own;
   called.set(e, { own, now });
@@ -228,7 +235,8 @@ function labelOver(e: Element, words: string) {
   for (let up = 0; up < 3 && at && !at.matches(WHOLE); up++, at = at.parentElement)
     for (let over = at.previousElementSibling; over; over = over.previousElementSibling) {
       const lines = [over, ...over.querySelectorAll("*")];
-      const line = lines.find((l) => !l.childElementCount && l.textContent?.trim() === words);
+      // The innermost: a word like "let-go" is a piece of its own in there.
+      const line = lines.findLast((l) => plain(l.textContent) === words);
       if (line) return line;
     }
   return null;

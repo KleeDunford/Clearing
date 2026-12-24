@@ -1,6 +1,6 @@
 import { onramp } from "@clearing/content/onramp";
 import { useRouter } from "expo-router";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Button, Screen, T } from "@/components";
 import { useStoreState } from "@/data";
 import { Forest } from "@/screens/glade/art/forest";
@@ -15,14 +15,20 @@ const UNDER = 452;
 /** The very first screen: the place itself, and one question. */
 export function Who({ run }: { run: Onramp }) {
   const router = useRouter();
-  const { height } = useWindowDimensions();
   const { scale } = useRoom();
   const { unreadable } = useStoreState();
-  const picture = Math.min(Math.max(height - UNDER * scale, height * 0.14), height * 0.56, 560);
+  const over = (height: number) =>
+    Math.round(Math.min(Math.max(height - UNDER * scale, height * 0.14), height * 0.56, 560));
   return (
     <Screen
       testID="welcome"
-      hero={unreadable ? undefined : <Forest height={Math.round(picture)} />}
+      hero={
+        unreadable
+          ? undefined
+          : ({ beside, height }) =>
+              beside ? <Forest height={height} torn="right" /> : <Forest height={over(height)} />
+      }
+      textSize
       // From Today there is a way back to it.
       onClose={run.canLeave ? run.stop : undefined}
     >

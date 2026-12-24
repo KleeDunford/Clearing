@@ -28,9 +28,11 @@ const show = async (app: ReactNode) => {
   await act(async () => root.render(app));
   await settle();
 };
+/** What it says. A short last word is held to the one before it by a space that can't break. */
+const said = (e: Element | null) => e?.textContent?.replaceAll("\u00a0", " ");
 const press = async (name: string) => {
   const all = [...document.querySelectorAll<HTMLElement>("[role=button], button")];
-  const button = all.find((e) => e.textContent === name)!;
+  const button = all.find((e) => said(e) === name)!;
   await act(async () => button.focus());
   await act(async () => button.click());
   await settle();
@@ -40,7 +42,7 @@ const key = (name: string) =>
     const e = new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true });
     document.activeElement!.dispatchEvent(e);
   });
-const focused = () => document.activeElement?.textContent;
+const focused = () => said(document.activeElement);
 
 beforeEach(() => {
   jest.useFakeTimers();

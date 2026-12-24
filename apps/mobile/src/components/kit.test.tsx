@@ -1,6 +1,33 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { Dimensions, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { Button, Confirm, Field, ProgressBar } from "./index";
+import { unbroken } from "./breaks";
+import { Button, Confirm, Field, LinkRow, ProgressBar } from "./index";
+
+const screenOf = (width: number, height: number, fontScale: number) =>
+  Dimensions.set({ window: { width, height, scale: 2, fontScale } });
+
+it("a row keeps its drawing with large words, until its title would need three lines", async () => {
+  const before = Dimensions.get("window");
+  const row = (title: string) => <LinkRow title={title} art={<Text>drawn</Text>} />;
+  screenOf(320, 568, 1.4);
+  const { rerender } = await render(row("Something is tempting me"));
+  expect(screen.getByText("drawn")).toBeTruthy();
+  await rerender(row("Go on with the questions about the way you live at home"));
+  expect(screen.queryByText("drawn")).toBeNull();
+  Dimensions.set({ window: before });
+});
+
+it("holds back a short last word and no other, and never cuts a short word at its hyphen", () => {
+  expect(unbroken("You can stop at any card and pick it up later.")).toBe(
+    "You can stop at any card and pick it up\u00a0later.",
+  );
+  expect(unbroken("This is what they talked about yesterday.")).toBe(
+    "This is what they talked about yesterday.",
+  );
+  // The mark itself is left out of tests: testing/setup.ts.
+  expect(unbroken("Your let-go list is all here")).toBe("Your let-go list is all\u00a0here");
+});
 
 it("a flow with no steps yet reads as 0 percent, not as nonsense", async () => {
   await render(<ProgressBar value={0 / 0} />);

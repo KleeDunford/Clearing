@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { AccessibilityInfo, ActivityIndicator, Platform, StyleSheet, View } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
-import { radius, size, space, useTheme, useWide } from "@/theme";
+import { InColumns, radius, size, space, useTheme, useWide } from "@/theme";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
 import { Tap } from "./pressable";
@@ -77,6 +77,8 @@ function Plain({
 }: Omit<ButtonProps, "needs"> & { faded?: boolean }) {
   const { color } = useTheme();
   const { wide } = useWide();
+  const inColumns = useContext(InColumns);
+  const plain = kind === "quiet" || kind === "danger";
   // Not ready yet, it goes pale and flat but can still be read. Fading it would lose the words.
   const pale = {
     bg: kind === "primary" ? color.brandWash : kind === "secondary" ? color.wash : "transparent",
@@ -100,7 +102,7 @@ function Plain({
       testID={testID}
       style={[
         styles.button,
-        wide && styles.wide,
+        wide && (plain ? styles.onEdge : !inColumns && styles.wide),
         { backgroundColor: look.bg, borderColor: look.border },
         style,
       ]}
@@ -132,8 +134,11 @@ const styles = StyleSheet.create({
     // Tap fades what is turned off. A button says it with colour instead, so it can be read.
     opacity: 1,
   },
-  // On a tablet a button as wide as the page has its words a hand's width from everything.
+  // On a tablet a button as wide as the page has its words a hand's width from everything. In one
+  // of two columns it is as wide as what it belongs to.
   wide: { maxWidth: size.control },
+  // And one of words alone begins where the words of the page do.
+  onEdge: { alignSelf: "flex-start", paddingHorizontal: 0 },
   row: { flexDirection: "row", alignItems: "center", gap: space.s },
   label: { flexShrink: 1 },
   needs: { paddingBottom: space.s },

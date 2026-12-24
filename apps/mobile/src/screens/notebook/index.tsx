@@ -1,26 +1,39 @@
-import { useLocalSearchParams } from "expo-router";
+import { Redirect, useLocalSearchParams } from "expo-router";
+import type { Href } from "expo-router";
 import { useState } from "react";
 import { store } from "@/data";
 import { FrontPage } from "./front-page";
 import { MemoryForm } from "./memory-form";
 import { PartPage } from "./part-page";
-import { isPart } from "./parts";
+import { isPart, pageOf } from "./parts";
 import type { OwnPart } from "./parts";
 import { WordsForm } from "./words-form";
 
+interface Params {
+  part?: string;
+  entry?: string;
+  about?: string;
+}
+
 /**
- * /notebook is the first page, with a little of everything. `?part=memories|reframe|rule|thankYous`
- * is one part of it, and `&entry=new` or `&entry=<id>` the page to write on. `&about=weekday-6` gives
- * a new rule ideas for what Patterns found. Each is a page of its own to the phone, so its back
- * button works as it does everywhere else.
+ * /notebook, a tab: the first page. The parts used to be on this address too (/notebook?part=rule),
+ * and a link kept from then still opens them.
+ */
+export function NotebookTab() {
+  const { part, entry, about } = useLocalSearchParams() as Params;
+  if (!isPart(part)) return <FrontPage />;
+  const rest = new URLSearchParams({ ...(entry && { entry }), ...(about && { about }) }).toString();
+  return <Redirect href={`${pageOf(part)}${rest && `?${rest}`}` as Href} />;
+}
+
+/**
+ * /notebook/memories (or reframe, rule, thankYous) is one part of it, and `?entry=new` or
+ * `?entry=<id>` the page to write on. `&about=weekday-6` gives a new rule ideas for what Patterns
+ * found. Each is a page of its own to the phone, so its back button works as it does everywhere else.
  */
 export function NotebookScreen() {
-  const { part, entry, about } = useLocalSearchParams<{
-    part?: string;
-    entry?: string;
-    about?: string;
-  }>();
-  if (!isPart(part)) return <FrontPage />;
+  const { part, entry, about } = useLocalSearchParams() as Params;
+  if (!isPart(part)) return <Redirect href="/notebook" />;
   if (!entry || part === "thankYous") return <PartPage part={part} />;
   return <Entry key={entry} part={part} id={entry} about={about} />;
 }

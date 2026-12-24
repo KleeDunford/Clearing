@@ -14,6 +14,7 @@ export const useLocalSearchParams = () => ({});
 export const useIsFocused = () => useContext(InFront);
 export const useFocusEffect = (effect: () => void) => useEffect(effect, [effect]);
 export const Stack = { Screen: () => null };
+export const Redirect = (_: { href: string }) => null;
 
 /** For a test with one page behind another: false round the one behind. */
 export const InFront = createContext(true);

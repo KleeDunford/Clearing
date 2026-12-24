@@ -66,7 +66,7 @@ export function HelpHome({ pages: { supporter, urgent, list } }: { pages: HelpPa
   );
 
   return (
-    <Screen back scrollRef={scroller} wide>
+    <Screen back noHelp scrollRef={scroller} wide>
       <View ref={head}>
         <View style={styles.head}>
           <T as="title">{help.title}</T>

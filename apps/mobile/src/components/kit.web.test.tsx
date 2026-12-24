@@ -62,8 +62,10 @@ const type = (text: string) =>
     Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(box, text);
     box.dispatchEvent(new Event("input", { bubbles: true }));
   });
+/** A <T> holds its last words together with a space that can't break. */
+const reads = (e: Element | null) => (e?.textContent ?? "").replaceAll("\u00a0", " ").trim();
 const press = async (name: string) => {
-  const button = all("[role=button], button").find((e) => e.textContent === name)!;
+  const button = all("[role=button], button").find((e) => reads(e) === name)!;
   await focus(button);
   await act(async () => button.click());
 };
@@ -74,7 +76,7 @@ const played = async () => {
   await wait(1000);
 };
 const said = () => {
-  const region = all("[aria-live]").map((e) => e.textContent?.trim() ?? "");
+  const region = all("[aria-live]").map(reads);
   return region.filter(Boolean).join(" ");
 };
 
@@ -137,7 +139,7 @@ it("a question is heard once, whether the title asks it or a line over the answe
     kitWords.answers,
     "From where?",
   ]);
-  const printed = all("*").filter((e) => !e.childElementCount && e.textContent === "From where?");
+  const printed = all("*").filter((e) => !e.childElementCount && reads(e) === "From where?");
   expect(printed.map((e) => e.ariaHidden)).toEqual(["true"]);
 });
 
@@ -251,11 +253,11 @@ it.each([
   await played();
   const dialog = one("[role=dialog]");
   const name = document.getElementById(dialog.getAttribute("aria-labelledby")!);
-  expect(name!.textContent).toBe("Your own step");
+  expect(reads(name)).toBe("Your own step");
   await press("Done");
   await played();
   expect(one("[role=dialog]")).toBeNull();
-  expect(document.activeElement?.textContent).toBe(to);
+  expect(reads(document.activeElement)).toBe(to);
 });
 
 it("a list counts everything in it once", async () => {

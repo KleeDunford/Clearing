@@ -1,3 +1,5 @@
+import type { TextSize } from "@clearing/core";
+
 const APP = "Clearing";
 
 /** Words built into the shared parts of the app: the header, sheets, the day picker, the Help link. */
@@ -57,8 +59,19 @@ export const kitWords = {
     today: "Today",
     learn: "Learn",
     rooms: "Rooms",
-    patterns: "Patterns",
+    notebook: "Notebook",
     glade: "Clearing",
+  },
+  /** In Settings, and at the top of the welcome's pages. */
+  textSize: {
+    title: "Text size",
+    options: [
+      { value: "normal", label: "Regular" },
+      { value: "large", label: "Large" },
+      { value: "larger", label: "Larger" },
+    ] satisfies { value: TextSize; label: string }[],
+    sample: "This is how words will look.",
+    done: "Done",
   },
   notSaved: {
     title: "Your last change isn’t saved yet",

@@ -75,7 +75,7 @@
       "allowBackup": false
     },
     "plugins": [
-      ["expo-router", { "sitemap": false }],
+      ["expo-router", { "sitemap": false, "asyncRoutes": { "web": false, "default": false } }],
       "expo-font",
       "expo-status-bar",
       [

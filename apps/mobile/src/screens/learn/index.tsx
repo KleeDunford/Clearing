@@ -3,7 +3,7 @@ import { learnWords } from "@clearing/content/learn";
 import { currentLesson, dayStatus, nextLesson, profileOf } from "@clearing/core";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
-import { Columns, HelpCorner, Line, Lines, Screen, Section, Sections } from "@/components";
+import { Columns, Line, Lines, Screen, Section, Sections } from "@/components";
 import { useData, useToday } from "@/data";
 import { LessonNow, NoLessonNow } from "./lesson-now";
 
@@ -23,7 +23,7 @@ export function LearnScreen() {
     list.status[dayStatus(data, DAYS, audience, id, today)] || undefined;
   const next = nextLesson(data, DAYS, audience)?.day;
   return (
-    <Screen title={learnWords.title} end={<HelpCorner />} wide>
+    <Screen title={learnWords.title} wide>
       <Columns>
         {now ? <LessonNow {...now} /> : <NoLessonNow day={next} count={lessons.length} />}
         <Sections>

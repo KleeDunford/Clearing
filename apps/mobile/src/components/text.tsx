@@ -1,9 +1,10 @@
-import { useContext, useLayoutEffect, useMemo } from "react";
+import { useContext, useLayoutEffect, useMemo, useState } from "react";
 import type { Ref } from "react";
 import { Platform, Text } from "react-native";
 import type { TextInstance, TextProps, TextStyle } from "react-native";
 import { font, type, useTheme } from "@/theme";
 import type { Colors, TypeRole } from "@/theme";
+import { evenUpToTwo, unbroken } from "./breaks";
 import { useHeading } from "./place";
 import { bothRefs, StepTitle } from "./step";
 
@@ -31,13 +32,6 @@ export const roomy = {
   letterSpacing: 0.2,
   ...(Platform.OS === "web" && ({ wordSpacing: "0.06em" } as object)),
 };
-
-/**
- * Keeps a last word from sitting on a line of its own. Titles break into even lines; other text
- * takes a word down to keep it company.
- */
-const evenLines = { textWrap: "balance" } as object;
-const noStrays = { textWrap: "pretty" } as object;
 
 /**
  * Large serif words are easy to read already. They grow about half as much as the rest, so that a
@@ -74,6 +68,9 @@ export function T({ as = "body", tone = "ink", center, level, ref, style, ...res
   const depth = levelOf(as, rest.accessibilityRole, level);
   const spot = useHeading(depth, typeof rest.children === "string" ? rest.children : "");
   const node = useMemo(() => bothRefs(spot, ref), [spot, ref]);
+  // Android can say how many lines there are. Browsers: evenUpToTwo. An iPhone has no even lines.
+  const [long, setLong] = useState(false);
+  useLayoutEffect(() => (heading ? evenUpToTwo(spot.current) : undefined), [heading, spot]);
   const stepTitle = useContext(StepTitle);
   useLayoutEffect(() => {
     if (!depth || !stepTitle) return;
@@ -85,16 +82,18 @@ export function T({ as = "body", tone = "ink", center, level, ref, style, ...res
       accessibilityRole={depth ? "header" : undefined}
       aria-level={depth || undefined}
       maxFontSizeMultiplier={1.6}
-      lineBreakStrategyIOS="push-out"
-      textBreakStrategy={heading ? "balanced" : "highQuality"}
+      lineBreakStrategyIOS={heading ? "push-out" : "none"}
+      textBreakStrategy={heading && !long ? "balanced" : "simple"}
+      onTextLayout={
+        heading && Platform.OS === "android"
+          ? (e) => setLong(e.nativeEvent.lines.length > 2)
+          : undefined
+      }
       {...rest}
       ref={node}
-      style={[
-        !isSerif(as) && roomy,
-        Platform.OS === "web" && (heading ? evenLines : noStrays),
-        base,
-        style,
-      ]}
-    />
+      style={[!isSerif(as) && roomy, base, style]}
+    >
+      {unbroken(rest.children)}
+    </Text>
   );
 }

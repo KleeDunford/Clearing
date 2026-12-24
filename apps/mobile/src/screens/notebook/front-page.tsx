@@ -1,92 +1,102 @@
+import { history } from "@clearing/content/history";
 import { notebookWords } from "@clearing/content/notebook";
+import { patternWords } from "@clearing/content/patterns";
+import { formatDate } from "@clearing/core";
+import type { Data, Reflection } from "@clearing/core";
 import { useRouter } from "expo-router";
-import type { ReactNode } from "react";
+import type { Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { Button, Columns, Empty, Icon, Screen, spoken, T, Tap } from "@/components";
+import {
+  Button,
+  Columns,
+  Empty,
+  Line,
+  Lines,
+  Screen,
+  spoken,
+  T,
+  Tap,
+  Taped,
+  Written,
+} from "@/components";
+import { Weather } from "@/components/art";
+import type { SpotName } from "@/components/art";
 import { useData } from "@/data";
-import { space, useTheme } from "@/theme";
-import { MemoryEntry, NoteEntry, WordsEntry } from "./entries";
-import { Example } from "./part-page";
-import { entryOf, notebookOf, pageOf, PARTS } from "./parts";
-import type { Notebook, Part } from "./parts";
+import { ExampleRow, wordsOf } from "@/screens/history/day-row";
+import { space } from "@/theme";
+import { notebookOf, pageOf } from "./parts";
 
-/** The first page: the newest thing in each part, and the way to the rest. */
+/** The first page: the last day they wrote about, in their own words, and the way to the rest. */
 export function FrontPage() {
   const router = useRouter();
-  const notebook = notebookOf(useData());
-  const empty = PARTS.every((part) => !notebook[part].length);
-  const parts = PARTS.filter((part) => !empty || part !== "memories").map((part) => (
-    <PartOfPage key={part} part={part} notebook={notebook} />
-  ));
+  const data = useData();
+  const last = lastDay(data);
+  const { memories, reframe, rule, thankYous } = notebookWords;
+  const rows: { title: string; spot: SpotName; to: Href }[] = [
+    { title: history.title, spot: "notebook", to: "/history" },
+    { title: memories.title, spot: "photo", to: pageOf("memories") },
+    { title: reframe.title, spot: "page", to: pageOf("reframe") },
+    { title: rule.title, spot: "door", to: pageOf("rule") },
+    // The notes come from the clearing, so they have no row before there is one.
+    ...(notebookOf(data).thankYous.length
+      ? [{ title: thankYous.title, spot: "letter" as const, to: pageOf("thankYous") }]
+      : []),
+    { title: patternWords.title, spot: "calendar", to: "/patterns" },
+  ];
   return (
-    <Screen
-      back
-      wide={!empty}
-      title={notebookWords.title}
-      lede={empty ? undefined : notebookWords.lede}
-    >
-      {empty ? (
-        <Empty
-          art="notebook"
-          title={notebookWords.lede}
-          body={notebookWords.memories.help}
-          example={<Example part="memories" />}
-        >
-          <Button
-            label={notebookWords.memories.add}
-            onPress={() => router.push(entryOf("memories", "new"))}
-          />
-        </Empty>
-      ) : null}
-      {empty ? parts : <Columns flow>{parts}</Columns>}
+    <Screen title={notebookWords.title} wide>
+      <Columns>
+        {last ? (
+          <LastDay day={last} />
+        ) : (
+          <Empty title={history.empty.title} body={history.empty.body} example={<ExampleRow />}>
+            <Button label={history.empty.button} onPress={() => router.push("/reflect/today")} />
+          </Empty>
+        )}
+        <Lines label={notebookWords.title}>
+          {rows.map(({ title, spot, to }) => (
+            <Line key={title} title={title} spot={spot} onPress={() => router.push(to)} />
+          ))}
+        </Lines>
+      </Columns>
     </Screen>
   );
 }
 
-/** One part, with the newest thing in it. All of it opens that part. */
-function PartOfPage({ part, notebook }: { part: Part; notebook: Notebook }) {
+/** The newest day with a sentence of their own, or else the newest day. */
+function lastDay(data: Data): Reflection | undefined {
+  const days = Object.keys(data.reflections)
+    .sort()
+    .reverse()
+    .map((id) => data.reflections[id]!);
+  return days.find((day) => wordsOf(data, day).own) ?? days[0];
+}
+
+/** One day as a piece of paper taped into the notebook. It opens the day. */
+function LastDay({ day }: { day: Reflection }) {
   const router = useRouter();
-  const { color } = useTheme();
-  const { title, help } = notebookWords[part];
-  const newest = newestOf(part, notebook);
+  const { own, facts } = wordsOf(useData(), day);
+  const date = formatDate(day.id);
   return (
     <Tap
-      onPress={() => router.push(pageOf(part))}
-      accessibilityLabel={spoken(title, newest?.said || help)}
-      style={[styles.part, { borderTopColor: color.line }]}
+      onPress={() => router.push(`/reflect/${day.id}`)}
+      accessibilityLabel={spoken(date, own, ...facts)}
     >
-      <View style={styles.heading}>
-        <T as="heading" style={styles.title}>
-          {title}
-        </T>
-        <Icon name="chevron-right" color={color.inkQuiet} />
-      </View>
-      {newest?.shown ?? <T tone="inkSoft">{help}</T>}
+      <Taped tilt={-1} style={styles.paper}>
+        <View style={styles.head}>
+          <T as="small" tone="inkSoft" style={styles.date}>
+            {date}
+          </T>
+          {day.dayRating ? <Weather day={day.dayRating} size={48} /> : null}
+        </View>
+        {own ? <Written>{own}</Written> : facts.map((fact) => <T key={fact}>{fact}</T>)}
+      </Taped>
     </Tap>
   );
 }
 
-/** The newest entry of a part, to see and to hear. */
-function newestOf(part: Part, notebook: Notebook): { shown: ReactNode; said: string } | null {
-  if (part === "memories") {
-    const [memory] = notebook.memories;
-    return memory
-      ? {
-          shown: <MemoryEntry square memory={memory} tilt={-1} />,
-          said: spoken(memory.item, memory.sentence),
-        }
-      : null;
-  }
-  if (part === "thankYous") {
-    const [note] = notebook.thankYous;
-    return note ? { shown: <NoteEntry note={note} />, said: note.text } : null;
-  }
-  const [words] = notebook[part];
-  return words ? { shown: <WordsEntry words={words} />, said: words.text } : null;
-}
-
 const styles = StyleSheet.create({
-  part: { borderTopWidth: 1, paddingTop: space.l, paddingBottom: space.l, gap: space.m },
-  heading: { flexDirection: "row", alignItems: "center", gap: space.s },
-  title: { flex: 1 },
+  paper: { padding: space.l, gap: space.s },
+  head: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 48 },
+  date: { flex: 1 },
 });

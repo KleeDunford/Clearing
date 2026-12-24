@@ -1,8 +1,8 @@
 import { useContext } from "react";
 import type { ReactNode } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import type { SpotName } from "@clearing/content";
-import { space, useTheme } from "@/theme";
+import { InColumns, size, space, useDrawing, useRoom, useTheme } from "@/theme";
 import { Spot } from "./art";
 import { useHeardOnce } from "./heard";
 import { Icon } from "./icon";
@@ -56,7 +56,7 @@ export interface LinkRowProps {
   icon?: IconName;
   /** A small drawing at the margin, in place of an icon. */
   spot?: SpotName;
-  /** Something else drawn there, about 56 across. */
+  /** Something else drawn there, as large as `useDrawing().row` says. */
   art?: ReactNode;
   /** An aside, in ordinary weight. */
   quiet?: boolean;
@@ -77,8 +77,30 @@ export interface LinkRowProps {
   testID?: string;
 }
 
-/** Large text on a small phone leaves no room for a drawing. Icons are small enough to stay. */
-const ROOMY = 260;
+/** How wide a letter of a row's title is on average, at the usual size. Measured on the page. */
+const LETTER = 9.4;
+/** What a row holds beside its title and its drawing: the arrow, and the space round both. */
+const BESIDE = 24 + 2 * space.m;
+
+/**
+ * Whether a drawing leaves the title enough of the row: two lines are fine, and with three or more
+ * the words need the whole width. Then the drawing goes, and only then.
+ */
+function useSpaceFor(title: string, drawing: number): boolean {
+  const { width, scale } = useRoom();
+  const inColumns = useContext(InColumns);
+  const page = Math.min(width * scale - 2 * size.margin, inColumns ? size.wide / 2 : size.page);
+  const letters = Math.floor((page - drawing - BESIDE) / (LETTER * scale));
+  let lines = 1;
+  let at = 0;
+  for (const word of title.split(/\s+/)) {
+    if (at && at + 1 + word.length > letters) [lines, at] = [lines + 1, word.length];
+    else at += (at ? 1 : 0) + word.length;
+    // A word that is wider than the row is broken in two.
+    if (at > letters) lines++;
+  }
+  return lines < 3;
+}
 
 /** A place to go: what it is, a few quiet words if they help, and an arrow. */
 export function LinkRow({
@@ -96,8 +118,9 @@ export function LinkRow({
   onPress,
   testID,
 }: LinkRowProps) {
-  const { color, textScale } = useTheme();
-  const roomy = useWindowDimensions().width / textScale >= ROOMY;
+  const { color } = useTheme();
+  const drawing = useDrawing().row;
+  const roomy = useSpaceFor(title, drawing);
   const rule = { borderColor: color.line };
   const style = [
     styles.row,
@@ -108,7 +131,7 @@ export function LinkRow({
   const inside = (
     <>
       {icon ? <Icon name={icon} color={color.brand} /> : null}
-      {roomy ? spot ? <Spot name={spot} size={56} /> : art : null}
+      {roomy ? spot ? <Spot name={spot} size={drawing} /> : art : null}
       <View style={styles.words}>
         <T as={quiet ? "body" : "strong"}>{title}</T>
         {detail ? (

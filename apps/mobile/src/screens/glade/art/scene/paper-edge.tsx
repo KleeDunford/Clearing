@@ -28,7 +28,7 @@ export const PaperEdge = memo(function PaperEdge({
   length: number;
   side: "bottom" | "left" | "right";
 }) {
-  const { color } = useTheme();
+  const { color, isDark } = useTheme();
   const flat = side === "bottom";
   const turn = {
     bottom: "",
@@ -39,7 +39,13 @@ export const PaperEdge = memo(function PaperEdge({
     <View style={[styles.edge, styles[side]]} aria-hidden>
       <Svg width={flat ? length : DEEP} height={flat ? DEEP : length}>
         <G transform={turn[side] || undefined}>
-          <Path d={shore(length, 5)} fill={color.page} fillOpacity={0.45} />
+          {/* By day a thin wash. At night paint and page are as dark as each other, so the torn
+              edge of the paper catches the light. */}
+          <Path
+            d={shore(length, isDark ? 3.5 : 5)}
+            fill={isDark ? color.line : color.page}
+            fillOpacity={isDark ? 1 : 0.45}
+          />
           <Path d={shore(length, 0)} fill={color.page} />
         </G>
       </Svg>

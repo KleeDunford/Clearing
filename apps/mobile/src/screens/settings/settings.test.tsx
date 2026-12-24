@@ -85,7 +85,7 @@ it("doesn't say a backup is in while this device can't save it", async () => {
 it("shows a supporter only what is for them", async () => {
   await write({ audience: "supporter" });
   await render(<SettingsScreen />);
-  expect(screen.getByRole("button", { name: new RegExp(words.pages.help.title) })).toBeTruthy();
+  expect(screen.getByRole("button", { name: new RegExp(words.pages.help.detail) })).toBeTruthy();
   expect(screen.queryByText(words.daily.heading)).toBeNull();
   expect(screen.queryByText(words.pages.reminders.title)).toBeNull();
 });

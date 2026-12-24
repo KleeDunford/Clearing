@@ -28,5 +28,5 @@ export const notebookOf = (data: Data): Notebook => ({
     .filter((note) => isVisitor(note.visitorId)),
 });
 
-export const pageOf = (part: Part) => `/notebook?part=${part}` as const;
-export const entryOf = (part: OwnPart, id: string) => `${pageOf(part)}&entry=${id}` as const;
+export const pageOf = (part: Part) => `/notebook/${part}` as const;
+export const entryOf = (part: OwnPart, id: string) => `${pageOf(part)}?entry=${id}` as const;

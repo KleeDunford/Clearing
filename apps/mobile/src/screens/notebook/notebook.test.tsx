@@ -1,10 +1,12 @@
+import { history } from "@clearing/content/history";
+import { patternWords } from "@clearing/content/patterns";
 import { addMemory, list } from "@clearing/core";
 import { kitWords } from "@clearing/content/kit";
 import { notebookWords } from "@clearing/content/notebook";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { store } from "@/data";
 import { deletePhoto } from "@/services/photos";
-import { NotebookScreen } from "./index";
+import { NotebookScreen, NotebookTab } from "./index";
 
 const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
 let mockParams: Record<string, string> = {};
@@ -15,6 +17,10 @@ jest.mock("expo-router", () => ({
   ...jest.requireActual<object>("@/testing/router"),
   useRouter: () => mockRouter,
   useLocalSearchParams: () => mockParams,
+  Redirect: ({ href }: { href: string }) => {
+    mockRouter.replace(href);
+    return null;
+  },
 }));
 jest.mock("@/services/photos", () => ({
   ...jest.requireActual("@/services/photos"),
@@ -69,4 +75,27 @@ it("keeps a change that wasn't saved, and deletes the photo only with the memory
   await fireEvent.press(buttons[buttons.length - 1]!);
   expect(store.getData().memories).toEqual({});
   expect(deletePhoto).toHaveBeenCalledWith("p1");
+});
+
+it("opens on what they wrote last, with the way to every part and to Patterns", async () => {
+  mockParams = {};
+  await render(<NotebookTab />);
+  screen.getByText(history.empty.title);
+  await press(history.title);
+  await press(memories.title);
+  await press(patternWords.title);
+  expect(mockRouter.push.mock.calls.flat()).toEqual([
+    "/history",
+    "/notebook/memories",
+    "/patterns",
+  ]);
+});
+
+it("still opens a link from before the parts had pages of their own", async () => {
+  mockParams = { part: "rule", entry: "new", about: "weekday-6" };
+  await render(<NotebookTab />);
+  expect(mockRouter.replace).toHaveBeenCalledWith("/notebook/rule?entry=new&about=weekday-6");
+  mockParams = { part: "nonsense" };
+  await render(<NotebookScreen />);
+  expect(mockRouter.replace).toHaveBeenLastCalledWith("/notebook");
 });

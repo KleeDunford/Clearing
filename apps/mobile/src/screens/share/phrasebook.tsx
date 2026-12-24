@@ -8,7 +8,7 @@ import type { MomentId } from "@clearing/content/supporter";
 import { share } from "@clearing/content/share";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Columns, Line, Lines, Screen, Section, Sections, T } from "@/components";
+import { List, Line, Lines, Screen, Section, Sections, T } from "@/components";
 import type { SpotName } from "@/components/art";
 import { canShare } from "@/services/share";
 import { messageId, OWN } from "./messages";
@@ -51,7 +51,7 @@ function Moments() {
   return (
     <>
       <T tone="inkSoft">{supporterSay.lede}</T>
-      <Columns flow>
+      <List columns>
         {[
           ...PHRASEBOOK.map(({ id, title }) => (
             <Line
@@ -68,7 +68,7 @@ function Moments() {
             onPress={() => router.push("/share/fight")}
           />,
         ]}
-      </Columns>
+      </List>
     </>
   );
 }

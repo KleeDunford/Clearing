@@ -1,7 +1,7 @@
 import { Children } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { gap, useWide } from "@/theme";
+import { from, gap, InColumns, useRoom, useWide } from "@/theme";
 import { T } from "./text";
 
 /** Questions one under the other, 28 apart. */
@@ -68,38 +68,30 @@ export function Section({
 }
 
 /**
- * Side by side from 768 px, one under the other below that. For the parts of a page (a main card,
- * and what goes beside it) and for a list that suits two columns. Give the <Screen> `wide` too.
- * `flow` deals a list of <Line>s out: the first half down the left, the rest down the right.
+ * Side by side from 700 px, one under the other below that, and also where large text leaves each
+ * column too narrow. For the parts of a page: a main card, and what goes beside it. A long list has
+ * <List columns>. Give the <Screen> `wide` too, or they stay in the width of a page.
  */
 export function Columns({
   children,
   between = gap.section,
-  flow,
 }: {
   children: ReactNode;
   /** The space between them, across and down. */
   between?: number;
-  flow?: boolean;
 }) {
   const { wide } = useWide();
-  const items = Children.toArray(children);
-  const role = flow ? "list" : undefined;
-  if (!wide)
-    return (
-      <View role={role} style={{ gap: flow ? 0 : between }}>
-        {items}
-      </View>
-    );
-  const half = Math.ceil(items.length / 2);
-  const columns = flow ? [items.slice(0, half), items.slice(half)] : items;
+  const enough = useRoom().width >= from.wide;
+  if (!wide || !enough) return <View style={{ gap: between }}>{children}</View>;
   return (
-    <View role={role} style={[styles.columns, { gap: between }]}>
-      {columns.map((column, i) => (
-        <View key={i} style={styles.column}>
-          {column}
-        </View>
-      ))}
+    <View style={[styles.columns, { gap: between }]}>
+      <InColumns value={true}>
+        {Children.toArray(children).map((column, i) => (
+          <View key={i} style={styles.column}>
+            {column}
+          </View>
+        ))}
+      </InColumns>
     </View>
   );
 }

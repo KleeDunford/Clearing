@@ -21,6 +21,7 @@ import { store, useStoreState } from "@/data";
 import { CloseDays } from "@/screens/reflect/close-days";
 import { startServices } from "@/services/start";
 import { useTheme } from "@/theme";
+import { paintBehind } from "@/theme/behind";
 
 export { ErrorScreen as ErrorBoundary } from "@/components/error-screen";
 
@@ -69,6 +70,7 @@ function Navigator() {
   // The second half of a double tap must not press something on the page that just came up.
   useChanged(usePathname());
   useEffect(() => setRing(color.gold), [color]);
+  useEffect(() => paintBehind(color, isDark), [color, isDark]);
   return (
     <>
       <StatusBar style={isDark ? "light" : "dark"} />

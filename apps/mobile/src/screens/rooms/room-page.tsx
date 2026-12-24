@@ -11,6 +11,7 @@ import { gap } from "@/theme";
 import { useDay } from "./dates";
 import { ROOM_ART } from "./drawings";
 import { SortingHere, WrittenHere } from "./kept-here";
+import { useRoomTitle } from "./page-title";
 import { Steps } from "./steps";
 
 /** One room: what it is for, how it is now, the next small step, and what they did and wrote here. */
@@ -21,7 +22,7 @@ export function RoomPage({ room }: { room: Room }) {
   const last = latestRating(useData(), room.id);
   const edit = () => router.push(`/room/${room.id}?edit=1`);
   return (
-    <Screen back backTo="/rooms" wide>
+    <Screen pageTitle={useRoomTitle(room)} back backTo="/rooms" wide>
       <View style={styles.head}>
         <Spot name={ROOM_ART[room.kind]} size={140} trim />
         <Heading over={room.purpose ? room.name : undefined} title={room.purpose || room.name} />

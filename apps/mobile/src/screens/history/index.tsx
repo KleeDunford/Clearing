@@ -31,7 +31,7 @@ export function HistoryScreen() {
   const notice = gone ? <Notice kind="good">{gone}</Notice> : null;
   if (!months.length || (!Object.keys(data.reflections).length && !open.some(started)))
     return (
-      <Screen title={history.title} back>
+      <Screen title={history.title} back backTo="/notebook">
         {notice}
         <Empty
           art="notebook"
@@ -44,7 +44,7 @@ export function HistoryScreen() {
       </Screen>
     );
   return (
-    <Screen title={history.title} back>
+    <Screen title={history.title} back backTo="/notebook">
       {notice}
       <Sections>
         {months.map(({ month, rows }, i) => {

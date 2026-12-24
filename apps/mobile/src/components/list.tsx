@@ -2,7 +2,7 @@ import { Children, createContext, Fragment, isValidElement } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
-import { gap, useWide } from "@/theme";
+import { from, gap, InColumns, size, useRoom, useWide } from "@/theme";
 import { useHeardOnce } from "./heard";
 
 /** Each thing in a <List> is an item of it already, so a <Line> in there is none of its own. */
@@ -16,13 +16,17 @@ const itemsOf = (children: ReactNode, piece = ""): { key: string; item: ReactNod
     return item.type === Fragment ? itemsOf(item.props.children, key) : { key, item };
   });
 
+/** A list up to here is one column on every screen: two short ones say less than one. */
+const ONE_COLUMN = 4;
+
 /**
  * Things of one kind, one under another, that have their own look: rooms, cards, the habits on the
  * roadmap. Each child is one of them. A browser says how many there are and which one this is.
  * Ruled rows that open something have <Lines>, which is a list already.
  *
- * `columns` deals them out over two from 768 px: the first half down the left, the rest down the
- * right. It is still one list, with one count. Give the <Screen> `wide` too.
+ * `columns` deals them out over two on a wide screen: the first half down the left, the rest down
+ * the right. It is still one list, with one count. Up to four stay in one column, no wider than a
+ * page. Give the <Screen> `wide` too.
  */
 export function List({
   children,
@@ -37,6 +41,7 @@ export function List({
   style?: StyleProp<ViewStyle>;
 }) {
   const { wide } = useWide();
+  const enough = useRoom().width >= from.wide;
   const list = useHeardOnce();
   const all = itemsOf(children);
   const items = all.map(({ key, item }, i) => (
@@ -45,20 +50,20 @@ export function List({
     </View>
   ));
   const half = Math.ceil(items.length / 2);
-  const two = columns && wide;
+  const two = columns && wide && enough && items.length > ONE_COLUMN;
   return (
     <InList value={true}>
       <View
         ref={list}
         role="list"
         accessibilityLabel={label}
-        style={[two && styles.columns, style]}
+        style={[columns && (two ? styles.columns : styles.one), style]}
       >
         {two
           ? [items.slice(0, half), items.slice(half)].map((column, i) => (
-              <View key={i} style={styles.column}>
-                {column}
-              </View>
+              <InColumns key={i} value={true}>
+                <View style={styles.column}>{column}</View>
+              </InColumns>
             ))
           : items}
       </View>
@@ -69,4 +74,5 @@ export function List({
 const styles = StyleSheet.create({
   columns: { flexDirection: "row", alignItems: "flex-start", gap: gap.section },
   column: { flex: 1, minWidth: 0 },
+  one: { width: "100%", maxWidth: size.page },
 });

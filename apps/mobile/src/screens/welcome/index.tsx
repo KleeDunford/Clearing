@@ -64,6 +64,7 @@ function Welcome() {
             progress={onrampProgress(run.draft)}
             onBack={run.back}
             onClose={leave}
+            textSize
             {...STEPS[step](run)}
           />
         )}

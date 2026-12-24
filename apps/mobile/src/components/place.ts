@@ -156,9 +156,9 @@ export class Place {
       this.late = null;
     };
   }
-  /** Tells `hear` what the page is called, now and whenever that changes. */
-  hearName(hear: (name: string) => void) {
-    this.onTitle = () => hear(this.name ?? this.words);
+  /** Tells `hear` what the page is called, now and whenever that changes: its title, and `given`. */
+  hearName(hear: (title: string, given?: string) => void) {
+    this.onTitle = () => hear(this.words, this.name);
     this.onTitle();
     return () => {
       this.onTitle = undefined;
