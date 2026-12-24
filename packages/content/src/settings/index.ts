@@ -86,6 +86,9 @@ export const settings = {
       supporter: {
         title: "Someone you care about",
         detail: "Lessons, words to say, and a page of your own",
+        /** For someone who has a reminder on: it is quiet in this part. */
+        reminders:
+          "Lessons, words to say, and a page of your own. Your reminders wait until you’re back",
       },
     },
     /** For a screen reader, on the one that is open now. */

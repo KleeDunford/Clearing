@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { store } from "@/data";
 import * as files from "@/services/backup-file";
 import { BackupScreen } from "./backup";
+import { contentsOf } from "./backup/contents";
 import { HopeScreen } from "./hope";
 import { SettingsScreen } from "./index";
 import { PrivacyScreen } from "./privacy";
@@ -103,6 +104,16 @@ it("shows a supporter only what is for them", async () => {
   expect(screen.queryByText(/photo|remind/i)).toBeNull();
   await render(<BackupScreen />);
   expect(screen.queryByText(/photo|remind/i)).toBeNull();
+});
+
+it("names in a file only what is there, for someone here for another person", async () => {
+  const has = () => contentsOf(exportData(store.getData(), 1000, "1.0.0"));
+  await write({ audience: "supporter", why: "", liveTogether: "yes", answers: {} });
+  expect(has()).toMatchObject({ hopes: false, visitPage: false, townNumbers: false });
+  await write({ theirTown: { police: "555-010-1234", fire: "" } });
+  expect(has()).toMatchObject({ visitPage: false, townNumbers: true });
+  await write({ answers: { "visit:together": "Breakfast" } });
+  expect(has()).toMatchObject({ visitPage: true, townNumbers: true });
 });
 
 it("goes from one part to the other and back, and loses nothing on the way", async () => {

@@ -1,5 +1,5 @@
 import { settings as words } from "@clearing/content/settings";
-import { profileOf } from "@clearing/core";
+import { profileOf, settingsOf } from "@clearing/core";
 import type { Audience } from "@clearing/core";
 import { changePart, sayLiveTogether } from "@clearing/core/share";
 import { useRouter } from "expo-router";
@@ -17,13 +17,20 @@ const PARTS = ["me", "supporter"] as const satisfies Audience[];
  */
 export function WhoScreen() {
   const router = useRouter();
-  const { audience, roadmap, liveTogether } = profileOf(useData());
+  const data = useData();
+  const { audience, roadmap, liveTogether } = profileOf(data);
+  const { reminder, nudge } = settingsOf(data);
   // Someone who came for another person has never made a plan of their own.
   const first = !roadmap.length;
   const change = (to: Audience) => {
     void commit(changePart(store.getData(), to, now()));
     router.dismissTo("/");
     if (to === "me" && first) router.push("/welcome");
+  };
+  const { me, supporter } = who.parts;
+  const details = {
+    me: first ? me.first : me.detail,
+    supporter: reminder.on || nudge.on ? supporter.reminders : supporter.detail,
   };
   const { title, yes, no } = who.liveTogether;
   return (
@@ -37,7 +44,7 @@ export function WhoScreen() {
               <Line
                 key={part}
                 title={title}
-                detail={part === "me" && first ? who.parts.me.first : detail}
+                detail={here ? detail : details[part]}
                 heard={here ? spoken(title, who.here) : undefined}
                 end={here ? <Tick /> : undefined}
                 onPress={() => (here ? router.dismissTo("/") : change(part))}
