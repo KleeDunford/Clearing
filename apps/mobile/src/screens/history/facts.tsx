@@ -88,10 +88,10 @@ export function factsOf(data: Data, day: Reflection): DayFacts {
     cameIn: short([...cameIn, ...arrived].map((t) => onLine(t.what))),
     ordered: short(ordered.map((t) => onLine(t.what))),
     wentOut: short(day.wentOut.map((t) => onLine(wentOutName(data, t)))),
-    lines: lines.length > LINES ? [...lines.slice(0, LINES), history.more] : lines,
+    lines: lines.length > LINES + 1 ? [...lines.slice(0, LINES), history.more] : lines,
   };
 }
-/** A long day is whole on its own page. */
+/** A long day is whole on its own page. "And more" stands for two lines at least. */
 const LINES = 4;
 
 /**
@@ -157,14 +157,17 @@ export function Margin({
   children: ReactNode;
 }) {
   const { textScale } = useTheme();
-  const width = (wide ? 64 : 34) * textScale;
-  const beside = useRoom().width >= NARROW + (wide ? 30 : 0);
+  const width = wide ? 72 : 34;
+  const beside = useRoom().width >= NARROW + width - 34;
   return (
     <View style={beside && styles.margin}>
       <T
         as="label"
         tone="inkSoft"
-        style={{ width: beside ? width : undefined, lineHeight: type.body.line * textScale }}
+        style={{
+          width: beside ? width * textScale : undefined,
+          lineHeight: type.body.line * textScale,
+        }}
       >
         {label}
       </T>
