@@ -16,7 +16,7 @@ const answers: (Answer | ReturnType<typeof either<undefined, Answer>>)[] = [
   { value: "mine", label: "Mine", reply: "Then it’s yours to decide about. Go ahead." },
   either(undefined, {
     value: "ours" as const,
-    label: "It belongs to both of us",
+    label: "Ours",
     reply: "Then it takes both of you. Leave it where they’ll see it, and ask when they’re back.",
   }),
   { value: "theirs", label: "Theirs" },

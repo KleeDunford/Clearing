@@ -259,8 +259,9 @@ const FACTS = {
 };
 const facts = (all) => [all].flat().map((fact) => FACTS[fact] ?? fact);
 
-function block({ when, unless, ...b }) {
+function block({ when, unless, ifPicked, ...b }) {
   const only = [
+    ...(ifPicked ? ["*Only when the last answer above is picked:*"] : []),
     ...(when ? [`*Only when ${facts(when).join(" or ")}:*`] : []),
     ...(unless ? [`*Left out when ${facts(unless).join(" or ")}:*`] : []),
   ];
@@ -316,8 +317,11 @@ function words(b) {
   }
 }
 
-function courseDay(day) {
-  const cards = day.cards.map((card, i) => {
+/** With `than`, only the cards that read differently there, and nothing when none does. */
+function courseDay(day, than) {
+  const same = new Set(than?.cards.map((card) => JSON.stringify(card)));
+  const cards = day.cards.flatMap((card, i) => {
+    if (same.has(JSON.stringify(card))) return [];
     const basis = card.evidence?.length ? ` · rests on ${card.evidence.join(", ")}` : "";
     return [
       `### ${i + 1}. ${card.title}`,
@@ -326,6 +330,10 @@ function courseDay(day) {
       `Button: **${card.button}**`,
     ].join("\n\n");
   });
+  if (than)
+    return cards.length
+      ? [`## Day ${day.number}, if they live together`, ...cards].join("\n\n")
+      : "";
   const about = `${day.summary} About ${day.minutes} minutes, ${day.cards.length} cards.`;
   return [`## Day ${day.number} · ${day.title}`, about, ...cards].join("\n\n");
 }
@@ -334,7 +342,12 @@ function courseFiles(module) {
   const days = Object.values(module.COURSE_DAYS).sort((a, b) => a.number - b.number);
   return COURSES.flatMap(([audience, title]) => {
     const own = days.filter((day) => day.audience === audience);
-    return own.length ? [[`course-${audience}.md`, page(title, "course", own.map(courseDay))]] : [];
+    // Whoever lives with the person they help reads some of the cards in other words.
+    const theirs = module.courseDays(true);
+    const text = own.flatMap((day) => [courseDay(day), courseDay(theirs[day.id], day)]);
+    return own.length
+      ? [[`course-${audience}.md`, page(title, "course", text.filter(Boolean))]]
+      : [];
   });
 }
 

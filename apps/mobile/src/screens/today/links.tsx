@@ -14,15 +14,14 @@ export { HelpCorner } from "@/components";
 /**
  * The foot of the page: everything else there is. `tools` is for the person's own practice. The way
  * across to the part for helping somebody is here for whoever has been in it. Whoever helps has
- * the way to their own part from the first day.
+ * the way to their own part from the first day. While details are hidden it is only in Settings.
  */
 export function Links({ tools = true }: { tools?: boolean }) {
   const open = useOpen();
   const { color } = useTheme();
   const data = useData();
   const { across } = useTheirWords().today;
-  const helping = hasOtherPart(data) && !settingsOf(data).discreet;
-  const way = tools ? helping && across.helping : across.own;
+  const way = tools ? hasOtherPart(data) && across.helping : across.own;
   return (
     <View style={[styles.links, { borderTopColor: color.line }]}>
       {tools ? (
@@ -33,7 +32,7 @@ export function Links({ tools = true }: { tools?: boolean }) {
           style={styles.link}
         />
       ) : null}
-      {way ? (
+      {way && !settingsOf(data).discreet ? (
         <Button
           kind="quiet"
           label={way}
@@ -61,5 +60,5 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     columnGap: space.xl,
   },
-  link: { paddingHorizontal: 0 },
+  link: { paddingHorizontal: 0, maxWidth: "100%" },
 });

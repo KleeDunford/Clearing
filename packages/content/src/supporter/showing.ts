@@ -23,7 +23,7 @@ export const showingWords = {
   phone: {
     title: "On their phone, not yours",
     body: [
-      "Your own notes are in here, so keep this phone in your pocket. They can open Clearing on theirs and choose “For me”.",
+      "Your own notes are in here, so keep this phone in your pocket. On theirs, they choose “For me” at the start.",
       "Clearing doesn’t connect you. Neither of you can see the other’s app.",
     ],
   },

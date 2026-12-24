@@ -197,10 +197,13 @@ export const visitWords = {
       ),
     },
     offer: "One small thing I could offer",
-    offerOwn: { label: "In your own words", placeholder: "Such as fix the porch light" },
+    offerOwn: {
+      label: "What I could offer, in my own words",
+      placeholder: "Such as fix the porch light",
+    },
     putDown: "One thing I won’t do",
     putDownOwn: {
-      label: "What I won’t do, in your own words",
+      label: "What I won’t do, in my own words",
       placeholder: either("Such as talk about the garage", "Such as talk about the hall at dinner"),
     },
     forMe: {

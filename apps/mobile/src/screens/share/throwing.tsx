@@ -65,4 +65,4 @@ export function ThrowingScreen() {
   );
 }
 
-const styles = StyleSheet.create({ answer: { gap: space.m } });
+const styles = StyleSheet.create({ answer: { gap: space.m, marginTop: space.s } });
