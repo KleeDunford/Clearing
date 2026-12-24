@@ -54,6 +54,7 @@ export const hope: Step = ({ draft, change, next, skip }) => {
   };
   return {
     title: words.title,
+    help: words.help,
     children: (
       <PickOrWrite
         label={words.title}
@@ -132,7 +133,9 @@ export const safety: Step = ({ draft, change, next, skip }) => {
           onChange={(value) => change({ safety: value })}
           label={words.title}
         />
-        <Thanks>{draft.safety === "problem" && words.note}</Thanks>
+        <Thanks>
+          {draft.safety === "problem" && (draft.hasLetter ? words.afterLetter : words.note)}
+        </Thanks>
       </>
     ),
     next: { onPress: () => next(), needs: !canContinue(draft) && words.needs },

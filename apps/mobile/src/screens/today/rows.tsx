@@ -5,7 +5,7 @@ import { StyleSheet, View } from "react-native";
 import { LinkRow, T, useReveal } from "@/components";
 import { useData } from "@/data";
 import { space, useTheme } from "@/theme";
-import { Answers, awayFor, isAsked } from "./answers";
+import { Answers, awayFor, isAskedHere } from "./answers";
 import type { Asked, OnAnswer } from "./answers";
 import { ActionArt } from "./art";
 import { useRowArt } from "./fit";
@@ -36,7 +36,7 @@ export function Row({
   return (
     <Ruled first={first}>
       {/* With another step on it, it is another question, and closed. */}
-      {isAsked(action) ? (
+      {isAskedHere(action, data) ? (
         <Question
           key={detail}
           action={action}

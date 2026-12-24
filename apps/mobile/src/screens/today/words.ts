@@ -3,6 +3,7 @@ import type { SpotName } from "@clearing/content";
 import { COURSE_DAYS } from "@clearing/content/course";
 import { onramp } from "@clearing/content/onramp";
 import { lessWords, patternWords } from "@clearing/content/patterns";
+import { waitingWords } from "@clearing/content/pause";
 import { roomWords } from "@clearing/content/rooms";
 import { inShort, today as words } from "@clearing/content/today";
 import { journalDateFor } from "@clearing/core";
@@ -53,7 +54,11 @@ export function rowWordsFor(action: TodayAction, data: Data): RowWords {
     // How long it takes is enough here. Why this one is on the card.
     case "lesson":
       return { title, detail: label };
-    // Which box first, and then the question about it.
+    // What it is first, and then the question about it.
+    case "waiting":
+      return action.item
+        ? { title: `“${action.item}”`, detail: `${waitingWords.ask} ${detail}` }
+        : { title, detail };
     case "maybe":
       return label ? { title: label, detail: title } : { title, detail };
     case "lookBack":
@@ -64,7 +69,8 @@ export function rowWordsFor(action: TodayAction, data: Data): RowWords {
     }
     case "safety": {
       const step = stepFor(data, action);
-      if (!step) return { title, detail };
+      // They weren't sure of it: its page asks.
+      if (!step) return { title, detail: action.state === "unsure" ? undefined : detail };
       const at = words.safety.at(step.at, step.of);
       const whole = { detail: at, text: step.text };
       return { title, detail: `${at}. ${inShort(step.text)}`, whole };

@@ -1,5 +1,5 @@
 import { pauseWords } from "@clearing/content/pause";
-import { placeName, resumeTitle, sortWords } from "@clearing/content/sort";
+import { placeName, resumeTitle } from "@clearing/content/sort";
 import { today as words } from "@clearing/content/today";
 import { draftOf, settingsOf } from "@clearing/core";
 import type { HelpNow, SortDraft } from "@clearing/core";
@@ -33,11 +33,8 @@ export function RightNow({
   const begun = sort ? resumeTitle(sort, spot) : undefined;
   const halfway: Partial<Record<HelpNow["kind"], string>> = {
     tempted: draftOf(data, "pause") ? pauseWords.resume.title : undefined,
-    // They have only said where. Its name can stay off this screen.
-    sort:
-      begun === sortWords.resumeEarly.picked && !settingsOf(data).discreet
-        ? `${begun}: ${spot}`
-        : begun,
+    // By its name, which can stay off this screen.
+    sort: begun && spot && !settingsOf(data).discreet ? `${begun}: ${spot}` : begun,
   };
   return (
     <Section title={words.helpNow.title}>

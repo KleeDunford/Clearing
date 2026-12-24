@@ -162,6 +162,10 @@ export type Asked =
   | Of<"offer">;
 export const isAsked = (action: TodayAction): action is Asked => ASKED.includes(action.kind);
 
+/** Whether a row can be answered where it stands. What they weren't sure of has its page for that. */
+export const isAskedHere = (action: TodayAction, data: Data): action is Asked =>
+  isAsked(action) && (action.kind !== "safety" || answersTo(action, data).answers.length > 0);
+
 /** The answers, and under them the quieter ones: another day, or not to say. */
 interface Choices {
   answers: Answer[];

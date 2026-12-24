@@ -67,8 +67,6 @@ export const onramp = {
           text: "They’re kept on this phone or computer. They go nowhere unless you back them up or share them yourself.",
         },
       ],
-      /** By the button: it is about what comes next. */
-      next: "A few questions first, about five minutes. You can skip any of them.",
       button: "Continue",
     },
     supporter: {
@@ -87,7 +85,6 @@ export const onramp = {
           text: "They’re kept on this phone or computer. Clearing never sends them to the person you care about.",
         },
       ],
-      next: "",
       button: "Start the first lesson",
     },
     /** Straight to Today, from the page that says how long this takes. */
@@ -132,11 +129,13 @@ export const onramp = {
     same: { title: "Your guess was close", text: "" },
     harder: { title: "Harder than you guessed", text: "That happens. It’s worth knowing." },
     /** "Not sure yet", whatever the two numbers are. */
-    unsure: { title: "You looked at it. It can wait.", text: "" },
+    unsure: { title: "It can wait", text: "" },
   },
 
   hope: {
     title: "What would you like to be able to do at home?",
+    /** The first question says how many there are, and that none of them has to be answered. */
+    help: "A few questions, about five minutes. You can skip any of them.",
     /** Saved as they are, so they read well wherever the app shows them again. */
     options: [
       "Have someone over for coffee",
@@ -166,6 +165,8 @@ export const onramp = {
     needs: "Pick an answer, or skip this",
     /** After a "no". Today then starts with that. */
     note: "Thank you for saying so. Clearing will start with that, one small step at a time.",
+    /** The same, for whoever has a letter: the first step about that one comes before. */
+    afterLetter: "Thank you for saying so. That comes right after the first step for your letter.",
   },
 
   /** The six questions of the second day. */

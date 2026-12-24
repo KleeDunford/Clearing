@@ -40,8 +40,8 @@ const DAYS = [...ME_DAYS, ...SUPPORTER_DAYS];
 const HERE = { browser: Platform.OS === "web", ruleIdeas };
 /** With fewer rows than this there is room to say who came by. */
 const ROWS = 3;
-/** A window this tall has room under everything for the woods: a tablet held upright. */
-const TALL = 1000;
+/** A tablet held upright has room under everything for the woods: what is over them, in px. */
+const ABOVE = 960;
 
 const keyOf = (a: TodayAction) =>
   `${a.kind} ${"id" in a ? a.id : a.kind === "goingOut" ? a.it.id : ""}`;
@@ -120,7 +120,7 @@ export function MyToday() {
     (closed || quiet ? null : (
       <MainAction action={primary} fits={fits} onOpen={open} onAnswer={answerIn("main")} />
     ));
-  const upright = wide && height >= TALL && !resting;
+  const upright = wide && height >= ABOVE + 180 * scale && !resting;
   // In two columns the rows are beside the card and "Right now", which is there when there are none.
   const beside = wide && !!lead && !alsoHere;
   return (
@@ -157,7 +157,12 @@ export function MyToday() {
         </Columns>
         <Links />
         {upright ? (
-          <Forest height={300} areas={["glade", ...glade.parts]} spring={glade.spring} />
+          <Forest
+            height={Math.min(height - ABOVE, 360)}
+            areas={["glade", ...glade.parts]}
+            spring={glade.spring}
+            torn="round"
+          />
         ) : null}
       </View>
     </Screen>

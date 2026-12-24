@@ -103,7 +103,6 @@ function words(value: unknown): string[] {
 }
 
 const { roadmap, about, tryResult: tried, ...onrampRest } = onramp;
-const { next: _none, ...forSupporter } = about.supporter;
 const { why, ...roadmapRest } = roadmap;
 const { same, unsure, ...tryResult } = tried;
 const { action, suggestion, visitors, still, safety, soFar, maybe, ...todayRest } = today;
@@ -114,7 +113,7 @@ const { sorted, leftThere, day: page, ...historyRest } = history;
 const all = [
   onrampRest,
   [tryResult, same.title, unsure.title],
-  { ...about, supporter: forSupporter },
+  about,
   roadmapRest,
   why({ habit: "reflect", reason: "next" }),
   HABITS.map((habit) => why({ habit, reason: "next" }, true)),
