@@ -48,7 +48,7 @@ export const privacy: {
       supporter: {
         items: [
           "Your place in the lessons, your answers, and whether you live together",
-          "“Your next visit” or “This week”: when you’re going, what you’ll offer, what you can’t do, something for you, and what you wrote afterwards",
+          "“Your next visit” or “This week”: when you’re going, what you’ll offer, what you can’t do, what you agreed, something for you, and what you wrote afterwards",
           "The police and fire numbers you saved for their town",
           "The day you last opened that page, or “If it turned into a fight”",
           "Your look-backs: how the day was, how you were, and a moment to keep",

@@ -2,7 +2,14 @@ import { choicesFor, OFFERS, PUT_DOWN } from "@clearing/content/supporter";
 import type { Choice } from "@clearing/content/supporter";
 import { addDays, formatDate, weekdayOf } from "@clearing/core";
 import type { DateKey } from "@clearing/core";
-import { hasVisitPage, OWN, saveVisitPage, VISIT_PARTS, visitPage } from "@clearing/core/share";
+import {
+  hasVisitPage,
+  OWN,
+  saveVisitPage,
+  startVisitPage,
+  VISIT_PARTS,
+  visitPage,
+} from "@clearing/core/share";
 import type { VisitPage } from "@clearing/core/share";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Platform, View } from "react-native";
@@ -26,35 +33,59 @@ import { useTheirWords } from "./words";
 /** Long enough to be a pause in the typing. */
 const PAUSE = 600;
 
-/** The questions about the next visit, or this week. Everything can be left empty. */
-export function WriteVisit({ start, onDone }: { start: VisitPage; onDone: () => void }) {
+/**
+ * The questions about the next visit, or this week. Everything can be left empty. `anew`: it is a new
+ * page, which begins with what is on the one before. Nothing starts until they change something or
+ * press Save, so whoever goes back has the page they had.
+ */
+export function WriteVisit({
+  start,
+  anew,
+  onBack,
+  onDone,
+}: {
+  start: VisitPage;
+  anew?: { happened: boolean };
+  /** Left out when this is where they came in. */
+  onBack?: () => void;
+  onDone: () => void;
+}) {
   const today = useToday();
   const { visit: words, together } = useTheirWords();
   const { ask, notes, part: parts } = words;
-  const [page, setPage] = useState(() =>
-    // A day that has been says nothing about the next visit.
-    start.when && start.when < today ? { ...start, when: "" as const, part: "" as const } : start,
-  );
+  const [page, setPage] = useState(start);
   const latest = useRef(page);
+  /** What the new page began with, until it is kept. */
+  const begins = useRef(anew && { ...anew, with: start });
   const change = (patch: Partial<VisitPage>) => {
     latest.current = { ...latest.current, ...patch };
     setPage(latest.current);
   };
   const save = useMemo(
-    () => () => {
-      const data = store.getData();
-      const saved = visitPage(data);
-      const next = latest.current;
-      const changed = (Object.keys(saved) as (keyof VisitPage)[]).some(
-        (key) => saved[key] !== next[key].trim(),
-      );
-      if (changed) void commit(saveVisitPage(data, next, now()));
-    },
+    () =>
+      (pressed = false) => {
+        const data = store.getData();
+        const next = latest.current;
+        const fresh = begins.current;
+        const saved = fresh ? fresh.with : visitPage(data);
+        const changed = (Object.keys(saved) as (keyof VisitPage)[]).some(
+          (key) => saved[key] !== next[key].trim(),
+        );
+        if (!changed && !(fresh && pressed)) return;
+        begins.current = undefined;
+        void commit(
+          fresh ? startVisitPage(data, next, now(), fresh) : saveVisitPage(data, next, now()),
+        );
+      },
     [],
   );
   const finish = () => {
-    save();
+    save(true);
     onDone();
+  };
+  const leave = () => {
+    save();
+    onBack?.();
   };
   // It is kept as they stop typing, and by whichever door they leave.
   useEffect(() => {
@@ -72,9 +103,9 @@ export function WriteVisit({ start, onDone }: { start: VisitPage; onDone: () => 
   return (
     <Screen
       title={words.title}
-      lede={ask.lede}
+      lede={anew && hasVisitPage(start) ? ask.again : ask.lede}
       // Opened from their page, so that's where back goes.
-      back={hasVisitPage(start) ? finish : true}
+      back={onBack ? leave : true}
       footer={<Button label={ask.done} onPress={finish} />}
     >
       <Groups>
@@ -129,6 +160,13 @@ export function WriteVisit({ start, onDone }: { start: VisitPage; onDone: () => 
           <Groups>
             <Field label={ask.glad} value={page.glad} onChangeText={(glad) => change({ glad })} />
             <Field {...ask.cant} value={page.cant} onChangeText={(cant) => change({ cant })} />
+            {together ? (
+              <Field
+                {...ask.agreed}
+                value={page.agreed}
+                onChangeText={(agreed) => change({ agreed })}
+              />
+            ) : null}
           </Groups>
         </More>
         {Platform.OS === "web" ? (

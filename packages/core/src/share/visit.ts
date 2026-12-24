@@ -285,6 +285,10 @@ export function hasBegun(data: Data, now: Ms): boolean {
   return !when || when < today || (when === today && hourOf(now) >= STARTS[part]);
 }
 
+/** What they plan is still going on, or to come: a line about it is added, and it stays theirs to do. */
+export const goesOn = (data: Data, now: Ms): boolean =>
+  livesTogether(data) ? visitStage(data, now) === "today" : !hasBegun(data, now);
+
 /** The first day of the week the page is about, or "" when it isn't about one. */
 export function weekFrom(data: Data): DateKey | "" {
   const since = livesTogether(data) ? textIn(profileOf(data), "since") : "";
@@ -303,8 +307,8 @@ export function sayHowVisitWent(data: Data, note: string, now: Ms): Change[] {
   const together = livesTogether(data);
   const today = journalDateFor(now);
   const text = note.trim();
-  const goesOn = together ? visitStage(data, now) === "today" : !hasBegun(data, now);
-  if (goesOn && !text) return [];
+  const stays = goesOn(data, now);
+  if (stays && !text) return [];
   const about = { on: weekFrom(data) || page.when || today, together: page.together };
   // A visit is kept without a line too, for its day. A week without one leaves nothing to keep.
   const known = pastVisits.some((visit) => visit.on === about.on);
@@ -314,7 +318,7 @@ export function sayHowVisitWent(data: Data, note: string, now: Ms): Change[] {
       ? []
       : [{ ...about, note: "" }];
   const patch = {
-    answers: goesOn ? answers : { ...answers, [SAID]: timeOf(data) },
+    answers: stays ? answers : { ...answers, [SAID]: timeOf(data) },
     pastVisits: [...pastVisits, ...more],
   };
   return [patchMain(data, "profile", patch, now)];
@@ -328,8 +332,13 @@ export const wroteOn = ({ on, wroteOn }: PastVisit): DateKey => wroteOn ?? on;
  * `before`: from the ones before it, the latest first.
  */
 export function linesFromVisits(data: Data): { here: PastVisit[]; before: PastVisit[] } {
-  const lines = (profileOf(data).pastVisits ?? []).filter((visit) => visit.note);
-  const time = hasPlan(visitPage(data)) ? timeOf(data) : null;
+  const { pastVisits = [] } = profileOf(data);
+  const lines = pastVisits.filter((visit) => visit.note);
+  const page = visitPage(data);
+  // A visit with no day on the page got one when they said how it went: the last one there is.
+  const time = !hasPlan(page)
+    ? null
+    : weekFrom(data) || page.when || (hasSaidHow(data) ? pastVisits.at(-1)?.on : null);
   return {
     here: lines.filter((visit) => visit.on === time),
     before: lines.filter((visit) => visit.on !== time).reverse(),

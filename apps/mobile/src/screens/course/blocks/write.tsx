@@ -55,6 +55,7 @@ export function Write({ block, value, told, onChange }: Props<Block<"write">> & 
           label={block.label}
           ideas={ideas}
           own={{ label: lessonWords.own }}
+          ownFirst={room?.kind === "other"}
           value={text}
           onChange={onChange}
         />

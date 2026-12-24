@@ -1,13 +1,22 @@
 import { CLEARED_MESSAGES, share, SHARE_TEMPLATES } from "@clearing/content/share";
 import { choicesFor, OFFERS, wordsFor } from "@clearing/content/supporter";
-import { DEFAULT_PROFILE, MAIN, patchMain, profileOf } from "@clearing/core";
+import {
+  DEFAULT_PROFILE,
+  formatDate,
+  journalDateFor,
+  MAIN,
+  patchMain,
+  profileOf,
+} from "@clearing/core";
 import type { Audience, Profile } from "@clearing/core";
 import { Stack } from "expo-router";
 import { act, fireEvent, renderRouter, screen, testRouter } from "expo-router/testing-library";
 import { Share, Text } from "react-native";
 import { commit, store } from "@/data";
+import { now } from "@/services/clock";
 import { ShareScreen } from ".";
 import { NeedingRoomScreen } from "./room";
+import { ShowingScreen } from "./showing";
 import { ThrowingScreen } from "./throwing";
 import { VisitScreen } from "./visit";
 
@@ -23,6 +32,7 @@ async function open(audience: Audience) {
     "share/visit": VisitScreen,
     "share/throwing": ThrowingScreen,
     "share/room": NeedingRoomScreen,
+    "share/showing": ShowingScreen,
   });
   await act(async () => commit([profile(audience)]));
   await testRouter.push("/share");
@@ -79,10 +89,10 @@ it("has words for someone whose home was cleared, which nobody finds in the list
   expect(box().props.value).toBe(CLEARED_MESSAGES.cleared);
 });
 
-it("keeps the page for a visit however they leave it, with the words for the offer on it", async () => {
+it("keeps the page for a visit however they leave it, and all of it once they say how it went", async () => {
   await open("supporter");
   await testRouter.push("/share/visit");
-  const { ask, say, after } = visiting.visit;
+  const { ask, say, after, been, anew } = visiting.visit;
   const alarms = choicesFor(OFFERS, false).find((offer) => offer.value === "alarms");
   // A day can be picked, and taken off again.
   const tomorrow = await screen.findByRole("radio", { name: ask.days.tomorrow });
@@ -102,31 +112,59 @@ it("keeps the page for a visit however they leave it, with the words for the off
   expect(await screen.findByText("Cards")).toBeTruthy();
   expect(screen.getByText(`“${alarms!.say}”`)).toBeTruthy();
   expect(screen.getByText(say.offer)).toBeTruthy();
+  // Smoke alarms are asked about again, so a no isn't the end of it.
+  expect(screen.getByText(`“${alarms!.ifNo}”`)).toBeTruthy();
 
-  // It has been: one line for next time, and the plan is over.
+  // It has been: one line for next time, with its day, and it isn't asked again.
   await press(new RegExp(`${after.detail}$`));
   await fireEvent.changeText(await screen.findByLabelText(after.field), "Leave the garage");
   await press(after.save);
   expect(await screen.findByText("Leave the garage")).toBeTruthy();
-  expect(screen.queryByText("Cards")).toBeNull();
+  expect(screen.getByText(formatDate(journalDateFor(now())))).toBeTruthy();
+  expect(screen.getByText("Cards")).toBeTruthy();
+  expect(screen.getAllByText(been).length).toBeGreaterThan(0);
+  expect(screen.queryByRole("button", { name: new RegExp(`${after.detail}$`) })).toBeNull();
+
+  // The next one begins with it. Whoever goes back without a change has the page they had.
+  await press(anew);
+  expect((await screen.findByLabelText(ask.together.label)).props.value).toBe("Cards");
+  expect(screen.getByText(ask.again)).toBeTruthy();
+  await press("Back");
+  expect(screen.getAllByText(been).length).toBeGreaterThan(0);
+  await press(anew);
+  await fireEvent.changeText(await screen.findByLabelText(ask.together.label), "A walk");
+  await press(ask.done);
+  expect(await screen.findByText("A walk")).toBeTruthy();
+  expect(screen.getByText("Leave the garage")).toBeTruthy();
+  expect(screen.queryByText(been)).toBeNull();
 });
 
 it("is a page about this week for two who live together, without a day or a visit", async () => {
   await open("supporter");
   await say({ liveTogether: "yes" });
-  const { title, ask, after, change } = together.visit;
+  const { title, ask, after, change, anew, mine, notes } = together.visit;
   await testRouter.push("/share/visit");
   await fireEvent.changeText(await screen.findByLabelText(ask.together.label), "Breakfast out");
   expect(screen.queryByText(ask.when)).toBeNull();
+  await press(new RegExp(notes.always));
+  await fireEvent.changeText(screen.getByLabelText(ask.agreed.label), "The window end is clear");
   await press(ask.done);
   expect(await screen.findByText("Breakfast out")).toBeTruthy();
   expect(screen.getAllByText(title).length).toBeGreaterThan(0);
   expect(screen.queryByText(/visit/i)).toBeNull();
-  // The same page for another week: nothing on it is lost.
+  expect(screen.getByText(mine.agreed)).toBeTruthy();
+  // A line in the middle of the week is added, and the week goes on.
   await press(new RegExp(`${after.detail}$`));
-  await press(after.notYet);
-  expect(await screen.findByText("Breakfast out")).toBeTruthy();
+  expect(await screen.findByLabelText(after.field)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: after.skip })).toBeNull();
+  await fireEvent.changeText(screen.getByLabelText(after.field), "Not before coffee");
+  await press(after.save);
+  expect(await screen.findByText("Not before coffee")).toBeTruthy();
+  expect(screen.getByText("Breakfast out")).toBeTruthy();
+  expect(screen.getByText("The window end is clear")).toBeTruthy();
+  expect(screen.getAllByText(title).length).toBeGreaterThan(0);
   expect(screen.getByRole("button", { name: change })).toBeTruthy();
+  expect(screen.getByRole("button", { name: anew })).toBeTruthy();
 });
 
 it("keeps their page behind one more tap while details are hidden", async () => {
@@ -145,15 +183,34 @@ it("asks whose it is before something is thrown out, and keeps nothing of the an
   await open("supporter");
   const before = store.getData();
   await testRouter.push("/share/throwing");
-  const { whose, look, mend } = visiting.throwing;
-  expect(screen.queryByText(look.title)).toBeNull();
-  for (const { label, reply } of whose.answers) {
+  const { whose, hour, mend } = visiting.throwing;
+  for (const { value, label, reply, ask } of whose.answers) {
     await fireEvent.press(await screen.findByRole("radio", { name: label }));
-    expect(screen.getByText(reply ?? look.title)).toBeTruthy();
+    expect(screen.getByText(reply)).toBeTruthy();
+    if (ask) expect(screen.getByText(`“${ask}”`)).toBeTruthy();
+    // Their own bag needs nothing in its place.
+    expect(!!screen.queryByText(hour.title)).toBe(value !== "mine");
   }
   await press(new RegExp(mend.title));
   expect(screen.getByText(mend.steps[0]!)).toBeTruthy();
   expect(store.getData()).toBe(before);
+});
+
+it("offers one page for their eyes while nobody else can get Clearing, with nothing else on it", async () => {
+  await open("supporter");
+  await say({ answers: { "visit:together": "Lunch" } });
+  const { showing } = visiting;
+  await testRouter.push("/share/showing");
+  expect(await screen.findByText(showing.lede)).toBeTruthy();
+  expect(screen.queryByText(showing.app.send)).toBeNull();
+  await press(showing.open);
+  expect(await screen.findByText(showing.page.key)).toBeTruthy();
+  expect(screen.queryByText("Lunch")).toBeNull();
+  // A way to close it, and no other.
+  expect(screen.getAllByRole("button")).toHaveLength(1);
+  // And the message isn't there for whoever kept an old link.
+  await testRouter.push("/share?say=showing");
+  expect(screen.queryByText(/Want the name|wanted you to have the name/)).toBeNull();
 });
 
 it("has the two numbers of Help, and the name they gave, on the page about needing room", async () => {

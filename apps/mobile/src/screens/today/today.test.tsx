@@ -5,7 +5,7 @@ import { learnWords } from "@clearing/content/learn";
 import { wordsFor } from "@clearing/content/supporter";
 import { leavingWords } from "@clearing/content/sort";
 import { today as words } from "@clearing/content/today";
-import { DAY_MS, patchMain, profileOf, put, safetyOf } from "@clearing/core";
+import { DAY_MS, patchMain, profileOf, put, safetyOf, settingsOf } from "@clearing/core";
 import type { PauseRecord, Room, SortSession } from "@clearing/core";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { setDoubleTap } from "@/components/steady";
@@ -254,7 +254,7 @@ describe("for a supporter", () => {
         NOW,
       ),
     ]);
-  const { visit, after, fight, throwing, say, across, quiet } = wordsFor(false).today;
+  const { visit, after, fight, throwing, say, across, quiet, hiding } = wordsFor(false).today;
   const link = (title: string) => screen.queryByRole("button", { name: new RegExp(title) });
 
   it("asks once whether they live together, and then speaks of their week", async () => {
@@ -272,10 +272,71 @@ describe("for a supporter", () => {
     // Pressed by mistake.
     await press(words.undo);
     expect(screen.getByText(liveTogether.title)).toBeTruthy();
+    expect(screen.queryByText(hiding.ask)).toBeNull();
+  });
+
+  it("offers to hide names on the day they say so, and on no other", async () => {
+    await plan({});
+    await store.commit([patchMain(store.getData(), "profile", { liveTogether: "yes" }, NOW)]);
+    const first = await render(<TodayScreen />);
+    expect(screen.getByText(hiding.ask)).toBeTruthy();
+    await press(hiding.button);
+    expect(settingsOf(store.getData()).discreet).toBe(true);
+    expect(screen.getByText(hiding.said)).toBeTruthy();
+    expect(screen.queryByText(hiding.ask)).toBeNull();
+    await press(words.undo);
+    expect(settingsOf(store.getData()).discreet).toBe(false);
+    await first.unmount();
+
+    jest.setSystemTime(NOW + DAY_MS);
+    await render(<TodayScreen />);
+    expect(screen.queryByText(hiding.ask)).toBeNull();
+  });
+
+  it("says when something of their own waits, never what, and leads across", async () => {
+    await plan({ "visit:when": "2027-01-08", "visit:together": "Lunch" });
+    await render(<TodayScreen />);
+    const { own, helping } = across.due;
+    expect(screen.queryByText(/Hall shelf/)).toBeNull();
+    // The row stands in place of the way across at the foot.
+    expect(screen.queryByText(across.own)).toBeNull();
+    await fireEvent.press(link(own.title)!);
+    expect(profileOf(store.getData()).audience).toBe("me");
+    // And the same the other way round: there is a visit today.
+    expect(screen.queryByText("Lunch")).toBeNull();
+    expect(screen.queryByText(across.helping)).toBeNull();
+    await fireEvent.press(link(helping.title)!);
+    expect(profileOf(store.getData()).audience).toBe("supporter");
+    // Nothing waits any more, so the way across is at the foot again.
+    await act(() => store.commit([put("sorts", { ...pile, letGoPlan: null })]));
+    expect(link(own.title)).toBeNull();
+    expect(screen.getByText(across.own)).toBeTruthy();
+  });
+
+  it("never calls a week that is over this week, and has all of it for the next", async () => {
+    const week = wordsFor(true).today.visit;
+    await plan({ "visit:since": "2026-12-01", "visit:together": "Breakfast out" });
+    await store.commit([
+      patchMain(store.getData(), "profile", { liveTogether: "yes" }, NOW),
+      put("course", {
+        ...stamp("supporter-1"),
+        cardIndex: 0,
+        furthest: 9,
+        answers: {},
+        completedAt: NOW,
+      }),
+    ]);
+    await render(<TodayScreen />);
+    expect(link(week.been)).toBeTruthy();
+    expect(screen.getByText(week.title)).toBeTruthy();
+    await press(week.anew);
+    expect(mockRouter.push).toHaveBeenLastCalledWith("/share/visit?new=1");
   });
 
   it("has the head and the foot of everybody's Today, without the tools", async () => {
     await plan({});
+    // Nothing of their own is waiting, so the way across is at the foot.
+    await store.commit([put("sorts", { ...pile, letGoPlan: null })]);
     await render(<TodayScreen />);
     expect(screen.getByText(/^Friday, January.8$/)).toBeTruthy();
     expect(screen.getByText(learnWords.start)).toBeTruthy();

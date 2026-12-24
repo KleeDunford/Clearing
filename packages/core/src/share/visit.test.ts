@@ -162,6 +162,14 @@ describe("how it went", () => {
     expect(linesFromVisits(say(data, "Lunch was good", monday)).here).toHaveLength(2);
   });
 
+  test("a visit with no day on its page has the line too, until the next page", () => {
+    let data = say(planned({ when: "" }), "Leave the garage alone", monday);
+    expect(linesFromVisits(data)).toMatchObject({ here: [{ wroteOn: "2027-01-11" }], before: [] });
+    data = and(data, startVisitPage(data, nextPage(data), monday));
+    expect(visitStage(data, monday)).toBe("open");
+    expect(linesFromVisits(data)).toMatchObject({ here: [], before: [{ wroteOn: "2027-01-11" }] });
+  });
+
   test("a line written before the visit is added, and the visit is still to come", () => {
     const saturday = at("2027-01-09T21:00:00");
     const data = say(planned(), "She called. She is looking forward to it", saturday);

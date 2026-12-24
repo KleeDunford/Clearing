@@ -23,6 +23,22 @@ export interface HomeItem {
   no?: string;
   call: string;
 }
+/**
+ * To a no about fire or a way out: a second way to ask, for one thing. Their own page has it when
+ * they made that offer, and the page of the door and of the stove do too.
+ */
+export const ASK_AGAIN = {
+  exits: either(
+    "Everything else stays where it is. Can we clear this one, so you can get out in a fire?",
+    "Everything else stays where it is. Can we clear this one, so we can both get out in a fire?",
+  ),
+  stove: "They stay yours. Can they go on the table for tonight?",
+  alarms: either(
+    "Nothing has to move. Can I press the button on one, so we know it would wake you?",
+    "Nothing has to move. Can we press the button on one, so we know it would wake us?",
+  ),
+};
+
 /** The bathroom goes with the water. The bed goes with the paths, and housing is in Help. */
 export type HomeItemId = Exclude<SafetyItem, "bathroom" | "bed" | "housing">;
 
@@ -42,8 +58,8 @@ export const HOME_ITEMS: Written<HomeItem[]> = [
       "Then do the same for a second way out.",
     ],
     no: either(
-      "Ask for one door. “Everything else stays where it is. Can we clear this one, so you can get out in a fire?”",
-      "Ask for one door. “Everything else stays where it is. Can we clear this one, so we can both get out in a fire?”",
+      `Ask for one door. “${ASK_AGAIN.exits.visiting}”`,
+      `Ask for one door. “${ASK_AGAIN.exits.together}”`,
     ),
     call: either(
       "If it’s too much for the two of you, call their fire department’s everyday number, not 911. Ask if someone can look at the ways out with you both.",
@@ -78,8 +94,8 @@ export const HOME_ITEMS: Written<HomeItem[]> = [
       "Move paper, bags, towels and curtains 3 feet back.",
     ],
     no: either(
-      "Ask them not to cook on it until it’s clear. “They stay yours. Can they go on the table for tonight?”",
-      "Agree that nobody cooks on it until it’s clear. “They stay yours. Can they go on the table for tonight?”",
+      `Ask them not to cook on it until it’s clear. “${ASK_AGAIN.stove}”`,
+      `Agree that nobody cooks on it until it’s clear. “${ASK_AGAIN.stove}”`,
     ),
     call: either(
       "If you smell gas, get everyone out right away. Don’t touch light switches or use a phone inside. Call 911 once you’re well away. If the stove is broken, call a repair person, or their landlord if they rent.",

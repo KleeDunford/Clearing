@@ -13,6 +13,7 @@ import {
   withLeadAsRow,
 } from "@clearing/core";
 import type { TodayAction } from "@clearing/core";
+import { theirPageIsDue } from "@clearing/core/share";
 import { useState } from "react";
 import { Platform, useWindowDimensions, View } from "react-native";
 import { Columns, LinkRow, Screen, Section } from "@/components";
@@ -21,6 +22,7 @@ import { Forest } from "@/screens/glade/art/forest";
 import { useLessonShown } from "@/screens/learn/use-lesson-shown";
 import { useOpen } from "@/screens/tools/use-open";
 import { gap, space, useRoom, useWide } from "@/theme";
+import { AcrossRow } from "./across-row";
 import { useAnswers } from "./answers";
 import { useFits } from "./fit";
 import { Greeting } from "./greeting";
@@ -28,7 +30,7 @@ import { Links } from "./links";
 import { MainAction, TIGHT } from "./main-action";
 import { NotDurable } from "./not-durable";
 import { RightNow } from "./right-now";
-import { Row, Ruled } from "./rows";
+import { Beside, Row, Ruled } from "./rows";
 import { Unreadable } from "./unreadable";
 import { useNoted } from "./use-noted";
 import { Visitors } from "./visitors";
@@ -67,8 +69,12 @@ export function MyToday() {
   const glade = gladeView(data, date);
   // In the middle of a sort that is the one thing here.
   const sorting = primary.kind === "place" && primary.running;
+  // Their page about somebody else has something for today. It waits while a day is hard.
+  const across = !sorting && mood !== "hard" && theirPageIsDue(data, now);
   const visits =
-    more.length < ROWS && !sorting && !isPutAway(data, "visitors", date) ? glade.unseen : [];
+    more.length + Number(across) < ROWS && !sorting && !isPutAway(data, "visitors", date)
+      ? glade.unseen
+      : [];
   // The day is written, or it was a hard one: the place itself, and nothing to start.
   const resting = mood === "done" || mood === "hard";
   // Once the day is written, the title says so and there is no card.
@@ -90,12 +96,19 @@ export function MyToday() {
     />
   );
   const alsoHere =
-    more.length || visits.length || said("rows") ? (
+    more.length || across || visits.length || said("rows") ? (
       <Section title={words.moreTitle}>
         {said("rows")}
         <View role="list">
           {more.map(row)}
-          <Visitors visits={visits} first={!more.length} onAnswer={answerIn("rows")} />
+          {across ? (
+            <Ruled first={!more.length}>
+              <Beside end={null}>
+                <AcrossRow to="helping" />
+              </Beside>
+            </Ruled>
+          ) : null}
+          <Visitors visits={visits} first={!more.length && !across} onAnswer={answerIn("rows")} />
           {waiting.length ? (
             <Ruled>
               <LinkRow
