@@ -165,7 +165,7 @@ function grow(spot: TextInputInstance | null) {
 }
 
 /** The lines of a longer answer, before anything is written on them. */
-const LINES = 3;
+const LINES = 4;
 /** Inside, over the words and under them, so that one line is 48 high. */
 const ABOVE = 10;
 const BELOW = 4;
