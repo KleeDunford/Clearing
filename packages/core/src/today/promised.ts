@@ -2,7 +2,7 @@
 import { settingsOf } from "../data";
 import { comesUpOn, dueMaybeBoxes } from "../maybe";
 import { mayBeGone, waitingList } from "../pause/waiting";
-import { goingOutToday, leavingToAsk } from "../sort/leaving";
+import { goingOutToday, lastDayBack, leavingToAsk } from "../sort/leaving";
 import type { Leaving } from "../sort/leaving";
 import { daysBetween, journalDateFor } from "../time";
 import type { Data, DateKey, Ms, PauseRecord } from "../types";
@@ -20,7 +20,10 @@ export interface Due {
   action: Promised;
 }
 
-/** What they planned for today, and everything that waits for an answer, the latest first. */
+/**
+ * What they planned for today, and everything that waits for an answer: first what can go back for
+ * the last time today or tomorrow, and then the latest.
+ */
 export function promisesDue(data: Data, now: Ms): Due[] {
   const today = journalDateFor(now);
   const due: Omit<Due, "fresh">[] = [
@@ -36,6 +39,7 @@ export function promisesDue(data: Data, now: Ms): Due[] {
         from,
         id,
         way: plan.way,
+        ...(plan.backBy ? { plan } : null),
         what: nameFor(data, what),
         item: nameFor(data, name),
       },
@@ -55,7 +59,15 @@ export function promisesDue(data: Data, now: Ms): Due[] {
   ];
   return due
     .map((d) => ({ ...d, fresh: daysBetween(d.since, today) <= LEADS_FOR }))
-    .sort((a, b) => daysBetween(a.since, b.since));
+    .sort((a, b) => soonGone(a, today) - soonGone(b, today) || daysBetween(a.since, b.since));
+}
+
+/** What can go back to the store for the last time comes before the rest: the others can wait. */
+function soonGone({ action }: Omit<Due, "fresh">, today: DateKey): number {
+  const plan =
+    action.kind === "goingOut" ? action.it.plan : action.kind === "letGo" ? action.plan : null;
+  const last = plan && lastDayBack(plan, today);
+  return last ? daysBetween(today, last) : 2;
 }
 
 /** Without its names, when they stay off this screen. */

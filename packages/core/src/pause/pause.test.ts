@@ -359,7 +359,10 @@ test("everything that waits is on one page: to decide, on its way out, and the M
   const dressRef = { from: "sort", id: "dress" } as const;
   data = applyChanges(data, answerLeaving(data, dressRef, "tomorrow", NOW));
   data = applyChanges(data, moveLeaving(data, dressRef, "2027-01-12", NOW));
-  expect(leavingPlanOf(data, dressRef)).toEqual({ way: "return", when: "2027-01-12", done: false });
+  // Another day is an answer for today.
+  expect(leavingPlanOf(data, dressRef)).toEqual({
+    ...{ way: "return", when: "2027-01-12", done: false, notToday: TODAY },
+  });
   data = applyChanges(data, moveLeaving(data, dressRef, "2027-01-01", NOW));
   expect(leavingPlanOf(data, dressRef)?.when).toBe(TODAY);
 });

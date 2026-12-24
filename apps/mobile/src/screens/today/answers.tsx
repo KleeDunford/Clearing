@@ -1,6 +1,7 @@
 import { patternWords } from "@clearing/content/patterns";
 import { roomWords } from "@clearing/content/rooms";
 import { letterWords } from "@clearing/content/safety";
+import { leavingName } from "@clearing/content/sort";
 import { today as words } from "@clearing/content/today";
 import {
   addDays,
@@ -33,7 +34,16 @@ import {
   unsayWhereItIs,
   waitLonger,
 } from "@clearing/core";
-import type { Change, Data, EndedUp, Id, LetterWent, Ms, TodayAction } from "@clearing/core";
+import type {
+  Change,
+  Data,
+  EndedUp,
+  Id,
+  LeavingRef,
+  LetterWent,
+  Ms,
+  TodayAction,
+} from "@clearing/core";
 import { randomUUID } from "expo-crypto";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -42,7 +52,8 @@ import { StyleSheet, View } from "react-native";
 import type { TextInstance } from "react-native";
 import { Button, Card, ChoiceList, moveFocus, T } from "@/components";
 import { useChanged } from "@/components/steady";
-import { commit, store, useData } from "@/data";
+import { commit, store, useData, useToday } from "@/data";
+import { LastDay } from "@/screens/sort/last-day";
 import { LeavingAnswers } from "@/screens/sort/leaving-answers";
 import { useOpen } from "@/screens/tools/use-open";
 import { now } from "@/services/clock";
@@ -63,6 +74,8 @@ export interface Answer {
   opens?: string;
   /** It changed the order of the habits, so there is a way to look at it. */
   roadmap?: boolean;
+  /** It goes back to the store now, and there can be a last day for that. */
+  goesBack?: LeavingRef;
 }
 export type OnAnswer = (answer: Answer) => void;
 
@@ -123,6 +136,9 @@ function Said({
   onUndo?: () => void;
 }) {
   const open = useOpen();
+  const { from, id } = answer.goesBack ?? {};
+  const goesBack = stillLeaving(useData()).find((it) => it.from === from && it.id === id);
+  const today = useToday();
   // It is read out from here, and a second press lands on words and does nothing.
   const line = useRef<TextInstance>(null);
   useEffect(() => moveFocus(line), []);
@@ -130,7 +146,9 @@ function Said({
     <>
       <View style={styles.said}>
         <T ref={line} style={styles.words}>
-          {answer.said}
+          {goesBack?.plan.backBy
+            ? words.endedUp.goesBack(goesBack.plan, today, leavingName(goesBack).many)
+            : answer.said}
         </T>
         {onUndo ? (
           <Button kind="quiet" label={words.undo} onPress={onUndo} style={styles.undo} />
@@ -139,6 +157,7 @@ function Said({
       {answer.roadmap ? (
         <Button label={words.seeRoadmap} kind="secondary" onPress={() => open("/roadmap")} />
       ) : null}
+      {answer.goesBack ? <LastDay of={answer.goesBack} style={styles.last} /> : null}
     </>
   );
   return place === "main" ? <Card>{inside}</Card> : <View style={styles.answers}>{inside}</View>;
@@ -266,6 +285,7 @@ function answersTo(action: Asked, data: Data): Choices {
         said: words.endedUp.said[key],
         rule: (d, at) => sayWhereItIs(d, pauseId, key, at),
         undo,
+        ...(key === "sendingBack" ? { goesBack: { from: "pause", id: pauseId } } : null),
       });
       const notHere: Answer = {
         label: words.endedUp.notHere,
@@ -400,12 +420,13 @@ export function Answers({
   const narrow = useRoom().width < 300;
   const data = useData();
   const { answers, quiet } = answersTo(action, data);
-  if (action.kind === "goingOut") return <LeavingAnswers it={action.it} onAnswer={onAnswer} />;
+  if (action.kind === "goingOut")
+    return <LeavingAnswers onToday it={action.it} onAnswer={onAnswer} />;
   if (action.kind === "letGo") {
     const it = stillLeaving(data).find((l) => l.from === action.from && l.id === action.id);
     // By the name in the question, which can be hidden.
     const named = it && { ...it, what: action.what ?? "", name: action.item ?? "" };
-    return named ? <LeavingAnswers it={named} onAnswer={onAnswer} /> : null;
+    return named ? <LeavingAnswers onToday it={named} onAnswer={onAnswer} /> : null;
   }
   // On the card the X says "not today". In a row it is one of the answers.
   const away = action.kind === "safety" && !lead ? awayFor(action, data) : null;
@@ -525,4 +546,5 @@ const styles = StyleSheet.create({
   // With big words the button goes under them.
   words: { flexGrow: 1, flexShrink: 1, flexBasis: 200 },
   undo: { minHeight: 48, paddingHorizontal: space.s, paddingVertical: space.s },
+  last: { alignSelf: "flex-start", paddingHorizontal: 0 },
 });

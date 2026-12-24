@@ -1,7 +1,7 @@
-import { backByDay, planDates } from "@clearing/core";
+import { backByDay, isAfterLastDay, planDates } from "@clearing/core";
 import type { DateKey, SortPlan } from "@clearing/core";
 import { toOptions } from "@clearing/content/pause";
-import { sortWords, wayLabels } from "@clearing/content/sort";
+import { leavingWords, sortWords, wayLabels } from "@clearing/content/sort";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, ChoiceList, DayPicker, Group, T, useReveal } from "@/components";
@@ -42,6 +42,7 @@ export function WayOutFields({
           value={plan.when}
           onChange={(when) => onChange({ ...plan, when })}
         />
+        {isAfterLastDay(plan, plan.when) ? <T>{leavingWords.afterLastDay(false)}</T> : null}
       </Group>
       <Group label={words.wayLabel}>
         <ChoiceList
@@ -65,12 +66,13 @@ export function WayOutFields({
 }
 
 /** The last day it can go back to the store, for whoever knows it. */
-function BackBy({
+export function BackBy({
   day,
   min,
   onChange,
 }: {
   day: DateKey | null;
+  /** Today. */
   min: DateKey;
   onChange: (day: DateKey | null) => void;
 }) {
@@ -85,7 +87,7 @@ function BackBy({
           <DayPicker label={backBy.title} min={min} value={day} onChange={onChange} />
           {day ? (
             <>
-              <T>{`${backBy.set(day)} ${backBy.note}`}</T>
+              <T>{day > min ? `${backBy.set(day)} ${backBy.note}` : backBy.set(day)}</T>
               <Button
                 kind="quiet"
                 label={backBy.remove}

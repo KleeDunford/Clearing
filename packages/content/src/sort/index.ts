@@ -15,7 +15,7 @@ import type {
 import { flowWords, onDay } from "../pause";
 import type { Labels } from "../pause";
 import { beliefOptions } from "../reframes";
-import { leavingName } from "./leaving";
+import { leavingName, leavingWords } from "./leaving";
 
 export * from "./leaving";
 export { fromWhere, saysWhere, theThing } from "./naming";
@@ -290,11 +290,11 @@ export const sortWords = {
     skip: "No plan for now",
     /** For something that goes back to a store. */
     backBy: {
-      add: "Add the last day it can go back",
-      title: "The last day it can go back",
+      add: leavingWords.lastDay.add,
+      title: leavingWords.lastDay.title,
       set: (day: DateKey) => `It can go back until ${formatDate(day)}.`,
       note: "Clearing brings it up the day before.",
-      remove: "Remove the day",
+      remove: leavingWords.lastDay.remove,
     },
     /** A part of the pile that leaves another way than the rest. */
     other: {

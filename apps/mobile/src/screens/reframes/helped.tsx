@@ -1,7 +1,6 @@
 import { kitWords } from "@clearing/content/kit";
 import { reframeWords } from "@clearing/content/reframes";
 import type { Belief, ReframeCard } from "@clearing/core";
-import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Field, Screen, T, Taped, useSay, Written } from "@/components";
 import { useDraft } from "@/data";
@@ -13,6 +12,8 @@ export function Helped({
   card,
   belief,
   last,
+  kept,
+  onKept,
   onBack,
   onDone,
 }: {
@@ -20,22 +21,23 @@ export function Helped({
   belief: Belief | null;
   /** Nothing comes after this page. */
   last: boolean;
+  /** What went into the notebook. It is held above, so that Back comes to the line that is there. */
+  kept: string | null;
+  onKept: (text: string) => void;
   onBack: () => void;
   onDone: () => void;
 }) {
   const words = reframeWords.helped;
   const [own, setOwn, draft] = useDraft(`reframes:own:${card.id}`, "");
-  /** What went into the notebook. */
-  const [kept, setKept] = useState<string | null>(null);
   useSay(kept === null ? null : reframeWords.saved);
   const keep = () => {
     const text = own.trim() || card.keep;
     void draft.save(wordsToKeep(text, belief));
-    setKept(text);
+    onKept(text);
   };
   const done = () => {
     // Words they went to the trouble of writing are kept, whichever button they press.
-    if (kept === null && own.trim()) void draft.save(wordsToKeep(own, belief));
+    if (kept === null && own.trim()) keep();
     onDone();
   };
   return (

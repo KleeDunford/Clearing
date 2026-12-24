@@ -17,7 +17,7 @@ export interface WhereItGoes {
   choice: Choice | null;
   /** What it is, for one that leaves: nobody can ask about a thing without a name. */
   item: string;
-  plan: Pick<LeavingPlan, "way" | "when">;
+  plan: Pick<LeavingPlan, "way" | "when" | "backBy">;
 }
 export const nothingYet = (today: DateKey): WhereItGoes => ({
   choice: null,
@@ -80,10 +80,7 @@ export function Goes({
                 maxLength={80}
                 returnKeyType="done"
               />
-              <WayOutFields
-                plan={{ ...plan }}
-                onChange={(next) => onChange({ ...value, plan: next })}
-              />
+              <WayOutFields plan={plan} onChange={(next) => onChange({ ...value, plan: next })} />
             </Groups>
           </Enter>
         ) : null}

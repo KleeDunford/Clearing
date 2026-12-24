@@ -84,12 +84,12 @@ it("answers the let-go pile in place, and takes an answer back", async () => {
   expect(mockRouter.push).not.toHaveBeenCalled();
   setDoubleTap(0);
   expect(plan()).toBeNull();
-  expect(screen.getByText(leavingWords.said.keep(true))).toBeTruthy();
+  expect(screen.getByText("The things from the hall shelf stay.")).toBeTruthy();
   expect(screen.queryByText(gone)).toBeNull();
 
   await press(words.undo);
   expect(plan()).toEqual(pile.letGoPlan);
-  expect(screen.queryByText(leavingWords.said.keep(true))).toBeNull();
+  expect(screen.queryByText("The things from the hall shelf stay.")).toBeNull();
   expect(mockRouter.push).not.toHaveBeenCalled();
 });
 

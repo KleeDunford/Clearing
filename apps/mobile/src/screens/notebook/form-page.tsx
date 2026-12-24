@@ -14,6 +14,7 @@ export function FormPage({
   missing,
   draft,
   busy,
+  sheet,
   onSave,
   onLeave,
   children,
@@ -26,6 +27,8 @@ export function FormPage({
   draft: PageDraft;
   /** Something is still on its way in, such as a photo. Save waits for it. */
   busy?: boolean;
+  /** It is a step of something longer: see <Screen>. */
+  sheet?: boolean;
   onSave: () => void;
   onLeave: () => void;
   children: ReactNode;
@@ -43,6 +46,7 @@ export function FormPage({
       title={title}
       lede={help}
       back={onLeave}
+      sheet={sheet}
       footer={<Button label={saveLabel} busy={busy} needs={missing ?? false} onPress={save} />}
     >
       <LeftHere draft={draft} />

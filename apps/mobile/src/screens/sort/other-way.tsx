@@ -3,6 +3,7 @@ import { leavingWords, sortWords } from "@clearing/content/sort";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Field, Groups, Line, Lines, Sheet } from "@/components";
+import { ShowCurrent } from "@/components/current";
 import { useToday } from "@/data";
 import { WayOutFields } from "./way-out";
 
@@ -88,17 +89,20 @@ export function OtherWays({
           </>
         }
       >
-        <Groups>
-          <Field
-            label={words.other.whatLabel}
-            placeholder={words.other.whatPlaceholder}
-            value={part.what}
-            onChangeText={(what) => say({ ...part, what })}
-            returnKeyType="done"
-            maxLength={60}
-          />
-          <WayOutFields plan={part} onChange={(next) => say({ ...next, what: part.what })} />
-        </Groups>
+        {/* It opens on its first question, also when a way is chosen further down. */}
+        <ShowCurrent value={null}>
+          <Groups>
+            <Field
+              label={words.other.whatLabel}
+              placeholder={words.other.whatPlaceholder}
+              value={part.what}
+              onChangeText={(what) => say({ ...part, what })}
+              returnKeyType="done"
+              maxLength={60}
+            />
+            <WayOutFields plan={part} onChange={(next) => say({ ...next, what: part.what })} />
+          </Groups>
+        </ShowCurrent>
       </Sheet>
     </View>
   );

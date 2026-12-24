@@ -473,7 +473,7 @@ it("has what is leaving and the Maybe boxes on the same page, and another day fo
   await press(answers.another);
   await press(leavingWords.anotherDay.week);
   expect(planNow()?.when).toBe("2027-01-12");
-  screen.getByText(leavingWords.said.moved("2027-01-12", "2027-01-05"));
+  screen.getByText("Moved to Tuesday, January 12.");
   await press(waitingWords.undo);
   expect(planNow()).toMatchObject(plan);
   await press(answers.gone);

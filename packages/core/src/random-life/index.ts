@@ -116,6 +116,7 @@ import {
   hasChanged,
   keepUnfinished,
   keptThoughts,
+  leftDays,
   mayHaveArrived,
   mayHaveLeft,
   notesOn,
@@ -139,6 +140,7 @@ import {
   addMemory,
   addOwnWords,
   BELIEFS,
+  boxOfThing,
   deleteMemory,
   deleteOwnWords,
   listMemories,
@@ -225,6 +227,7 @@ import {
   answerLeaving,
   backByDay,
   goingOutToday,
+  leaveAnotherWay,
   leavePlaceAlone,
   leavingToAsk,
   leftOnDay,
@@ -240,6 +243,7 @@ import {
   sortSkip,
   sortStep,
   sortStop,
+  sayLastDay,
   saveSort,
   startedPlaces,
   stillLeaving,
@@ -768,6 +772,10 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     const other = one(stillLeaving(data));
     if (other && chance(0.3)) twice(() => moveLeaving(data, other, addDays(today(), upTo(9)), now));
     else if (other && chance(0.3)) twice(() => leftOnDay(data, other, addDays(today(), -1), now));
+    else if (other && chance(0.3)) {
+      twice(() => leaveAnotherWay(data, other, { way: one(WAYS) }, now));
+      twice(() => sayLastDay(data, other, addDays(today(), upTo(4)), now));
+    }
     const asked = new Set(leavingToAsk(data, now).map((l) => l.id));
     must(
       !goingOutToday(data, now).some((l) => asked.has(l.id)),
@@ -876,12 +884,19 @@ export function live(seed: number, steps: number, from: Life = newLife()): Life 
     if (luck < 0.55 && words) return twice(() => deleteOwnWords(data, words.id));
     if (luck < 0.65) return twice(() => markHelped(data, one(CARDS).id, now));
     if (luck < 0.75) {
-      const plan = { way: one(["donate", "return", null] as const), when: addDays(today(), 2) };
-      const goes = one(["keep", "letGo", "maybe"] as const);
+      const way = one(["donate", "return", null] as const);
+      const plan = backByDay({ way, when: addDays(today(), 2) }, addDays(today(), upTo(4)));
+      const box = { label: text(), where: text(), revisitOn: addDays(today(), 1 + upTo(40)) };
       const belief = one([...BELIEFS, null]);
-      return twice(() =>
-        saveOneThing(data, { id: input.id, what: text(), goes, plan, belief }, now),
-      );
+      // They go back, now and then, and give another answer about the same thing.
+      for (let answers = chance(0.3) ? 2 : 1; answers > 0; answers--) {
+        const goes = one(["keep", "letGo", "maybe"] as const);
+        twice(() =>
+          saveOneThing(data, { id: input.id, what: text(), goes, plan, box, belief }, now),
+        );
+        must(!!data.maybeBoxes[boxOfThing(input.id)] === (goes === "maybe"), "one thing, one end");
+      }
+      return;
     }
     const own = { id: input.id, kind: one(["reframe", "rule"] as const), text: text() };
     twice(() => addOwnWords(data, { ...own, belief: one([...BELIEFS, null]) }, now));
@@ -1180,6 +1195,10 @@ export function check(data: Data, now: Ms, joined = false) {
   );
   must(activeRooms(data).length + archivedRooms(data).length === count("rooms"), "rooms add up");
   must(daysToRead(data).length === count("reflections"), "history has every look-back");
+  must(
+    leftDays(data).every(({ date }) => !data.reflections[date] && date <= today),
+    "what left stands by itself only on a day without a look-back",
+  );
   must(listMemories(data).length === count("memories"), "the notebook has every memory");
   must(ownRules(data).length + ownReframes(data).length === count("ownWords"), "and every word");
   for (const room of activeRooms(data))

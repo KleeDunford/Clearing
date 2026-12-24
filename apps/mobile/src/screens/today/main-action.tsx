@@ -31,7 +31,7 @@ export function MainAction({
   const data = useData();
   const drawing = useDrawing();
   const { wide } = useWide();
-  const { label, title, detail, button } = wordsFor(action, data);
+  const { label, title, detail, stays, button } = wordsFor(action, data);
   if (action.kind === "rest")
     return (
       <View style={styles.rest}>
@@ -56,13 +56,15 @@ export function MainAction({
   const visit = action.kind === "visit";
   // A safety step can be long, and so can what they wrote, so those have the whole width.
   const below = action.kind === "safety" || visit;
-  const whole = fits({ label, title, detail, quiet: asked || action.kind === "visit", below });
-  const about = !detail ? null : visit ? (
-    // What they wrote about the day is there on any phone. All of it is on the letter's page.
-    <Written numberOfLines={whole ? 8 : 4}>{detail}</Written>
-  ) : whole ? (
-    <T tone="inkSoft">{detail}</T>
-  ) : null;
+  const whole = fits({ label, title, detail, quiet: asked || visit, below });
+  const line = whole ? detail : stays;
+  const about =
+    visit && detail ? (
+      // What they wrote about the day is there on any phone. All of it is on the letter's page.
+      <Written numberOfLines={whole ? 8 : 4}>{detail}</Written>
+    ) : line ? (
+      <T tone="inkSoft">{line}</T>
+    ) : null;
   return (
     <Enter key={"id" in action ? action.id : action.kind}>
       <Card style={styles.card}>

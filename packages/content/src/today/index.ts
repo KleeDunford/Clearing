@@ -8,6 +8,7 @@ import type {
   DidForHome,
   EndedUp,
   HELP_NOW,
+  LeavingPlan,
   RoadmapSuggestion,
   SafetyStepNow,
   TodayAction,
@@ -18,7 +19,7 @@ import { maybeWords } from "../maybe";
 import { patternWords } from "../patterns";
 import { noNameAt, pauseWords, priceLabel, waitingWords } from "../pause";
 import { letterWords, safetyWords } from "../safety";
-import { leavingWords, placeName, startedWords } from "../sort";
+import { lastDayLine, leavingWords, placeName, startedWords } from "../sort";
 
 type Lines = [string, ...string[]];
 interface ActionWords {
@@ -26,6 +27,8 @@ interface ActionWords {
   label?: string;
   title: string;
   detail: string;
+  /** What a card says that has no room for `detail`. Left out, it says nothing then. */
+  stays?: string;
   /** Empty when there is nothing to press: rest is not a task. */
   button: string;
 }
@@ -188,9 +191,9 @@ export const today = {
       case "letterWent":
         return { title: letterWords.went.title(action.from, action.day), detail: "", button: "" };
       case "letGo": {
-        const { from, what, item } = action;
-        const it = { from, what: what ?? "", name: item ?? "", plan: { way: action.way } };
-        return { ...leavingWords.ask(it), button: "" };
+        const { from, what, item, plan = { way: action.way } } = action;
+        const it = { from, what: what ?? "", name: item ?? "", plan };
+        return { ...leavingWords.ask(it, on), button: "" };
       }
       case "endedUp":
         return {
@@ -357,6 +360,9 @@ export const today = {
       notHere: "That’s fine. Clearing asks again in a week.",
       skipped: "Clearing won’t ask about it again.",
     } satisfies Record<EndedUp | "notHere" | "skipped", string>,
+    /** In place of "Clearing asks in a week", once they have said the last day it can go back. */
+    goesBack: (plan: LeavingPlan, on: DateKey, many: boolean) =>
+      `${lastDayLine(plan, on, many)} You’ll find it under What’s waiting.`,
   },
 
   /** The rest of a welcome they stopped, and the short questions of the second and third day. */

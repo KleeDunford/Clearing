@@ -34,6 +34,7 @@ export function wordsFor(action: TodayAction, data: Data) {
       return words.action(action, { step: stepFor(data, action) });
     case "visit":
     case "goingOut":
+    case "letGo":
       return words.action(action, { on: journalDateFor(now()) });
     case "offer":
       return { ...offerWords(action.offer), button: "" };

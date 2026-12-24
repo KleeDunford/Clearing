@@ -1,4 +1,5 @@
 import { kitWords } from "@clearing/content/kit";
+import { maybeWords } from "@clearing/content/maybe";
 import { notebookWords } from "@clearing/content/notebook";
 import {
   beliefLabels,
@@ -6,8 +7,18 @@ import {
   reframeWords,
   twoSidesWords,
 } from "@clearing/content/reframes";
-import { sortWords, wayLabels } from "@clearing/content/sort";
-import { addOwnWords, listMemories, ownReframes, patchMain, stillLeaving } from "@clearing/core";
+import { lastDayLine, sortWords, wayLabels } from "@clearing/content/sort";
+import {
+  addDays,
+  addOwnWords,
+  formatDate,
+  journalDateFor,
+  list,
+  listMemories,
+  ownReframes,
+  patchMain,
+  stillLeaving,
+} from "@clearing/core";
 import type { Belief, OwnWordsInput } from "@clearing/core";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { store } from "@/data";
@@ -133,6 +144,73 @@ it("lets a thing go on a day they pick, and says where to find it", async () => 
   expect(Object.keys(store.getData().sorts)).toHaveLength(1);
 });
 
+const back = () => fireEvent.press(screen.getByLabelText("Back"));
+const toWhatHappens = async () => {
+  await render(<ReframesScreen />);
+  await stuckOn("paid");
+  await press(reframeWords.decided);
+};
+
+it("keeps the last day something can go back, and says it", async () => {
+  await toWhatHappens();
+  await press(goes.choices.letGo.label);
+  await press(wayLabels.return.label);
+  await press(sortWords.plan.backBy.add);
+  // Tomorrow is always in the month that is open, or the first of the next one.
+  const today = journalDateFor(Date.now());
+  const last = addDays(today, 1);
+  if (last.slice(0, 7) !== today.slice(0, 7))
+    await fireEvent.press(screen.getByLabelText(kitWords.days.later));
+  await fireEvent.press(screen.getByLabelText(formatDate(last)));
+  await press(kitWords.next);
+  const plan = { way: "return", when: last, backBy: last, done: false } as const;
+  expect(stillLeaving(store.getData())).toMatchObject([{ plan }]);
+  screen.getByText(lastDayLine(plan, today, false));
+});
+
+it("makes one Maybe box, however often they go back, and none for another answer", async () => {
+  await toWhatHappens();
+  await press(goes.choices.maybe.label);
+  await press(kitWords.next);
+  const label = () => screen.getByLabelText(maybeWords.form.labelLabel);
+  await fireEvent.changeText(label(), "The green lamp");
+  await press(maybeWords.form.save);
+  screen.getByText(maybeWords.form.savedTitle);
+  const boxes = () => list(store.getData(), "maybeBoxes").map((box) => box.label);
+  expect(boxes()).toEqual(["The green lamp"]);
+  // Back is the same box, as they said it.
+  await back();
+  screen.getByText(maybeWords.change);
+  expect(label().props.value).toBe("The green lamp");
+  await fireEvent.changeText(label(), "The lamp and its shade");
+  await press(maybeWords.form.save);
+  expect(boxes()).toEqual(["The lamp and its shade"]);
+  expect(list(store.getData(), "sorts")).toMatchObject([{ piles: ["maybe"], beliefs: ["paid"] }]);
+  await back();
+  await back();
+  await press(goes.choices.keep.label);
+  await press(kitWords.next);
+  expect(boxes()).toEqual([]);
+  expect(list(store.getData(), "sorts")).toMatchObject([{ piles: ["keep"] }]);
+  expect(mockRouter.push).not.toHaveBeenCalled();
+});
+
+it("has one note for one sentence, also after Back", async () => {
+  mockParams = { belief: "memory" };
+  await render(<ReframesScreen />);
+  await press(reframeWords.write);
+  const sentence = () => screen.getByLabelText(notebookWords.memories.sentenceLabel);
+  await fireEvent.changeText(sentence(), "He read the paper");
+  await press(reframeWords.sentence.save);
+  await back();
+  expect(sentence().props.value).toBe("He read the paper");
+  await fireEvent.changeText(sentence(), "He read the paper in these");
+  await press(reframeWords.sentence.save);
+  expect(listMemories(store.getData()).map((m) => m.sentence)).toEqual([
+    "He read the paper in these",
+  ]);
+});
+
 it("saves nothing for “Not now”", async () => {
   await render(<ReframesScreen />);
   await stuckOn("responsibility");
@@ -246,7 +324,11 @@ it("keeps a thought in their own words, and shows it early the next time", async
   );
   await press(reframeWords.save);
   screen.getByText(reframeWords.written.title);
-  // Done never saves the same words twice.
+  // Done never saves the same words twice, and Back comes to the line that is in the notebook.
+  await press(kitWords.next);
+  await fireEvent.press(screen.getByLabelText("Back"));
+  screen.getByText(reframeWords.written.title);
+  expect(screen.queryByText(reframeWords.save)).toBeNull();
   await press(kitWords.next);
   await press(goes.choices.notNow.label);
   await press(kitWords.next);

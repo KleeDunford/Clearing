@@ -1,7 +1,7 @@
 import { history } from "@clearing/content/history";
 import { reflect } from "@clearing/content/reflect";
 import { formatDate, ownWordsOn } from "@clearing/core";
-import type { DateKey, Reflection } from "@clearing/core";
+import type { DateKey, LeftDay, Reflection } from "@clearing/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -10,7 +10,7 @@ import { Icon, spoken, T, Tap } from "@/components";
 import { Weather } from "@/components/art";
 import { useData } from "@/data";
 import { space, type, useTheme } from "@/theme";
-import { Facts, factsHeard, inList } from "./facts";
+import { Facts, factsHeard, inList, leftFacts } from "./facts";
 import type { DayFacts } from "./facts";
 
 type Rating = Reflection["dayRating"];
@@ -26,9 +26,25 @@ export const DayRow = ({ day }: { day: Reflection }) => (
   <Row date={day.id} own={ownWordsOn(day)} facts={inList(useData(), day)} rating={day.dayRating} />
 );
 
+interface NotWritten {
+  date: DateKey;
+  /** What left the house on it, if anything did. */
+  left?: LeftDay;
+}
 /** A day that can still be written: begun and left, or blank. */
-export const OpenRow = ({ date, started }: { date: DateKey; started: boolean }) => (
-  <Row date={date} note={started ? history.open.unfinished : history.open.blank} />
+export function OpenRow({ date, left, started }: NotWritten & { started: boolean }) {
+  const data = useData();
+  return (
+    <Row
+      date={date}
+      facts={left && leftFacts(data, left)}
+      note={started ? history.open.unfinished : history.open.blank}
+    />
+  );
+}
+/** One that nobody looked back on, and on which something left the house. That is what it says. */
+export const LeftRow = ({ left }: { left: LeftDay }) => (
+  <Row date={left.date} facts={leftFacts(useData(), left)} />
 );
 
 function Row({

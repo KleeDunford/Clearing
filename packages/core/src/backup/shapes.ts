@@ -232,6 +232,8 @@ const plan = {
   leftOn: optional(day),
   notToday: optional(day),
   backBy: optional(day),
+  lateSaid: optional(flag),
+  offTheDays: optional(flag),
 };
 const leavingPlan = shape<LeavingPlan>({ ...plan, way });
 const stamped = { id: ref, createdAt: time, updatedAt: time };
@@ -338,10 +340,8 @@ const SHAPES: { [C in Checked]: Check } = {
     waitResult: maybe(word({ left: true, took: true })),
     practiceTrip: flag,
     letGoWhat: optional(text),
-    // What makes room for it goes some way nobody asks about. The thing itself goes back.
-    letGoPlan: optional(
-      maybe(shape<LeavingPlan>({ ...plan, way: (v) => v === null || v === "return" })),
-    ),
+    // What makes room for it goes some way nobody asks about. The thing itself has one.
+    letGoPlan: optional(maybe(shape<LeavingPlan>({ ...plan, way: maybe(way) }))),
     endedUp: optional(
       word<NonNullable<PauseRecord["endedUp"]>>({
         hasPlace: true,
